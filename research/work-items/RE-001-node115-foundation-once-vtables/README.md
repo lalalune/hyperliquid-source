@@ -1,10 +1,10 @@
-# RE-001 #3906: 15 `dyn FnMut(&OnceState)` vtables of `Once` initialisers that foundation code references
+# RE-001 #3906: 19 `dyn FnMut(&OnceState)` vtables of `Once` initialisers that foundation code references
 
 - Component: `foundation` (issue #3906), data closure. Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never run. Addresses are ELF virtual addresses.
 - Claim status: observation for the 24 header bytes and the relocation layout of each vtable. Inference for the
   method identities, taken from the labels of the registered code windows the two method words point at, and for the
-  owner, taken from the `call_mut` window's component. Registers 15 `.data.rel.ro` data windows (600 bytes). No code
+  owner, taken from the `call_mut` window's component. Registers 19 `.data.rel.ro` data windows (760 bytes). No code
   window, denominator or gate change. Partial: the data closure stays open.
 
 ## Method
@@ -23,9 +23,9 @@ window overlaps the 40 bytes. A row pairs when its 24 header bytes equal the reb
 zero-filled, and its only dynamic relocations in the 40 bytes are `R_X86_64_RELATIVE` at +24 and +32 with those
 window starts as addends (values from the #115 `.rela.dyn`). Method bodies are not compared here.
 
-## Result: 15 vtables pair, none refused
+## Result: 19 vtables pair, none refused
 
-Owners from the `call_mut` window: foundation 14 (all tagged `rust-std` by their slot windows), constants 1
+Owners from the `call_mut` window: foundation 18 (all tagged `rust-std` by their slot windows), constants 1
 (`LazyLock<StaticConfig>`, `0x6411220`). Two pairs of node vtables share both slots (`0x63fdae8`/`0x63fdb88`).
 
 ## Not covered
@@ -42,3 +42,6 @@ targets whose slots lie in unregistered code.
 python3 research/work-items/RE-001-node115-foundation-once-vtables/vtables.py
 python3 tools/run_tests.py --only tests/test_foundation_once_vtables_115.py
 ```
+
+Revision 2026-12-23: `--write` after the data-closure refresh adds 0x63f8d70, 0x63fdb10, 0x63fdbb0 and 0x63fef78,
+whose slot windows (`call_once_force` closures of `LazyLock::force`) were registered after the first snapshot (15 -> 19).

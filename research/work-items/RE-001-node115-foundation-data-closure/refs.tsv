@@ -15,6 +15,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x43367f	.rodata	open	binary		1	node115-fde-twin-1536620
 0x4336a3	.rodata	open	binary		1	node115-fp-lock-name-1551df0
 0x433745	.rodata	open	text		1	node115-fp-foundation-bucket-invalid_millis
+0x43376d	.rodata	open	binary		4	node115-signed-indexed-download-1585990
 0x434571	.rodata	data		node115-i11363-dobj-w1-434571|foundation/rust-core	1	node115-foundation-supervision-15d63c0
 0x4345ba	.rodata	open	text		4	node115-foundation-curl-15354f0
 0x43464e	.rodata	open	binary		1	node115-fp-foundation-handoff-15d6730
@@ -30,11 +31,12 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x4388e5	.rodata	open	binary		1	node115-fp-abci-line-count-watch-1563bc0
 0x439955	.rodata	open	binary		2	node115-foundation-registration-retry-1501360
 0x43995a	.rodata	open	binary		1	node115-fde-twin-15022a0
-0x43aa84	.rodata	open	binary		8	node115-foundation-binary-path-1564870
+0x439974	.rodata	open	binary		2	node115-upload-signer-check-1506e40
+0x43aa84	.rodata	open	binary		12	node115-foundation-binary-path-1564870
 0x43aa89	.rodata	open	binary		4	node115-fde-twin-15040b0
 0x43aafa	.rodata	open	text		4	node115-foundation-curl-15354f0
 0x43ab07	.rodata	open	binary		2	node115-foundation-hourly-switch-1546000
-0x43b857	.rodata	data		node115-serialization-diagnostics-43b857|serialization	121	node115-crit-ignores-15039e0
+0x43b857	.rodata	data		node115-serialization-diagnostics-43b857|serialization	123	node115-crit-ignores-15039e0
 0x43caba	.rodata	open	binary		1	node115-fp-storage-publication-15026e0
 0x43cae9	.rodata	open	binary		4	node115-fp-foundation-lock-release-156f3b0
 0x43d024	.rodata	open	binary		1	node115-fp-foundation-cache-path-59429e0
@@ -42,6 +44,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x43dbf0	.rodata	open	binary		1	node115-i3924-yyyymmdd-date-1506a30
 0x43dc01	.rodata	open	text		6	node115-i3906-crit-tracker-1549e20
 0x43ec01	.rodata	open	binary		2	node115-i3906-crit-tracker-1549e20
+0x43fe7b	.rodata	open	binary		1	node115-p06-ensure-dirs-1505de0
 0x43fecd	.rodata	open	binary		4	node115-foundation-curl-15354f0
 0x440e47	.rodata	open	binary		2	node115-foundation-formatted-entry-4da5d60
 0x440ecb	.rodata	open	binary		4	node115-foundation-curl-15354f0
@@ -51,13 +54,14 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x442e16	.rodata	open	binary		1	node115-i3927-startup-output-1536720
 0x442eed	.rodata	open	text		1	node115-fp-i3906-w2-u-crit-prune-1564120
 0x443c67	.rodata	open	text		6	node115-foundation-latency-status-5a30130
+0x4449ac	.rodata	open	binary		2	node115-upload-signer-check-1506e40
 0x444a44	.rodata	data		node115-i11363-dobj-w1-444a44|foundation/vendored-crates	1	node115-foundation-build-mode-arguments-1568de0
 0x444a49	.rodata	open	binary		1	node115-fp-io-diagnostic-1565ec0
 0x444a53	.rodata	open	text		129	node115-foundation-lock-sender-scope-4f1c5a0
 0x44594e	.rodata	open	text		2	node115-fp-foundation-worker-15ec6e0
 0x446a6b	.rodata	data		node115-i11363-dobj-w1-446a6b|foundation/vendored-crates	6	node115-fp-elf-rmp-struct-reader-1810f20
 0x446b0f	.rodata	open	binary		1	node115-fp-storage-publication-1502da0
-0x446b15	.rodata	open	binary		15	node115-crit-ignores-15039e0
+0x446b15	.rodata	open	binary		16	node115-crit-ignores-15039e0
 0x446b26	.rodata	open	text		1	node115-fp-foundation-file-age-1505ce0
 0x446bc2	.rodata	open	binary		1	node115-foundation-api-154afa0
 0x446c22	.rodata	open	binary		125	node115-foundation-lock-sender-scope-4f1c5a0
@@ -67,6 +71,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x448ac7	.rodata	open	text		1	node115-fp-foundation-file-age-1505b70
 0x448b77	.rodata	open	binary		1	node115-foundation-daily-open-1546700
 0x448b95	.rodata	open	text		1	node115-fp-foundation-run-client-155f8d0
+0x448bc3	.rodata	open	binary		4	node115-signed-indexed-download-1585990
 0x448cf7	.rodata	open	text		1	node115-foundation-supervision-15d60b0
 0x44924b	.rodata	open	binary		1	node115-foundation-formatted-entry-4da6ab0
 0x449a91	.rodata	open	binary		1	node115-foundation-binary-path-1564870
@@ -74,11 +79,12 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x449abb	.rodata	open	binary		1	node115-fp-foundation-file-age-1505d60
 0x449b0f	.rodata	open	binary		1	node115-fp-foundation-paths-15623e0
 0x44a8b1	.rodata	open	binary		1	node115-fp-file-utils-1502b80
+0x44a8ce	.rodata	open	text		2	node115-upload-signer-check-1506e40
 0x44a8f8	.rodata	open	text		4	node115-foundation-curl-15354f0
 0x44b859	.rodata	open	binary		6	node115-foundation-curl-output-1561bb0
 0x44e417	.rodata	open	binary		4	node115-fp-storage-savep-422f740
 0x44e48f	.rodata	open	binary		1	node115-fp-foundation-accumulator-1545d20
-0x44f07a	.rodata	data		node115-i11363-dobj-w1-44f07a|foundation/vendored-crates	20	elf-rmp-message-readers-43dfdd0
+0x44f07a	.rodata	data		node115-i11363-dobj-w1-44f07a|foundation/vendored-crates	19	elf-rmp-message-readers-43dfdd0
 0x44f190	.rodata	open	binary		1	node115-fp-foundation-registration-1570bf0
 0x44f615	.rodata	open	binary		1	node115-fp-foundation-cache-path-59429e0
 0x450170	.rodata	data		node115-i11363-dobj-w1-450170|foundation/vendored-crates	19	node115-foundation-elapsed-seconds-15642f0
@@ -132,6 +138,9 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x456690	.rodata	data		node115-i11363-dobj-w1-456690|dex-registry	3	node115-i3929-p01sec-155e2f0
 0x456a60	.rodata	data		node115-i11363-dobj-w1-456a60|foundation/rust-core	1	node115-foundation-registration-retry-1501360
 0x456ac0	.rodata	open	text		4	elf-rmp-message-readers-1bc8620
+0x457900	.rodata	open	binary		4	node115-signed-indexed-download-1585990
+0x457ae0	.rodata	data		node115-i11363-dobj-w1-457ae0|foundation/vendored-crates	4	node115-signed-indexed-download-1585990
+0x457af0	.rodata	data		node115-i11363-dobj-w1-457ae0|foundation/vendored-crates	4	node115-signed-indexed-download-1585990
 0x457ee0	.rodata	data		node115-i11363-dobj-w1-457ee0|foundation/rust-alloc	1	node115-i3917-bridge-retain-57f1880
 0x457fa0	.rodata	open	text		1	node115-foundation-api-154afa0
 0x457fb0	.rodata	open	text		1	node115-foundation-api-154afa0
@@ -157,6 +166,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x4597f8	.rodata	open	binary		2	node115-foundation-latency-status-5a30130
 0x459820	.rodata	open	text		1	node115-foundation-formatted-entry-4da5d60
 0x4599a0	.rodata	data		node115-rocksdb-4599a0|foundation/native-libraries	2	node115-fp-foundation-cadence-15ed960
+0x459ac0	.rodata	open	binary		1	node115-i3917-bridge-retain-3877970
 0x459b60	.rodata	open	text		3	elf-rmp-message-readers-1bba6d0
 0x459ba0	.rodata	open	binary		2	node115-foundation-latency-observer-record-1547530
 0x459c78	.rodata	data		node115-i11363-dobj-w1-459c78|l1-shared	2	node115-fp-elf-json-struct-reader-1e5d850
@@ -165,7 +175,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x459e90	.rodata	open	text		2	node115-fp-ser3-foundation-15492c0
 0x459f44	.rodata	open	text		1	node115-fp-file-utils-1501f40
 0x459f60	.rodata	open	text		1	node115-fp-foundation-cache-path-59429e0
-0x459f78	.rodata	data		node115-i11363-dobj-w1-459f78|foundation	48	elf-rmp-action-readers-19968d0
+0x459f78	.rodata	data		node115-i11363-dobj-w1-459f78|foundation	50	elf-rmp-action-readers-19968d0
 0x459fa4	.rodata	data		node115-info-tag-459fa4|info-api	2	node115-fp-elf-json-struct-reader-1f62ed0
 0x459fcc	.rodata	data		node115-i11363-dobj-w1-459fcc|foundation	3	node115-dcopy-27629f0
 0x459fd0	.rodata	data		node115-i11363-dobj-w1-459fd0|foundation	12	node115-alt-decode13-2796f20
@@ -177,13 +187,15 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x45a0d0	.rodata	data		node115-i11363-dobj-w1-45a0d0|foundation	39	node115-alt-decode11a-27a4b50
 0x45a0d8	.rodata	open	text		6	node115-dcopy-278d860
 0x45a0ec	.rodata	data		node115-i11363-dobj-w1-45a0ec|foundation	107	elf-rmp-action-readers-24a58d0
-0x45a114	.rodata	data		node115-i11363-dobj-w1-45a114|foundation	11	node115-alt-decode12-27961c0
+0x45a114	.rodata	data		node115-i11363-dobj-w1-45a114|foundation	12	node115-alt-decode12-27961c0
 0x45a130	.rodata	open	text		2	node115-foundation-k-json-56183d0
 0x45a1c4	.rodata	open	text		1	node115-p16-json-struct-reader-40c5220
 0x45a20c	.rodata	open	text		1	node115-re007-account-line-50e0970
 0x45d26c	.rodata	open	binary		1	node115-i3929-p01sec-14a1ed0
 0x45d5f0	.rodata	open	binary		1	node115-i3929-p01sec-14a1ed0
 0x45d638	.rodata	open	binary		1	node115-i3929-p01sec-14a1ed0
+0x45f704	.rodata	open	binary		1	node115-address-overlay-reader-14ae7a0
+0x45fa88	.rodata	open	binary		1	node115-address-overlay-reader-14ae7a0
 0x463b15	.rodata	open	text		1	node115-i3929-p01sec-14a1ed0
 0x463b1e	.rodata	open	text		1	node115-i3929-p01sec-14a1ed0
 0x463b33	.rodata	open	text		1	node115-i3929-p01sec-14a1ed0
@@ -212,13 +224,16 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x4658ee	.rodata	open	text		1	node115-fp-w4-1500a00
 0x4659cb	.rodata	open	text		1	node115-fp-file-utils-1503670
 0x4659d7	.rodata	open	text		1	node115-crit-ignores-15039e0
-0x4659e5	.rodata	open	text		6	node115-crit-ignores-15039e0
+0x4659e5	.rodata	open	text		7	node115-crit-ignores-15039e0
 0x4659e8	.rodata	open	text		2	node115-foundation-remove-dir-if-dir-1502770
 0x4659f2	.rodata	open	text		1	node115-i3927-startup-count-1500e50
 0x4659f4	.rodata	open	text		1	node115-i3927-startup-count-1500e50
 0x465a0c	.rodata	open	binary		1	node115-fp-storage-publication-1502da0
 0x465a0e	.rodata	open	binary		1	node115-p01-base-fu-tmp-path-1502f90
+0x465a18	.rodata	open	binary		1	node115-p06-ensure-dirs-1505de0
+0x465a30	.rodata	open	text		1	node115-p06-ensure-dirs-1505de0
 0x465ab7	.rodata	open	text		1	node115-foundation-log-handle-15a6510
+0x465ae2	.rodata	open	text		2	node115-upload-signer-check-1506e40
 0x465afe	.rodata	open	text		1	node115-i3929-p01cm-1509140
 0x465b0e	.rodata	open	text		1	node115-i3929-p01cm-1509820
 0x465b7c	.rodata	open	text		1	node115-foundation-critical-builder-150c020
@@ -318,10 +333,14 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x467750	.rodata	open	text		6	node115-foundation-curl-output-1561bb0
 0x467870	.rodata	open	text		1	node115-fp-foundation-lock-release-156f3b0
 0x46787b	.rodata	open	text		3	node115-fp-foundation-calendar-hour-1567ad0
-0x4679d0	.rodata	data		node115-vaults-literal-4679d0|vaults	4	node115-fde-twin-3d66200
-0x4679d4	.rodata	data		node115-vaults-literal-4679d0|vaults	2	node115-foundation-latency-observer-record-1547530
-0x4679d8	.rodata	data		node115-vaults-literal-4679d0|vaults	2	node115-foundation-latency-observer-record-1547530
+0x4679d0	.rodata	data		node115-vaults-literal-4679d0|vaults	5	node115-fde-twin-3d66200
+0x4679d4	.rodata	data		node115-vaults-literal-4679d0|vaults	3	node115-foundation-latency-observer-record-1547530
+0x4679d8	.rodata	data		node115-vaults-literal-4679d0|vaults	3	node115-foundation-latency-observer-record-1547530
 0x467cd0	.rodata	open	binary		1	node115-i3929-p01sec-157ef70
+0x467d5c	.rodata	open	binary		1	node115-signed-indexed-download-1585990
+0x467d74	.rodata	open	binary		1	node115-signed-indexed-download-1586340
+0x467d8c	.rodata	open	binary		1	node115-signed-indexed-download-1586d10
+0x467da4	.rodata	open	binary		1	node115-signed-indexed-download-15876f0
 0x4680dd	.rodata	open	text		1	node115-i3929-p01sec-157ef70
 0x4680e6	.rodata	open	text		1	node115-i3929-p01sec-157ef70
 0x4680fb	.rodata	open	text		1	node115-i3929-p01sec-157ef70
@@ -339,6 +358,10 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x4681e1	.rodata	open	text		1	node115-i3929-p01sec-157ef70
 0x4681ed	.rodata	open	text		1	node115-i3929-p01sec-157ef70
 0x4681f3	.rodata	open	text		1	node115-i3929-p01sec-157ef70
+0x468406	.rodata	open	text		4	node115-signed-indexed-download-1585990
+0x468424	.rodata	open	text		4	node115-signed-indexed-download-1585990
+0x46842f	.rodata	open	text		4	node115-signed-indexed-download-1585990
+0x468445	.rodata	open	text		4	node115-signed-indexed-download-1585990
 0x46845b	.rodata	open	text		1	node115-fp-node-wallet-key-1588690
 0x468466	.rodata	open	text		1	node115-foundation-wallet-result-1588750
 0x468998	.rodata	data		node115-rust-literal-468998|foundation/vendored-crates	2	node115-i3929-p01cm-1509140
@@ -366,11 +389,12 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x46e7c2	.rodata	data		node115-serialization-diagnostics-46e7c2|serialization/rust-core	5	node115-fp-dbg-w1-foundation-243c1b0
 0x46e7c4	.rodata	data		node115-serialization-diagnostics-46e7c4|serialization/rust-core	5	node115-fp-dbg-w1-foundation-243c1b0
 0x46e7c5	.rodata	data		node115-serialization-diagnostics-46e7c5|serialization/rust-core	5	node115-fp-dbg-w1-foundation-243c1b0
-0x46e84c	.rodata	data		node115-serialization-diagnostics-46e84c|serialization/rust-core	51	node115-fp-w4-1500880
+0x46e84c	.rodata	data		node115-serialization-diagnostics-46e84c|serialization/rust-core	54	node115-fp-w4-1500880
 0x46e84d	.rodata	data		node115-serialization-diagnostics-46e84d|serialization/rust-core	5	node115-fp-dbg-w1-foundation-243c1b0
-0x46e84f	.rodata	data		node115-sysroot-rodata-46e84f|foundation/rust-core	19	node115-l1map-debug-4e03720
+0x46e84f	.rodata	data		node115-sysroot-rodata-46e84f|foundation/rust-core	22	node115-l1map-debug-4e03720
 0x46e92e	.rodata	data		node115-serialization-diagnostics-46e92e|serialization/rust-core	32	node115-fp-w4-1500880
-0x46eadb	.rodata	open	text		19	node115-l1map-debug-4e03720
+0x46ea12	.rodata	data		node115-rust-literal-46ea12|foundation/rust-core	1	node115-fp-i3908-p02v-46aa760
+0x46eadb	.rodata	open	text		22	node115-l1map-debug-4e03720
 0x47bb00	.rodata	data		node115-i11363-dobj-w1-47bb00|foundation	1	node115-fde-twin-16a12b0
 0x47bc50	.rodata	open	binary		1	node115-fde-twin-16a12b0
 0x47d194	.rodata	open	binary		1	node115-fde-twin-16e4190
@@ -656,7 +680,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x5f17f2	.rodata	data		node115-i11363-dobj-w1-5f17f2|foundation	2	node115-alt-decode8-278d5c0
 0x5f1876	.rodata	data		node115-i11363-dobj-w1-5f1876|exchange	1	node115-alt-decode12-27a6a60
 0x5f20a2	.rodata	data		node115-rust-literal-5f20a2|assets	1	node115-alt-decode13-27c4860
-0x5f2167	.rodata	data		node115-rust-literal-5f2167|foundation/vendored-crates	7	node115-fp-ser3-foundation-2754910
+0x5f2167	.rodata	data		node115-rust-literal-5f2167|foundation/vendored-crates	8	node115-fp-ser3-foundation-2754910
 0x5f21ca	.rodata	open	text		1	node115-re012-admission-report-25f1b40
 0x5f2605	.rodata	open	text		22	node115-fde-twin-25ffc90
 0x5f3edb	.rodata	data		node115-i11363-dobj-w1-5f3edb|foundation/vendored-crates	5	elf-rmp-message-readers-19c3eb0
@@ -670,9 +694,10 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x5f4303	.rodata	open	text		1	node115-fp-foundation-lock-release-26e2610
 0x5f430e	.rodata	data		node115-serialization-diagnostics-5f430e|serialization	1	node115-foundation-l1-map-serde-27a45f0
 0x5f4ce4	.rodata	data		node115-rust-dispatch-5f4ce4|foundation	1	elf-rmp-message-readers-27437c0
+0x5f66ce	.rodata	open	text		1	node115-node115-json-record-writers-2756cb0
 0x5f66cf	.rodata	open	text		3	node115-harness-rematch-map-writers-2759b20
 0x5f6b4d	.rodata	open	text		2	node115-p12-state-encode-275e3b0
-0x5f6c93	.rodata	data		node115-i11363-dobj-w1-5f6c93|foundation/vendored-crates	2	node115-p12-state-encode-275e3b0
+0x5f6c93	.rodata	data		node115-i11363-dobj-w1-5f6c93|foundation/vendored-crates	3	node115-i3919-outcome-deployer-serialize-units-275abc0
 0x5f6d6a	.rodata	open	text		1	node115-harness-rematch-map-writers-2759b20
 0x5f6d6b	.rodata	open	text		1	node115-harness-rematch-map-writers-2759b20
 0x5f6df4	.rodata	open	text		1	node115-json-nbr-27bf360
@@ -681,8 +706,9 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x5f6e1f	.rodata	open	text		1	node115-fp-ser3-foundation-2754910
 0x5f6e25	.rodata	open	text		1	node115-fp-ser3-foundation-2754910
 0x5f6e2b	.rodata	data		node115-staking-literal-5f6e2b|staking	1	node115-fp-ser3-foundation-2754910
-0x5f6edc	.rodata	open	text		2	node115-p12-state-encode-275de80
+0x5f6edc	.rodata	open	text		3	node115-node115-json-record-writers-2756cb0
 0x5f6f21	.rodata	data		node115-i11363-dobj-w1-5f6f21|foundation	2	node115-alt-decode3-278c660
+0x5f6f60	.rodata	open	text		1	node115-i3919-outcome-deployer-serialize-units-275abc0
 0x5f6f62	.rodata	open	text		1	node115-json-nbr-27b5d70
 0x5f70fa	.rodata	data		node115-rust-literal-5f70fa|foundation	1	node115-dcopy-276ab70
 0x5f7332	.rodata	open	text		1	node115-fp-w4-27724e0
@@ -1227,7 +1253,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x7b8628	.rodata	data		node115-rust-dispatch-7b8628|foundation	1	node115-fp-elf-json-small-map-3cb06c0
 0x7b86ac	.rodata	open	binary		1	node115-fp-map-void-3cb0dd0
 0x7b8730	.rodata	data		node115-rust-dispatch-7b8730|foundation	1	node115-fp-elf-json-small-map-3cb1510
-0x7b9b35	.rodata	data		node115-i11363-dobj-w1-7b9b35|orderbook	1	node115-p12-aqav2-json-3c47140
+0x7b9b35	.rodata	data		node115-i11363-dobj-w1-7b9b35|orderbook	2	node115-i3919-outcome-deployer-serialize-units-3c0af60
 0x7b9b41	.rodata	open	text		1	node115-p12-aqav2-json-3c47140
 0x7b9b44	.rodata	open	text		1	node115-p12-aqav2-json-3c47140
 0x7b9dad	.rodata	open	text		1	node115-p12-aqav2-json-3c47140
@@ -1236,6 +1262,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x7bae5c	.rodata	open	text		1	node115-fp-ser3-foundation-3bf10b0
 0x7bae61	.rodata	open	text		1	node115-fp-ser3-foundation-3bf10b0
 0x7bae6f	.rodata	data		node115-staking-literal-7bae6f|exchange	1	node115-fp-ser3-foundation-3bf10b0
+0x7bb492	.rodata	open	text		1	node115-i3919-outcome-deployer-serialize-units-3c0af60
 0x7bb494	.rodata	open	text		1	node115-json-nbr-375e760
 0x7bbf70	.rodata	open	text		1	node115-alt-decode13-3724a00
 0x7bd294	.rodata	data		node115-rust-literal-7bd294|foundation	3	node115-fp-dbg-w1-foundation-26a1800
@@ -1326,10 +1353,11 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x7c8235	.rodata	data		node115-i11363-dobj-w1-7c8235|foundation	11	node115-alt-decode13-3724a00
 0x7c830c	.rodata	data		node115-rust-literal-7c830c|foundation	3	node115-fp-dbg-w1-foundation-2773490
 0x7c831f	.rodata	data		node115-rust-literal-7c831f|foundation	3	node115-fp-dbg-w1-foundation-2773d30
-0x7c842e	.rodata	open	text		1	node115-p12-state-encode-4213370
+0x7c842e	.rodata	open	text		2	node115-node115-json-record-writers-420c330
 0x7c8433	.rodata	data		node115-i11363-dobj-w1-7c8433|foundation/vendored-crates	2	node115-p12-state-encode-4213b10
 0x7c8682	.rodata	open	text		2	node115-p12-state-encode-4213b10
 0x7c86b3	.rodata	open	text		1	node115-foundation-rmp-row-cleanup-373f550
+0x7c89f4	.rodata	open	text		1	node115-node115-json-record-writers-420c330
 0x7c8a33	.rodata	data		node115-i11363-dobj-w1-7c8a33|foundation	1	node115-alt-decode7-374f7b0
 0x7c8a4b	.rodata	data		node115-rust-literal-7c8a4b|foundation	2	node115-dcopy-420ad70
 0x7c8a56	.rodata	data		node115-staking-literal-7c8a56|abci	1	node115-fp-ser3-foundation-420b1a0
@@ -1398,7 +1426,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x7db4bb	.rodata	data		node115-i11363-dobj-w1-7db4bb|exchange	1	node115-alt-decode12-37310a0
 0x7db6c5	.rodata	open	text		1	node115-p02-decode-3746f50
 0x7db7f2	.rodata	open	text		1	node115-foundation-par-filter-map-warning-46dc2d0
-0x7db8e6	.rodata	data		node115-rust-literal-7db8e6|foundation/vendored-crates	3	node115-fp-ser3-foundation-420b1a0
+0x7db8e6	.rodata	data		node115-rust-literal-7db8e6|foundation/vendored-crates	4	node115-fp-ser3-foundation-420b1a0
 0x7db945	.rodata	data		node115-i11363-dobj-w1-7db945|foundation	3	node115-dcopy-46e0d30
 0x7e13e7	.rodata	open	text		6	node115-fde-twin-4769ef0
 0x7e1606	.rodata	open	text		1	node115-fp-w4-4772eb0
@@ -1606,6 +1634,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x915318	.rodata	open	binary		1	node115-fp-small-map-json-w4-4daad30
 0x9153b4	.rodata	open	binary		1	node115-fp-small-map-json-w4-4dab910
 0x916164	.rodata	data		node115-i11363-dobj-w1-916164|consensus	10	node115-foundation-l1-map-serde-596a6c0
+0x916a26	.rodata	open	text		1	node115-node115-l1map-hinted-optional-rows-597ae30
 0x916a3e	.rodata	data		node115-staking-literal-916a3e|abci	1	node115-fp-ser3-foundation-4d746a0
 0x916a4a	.rodata	open	text		1	node115-fp-ser3-foundation-4d746a0
 0x916a51	.rodata	open	text		1	node115-fp-ser3-foundation-4d746a0
@@ -1626,7 +1655,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x917197	.rodata	open	text		1	node115-fp-base-file-reader-50dc3d0
 0x9171a2	.rodata	open	text		92	node115-alt-l1map-insert-4dce8b0
 0x9171b6	.rodata	open	text		6	node115-fp-foundation-map-removal-4da86a0
-0x917351	.rodata	open	text		4	node115-fp-abci-history-split-off-4de5ad0
+0x917351	.rodata	open	text		5	node115-foundation-history-split-4de4a60
 0x9173a7	.rodata	open	text		1	node115-fp-ser3-foundation-4d9cd40
 0x917724	.rodata	open	binary		1	node115-harness-rematch-features-4e30f80
 0x9185c9	.rodata	data		node115-i11363-dobj-w1-9185c9|foundation/vendored-crates	5	elf-rmp-message-readers-4901dd0
@@ -1655,6 +1684,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x919ac6	.rodata	open	text		1	node115-fp-w4-4f0dc00
 0x919acc	.rodata	open	text		1	node115-fp-w4-4f0dc00
 0x91a3e4	.rodata	open	binary		1	node115-foundation-state-writer-50ddcc0
+0x91b1ec	.rodata	open	binary		1	node115-i3912-outcome-deploy-clone-units-510e650
 0x91b3c4	.rodata	open	text		1	node115-foundation-state-writer-50ddcc0
 0x91b3d0	.rodata	open	text		1	node115-re007-account-line-50e0970
 0x91b6c9	.rodata	data		node115-rust-literal-91b6c9|foundation	1	node115-fp-dbg-w1-foundation-50d8d70
@@ -1663,9 +1693,12 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x91b7bd	.rodata	data		node115-i11363-dobj-w1-91b7bd|exchange	1	node115-l1map-rmp2-596e0e0
 0x91c047	.rodata	open	text		2	node115-foundation-l1-map-serde-596cb00
 0x91c1d4	.rodata	open	text		1	node115-l1map-rmp-voteact-597a430
-0x91c251	.rodata	data		node115-rust-literal-91c251|foundation/vendored-crates	7	node115-fp-ser3-foundation-4d746a0
+0x91c251	.rodata	data		node115-rust-literal-91c251|foundation/vendored-crates	9	node115-fp-ser3-foundation-4d746a0
 0x91c30a	.rodata	open	text		7	node115-foundation-config-read-50db530
 0x91c311	.rodata	open	text		1	node115-re012-admission-report-50e8d00
+0x91e248	.rodata	open	binary		1	node115-i3912-outcome-deploy-clone-units-52076d0
+0x91e53f	.rodata	open	text		1	node115-node115-json-record-writers-5184bc0
+0x91e568	.rodata	data		node115-i11363-dobj-w1-91e568|orderbook	1	node115-node115-json-record-writers-5184bc0
 0x924651	.rodata	open	text		1	node115-fp-w4-53d4eb0
 0x92466c	.rodata	data		node115-i11363-dobj-w1-92466c|foundation/vendored-crates	1	node115-fp-w4-53d4eb0
 0x924677	.rodata	data		node115-i11363-dobj-w1-924677|foundation/vendored-crates	1	node115-harness-rematch-03-53aa750
@@ -1674,6 +1707,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x9247cd	.rodata	data		node115-i11363-dobj-w1-9247cd|foundation/vendored-crates	1	node115-harness-rematch-03-53aa750
 0x9247d1	.rodata	data		node115-i11363-dobj-w1-9247d1|foundation/vendored-crates	1	node115-harness-rematch-03-53aa750
 0x9247d2	.rodata	data		node115-i11363-dobj-w1-9247d2|foundation/vendored-crates	1	node115-fp-w4-53d4eb0
+0x924c59	.rodata	open	text		1	node115-node115-l1map-hinted-visitors-597c960
 0x924ce4	.rodata	data		node115-rust-literal-924ce4|foundation	1	node115-fp-dbg-w1-foundation-53d5970
 0x924cf5	.rodata	data		node115-rust-literal-924cf5|foundation	1	node115-fp-dbg-w1-foundation-53d5bb0
 0x924d0a	.rodata	data		node115-i11363-dobj-w1-924d0a|consensus	2	node115-foundation-l1-map-serde-598e2f0
@@ -1683,7 +1717,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x924efc	.rodata	data		node115-rust-literal-924efc|foundation	2	node115-harness-rematch-01-535b0a0
 0x925483	.rodata	data		node115-i11363-dobj-w1-925483|l1-shared	1	node115-l1map-rmp2-598ef30
 0x92548a	.rodata	data		node115-i11363-dobj-w1-92548a|action-wire	9	node115-l1map-rmp-596af60
-0x925494	.rodata	data		node115-i11363-dobj-w1-925494|staking	2	node115-l1map-rmp-5971c50
+0x925494	.rodata	data		node115-i11363-dobj-w1-925494|staking	3	node115-l1map-rmp-5971c50
 0x9254dd	.rodata	open	text		1	node115-l1map-hinted-rows-59804d0
 0x927e80	.rodata	open	binary		1	node115-foundation-k-json-56183d0
 0x9299dc	.rodata	open	text		2	node115-foundation-k-json-56183d0
@@ -1721,7 +1755,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x93800f	.rodata	data		node115-i11363-dobj-w1-93800f|orderbook	4	node115-foundation-l1-map-serde-596c200
 0x9382b9	.rodata	open	text		1	node115-fp-foundation-cache-path-59429e0
 0x9382bc	.rodata	open	text		1	node115-fp-foundation-cache-path-5942c00
-0x9385ec	.rodata	data		node115-rust-literal-9385ec|foundation	473	node115-alt-decode1-5993140
+0x9385ec	.rodata	data		node115-rust-literal-9385ec|foundation	480	node115-alt-decode1-5993140
 0x938c14	.rodata	data		node115-rust-dispatch-938c14|foundation	1	elf-rmp-message-readers-59fed80
 0x938c40	.rodata	data		node115-rust-dispatch-938c14|foundation	1	elf-rmp-message-readers-59fed80
 0x938f54	.rodata	open	binary		1	node115-fp-listen-bind-5a2f550
@@ -1748,6 +1782,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x93e630	.rodata	data		node115-i11363-dobj-w1-93e630|action-wire	1	node115-p12-state-encode-5af8fd0
 0x93e633	.rodata	open	text		1	node115-p12-state-encode-5af8fd0
 0x93e70c	.rodata	data		node115-storage-literal-93e70c|storage	1	node115-re001-place-serialize-5b57620
+0x93eafc	.rodata	open	text		1	node115-list-writers-5afebd0
+0x93eb06	.rodata	open	text		1	node115-list-writers-5afebd0
 0x9439d0	.rodata	data		node115-i11363-dobj-w1-9439d0|foundation	1	node115-fde-twin-5c383f0
 0x943b20	.rodata	open	binary		1	node115-fde-twin-5c383f0
 0x94cd2d	.rodata	open	text		27	node115-fp-foundation-blocking-26a21b0
@@ -1755,14 +1791,16 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x14cb200	.text	code		node115-rsc-14cb200	1	node115-fp-foundation-panic-message-1561f10
 0x14ce4e0	.text	code		node115-fp-foundation-occurrences-14ce4e0	1	node115-fp-foundation-lock-release-156f3b0
 0x14ce560	.text	code		node115-fp-foundation-occurrences-14ce560	4	node115-foundation-lazy-count-154c0c0
-0x14ce760	.text	code		node115-fp-foundation-bucket-limited_display	15	node115-crit-ignores-15039e0
+0x14ce5e0	.text	code		node115-fde-twin-14ce5e0	2	node115-upload-signer-check-1506e40
+0x14ce660	.text	code		node115-fde-twin-14ce660	2	node115-upload-signer-check-1506e40
+0x14ce760	.text	code		node115-fp-foundation-bucket-limited_display	19	node115-crit-ignores-15039e0
 0x14ce960	.text	code		node115-fp-foundation-occurrences-14ce960	5	node115-foundation-lazy-count-154c0c0
-0x14fcb40	.text	code		node115-foundation-restart-14fcb40	11	node115-crit-ignores-15039e0
+0x14fcb40	.text	code		node115-foundation-restart-14fcb40	12	node115-crit-ignores-15039e0
 0x1500860	.text	code		node115-foundation-supervision-1500860	1	node115-fde-twin-14ce8e0
 0x1500880	.text	code		node115-fp-w4-1500880	1	node115-fp-lock-name-1551df0
 0x1500960	.text	code		node115-foundation-liner-1500960	4	node115-fde-twin-1536620
 0x150cfe0	.text	code		node115-fp-w4-150cfe0	1	node115-fp-node-checkpoint-1501af0
-0x150e1d0	.text	code		node115-foundation-daily-liner-150e1d0	1	node115-fp-foundation-daily-liner-150ce90
+0x150e1d0	.text	code		node115-foundation-daily-liner-150e1d0	3	node115-fp-foundation-daily-liner-150ce90
 0x1531e10	.text	code		node115-foundation-listing-1531e10	4	node115-foundation-curl-15354f0
 0x1534090	.text	code		node115-foundation-occurrences-1534090	1	node115-fp-foundation-occurrences-14ce560
 0x1534160	.text	code		node115-fp-w4-1534160	1	node115-fde-twin-14ce660
@@ -1783,7 +1821,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x15eac20	.text	code		node115-rsc-15eac20	2	node115-fde-twin-14ce5e0
 0x15eae30	.text	code		node115-rust-core-storage-retries-15eae30	5	node115-foundation-curl-output-1561bb0
 0x15eba90	.text	code		node115-w20-unattributed-a-15eba90	1	node115-fp-lock-name-1551df0
-0x15ebba0	.text	code		node115-sysroot-storage-shard-15ebba0	42	node115-fde-twin-15022a0
+0x15ebba0	.text	code		node115-sysroot-storage-shard-15ebba0	49	node115-fde-twin-15022a0
 0x16c7ba0	.text	code		node115-alt-seq-tuples-w2-16c7ba0	1	node115-xcopy-1740910
 0x16e4190	.text	code		node115-fde-twin-16e4190	1	node115-i3906-tld-16e5710
 0x173d540	.text	code		node115-alt-dupkey-w1-173d540	2	node115-fde-twin-17403d0
@@ -1849,7 +1887,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x4fcd700	.text	code		node115-ip-config-4fcd700	7	node115-foundation-config-read-50db530
 0x50d8cf0	.text	code		node115-alt-seq-tuples-w2-50d8cf0	1	node115-re012-admission-report-50e8d00
 0x5616320	.text	code		node115-abci-display-str-5616320	46	elf-rmp-action-readers-49f2b50
-0x57a6f70	.text	code		node115-upper-twin-57a6f70	6	elf-rmp-message-readers-4d46900
+0x57a6f70	.text	code		node115-upper-twin-57a6f70	5	elf-rmp-message-readers-4d46900
 0x57b97a0	.text	code		node115-rateconfig-57b97a0	3	node115-transport-p01-fmt-57d2f80
 0x58296a0	.text	code		node115-fp-foundation-lock-release-58296a0	49	node115-foundation-lock-sender-scope-4f1c5a0
 0x5829920	.text	code		node115-fp-foundation-lock-release-5829920	1	node115-fp-foundation-lock-release-4ecd950
@@ -1862,12 +1900,13 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x5cad750	.text	code		node115-std-5cad750	1	node115-fp-file-utils-1502b80
 0x5cad7a0	.text	code		node115-writer-5cad7a0	1	node115-fp-storage-retries-1561530
 0x5cdf410	.text	code		node115-receive-select-5cdf410	27	node115-fp-foundation-blocking-26a21b0
-0x63f8470	.data.rel.ro	data		node115-sysroot-data-63f8470|foundation/rust-std	1	node115-i3929-p01sec-14a1ed0
-0x63f85b0	.data.rel.ro	data		node115-foundation-deplocation-63f85b0|foundation/vendored-crates	1	node115-i3929-p01sec-14a1ed0
-0x63f85c8	.data.rel.ro	data		node115-foundation-deplocation-63f85c8|foundation/vendored-crates	1	node115-i3929-p01sec-14a1ed0
-0x63f85f8	.data.rel.ro	data		node115-foundation-deplocation-63f85f8|foundation/vendored-crates	1	node115-i3929-p01sec-14a1ed0
+0x63f8470	.data.rel.ro	data		node115-sysroot-data-63f8470|foundation/rust-std	2	node115-address-overlay-reader-14ae7a0
+0x63f85b0	.data.rel.ro	data		node115-foundation-deplocation-63f85b0|foundation/vendored-crates	2	node115-address-overlay-reader-14ae7a0
+0x63f85c8	.data.rel.ro	data		node115-foundation-deplocation-63f85c8|foundation/vendored-crates	2	node115-address-overlay-reader-14ae7a0
+0x63f85f8	.data.rel.ro	data		node115-foundation-deplocation-63f85f8|foundation/vendored-crates	2	node115-address-overlay-reader-14ae7a0
 0x63f8d30	.data.rel.ro	data		node115-fdc-once-vtable-63f8d30|foundation/rust-std	1	node115-i3906-liner-new-14c3b30
-0x63f8d58	.data.rel.ro	data		node115-foundation-deplocation-63f8d58|foundation/rust-std	1	node115-i3906-liner-new-14c3b30
+0x63f8d58	.data.rel.ro	data		node115-foundation-deplocation-63f8d58|foundation/rust-std	3	node115-i3906-liner-new-14c3b30
+0x63f8d70	.data.rel.ro	data		node115-fdc-once-vtable-63f8d70|foundation/rust-std	2	node115-upload-signer-check-1507680
 0x63f8db0	.data.rel.ro	data		node115-foundation-location-63f8db0|foundation	2	node115-i3906-lazy-mutex-run-2str-14c2b50
 0x63f8dc8	.data.rel.ro	data		node115-foundation-location-63f8dc8|foundation	1	node115-fp-foundation-bucket-last_bucket_start_time
 0x63f8de0	.data.rel.ro	data		node115-foundation-location-63f8de0|foundation	1	node115-foundation-stream-period-14c4770
@@ -1876,6 +1915,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x63f8e28	.data.rel.ro	data		node115-foundation-location-63f8e28|foundation	1	node115-i3906-liner-new-14c3b30
 0x63f8e60	.data.rel.ro	data		node115-fdc-single-slot-vtable-63f8e60|foundation/rust-core	1	node115-foundation-stream-period-14c4770
 0x63f8e80	.data.rel.ro	open	pointer and word		2	node115-fp-foundation-bucket-last_bucket_start_time
+0x63f9028	.data.rel.ro	data		node115-lib-deplocation-63f9028|l1-shared/rust-core	1	node115-upload-signer-count-14c2d90
 0x63fa498	.data.rel.ro	vtable		vtable 0x63fa498	10	node115-fde-twin-14ce5e0
 0x63fbd20	.data.rel.ro	data		node115-serde-expected-63fbd20|foundation/vendored-crates	1	node115-harness-rematch-05-1506ba0
 0x63fbf70	.data.rel.ro	open	str slice array		1	node115-i3906-crit-tracker-1549e20
@@ -1886,33 +1926,35 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x63fc160	.data.rel.ro	data		node115-foundation-deplocation-63fc160|foundation/vendored-crates	1	node115-foundation-log-handle-15a6510
 0x63fc1b8	.data.rel.ro	data		node115-foundation-location-63fc1b8|foundation	1	node115-foundation-critical-builder-150c020
 0x63fc1d0	.data.rel.ro	data		node115-foundation-location-63fc1d0|foundation	1	node115-foundation-critical-builder-150c020
-0x63fc200	.data.rel.ro	open	pointer and word		2	node115-foundation-critical-builder-150c020
-0x63fc210	.data.rel.ro	open	unrelocated words		2	node115-foundation-critical-builder-150c020
+0x63fc200	.data.rel.ro	data		node115-fdc-empty-hash-table-63fc200|foundation/rust-std	2	node115-foundation-critical-builder-150c020
+0x63fc210	.data.rel.ro	data		node115-fdc-empty-hash-table-63fc200|foundation/rust-std	2	node115-foundation-critical-builder-150c020
 0x63fc2f0	.data.rel.ro	data		node115-sysroot-data-63fc2f0|foundation/rust-std	1	node115-fp-w4-150cfe0
 0x63fc310	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fc310|foundation/rust-core	1	node115-fp-w4-150cfe0
 0x63fc330	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fc330|foundation/rust-core	1	node115-fp-w4-1500880
 0x63fc350	.data.rel.ro	data		node115-core-ref-debug-vtable-63fc350|foundation/rust-core	1	node115-fp-w4-1500880
 0x63fc660	.data.rel.ro	data		node115-foundation-deplocation-63fc660|foundation/vendored-crates	2	node115-i3929-p01cm-1509140
 0x63fc678	.data.rel.ro	data		node115-foundation-deplocation-63fc678|foundation/vendored-crates	2	node115-i3929-p01cm-1509140
+0x63fd638	.data.rel.ro	data		node115-l1-shared-deplocation-63fd638|l1-shared/rust-alloc	1	node115-upload-signer-count-14c2d90
 0x63fd730	.data.rel.ro	data		node115-foundation-deplocation-63fd730|foundation/rust-std	1	node115-foundation-production-1534ed0
 0x63fd760	.data.rel.ro	data		node115-lib-vtable-63fd760|foundation/rust-alloc	2	node115-foundation-curl-15354f0
 0x63fd790	.data.rel.ro	data		node115-foundation-location-63fd790|foundation	2	node115-foundation-curl-15354f0
 0x63fd838	.data.rel.ro	data		node115-lib-vtable-63fd838|foundation/rust-std	1	node115-foundation-production-1534ed0
+0x63fd870	.data.rel.ro	data		node115-l1-shared-deplocation-63fd870|l1-shared/rust-alloc	1	node115-upload-signer-count-14c2d90
 0x63fd8f0	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fd8f0|foundation/vendored-crates	1	node115-fp-w4-1534160
 0x63fd910	.data.rel.ro	data		node115-core-ref-debug-vtable-63fd910|foundation/rust-core	1	node115-fp-w4-1534160
 0x63fdad0	.data.rel.ro	data		node115-foundation-deplocation-63fdad0|foundation/rust-std	8	node115-constants-replica-bucket-lookup-154aa00
 0x63fdae8	.data.rel.ro	data		node115-fdc-once-vtable-63fdae8|foundation/rust-std	2	node115-fp-foundation-lock-edges-154b3b0
-0x63fdb10	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-foundation-start-grace-1547310
+0x63fdb10	.data.rel.ro	data		node115-fdc-once-vtable-63fdb10|foundation/rust-std	1	node115-foundation-start-grace-1547310
 0x63fdb38	.data.rel.ro	data		node115-fdc-once-vtable-63fdb38|foundation/rust-std	3	node115-constants-replica-bucket-lookup-154aa00
 0x63fdb88	.data.rel.ro	data		node115-fdc-once-vtable-63fdb88|foundation/rust-std	2	node115-fp-lock-name-1551df0
-0x63fdbb0	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-foundation-daily-open-1546700
+0x63fdbb0	.data.rel.ro	data		node115-fdc-once-vtable-63fdbb0|foundation/rust-std	1	node115-foundation-daily-open-1546700
 0x63fdbf0	.data.rel.ro	data		node115-foundation-location-63fdbf0|foundation	1	node115-foundation-hourly-switch-1546000
 0x63fdc08	.data.rel.ro	data		node115-foundation-location-63fdc08|foundation	1	node115-foundation-daily-open-1546700
 0x63fdc38	.data.rel.ro	data		node115-foundation-location-63fdc38|foundation	2	node115-foundation-ema-lookup-5a327a0
 0x63fdc68	.data.rel.ro	data		node115-foundation-location-63fdc68|foundation	1	node115-fp-w4-15472b0
 0x63fdc80	.data.rel.ro	data		node115-foundation-location-63fdc80|foundation	1	node115-fp-w4-15472b0
-0x63fdc98	.data.rel.ro	open	pointer and word		1	node115-i3917-foundation-lazy-lock-map-init-154d2a0
-0x63fdca8	.data.rel.ro	open	unrelocated words		1	node115-i3917-foundation-lazy-lock-map-init-154d2a0
+0x63fdc98	.data.rel.ro	data		node115-fdc-empty-hash-table-63fdc98|foundation/rust-std	1	node115-i3917-foundation-lazy-lock-map-init-154d2a0
+0x63fdca8	.data.rel.ro	data		node115-fdc-empty-hash-table-63fdc98|foundation/rust-std	1	node115-i3917-foundation-lazy-lock-map-init-154d2a0
 0x63fdcb8	.data.rel.ro	open	str slice array		1	node115-foundation-publisher-role-path-1549610
 0x63fdcc8	.data.rel.ro	data		node115-foundation-location-63fdcc8|foundation	2	node115-i3906-crit-tracker-1549e20
 0x63fdd40	.data.rel.ro	data		node115-foundation-location-63fdd40|foundation	1	node115-foundation-api-154afa0
@@ -1920,9 +1962,9 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x63fddc0	.data.rel.ro	data		node115-foundation-location-63fddc0|foundation	1	node115-foundation-critical-operation-1544990
 0x63fddd8	.data.rel.ro	open	pointer and word		3	node115-foundation-hourly-switch-1546000
 0x63fddf8	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fddf8|foundation	3	node115-fp-w4-1544000
-0x63fde18	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-fp-w4-1544000
+0x63fde18	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fde18|foundation/rust-core	1	node115-fp-w4-1544000
 0x63fde50	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fde50|foundation	3	node115-fp-w4-15440e0
-0x63fde70	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-fp-w4-1552430
+0x63fde70	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fde70|foundation/rust-core	1	node115-fp-w4-1552430
 0x63fde90	.data.rel.ro	data		node115-core-ref-debug-vtable-63fde90|foundation/rust-core	1	node115-fp-w4-1552430
 0x63fdeb0	.data.rel.ro	vtable		vtable 0x63fdeb0	1	node115-fp-w4-15527d0
 0x63fdee8	.data.rel.ro	vtable		vtable 0x63fdee8	2	node115-fp-w4-1544270
@@ -1934,8 +1976,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x63fdfa8	.data.rel.ro	vtable		vtable 0x63fdfa8	1	node115-fp-w4-15441c0
 0x63fdfc8	.data.rel.ro	data		node115-fdc-single-slot-vtable-63fdfc8|foundation	1	node115-fp-w4-15441c0
 0x63fdfe8	.data.rel.ro	vtable		vtable 0x63fdfe8	1	node115-fp-w4-15441c0
-0x63fe250	.data.rel.ro	data		node115-storage-relro-63fe250|storage/rust-std	31	node115-fde-twin-15609d0
-0x63fe278	.data.rel.ro	data		node115-storage-relro-63fe278|storage/rust-std	35	node115-fde-twin-15609d0
+0x63fe250	.data.rel.ro	data		node115-storage-relro-63fe250|storage/rust-std	34	node115-fde-twin-15609d0
+0x63fe278	.data.rel.ro	data		node115-storage-relro-63fe278|storage/rust-std	38	node115-fde-twin-15609d0
 0x63fe290	.data.rel.ro	data		node115-fdc-once-vtable-63fe290|foundation/rust-std	1	node115-fp-foundation-occurrences-1563d10
 0x63fe2e0	.data.rel.ro	data		node115-fdc-once-vtable-63fe2e0|foundation/rust-std	1	node115-fp-foundation-disk-155fae0
 0x63fe308	.data.rel.ro	data		node115-fdc-once-vtable-63fe308|foundation/rust-std	3	node115-foundation-binary-path-1564870
@@ -1964,13 +2006,16 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x63fe860	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-fp-foundation-calendar-hour-1567ad0
 0x63fe8c0	.data.rel.ro	open	pointer and word		1	node115-fp-foundation-pool-1563a60
 0x63fe8e0	.data.rel.ro	open	pointer and word		2	node115-fp-foundation-calendar-hour-1567ad0
+0x63fef78	.data.rel.ro	data		node115-fdc-once-vtable-63fef78|foundation/rust-std	4	node115-signed-indexed-download-1585990
+0x63fefa0	.data.rel.ro	data		node115-lib-deplocation-63fefa0|foundation/rust-std	4	node115-signed-indexed-download-1585990
 0x63ff108	.data.rel.ro	data		node115-foundation-location-63ff108|foundation	1	node115-foundation-wallet-result-1588750
 0x63ff158	.data.rel.ro	open	pointer and word		1	node115-foundation-wallet-result-1588750
 0x63ff260	.data.rel.ro	data		node115-foundation-deplocation-63ff260|foundation/vendored-crates	1	node115-i3929-p01sec-157ef70
+0x63ff610	.data.rel.ro	open	pointer array		4	node115-signed-indexed-download-1585990
 0x63ff978	.data.rel.ro	data		node115-lib-vtable-63ff978|foundation/rust-alloc	1	node115-p01-url-origin-15a05e0
 0x63ff9c0	.data.rel.ro	data		node115-foundation-location-63ff9c0|foundation	1	node115-p01-http-client-new-15a02d0
-0x63ffd10	.data.rel.ro	open	pointer and word		1	node115-foundation-log-handle-15a6510
-0x63ffd20	.data.rel.ro	open	unrelocated words		1	node115-foundation-log-handle-15a6510
+0x63ffd10	.data.rel.ro	data		node115-fdc-empty-hash-table-63ffd10|foundation/rust-std	1	node115-foundation-log-handle-15a6510
+0x63ffd20	.data.rel.ro	data		node115-fdc-empty-hash-table-63ffd10|foundation/rust-std	1	node115-foundation-log-handle-15a6510
 0x63ffd30	.data.rel.ro	data		node115-foundation-location-63ffd30|foundation	1	node115-foundation-log-handle-15a6510
 0x63ffe20	.data.rel.ro	open	pointer and word		1	node115-p01-http-client-new-15a02d0
 0x63ffe60	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-foundation-log-handle-15a6510
@@ -2006,7 +2051,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6402e28	.data.rel.ro	data		node115-foundation-deplocation-6402e28|foundation/vendored-crates	1	node115-foundation-wallet-result-1588750
 0x6403fc0	.data.rel.ro	open	pointer array		3	node115-harness-rematch-03-2691610
 0x6404008	.data.rel.ro	open	pointer array		3	node115-harness-rematch-03-2691610
-0x6407830	.data.rel.ro	data		node115-foundation-deplocation-6407830|foundation/rust-core	19	node115-l1map-debug-4e03720
+0x6407830	.data.rel.ro	data		node115-foundation-deplocation-6407830|foundation/rust-core	22	node115-l1map-debug-4e03720
 0x64078f8	.data.rel.ro	data		node115-serialization-diagnostics-64078f8|serialization/rust-core	5	node115-fp-dbg-w1-foundation-243c1b0
 0x6407988	.data.rel.ro	data		node115-sysroot-data-6407988|foundation/rust-core	2	node115-fp-w4-1544270
 0x6407ac8	.data.rel.ro	data		node115-foundation-deplocation-6407ac8|foundation/rust-core	1	node115-foundation-build-mode-arguments-1568de0
@@ -2104,7 +2149,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x642b578	.data.rel.ro	data		node115-foundation-expected-str-642b578|foundation	2	node115-deps-wave-content-20e9bd0
 0x642c100	.data.rel.ro	data		node115-vaults-relro-642c100|foundation/vendored-crates	2	node115-deps-wave-content-20e9bd0
 0x642c1b0	.data.rel.ro	data		node115-foundation-deplocation-642c1b0|foundation/vendored-crates	2	node115-deps-wave-content-20e9bd0
-0x642e2b8	.data.rel.ro	data		node115-foundation-deplocation-642e2b8|foundation/vendored-crates	225	elf-rmp-action-readers-1865e30
+0x642e2b8	.data.rel.ro	data		node115-foundation-deplocation-642e2b8|foundation/vendored-crates	227	elf-rmp-action-readers-1865e30
 0x642e378	.data.rel.ro	data		node115-qty-expected-642e378|assets	1	node115-harness-rematch-01-23bd0e0
 0x642e398	.data.rel.ro	data		node115-qty-expected-642e398|assets	1	node115-harness-rematch-01-23bcd00
 0x642e3f8	.data.rel.ro	data		node115-qty-expected-642e3f8|assets	1	node115-harness-rematch-01-23bcf50
@@ -2140,7 +2185,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6433540	.data.rel.ro	data		node115-fdc-expected-vtable-6433540|action-wire/rust-core	1	node115-re012-admission-report-25f1b40
 0x6433610	.data.rel.ro	data		node115-foundation-deplocation-6433610|foundation/vendored-crates	3	node115-harness-rematch-01-25d70f0
 0x6433888	.data.rel.ro	vtable		vtable 0x6433888	22	node115-fde-twin-25ffc90
-0x6433bb0	.data.rel.ro	data		node115-foundation-deplocation-6433bb0|foundation/vendored-crates	5	node115-fp-ser3-foundation-2754910
+0x6433bb0	.data.rel.ro	data		node115-foundation-deplocation-6433bb0|foundation/vendored-crates	6	node115-fp-ser3-foundation-2754910
 0x6433be0	.data.rel.ro	data		node115-foundation-deplocation-6433be0|foundation/vendored-crates	1	node115-re008-commit-report-25f31e0
 0x6433bf8	.data.rel.ro	data		node115-foundation-deplocation-6433bf8|foundation/vendored-crates	1	node115-re008-commit-report-25f2170
 0x6433c58	.data.rel.ro	data		node115-foundation-deplocation-6433c58|foundation/vendored-crates	1	node115-harness-rematch-01-25dfb60
@@ -2312,8 +2357,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x643ae90	.data.rel.ro	data		node115-vaults-relro-643ae90|exchange	1	node115-json-nbr-27b5d70
 0x643b5b0	.data.rel.ro	data		node115-fdc-single-slot-vtable-643b5b0|foundation/rust-core	1	node115-fp-w4-27724e0
 0x643b5d0	.data.rel.ro	data		node115-core-ref-debug-vtable-643b5d0|foundation/rust-core	1	node115-fp-w4-27724e0
-0x643b6a0	.data.rel.ro	data		node115-foundation-deplocation-643b6a0|foundation/vendored-crates	2	node115-p12-state-encode-275de80
-0x643b6d0	.data.rel.ro	data		node115-foundation-deplocation-643b6d0|foundation/vendored-crates	3	node115-fp-ser3-foundation-2754910
+0x643b6a0	.data.rel.ro	data		node115-foundation-deplocation-643b6a0|foundation/vendored-crates	3	node115-node115-json-record-writers-2756cb0
+0x643b6d0	.data.rel.ro	data		node115-foundation-deplocation-643b6d0|foundation/vendored-crates	4	node115-fp-ser3-foundation-2754910
 0x643e1b8	.data.rel.ro	open	str slice array		1	node115-harness-rematch-01-2895850
 0x643e218	.data.rel.ro	open	str slice array		1	node115-alt-decode13-27b9da0
 0x643f1a8	.data.rel.ro	data		node115-vaults-relro-643f1a8|action-wire	1	node115-p02-decode-27a9840
@@ -2332,7 +2377,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6443de8	.data.rel.ro	data		node115-foundation-location-6443de8|foundation	77	node115-fp-foundation-lock-info-29d2110
 0x6443e00	.data.rel.ro	data		node115-foundation-location-6443e00|foundation	1	node115-fp-foundation-lock-release-26e2610
 0x6444038	.data.rel.ro	data		node115-fdc-single-slot-vtable-6444038|foundation	3	node115-fp-w4-29af520
-0x6444058	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-fp-w4-29af7e0
+0x6444058	.data.rel.ro	data		node115-fdc-single-slot-vtable-6444058|foundation/rust-core	1	node115-fp-w4-29af7e0
 0x6444230	.data.rel.ro	data		node115-foundation-deplocation-6444230|foundation/vendored-crates	5	node115-fp-foundation-blocking-26a21b0
 0x64442a8	.data.rel.ro	data		node115-fdc-single-slot-vtable-64442a8|foundation/rust-core	1	node115-fp-w4-2a01560
 0x64442c8	.data.rel.ro	data		node115-core-ref-debug-vtable-64442c8|foundation/rust-core	1	node115-fp-w4-2a01560
@@ -2343,8 +2388,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6444dd8	.data.rel.ro	data		node115-fdc-single-slot-vtable-6444dd8|foundation	1	node115-fp-w4-29af630
 0x6444df8	.data.rel.ro	vtable		vtable 0x6444df8	1	node115-fp-w4-29af630
 0x6445578	.data.rel.ro	data		node115-foundation-deplocation-6445578|foundation/vendored-crates	2	node115-harness-rematch-01-29a0eb0
-0x6445938	.data.rel.ro	data		node115-foundation-deplocation-6445938|foundation/vendored-crates	82	node115-alt-dupkey-w1-2b4d300
-0x64459b0	.data.rel.ro	data		node115-foundation-deplocation-64459b0|foundation/vendored-crates	82	node115-alt-dupkey-w1-2b4d300
+0x6445938	.data.rel.ro	data		node115-foundation-deplocation-6445938|foundation/vendored-crates	84	node115-alt-dupkey-w1-2b4d300
+0x64459b0	.data.rel.ro	data		node115-foundation-deplocation-64459b0|foundation/vendored-crates	84	node115-alt-dupkey-w1-2b4d300
 0x6445c40	.data.rel.ro	data		node115-foundation-deplocation-6445c40|foundation/rust-core	1	node115-fp-listen-bind-2a90a50
 0x6447110	.data.rel.ro	data		node115-foundation-location-6447110|foundation	1	node115-fp-listen-bind-2a90a50
 0x6447158	.data.rel.ro	data		node115-foundation-location-6447158|foundation	1	node115-xcopy-2a91280
@@ -2357,8 +2402,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6447250	.data.rel.ro	open	pointer and word		1	node115-fp-lu-boxed-spawn-2a910c0
 0x64472a0	.data.rel.ro	data		node115-foundation-location-64472a0|foundation	1	node115-xcopy-2a91280
 0x64472b8	.data.rel.ro	data		node115-foundation-location-64472b8|foundation	1	node115-xcopy-2a91280
-0x644a810	.data.rel.ro	open	pointer and word		81	node115-alt-dupkey-w1-2b4d300
-0x644a820	.data.rel.ro	open	unrelocated words		81	node115-alt-dupkey-w1-2b4d300
+0x644a810	.data.rel.ro	data		node115-fdc-empty-hash-table-644a810|foundation/rust-std	83	node115-alt-dupkey-w1-2b4d300
+0x644a820	.data.rel.ro	data		node115-fdc-empty-hash-table-644a810|foundation/rust-std	83	node115-alt-dupkey-w1-2b4d300
 0x644b108	.data.rel.ro	data		node115-foundation-deplocation-644b108|foundation/rust-core	1	node115-fp-listen-bind-2c7f360
 0x644b120	.data.rel.ro	data		node115-sysroot-data-644b120|foundation/rust-std	8	elf-rmp-action-readers-17b3720
 0x644d330	.data.rel.ro	open	str slice array		2	node115-dcopy-279a260
@@ -2577,7 +2622,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64714d8	.data.rel.ro	data		node115-serde-expected-64714d8|foundation/vendored-crates	2	node115-deps-wave-content-39e6e40
 0x6472e98	.data.rel.ro	data		node115-foundation-expected-str-6472e98|foundation	2	node115-deps-wave-content-39e6e40
 0x6473b80	.data.rel.ro	data		node115-vaults-relro-6473b80|foundation/vendored-crates	2	node115-deps-wave-content-39e6e40
-0x6473f88	.data.rel.ro	data		node115-foundation-deplocation-6473f88|foundation/vendored-crates	220	elf-rmp-action-readers-2fed650
+0x6473f88	.data.rel.ro	data		node115-foundation-deplocation-6473f88|foundation/vendored-crates	221	elf-rmp-action-readers-2fed650
 0x6473fa0	.data.rel.ro	data		node115-foundation-deplocation-6473fa0|foundation/vendored-crates	2	node115-deps-wave-content-39e6e40
 0x6474938	.data.rel.ro	data		node115-qty-expected-6474938|assets	1	node115-harness-rematch-01-3bd0170
 0x6474bb8	.data.rel.ro	data		node115-qty-expected-6474bb8|assets	1	node115-harness-rematch-01-3bd0610
@@ -2592,9 +2637,9 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6479770	.data.rel.ro	data		node115-foundation-deplocation-6479770|foundation/vendored-crates	1	node115-harness-rematch-01-3c46c50
 0x6479d30	.data.rel.ro	data		node115-foundation-deplocation-6479d30|foundation/vendored-crates	1	node115-harness-rematch-01-3d52b90
 0x6479dd8	.data.rel.ro	data		node115-foundation-deplocation-6479dd8|foundation/vendored-crates	1	node115-harness-rematch-01-3d52b90
-0x647a820	.data.rel.ro	data		node115-foundation-deplocation-647a820|foundation/vendored-crates	83	node115-alt-dupkey-w1-46f9e30
-0x647a910	.data.rel.ro	data		node115-foundation-deplocation-647a910|foundation/vendored-crates	83	node115-alt-dupkey-w1-46f9e30
-0x647b348	.data.rel.ro	data		node115-bridge-length-647b348|bridge/vendored-crates	23	node115-abci-tracker-json-36784f0
+0x647a820	.data.rel.ro	data		node115-foundation-deplocation-647a820|foundation/vendored-crates	84	node115-alt-dupkey-w1-46f9e30
+0x647a910	.data.rel.ro	data		node115-foundation-deplocation-647a910|foundation/vendored-crates	84	node115-alt-dupkey-w1-46f9e30
+0x647b348	.data.rel.ro	data		node115-bridge-length-647b348|bridge/vendored-crates	24	node115-abci-tracker-json-36784f0
 0x647b630	.data.rel.ro	open	str slice array		1	node115-fp-elf-json-struct-reader-4111ac0
 0x647b6b0	.data.rel.ro	open	str slice array		1	node115-fp-elf-json-struct-reader-3fdf7c0
 0x647b780	.data.rel.ro	data		node115-foundation-expected-str-647b780|foundation	1	node115-fp-elf-json-struct-reader-40a1400
@@ -2616,7 +2661,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x647dcb8	.data.rel.ro	data		node115-foundation-location-647dcb8|foundation	22	node115-fp-wallet-result-43d0cc0
 0x647dcd0	.data.rel.ro	open	pointer and word		22	node115-fp-wallet-result-43d0cc0
 0x647dd08	.data.rel.ro	data		node115-foundation-deplocation-647dd08|foundation/vendored-crates	95	node115-dcopy-37494b0
-0x647dd78	.data.rel.ro	data		node115-vaults-relro-647dd78|foundation	6	node115-abci-tracker-json-36784f0
+0x647dd68	.data.rel.ro	data		node115-vaults-relro-647dd68|action-wire	1	node115-node115-json-unit-enum-reader-420aa40
+0x647dd78	.data.rel.ro	data		node115-vaults-relro-647dd78|foundation	7	node115-abci-tracker-json-36784f0
 0x647f5d0	.data.rel.ro	data		node115-foundation-deplocation-647f5d0|foundation/vendored-crates	38	node115-fp-elf-json-struct-reader-3fb2b50
 0x647f5e8	.data.rel.ro	data		node115-foundation-deplocation-647f5e8|foundation/vendored-crates	38	node115-fp-elf-json-struct-reader-3fb2b50
 0x647f6e0	.data.rel.ro	data		node115-fdc-expected-vtable-647f6e0|evm	1	node115-fp-elf-json-struct-reader-3fdede0
@@ -2661,15 +2707,17 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6482cb8	.data.rel.ro	data		node115-qty-expected-6482cb8|assets	1	node115-harness-rematch-01-434eb30
 0x6482df8	.data.rel.ro	data		node115-qty-expected-6482df8|assets	1	node115-json-size-readers-4217050
 0x6482f58	.data.rel.ro	data		node115-qty-expected-6482f58|assets	1	node115-json-size-readers-4216900
+0x6483c28	.data.rel.ro	open	str slice array		1	node115-node115-json-unit-enum-reader-420aa40
 0x6483d98	.data.rel.ro	data		node115-i11363-dobj-w1-6483d98|risk	1	node115-alt-decode7-374f7b0
 0x6484010	.data.rel.ro	data		node115-fdc-once-vtable-6484010|foundation/rust-std	2	node115-fp-foundation-bucket-run-422cff0
 0x6484038	.data.rel.ro	data		node115-foundation-deplocation-6484038|foundation/rust-std	2	node115-fp-foundation-bucket-run-422cff0
 0x64840b8	.data.rel.ro	data		node115-foundation-location-64840b8|foundation	2	node115-fp-foundation-bucket-run-422cff0
-0x6484240	.data.rel.ro	data		node115-foundation-deplocation-6484240|foundation/vendored-crates	5	node115-harness-rematch-05-420da50
-0x6484870	.data.rel.ro	data		node115-foundation-deplocation-6484870|foundation/vendored-crates	3	node115-fp-ser2-foundation-4229a80
-0x6484888	.data.rel.ro	data		node115-foundation-deplocation-6484888|foundation/vendored-crates	4	node115-fp-ser2-foundation-4229a80
+0x6484240	.data.rel.ro	data		node115-foundation-deplocation-6484240|foundation/vendored-crates	7	node115-harness-rematch-05-420da50
+0x6484870	.data.rel.ro	data		node115-foundation-deplocation-6484870|foundation/vendored-crates	4	node115-fp-ser2-foundation-4229a80
+0x6484888	.data.rel.ro	data		node115-foundation-deplocation-6484888|foundation/vendored-crates	5	node115-fp-ser2-foundation-4229a80
 0x6484f10	.data.rel.ro	data		node115-serde-json-location-6484f10|foundation/vendored-crates	2	node115-json-size-readers-4216900
 0x6484f28	.data.rel.ro	data		node115-serde-json-location-6484f28|foundation/vendored-crates	2	node115-json-size-readers-4216900
+0x6484f40	.data.rel.ro	data		node115-serde-json-location-6484f40|foundation/vendored-crates	2	node115-node115-json-unit-enum-reader-420aa40
 0x6487a18	.data.rel.ro	data		node115-foundation-deplocation-6487a18|foundation/vendored-crates	1	node115-harness-rematch-01-434eb30
 0x6487d80	.data.rel.ro	data		node115-foundation-deplocation-6487d80|foundation/vendored-crates	1	node115-harness-rematch-01-434eb30
 0x6487d98	.data.rel.ro	data		node115-foundation-deplocation-6487d98|foundation/vendored-crates	1	node115-harness-rematch-01-434eb30
@@ -2688,8 +2736,8 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x648f350	.data.rel.ro	data		node115-foundation-deplocation-648f350|foundation/rust-alloc	12	node115-fp-foundation-l1map-iter-45050e0
 0x648f4e0	.data.rel.ro	data		node115-foundation-deplocation-648f4e0|foundation/vendored-crates	2	node115-fp-foundation-overflow-event-4524c20
 0x648f540	.data.rel.ro	data		node115-sysroot-data-648f540|foundation/rust-std	6	node115-harness-rematch-01-3669690
-0x648f9c8	.data.rel.ro	open	pointer and word		83	node115-alt-dupkey-w1-46f9e30
-0x648f9d8	.data.rel.ro	open	unrelocated words		83	node115-alt-dupkey-w1-46f9e30
+0x648f9c8	.data.rel.ro	data		node115-fdc-empty-hash-table-648f9c8|foundation/rust-std	84	node115-alt-dupkey-w1-46f9e30
+0x648f9d8	.data.rel.ro	data		node115-fdc-empty-hash-table-648f9c8|foundation/rust-std	84	node115-alt-dupkey-w1-46f9e30
 0x64915e8	.data.rel.ro	open	str slice array		1	node115-harness-rematch-01-469b8c0
 0x6491e68	.data.rel.ro	open	str slice array		1	node115-foundation-rmp-hint-staking-3738310
 0x6491fa8	.data.rel.ro	data		node115-vaults-relro-6491fa8|action-wire	2	node115-harness-rematch-features-3669b70
@@ -2697,13 +2745,13 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6493818	.data.rel.ro	data		node115-foundation-deplocation-6493818|foundation/vendored-crates	1	node115-harness-rematch-01-46d4df0
 0x6493860	.data.rel.ro	data		node115-foundation-deplocation-6493860|foundation/vendored-crates	2	node115-pretty-leg-maps-46dff30
 0x6493890	.data.rel.ro	data		node115-foundation-deplocation-6493890|foundation/vendored-crates	2	node115-pretty-leg-maps-46dff30
-0x6493ad0	.data.rel.ro	data		node115-foundation-deplocation-6493ad0|foundation/vendored-crates	3	node115-fp-ser3-foundation-420b1a0
+0x6493ad0	.data.rel.ro	data		node115-foundation-deplocation-6493ad0|foundation/vendored-crates	4	node115-fp-ser3-foundation-420b1a0
 0x6494308	.data.rel.ro	data		node115-foundation-deplocation-6494308|foundation/vendored-crates	1	node115-harness-rematch-01-46d4df0
 0x6496410	.data.rel.ro	vtable		vtable 0x6496410	6	node115-fde-twin-4769ef0
 0x6496440	.data.rel.ro	data		node115-foundation-deplocation-6496440|foundation/rust-std	1	node115-fp-foundation-lock-release-4787f20
 0x64964b8	.data.rel.ro	data		node115-foundation-location-64964b8|foundation	1	node115-fp-foundation-lock-release-4787f20
 0x6496618	.data.rel.ro	data		node115-fdc-single-slot-vtable-6496618|foundation	3	node115-fp-w4-4772eb0
-0x6496638	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-fp-w4-4772eb0
+0x6496638	.data.rel.ro	data		node115-fdc-single-slot-vtable-6496638|foundation/rust-core	1	node115-fp-w4-4772eb0
 0x6496658	.data.rel.ro	data		node115-fdc-single-slot-vtable-6496658|foundation	3	node115-fp-w4-4773140
 0x6496678	.data.rel.ro	open	vtable-shaped, no drop, not listed		2	node115-fp-w4-47732d0
 0x6496698	.data.rel.ro	data		node115-core-ref-debug-vtable-6496698|foundation/rust-core	2	node115-fp-w4-47732d0
@@ -2717,9 +2765,9 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64973a8	.data.rel.ro	data		node115-foundation-location-64973a8|foundation	1	node115-fp-foundation-bucket-run-4780430
 0x6497428	.data.rel.ro	open	pointer and word		1	node115-fp-i3906-w2-lu-spawn-traffic-logger-4780990
 0x6497698	.data.rel.ro	open	pointer and word		1	node115-fp-i3906-w2-lu-spawn-lz4-stats-47833c0
-0x6497718	.data.rel.ro	data		node115-sysroot-data-6497718|foundation/rust-std	38	elf-rmp-action-readers-47a9900
+0x6497718	.data.rel.ro	data		node115-sysroot-data-6497718|foundation/rust-std	39	elf-rmp-action-readers-47a9900
 0x64978f0	.data.rel.ro	open	pointer and word		1	node115-owned-tree-48184a0
-0x64978f8	.data.rel.ro	data		node115-bridge-length-64978f8|bridge/vendored-crates	32	elf-rmp-action-readers-483a5f0
+0x64978f8	.data.rel.ro	data		node115-bridge-length-64978f8|bridge/vendored-crates	31	elf-rmp-action-readers-483a5f0
 0x64979b8	.data.rel.ro	open	str slice array		1	elf-rmp-message-readers-4973dc0
 0x6497bd8	.data.rel.ro	data		node115-i11363-dobj-w1-6497bd8|foundation/vendored-crates	1	node115-signature-visit-seq-47e0b10
 0x6497c08	.data.rel.ro	open	str slice array		1	elf-rmp-message-readers-47e1260
@@ -2730,7 +2778,6 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x6497dd8	.data.rel.ro	data		node115-vaults-relro-6497dd8|foundation	1	node115-fp-elf-rmp-struct-reader-47ea590
 0x6497e08	.data.rel.ro	data		node115-vaults-relro-6497e08|foundation	1	elf-rmp-message-readers-47eb880
 0x6497e18	.data.rel.ro	open	pointer and word		1	node115-user-state-visit-seq-47eba60
-0x64996e8	.data.rel.ro	open	str slice array		1	node115-harness-rematch-06-4801c00
 0x64997d8	.data.rel.ro	data		node115-foundation-expected-str-64997d8|foundation	1	node115-fp-elf-rmp-struct-reader-480cfd0
 0x64999d8	.data.rel.ro	open	str slice array		1	node115-owned-tree-48184a0
 0x6499ce8	.data.rel.ro	data		node115-vaults-relro-6499ce8|foundation	2	elf-rmp-action-readers-483a5f0
@@ -2750,20 +2797,20 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x649a408	.data.rel.ro	data		node115-foundation-deplocation-649a408|foundation/vendored-crates	9	elf-rmp-action-readers-4a91120
 0x649a528	.data.rel.ro	data		node115-foundation-deplocation-649a528|foundation/rust-alloc	4	node115-fp-foundation-map-removal-4da86a0
 0x649a9b8	.data.rel.ro	data		node115-fdc-expected-vtable-649a9b8|risk	3	elf-rmp-message-readers-4d46900
-0x649ae78	.data.rel.ro	data		node115-vaults-relro-649ae78|foundation/vendored-crates	1	node115-harness-rematch-06-4801c00
+0x649c418	.data.rel.ro	data		node115-i11363-dobj-w1-649c418|risk	1	node115-node115-l1map-hinted-optional-rows-597ae30
 0x649cbf0	.data.rel.ro	data		node115-foundation-location-649cbf0|foundation	6	node115-alt-l1map-rows-4dbe1e0
 0x649cc08	.data.rel.ro	data		node115-foundation-location-649cc08|foundation	91	node115-alt-l1map-insert-4dce8b0
 0x649cc20	.data.rel.ro	data		node115-foundation-location-649cc20|foundation	6	node115-fp-foundation-map-removal-4da86a0
 0x649cca0	.data.rel.ro	open	str slice array		1	node115-foundation-formatted-entry-4da5d60
-0x649cd88	.data.rel.ro	data		node115-foundation-deplocation-649cd88|foundation/rust-alloc	4	node115-fp-abci-history-split-off-4de5ad0
+0x649cd88	.data.rel.ro	data		node115-foundation-deplocation-649cd88|foundation/rust-alloc	5	node115-foundation-history-split-4de4a60
 0x649ce38	.data.rel.ro	data		node115-foundation-deplocation-649ce38|foundation/vendored-crates	2	node115-fp-small-map-json-w4-4daad30
 0x649ceb0	.data.rel.ro	data		node115-foundation-deplocation-649ceb0|foundation/vendored-crates	1	node115-fp-ser3-foundation-4d9cd40
 0x649cec8	.data.rel.ro	data		node115-foundation-deplocation-649cec8|foundation/vendored-crates	3	node115-fp-ser3-foundation-4d746a0
-0x649cef8	.data.rel.ro	data		node115-foundation-deplocation-649cef8|foundation/vendored-crates	196	elf-rmp-action-readers-483a5f0
+0x649cef8	.data.rel.ro	data		node115-foundation-deplocation-649cef8|foundation/vendored-crates	217	elf-rmp-action-readers-483a5f0
 0x649cf10	.data.rel.ro	data		node115-foundation-deplocation-649cf10|foundation/vendored-crates	2	node115-fp-small-map-json-w4-4daad30
 0x649cf28	.data.rel.ro	data		node115-foundation-deplocation-649cf28|foundation/vendored-crates	2	node115-fp-small-map-json-w4-4daad30
-0x649d610	.data.rel.ro	open	pointer and word		31	node115-fx-keyed-map-4edd1e0
-0x649d620	.data.rel.ro	open	vtable-shaped, no drop, not listed		31	node115-fx-keyed-map-4edd1e0
+0x649d610	.data.rel.ro	data		node115-fdc-empty-hash-table-649d610|foundation/rust-std	56	node115-fx-keyed-map-4edd1e0
+0x649d620	.data.rel.ro	data		node115-fdc-empty-hash-table-649d610|foundation/rust-std	56	node115-fx-keyed-map-4edd1e0
 0x649daa0	.data.rel.ro	data		node115-lib-vtable-649daa0|foundation/rust-alloc	2	node115-foundation-curl-4e4bdb0
 0x649dae8	.data.rel.ro	data		node115-foundation-location-649dae8|foundation	1	node115-fp-foundation-zip-4e44ef0
 0x649db00	.data.rel.ro	data		node115-foundation-location-649db00|foundation	22	node115-fp-foundation-blocking-4e452c0
@@ -2780,7 +2827,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x649f900	.data.rel.ro	data		node115-foundation-location-649f900|foundation	48	node115-foundation-lock-sender-scope-4f1c5a0
 0x649f918	.data.rel.ro	data		node115-foundation-location-649f918|foundation	1	node115-fp-foundation-lock-release-4ecd950
 0x649fad0	.data.rel.ro	data		node115-fdc-single-slot-vtable-649fad0|foundation	3	node115-fp-w4-4f0da40
-0x649faf0	.data.rel.ro	open	vtable-shaped, no drop, not listed		1	node115-fp-w4-4f0da40
+0x649faf0	.data.rel.ro	data		node115-fdc-single-slot-vtable-649faf0|foundation/rust-core	1	node115-fp-w4-4f0da40
 0x649fc78	.data.rel.ro	data		node115-foundation-deplocation-649fc78|foundation/vendored-crates	22	node115-fp-foundation-blocking-4e452c0
 0x649fc90	.data.rel.ro	data		node115-fdc-single-slot-vtable-649fc90|foundation/vendored-crates	1	node115-fp-w4-4fb3660
 0x649fcb0	.data.rel.ro	data		node115-core-ref-debug-vtable-649fcb0|foundation/rust-core	1	node115-fp-w4-4fb3660
@@ -2814,13 +2861,16 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64a19b0	.data.rel.ro	data		node115-fdc-expected-vtable-64a19b0|foundation/vendored-crates	1	node115-re012-admission-report-50e8d00
 0x64a1e58	.data.rel.ro	data		node115-foundation-deplocation-64a1e58|foundation/vendored-crates	2	node115-xcopy-50ec380
 0x64a1e88	.data.rel.ro	data		node115-foundation-deplocation-64a1e88|foundation/vendored-crates	2	node115-xcopy-50ec380
-0x64a1eb8	.data.rel.ro	data		node115-foundation-deplocation-64a1eb8|foundation/vendored-crates	4	node115-fp-ser3-foundation-4d746a0
+0x64a1eb8	.data.rel.ro	data		node115-foundation-deplocation-64a1eb8|foundation/vendored-crates	6	node115-fp-ser3-foundation-4d746a0
 0x64a1ee8	.data.rel.ro	data		node115-foundation-deplocation-64a1ee8|foundation/vendored-crates	1	node115-re008-rpc-timeout-50e62e0
 0x64a1f00	.data.rel.ro	data		node115-foundation-deplocation-64a1f00|foundation/vendored-crates	2	node115-re008-incoming-stream-50e5ae0
-0x64a36b8	.data.rel.ro	data		node115-foundation-deplocation-64a36b8|foundation/rust-alloc	4	node115-fp-abci-history-split-off-4de5ad0
+0x64a36b8	.data.rel.ro	data		node115-foundation-deplocation-64a36b8|foundation/rust-alloc	5	node115-foundation-history-split-4de4a60
 0x64a36d0	.data.rel.ro	data		node115-foundation-deplocation-64a36d0|foundation/rust-alloc	4	node115-fp-foundation-map-removal-4da86a0
 0x64a3748	.data.rel.ro	data		node115-alloc-location-64a3748|foundation/rust-alloc	1	node115-l1map-range-k20-v56-next-4e18aa0
 0x64a3760	.data.rel.ro	data		node115-alloc-location-64a3760|foundation/rust-alloc	1	node115-l1map-range-k20-v56-next-4e18aa0
+0x64a3b78	.data.rel.ro	data		node115-serde-json-location-64a3b78|foundation/vendored-crates	1	node115-node115-json-record-writers-5184bc0
+0x64a3b90	.data.rel.ro	data		node115-serde-json-location-64a3b90|foundation/vendored-crates	1	node115-node115-json-record-writers-5184bc0
+0x64a3eb8	.data.rel.ro	data		node115-i11363-dobj-w1-64a3eb8|foundation/rust-alloc	2	node115-i3912-outcome-deploy-clone-units-510e650
 0x64a41c8	.data.rel.ro	data		node115-foundation-deplocation-64a41c8|foundation/vendored-crates	2	node115-foundation-l1-map-serde-596b430
 0x64a6da8	.data.rel.ro	open	str slice array		1	node115-l1map-rmp2-596e320
 0x64a7038	.data.rel.ro	data		node115-vaults-relro-64a7038|action-wire	1	node115-l1map-rmp-voteact-5988230
@@ -2865,7 +2915,7 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64ba5d0	.data.rel.ro	data		node115-fdc-single-slot-vtable-64ba5d0|foundation/vendored-crates	1	node115-fp-w4-5aa77b0
 0x64bab28	.data.rel.ro	data		node115-foundation-deplocation-64bab28|foundation/vendored-crates	1	node115-p12-aqav2-json-5a2bd40
 0x64bb250	.data.rel.ro	data		node115-foundation-deplocation-64bb250|foundation/rust-core	5	node115-dcopy-4dce210
-0x64bcba8	.data.rel.ro	data		node115-serde-json-location-64bcba8|foundation/vendored-crates	1	node115-harness-rematch-06-5abade0
+0x64bcba8	.data.rel.ro	data		node115-serde-json-location-64bcba8|foundation/vendored-crates	2	node115-harness-rematch-06-5abade0
 0x64bd6e0	.data.rel.ro	data		node115-foundation-deplocation-64bd6e0|foundation/rust-std	2	node115-foundation-registration-retry-1501360
 0x64c1f38	.data.rel.ro	data		node115-foundation-deplocation-64c1f38|foundation/vendored-crates	2	node115-re012-admission-report-25f1b40
 0x64c2fb8	.data.rel.ro	data		node115-sysroot-data-64c2fb8|foundation/rust-std	2	node115-fp-file-utils-1502b80
@@ -2874,9 +2924,9 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64c58d0	.data.rel.ro	data		node115-foundation-deplocation-64c58d0|foundation/rust-std	27	node115-fp-foundation-blocking-26a21b0
 0x64c5bc0	.data.rel.ro	data		node115-foundation-deplocation-64c5bc0|foundation/vendored-crates	27	node115-fp-foundation-blocking-26a21b0
 0x64c76c0	.data.rel.ro	data		node115-foundation-deplocation-64c76c0|foundation/vendored-crates	1	node115-p01-url-origin-15a05e0
-0x64df4a0	.got	got slot of registered code		node115-native-w3-tls-0320	668	alt-trading-json-27e7000
+0x64df4a0	.got	got slot of registered code		node115-native-w3-tls-0320	674	alt-trading-json-27e7000
 0x64df4b0	.got	got slot of registered code		node115-thinlto-5ca84b0	19	node115-fde-twin-15022a0
-0x64df508	.got	open	got slot, dynamic symbol		159	alt-trading-json-27cf040
+0x64df508	.got	open	got slot, dynamic symbol		165	alt-trading-json-27cf040
 0x64df6e8	.got	got slot of registered code		node115-thinlto-141e3a0	1	node115-fp-foundation-cache-path-59429e0
 0x64df748	.got	open	got slot, relative to unregistered code		1	node115-fp-foundation-handoff-15d6730
 0x64df8c0	.got	open	got slot, relative to unregistered code		3	node115-harness-rematch-03-2691610
@@ -2884,10 +2934,12 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64df9f8	.got	open	got slot, dynamic symbol		1	node115-fp-lock-name-1551df0
 0x64dfad0	.got	got slot of registered code		node115-libcore-parent	32	node115-fp-w4-1500880
 0x64dfb50	.got	open	got slot, dynamic symbol		135	node115-alt-l1map-insert-2dc0820
-0x64dfc28	.got	got slot of registered code		node115-rateconfig-1457050	17	node115-foundation-curl-output-1561bb0
+0x64dfc28	.got	got slot of registered code		node115-rateconfig-1457050	19	node115-foundation-curl-output-1561bb0
 0x64dfc30	.got	open	got slot, relative to unregistered code		1	node115-i3927-startup-count-1500e50
 0x64dfea8	.got	got slot of registered code		node115-rmp-json-w13-14bae70	1	node115-harness-rematch-features-4e30f80
-0x64dfed0	.got	got slot of registered code		node115-w3-thinlto-vendored-crates-5c4f380	26	elf-rmp-message-readers-43dfdd0
+0x64dfed0	.got	got slot of registered code		node115-w3-thinlto-vendored-crates-5c4f380	25	elf-rmp-message-readers-43dfdd0
+0x64dfff8	.got	open	got slot, relative to unregistered code		2	node115-upload-signer-check-1507680
+0x64e0000	.got	open	got slot, relative to unregistered code		2	node115-upload-signer-check-1507680
 0x64e0030	.got	open	got slot, relative to unregistered code		1	node115-i3906-liner-new-14c3b30
 0x64e0068	.got	got slot of registered code		node115-rust-vendor-w8-rust-alloc-14ca850	2	node115-harness-rematch-05-150df90
 0x64e0120	.got	got slot of registered code		node115-assert-1688720	3	node115-fde-twin-16e4190
@@ -2897,19 +2949,20 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64e0918	.got	open	got slot, relative to unregistered code		21	node115-constants-replica-bucket-lookup-154aa00
 0x64e0998	.got	got slot of registered code		node115-foundation-daily-liner-156d7f0	1	node115-foundation-registration-retry-1501360
 0x64e0a48	.got	got slot of registered code		node115-vendored-crates-storage-savep-5c3f000	4	node115-fp-storage-savep-422f740
-0x64e0a98	.got	got slot of registered code		node115-std-1689420	141	node115-foundation-curl-15354f0
+0x64e0a98	.got	got slot of registered code		node115-std-1689420	145	node115-foundation-curl-15354f0
 0x64e0ac0	.got	got slot of registered code		node115-std-1686ad0	1	node115-fp-foundation-calendar-hour-1567ad0
-0x64e0b40	.got	open	got slot, relative to unregistered code		4	node115-constants-replica-bucket-lookup-154aa00
+0x64e0ae0	.got	got slot of registered code		node115-re008-referenced-150d0c0	2	node115-upload-signer-check-1506e40
+0x64e0b40	.got	open	got slot, relative to unregistered code		8	node115-constants-replica-bucket-lookup-154aa00
 0x64e0b68	.got	got slot of registered code		node115-fp-foundation-daily-liner-150ce90	3	node115-foundation-daily-open-1546700
 0x64e0b70	.got	got slot of registered code		node115-foundation-daily-liner-150cf50	2	node115-foundation-hourly-switch-1546000
 0x64e0bb0	.got	got slot of registered code		node115-choice-168be60	1	node115-foundation-wallet-result-1588750
 0x64e0bc8	.got	got slot of registered code		node115-std-1689590	1	node115-fp-foundation-disk-15643a0
 0x64e0f88	.got	open	got slot, relative to unregistered code		69	node115-dcopy-4e3eaa0
 0x64e1040	.got	got slot of registered code		node115-fp-w4-1553730	1	node115-foundation-publisher-role-path-1549610
-0x64e1068	.got	got slot of registered code		node115-std-16885f0	1	node115-foundation-api-154afa0
+0x64e1068	.got	got slot of registered code		node115-std-16885f0	5	node115-foundation-api-154afa0
 0x64e10f8	.got	got slot of registered code		node115-foundation-api-1551630	1	node115-fp-foundation-run-client-155f8d0
 0x64e11e8	.got	open	got slot, dynamic symbol		7	node115-foundation-curl-output-1561bb0
-0x64e1370	.got	got slot of registered code		node115-std-16882a0	1	node115-p01-url-origin-15a05e0
+0x64e1370	.got	got slot of registered code		node115-std-16882a0	5	node115-p01-url-origin-15a05e0
 0x64e13a8	.got	got slot of registered code		node115-std-1689370	6	node115-fp-elf-timer-15d5cb0
 0x64e1880	.got	got slot of registered code		node115-vendor-5ce1860	2	node115-fp-foundation-worker-15ec6e0
 0x64e1ec0	.got	got slot of registered code		node115-std-167e3c0	17	node115-l1map-debug-4e03720
@@ -2990,14 +3043,14 @@ target	section	status	kind	covered_by	referrers	first_referrer
 0x64f0178	.data	open	.data		2	node115-fp-foundation-lock-edges-154b3b0
 0x64f0180	.data	open	.data		2	node115-fp-foundation-lock-edges-154b3b0
 0x64f0188	.data	open	.data		2	node115-fp-foundation-lock-edges-154b3b0
-0x64f0190	.data	open	.data		1	node115-fde-twin-15609d0
-0x64f0198	.data	open	.data		1	node115-fde-twin-15609d0
+0x64f0190	.data	open	.data		3	node115-fde-twin-15609d0
+0x64f0198	.data	open	.data		3	node115-fde-twin-15609d0
 0x64f01a0	.data	open	.data		1	node115-fde-twin-15609d0
-0x64f01a8	.data	open	.data		1	node115-fde-twin-15609d0
-0x64f01c0	.data	open	.data		30	node115-foundation-api-secrets-aws-profile-154abf0
+0x64f01a8	.data	open	.data		3	node115-fde-twin-15609d0
+0x64f01c0	.data	open	.data		31	node115-foundation-api-secrets-aws-profile-154abf0
 0x64f01c8	.data	open	.data		1	node115-fp-foundation-build-mode-1560a40
 0x64f01d0	.data	open	.data		1	node115-fp-foundation-build-mode-1560a40
-0x64f01d8	.data	open	.data		30	node115-foundation-api-secrets-aws-profile-154abf0
+0x64f01d8	.data	open	.data		31	node115-foundation-api-secrets-aws-profile-154abf0
 0x64f01e0	.data	open	.data		1	node115-fp-foundation-occurrences-1563d10
 0x64f01e8	.data	open	.data		1	node115-fp-foundation-occurrences-1563d10
 0x64f0208	.data	open	.data		1	node115-fp-foundation-occurrences-1563d10
