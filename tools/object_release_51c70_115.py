@@ -38,9 +38,33 @@ ELEMENT_SIZE = 8
 MASK64 = (1 << 64) - 1
 
 
+def _pinned(name, expected):
+    # HEAD_OFFSET, VECTOR_BEGIN_OFFSET, VECTOR_END_OFFSET,
+    # VECTOR_CAPACITY_OFFSET and SINGLE_OFFSET are the +0x00 head,
+    # +0x08/+0x10/+0x18 vector and +0x20 single slots routine 0x5d51c70
+    # reads, VIRTUAL_RELEASE_SLOT the vtable +0x8 release slot,
+    # ELEMENT_SIZE the 8-byte pointer slot the buffer delete sizes by,
+    # and MASK64 the qword width capacity wraps at: rebound or deleted,
+    # another offset, slot or size passed as the recorded release.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('HEAD_OFFSET', 0x0)
+    _pinned('VECTOR_BEGIN_OFFSET', 0x8)
+    _pinned('VECTOR_END_OFFSET', 0x10)
+    _pinned('VECTOR_CAPACITY_OFFSET', 0x18)
+    _pinned('SINGLE_OFFSET', 0x20)
+    _pinned('VIRTUAL_RELEASE_SLOT', 0x8)
+    _pinned('ELEMENT_SIZE', 0x8)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    _pinned_constants()
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK64
@@ -118,6 +142,7 @@ def release_object(obj):
     # The exact record only: a subclass property could feed the
     # release phases slot values that were never stored (and
     # change them between the check and the event).
+    _pinned_constants()
     if type(obj) is not ReleaseObject:
         raise TypeError("obj must be the exact ReleaseObject (the binary"
                         " reads +0x20 immediately, so a null object is"
