@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,676,558 | 6,400 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,677,897 | 6,401 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 103,072 | 131 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 140,660 | 241 |
@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 435,432 | 416 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 335,837 | 221 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 379,333 | 355 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,015,029 | 595 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,015,760 | 596 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 965,268 | 694 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 704,448 | 581 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 837,965 | 578 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**401 active Rust implementation areas · 400 top-level Cargo manifests · 15431 #115 research work items.**
+**401 active Rust implementation areas · 400 top-level Cargo manifests · 15437 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,877,498/83,719,936 | 90.63253% |
-| Target .text bytes raw-equal | 72,580,143/83,719,936 | 86.69398% |
-| Target .text bytes relocation-qualified | 75,801,542/83,719,936 | 90.54181% |
-| Non-.text file-backed bytes compared | 12,399,641/22,176,096 | 55.91444% |
-| Non-.text file-backed bytes raw-equal | 12,399,641/22,176,096 | 55.91444% |
-| Whole-ELF bytes compared | 88,277,139/105,896,032 | 83.36208% |
-| Whole-ELF bytes raw-equal | 84,979,784/105,896,032 | 80.24832% |
-| First-party .text bytes compared | 23,235,848/83,719,936 | 27.75426% |
-| Indexed unwind starts with a comparison window at the same address | 132,680/135,313 | 98.05414% |
+| Target .text bytes compared | 75,879,908/83,719,936 | 90.63541% |
+| Target .text bytes raw-equal | 72,582,359/83,719,936 | 86.69663% |
+| Target .text bytes relocation-qualified | 75,803,952/83,719,936 | 90.54468% |
+| Non-.text file-backed bytes compared | 12,403,373/22,176,096 | 55.93127% |
+| Non-.text file-backed bytes raw-equal | 12,403,373/22,176,096 | 55.93127% |
+| Whole-ELF bytes compared | 88,283,281/105,896,032 | 83.36788% |
+| Whole-ELF bytes raw-equal | 84,985,732/105,896,032 | 80.25393% |
+| First-party .text bytes compared | 23,237,918/83,719,936 | 27.75673% |
+| Indexed unwind starts with a comparison window at the same address | 132,683/135,313 | 98.05636% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 401/401 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,303/15,431 | 99.17% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,309/15,437 | 99.17% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
 | node115 | rust-alloc | 7,175,546/7,355,968 (97.55%) | 5,697/11,008 (51.75%) | 11,007/11,008 (99.99%) |
-| node115 | rust-core | 7,627,521/7,872,391 (96.89%) | 10,046/21,130 (47.54%) | 21,129/21,130 (100.00%) |
+| node115 | rust-core | 7,627,818/7,872,731 (96.89%) | 10,046/21,131 (47.54%) | 21,130/21,131 (100.00%) |
 | node115 | rust-std | 511,321/531,617 (96.18%) | 567/1,256 (45.14%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 28,233,776/29,743,429 (94.92%) | 36,911/61,852 (59.68%) | 61,829/61,852 (99.96%) |
@@ -182,6 +182,8 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Withdrawal balance filter and in-place collection (0x3d5dfb0) | staking | 584 | 595 | Unmatched; no aligned-byte comparison |
 | node115: Linked checkpoint run_maybe_blocking (0x452aab0) | abci | 1,033 | 1,093 | Unmatched; no aligned-byte comparison |
 | node115: evm_raw_tx pending transaction expiry, duplicate and replacement guard (0x4210fa0, extent mismatch) | action-dispatch | 1,329 | 1,330 | Unmatched; no aligned-byte comparison |
+| node115: FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x2c7e9d0) | foundation | 1,207 | 1,176 | Unmatched; no aligned-byte comparison |
+| node115: FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in, second copy in another unit (reader 0x50dc3d0)); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x57d27d0) | foundation | 1,207 | 1,176 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | vendored-crates | 808 | 565 | Unmatched; no aligned-byte comparison |
 | node115: Asset to u32 wire number, unequal round-trip codegen (0x46aae30) | assets | 526 | 508 | Unmatched; no aligned-byte comparison |
@@ -192,11 +194,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,877,498/83,719,936 bytes (90.63253%). Raw-equal positions: 72,580,143/83,719,936 (86.69398%). Whole ELF reproduced: no.
+Compared .text: 75,879,908/83,719,936 bytes (90.63541%). Raw-equal positions: 72,582,359/83,719,936 (86.69663%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 12,399,641/22,176,096 bytes (55.91444%). Raw-equal positions: 12,399,641/22,176,096 (55.91444%).
+Compared non-.text file-backed data: 12,403,373/22,176,096 bytes (55.93127%). Raw-equal positions: 12,403,373/22,176,096 (55.93127%).
 
-Of 135,313 node #115 unwind-index entries, 132,680 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,683 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127681,6 +127683,9 @@ Of 135,313 node #115 unwind-index entries, 132,680 start at the address of a com
 | [revm-interpreter (41.0.0) instructions::arithmetic::addmod, opcode 0x08 of table 0x649eea0, ruint 1.20.0 add_mod inlined; unmatched same-extent candidate, partial: 401/429 raw-equal, 20 unmasked bytes differ (rax/rdx register assignment of two limbs and the order of three xor zeroings) (0x546b020)](../research/work-items/RE-002-i11389-p04-revm-addmod-c/records.json) | `0x546b020..0x546b1cd` | published-crate rebuild | 401/429 (93.47%) |
 | [action-wire Action user-signed dispatch: 21 variants call a per-variant signer through the GOT (Option result), the other 71 and the None case call the L1 signer 0x36aaf10 (0x36c5350)](../research/work-items/RE-010-i3912-action-user-sign/records.json) | `0x36c5350..0x36c5676` | first-party clean-room rebuild | 715/806 (88.71%) |
 | [evm sealed header JSON writer: derived Serialize for SealedHeader { hash: B256, header: alloy_consensus::Header } with serde_json PrettyFormatter into Vec<u8> (model name; caller 0x22eb100)](../research/work-items/RE-002-i11389-sealed-header-json-p08/census.json) | `0x2336090..0x2336266` | rustc 1.95.0 ThinLTO build (3 codegen units) of a derived serde struct over vendored alloy 2.1.1 and serde_json | 414/470 (88.09%) |
+| [core (rustc 1.95.0) drop_in_place of an async block: state +0x198; 0 drops the Vec<Split> upvar (0x5b4c550); 3 drops the nested Arc enum +0x118 and +0x128 (0x5a52490), then the Vec at +0x48, flags +0x19a/+0x199/+0x19b (0x5a3c400) [layout stand-in types]](../research/work-items/RE-008-node115-coroutine-drop-5a3c400/records.json) | `0x5a3c400..0x5a3c554` | Independent Rust 1.95.0 rebuild (source/main.rs, verify.py) | 297/340 (87.35%) |
+| [foundation median_reference_oracle_px vote split: (address, (rate, time)) rows with time + 10 s > now first (0x3673b80)](../research/work-items/RE-001-node115-p06-vote-split/records.json) | `0x3673b80..0x36740bb` | Rust 1.95.0 build of the median-rate probe with split.rs (large_next wrapper stands for the btree next call; upstream up_push gives the GOT grow_one) | 1,284/1,339 (95.89%) |
+| [Serialize for SignedAuthorizationWire (EVM wire), pretty JSON (0x44f2b90)](../research/work-items/RE-002-i11389-p18-evm-auth-pretty/census.json) | `0x44f2b90..0x44f2e6b` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 635/731 (86.87%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -200732,6 +200737,143 @@ Of 135,313 node #115 unwind-index entries, 132,680 start at the address of a com
 | [panic Location file name "l1/src/book/book_orders.rs" (0x448036)](../research/work-items/RE-006-i3915-orderbook-fmt-templates/records.json) | `.rodata` | `0x448036..0x448051` | rustc 1.95.0 probe .rodata.str1.1 merged string (text decoded from #115) | 27/27 (100.00%) | 0 |
 | [panic Location file name "l1/src/books.rs" (0x44e6b2)](../research/work-items/RE-006-i3915-orderbook-fmt-templates/records.json) | `.rodata` | `0x44e6b2..0x44e6c2` | rustc 1.95.0 probe .rodata.str1.1 merged string (text decoded from #115) | 16/16 (100.00%) | 0 |
 | [format template "Activation {}, retracement {}, best {}" (0x44f673)](../research/work-items/RE-006-i3915-orderbook-fmt-templates/records.json) | `.rodata` | `0x44f673..0x44f69a` | rustc 1.95.0 probe .rodata.str1.1 merged string (text decoded from #115) | 39/39 (100.00%) | 0 |
+| [Rust literal for 0x153d400](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x466b25..0x466b47` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x14c28c0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x464b7d..0x464b87` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x16c7640](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c9c8..0x47c9d4` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x16c7640](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c9d4..0x47c9e2` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x24a6d80](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x5ef1cd..0x5ef1d9` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x24a6d80](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x5ef1d9..0x5ef1e7` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x29afc70](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x602311..0x60231a` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x29afc70](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x60231a..0x60232f` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x5bac770](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93f86f..0x93f87c` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x5d00a30](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x94df79..0x94df83` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x4e0c110](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x916af1..0x916afd` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x173b210](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47f39f..0x47f3c2` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x14ce260](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4649ca..0x4649f5` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x14cb440](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x464bff..0x464c08` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x14dbf90](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x464edf..0x464ef5` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x14dbf90](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x464ef5..0x464f17` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x14e4e50](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4650d3..0x4650e8` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x14e4e50](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4650e8..0x4650fa` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x14e9d00](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x465426..0x465469` | rustc 1.95.0 unmerged data | 67/67 (100.00%) | 0 |
+| [Rust literal for 0x14ed2d0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x465559..0x465590` | rustc 1.95.0 unmerged data | 55/55 (100.00%) | 0 |
+| [Rust literal for 0x14efa40](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x465590..0x4655a8` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x1527030](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4664ab..0x4664c3` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x159ed10](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4688f4..0x468906` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x159f010](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x468906..0x468918` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4692ba..0x4692df` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4692df..0x4692f3` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4692f3..0x469308` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469308..0x46931d` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x46931d..0x469349` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469349..0x46935e` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x46935e..0x46936a` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x46936a..0x469377` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469377..0x46939c` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x46939c..0x4693aa` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4693aa..0x4693d2` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4693d2..0x4693e8` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4693e8..0x4693fb` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4693fb..0x469420` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469420..0x46943c` | rustc 1.95.0 unmerged data | 28/28 (100.00%) | 0 |
+| [Rust literal for 0x15c3480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x46943c..0x46944a` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x15c8150](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4694b4..0x4694d7` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x15d2630](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469b33..0x469b5c` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x15e83a0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469d38..0x469d55` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x15d2480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469d55..0x469d83` | rustc 1.95.0 unmerged data | 46/46 (100.00%) | 0 |
+| [Rust literal for 0x15d2480](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469d83..0x469d92` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x15e7b60](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x469f72..0x469f8a` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x16c1090](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c3fe..0x47c426` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c811..0x47c836` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c836..0x47c84a` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c84a..0x47c85f` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c85f..0x47c874` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c874..0x47c8a0` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c8a0..0x47c8b5` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c8b5..0x47c8c1` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c8c1..0x47c8ce` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c8ce..0x47c8f3` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c8f3..0x47c901` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c901..0x47c929` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c929..0x47c93f` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c93f..0x47c952` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c952..0x47c977` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c977..0x47c993` | rustc 1.95.0 unmerged data | 28/28 (100.00%) | 0 |
+| [Rust literal for 0x16c83f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47c993..0x47c9a1` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x16d5590](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47cd5f..0x47cd8a` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x16d41b0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47cebd..0x47cec7` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x16e4210](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47d125..0x47d142` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x16e40a0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47d17c..0x47d194` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x16efad0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47d623..0x47d645` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x16efad0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47d6b0..0x47d6c6` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x16efad0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47d6c6..0x47d6e1` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x16fcf20](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e410..0x47e42e` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x16ff3c0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e42e..0x47e456` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x1703450](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e4d8..0x47e501` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x170a3e0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e7d9..0x47e7f4` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x170a3e0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e7f4..0x47e811` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x1712ce0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e9bd..0x47e9cf` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x1712fe0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47e9cf..0x47e9e1` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x1721bf0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47ee38..0x47ee51` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x1721bf0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47ee51..0x47ee8a` | rustc 1.95.0 unmerged data | 57/57 (100.00%) | 0 |
+| [Rust literal for 0x1728d40](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47effb..0x47f01d` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x172bf50](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47f10e..0x47f133` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x172d170](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x47f178..0x47f182` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1741e40](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x4803d1..0x4803db` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x480fbe..0x480fe3` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x481005..0x48101c` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x48101c..0x48102b` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x48102b..0x481037` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x481037..0x481046` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x481046..0x48105b` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x175f300](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x48105b..0x481068` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x1766cb0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x48115c..0x481174` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x1766a40](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x481174..0x48118f` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x1766a40](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x48118f..0x4811ac` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2330280](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x5eaea9..0x5eaed4` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x26a1d10](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x5f3fc9..0x5f3fda` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2a0e9f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x6026f0..0x602708` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2b73360](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x604dde..0x604e06` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2b73360](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x604e06..0x604e3c` | rustc 1.95.0 unmerged data | 54/54 (100.00%) | 0 |
+| [Rust literal for 0x2b00960](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x6063f4..0x606418` | rustc 1.95.0 unmerged data | 36/36 (100.00%) | 0 |
+| [Rust literal for 0x2b00960](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x606418..0x60643e` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x2cd3d00](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x60f545..0x60f54f` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e6db60](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x61defe..0x61df15` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e76950](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x620306..0x62031d` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e8c0d0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x62236e..0x622381` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e8c220](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x6223b2..0x6223c6` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2e8c500](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x622428..0x622436` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e8c660](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x62269c..0x6226b3` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e975b0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x6232f5..0x62330c` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e9a640](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x6247ac..0x6247d0` | rustc 1.95.0 unmerged data | 36/36 (100.00%) | 0 |
+| [Rust literal for 0x38dbc20](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7a0419..0x7a042a` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x475bee0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7e03b5..0x7e03bf` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x475c1b0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7e03d3..0x7e03dc` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x475c850](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7e03f0..0x7e042f` | rustc 1.95.0 unmerged data | 63/63 (100.00%) | 0 |
+| [Rust literal for 0x475c850](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7e042f..0x7e0442` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x5942230](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x937d63..0x937d74` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x5bab4f0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93f748..0x93f773` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5babc30](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93f790..0x93f7bb` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5babea0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93f7c0..0x93f806` | rustc 1.95.0 unmerged data | 70/70 (100.00%) | 0 |
+| [Rust literal for 0x5bacee0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93f823..0x93f84e` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5bacee0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93f860..0x93f86f` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x5badac0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93fa90..0x93fab2` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x5badac0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93fab2..0x93fadc` | rustc 1.95.0 unmerged data | 42/42 (100.00%) | 0 |
+| [Rust literal for 0x5badac0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93fadc..0x93fafb` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x5badac0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93fafb..0x93fb26` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5badac0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93fb26..0x93fb34` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5badac0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x93fb34..0x93fb41` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x5d01610](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x94dfb0..0x94dfba` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x5d01860](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x94dfc4..0x94dfcd` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2b115e0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x60677a..0x60679d` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x475b9e0](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7e03bf..0x7e03c9` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x53c4320](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x9250d9..0x9250ea` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2f13010](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x64415e..0x644174` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x2f13010](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x644174..0x644181` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x44ac610](../research/work-items/RE-001-i3925-vaults-rodata-literals-wave2/records.json) | `.rodata` | `0x7d3212..0x7d323d` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [jump table of 0x16940b0 (node115-fp-w6-storage-16940b0, 5 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x47b390..0x47b3a4` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 20/20 (100.00%) | 0 |
+| [jump table of 0x2f96fe0 (node115-storage-account-visitor-2f96fe0, 9 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x654650..0x654674` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 36/36 (100.00%) | 0 |
+| [jump table of 0x1fba100 (alt-state-type-1fba100, 47 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x5d9214..0x5d92d0` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 188/188 (100.00%) | 0 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 | [struct VoteL1HashAction diagnostic vtable (0x64279a8)](../research/work-items/RE-009-node115-m-abci-b/records.json) | `.data.rel.ro` | `0x64279a8..0x64279c8` | rustc 1.95.0 ThinLTO linked Display marker from node115-abci | 32/32 (100.00%) | 8 |
