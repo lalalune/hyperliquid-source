@@ -174,6 +174,7 @@ struct RawCallRequest {
     #[serde(rename = "type")]
     tx_type: Option<String>,
     access_list: Option<Vec<RawAccessListItem>>,
+    authorization_list: Option<Vec<IgnoredAny>>,
 }
 
 #[derive(Deserialize)]
@@ -319,6 +320,7 @@ pub(super) struct ParsedSimulation {
     data: Vec<u8>,
     chain_id: Option<u64>,
     access_list: Vec<AccessListItem>,
+    auth_items: u64,
     block_overrides: BlockOverrides,
     state_overrides: StateOverrides,
 }
@@ -447,6 +449,7 @@ fn parse_sim_params<const MAX_ARGS: usize>(
         data,
         chain_id,
         access_list,
+        auth_items: request.authorization_list.map_or(0, |list| list.len() as u64),
         block_overrides: block_overrides.unwrap_or_default(),
         state_overrides: state_overrides.unwrap_or_default(),
     })
@@ -538,6 +541,7 @@ impl ParsedSimulation {
         let mut gas_input = Mode13GasInput::from_calldata(&self.data, is_create);
         gas_input.access_addresses = self.access_list.len() as u64;
         gas_input.access_slots = self.access_list.iter().map(|i| i.slots.len() as u64).sum();
+        gas_input.auth_items = self.auth_items;
         let breakdown = compute_mode13_gas(gas_input)
             .ok_or_else(|| RpcError::Execution("intrinsic gas overflow".to_string()))?;
 
@@ -940,6 +944,23 @@ mod tests {
             count += 1;
         }
         assert_eq!(count, 34);
+    }
+
+    #[test]
+    fn authorization_list_counts_toward_intrinsic_gas() {
+        // One EIP-7702 authorization adds 25_000 intrinsic gas
+        // (`evm::gas` mode-13 schedule), as the evm-rpc handler counts it.
+        // Dropping the field estimates a plain 21_000 transfer for a
+        // transaction whose intrinsic gas is 46_000.
+        let to = format!("0x{}", "22".repeat(20));
+        let raw = format!(
+            r#"[{{"to":"{to}","authorizationList":[{{"chainId":"0x3e7","address":"{to}","nonce":"0x0","yParity":"0x0","r":"0x1","s":"0x1"}}]}}]"#
+        );
+        let parsed = parse_estimate_params(Some(raw.as_bytes())).ok().expect("estimate params parse");
+        assert_eq!(parsed.auth_items, 1);
+        let mut input = Mode13GasInput::from_calldata(&parsed.data, false);
+        input.auth_items = parsed.auth_items;
+        assert_eq!(compute_mode13_gas(input).unwrap().initial, 46_000);
     }
 
     #[test]
