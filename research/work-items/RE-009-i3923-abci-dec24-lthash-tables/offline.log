@@ -1,0 +1,17 @@
+two offline builds with empty CARGO_HOME are identical
+0x36c6100..0x36c628e expand    354/398 raw, 354/354 outside 11 relocations, exception table 32 B equal
+0x3c27f30..0x3c28210 Accounts  612/736 raw, 608/608 outside 32 relocations, exception table 68 B equal
+0x3c28210..0x3c284f0 Storage   610/736 raw, 608/608 outside 32 relocations, exception table 68 B equal
+0x3c284f0..0x3c287d0 Contracts 610/736 raw, 608/608 outside 32 relocations, exception table 68 B equal
+rejected: one code bit
+rejected: one opcode bit in expand
+rejected: one relocated bit
+rejected: one exception table bit
+rejected: storage body at accounts
+rejected: wrong function symbol
+rejected: wrong import
+rejected: vtable taken for a Location
+rejected: short body
+rejected: shifted start
+rejected: shifted end
+ok
