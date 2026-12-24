@@ -67,7 +67,9 @@ if ".dynamic" in sec and ".dynstr" in sec:
 
 if ".eh_frame_hdr" in sec:
     h = blob(".eh_frame_hdr")
-    version, ptr_enc, cnt_enc, tbl_enc = h[0], h[1], h[2], h[3]
+    # A blob shorter than the 4-byte header has no encodings to report:
+    # omit fde_count/encodings instead of raising IndexError.
+    version, ptr_enc, cnt_enc, tbl_enc = (h[0], h[1], h[2], h[3]) if len(h) >= 4 else (None, 0xFF, 0xFF, 0xFF)
     # The fde_count field follows the encoded eh_frame_ptr, whose width is
     # set by the format nibble of ptr_enc (DWARF CFI: absptr is pointer-sized
     # on ELF64, udata/sdata 2/4/8 are 2/4/8 bytes, omit is absent, and
@@ -104,7 +106,8 @@ if ".eh_frame_hdr" in sec:
         count, _ = eh_pe_field(cnt_enc, cnt_off)
         if count is not None:
             report["fde_count_eh_frame_hdr"] = count
-    report["eh_frame_hdr_encodings"] = [hex(ptr_enc), hex(cnt_enc), hex(tbl_enc)]
+    if len(h) >= 4:
+        report["eh_frame_hdr_encodings"] = [hex(ptr_enc), hex(cnt_enc), hex(tbl_enc)]
 
 stamps = re.findall(rb"([0-9a-f]{40})\|(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \+0000)\|uncommitted=(true|false)", data)
 report["git_build_stamps"] = sorted({f"{a.decode()} {b.decode()} uncommitted={c.decode()}" for a, b, c in stamps})
