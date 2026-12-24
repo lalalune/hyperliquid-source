@@ -1255,8 +1255,47 @@ class Rng:
 MUTATIONS = ()
 
 
+def _pinned(name, expected):
+    # IV/SIGMA are the BLAKE2b initial value and message schedule the
+    # compression body runs, U64 the 64-bit word width every addition
+    # and the final-flag inversion wrap at, and
+    # ERR_BASE/ERR_OUT_OF_GAS/ERR_LENGTH/ERR_FLAG the tagged error codes
+    # the run body returns: rebound or deleted, digests were computed
+    # from a substituted schedule/IV or errors carried substituted
+    # codes.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('IV', (7640891576956012808,
+ 13503953896175478587,
+ 4354685564936845355,
+ 11912009170470909681,
+ 5840696475078001361,
+ 11170449401992604703,
+ 2270897969802886507,
+ 6620516959819538809))
+    _pinned('SIGMA', ((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+ (14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3),
+ (11, 8, 12, 0, 5, 2, 15, 13, 10, 14, 3, 6, 7, 1, 9, 4),
+ (7, 9, 3, 1, 13, 12, 11, 14, 2, 6, 5, 10, 4, 0, 15, 8),
+ (9, 0, 5, 7, 2, 4, 10, 15, 14, 1, 11, 12, 6, 8, 3, 13),
+ (2, 12, 6, 10, 0, 11, 8, 3, 4, 13, 7, 5, 15, 14, 1, 9),
+ (12, 5, 1, 15, 14, 13, 4, 10, 0, 7, 6, 3, 9, 2, 8, 11),
+ (13, 11, 7, 14, 12, 1, 3, 9, 5, 0, 15, 4, 8, 6, 2, 10),
+ (6, 15, 14, 9, 11, 3, 0, 8, 12, 2, 13, 7, 1, 4, 10, 5),
+ (10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0)))
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('ERR_BASE', 0x8000000000000000)
+    _pinned('ERR_OUT_OF_GAS', 0x8000000000000001)
+    _pinned('ERR_LENGTH', 0x8000000000000002)
+    _pinned('ERR_FLAG', 0x8000000000000003)
+
 def blake2_f(rounds, h, m, t, f, mut=None):
     """BLAKE2b F: rounds is unbounded, sigma row is rounds mod 10, any non-zero f is the final-block flag."""
+    _pinned_constants()
     sigma = SIGMA
     if mut == "sigma-swap-rows-3-4":
         sigma = SIGMA[:3] + (SIGMA[4], SIGMA[3]) + SIGMA[5:]
@@ -1328,6 +1367,7 @@ def pack(values, big=False):
 
 def run_model(data, gas_limit, mut=None):
     """Result of the run body: ('err', code) or ('ok', output, gas_used). Check order: length, gas, flag."""
+    _pinned_constants()
     need = 212 if mut == "length-212" else 213
     if (len(data) >= need) if mut == "length-ge" else (len(data) != need):
         return ("err", ERR_LENGTH if mut != "error-swap-length-gas" else ERR_OUT_OF_GAS)
