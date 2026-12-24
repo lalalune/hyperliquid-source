@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-i3908-p02v-assets-near-miss-extents'
 REL = PACKET.relative_to(ROOT).as_posix()
+# Matched since; the window now has the evidence of RE-005-i3912-register-asset2-content.
+MATCHED_ELSEWHERE = {0x46afc60}
 
 
 def load():
@@ -43,6 +45,10 @@ class P02vExtentMismatch(unittest.TestCase):
             same = 'relocations' in r
             start, end = (r['start'], r['end']) if same else (int(r['start'], 16), int(r['end'], 16))
             w = mine[start]
+            if start in MATCHED_ELSEWHERE:
+                self.assertNotIn('comparison_mode', w)
+                self.assertNotIn(REL, w['evidence'])
+                continue
             self.assertEqual(w['end'], end)
             self.assertEqual((w['source']['offset'], w['source']['length'], w['source']['body_sha256']),
                              (r['source_offset'], r['source_length'], r['source_body_sha256']))

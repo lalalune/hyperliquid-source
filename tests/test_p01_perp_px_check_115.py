@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-001-i3925-p01-perp-px-check"
+sys.path.insert(0, str(ROOT / "tools"))
 
 
 class PerpPxCheck(unittest.TestCase):
@@ -21,9 +22,18 @@ class PerpPxCheck(unittest.TestCase):
         self.assertIn("verified 1 windows 571 bytes 508 raw-equal", out)
 
     def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/vaults-p01.json").read_text())
+        from byte_progress import load_registry
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        prefix = PACKET.relative_to(ROOT).as_posix() + "/"
+        mine = []
+        for w in load_registry(ROOT)["windows"]:
+            if w["evidence"].startswith(prefix):
+                mine.append(w)
+            elif w.get("prior_candidate", {}).get("evidence", "").startswith(prefix):
+                # A later packet matched this body and kept the comparison made here.
+                self.assertIn("RE-004-node115-perp-px-check-wire-id/", w["evidence"])
+                self.assertNotIn("comparison_mode", w)
+                mine.append(w)
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
         self.assertTrue(all(w["near"] for w in doc["windows"]))
