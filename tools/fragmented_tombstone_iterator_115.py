@@ -149,8 +149,6 @@ class SharedPtr:
         trace.append("dispose(%r)" % (self.obj,))
         if self.on_dispose is not None:
             self.on_dispose(self)
-        elif hasattr(self.obj, "dispose") and callable(self.obj.dispose):
-            self.obj.dispose(self)
 
     def release(self, trace):
         """_M_release: the packed (use=1, weak=1) qword 0x100000001 fast
