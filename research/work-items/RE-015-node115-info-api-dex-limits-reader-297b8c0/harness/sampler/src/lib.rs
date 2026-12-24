@@ -46,12 +46,24 @@ pub fn enabled() -> bool {
 #[repr(u16)]
 pub enum ActionError {
     Payload([u128; 6]) = 0,
+    Named(String) = 1,
+    Pair(String, String) = 2,
+    Names(Vec<String>) = 3,
+    Boxed(Box<[u64; 4]>, String) = 4,
+    NoAnnotationStore = 0x156,
+    CoinTooLong(std::mem::MaybeUninit<[u64; 2]>, usize) = 0x158,
     Last = 0x1a1,
 }
 impl Drop for ActionError {
     #[inline(never)]
     fn drop(&mut self) {
         assert!(std::hint::black_box(&*self) as *const Self as usize != 3);
+    }
+}
+impl std::fmt::Debug for ActionError {
+    #[inline(never)]
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(if std::hint::black_box(self as *const Self as usize) == 1 { "a" } else { "b" })
     }
 }
 
@@ -83,10 +95,47 @@ impl<'a, K, V> Iterator for L1MapIter<'a, K, V> {
 impl<K, V> L1Map<K, V> {
     pub fn iter(&self) -> L1MapIter<'_, K, V> {
         L1MapIter(match self {
-            L1Map::Large(m) => L1MapIterInner::Large(m.iter()),
             L1Map::Small(d) => L1MapIterInner::Small(d.iter()),
+            L1Map::Large(m) => L1MapIterInner::Large(m.iter()),
         })
     }
+}
+impl<K: Ord, V> L1Map<K, V> {
+    pub fn get(&self, key: &K) -> Option<&V> {
+        match self {
+            L1Map::Large(m) => m.get(key),
+            L1Map::Small(d) => match d.binary_search_by(|(k, _)| k.cmp(key)) {
+                Ok(i) => d.get(i).map(|(_, v)| v),
+                Err(_) => None,
+            },
+        }
+    }
+}
+/// perpAnnotation reply, 0x60 bytes; released in the order of 0x29f4cd0: words 0, 3, 9 and 6.
+pub struct Annotation {
+    pub first: String,
+    pub second: String,
+    pub third: Option<String>,
+    pub list: Vec<String>,
+}
+impl Clone for Annotation {
+    #[inline(never)]
+    fn clone(&self) -> Self {
+        std::hint::black_box(self);
+        std::hint::black_box(None).unwrap()
+    }
+}
+/// Stored annotation, 0x70 bytes: the reply and the time it was set.
+#[repr(C)]
+pub struct StoredAnnotation {
+    pub annotation: Annotation,
+    pub time: [u64; 2],
+}
+/// Annotation store of one perp DEX, 0x200 bytes, map by asset at +0x1e0.
+#[repr(C)]
+pub struct AnnotationRow {
+    pub head: [u64; 60],
+    pub by_asset: L1Map<u64, StoredAnnotation>,
 }
 impl<K: Ord, V> FromIterator<(K, V)> for L1Map<K, V> {
     #[inline(never)]
@@ -139,11 +188,38 @@ impl PerpDex {
         String::new()
     }
 }
+impl PerpDex {
+    #[inline(never)]
+    pub fn parse_perp(coin: &str) -> Result<u64, ActionError> {
+        std::hint::black_box(coin);
+        std::hint::black_box(None).unwrap()
+    }
+}
+/// Perp asset of a coin name on its DEX.
+#[inline(never)]
+pub fn parse_perp(coin: &str, dex: &PerpDex) -> Result<u64, ActionError> {
+    std::hint::black_box((coin, dex));
+    std::hint::black_box(None).unwrap()
+}
 pub struct Dexes(pub [u64; 4]);
 impl Dexes {
+    #[inline(never)]
+    pub fn get_by_name(&self, name: &str) -> Result<&PerpDex, ActionError> {
+        std::hint::black_box((self, name));
+        std::hint::black_box(None).unwrap()
+    }
     #[inline(never)]
     pub fn perp_dex(&self, name: &str) -> Result<&PerpDex, ActionError> {
         std::hint::black_box((self, name));
         std::hint::black_box(None).unwrap()
+    }
+}
+
+/// Coin names longer than 100 bytes are refused with their length.
+pub fn checked_coin(coin: String) -> Result<String, ActionError> {
+    if coin.len() <= 100 {
+        Ok(coin)
+    } else {
+        Err(ActionError::CoinTooLong(std::mem::MaybeUninit::uninit(), coin.len()))
     }
 }
