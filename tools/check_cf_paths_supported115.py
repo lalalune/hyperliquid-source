@@ -330,6 +330,42 @@ def _failing_check(db_options, cf_options):
     return 0
 
 
+def _pinned(name, expected):
+    # CODE and MESSAGES are the Status code table and the two byte-
+    # verified .rodata messages CheckCFPathsSupported 0x5d8bb50 returns
+    # on its cf_paths/db_paths arms: rebound or deleted, another code or
+    # message passed as the recorded check.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('CODE', {'kOk': 0,
+ 'kNotFound': 1,
+ 'kCorruption': 2,
+ 'kNotSupported': 3,
+ 'kInvalidArgument': 4,
+ 'kIOError': 5,
+ 'kMergeInProgress': 6,
+ 'kIncomplete': 7,
+ 'kShutdownInProgress': 8,
+ 'kTimedOut': 9,
+ 'kAborted': 10,
+ 'kBusy': 11,
+ 'kExpired': 12,
+ 'kTryAgain': 13,
+ 'kCompactionTooLarge': 14,
+ 'kColumnFamilyDropped': 15})
+    _pinned('MESSAGES', {'cf_paths': ('More than one CF paths are only supported in universal '
+              'and level compaction styles. ',
+              9793304,
+              84),
+ 'db_paths': ('More than one DB paths are only supported in universal '
+              'and level compaction styles. ',
+              9843520,
+              84)})
+
 def check_cf_paths_supported(db_options, cf_options, canary_ok=True,
                              alloc_ok=True, fail_at=None):
     """The reconstructed helper: rocksdb::CheckCFPathsSupported
@@ -347,6 +383,7 @@ def check_cf_paths_supported(db_options, cf_options, canary_ok=True,
     there is no pad canary check either, so BadAlloc + a bad
     canary still propagates as BadAlloc.
     Returns the resulting Status."""
+    _pinned_constants()
     _require_fields('BadAlloc', 'CODE', 'MESSAGES', 'StackCheckFailed', 'Status', 'THROW_SITES', 'status_ctor')
     def _ctor(code_name, message, site):
         # The Status ctor at the single call site 0x5d8bc0e; on
