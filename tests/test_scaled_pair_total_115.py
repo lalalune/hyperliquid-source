@@ -287,5 +287,56 @@ def _run():
     print("all", len(tests), "tests passed")
 
 
+
+
+import unittest as _unittest_1515
+def _pinned_constants_refused_1515():
+    # MASK rebound moved the qword width of slot, contribution, cap and
+    # wrap, SENTINEL rebound moved which slot is skipped; either name
+    # deleted crashed raw.
+    import scaled_pair_total_115 as mod
+    names = ('MASK', 'SENTINEL')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.pair_total(mod.Subobject(0x5F05000, 20), mod.Subobject(0x5F04D70), 1, 2)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK = 0
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    first = mod.Subobject(0x5F05000, 20)
+    second = mod.Subobject(0x5F05008, 15)
+    assert mod.pair_total(first, second, 1, 2) == 35
+    assert mod.scaled_total(first, second, 100, 30,
+                            1, 2) == (90, 30)
+    assert mod.pair_total(mod.Subobject(None),
+                          mod.Subobject(mod.SENTINEL),
+                          1, 2) == 0
+
+
+class PinnedConstantsRefused1515(_unittest_1515.TestCase):
+    def test_pinned_constants_refused_1515(self):
+        _pinned_constants_refused_1515()
+
 if __name__ == "__main__":
     _run()
