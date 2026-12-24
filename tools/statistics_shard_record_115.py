@@ -280,8 +280,11 @@ class Histogram:
         _b, _lo, _hi, count, total, total_sq = self._fields()
         if not count:
             return 0.0
-        avg = total / count
-        var = total_sq / count - avg * avg
+        # 0x606b61e..0x606b640: (n*sumsq - sum*sum) / (n*n) in doubles;
+        # a negative quotient returns 0.0.
+        n = float(count)
+        total = float(total)
+        var = (float(total_sq) * n - total * total) / (n * n)
         return math.sqrt(var) if var > 0 else 0.0
 
     def median(self):
