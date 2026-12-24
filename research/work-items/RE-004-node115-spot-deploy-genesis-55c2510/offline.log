@@ -1,0 +1,16 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-node115-spot-deploy-genesis-55c2510/record.py --out $TMPDIR/grout --write
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x55c2510 target 2204 frame 0x298 | built 2243 frame 0x2a8 raw 726 44f009cef57806eb4233cdb216499707ad457bda8aed468c219b251950e10bb1 {"operands_exact": {"built_instructions": 465, "equal_instructions": 301, "target_instructions": 460}, "registers_and_stack_masked": {"built_instructions": 465, "equal_instructions": 415, "target_instructions": 460}, "registers_masked": {"built_instructions": 465, "equal_instructions": 320, "target_instructions": 460}}
+0x55c2db0 target 2246 frame 0x208 | built 2243 frame 0x2a8 raw 531 d5208514ff18f0f16172b8fc1c60bfaea25039edd3f460efb2b696cadfc31709 {"operands_exact": {"built_instructions": 465, "equal_instructions": 301, "target_instructions": 465}, "registers_and_stack_masked": {"built_instructions": 465, "equal_instructions": 408, "target_instructions": 465}, "registers_masked": {"built_instructions": 465, "equal_instructions": 329, "target_instructions": 465}}
+bodies.bin 38acecfca39b40929df7fef9af775a14979d106f7284634f93c0e04d86911cc7
+compiled.json 365f2e4ead743db84b492842fb0db46805d6195d2dd1c551162ee32e501c27ff
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-node115-spot-deploy-genesis-55c2510/record.py --out $TMPDIR/grout --variants
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+(negative) l1 codegen-units=1 | 55c2510 built 2454 frame 0x288 masked 319 stack-masked 395 / 460 | 55c2db0 built 2454 frame 0x288 masked 308 stack-masked 385 / 465
+(negative) l1 codegen-units=4 | 55c2510 built 2211 frame 0x288 masked 338 stack-masked 426 / 460 | 55c2db0 built 2211 frame 0x288 masked 314 stack-masked 410 / 465
+(negative) l1 codegen-units=16 | 55c2510 built 2243 frame 0x2a8 masked 320 stack-masked 415 / 460 | 55c2db0 built 2243 frame 0x2a8 masked 329 stack-masked 408 / 465
+(negative) while-let-next | 55c2510 built 2203 frame 0x2b8 masked 284 stack-masked 366 / 460 | 55c2db0 built 2203 frame 0x2b8 masked 292 stack-masked 360 / 465
+(negative) name-to-string | 55c2510 built 2445 frame 0x2b8 masked 293 stack-masked 398 / 460 | 55c2db0 built 2445 frame 0x2b8 masked 297 stack-masked 388 / 465
+(negative) error-tags-from-0x10 | 55c2510 built 2243 frame 0x2a8 masked 319 stack-masked 414 / 460 | 55c2db0 built 2243 frame 0x2a8 masked 326 stack-masked 405 / 465
+(negative) pair-array-tail | 55c2510 built 2243 frame 0x2a8 masked 319 stack-masked 414 / 460 | 55c2db0 built 2243 frame 0x2a8 masked 328 stack-masked 407 / 465
+(negative) nounwind-stand-ins | 55c2510 built 2106 frame 0x278 masked 300 stack-masked 378 / 460 | 55c2db0 built 2106 frame 0x278 masked 297 stack-masked 371 / 465
