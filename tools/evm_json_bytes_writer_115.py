@@ -91,7 +91,47 @@ def _exact_section(section):
     return section
 
 
+def _pinned(name, expected):
+    # TARGET_SIZE/TARGET_SHA256 are the node #115 size and SHA-256
+    # identity gate, EXPECTED_FDES the writer/formatter unwind extents,
+    # TEXT_WITNESSES/RODATA_WITNESSES the instruction bytes and the
+    # 0123456789abcdef digit table the extraction checks, and
+    # SLOT_TARGETS the allocator/configuration relocation addends:
+    # rebound or deleted, another binary or substituted witnesses/slots
+    # passed as the recorded writer.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('TARGET_SIZE', 0x64fd860)
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('EXPECTED_FDES', {39643104: 39643339, 44242352: 44242739, 44242832: 44243151})
+    _pinned('TEXT_WITNESSES', {39395247: '488b7b08488b73104c89f2e821c80300',
+ 39643104: '41574156534883ec204889f04889fe4c8b32488d7c24084889c2e8b12d4600',
+ 39643145: '498b7610493936745d498b4608c604302248ffc6498976',
+ 39643169: '4c89f74889de4c89fae8010bffff498b',
+ 39643192: '498b4608c604302248ffc64989761048',
+ 39643207: '488b7424084885f67414',
+ 39643217: '4889df31d24883c4205b415e415fff253b0cf103',
+ 39643247: 'ba01000000b90100000041b8010000004c89f7e8c9f7d4ff498b7610eb85',
+ 39643277: 'ba01000000b90100000041b8010000004c89f7e8abf7d4ff498b7610eb8d',
+ 39643307: '4989c6488b7424084885f6740b4889df31d2ff15dd0bf1034c89f7e8',
+ 44242420: '66c70030784989c54983c502488b0559e4aa03488b004885c0',
+ 44242451: 'a90002000075164885ed0f84b40000004883fd01751a31c0e9810000004c89e74889ee4c',
+ 44242528: '410fb6340489f783e70f0fb63c17c1ee040fb63416418874470241887c4703410fb674040189f7',
+ 44242606: '4901c4410fb60c2489ca83e20f488d357e46a2fd0fb61432c1e9040fb60c3141884c4500418854450149',
+ 44242849: '660f6f0507eca1fd660f6f0d8f45a2fd6666666666662e0f1f840000000000f30f6f140f660f6fda660f72d304660fdb',
+ 44242880: 'f30f6f140f660f6fda660f72d304660fdbd0660f6fe1660f3800e2660fdbd8660f6fd1660f3800d3660f6fda660f60dc660f68d4f30f7f1c'})
+    _pinned('RODATA_WITNESSES', {4545856: b'0123456789abcdef'})
+    _pinned('SLOT_TARGETS', {105772160: 104159280,
+ 105772184: 21095012,
+ 105772192: 104193584,
+ 105773664: 105906328})
+
 def read_at(data, section, va, size):
+    _pinned_constants()
     if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size < 0:
         raise ValueError('read_at requires exact bytes data and non-negative int va/size')
     _exact_section(section)
@@ -103,6 +143,7 @@ def read_at(data, section, va, size):
 
 
 def relocation_targets(data, secs):
+    _pinned_constants()
     if type(data) is not bytes or type(secs) is not list:
         raise ValueError('relocation_targets requires exact bytes data and list secs')
     # Inner records are exact dicts too: a float type (4.0) aliased
@@ -133,6 +174,7 @@ def relocation_targets(data, secs):
 
 
 def extract(data, *, expected_digest=TARGET_SHA256):
+    _pinned_constants()
     if type(data) is not bytes or (expected_digest is not None and type(expected_digest) is not str):
         raise ValueError('extract requires exact bytes data and str expected_digest')
     digest = hashlib.sha256(data).hexdigest()
