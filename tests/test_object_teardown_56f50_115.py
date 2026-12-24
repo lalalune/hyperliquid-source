@@ -356,3 +356,77 @@ def test_refusals_are_static_for_exploding_repr():
     # Well-formed input is unchanged.
     assert run_teardown(_empty()) == [
         ("member_call", "obj+0xb0", 0x5D35C30), ("plain_return",)]
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # MEMBER_CALL rebound to 0x1234 called a routine the binary never
+    # calls; RECORD_STRIDE deleted was never read.
+    import object_teardown_56f50_115 as mod
+    def _empty2115():
+        return {
+            'ptr_1f0': None, 'flag_148': False,
+            'buf_198': {'begin': False,
+                        'end_differs': False,
+                        'size': 0},
+            'records': [],
+            'record_array': {'begin': False, 'size': 0},
+            'flag_c8': False,
+            'buf_118': {'begin': False,
+                        'end_differs': False,
+                        'size': 0},
+            'buf_98': {'begin': False, 'size': 0},
+            'buf_80': {'begin': False, 'size': 0},
+            'strvec_68': [],
+            'buf_68': {'begin': False, 'size': 0},
+            'buf_50': {'begin': False, 'size': 0},
+            'elems_38': [],
+            'buf_38': {'begin': False, 'size': 0},
+            'elems_08': [],
+            'buf_08': {'begin': False, 'size': 0}}
+    names = ('ENTRY_CALL', 'ENTRY_SIZE', 'RECORD_CALL', 'RECORD_ELEM_SIZE',
+             'MEMBER_CALL', 'ELEM_CALL', 'RECORD_STRIDE', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.teardown(_empty2115())
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MEMBER_CALL = 0x1234
+        try:
+            refused()
+        finally:
+            mod.MEMBER_CALL = saved['MEMBER_CALL']
+        del mod.RECORD_STRIDE
+        try:
+            refused()
+        finally:
+            mod.RECORD_STRIDE = saved['RECORD_STRIDE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.teardown(_empty2115()) == [
+        ('member_call', 'obj+0xb0', 0x5D35C30),
+        ('plain_return',)]
+    obj = _empty2115()
+    obj['ptr_1f0'] = 'p'
+    ops = mod.teardown(obj)
+    assert ops[0] == ('member_call', 'obj+0x1f0',
+                      0x5F3C850)
+    assert ops[1] == ('free', 'obj+0x1f0', 0x10)
+    assert ops[-1] == ('plain_return',)
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
