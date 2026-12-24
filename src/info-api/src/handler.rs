@@ -1829,6 +1829,13 @@ fn extract_optional_address_field(
     body: &[u8],
     field: &str,
 ) -> Result<Option<[u8; 20]>, InfoHttpResponse> {
+    // A repeated declared address field (`leader` on `vaultSummaries`,
+    // `user` on `userVaultEquities`) is a serde duplicate-field failure,
+    // not a first-value-wins query for the first address -- the same
+    // rule `validate_file_snapshot_fields` applies to repeated flags.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     let Some(text) = extract_optional_string_field(body, field)? else {
         return Ok(None);
     };
@@ -2419,5 +2426,57 @@ mod duplicate_u64_field_tests {
         }
         assert_eq!(extract_top_level_u64_field(br#"{"outcome":7}"#, "outcome"), Some(7));
         assert_eq!(extract_top_level_u64_field(br#"{"outcome":7,"outcome":8}"#, "outcome"), None);
+    }
+}
+
+#[cfg(test)]
+mod duplicate_address_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_leader_or_user_is_a_deserialize_error() {
+        for (kind, body) in [
+            (
+                InfoRequestKind::VaultSummaries,
+                &br#"{"type":"vaultSummaries","leader":"0x0000000000000000000000000000000000000001","leader":"0x0000000000000000000000000000000000000002"}"#[..],
+            ),
+            (
+                InfoRequestKind::VaultSummaries,
+                br#"{"type":"vaultSummaries","leader":null,"lead\u0065r":"0x0000000000000000000000000000000000000001"}"#,
+            ),
+            (
+                InfoRequestKind::UserVaultEquities,
+                br#"{"type":"userVaultEquities","user":"0x0000000000000000000000000000000000000001","user":"0x0000000000000000000000000000000000000002"}"#,
+            ),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // A single address, a nested object repeating the name, and a
+        // string value that merely looks like the key are not duplicates.
+        for (kind, body) in [
+            (
+                InfoRequestKind::VaultSummaries,
+                &br#"{"type":"vaultSummaries","leader":"0x0000000000000000000000000000000000000001"}"#[..],
+            ),
+            (
+                InfoRequestKind::VaultSummaries,
+                br#"{"type":"vaultSummaries","note":{"leader":"x","leader":"y"}}"#,
+            ),
+            (
+                InfoRequestKind::UserVaultEquities,
+                br#"{"type":"userVaultEquities","user":"0x0000000000000000000000000000000000000001","note":"user"}"#,
+            ),
+        ] {
+            assert!(
+                validate_request_fields(kind, body).is_ok(),
+                "{}",
+                String::from_utf8_lossy(body)
+            );
+        }
     }
 }
