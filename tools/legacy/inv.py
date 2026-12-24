@@ -68,8 +68,38 @@ if ".dynamic" in sec and ".dynstr" in sec:
 if ".eh_frame_hdr" in sec:
     h = blob(".eh_frame_hdr")
     version, ptr_enc, cnt_enc, tbl_enc = h[0], h[1], h[2], h[3]
-    if cnt_enc == 0x03:  # DW_EH_PE_udata4
-        report["fde_count_eh_frame_hdr"] = struct.unpack_from("<I", h, 8)[0]
+    # The fde_count field follows the encoded eh_frame_ptr, whose width is
+    # set by the format nibble of ptr_enc (DWARF CFI: absptr is pointer-sized
+    # on ELF64, udata/sdata 2/4/8 are 2/4/8 bytes, omit is absent, and
+    # uleb128/sleb128 are variable-length) -- it is not always at offset 8.
+    def eh_pe_field(enc, off):
+        fmt = enc & 0x0F
+        if enc == 0xFF:  # DW_EH_PE_omit
+            return None, off
+        if fmt in (0x01, 0x09):  # DW_EH_PE_uleb128 / DW_EH_PE_sleb128
+            value = shift = 0
+            while True:
+                byte = h[off]
+                off += 1
+                value |= (byte & 0x7F) << shift
+                shift += 7
+                if not byte & 0x80:
+                    if fmt == 0x09 and byte & 0x40:
+                        value -= 1 << shift
+                    return value, off
+        sizes = {0x00: ("<Q", 8), 0x02: ("<H", 2), 0x03: ("<I", 4),
+                 0x04: ("<Q", 8), 0x0A: ("<h", 2), 0x0B: ("<i", 4),
+                 0x0C: ("<q", 8)}
+        if fmt not in sizes:
+            return None, None
+        fmt_str, size = sizes[fmt]
+        return struct.unpack_from(fmt_str, h, off)[0], off + size
+
+    _, cnt_off = eh_pe_field(ptr_enc, 4)
+    if cnt_off is not None:
+        count, _ = eh_pe_field(cnt_enc, cnt_off)
+        if count is not None:
+            report["fde_count_eh_frame_hdr"] = count
     report["eh_frame_hdr_encodings"] = [hex(ptr_enc), hex(cnt_enc), hex(tbl_enc)]
 
 stamps = re.findall(rb"([0-9a-f]{40})\|(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \+0000)\|uncommitted=(true|false)", data)
