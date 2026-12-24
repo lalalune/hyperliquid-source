@@ -1,0 +1,14 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "rayon"
+version = "1.10.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0/src/lib.rs"
+
+[dependencies]
+either = { path = "../../../../RE-001-i3914-due-users-collect/harness/deps/either-1.19.0", default-features = false }
+rayon-core = { path = "../rayon-core-1.12.1", default-features = false }
