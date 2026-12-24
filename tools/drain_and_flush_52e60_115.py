@@ -101,7 +101,36 @@ def _dispose_string(label, string):
             (_qword(heap_cap, "string capacity") + 1) & MASK64)
 
 
+def _pinned(name, expected):
+    # HEAD is the bucket predecessor sentinel,
+    # GUARD_OPEN/GUARD_CLOSE/EMIT/TAIL_CALL the guard, callback and tail
+    # addresses spelled in the emitted ops, DESTROY_A/DESTROY_B/BUILD
+    # the recorded destructor and builder callees,
+    # RECORD_SIZE/CHUNK_SIZE the freed record and chunk sizes, and
+    # MASK64/MASK32 the qword/dword widths keys, counts and the tail
+    # counter are read at: rebound or deleted, ops named other callees
+    # or sizes, the head sentinel stopped matching bucket slots, or
+    # fields were read at the wrong width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('HEAD', 'HEAD')
+    _pinned('GUARD_OPEN', 0x606ca40)
+    _pinned('GUARD_CLOSE', 0x60d52f0)
+    _pinned('DESTROY_A', 0x5f04800)
+    _pinned('DESTROY_B', 0x5d8d820)
+    _pinned('BUILD', 0x5d4a6a0)
+    _pinned('EMIT', 0x5e4b7c0)
+    _pinned('TAIL_CALL', 0x60d57c0)
+    _pinned('RECORD_SIZE', 0x68)
+    _pinned('CHUNK_SIZE', 0x200)
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+
 def drain(chunks, label, destroy_size, entry_guard=True):
+    _pinned_constants()
     if type(chunks) is not list or type(label) is not str or type(destroy_size) is not int or type(entry_guard) is not bool:
         raise ValueError('drain requires exact list chunks, str label, int destroy_size and bool entry_guard')
     """Drain one pending list; return the operation list.
@@ -141,6 +170,7 @@ def drain(chunks, label, destroy_size, entry_guard=True):
 
 
 def unlink(table, head, record_id, records, modulus):
+    _pinned_constants()
     if type(table) is not dict or type(records) is not dict or type(modulus) is not int:
         raise ValueError('unlink requires exact dict table/records and int modulus')
     """Remove record_id from its bucket chain; return (head, ops).
@@ -237,6 +267,7 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     given, maps a record string's text to an output (text,
     heap_capacity_or_None) pair; by default outputs stay in short form.
     """
+    _pinned_constants()
     if build is None:
         def build(text):
             return (text, None)
