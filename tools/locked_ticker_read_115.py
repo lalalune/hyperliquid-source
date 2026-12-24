@@ -388,30 +388,42 @@ class Histogram:
             "min": u64_to_f64(_field(self, "min", "histogram")),
         }
 
-    def merge(self, other):
-        """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28)."""
-        if other.name() != self.name():
-            return False
-        # Snapshot both sides before mutating: a deleted field
-        # or short bucket array used to crash merge() after
-        # min/max/count/sum were already rewritten.
+    def _merge_inner(self, other):
+        """0x606bdf0 -> 0x606b1d0: lock and merge HistogramStat fields
+        directly without the virtual name check (called both by
+        0x606be40 after strcmp and directly by build_histogram at
+        0x6070595)."""
+        # Snapshot and validate both sides before mutating: a deleted
+        # field, short bucket array, or non-exact-int field must fail
+        # before min/max/count/sum/buckets are touched.
         fields = {}
         for label, obj in (("histogram", self), ("other", other)):
             buckets = _field(obj, "buckets", label)
             if type(buckets) is not list \
                     or len(buckets) != BUCKET_COUNT:
                 raise ValueError("%s buckets must be exact" % label)
-            fields[label] = (
-                buckets,
+            for bval in buckets:
+                if type(bval) is not int:
+                    raise ValueError("%s bucket must be exact int" % label)
+            vals = (
                 _field(obj, "min", label),
                 _field(obj, "max", label),
                 _field(obj, "count", label),
                 _field(obj, "sum", label),
-                _field(obj, "sum_sq", label))
+                _field(obj, "sum_sq", label),
+            )
+            for fname, fval in zip(("min", "max", "count", "sum", "sum_sq"),
+                                   vals):
+                if type(fval) is not int:
+                    raise ValueError("%s %s must be exact int"
+                                     % (label, fname))
+            fields[label] = (buckets,) + tuple(v & MASK64 for v in vals)
         (buckets, old_min, old_max, old_count, old_sum,
          old_sum_sq) = fields["histogram"]
         (other_buckets, other_min, other_max, other_count,
          other_sum, other_sum_sq) = fields["other"]
+        # 0x606b1e0 cmp %rax,%rsi; jae / 0x606b1f8 cmp %rsi,%rax; jae:
+        # unsigned 64-bit comparisons on min and max.
         if other_min < old_min:
             self.min = other_min
         if other_max > old_max:
@@ -421,7 +433,14 @@ class Histogram:
         self.sum_sq = (old_sum_sq + other_sum_sq) & MASK64
         for index in range(BUCKET_COUNT):
             buckets[index] = (
-                buckets[index] + other_buckets[index]) & MASK64
+                (buckets[index] & MASK64)
+                + (other_buckets[index] & MASK64)) & MASK64
+
+    def merge(self, other):
+        """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28)."""
+        if other.name() != self.name():
+            return False
+        self._merge_inner(other)
         return True
 
     def _check_append_room(self, out_len, chunk_len,
@@ -612,7 +631,7 @@ class Statistics:
         for i in range(count):
             record = shards[i]["histograms"].get(hist_id)
             if record is not None:
-                temp.merge(record)
+                temp._merge_inner(record)
         return temp
 
     def _destroy_temp(self, temp):

@@ -499,6 +499,52 @@ _sb_wrap = Statistics(shard_bits=0)
 _sb_wrap.shard_bits = 64
 check("Statistics.shard_count masks shard_bits to low 6 bits", _sb_wrap.shard_count, 1)
 
+# 0x606b1e0 / 0x606b1f8 (cmp + jae): Histogram.merge compares min/max as
+# unsigned 64-bit values, and 0x6070595 (build_histogram) calls 0x606bdf0
+# directly without the virtual name() check in 0x606be40.
+_hm_dst = Histogram()
+_hm_dst.min = 10
+_hm_dst.max = 10
+_hm_src = Histogram()
+_hm_src.min = -1  # u64 0xffffffffffffffff >= 10 (must NOT replace min=10)
+_hm_src.max = -1  # u64 0xffffffffffffffff > 10 (MUST replace max=10)
+_hm_src.count = 1
+_hm_src.sum = 1
+_hm_src.sum_sq = 1
+check("Histogram.merge unsigned u64 min/max comparison returns True",
+      _hm_dst.merge(_hm_src), True)
+check("Histogram.merge keeps smaller u64 min (10 < 0xffffffffffffffff)",
+      _hm_dst.min, 10)
+check("Histogram.merge takes larger u64 max (0xffffffffffffffff > 10)",
+      _hm_dst.max, (1 << 64) - 1)
+
+_hm_dst2 = Histogram()
+_hm_dst2.min = (1 << 64) + 5  # wraps to u64 5
+_hm_dst2.max = (1 << 64) + 5  # wraps to u64 5
+_hm_src2 = Histogram()
+_hm_src2.min = 10
+_hm_src2.max = 10
+check("Histogram.merge wraps wide min/max to u64", _hm_dst2.merge(_hm_src2), True)
+check("Histogram.merge preserves wrapped min (5 < 10)", _hm_dst2.min, (1 << 64) + 5)
+check("Histogram.merge updates wrapped max (10 > 5)", _hm_dst2.max, 10)
+
+class _CustomNameHist(Histogram):
+    def name(self):
+        return "CustomHistogram"
+
+_cn_hist = _CustomNameHist()
+_cn_hist.add(42)
+_cn_stats = Statistics(shard_bits=0)
+_cn_stats.set_histogram(0, 0, _cn_hist)
+check("build_histogram calls 0x606bdf0 directly without name() check",
+      _cn_stats.build_histogram(0).count, 1)
+check("build_histogram merges values via 0x606bdf0",
+      _cn_stats.build_histogram(0).sum, 42)
+_hm_bad = Histogram()
+_hm_bad.min = True
+check_raises("Histogram.merge refuses non-exact-int field before mutating",
+             lambda: Histogram().merge(_hm_bad), ValueError)
+
 
 class ModuleChecks(unittest.TestCase):
     # ExactTypeControls makes tools/run_tests.py import this file through
