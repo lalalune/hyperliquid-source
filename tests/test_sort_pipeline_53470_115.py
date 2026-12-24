@@ -334,3 +334,52 @@ def test_introsort_loop_recurses_right_half_before_left_half():
     post = seen_after_first[dry_calls[0]:]
     assert post, "expected recursive comparisons after first partition"
     assert post[0] >= pivot_val, f"expected right-half key >= {pivot_val}, got {post[0]}"
+
+
+import unittest as _unittest_2015
+def _pinned_constants_refused_2015():
+    # INLINE_CAPACITY rebound to 16 moved the inline/heap boundary to
+    # slot 16; INLINE_CAPACITY deleted was never read by sort_entry.
+    from tools import sort_pipeline_53470_115 as mod
+    names = ('THRESHOLD', 'INLINE_CAPACITY',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            (mod.sort_entry(mod.SsoList([(3, 0), (1, 0), (2, 0)]), 0, lambda e: e[0], lambda a, b: 0), mod.SsoList(range(40)).address_kind(31))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.INLINE_CAPACITY = 16
+        try:
+            refused()
+        finally:
+            mod.INLINE_CAPACITY = saved['INLINE_CAPACITY']
+        del mod.INLINE_CAPACITY
+        try:
+            refused()
+        finally:
+            mod.INLINE_CAPACITY = saved['INLINE_CAPACITY']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    c = mod.SsoList([(3, 0), (1, 0), (2, 0)])
+    assert mod.sort_entry(c, 0, lambda e: e[0],
+                          lambda a, b: 0) is True
+    assert c.data == [(1, 0), (2, 0), (3, 0)]
+    wide = mod.SsoList(range(40))
+    assert wide.address_kind(31) == 'inline'
+    assert wide.address_kind(32) == 'heap'
+
+
+
+class PinnedConstantsRefused2015(_unittest_2015.TestCase):
+    def test_pinned_constants_refused_2015(self):
+        _pinned_constants_refused_2015()
