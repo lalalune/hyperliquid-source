@@ -1980,18 +1980,28 @@ fn fee_history_error(error: FeeHistoryError) -> RpcError {
 /// `receipt_price` ignore for such rows -- so it is supplied as a prefix-2 row: the reward
 /// is `min(max_priority_fee_per_gas, max_fee_per_gas - base_fee)` (saturating). Receipts
 /// supply cumulative gas in block order; a decrease panics natively and is an internal error here.
+/// Each transaction is paired with its own receipt by hash: filtering the caps and the
+/// cumulative gas independently and zipping them would shift every pairing after a
+/// transaction without a receipt (or a receipt without a transaction), weighting a later
+/// transaction's gas span at an earlier transaction's tip. A hash missing either row is
+/// skipped, as in `eth_getBlockReceipts`, and the others keep their block position.
 fn fee_history_rewards(
     backend: &InMemoryEvmRpcBackend,
     block: &RpcBlock,
     percentiles: &[f64],
 ) -> Result<Vec<u128>, RpcError> {
-    let tx: Vec<RewardTxFields> = block
-        .tx_hashes
-        .iter()
-        .filter_map(|hash| backend.transactions.get(hash))
-        .map(|tx| match tx.dynamic_fee {
+    let mut tx: Vec<RewardTxFields> = Vec::new();
+    let mut cumulative: Vec<u64> = Vec::new();
+    for hash in &block.tx_hashes {
+        let (Some(row), Some(receipt)) = (
+            backend.transactions.get(hash),
+            backend.receipts.get(hash),
+        ) else {
+            continue;
+        };
+        tx.push(match row.dynamic_fee {
             None => RewardTxFields {
-                zero_cap: tx.gas_price,
+                zero_cap: row.gas_price,
                 ..RewardTxFields::default()
             },
             Some(fee) => RewardTxFields {
@@ -2000,14 +2010,9 @@ fn fee_history_rewards(
                 priority_cap: fee.max_priority_fee_per_gas,
                 ..RewardTxFields::default()
             },
-        })
-        .collect();
-    let cumulative: Vec<u64> = block
-        .tx_hashes
-        .iter()
-        .filter_map(|hash| backend.receipts.get(hash))
-        .map(|receipt| receipt.cumulative_gas_used)
-        .collect();
+        });
+        cumulative.push(receipt.cumulative_gas_used);
+    }
     block_reward_percentiles(&tx, &cumulative, block.base_fee_per_gas, percentiles)
         .map_err(|_| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))
 }
