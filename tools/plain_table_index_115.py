@@ -255,7 +255,14 @@ class Histogram:
         if self.count == 0:
             return 0.0
         count = float(self.count)
-        variance = (count * self.sum_of_squares - self.sum * self.sum) / (count * count)
+        # 0x606b5d0: count (+0x10), sum (+0x18) and sum of squares
+        # (+0x20) convert to double first, then mulsd count*sumsq
+        # (0x606b61e), sum*sum (0x606b622) and count*count
+        # (0x606b626) before subsd/divsd. Squaring the exact int
+        # sum and converting the square rounds differently once
+        # sum exceeds 2**53.
+        total = float(self.sum)
+        variance = (count * float(self.sum_of_squares) - total * total) / (count * count)
         if variance < 0.0:
             return 0.0
         return math.sqrt(variance)
