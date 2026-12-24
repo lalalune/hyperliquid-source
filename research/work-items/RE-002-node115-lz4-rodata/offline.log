@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-002-node115-lz4-rodata/verify.py --write
+7d9056d9493a181e1dc8742c2b3fac1f5339d02524ce1bbf2ab5904c196ffeb9 research/work-items/RE-002-node115-lz4-rodata/pool.bin
+16ed6f9bf77bfb015dee3d9075ae9fd0beec3c87202eb13d2486a785ea84f31f research/work-items/RE-002-node115-lz4-rodata/records.json
+7ef774ff386f19f81f09166da8f44bbeeaf5479b74d39b46f6968c9ba053ac5c research/data-windows/dep-native-libraries-lz4-rodata.json
+{'pieces': 25, 'windows': 22, 'bytes': 516, 'already_registered': 3, 'lz4_rodata_targets': 26, 'unreferenced': 0, 'shared': 4}
+OK
+
+$ python3 research/work-items/RE-002-node115-lz4-rodata/verify.py
+7d9056d9493a181e1dc8742c2b3fac1f5339d02524ce1bbf2ab5904c196ffeb9 research/work-items/RE-002-node115-lz4-rodata/pool.bin
+16ed6f9bf77bfb015dee3d9075ae9fd0beec3c87202eb13d2486a785ea84f31f research/work-items/RE-002-node115-lz4-rodata/records.json
+7ef774ff386f19f81f09166da8f44bbeeaf5479b74d39b46f6968c9ba053ac5c research/data-windows/dep-native-libraries-lz4-rodata.json
+{'pieces': 25, 'windows': 22, 'bytes': 516, 'already_registered': 3, 'lz4_rodata_targets': 26, 'unreferenced': 0, 'shared': 4}
+OK
+
+$ overlaps.py
+204192 windows 0 overlaps
+$ python3 ~/bin/regcheck.py
+regcheck: 22 windows checked, 0 problems
+
+Before this packet (scratch census, same capstone rip-relative scan over the lz4-sys windows): lz4-sys .rodata 26 targets, 3 in data windows, 23 uncovered.

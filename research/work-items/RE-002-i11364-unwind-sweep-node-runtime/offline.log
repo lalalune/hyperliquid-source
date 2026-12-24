@@ -1,9 +1,9 @@
-# Raw log. OUT is a scratch directory (UNWIND_SWEEP_WORK); the sweep line below ran detached and its own log follows it. The --open count was taken at the same HEAD before results.tsv existed; rerun now it counts the same scope.
+# Raw log. OUT is a scratch directory (UNWIND_SWEEP_WORK) holding the ledger. The rustc/cargo phase ran detached at f0f08db722, the build.sh phase at b17a1d9dbf; --report, the recheck and coverage ran at the HEAD printed first. --open excludes this packet own results.tsv.
 $ git rev-parse --short HEAD
-f0f08db722
+ff11645bf7
 $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --open | head -1
-388 open node-runtime windows
-$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --rustc-open --cargo-open --jobs 2
+462 open node-runtime windows
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --rustc-open --cargo-open --jobs 2   (at f0f08db722)
 rustc-open: 96 standalone .rs files across open packets (jobs=2)
   rustc progress: 96/96 (compiled=24, new_windows=12, new_equal=8)
 cargo-open: 98 unbuilt Cargo.toml crates (min_open=1, jobs=2)
@@ -105,6 +105,53 @@ cargo-open: 98 unbuilt Cargo.toml crates (min_open=1, jobs=2)
   [96/98] (1w RE-007-node115-serde-field-visitors) research/work-items/RE-007-node115-serde-field-visitors/harness: fn=18 bound=3 +win=4 +eq=4 0s 
   [97/98] (1w RE-008-node115-vecdeque-entry-size-encode) research/work-items/RE-008-node115-vecdeque-entry-size-encode/harness: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load manifest for workspace member `researc
   [98/98] (1w RE-002-i3922-tls-harness-unit-sweep) research/work-items/RE-002-i3922-tls-harness-unit-sweep/harness: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `hyper`
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --build-sh   (at b17a1d9dbf)
+build-sh: 45 packet build scripts
+  [sh 1/45] (8w RE-002-node115-rust-core-enum-drops) objects=11 fn=120 bound=14 +win=8 +eq=8 4s 
+  [sh 2/45] (4w RE-012-node115-quorum-jobs-565cfe0) objects=4 fn=18 bound=1 +win=0 +eq=0 0s exit 1: error: aborting due to 1 previous error
+  [sh 3/45] (3w RE-012-node115-greeting-pool-59ea8a0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 4/45] (3w RE-002-node115-rust-core-l1map-struct-drops) objects=11 fn=94 bound=6 +win=3 +eq=3 5s 
+  [sh 5/45] (3w RE-012-node115-priority-json-5260b00) objects=87 fn=1334 bound=11 +win=2 +eq=2 10s 
+  [sh 6/45] (3w RE-012-node115-replay-counter-5647da0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 7/45] (2w RE-012-node115-startup-sample-5accff0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 8/45] (2w RE-012-node115-node-time-lock-directory) objects=252 fn=6479 bound=48 +win=2 +eq=1 25s 
+  [sh 9/45] (2w RE-012-node115-greeting-install-5444fa0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 10/45] (2w RE-012-node115-height-jobs-5660430) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 11/45] (2w RE-012-node115-channel-forwarder-workers) objects=578 fn=13556 bound=113 +win=2 +eq=2 51s 
+  [sh 12/45] (2w RE-012-node115-node-runtime-rejection-task) objects=1082 fn=30235 bound=311 +win=5 +eq=5 63s 
+  [sh 13/45] (2w RE-012-node115-cli-structopt-derive) objects=744 fn=10824 bound=0 +win=0 +eq=0 101s 
+  [sh 14/45] (2w RE-012-node115-time-lock-readers-50dad90) objects=351 fn=14362 bound=151 +win=2 +eq=2 19s 
+  [sh 15/45] (2w RE-012-node115-replica-counter-5648a30) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 16/45] (2w RE-012-node115-greeting-readers-4fc0160) objects=1 fn=3 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 3 previous errors
+  [sh 17/45] (2w RE-001-foundation-ip-load-2c7e4d0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 18/45] (2w RE-001-node115-runtime-config-rmp) objects=265 fn=3202 bound=10 +win=6 +eq=6 25s 
+  [sh 19/45] (2w RE-012-node115-gossip-reader-stack) objects=189 fn=3043 bound=25 +win=3 +eq=3 23s 
+  [sh 20/45] (2w RE-012-i3911-gossip-request-polls) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 21/45] (2w RE-001-node115-gossip-connect-future-drop) objects=24 fn=435 bound=7 +win=2 +eq=2 2s 
+  [sh 22/45] (2w RE-002-node115-vendored-p05-priority-from-trait) objects=87 fn=1339 bound=12 +win=2 +eq=2 9s 
+  [sh 23/45] (2w RE-012-node115-node-error-release) objects=237 fn=3516 bound=16 +win=3 +eq=1 24s 
+  [sh 24/45] (1w RE-008-alt-state-type-decoders) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 25/45] (1w RE-012-node115-replica-arc-5a8b8e0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 26/45] (1w RE-007-node115-container-drops) objects=61 fn=589 bound=19 +win=6 +eq=6 92s 
+  [sh 27/45] (1w RE-012-node115-greeting-worker-59ebeb0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 28/45] (1w RE-012-node115-greeting-spin-5669160) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 29/45] (1w RE-012-node115-greeting-lock-56615f0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 30/45] (1w RE-012-node115-startup-join-15b0450) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 31/45] (1w RE-009-node115-i3910-step2-b) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: 
+  [sh 32/45] (1w RE-012-node115-node-checkpoint-worker) objects=253 fn=6541 bound=53 +win=8 +eq=8 20s 
+  [sh 33/45] (1w RE-001-node115-foundation-enum-stream-drop) objects=215 fn=3147 bound=7 +win=1 +eq=1 25s 
+  [sh 34/45] (1w RE-012-node115-home-node-gate) objects=23 fn=450 bound=7 +win=0 +eq=0 2s 
+  [sh 35/45] (1w RE-012-node115-node-runtime-rejection-poll) objects=539 fn=15133 bound=157 +win=1 +eq=1 30s 
+  [sh 36/45] (1w RE-012-node115-channel-forwarder-inlined) objects=1182 fn=27212 bound=227 +win=1 +eq=0 92s 
+  [sh 37/45] (1w RE-012-node115-gossip-reader-50db930) objects=355 fn=14527 bound=156 +win=2 +eq=2 18s 
+  [sh 38/45] (1w RE-001-node115-time-lock-json) objects=257 fn=3162 bound=6 +win=1 +eq=1 22s 
+  [sh 39/45] (1w RE-001-node115-driver-timing) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 40/45] (1w RE-012-node115-time-lock-worker-cleanup) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 41/45] (1w RE-012-node115-gossip-waiter-drop) objects=3 fn=17 bound=1 +win=0 +eq=0 1s 
+  [sh 42/45] (1w RE-012-node115-slow-engine-constructor) objects=2 fn=18 bound=1 +win=0 +eq=0 0s 
+  [sh 43/45] (1w RE-012-node115-third-json-readers) objects=252 fn=2460 bound=38 +win=3 +eq=4 10s 
+  [sh 44/45] (1w RE-002-node115-ip-overrides-node-ip-seq) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 45/45] (1w RE-001-node115-p08-small-drops) objects=14 fn=375 bound=21 +win=23 +eq=23 4s 
 $ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --report
 REPORT: {
  "improved.equal": {
@@ -120,20 +167,20 @@ REPORT: {
   "under_8_literal_bytes": 0
  },
  "open.equal": {
-  "windows": 138,
-  "fde_bytes": 9144,
-  "lsda_bytes": 7710,
+  "windows": 175,
+  "fde_bytes": 11880,
+  "lsda_bytes": 9602,
   "under_8_literal_bytes": 0
  },
  "open.padding": {
-  "windows": 22,
-  "fde_bytes": 1676,
-  "lsda_bytes": 1039,
+  "windows": 23,
+  "fde_bytes": 1688,
+  "lsda_bytes": 771,
   "under_8_literal_bytes": 0
  }
 }
 $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py
-165 windows rechecked against #115 (0 no longer registered node-runtime)
+203 windows rechecked against #115 (0 no longer registered node-runtime)
 {
  "improved.equal": {
   "windows": 4,
@@ -148,15 +195,15 @@ $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.
   "under_8_literal_bytes": 0
  },
  "open.equal": {
-  "windows": 138,
-  "fde_bytes": 9144,
-  "lsda_bytes": 7710,
+  "windows": 175,
+  "fde_bytes": 11880,
+  "lsda_bytes": 9602,
   "under_8_literal_bytes": 0
  },
  "open.padding": {
-  "windows": 22,
-  "fde_bytes": 1676,
-  "lsda_bytes": 1039,
+  "windows": 23,
+  "fde_bytes": 1688,
+  "lsda_bytes": 771,
   "under_8_literal_bytes": 0
  }
 }
@@ -167,11 +214,11 @@ control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
 $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/coverage.py
-windows 1088
-('dependency', True, 'equal') before 192 after 220
-('dependency', True, 'none') before 115 after 79
-('dependency', True, 'padding') before 14 after 22
+windows 1164
+('dependency', True, 'equal') before 192 after 241
+('dependency', True, 'none') before 156 after 100
+('dependency', True, 'padding') before 14 after 21
 ('first-party', True, 'call-site-ranges') before 2 after 3
-('first-party', True, 'equal') before 504 after 618
-('first-party', True, 'none') before 249 after 124
-('first-party', True, 'padding') before 12 after 22
+('first-party', True, 'equal') before 504 after 634
+('first-party', True, 'none') before 284 after 141
+('first-party', True, 'padding') before 12 after 24

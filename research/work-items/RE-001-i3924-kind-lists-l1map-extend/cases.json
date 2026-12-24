@@ -1,0 +1,30 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x2cf9c20",
+   "build": "main",
+   "symbol": "Extend.*6extend",
+   "component": "action-dispatch",
+   "label": "L1Map<Key16, NonZeroU64>::extend with the per-kind list FlatMap ([Kind;3] zip 3 lists, Key::B(kind, a) -> b) [stand-in type names]",
+   "bindings": {
+    "^_RNvMCs[0-9A-Za-z]+_2upINtB2_5L1MapNtB2_3KeyINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZeroyEE6insertCs[0-9A-Za-z]+_17kind_lists_extend(\\.llvm\\.\\d+)?$": "0x2dbdb20"
+   }
+  },
+  {
+   "address": "0x4d52900",
+   "build": "main",
+   "symbol": "Extend.*6extend",
+   "component": "action-dispatch",
+   "label": "L1Map<Key16, NonZeroU64>::extend with the per-kind list FlatMap ([Kind;3] zip 3 lists, Key::B(kind, a) -> b) [stand-in type names]",
+   "bindings": {
+    "^_RNvMCs[0-9A-Za-z]+_2upINtB2_5L1MapNtB2_3KeyINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZeroyEE6insertCs[0-9A-Za-z]+_17kind_lists_extend(\\.llvm\\.\\d+)?$": "0x4dd9bd0"
+   }
+  }
+ ]
+}
