@@ -261,6 +261,11 @@ def reviewed_peers(registry, doc, bodies, data, text):
                                              before["raw_equal_bytes"], after["raw_equal_bytes"],
                                              ",".join(map(str, failures)) or "-"))))
             owner = owners.get(original["id"])
+            while owner is not None and owner.get("relocations") is None and "prior_candidate" in owner:
+                # A later packet equals every byte and kept the row it replaced.
+                assert owner["source"]["body_sha256"] == owner["target_body_sha256"] == sha(target)
+                assert "comparison_mode" not in owner
+                owner = owner["prior_candidate"]
             if start in replacements:
                 assert owner is not None
             if owner is not None:

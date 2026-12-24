@@ -1204,9 +1204,9 @@
    "trait": "core::fmt::Debug",
    "users": [
     {
-     "component": null,
+     "component": "foundation",
      "site": "0x15d5c42",
-     "window": null
+     "window": "node115-foundation-production-periodic-15d5b00"
     }
    ]
   },
@@ -2209,7 +2209,7 @@
   {
    "address": "0x64b8398",
    "already_registered_as": null,
-   "component": "foundation",
+   "component": "abci",
    "dependency": "rust-std",
    "obj_size": 8,
    "relocations": [
@@ -2253,14 +2253,14 @@
    "trait": "core::fmt::Debug",
    "users": [
     {
-     "component": null,
+     "component": "abci",
      "site": "0x5a08601",
-     "window": null
+     "window": "node115-fp-abci-end-root-5a07ec0"
     },
     {
-     "component": null,
+     "component": "abci",
      "site": "0x5a08e61",
-     "window": null
+     "window": "node115-fp-abci-end-root-5a08720"
     },
     {
      "component": null,
@@ -3594,9 +3594,9 @@
    "trait": "core::fmt::Write",
    "users": [
     {
-     "component": null,
+     "component": "foundation",
      "site": "0x1508b63",
-     "window": null
+     "window": "node115-i3929-p01ls-1508b00"
     },
     {
      "component": "foundation",
@@ -5717,9 +5717,9 @@
      "window": null
     },
     {
-     "component": null,
+     "component": "node-runtime",
      "site": "0x2ae3ea6",
-     "window": null
+     "window": "node115-unit-sweep-2ae3cc0"
     },
     {
      "component": null,
@@ -6154,9 +6154,9 @@
      "window": null
     },
     {
-     "component": null,
+     "component": "foundation",
      "site": "0x2e4a3db",
-     "window": null
+     "window": "node115-unit-sweep-2e4a270"
     }
    ]
   },
@@ -6461,7 +6461,7 @@
   {
    "address": "0x6476b78",
    "already_registered_as": null,
-   "component": "action-wire",
+   "component": "foundation",
    "dependency": "rust-alloc",
    "obj_size": 24,
    "relocations": [
@@ -6538,14 +6538,14 @@
      "window": "node115-fp-i3912-eip712-field-token-3b83c80"
     },
     {
-     "component": null,
+     "component": "action-wire",
      "site": "0x3bc9c3f",
-     "window": null
+     "window": "node115-fp-action-wire-struct-3bc9b20"
     },
     {
-     "component": null,
+     "component": "orderbook",
      "site": "0x3be4d85",
-     "window": null
+     "window": "node115-orderbook-sz-text-3be4ba0"
     },
     {
      "component": "action-wire",
@@ -6661,7 +6661,7 @@
     {
      "component": "dex-registry",
      "site": "0x41b0d38",
-     "window": "node115-xcopy-41b0d00"
+     "window": "node115-i3929-rmp-agent-tracker-extra-agents-41b0d00"
     },
     {
      "component": "dex-registry",
@@ -8273,9 +8273,9 @@
      "window": null
     },
     {
-     "component": null,
+     "component": "node-runtime",
      "site": "0x56452fe",
-     "window": null
+     "window": "node115-fp-gossip-config-loader-5644fd0"
     },
     {
      "component": "node-runtime",
@@ -8302,7 +8302,7 @@
   {
    "address": "0x64b0bb8",
    "already_registered_as": null,
-   "component": "storage",
+   "component": "foundation",
    "dependency": "rust-alloc",
    "obj_size": 24,
    "relocations": [
@@ -8389,9 +8389,9 @@
      "window": "node115-storage-db-hub-dir-57c4420"
     },
     {
-     "component": null,
+     "component": "consensus",
      "site": "0x57e88cb",
-     "window": null
+     "window": "node115-agy-consensus-summary-json-string-57e8870"
     }
    ]
   },
@@ -10898,16 +10898,6 @@
    "reason": "relocation offsets [0, 8, 16, 24, 32, 40], probe [0, 24, 32, 40]"
   },
   {
-   "address": "0x63f6098",
-   "probe": "<alloc::boxed::convert::StringError (From<String> for Box<dyn Error + Send + Sync>) as core::error::Error>",
-   "reason": "relocation offsets [0, 24, 56, 64], probe [0, 24, 32, 40, 48, 56, 64, 72, 80]"
-  },
-  {
-   "address": "0x63f6520",
-   "probe": "<alloc::boxed::convert::StringError (From<String> for Box<dyn Error + Send + Sync>) as core::error::Error>",
-   "reason": "relocation offsets [0, 24, 56], probe [0, 24, 32, 40, 48, 56, 64, 72, 80]"
-  },
-  {
    "address": "0x63ff768",
    "probe": "<alloc::boxed::convert::StringError (From<String> for Box<dyn Error + Send + Sync>) as core::error::Error>",
    "reason": "relocation offsets [0, 24, 56], probe [0, 24, 32, 40, 48, 56, 64, 72, 80]"
@@ -10937,11 +10927,10 @@
   "already_registered": 3,
   "matching_vtables": 113,
   "new_by_component": {
-   "action-wire": 1,
+   "abci": 1,
    "constants": 1,
-   "foundation": 100,
+   "foundation": 101,
    "node-runtime": 2,
-   "storage": 1,
    "transport": 5
   },
   "new_by_kind": {
@@ -10953,7 +10942,7 @@
   },
   "new_bytes": 4848,
   "new_windows": 110,
-  "rejected_candidates": 34
+  "rejected_candidates": 32
  },
  "target": {
   "path": "artifacts/node/115/hl-node",
