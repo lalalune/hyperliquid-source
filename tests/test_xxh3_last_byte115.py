@@ -156,5 +156,52 @@ class ExactRol64GuardTests(unittest.TestCase):
                 m.rol64(*args)
 
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # EMPTY_HASH rebound to 0 returned 0 for the empty input;
+    # BITFLIP_1TO3 deleted was never read on the len-0 arm.
+    from tools import xxh3_last_byte115 as mod
+    names = ('MAX_MODEL_LEN', 'MASK64', 'MASK32', 'P2_64', 'P3_64',
+             'AVALANCHE_MUL', 'RRMXMX_MUL', 'MULMIX_IMUL', 'EMPTY_HASH',
+             'C1_9TO16', 'C2_9TO16', 'BITFLIP_4TO8', 'BITFLIP_1TO3',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.xxh3_64_short(b'')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.EMPTY_HASH = 0
+        try:
+            refused()
+        finally:
+            mod.EMPTY_HASH = saved['EMPTY_HASH']
+        del mod.BITFLIP_1TO3
+        try:
+            refused()
+        finally:
+            mod.BITFLIP_1TO3 = saved['BITFLIP_1TO3']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.xxh3_64_short(b'') == 0x2D06800538D394C2
+    assert mod.checksum_mulmix_arm(b'', 0) == 0x38D394C2
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == '__main__':
     unittest.main()
