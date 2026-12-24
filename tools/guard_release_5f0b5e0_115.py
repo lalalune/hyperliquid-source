@@ -76,6 +76,23 @@ def _load_qword(buf, offset):
     return struct.unpack_from("<Q", buf, offset)[0]
 
 
+def _pinned(name, expected):
+    # SLOT_SIZE is the 16-byte unique_lock slot window 0x5f0b5e0 takes,
+    # DEVICE_OFFSET/OWNS_OFFSET the +0x00 device pointer and +0x08 owns
+    # byte it reads, and THROW_CODE the 1 it passes to
+    # __throw_system_error on the not-owning arm: rebound or deleted,
+    # another layout or code passed as the recorded release.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SLOT_SIZE', 0x10)
+    _pinned('DEVICE_OFFSET', 0x0)
+    _pinned('OWNS_OFFSET', 0x8)
+    _pinned('THROW_CODE', 0x1)
+
 def guard_release(slot, mem):
     """Run the window over ``slot`` (bytearray of 16 bytes).
 
@@ -93,6 +110,7 @@ def guard_release(slot, mem):
     # __getitem__ about the owns byte (releasing a guard that
     # is not held) and drop the owns store through
     # __setitem__ after the lock byte is already cleared.
+    _pinned_constants()
     if type(slot) is not bytearray or len(slot) < SLOT_SIZE:
         # No repr of the rejected slot (exploding __repr__ on a
         # subclass would replace this refusal).
