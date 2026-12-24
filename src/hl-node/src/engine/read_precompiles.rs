@@ -44,12 +44,17 @@ impl<'a> ReadPrecompiles<'a> {
     /// Mark (`0x0806`) or oracle (`0x0807`) price of one perp asset of the first
     /// DEX, in the price units stored on its market row. An asset naming another
     /// DEX, or past the last market, is out of range, as in the snapshot reader.
-    fn perp_price(&self, suffix: u16, asset: u32) -> Result<Vec<u64>, String> {
+    /// Without any market the perp state is not loaded and there is no answer.
+    fn perp_price(&self, suffix: u16, asset: u32) -> Result<Option<Vec<u64>>, String> {
+        let markets = &self.engine.ledgers.perps.markets;
+        if markets.is_empty() {
+            return Ok(None);
+        }
         let market = (asset < 10_000)
-            .then(|| self.engine.ledgers.perps.markets.get(asset as usize))
+            .then(|| markets.get(asset as usize))
             .flatten()
             .ok_or_else(|| format!("Asset {asset} is out of range."))?;
-        Ok(vec![if suffix == 0x0806 { market.mark_px } else { market.oracle_px }])
+        Ok(Some(vec![if suffix == 0x0806 { market.mark_px } else { market.oracle_px }]))
     }
 }
 
@@ -70,7 +75,7 @@ impl ReadPrecompileProvider for ReadPrecompiles<'_> {
             }
             (0x0805, _) => Some(self.engine.delegator_wei(&user()).into()),
             (0x0806 | 0x0807, Some(IntegerReadInput::Index(asset))) => {
-                Some(self.perp_price(suffix, asset)?)
+                self.perp_price(suffix, asset)?
             }
             (0x0809, _) => Some(vec![self.engine.latest_height()]),
             _ => None,
@@ -175,6 +180,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("hl-read-prices-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut engine = engine("full", &dir);
+        for suffix in [0x0806, 0x0807] {
+            let reads = ReadPrecompiles::new(&engine);
+            let got = dispatch_read_precompile(suffix, &[0; 32], 1_000_000, &reads);
+            assert!(matches!(got, ReadPrecompileOutput::Error(_)) && reads.missing(), "{suffix:#x} {got:?}");
+        }
         engine.ledgers.perps.markets.push(crate::perp_ledger::PerpMarket {
             name: "BTC".into(),
             sz_decimals: 5,
