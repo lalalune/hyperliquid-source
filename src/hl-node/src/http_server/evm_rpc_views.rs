@@ -119,10 +119,11 @@ fn parse_tx_index_value(value: &Value) -> Result<u64, RpcError> {
     match value {
         Value::Number(n) => n.as_u64().ok_or(RpcError::InvalidParams),
         Value::String(s) => {
-            let digits = s
-                .strip_prefix("0x")
-                .or_else(|| s.strip_prefix("0X"))
-                .ok_or(RpcError::InvalidParams)?;
+            // #115 Index decoder 0x26e65fe compares the first two string bytes
+            // with 0x7830 (`0x`). Uppercase `0X` is not that prefix. Leading
+            // zeros after `0x` stay accepted: the hex loop at 0x26e69a0 has no
+            // leading-zero reject, matching the #18698 review.
+            let digits = s.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
             if digits.is_empty() || digits.len() > 16 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return Err(RpcError::InvalidParams);
             }
