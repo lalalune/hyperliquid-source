@@ -103,3 +103,79 @@ cmp "$p/offline.log" work/collector-drops.log
 Next extend the joint comparison upward to 0x388d4b0 and check
 whether its +45 call reaches this collector in the same linked image.
 The present comparison binds that incoming edge only in the target.
+
+## Follow-up | Do promotion and sort call the same collector cleanup?
+
+RE-010 #3917, same #115 digest above. Reference tree
+0e51dcf52ae6fa8be9fcea0d9c7f7b0dab92a572. The earlier link established
+the collector and both of its cleanup paths. The new comparison starts
+one call higher, at the 475-byte withdrawal promotion. All locations
+below are ELF VAs, with decimal offsets to rel32 fields.
+
+### Observations
+
+* At 0x388d4b0, +45 calls 0x3dd51f0, +280 calls 0x3da3970, +346
+  calls insertion sort 0x43752e0 (476 bytes), and +380 uses GOT slot
+  0x64e9008 for 0x36e48d0 (284 bytes). The sort wrapper calls
+  0x3da3970 at +186 too.
+* Three 86-byte vector cleanups have the same object bytes. Their
+  incoming calls and addresses distinguish them. Each calls 0x3da3970
+  at +8. In the five-unit build, that destructor is at 0x28ea0.
+  All five routes to it resolve to the same definition.
+
+| Calling field | #115 cleanup | Five-unit linked VA | Six-unit linked VA |
+|---|---|---|---|
+| 0x388d4b0 +398 and +457 | 0x38f37b0 | 0x1ce80 | 0x1cf90 |
+| 0x36e48d0 +266 | 0x36d80d0 | 0x25d30 | 0x24ec0 |
+| 0x3dd51f0 +1188 | 0x3d8b9d0 | 0x280a0 | 0x24ec0 |
+
+[The probe](promote.py) builds the existing digest model and vote roots
+with [three storage drops and three function pointers](promotion.rs).
+It uses a Rust rlib and a ThinLTO cdylib for static inspection. The
+withdrawal key, vote types and codegen context remain inferences.
+The two same-named local drop symbols are resolved by input object
+and section in the LLD map. The checker follows object RELA and
+verifies the resulting output addresses against linked instructions,
+the symbol table and dynamic relative relocations. Only zero-filled
+four-byte PLT32 or GOTPCREL fields with addend -4 are masked. Target
+slots, import names, direct destinations, FDE bounds, CFI and LSDA
+are checked. Negative controls include swapped cleanup destinations,
+changed displacement bytes, omitted RELA, altered addends, missing
+GOT entries, truncation, endpoint flips and exception data changes.
+
+### Comparison and limits
+
+Five units reproduce 16 full FDEs with 13 layouts, 4,417/4,801 raw
+bytes and 4,393/4,393 outside 102 fields. The linked addresses of both
+204-byte copies and all three 86-byte copies are distinct. Drift sort
+at 0x3e18110 is 2,051 bytes against 2,147. Six units match that body
+and its four calls through 0x64e9ad8 to 0x426e410, but collapse the
+last two addresses in the table. The six-unit build fails the distinct
+cleanup check. Its quicksort is 4,334 bytes against 2,295.
+
+Across builds, 17 VAs cover 6,948 bytes, 14 object layouts, zero
+raw-equal bodies, 6,520 raw-equal bytes and 6,496/6,496 equal outside
+113 fields. This union counts each VA once and includes no credit for
+unmatched callees. Both builds miss the append at 0x35600d0 reached
+from +236 (2,517 vs 1,619), tree drop 0x393b100 (1,733 vs 1,797)
+and walks 0x3911120 (958 vs 938) and 0x3909ff0 (850 vs 834).
+[Full records](promotion.json) include all unequal extents in gaps,
+source and linked text, object identities, target hashes, operands
+and unwind records for compared bodies. No data or vtable equivalence,
+external helper closure, whole-ELF placement, registry increment or
+gate change is claimed.
+
+Run from the repository root with the toolchain above and rustc's
+bundled LLD. [Offline output](promotion.log) lists both commands per
+configuration and the byte counts. Each configuration is built twice
+under work/. Neither linked image is executed.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-collector-drops
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+python3 -B "$p/promote.py" > work/promotion.log
+cmp "$p/promotion.log" work/promotion.log
+```
+
+Next test whether the append at +236 can retain its 1,619-byte
+boundary in the same link as the 1,225-byte collector at +45.
