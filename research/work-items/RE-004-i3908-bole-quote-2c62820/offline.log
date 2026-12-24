@@ -1,0 +1,40 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-004-i3908-bole-quote-2c62820/compare.py --build
+node115 0x2c62820..0x2c64862: 8258 bytes, 1667 instructions
+rebuilt State::quote: 8263 bytes, 1699 instructions
+frame (sub rsp): node 0x9c8, rebuilt 0x608
+normalised instructions aligned equal: 913 of 1667 (node) / 1699 (rebuilt)
+raw byte identity: no
+node direct/GOT call targets: 76 calls, 30 distinct
+rebuilt call relocations: 67 calls, 28 distinct
+  rebuilt   1 .text._ZN4core3ptr130drop_in_place$LT$core..option..Option$LT$core..result..Result$LT$hl_bole_l1..bole..user_s
+  rebuilt   2 .text._ZN4core3ptr35drop_in_place$LT$base..UserBole$GT$17h6841d7f64afae2cfE
+  rebuilt   2 .text._ZN4core3ptr58drop_in_place$LT$hl_bole_l1..bole..user_state..Applied$GT$17h8c6102d5431ab8c7E
+  rebuilt   2 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  rebuilt   2 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  rebuilt   1 _Unwind_Resume
+  rebuilt   1 _ZN10hl_bole_l14bole6health5apply17h8bf53668171e1c7dE
+  rebuilt   3 _ZN10hl_bole_l14bole6health6health17h725fa0bbaca45023E
+  rebuilt   2 _ZN10hl_bole_l14meta7rounded17h1d488e0bfd4dcf6cE
+  rebuilt   1 _ZN4base11utilization17he1180c6a02648651E
+  rebuilt   1 _ZN4base12target_delta17h61ec91490fdd49d7E
+  rebuilt   4 _ZN4base14overflow_event17h5ae0e3510ab9f31fE
+  rebuilt   1 _ZN4base6accrue17ha4ad74ff209643f9E
+  rebuilt   1 _ZN4base6equity17h4090b173310ae630E
+  rebuilt   1 _ZN4base6l1_map18L1Map$LT$K$C$V$GT$3get17hc7c3c20d3cfddbb1E
+  rebuilt   1 _ZN4base6l1_map18L1Map$LT$K$C$V$GT$5entry17hb0aa1076655c4551E
+  rebuilt   1 _ZN4base6l1_map5entry18Entry$LT$K$C$V$GT$10or_default17h9a2fca6752b375b0E
+  rebuilt   1 _ZN4base7min_leg17h69e3a0fab2d55c25E
+  rebuilt   1 _ZN4base9direction17h83704443b30ffe98E
+  rebuilt   1 _ZN5alloc11collections5btree8navigate263_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collec
+  rebuilt   4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h69b3ef302550ec8aE
+  rebuilt   1 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h70dec366f22efd32E
+  rebuilt   4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hca5b64e7cc1b8363E
+  rebuilt   1 _ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17ha5ce0
+  rebuilt   1 _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h
+  rebuilt  15 __udivti3
+  rebuilt   3 _rjem_sdallocx
+  rebuilt   8 memcpy
