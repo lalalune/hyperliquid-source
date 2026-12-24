@@ -286,6 +286,45 @@ def test_respelled_field_keys_refuse_and_skipped_groups_unread():
                       node(1, [[(3, 4)]])]}
     assert distinct_sum(head) == 4
 
+def test_pinned_constants_refused_0815():
+    # MASK64 rebound to a 32-bit mask merged element keys differing only
+    # above bit 31, so the second value was skipped as a duplicate and
+    # the total wrapped at 32 bits; deleted, the sum crashed raw. The
+    # name could be rebound or deleted unchecked.
+    import distinct_sum_getter_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.distinct_sum({"chain": []})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.distinct_sum({'chain': []}) == 0
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
