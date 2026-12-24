@@ -65,8 +65,23 @@ def test_udata8_count():
     assert run_inv(hdr)["fde_count_eh_frame_hdr"] == 12345678901
 
 
+def test_truncated_uleb128_ptr_omits_count():
+    # ptr_enc=uleb128 whose only byte has the continuation bit set, then EOF:
+    # must omit fde_count instead of raising IndexError.
+    hdr = bytes([1, 0x01, 0x03, 0x3B, 0x80])
+    assert "fde_count_eh_frame_hdr" not in run_inv(hdr)
+
+
+def test_truncated_fixed_width_count_omits_count():
+    # sdata4 ptr present, but only 2 of the 4 udata4 count bytes follow.
+    hdr = bytes([1, 0x1B, 0x03, 0x3B]) + struct.pack("<i", -0x100) + b"\x2a\x00"
+    assert "fde_count_eh_frame_hdr" not in run_inv(hdr)
+
+
 if __name__ == "__main__":
     test_sdata8_ptr_count()
     test_sdata4_ptr_count_unchanged()
     test_udata8_count()
+    test_truncated_uleb128_ptr_omits_count()
+    test_truncated_fixed_width_count_omits_count()
     print("ok")
