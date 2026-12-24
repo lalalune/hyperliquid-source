@@ -101,6 +101,6 @@ research/work-items/RE-012-i3929-rr07-rocksdb-openssl-container/container-accept
 - No catalogue gate is edited by hand. Whether RR-07 is satisfied is decided
   by `tools/catalogue.py` and review.
 
-The live pin of `src/hl-node/collect-notices.sh` is in the
-[docker delivery packet](../RE-012-i3929-hl-node-docker-delivery/README.md), which added four source notices to it.
-The records here stay as they were for the script `e0686a8a…`.
+This packet no longer pins the live `src/hl-node/collect-notices.sh`. The script gained four source notices
+([docker delivery packet](../RE-012-i3929-hl-node-docker-delivery/README.md)) and `tests/test_hl_node_notices_115.py`
+checks it. The records here stay as they were for the script `e0686a8a…`.
