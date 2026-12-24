@@ -284,5 +284,59 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(m, field, saved)
 
+
+
+import unittest as _unittest_1945
+def _pinned_constants_refused_1945():
+    # CODE kNotSupported rebound to 0 turned the failing check into an
+    # OK status; MESSAGES deleted was never read before the check ran.
+    import check_cf_paths_supported115 as mod
+    names = ('CODE', 'MESSAGES',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.check_cf_paths_supported({'db_paths_count': 1}, {'compaction_style': 2, 'cf_paths_count': 2})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.CODE = dict(saved['CODE'], kNotSupported=0)
+        try:
+            refused()
+        finally:
+            mod.CODE = saved['CODE']
+        del mod.MESSAGES
+        try:
+            refused()
+        finally:
+            mod.MESSAGES = saved['MESSAGES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    st = mod.check_cf_paths_supported(
+        {'db_paths_count': 1},
+        {'compaction_style': 2, 'cf_paths_count': 2})
+    assert st.code == 3, st.code
+    assert st.state == ('More than one CF paths are only '
+                        'supported in universal and level '
+                        'compaction styles. ')
+    assert mod.check_cf_paths_supported(
+        {'db_paths_count': 1},
+        {'compaction_style': 0,
+         'cf_paths_count': 0}).is_ok()
+
+
+
+class PinnedConstantsRefused1945(_unittest_1945.TestCase):
+    def test_pinned_constants_refused_1945(self):
+        _pinned_constants_refused_1945()
+
 if __name__ == "__main__":
     unittest.main()
