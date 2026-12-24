@@ -39,7 +39,7 @@ timer first, which the client's connect poll needs, gives 5,947 B here. So two o
 ## Assumptions and limits
 
 - Only this poll is credited. Callees are bound by address, not compared here. 0x2b788e0 is another compiled copy of the
-  same reader and is not covered.
+  same reader; see [listener-frame-poll](../RE-006-i3911-transport-dec24-listener-frame-poll/README.md).
 - The bytes show the shape of the limit check, not that the node uses a macro for it.
 - The filler, `peer`, `send` and `other` in the caller crate only place or keep shared functions. They are not evidence
   about #115.

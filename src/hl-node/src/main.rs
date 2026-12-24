@@ -329,13 +329,22 @@ fn main() -> ExitCode {
                         }
                     }
                 }
-                other => {
-                    eprintln!(
-                        "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",
-                        other.as_str(),
-                        health.chain,
-                    );
-                    ExitCode::from(3)
+                Subcommand::SendSlackAlert => {
+                    use hl_node::send_slack_alert;
+                    let msg = cmd.values.get("msg").expect("required msg");
+                    match send_slack_alert::run(
+                        cmd.chain,
+                        &global_constants::STATIC_CONFIG.cham_dir,
+                        msg,
+                        send_slack_alert::read_regular,
+                        std::thread::sleep,
+                    ) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
                 }
             }
         }

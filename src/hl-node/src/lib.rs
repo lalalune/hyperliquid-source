@@ -45,6 +45,7 @@ pub mod perp_ledger;
 pub mod register_asset_fee;
 mod schedule_cancel;
 pub mod send_signed;
+pub mod send_slack_alert;
 mod signers;
 pub mod spot_deploy;
 pub mod spot_pairs;
