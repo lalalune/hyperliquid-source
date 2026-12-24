@@ -233,6 +233,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             max_priority_fee_per_gas: U256::from_u64(75_000_000),
             access_list: Vec::new(),
             hash: tx_b1_create_hash,
+            envelope: None,
         };
         // Rejected tx (wrong nonce 99): must be excluded from stored block/txs/receipts.
         let mut tx1_rejected = Transaction::legacy(
@@ -275,6 +276,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             max_priority_fee_per_gas: U256::from_u64(80_000_000),
             access_list: Vec::new(),
             hash: tx_b2_emit_hash,
+            envelope: None,
         };
         // Reverted tx with default zero hash (verifies deterministic hash derivation + status 0x0).
         let tx2_1 = Transaction::legacy(

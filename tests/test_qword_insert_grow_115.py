@@ -127,6 +127,23 @@ def test_group_append_caller():
         check("caller bad group index raises", False)
     except QwordInsertGrowError:
         check("caller bad group index raises", True)
+    # 0x5f78065 movslq %esi,%rsi reads the index as a signed dword.
+    for wide, low in ((1 << 32, 0), ((5 << 32) + 1, 1),
+                      (-(1 << 32) + 1, 1)):
+        groups, caps, refs = [[10], [20]], [2, 2], {}
+        arm, _ = append_group_element(groups, caps, wide, 7, refs)
+        want = [[10], [20]]
+        want[low].append(7)
+        check("caller index %#x reads as a dword" % wide,
+              arm == "inplace" and groups == want and refs == {7: 1})
+    for bad in (-1, (1 << 32) - 1, 1 << 31, (1 << 32) + 2):
+        groups, refs = [[10], [20]], {}
+        try:
+            append_group_element(groups, [2, 2], bad, 7, refs)
+            check("caller index %#x refused" % bad, False)
+        except QwordInsertGrowError:
+            check("caller index %#x refused" % bad,
+                  groups == [[10], [20]] and refs == {})
     rec_caps = None
     import json as _json
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

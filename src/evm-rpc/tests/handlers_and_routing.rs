@@ -564,16 +564,12 @@ fn block_blob_gas_used() {
 
 #[test]
 fn receipt_blob_gas_price() {
-    use evm_rpc::{parse_json, JsonVal};
+    use evm_rpc::parse_json;
 
+    // #115's assembler always passes a zeroed blob-price Option, so receipt replies never
+    // carry blobGasPrice — even when the stored row carries Some(..).
     let hash = format!("0x{}", "c1".repeat(32));
-    for (price, expected) in [
-        (None, None),
-        (Some(0), Some("0x0")),
-        (Some(0xab), Some("0xab")),
-        (Some(1 << 64), Some("0x10000000000000000")),
-        (Some(u128::MAX), Some("0xffffffffffffffffffffffffffffffff")),
-    ] {
+    for price in [None, Some(0), Some(0xab), Some(1 << 64), Some(u128::MAX)] {
         let mut srv = seeded_server();
         srv.backend
             .receipts
@@ -601,7 +597,7 @@ fn receipt_blob_gas_price() {
             );
             assert_eq!(
                 receipt.get_field("blobGasPrice"),
-                expected.map(|s| JsonVal::Str(s.into())).as_ref(),
+                None,
                 "{method} {price:?}"
             );
         }
@@ -609,7 +605,7 @@ fn receipt_blob_gas_price() {
 }
 
 #[test]
-fn receipt_blob_gas_price_follows_inner_receipt() {
+fn receipt_stored_blob_gas_price_never_reaches_reply() {
     let hash = format!("0x{}", "c1".repeat(32));
     for (method, param) in [
         ("eth_getTransactionReceipt", hash.as_str()),
@@ -629,14 +625,8 @@ fn receipt_blob_gas_price_follows_inner_receipt() {
             .blob_gas_price = Some((1 << 64) + 1);
         let (status, present) = srv.handle_http_body(query.as_bytes());
         assert_eq!(status, 200);
-        let field = r#","blobGasPrice":"0x10000000000000001""#;
-        let blob = present.find(field).unwrap();
-        // 0x299dcf7 writes the inner receipt before gasUsed and blobGasPrice.
-        for key in ["cumulativeGasUsed", "logs", "gasUsed"] {
-            let pos = present.find(&format!(r#""{key}":"#)).unwrap();
-            assert!(pos < blob, "{method}: {key} follows blobGasPrice");
-        }
-        assert_eq!(present.replacen(field, "", 1), absent);
+        assert!(!present.contains(r#""blobGasPrice""#), "{method}: {present}");
+        assert_eq!(present, absent, "{method}");
     }
 }
 

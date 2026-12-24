@@ -136,36 +136,42 @@ class SharedPtr:
     32-bit use_count at +0x08 and 32-bit weak_count at +0x0c) for the
     destructor model (0x5f32a57..0x5f32b7a, 0x5f32bc7..0x5f32cf8)."""
 
-    def __init__(self, obj, use=1, weak=1):
+    def __init__(self, obj, use=1, weak=1, on_dispose=None):
         self.obj = obj
         self.use = use & 0xFFFFFFFF
         self.weak = weak & 0xFFFFFFFF
+        self.on_dispose = on_dispose
         self.disposed = False
         self.control_destroyed = False
 
+    def _run_dispose(self, trace):
+        self.disposed = True
+        trace.append("dispose(%r)" % (self.obj,))
+        if self.on_dispose is not None:
+            self.on_dispose(self)
+
     def release(self, trace):
         """_M_release: the packed (use=1, weak=1) qword 0x100000001 fast
-        path zeroes both dwords (movq $0x0, 0x8(%rbp)) and invokes both
-        _M_dispose (vtable+0x10) and _M_destroy (vtable+0x18). Otherwise
-        32-bit use_count decrements; when old use == 1, cold 0x5d35070
-        invokes _M_dispose, then decrements 32-bit weak_count and invokes
-        _M_destroy only when old weak == 1."""
+        path zeroes both dwords (movq $0x0, 0x8(%rbp)) before _M_dispose
+        (vtable+0x10) and _M_destroy (vtable+0x18). Otherwise 32-bit
+        use_count decrements; when old use == 1, cold 0x5d35070 invokes
+        _M_dispose, then reloads and decrements 32-bit weak_count (+0x0c)
+        and invokes _M_destroy only when reloaded old weak == 1."""
         use = self.use & 0xFFFFFFFF
         weak = self.weak & 0xFFFFFFFF
         if ((weak << 32) | use) == 0x100000001:
             self.use = 0
             self.weak = 0
-            self.disposed = True
+            self._run_dispose(trace)
             self.control_destroyed = True
-            trace.append("dispose(%r)" % (self.obj,))
             trace.append("destroy_control(%r)" % (self.obj,))
             return True
         old_use = use
         self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
-            self.disposed = True
-            trace.append("dispose(%r)" % (self.obj,))
-            old_weak = weak
+            self._run_dispose(trace)
+            # 0x5d3508a: mov 0xc(%rbx),%eax reloads weak_count after _M_dispose.
+            old_weak = self.weak & 0xFFFFFFFF
             self.weak = (old_weak - 1) & 0xFFFFFFFF
             if old_weak == 1:
                 self.control_destroyed = True

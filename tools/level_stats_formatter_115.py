@@ -60,11 +60,6 @@ def _exact(value, bits, name):
     return value & ((1 << bits) - 1)
 
 
-def _wrap_signed(value):
-    value = _exact(value, 64, "value")
-    return value - (1 << 64) if value >= (1 << 63) else value
-
-
 def _signed32(value):
     value = _exact(value, 32, "value")
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -101,7 +96,9 @@ def leaf_sum(group):
     in turn and jumps back to add only when it is non-null; a null
     pointer falls through to the return, so the sum covers the leading
     non-null run and stops at the first null. The result wraps at 64
-    bits, exactly like the native add loop.
+    bits, exactly like the native add loop, and is unsigned: the getter
+    sends a sum with bit 63 set through the unsigned conversion
+    (0x5eecd09..0x5eecd27).
     """
     total = 0
     for element in _elements(group):
@@ -109,8 +106,8 @@ def leaf_sum(group):
             break
         if type(element) is not dict:
             raise ValueError("element must be an exact dict")
-        total = _wrap_signed(total + _exact(
-            _exact_field(element, "size_field"), 64, "size_field"))
+        total = (total + _exact(
+            _exact_field(element, "size_field"), 64, "size_field")) & _MASK64
     return total
 
 

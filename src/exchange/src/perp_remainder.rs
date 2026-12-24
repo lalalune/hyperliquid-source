@@ -350,6 +350,7 @@ impl Exchange {
             order.asset,
             &sweep.progress.users.closed_or_flipped,
             None,
+            ex.perp_books.get_mut(&order.asset),
             |user| {
                 accounts
                     .get(&user)

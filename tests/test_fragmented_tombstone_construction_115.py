@@ -59,7 +59,7 @@ def test_deleted_module_fields():
         ('_count', lambda: m.SharedPtr(None, None)),
         ('OFF_ARG6', lambda: m.Iterator({}).arg6),
         ('SharedPtr', lambda: m._exact_shared(None, object, "x")),
-        ('MAX_SEQNUM', lambda: m.compaction_new_iterator(None, 0x1000)),
+        ('SPLIT_MAX_SEQNUM', lambda: m.compaction_new_iterator(None, 0x1000)),
     ]
     for field, call in cases:
         saved = getattr(m, field)
@@ -247,11 +247,26 @@ def main():
     check(itb[m.OFF_UPPER_BOUND] == "ub", "table path passes ReadOptions+0x58 as the slice")
     check(itb.list_holder is fl, "table path builds via ctor List")
     itb2 = m.block_table_new_iterator(spb, ICMP, None, "ub")
-    check(itb2.read_seq == m.MAX_SEQNUM, "absent snapshot passes seq -1")
+    check(itb2.read_seq == m.SPLIT_MAX_SEQNUM,
+          "absent snapshot passes 56-bit kMaxSequenceNumber (0x60fcefe)")
 
     # -- CompactionRangeDelAggregator::NewIterator --------------------------------
     itc = m.compaction_new_iterator(fl, ICMP)
-    check(itc.read_seq == m.MAX_SEQNUM, "compaction path passes seq -1")
+    check(itc.read_seq == m.SPLIT_MAX_SEQNUM,
+          "compaction path passes 56-bit kMaxSequenceNumber (0x5f293a3)")
+
+    # -- aliasing shared_ptr (non-null ptr with null ctrl): 0x5f314e0 / 0x5f31608
+    sp_alias = m.SharedPtr(fl, None, 0, 0)
+    cp_alias = sp_alias.copy()
+    check(cp_alias.ptr is fl and cp_alias.ctrl is None,
+          "SharedPtr.copy preserves non-null ptr when ctrl is None")
+    it_alias = m.ctor_list(sp_alias, ICMP, 11, None, 0)
+    check(it_alias.list_holder is fl and it_alias[m.OFF_LIST_HOLDER_CTRL] is None,
+          "ctor_list preserves aliasing ptr when ctrl is None")
+    spc_alias = m.SharedPtr(cache, None, 0, 0)
+    itc_alias = m.ctor_cache(spc_alias, ICMP, 12, None, 0)
+    check(itc_alias.cache_holder is cache and itc_alias[m.OFF_CACHE_HOLDER_CTRL] is None,
+          "ctor_cache preserves aliasing ptr when ctrl is None")
     check(itc.arg6 == 0, "compaction path passes arg6 0")
     check(itc[m.OFF_UPPER_BOUND] is None, "compaction path passes a null slice")
     check(itc.list_holder is fl, "compaction path builds via ctor List")

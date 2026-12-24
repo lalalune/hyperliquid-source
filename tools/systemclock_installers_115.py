@@ -105,20 +105,22 @@ class SharedPtr:
 
     def copy(self):
         """The wrapper ctor's copy at 0x5fd00f4..0x5fd0104: bump the
-        use count and share the control block."""
+        32-bit use count and share the control block."""
         if self.control is not None:
-            self.control.use += 1
+            self.control.use = (self.control.use + 1) & 0xFFFFFFFF
         return SharedPtr(self.obj, self.control)
 
     def release(self):
         """Release the wrapped-clock shared_ptr as in 0x6029110/0x6029230:
         fast path on packed (1, 1) zeroes both counts before dispose/destroy;
-        otherwise decrement use_count and call 0x5d35070 when old use was 1."""
+        otherwise 32-bit decrement use_count and call 0x5d35070 when old use was 1."""
         events = []
         ctrl = self.control
         if ctrl is None:
             return events
-        if ctrl.use == 1 and ctrl.weak == 1:
+        use = ctrl.use & 0xFFFFFFFF
+        weak = ctrl.weak & 0xFFFFFFFF
+        if ((weak << 32) | use) == FACTORY_COUNTS:
             # 0x60291ee: movq $0x0,0x8(%rbx) before slot 0x10 and slot 0x18.
             ctrl.use = 0
             ctrl.weak = 0
@@ -129,12 +131,13 @@ class SharedPtr:
             self.obj = None
             self.control = None
             return events
-        ctrl.use -= 1
-        if ctrl.use == 0:
+        ctrl.use = (use - 1) & 0xFFFFFFFF
+        if use == 1:
             ctrl.dispose()
             events.append("dispose")
-            old_weak = ctrl.weak
-            ctrl.weak -= 1
+            # 0x5d3508a: reload 32-bit weak_count (+0x0c) after _M_dispose.
+            old_weak = ctrl.weak & 0xFFFFFFFF
+            ctrl.weak = (old_weak - 1) & 0xFFFFFFFF
             events.append("weak--")
             if old_weak == 1:
                 ctrl.destroy()
@@ -145,16 +148,16 @@ class SharedPtr:
 
 
 def last_use_helper(control):
-    """The 0x5d35070 helper on a bare control block: dispose when
-    the use count hits 0, weak-decrement, destroy at old weak 1.
-    Mirrors SharedPtr.release without the pointer bookkeeping."""
+    """The 0x5d35070 helper on a bare control block: 32-bit use decrement,
+    dispose when old use was 1, reload 32-bit weak, destroy at old weak 1."""
     events = []
-    control.use -= 1
-    if control.use == 0:
+    use = control.use & 0xFFFFFFFF
+    control.use = (use - 1) & 0xFFFFFFFF
+    if use == 1:
         control.dispose()
         events.append("dispose")
-        old_weak = control.weak
-        control.weak -= 1
+        old_weak = control.weak & 0xFFFFFFFF
+        control.weak = (old_weak - 1) & 0xFFFFFFFF
         events.append("weak--")
         if old_weak == 1:
             control.destroy()
@@ -390,7 +393,10 @@ def manager_dispatch(thunk, dest, src, op):
     if type(op) is not int or op not in (0, 1, 2, 3):
         raise ValueError("manager op must be an exact int in 0..3")
     if op == 0:
-        dest.storage = src  # install the vtable at (%rdi)
+        # 0x5fcc5f0 / 0x5fcc620 / 0x5fcc650: lea THUNKS[thunk](%rip),%rax; mov %rax,(%rdi)
+        if type(thunk) is not int or thunk not in THUNKS:
+            raise ValueError("manager op 0 requires a known entry thunk")
+        dest.storage = THUNKS[thunk]
         return 0
     if op == 1:
         dest.storage = src  # store rsi at (%rdi)
@@ -429,15 +435,18 @@ class RegistryNode:
         self.function = function
 
     def dtor_d2(self):
-        """0x5fcc700: destroy the stored function (op 3), then the
-        entry's D0 (slot 1)."""
+        """0x5fcc700: install node vtable (0x64cde58+0x10), destroy the
+        stored function (op 3), then tail-jump to entry->D0 if non-null."""
         events = []
+        self.vtable = NODE_VTABLE
         if self.function is not None:
             events.append("manager-op3")
             self.function.destroy()
             self.function = None
-        events.append("entry-d0")
-        self.entry = None
+        # 0x5fcc72d..0x5fcc734: mov 0x8(%rbx),%rdi; test %rdi,%rdi; je 0x5fcc740
+        if self.entry is not None:
+            events.append("entry-d0")
+            self.entry = None
         return events
 
 

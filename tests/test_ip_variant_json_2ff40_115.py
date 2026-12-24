@@ -135,5 +135,28 @@ rejects(lambda: mod.Buffer(capacity=ExplodingRepr()),
 rejects(lambda: mod.Buffer(capacity=0).grow(ExplodingRepr(), 1, 1),
         "exploding-repr grow argument refused with ValueError")
 
+# 0x5a2ffd5 tests %rax at 64-bit qword width (test %rax,%rax) and
+# returns the 64-bit %rax verbatim on nonzero status.
+buf_zero = mod.Buffer(capacity=0)
+ok(mod.write_ip_variant(
+    None, [buf_zero],
+    lambda v, c: (c[0].append_bytes(b"1"), 1 << 64)[1]) == 0,
+   "2**64 status wraps to zero qword and succeeds")
+ok(buf_zero.bytes() == b'{"Ip":1}', "2**64 status appends closing brace")
+
+buf_neg = mod.Buffer(capacity=0)
+ok(mod.write_ip_variant(
+    None, [buf_neg],
+    lambda v, c: (c[0].append_bytes(b"1"), -1)[1]) == (1 << 64) - 1,
+   "-1 status masks to 64-bit qword")
+ok(buf_neg.bytes() == b'{"Ip":1', "nonzero status omits closing brace")
+
+buf_hi = mod.Buffer(capacity=0)
+ok(mod.write_ip_variant(
+    None, [buf_hi],
+    lambda v, c: (c[0].append_bytes(b"1"), (1 << 64) + 7)[1]) == 7,
+   "wide nonzero status masks to low 64 bits")
+ok(buf_hi.bytes() == b'{"Ip":1', "wide nonzero status omits closing brace")
+
 print(f"{checks} checks pass")
 sys.exit(0)
