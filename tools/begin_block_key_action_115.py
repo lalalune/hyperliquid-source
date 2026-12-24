@@ -98,7 +98,75 @@ LOCATIONS = {
 LOCATION_LEAS = (0x5584dff, 0x5584e36, 0x5584e6d)
 
 
+def _pinned(name, expected):
+    # ACTION/ACTION_END are the per-key action extent bind censuses,
+    # GATE/GATE_SLOT the record gate and its slot, FIXED the exact
+    # instruction bytes at the record gates, call sites, input modes,
+    # clearinghouse reads, box store and gate compares, CALL_SITES the
+    # four direct callers, LOCATIONS/LOCATION_LEAS the panic Location
+    # records and their loads: rebound or deleted, another action, gate
+    # or byte table passed as the recorded begin_block key action.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ACTION', 0x5582180)
+    _pinned('ACTION_END', 0x5585283)
+    _pinned('GATE', 0x3693030)
+    _pinned('GATE_SLOT', 0x64e7190)
+    _pinned('FIXED', {88867055: '41807d3c04',
+ 88867071: 'f680b807000001',
+ 88867087: 'ff157b700201',
+ 88867093: '84c0',
+ 88867634: '41b801000000',
+ 88867651: '31c9',
+ 88867653: 'e8361e0c00',
+ 88867658: '488b742460',
+ 88867663: '48b80000000000000080',
+ 88867673: '4839c6',
+ 88867683: '488b7c2468',
+ 88867688: '48c1e603',
+ 88867694: '41ffd4',
+ 89689645: '31c9',
+ 89689647: '4d89f9',
+ 89700275: 'b901000000',
+ 89700752: 'b901000000',
+ 89661871: '4c89442458',
+ 89661876: '4983f801',
+ 89661882: '498b85c8060000',
+ 89662073: '4869f9b8000000',
+ 89662206: '4d8bb5d0070000',
+ 89662228: '498b9dc8070000',
+ 89662336: '488db3800f0000',
+ 89662352: '488bbed0f0ffff',
+ 89662363: '488bbee0f5ffff',
+ 89662375: '488bbef0faffff',
+ 89666134: '48837c245800',
+ 89666140: '0f95c0',
+ 89666143: '84442428',
+ 89666163: '498b85b00a0000',
+ 89666170: '48ffc0',
+ 89666173: '48c7c1ffffffff',
+ 89666180: '480f44c1',
+ 89666184: '498985b00a0000',
+ 57225552: '4883791000',
+ 57225562: 'b001',
+ 57225600: '48837a0800',
+ 57225686: '31c0'})
+    _pinned('CALL_SITES', {88867653: 88827568,
+ 89689650: 89689488,
+ 89700294: 89700144,
+ 89700768: 89700144})
+    _pinned('LOCATIONS', {105429392: ('l1/src/dex_registry/clearinghouses.rs', 11, 29),
+ 105342344: ('l1/src/qtys/mod.rs', 847, 1),
+ 105342368: ('l1/src/qtys/impl_ntl.rs', 70, 1),
+ 105411704: ('l1/src/qtys/impl_wei.rs', 6, 1)})
+    _pinned('LOCATION_LEAS', (89673215, 89673270, 89673325))
+
 def location(data, rel, va):
+    _pinned_constants()
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
     ptr = rel.get(va)
@@ -110,6 +178,7 @@ def location(data, rel, va):
 
 
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -168,6 +237,7 @@ def bind(data, fdes):
 
 
 def render(result):
+    _pinned_constants()
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
     # bind() only spells exact str/int/bool/None leaves in exact
