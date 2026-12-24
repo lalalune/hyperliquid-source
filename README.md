@@ -77,11 +77,11 @@ masking linked addresses. Another 4.4 MB is not yet assigned to a module or a ma
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 684 of 709 | 1,138 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 594 of 629 | 1,213 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **82%** | 2,376 of 2,439 | 1,279 KB |
-| [Network transport](docs/COMPONENTS.md#transport) | **81%** | 237 of 250 | 166 KB |
+| [Network transport](docs/COMPONENTS.md#transport) | **81%** | 239 of 252 | 166 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **79%** | 936 of 1,014 | 914 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **78%** | 1,584 of 1,699 | 2,554 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **73%** | 604 of 668 | 439 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 588 of 684 | 968 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **73%** | 604 of 670 | 441 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **59%** | 1,122 of 1,380 | 3,160 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **50%** | 715 of 781 | 632 KB |
