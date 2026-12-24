@@ -153,6 +153,31 @@ def _alloc_chunk(trace):
     return [None] * CHUNK_SLOTS
 
 
+def _pinned(name, expected):
+    # CHUNK_SLOTS/CHUNK_BYTES are the 64-slot/512-byte deque chunk
+    # geometry, INLINE_CAPACITY the eight inline source slots, MAX_SIZE
+    # the 0xfffffffffffffff length limit,
+    # GUARD/PLT_NEW/PLT_DELETE/PLT_MEMMOVE the recorded guard and PLT
+    # callees spelled in the trace, and MASK64 the qword width counts
+    # are read at: rebound or deleted, chunk shapes and sizes were
+    # judged against other geometry, growth threw at the wrong limit, or
+    # the trace named other callees.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('CHUNK_SLOTS', 0x40)
+    _pinned('CHUNK_BYTES', 0x200)
+    _pinned('MAX_SIZE', 0xfffffffffffffff)
+    _pinned('GUARD', 0x60d5390)
+    _pinned('PLT_NEW', 0x63f0dd0)
+    _pinned('PLT_DELETE', 0x63f0d80)
+    _pinned('PLT_MEMMOVE', 0x63f0a70)
+    _pinned('INLINE_CAPACITY', 0x8)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def map_growth_slots(map_size):
     """New map slot count for the 0x5d52970 growth branch.
 
@@ -160,6 +185,7 @@ def map_growth_slots(map_size):
     plus two, with the routine's overflow throws when the count
     passes 0xfffffffffffffff.
     """
+    _pinned_constants()
     map_size = _qword("map_size", map_size)
     if map_size == 0:
         return 3
@@ -252,6 +278,7 @@ def drain(owner_guard_target, dq, source):
     records one ("guard", ...) entry per call: one at entry plus one
     per drained element.
     """
+    _pinned_constants()
     guard = _qword("owner_guard_target", owner_guard_target)
     if type(source) is not Source or type(dq) is not Deque:
         raise ValueError("drain requires an exact Source and Deque")
