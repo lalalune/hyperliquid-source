@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ bash research/work-items/RE-001-node115-p05-firewall-from-trait/build.sh work/p05-fwtrait
+exit 0
+$ nm -S --defined-only work/p05-fwtrait/target/release/deps/json_small_map-*-cgu.*.rcgu.o | grep -E "10from_trait.*11FirewallIps|T m_20$"   (size in decimal)
+827 bytes _RINvNtCsaxVVSXyGiqE_10serde_json2de10from_traitNtNtB4_4read7StrReadNtCs4UKziiwavDC_14json_small_map11FirewallIpsEB15_
+14 bytes m_20
+$ python3 -B research/work-items/RE-001-node115-p05-firewall-from-trait/census.py --write work/p05-fwtrait/target/release/deps
+('foundation', 'vendored-crates') 1 827
+windows 1 bytes 827 {'already registered': 191}
+$ python3 -B research/work-items/RE-001-node115-p05-firewall-from-trait/census.py --verify --rebuild work/p05-fwtrait/target/release/deps
+verified 1 windows 827 bytes 780 raw-equal
+$ python3 -B research/work-items/RE-001-node115-p05-firewall-from-trait/census.py --verify
+verified 1 windows 827 bytes 780 raw-equal
+$ (supporting) size of the from_trait callee deserialize_any::<small_map::de::MapVisitor<u32, Owner<String, 1>>> in this build, and its normalised instruction ratio against 0x2d929f0..0x2d93101
+1862 bytes, 426 vs 420 instructions, ratio 0.9739952718676123 (not claimed; 0x2d929f0 is registered by other packets)

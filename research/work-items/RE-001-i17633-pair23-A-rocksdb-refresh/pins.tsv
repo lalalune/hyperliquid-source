@@ -1,0 +1,50 @@
+va	hex	meaning
+0x5eef8d2	4080fe01	compare foreground byte with 1
+0x5eef8dd	4d19e4	select background mask from carry
+0x5eef8e3	4181e4ea010000	factor difference 490
+0x5eef8ea	4983c40a	foreground factor 10
+0x5eef8ee	4080fe01	compare foreground byte with 1
+0x5eef8f2	4819ed	select background mask from carry
+0x5eef8f5	81e580fe210a	minimum interval difference 170000000
+0x5eef8fb	4881c580969800	foreground minimum 10000000 microseconds
+0x5eef90f	488b83c8020000	previous end
+0x5eef916	488b93c0020000	previous start
+0x5eef91d	4839c2	compare previous start with end
+0x5eef920	0f82aa010000	scale only if start below end
+0x5eefad0	4829d0	subtract start from end
+0x5eefad3	490fafc4	multiply duration by factor (low u64)
+0x5eefad7	4839c5	compare floor in RBP with product in RAX
+0x5eefada	480f42e8	cmovb keeps the unsigned maximum
+0x5eef97f	4889c1	pass first sample in RCX
+0x5eef982	482b83c8020000	subtract previous end modulo 2^64
+0x5eef989	4839c5	compare threshold with elapsed age
+0x5eef98c	0f836b010000	jae to 0x5eefafd skips when threshold >= age
+0x5eefaea	4889c1	alternate call path saves first sample
+0x5eefaed	482b83c8020000	alternate age subtraction
+0x5eefaf4	4839c5	compare threshold with age
+0x5eefaf7	0f8295feffff	jb to 0x5eef992 collects when threshold < age
+0x5eefafd	488dbb88010000	select working snapshot
+0x5eefb04	e867eaffff	call SkippedCollection
+0x5eee574	83872401000001	add one dword at snapshot+0x124
+0x5eef992	48898bc0020000	save first sample as start
+0x5eef999	4c8da388010000	select working snapshot
+0x5eef9ae	4c89e7	pass snapshot in RDI
+0x5eef9b1	e8caf9ffff	call BeginCollection
+0x5eef386	4989cf	save first sample from RCX in R15
+0x5eef389	b927000000	39 qwords of scratch
+0x5eef39d	4889fb	save working snapshot in RBX
+0x5eef3bc	8b8720010000	read previous sequence dword
+0x5eef3c2	488d7c2430	scratch starts at RSP+0x30
+0x5eef3db	8944240c	preserve sequence
+0x5eef3df	31c0	zero RAX
+0x5eef3e1	f348ab	clear 312 scratch bytes
+0x5eef3fc	488b942450010000	load cleared qword at scratch+0x120
+0x5eef438	48899320010000	clear sequence and skipped count
+0x5eef4ee	8b44240c	restore previous sequence
+0x5eef4f2	4c89bb28010000	store first clock sample at +0x128
+0x5eef4fc	448d6801	increment sequence dword
+0x5eef500	4489ab20010000	write only the low sequence dword
+0x5eefb3b	ff9098000000	second clock sample
+0x5eefb41	488983c8020000	store new end
+0x5eefbd8	488b83a8020000	read working sequence and skipped count together
+0x5eefc46	48898348010000	copy both dwords into saved snapshot
