@@ -74,12 +74,12 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,598 of 4,666 | 4,977 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,598 of 4,665 | 4,975 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **93%** | 6,423 of 6,610 | 5,101 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 416 of 431 | 475 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **90%** | 976 of 1,013 | 1,117 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 976 of 1,011 | 1,114 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **89%** | 225 of 237 | 384 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **88%** | 355 of 376 | 433 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **87%** | 222 of 237 | 384 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **87%** | 131 of 146 | 119 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 578 of 603 | 974 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 707 of 744 | 833 KB |
@@ -88,9 +88,9 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 597 of 632 | 1,214 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **84%** | 2,372 of 2,417 | 1,255 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 950 of 1,024 | 921 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,618 of 1,733 | 2,591 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,620 of 1,735 | 2,595 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **73%** | 614 of 676 | 442 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 576 of 672 | 932 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 576 of 669 | 927 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,133 of 1,384 | 3,201 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **51%** | 730 of 792 | 643 KB |
