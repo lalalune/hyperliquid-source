@@ -7,10 +7,10 @@ nothing from the node runs. No window is registered: the build is not equal to t
 
 | | Node 0x297b8c0 | Built model::dex_limits |
 | --- | ---: | ---: |
-| Bytes | 653 | 654 |
-| Instructions | 148 | 151 |
+| Bytes | 653 | 656 |
+| Instructions | 148 | 149 |
 
-105 of the 148 node instructions are in equal blocks of the masked listings (immediates and displacements replaced by X;
+146 of the 148 node instructions are in equal blocks of the masked listings (immediates and displacements replaced by X;
 relocation fields are not bound in this packet). Partial: this narrows the reader, it does not match it.
 
 ## Observed in the node
@@ -39,17 +39,20 @@ src/node115-dex-registry-book-refresh, Caps, Limits, PerpDex, Dexes::perp_dex as
 lookup, PerpDex::coin as a stand-in for the name of an asset). build.py is an unchanged copy of that packet's verify.py,
 used for its rebuild() and node reader; cases.json only names the build.
 
-Source shape of the built reader: the query is moved into a new local (std::convert::identity) before the lookup, the
-lookup error is returned with an explicit match, and the reply is built as match on the limits with Some(DexLimits ..)
-and None arms, then Ok(limits). With these the entry loads, the error copy and the two-lane conversion appear as in the
-node.
+Source shape of the built reader (harness/src/model.rs): the query is moved into a new local (std::convert::identity)
+before the lookup; the lookup result is bound to a named local and its error returned with an explicit match; the reply
+is Ok(match &dex.limits { Some(l) => Some(DexLimits ..), None => None }); L1Map::iter carries no inline hint.
+offline.log has three runs: the first shape (Ok(limits) from a named local, L1Map::iter with inline) at 654 B and 105
+equal instructions, L1Map::iter without the hint at 650 B and 130, and the current shape at 656 B and 146.
 
-## Remaining differences (offline.log diff)
+## Remaining differences (offline.log, last run)
 
-- The B-tree arm of the iterator: the node selects the front-handle tag and the length (setne, cmov-free merge) and
-  stores root and height on both sides; the build branches to a separate empty-tree block that stores zeros.
-- Stack slot order: the node keeps the lookup result at rsp+0x70 and the iterator at rsp; the build puts the result at rsp.
-- One mov rax,r15 on the build error return.
+- The build copies the reply pointer to RAX before returning (mov rax,r15, 3 bytes, the whole length difference); the
+  node never sets RAX in this function, and its callers in 0x2a44610 do not read it. In this harness the reader is
+  called from another codegen unit and keeps its global symbol; with one codegen unit for the whole harness the copy
+  disappears but the final release of the query becomes a tail jump, which the node does not have (scratch builds, not
+  logged). The sibling reader 0x297ae90 (RE-012-info-open-query-115) has the node's epilogue too.
+- Order of the three float stores at the end: the node stores +0x28, +0x30, +0x38; the build +0x38, +0x30, +0x28.
 
 ## Inferred
 
@@ -60,8 +63,7 @@ node.
 
 ## Unknown
 
-- Why the node merges the empty-tree case into selects. Not changed by the variant order of L1Map or by the order of the
-  arms in L1Map::iter (scratch builds, not logged).
+- What removes the RAX copy and fixes the store order in the node build.
 - The real lookup function behind GOT 0x64e6a68 and the real ActionError layout.
 
 ## Reproduce

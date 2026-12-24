@@ -1,0 +1,51 @@
+RE-012-i3927-pair23-A-gossip, offline. Commands and working directory in README.md.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.14 (main, Aug 12 2026, 13:57:54) [Clang 21.0.0 (clang-2100.1.1.101)] 0.33 5.0.7
+Two Linux object exports agree
+RE-012-i3927-pair23-A-gossip node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5444cb0 raw 658 / 746 field-only residual [86, 104, 415, 432] TLS-aware residual [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 86, 104, 415, 432] -> [86, 104, 415, 432] single-byte controls 654
+0x59ed8f0 raw 760 / 854 field-only residual [24, 25, 132, 150, 452, 471] TLS-aware residual [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 132, 150, 452, 471] -> [132, 150, 452, 471] single-byte controls 743
+RE-012-i3927-pair23-A-gossip node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5444cb0 raw 658 / 746 field-only residual [86, 104, 415, 432] TLS-aware residual [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 86, 104, 415, 432] -> [86, 104, 415, 432] single-byte controls 654
+0x59ed8f0 raw 760 / 854 field-only residual [24, 25, 132, 150, 452, 471] TLS-aware residual [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 132, 150, 452, 471] -> [132, 150, 452, 471] single-byte controls 743
+Independent votes.rs
+l1 08347eacd591cca8d88e87cda875d7613bd1335081a915bf83f22a0379c288f9
+0 0e7d729b46361ecde6ac75439988160deeb41712348b83245fc93eeff656fff0
+42 5addc13e2c22ea69457b67a763722a8ce778ea2f80702b669c8de954430c9bf6
+18446744073709551615 e0969ac788abf3493e959dbecee86a49fdcdb3c940db766d00112724254d37fd
+Isolated node-runtime cross-check and focused host tests. Warnings from vendored dependencies and global-constants omitted.
+    Checking node-runtime v0.1.0 (TASK/runtime)
+    Finished `dev` profile [unoptimized] target(s) in 4m 36s
+     Running tests/cold_quorum.rs (TASK/target/debug/deps/cold_quorum-dfcde450e3add39f)
+
+running 5 tests
+test cold_loader_and_worker_keep_the_state_height_and_both_buffers ... ok
+test failed_lists_panic_in_order_before_initialization ... ok
+test peer_admission_keeps_its_own_error_precedence ... ok
+test initialization_failure_propagates_after_the_second_gate ... ok
+test every_hash_byte_and_both_linked_inputs_are_checked_before_signatures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_signatures.rs (TASK/target/debug/deps/gossip_signatures-cd36a03fcfacff7b)
+
+running 3 tests
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test local_first_list_fails_before_recovery - should panic ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+Tested source SHA-256 in isolated runtime
+e0f9fbde296e12d26b70fda2b387364f11ebf17900416e2a75f995feeb993d00  src/connections.rs
+25afbae6214b0c8fa7b3dcf8656503e2245096be6426a3cf671e615dfbc813b4  src/lib.rs
+2d1f0e0e7aa9405eab0a15a540f7946eb03bfd2c218d39c100cb9b38f86860f4  src/connections/startup.rs
+6b469704da4737c65808294876bb1f518f81cd60602151e3d100702642d27400  src/connections/cold_quorum.rs
+57d94af44ea25ce3f8d8dbb7f960d00c2bc1671b07205893350a9648e36d50f1  tests/cold_quorum.rs
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  Cargo.lock

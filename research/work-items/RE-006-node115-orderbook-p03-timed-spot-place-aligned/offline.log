@@ -1,0 +1,26 @@
+# rustc 1.95.0 (59807616e 2026-04-14); capstone 5.0.7
+# target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp> python3 research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/record.py --out work/aligned-run1
+0x55f8b70 exl target 1813 built 1813 relocations 33 raw_equal False non-relocation differences 60 0x119-0x15a
+0x55f9290 exm target 1813 built 1813 relocations 33 raw_equal False non-relocation differences 60 0x119-0x15a
+0x2c6b3b0 exm target 1813 built 1813 relocations 33 raw_equal False non-relocation differences 60 0x119-0x15a
+bodies.bin cb5da1f4637219e0651ed483b07a9b9e920c9203b64273f98d7b9d9457ff8301
+records.json a4d9acd62a1c0d19f51683a309f4a63237add5932a3c52548238989898b339d9
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp> python3 research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/record.py --out work/aligned-run2
+0x55f8b70 exl target 1813 built 1813 relocations 33 raw_equal False non-relocation differences 60 0x119-0x15a
+0x55f9290 exm target 1813 built 1813 relocations 33 raw_equal False non-relocation differences 60 0x119-0x15a
+0x2c6b3b0 exm target 1813 built 1813 relocations 33 raw_equal False non-relocation differences 60 0x119-0x15a
+bodies.bin cb5da1f4637219e0651ed483b07a9b9e920c9203b64273f98d7b9d9457ff8301
+records.json a4d9acd62a1c0d19f51683a309f4a63237add5932a3c52548238989898b339d9
+
+# instruction diff of the 0x2c6b3b0 copy from records.json/bodies.bin (T = #115, R = rebuild; branch/call/rip operands masked)
+  = 58 instructions
+T 0x119 mov rax, qword ptr [rcx + 0x30]
+T 0x11d mov qword ptr [rsp + 0x118], rax
+  = 6 instructions
+T 0x14c mov qword ptr [rsp + 0x128], rdx
+   R 0x140 mov rax, qword ptr [rcx + 0x30]
+   R 0x144 mov qword ptr [rsp + 0x118], rax
+  = 2 instructions
+   R 0x153 mov qword ptr [rsp + 0x128], rdx
+  = 284 instructions

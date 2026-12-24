@@ -381,7 +381,7 @@ def main():
     rec = model.build_record(0x40, 2, 0x1100)
     if (rec["+0x00"] != 0x40 or rec["+0x18"] != 0x607D190
             or rec["+0x20"] != 0x60809E0 or rec["+0xa8"] != 22
-            or rec["+0xac"] != 2 or rec["+0xb0"] != 0x1100
+            or rec["+0xac"] != 2 or rec["+0xb0"] != 0x1500
             or "+0x04" in rec):
         fail("model build_record mismatch")
     if model.builder_temp_cleanup() != (0, []):

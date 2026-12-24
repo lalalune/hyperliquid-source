@@ -1,4 +1,4 @@
-"""Compare the rebuilt subAccounts reader with node 115 0x297acc0 (unmatched same-extent candidate). Static; runs no node code.
+"""Compare the rebuilt subAccounts reader with node 115 0x297acc0 (relocation-qualified match). Static; runs no node code.
 
 The model is two rustc invocations: a state rlib with 8 codegen units, then an executable linked with -C lto=thin
 (5 codegen units, -C save-temps) whose post-LTO objects for the rlib are compared. The executable link makes
@@ -56,7 +56,6 @@ SPEC = RustcSpec(
     anchors={r"^_rjem_sdallocx$": 0x64DF4A0, r"^lookup$": 0x64E6A68,
              r"^_Unwind_Resume$": 0x63F0A50},
     callers={0x297ACC0: [0x2A4B744, 0x2A4BB3C]},
-    unmatched=(0x297ACC0,),
 )
 
 if __name__ == "__main__":

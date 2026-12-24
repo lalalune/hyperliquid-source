@@ -115,8 +115,7 @@ impl Named for Query {
 #[inline(never)]
 fn rows<Q: Named + Copyless>(q: Q, s: &State) -> Result<Option<Vec<Out>>, Error> {
     let q = q;
-    let name = q.name()?;
-    let d = unsafe { lookup(&s.dexes, name) }?;
+    let d = unsafe { lookup(&s.dexes, q.name()?) }?;
     let rows = get(&s.users, &{ *q.user() });
     Ok(rows.map(|e| build(e, d, s)))
 }

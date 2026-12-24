@@ -1,0 +1,16 @@
+$ build.sh $TMPDIR/txout2   (second build; the first, into $TMPDIR/txout, ran the same command before --write)
+exit 0
+$ python3 -B tools/packet.py . --write --objects $TMPDIR/txout/objects --lib $TMPDIR/txout/lib   (output of the run above, copied)
+objects 7 functions 20; free FDEs 1; hits 1 / 270 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py . --rebuild --objects $TMPDIR/txout2/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py . --check
+    1 functions    270 bytes  alloc (rustc 1.95.0) <BTreeMap<K, V> as Drop>::drop with 24-byte keys and 16-byte values whose Drop is 0x2cdacc0 followed by an Arc release at +0 (layout stand-ins)
+check: 1 functions, 270 bytes, 235 raw-equal, 0 differences outside 9 relocation fields
+operands: {'registered': 2, 'stand-in': 3, 'equal': 4} ; controls: 11 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*64e5b80 "
+00000000064e5b80  0000000000000008 R_X86_64_RELATIVE                         5a8bd00
+$ objdump -d --no-show-raw-insn --start-address=0x2200000 --stop-address=0x2800000 artifacts/node/115/hl-node | grep -E "(call|jmp) +24758e0 "
+ 24ac530:	call   24758e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38d2b50>

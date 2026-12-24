@@ -215,7 +215,19 @@ check(m.bbtopen_gate(False, True) is False, "gate: no name, transform")
 
 # --- Persist +0x30 conditional ------------------------------------------
 check(m.persist_scalar30(None) == 0x80000, "Persist keeps default on null")
+check(m.persist_scalar30(0) == 0x80000, "Persist keeps default on qword zero")
+check(m.persist_scalar30(1 << 64) == 0x80000, "Persist keeps default on wrapped qword zero")
 check(m.persist_scalar30(0x9999) == 0x9999, "Persist overwrites on non-null")
+
+# 0x60d28db: test %rax,%rax; je 0x60d28f4 copies null-cb shared_ptr without bump.
+cfg_null_cb = m.ConfigOptions.default()
+cfg_null_cb.registry = m.SharedPtr(None, None)
+t_null = []
+dst_null = cfg_null_cb.copy(t_null)
+check(dst_null.registry.ptr is None and dst_null.registry.cb is None,
+      "copy preserves null registry shared_ptr")
+check("copy registry: use-count bump" not in t_null,
+      "null-cb copy skips use-count bump")
 
 # --- unknown offset guard ------------------------------------------------
 try:

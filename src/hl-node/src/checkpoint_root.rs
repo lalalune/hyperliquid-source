@@ -122,6 +122,7 @@ const FIELDS: [&str; ROOT_CAPTURE_SLOT_COUNT] = [
 pub enum RootInputSource {
     LocalEngine,
     CompactExchange,
+    NamedStateFile,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -204,6 +205,21 @@ impl NodeEngine {
 }
 
 impl Node115RootReport {
+    /// Read the established subset of a named MessagePack state file.
+    /// The height is decoded from Locus Context. Unknown slots stay missing
+    /// and prevent reduction, exactly as with incomplete compact images.
+    pub fn from_state_file(
+        state: &node115_abci::state::state_file::StateFile<'_>,
+    ) -> Result<Self, node115_abci::state::state_file_inputs::InputError> {
+        let inputs = state.root_inputs()?;
+        Ok(Self {
+            height: inputs.height,
+            source: RootInputSource::NamedStateFile,
+            slots: inputs.slots,
+            locus: inputs.locus,
+        })
+    }
+
     /// Inspect a materialized 0x42c8-byte compact Exchange object at a caller-pinned
     /// height, before startup rewriting. This does not decode a serialized file,
     /// authenticate that object or associate it with a running engine.
@@ -356,6 +372,7 @@ impl fmt::Display for Node115RootReport {
         let source = match self.source {
             RootInputSource::LocalEngine => "local engine",
             RootInputSource::CompactExchange => "compact Exchange image",
+            RootInputSource::NamedStateFile => "named MessagePack state file",
         };
         let missing = self.missing_slots().count();
         if missing == 0 {

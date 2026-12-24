@@ -1,0 +1,120 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+Dependencies: deps = cargo +1.95.0 build --offline --release of a crate depending on tikv-jemallocator =0.6.0 (profile lto = "thin", overflow-checks = true);
+tokio = CARGO_TARGET_DIR=work/tokio cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-001-node115-foundation-supervision/Cargo.toml
+
+== Negative control: the supervision packet build as committed (codegen-units=16)
+$ bash research/work-items/RE-001-node115-foundation-supervision/build.sh work/c16 deps work/tokio/release/deps
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ nm -S -C work/c16/watch | grep drop_in_place<sched::supervision::monitor
+000000000004b560 0000000000000292 t core::ptr::drop_in_place<sched::supervision::monitor<tokio::time::sleep::Sleep,tokio::time::sleep::sleep>::{{closure}}>
+0000000000046390 0000000000000292 t core::ptr::drop_in_place<sched::supervision::monitor<tokio::time::sleep::Sleep,tokio::time::sleep::sleep>::{{closure}}>
+00000000000429a0 0000000000000292 t core::ptr::drop_in_place<sched::supervision::monitor<tokio::time::sleep::Sleep,tokio::time::sleep::sleep>::{{closure}}>
+$ python3 research/work-items/RE-015-node115-supervision-monitor-drop/verify.py build work/c16   (extraction only; expected to fail)
+ValueError: expected one 570-byte copy, found 0
+$ llvm-dis watch.sched.*-cgu.NN.rcgu.o.rcgu.thin-lto-after-import.bc: declaration of Arc<std::thread::Inner, System>::drop_slow
+cgu.03: attributes #24 = { noinline nounwind nonlazybind uwtable "frame-pointer"="non-leaf" "probe-stack"="inline-asm" "target-cpu"="x86-64" }
+cgu.03 defines:       1 core::ptr::drop_in_place       1 sched::supervision::spawn_thread 
+cgu.05: attributes #3 = { noinline nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
+cgu.05 defines:       2 core::ptr::drop_in_place 
+
+== Build with codegen-units=4 (this packet)
+$ bash research/work-items/RE-015-node115-supervision-monitor-drop/build.sh work/c4 deps work/tokio/release/deps
+exit 0
+$ nm -S -C work/c4/watch | grep drop_in_place<sched::supervision::monitor
+000000000004b0f0 000000000000023a t core::ptr::drop_in_place<sched::supervision::monitor<tokio::time::sleep::Sleep,tokio::time::sleep::sleep>::{{closure}}>
+00000000000423f0 0000000000000292 t core::ptr::drop_in_place<sched::supervision::monitor<tokio::time::sleep::Sleep,tokio::time::sleep::sleep>::{{closure}}>
+0000000000045e20 000000000000026f t core::ptr::drop_in_place<sched::supervision::monitor<tokio::time::sleep::Sleep,tokio::time::sleep::sleep>::{{closure}}>
+$ python3 research/work-items/RE-015-node115-supervision-monitor-drop/verify.py build work/c4
+0x15e0270 570 B: raw_equal_bytes 482, relocation_bytes 88, non-relocation equal 482/482, relocation_qualified True, raw_equal False
+relocations 22, destinations checked against expectations 22, unit cgu.3
+  callee h12c903b30a9df3f7E: source 801 B, target FDE 801 B
+  callee h3fdd6fb142be1f6bE: source 308 B, target FDE 308 B
+  callee hf700beae92febaa2E: source 389 B, target FDE 389 B
+  callee hf8ef27df6598770bE: source 188 B, target FDE 176 B
+  +0x52 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h12c903b30a9df3f7E -> 0x5ce8da0
+  +0x64 kind 9 pthread_detach -> pthread_detach
+  +0x7e kind 9 _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5all -> 0x5c98b40
+  +0x98 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h3fdd6fb142be1f6bE -> 0x5bc2a80
+  +0xf1 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf700beae92febaa2E -> 0x5ce86d0
+  +0xfa kind 4 .text._ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$17h95731d0 -> 0x15df190
+  +0x107 kind 9 pthread_detach -> pthread_detach
+  +0x121 kind 9 _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5all -> 0x5c98b40
+  +0x13b kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h3fdd6fb142be1f6bE -> 0x5bc2a80
+  +0x197 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf8ef27df6598770bE -> 0x15c2d00
+  +0x1ab kind 4 .text._ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$17h95731d0 -> 0x15df190
+  +0x1b3 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  +0x1c2 kind 4 .text._ZN4core3ptr73drop_in_place$LT$std..thread..join_handle..JoinHandle$LT$$LP$$RP$$GT$$GT$17h9118 -> 0x15df8a0
+  +0x1ca kind 4 .text._ZN4core3ptr78drop_in_place$LT$tokio..sync..oneshot..Sender$LT$alloc..string..String$GT$$GT$17 -> 0x15dfc00
+  +0x1e6 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf8ef27df6598770bE -> 0x15c2d00
+  +0x1ee kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  +0x208 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf8ef27df6598770bE -> 0x15c2d00
+  +0x210 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  +0x21b kind 4 .text._ZN4core3ptr78drop_in_place$LT$tokio..sync..oneshot..Sender$LT$alloc..string..String$GT$$GT$17 -> 0x15dfc00
+  +0x228 kind 4 .text._ZN4core3ptr78drop_in_place$LT$tokio..sync..oneshot..Sender$LT$alloc..string..String$GT$$GT$17 -> 0x15dfc00
+  +0x230 kind 4 _Unwind_Resume -> 0x63f0a50
+  +0x236 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+$ python3 research/work-items/RE-015-node115-supervision-monitor-drop/verify.py
+0x15e0270 570 B: raw_equal_bytes 482, relocation_bytes 88, non-relocation equal 482/482, relocation_qualified True, raw_equal False
+relocations 22, destinations checked against expectations 22, unit cgu.3
+  callee h12c903b30a9df3f7E: source 801 B, target FDE 801 B
+
+== Earlier sweep of the same build with codegen-units=N (comparison by normalized instruction text, tool outside the repo; raw output):
+cgu 2
+47340 size 623 vs 570, insns 152/145 equal-in-order 69
+42380 size 570 vs 570, insns 145/145 equal-in-order 145
+--
+cgu 3
+41a00 size 658 vs 570, insns 161/145 equal-in-order 131
+45600 size 623 vs 570, insns 152/145 equal-in-order 69
+--
+cgu 4
+4b0f0 size 570 vs 570, insns 145/145 equal-in-order 145
+423f0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 5
+42280 size 658 vs 570, insns 161/145 equal-in-order 131
+49f80 size 623 vs 570, insns 152/145 equal-in-order 69
+--
+cgu 6
+4cd60 size 658 vs 570, insns 161/145 equal-in-order 131
+427c0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 7
+498e0 size 623 vs 570, insns 152/145 equal-in-order 69
+427e0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 9
+4cf10 size 658 vs 570, insns 161/145 equal-in-order 131
+42840 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 10
+4bd80 size 658 vs 570, insns 161/145 equal-in-order 131
+462f0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 11
+4afc0 size 658 vs 570, insns 161/145 equal-in-order 131
+460b0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 12
+4b3c0 size 658 vs 570, insns 161/145 equal-in-order 131
+461f0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 13
+4af10 size 658 vs 570, insns 161/145 equal-in-order 131
+46060 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 14
+4b470 size 658 vs 570, insns 161/145 equal-in-order 131
+462a0 size 658 vs 570, insns 161/145 equal-in-order 131
+--
+cgu 15
+4b1c0 size 658 vs 570, insns 161/145 equal-in-order 131
+462b0 size 658 vs 570, insns 161/145 equal-in-order 131

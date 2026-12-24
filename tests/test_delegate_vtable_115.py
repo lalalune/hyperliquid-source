@@ -245,34 +245,33 @@ def test_get_option_id():
 
 
 def test_configure_option_guards():
-    # value +0x2c byte <= 1 returns 1 before anything else.
+    # value +0x2c byte <= 1 returns 1 before anything else (0x609dc62).
     assert m.configure_option(0, object(), "a", "b") == ("return", 1, None)
     assert m.configure_option(1, object(), "a", "b") == ("return", 1, None)
-    # A null delegate returns 0.
+    # A null delegate returns 0 (0x609dc7b).
     assert m.configure_option(3, None, "a", "b") == ("return", 0, None)
-    # Matching names return 1 with no rewrite.
-    assert m.configure_option(3, object(), "x", "x") == ("return", 1, None)
-    assert m.configure_option(9, object(), "x", "x") == ("return", 1, None)
+    # Matching names (r14b == 1): flags <= 2 returns 1, flags > 2
+    # tail-jumps to Configurable::AreEquivalent 0x60996a0 (0x609dd0a).
+    assert m.configure_option(2, object(), "x", "x") == ("return", 1, None)
+    assert m.configure_option(3, object(), "x", "x") == ("forward", None, None)
+    assert m.configure_option(9, object(), "x", "x") == ("forward", None, None)
 
 
 def test_configure_option_mismatch():
-    # Mismatch + flags > 2: rewrite to "id", forward to Configurable.
-    assert m.configure_option(3, object(), "a", "b") == \
-        ("forward", None, "id")
-    assert m.configure_option(9, object(), "a", "b") == \
-        ("forward", None, "id")
-    # Mismatch + flags == 2: rewrite to "id", return 1.
-    assert m.configure_option(2, object(), "a", "b") == \
-        ("return", 1, "id")
+    # Mismatch (0x609dd01 test %r14b,%r14b; je 0x609ddcd): rewrites
+    # mismatch name to "id" and returns 0 (0x609dde8 xor %eax,%eax).
+    assert m.configure_option(2, object(), "a", "b") == ("return", 0, "id")
+    assert m.configure_option(3, object(), "a", "b") == ("return", 0, "id")
+    assert m.configure_option(9, object(), "a", "b") == ("return", 0, "id")
     # The +0x2c flags are a byte (cmpb $1 / cmpb $2): bits above
-    # the low byte are invisible, so 0x100 takes the <= 1 return
-    # and 0x102 the == 2 return instead of forwarding.
+    # the low byte are invisible, so 0x100 takes the <= 1 return,
+    # 0x102 takes == 2 (return 1 on match), and 0x103 forwards on match.
     assert m.configure_option(0x100, object(), "a", "b") == \
         ("return", 1, None)
-    assert m.configure_option(0x102, object(), "a", "b") == \
-        ("return", 1, "id")
-    assert m.configure_option(0x103, object(), "a", "b") == \
-        ("forward", None, "id")
+    assert m.configure_option(0x102, object(), "x", "x") == \
+        ("return", 1, None)
+    assert m.configure_option(0x103, object(), "x", "x") == \
+        ("forward", None, None)
 
 
 def test_set_option():

@@ -1,0 +1,109 @@
+$ python3 research/work-items/RE-008-node115-coroutine-drop-5a3c400/verify.py
+0x5a3c400 drop_in_place of an async block (state +0x198): state 0 drops the Vec<Split> upvar at +0; state 3 drops the nested Arc enum (+0x118/+0x120) and value +0x128 when +0x190 and +0x188 are 3, then the Vec at +0x48, clearing flags +0x19a, +0x199, +0x19b 340 bytes, 297 raw, 15 edges
+PASS #115 async-block drop 0x5a3c400, 1 FDEs, 340 bytes, 340 corruption controls, two fresh builds, source control differs
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5a3c400 --stop-address=0x5a3c554 artifacts/node/115/hl-node
+ 5a3c400:	push   r15
+ 5a3c402:	push   r14
+ 5a3c404:	push   rbx
+ 5a3c405:	mov    rbx,rdi
+ 5a3c408:	movzx  eax,BYTE PTR [rdi+0x198]
+ 5a3c40f:	test   eax,eax
+ 5a3c411:	je     5a3c44f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfe1>
+ 5a3c413:	cmp    eax,0x3
+ 5a3c416:	jne    5a3c4c8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bf68>
+ 5a3c41c:	cmp    BYTE PTR [rbx+0x190],0x3
+ 5a3c423:	jne    5a3c48f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfa1>
+ 5a3c425:	cmp    BYTE PTR [rbx+0x188],0x3
+ 5a3c42c:	jne    5a3c48f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfa1>
+ 5a3c42e:	lea    rdi,[rbx+0x120]
+ 5a3c435:	cmp    BYTE PTR [rbx+0x118],0x0
+ 5a3c43c:	je     5a3c474 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfbc>
+ 5a3c43e:	mov    rax,QWORD PTR [rdi]
+ 5a3c441:	lock dec QWORD PTR [rax]
+ 5a3c445:	jne    5a3c483 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfad>
+ 5a3c447:	call   QWORD PTR [rip+0xaa397b]        # 64dfdc8 <__register_atfork@plt+0xee238>
+ 5a3c44d:	jmp    5a3c483 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfad>
+ 5a3c44f:	mov    rdi,rbx
+ 5a3c452:	call   5b4c550 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fbee0>
+ 5a3c457:	mov    rsi,QWORD PTR [rbx]
+ 5a3c45a:	test   rsi,rsi
+ 5a3c45d:	je     5a3c4c8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bf68>
+ 5a3c45f:	mov    rdi,QWORD PTR [rbx+0x8]
+ 5a3c463:	shl    rsi,0x4
+ 5a3c467:	xor    edx,edx
+ 5a3c469:	pop    rbx
+ 5a3c46a:	pop    r14
+ 5a3c46c:	pop    r15
+ 5a3c46e:	jmp    QWORD PTR [rip+0xaa302c]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a3c474:	mov    rax,QWORD PTR [rdi]
+ 5a3c477:	lock dec QWORD PTR [rax]
+ 5a3c47b:	jne    5a3c483 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bfad>
+ 5a3c47d:	call   QWORD PTR [rip+0xaa3935]        # 64dfdb8 <__register_atfork@plt+0xee228>
+ 5a3c483:	lea    rdi,[rbx+0x128]
+ 5a3c48a:	call   5a52490 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5fa0>
+ 5a3c48f:	mov    BYTE PTR [rbx+0x19a],0x0
+ 5a3c496:	lea    r15,[rbx+0x48]
+ 5a3c49a:	mov    rdi,r15
+ 5a3c49d:	call   5b4c550 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fbee0>
+ 5a3c4a2:	mov    rsi,QWORD PTR [r15]
+ 5a3c4a5:	test   rsi,rsi
+ 5a3c4a8:	je     5a3c4ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bf76>
+ 5a3c4aa:	mov    rdi,QWORD PTR [rbx+0x50]
+ 5a3c4ae:	shl    rsi,0x4
+ 5a3c4b2:	xor    edx,edx
+ 5a3c4b4:	call   QWORD PTR [rip+0xaa2fe6]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a3c4ba:	mov    BYTE PTR [rbx+0x199],0x0
+ 5a3c4c1:	mov    BYTE PTR [rbx+0x19b],0x0
+ 5a3c4c8:	pop    rbx
+ 5a3c4c9:	pop    r14
+ 5a3c4cb:	pop    r15
+ 5a3c4cd:	ret
+ 5a3c4ce:	mov    r14,rax
+ 5a3c4d1:	lea    rdi,[rbx+0x128]
+ 5a3c4d8:	call   5a52490 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5fa0>
+ 5a3c4dd:	jmp    5a3c4e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bf48>
+ 5a3c4df:	call   QWORD PTR [rip+0xaa2fdb]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 5a3c4e5:	mov    r14,rax
+ 5a3c4e8:	mov    BYTE PTR [rbx+0x19a],0x0
+ 5a3c4ef:	lea    rdi,[rbx+0x48]
+ 5a3c4f3:	call   5a4d1a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2fb290>
+ 5a3c4f8:	jmp    5a3c51b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bf15>
+ 5a3c4fa:	call   QWORD PTR [rip+0xaa2fc0]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 5a3c500:	mov    r14,rax
+ 5a3c503:	mov    rsi,QWORD PTR [r15]
+ 5a3c506:	test   rsi,rsi
+ 5a3c509:	je     5a3c51b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bf15>
+ 5a3c50b:	mov    rdi,QWORD PTR [rbx+0x50]
+ 5a3c50f:	shl    rsi,0x4
+ 5a3c513:	xor    edx,edx
+ 5a3c515:	call   QWORD PTR [rip+0xaa2f85]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a3c51b:	mov    BYTE PTR [rbx+0x199],0x0
+ 5a3c522:	mov    BYTE PTR [rbx+0x19b],0x0
+ 5a3c529:	mov    rdi,r14
+ 5a3c52c:	call   63f0a50 <_Unwind_Resume@plt>
+ 5a3c531:	mov    r14,rax
+ 5a3c534:	mov    rsi,QWORD PTR [rbx]
+ 5a3c537:	test   rsi,rsi
+ 5a3c53a:	je     5a3c54c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bee4>
+ 5a3c53c:	mov    rdi,QWORD PTR [rbx+0x8]
+ 5a3c540:	shl    rsi,0x4
+ 5a3c544:	xor    edx,edx
+ 5a3c546:	call   QWORD PTR [rip+0xaa2f54]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a3c54c:	mov    rdi,r14
+ 5a3c54f:	call   63f0a50 <_Unwind_Resume@plt>
+$ direct callers of 0x5a3c400 (rel32 scan of .text)
+0x5a3c400 0x5a3d38f jmp
+0x5a3c400 0x5a49f50 call
+0x5a3c400 0x5a4a0c7 call
+0x5a3c400 0x5a4a127 call
+0x5a3c400 0x5a839ed call
+0x5a3c400 0x5a84455 call
+0x5a3c400 0x5a89ab9 call
+0x5a3c400 0x5a8a0a1 call
+$ owner rows (owners.tsv.gz)
+0x5a3c400	0x5a3c554	340	0	lead	component:consensus	inventory	only this inventory lists it		consensus
+0x5a3d370	0x5a3d3f3	131	0	lead	component:node-runtime	callers-first-party	all 1 callers		
+0x5a49ed0	0x5a49fb2	226	0	lead	component:node-runtime	callers-first-party	all 1 callers		
+0x5a49fd0	0x5a4a25e	654	0	unknown		none	no evidence of its own; its callers have different owners		
+0x5a82670	0x5a89535	28357	0	proved	component:node-runtime	own-location	node/src/gossip_config.rs:103		node-runtime
+0x5a897e0	0x5a8a1cc	2540	0	proved	component:node-runtime	own-location	node/src/nv_stream.rs:305		node-runtime

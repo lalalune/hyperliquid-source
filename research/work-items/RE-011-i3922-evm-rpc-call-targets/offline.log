@@ -1,7 +1,7 @@
 $ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
-f0f08db722
+715cf532a4
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/calltargets.py
-{"counted_functions": 200, "counted_bytes": 306337, "edges": 4704, "edges_by_kind": {"call": 2156, "got": 2314, "lea": 201, "jmp": 33}, "distinct_targets": 668, "got_slots": 137, "got_sites": 2608, "got_slots_relative_to_function": 129, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 538, "bytes": 291388}, "unregistered": {"targets": 26, "bytes": 80463}}, "by_compare_state": {"differs": 2, "raw-equal": 197, "relocation-only": 427, "uncompared": 42}}
+{"counted_functions": 200, "counted_bytes": 306337, "edges": 4704, "edges_by_kind": {"call": 2156, "got": 2314, "lea": 201, "jmp": 33}, "distinct_targets": 668, "got_slots": 137, "got_sites": 2608, "got_slots_relative_to_function": 129, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 539, "bytes": 291687}, "unregistered": {"targets": 25, "bytes": 80164}}, "by_compare_state": {"differs": 2, "raw-equal": 197, "relocation-only": 428, "uncompared": 41}}
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/verify.py
 functions decoded 200, edges 2378, targets 668, got slots 137 (imports bcmp,memcpy,memmove), disagreements 0
 control drop caller of 0x141ca00: detected
@@ -19,7 +19,7 @@ $ python3: summary.json registered_by_component
   evm-rpc/rust-alloc                       2      581
   evm-rpc/rust-core                       12     4464
   evm-rpc/rust-std                         1     1002
-  evm-rpc/vendored-crates                 73    33396
+  evm-rpc/vendored-crates                 74    33695
   evm/vendored-crates                      1       57
   foundation                              23    20353
   foundation/native-libraries              4    20516
@@ -66,14 +66,14 @@ $ python3: summary.json unregistered (target, size, how, RE-001 owners row)
   0x2e4af00     524 call  crate:tokio
   0x2f1dfe0     498 got   crate:jsonrpsee_core
   0x2f1e1e0     351 got   crate:jsonrpsee_core
-  0x17094b0     299 call  component:evm-rpc
 $ python3: summary.json by_compare_state
-  {"differs": 2, "raw-equal": 197, "relocation-only": 427, "uncompared": 42}
+  {"differs": 2, "raw-equal": 197, "relocation-only": 428, "uncompared": 41}
 $ python3: registered targets that are not equal outside relocations
+  0x17094b0 299 registered evm-rpc/vendored-crates uncompared
   0x298d2f0 1719 registered foundation/vendored-crates differs
   0x298e150 1710 registered foundation/vendored-crates differs
 $ python3: summary.json by_class
-  {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 538, "bytes": 291388}, "unregistered": {"targets": 26, "bytes": 80463}}
+  {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 539, "bytes": 291687}, "unregistered": {"targets": 25, "bytes": 80164}}
 $ python3: unregistered targets by inventory set (library/open = rows the inventory reached but does not count)
   0x2962aa0   19117 library
   0x1e26230   11373 not-in-inventory
@@ -100,8 +100,7 @@ $ python3: unregistered targets by inventory set (library/open = rows the invent
   0x2e4af00     524 library
   0x2f1dfe0     498 not-in-inventory
   0x2f1e1e0     351 not-in-inventory
-  0x17094b0     299 library
-  totals {"library": [11, 40611], "not-in-inventory": [14, 39212], "open": [1, 640]}
+  totals {"library": [10, 40312], "not-in-inventory": [14, 39212], "open": [1, 640]}
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
 0x26e6df0 size 11831
   string 0x5f3e66 'cannot specify both blockHash and fromBlock/toBl'
@@ -127,7 +126,7 @@ $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
 0x16bffa0 size 1526
   string 0x47c3cd 'Response is too big$serde_json::private::RawValu'
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py
-data.rel.ro destinations 193, covered by a data window 65, gaps 128
-objects examined 169, code-pointer slots 54, distinct targets 40, data-pointer slots {'.rodata': 120}
-targets by class {'counted': 18, 'registered': 22}
-targets by compare state {'raw-equal': 18, 'relocation-only': 22}
+data.rel.ro destinations 193, covered by a data window 72, gaps 121
+objects examined 176, code-pointer slots 61, distinct targets 41, data-pointer slots {'.rodata': 120}
+targets by class {'counted': 18, 'registered': 23}
+targets by compare state {'raw-equal': 19, 'relocation-only': 22}

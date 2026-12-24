@@ -1,4 +1,4 @@
-# RE-002 · jsonrpsee batch append, the Response id entry and the Methods map lookups (vendored crates, part 14)
+# RE-002 · jsonrpsee batch append, Response id writers, error to_raw_value and the Methods map lookups (vendored crates, part 14)
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static analysis and
@@ -6,7 +6,7 @@ our own builds only (#11389).
 
 ## Result
 
-Four complete #115 FDEs are equal to the compiler output in every byte outside relocation fields:
+Seven complete #115 FDEs are equal to the compiler output in every byte outside relocation fields:
 
 | #115 | Bytes | Compiled function |
 | --- | ---: | --- |
@@ -14,9 +14,13 @@ Four complete #115 FDEs are equal to the compiler output in every byte outside r
 | `0x2f1cec0` | 995 | jsonrpsee-core 0.26.1 `BatchResponseBuilder::append` |
 | `0x2f1b5f0` | 747 | hashbrown `HashMap::rustc_entry` on the jsonrpsee `Methods` map `FxHashMap<&'static str, MethodCallback>` (build `jb`) |
 | `0x2f1b8e0` | 609 | hashbrown `HashMap::contains_key::<str>` on the same map (build `jb`) |
+| `0x25be200` | 2,895 | serde_json `value::to_raw_value::<jsonrpsee_types::Response<()>>` (build `jc`) |
+| `0x25bed50` | 293 | serde_json `value::to_raw_value::<String>` (build `jc`) |
+| `0x2d110d0` | 408 | jsonrpsee-types `<Id as Serialize>::serialize::<&mut serde_json::Serializer<&mut Vec<u8>>>` (build `jc`) |
 
-2,745 bytes, 2,597 of them raw-equal; 5 constant operands agree, 40 relocation fields are recorded
-only (not linked). The first two landed in 3200284eb3; the two map lookups are new here. One callee size differs: `append` calls `ErrorObject::owned` at +0x95, 576 bytes
+6,341 bytes, 5,888 of them raw-equal; 16 constant operands agree, 111 relocation fields are recorded
+only (not linked). The first two landed in 3200284eb3, the map lookups in fa7464d38c; the three `jc`
+functions (3,596 bytes, 3,291 raw-equal) are new here. One callee size differs: `append` calls `ErrorObject::owned` at +0x95, 576 bytes
 in the build against 584 bytes at the #115 target `0x2f1e760` (still uncompared). That note is
 written into the window label.
 
@@ -62,14 +66,29 @@ lock) instead of 1.0.11 and rustc-hash 2.1.3 instead of 2.1.0, in both builds. W
 u64 writer is inlined, `Id::serialize` stays out of line and `0x2f1c480` is not reproduced; with
 rustc-hash 2.1.3 neither lookup is. `append` is reproduced either way.
 
+Build `jc` ([harness-c](harness-c/)) is the RE-002-i11389-jsonrpsee-response-p10 probe (serde 1.0.229,
+serde_json 1.0.152, itoa 1.0.11, probe crate at 4 codegen units, dependencies here at 16, v0 symbol
+mangling so that the two `to_raw_value` instances can be told apart) plus one function, `cstr`, that
+serializes `format_args!` with `serde_json::to_string`. That is a second caller (the serde_json
+`collect_str` adapter) of `format_escaped_str_contents::<&mut Vec<u8>, CompactFormatter>`, so the
+contents writer stays out of line (552 bytes, the size of the registered #115 `0x25bf330`) and the thin
+`format_escaped_str` wrapper is inlined into its callers, as #115 does: `Id::serialize` writes the quotes
+itself around one call to `0x25bf330` and has no error test after it. The `cstr` function is a build
+device, not a claim about #115 source. In the control (`cstr` uses `x.to_string()`) `Id::serialize` is
+291 bytes and `to_raw_value::<Response<()>>` 1,839 bytes, and none of the three is reproduced.
+
+Callers: `0x2d110d0` has one caller, `0x25be3cf` in `0x25be200`, after the `"id":` key; `0x25be200`
+allocates the 128-byte `to_string` buffer and writes `jsonrpc`, `id`, `result`/`error` with the
+`ErrorObject` fields `code`, `message`, `data` inline (jsonrpsee-core 0.26.1 `MethodResponse::error` and
+`batch_response_error` build `Response<()>` for `to_raw_value`).
+
 Not matched (searched, listed as missing): `0x2f1e760` (`ErrorObject::owned::<String, &str>`, 584
 against 576 bytes; #115 merges the `Box<str>` message-error deallocation into a shared tail where the
-build has a separate call, and register allocation differs from the prologue on) and `0x2d110d0`
-(an out-of-line `Id::serialize` with out-of-line itoa, called from `0x25be3cf`; not modelled).
+build has a separate call, and register allocation differs from the prologue on).
 
 ## Files
 
-`packet.py` (replay; `--rebuild DIR` recompiles and searches; `--plain` applies the control),
-[harness-b](harness-b/), `plan.json`, `records.json`, `bodies.bin`, `offline.log`, `MANIFEST.sha256`. Registry shard:
+`packet.py` (replay; `--rebuild DIR` recompiles and searches; `--plain` applies the control, per build
+when the build names its own `control_edit`), [harness](harness/), [harness-b](harness-b/), [harness-c](harness-c/), `plan.json`, `records.json`, `bodies.bin`, `offline.log`, `MANIFEST.sha256`. Registry shard:
 `research/byte-windows/fp-p14-jsonrpsee-batch.json`. Tag: component `foundation`, dependency
 `vendored-crates` (published-crate code, no first-party credit). Upstream licenses apply to the crates.
