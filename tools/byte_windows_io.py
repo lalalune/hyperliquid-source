@@ -139,15 +139,25 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     pending = set(by_id)
     shards = []
     seen_paths = {index_path}
+    # Resolved paths compare spellings, not files: a shard hardlinked
+    # to the index or to another shard resolves to a different path
+    # yet is the same inode, so writing its payload and then the
+    # other file's payload rewrote one file twice and lost the
+    # shard's windows. Identity is the inode.
+    def _identity(path):
+        stat = path.stat()
+        return (stat.st_dev, stat.st_ino)
+    seen_files = {_identity(index_path)}
     for shard_rel in _shard_paths(index):
         path, shard, rows = _load_registry_file(
             root, shard_rel, "byte registry shard %s" % shard_rel,
             windows_required=True)
-        if path in seen_paths:
+        if path in seen_paths or _identity(path) in seen_files:
             raise ValueError(
                 "byte registry shard resolves to another registry file: %s"
                 % shard_rel)
         seen_paths.add(path)
+        seen_files.add(_identity(path))
         hit = [row["id"] for row in rows if row["id"] in by_id]
         if hit:
             shard["windows"] = [by_id.get(row["id"], row) for row in rows]
