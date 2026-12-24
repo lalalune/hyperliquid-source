@@ -324,5 +324,57 @@ class RequireSurrogate2215Test(unittest.TestCase):
                 _mod2215.require(ok, '\ud800')
         _mod2215.require(True, 'checked fact')
 
+
+def _pinned_constants_refused_1345():
+    # FIXED rebound substituted the instruction forms, U64 rebound moved
+    # the count bound, extents/CALL_SITES rebound attested other leaf
+    # and caller bodies, SHA/BODY_SHA rebound moved the identities; any
+    # name deleted passed unchecked or crashed raw.
+    import node115_slice20_equal as mod
+    names = ('PACKET_REL', 'SHA', 'BASE', 'START', 'END', 'BODY_SHA',
+             'TEXT_START', 'TEXT_END', 'CALLER_START', 'CALLER_END',
+             'CALL_SITES', 'SOURCE_SITE', 'LOCATION', 'SOURCE_PATH', 'U64',
+             'FIXED', 'MANIFEST_FILES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.sequence_equal([b'a' * 20], [b'a' * 20])
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIXED = []
+        try:
+            refused()
+        finally:
+            mod.FIXED = saved['FIXED']
+        del mod.U64
+        try:
+            refused()
+        finally:
+            mod.U64 = saved['U64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.sequence_equal([b'a' * 20], [b'a' * 20]) == 1
+    assert mod.sequence_equal([b'a' * 20], [b'b' * 20]) == 0
+    assert mod.lane_mask(b'a' * 20, b'a' * 20) == 0xFFFF
+    assert mod.lane_mask(b'a' * 20, b'b' + b'a' * 19) == 0xFFFE
+    assert mod.loop_carry(0) is False
+    assert mod.loop_carry(5) is True
+    assert len(mod.CALL_SITES) == 2
+
+
+class PinnedConstantsRefused1345(unittest.TestCase):
+    def test_pinned_constants_refused_1345(self):
+        _pinned_constants_refused_1345()
+
 if __name__ == '__main__':
     unittest.main()
