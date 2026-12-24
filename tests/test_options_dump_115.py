@@ -314,6 +314,32 @@ class TestDumpLines(unittest.TestCase):
         self.assertIn("blob_cache prepopulated: flush only", lines)
 
 
+class TestTablePropertiesCollectors(unittest.TestCase):
+    PREFIX = "Options.table_properties_collectors: "
+
+    def line(self, opts):
+        lines = [text for text in model.dump_lines(opts)
+                 if text.startswith(self.PREFIX)]
+        self.assertEqual(len(lines), 1)
+        return lines[0][len(self.PREFIX):]
+
+    def test_every_name_is_followed_by_a_semicolon(self):
+        # The loop 0x60b5d70..0x60b5e63 writes the name, then one 0x3b
+        # byte, for every element; the copy at 0x60b5ec2 trims nothing.
+        for names, expected in (
+                (["A"], "A;"),
+                (["A", "B"], "A;B;"),
+                (["A", "B", "C"], "A;B;C;")):
+            with self.subTest(names=names):
+                self.assertEqual(
+                    self.line({"table_properties_collectors": names}),
+                    expected)
+
+    def test_empty_vector_prints_no_separator(self):
+        self.assertEqual(self.line({"table_properties_collectors": []}), "")
+        self.assertEqual(self.line({}), "")
+
+
 class TestFieldTableSync(unittest.TestCase):
     def test_model_fields_match_records(self):
         records = json.loads((PACKET / "records.json").read_text())

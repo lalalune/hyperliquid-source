@@ -4,6 +4,7 @@
 pub mod abci_state_file;
 pub mod agents;
 pub mod approve_agent;
+pub mod change_validator_profile;
 pub mod block_actions;
 mod bridge_ledger;
 mod checkpoint_dir;

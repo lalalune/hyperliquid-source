@@ -19,7 +19,7 @@ from stats_emit_caller_7dfc0_115 import (
     AbortError, HashTable, LoggerSink, LogicError, Registry,
     StatsEmitCaller, StdString, VersionNode, VersionRelease,
     log_dispatch, mutex_unlock, new_obj, string_assign,
-    trim_trailing_digits, IDENTITY, SENTINEL,
+    trim_invoke, trim_trailing_digits, IDENTITY, SENTINEL,
     FORMAT_DUMP, FORMAT_DUMPING, FORMAT_MALLOC, FORMAT_MALLOC_DUMP,
     FILE_NAME, PRODUCE_NAME,
 )
@@ -190,7 +190,8 @@ def test_registry_factories_run_for_both_slices():
     obj["factories"] = {"factory-first": factory,
                         "factory-second": factory}
     runner, _calls, _freed = _run(obj, hooks)
-    assert seen[0][1] == b"first-slice"
+    # No trailing digits: 0x5eeea46 jumps with %rcx = 0, an empty suffix.
+    assert seen[0][1] == b""
     assert runner.dump_string.data == b""  # disposed by cleanup
     assert len(seen) == 1  # no flagged nodes for the second slice
 
@@ -199,7 +200,8 @@ def test_second_slice_factory_per_flagged_node():
     seen = []
     n1 = VersionNode(flag=1, subobject=object(), produce_obj=object())
     n2 = VersionNode(flag=0, subobject=object(), produce_obj=object())
-    obj = new_obj()
+    obj = new_obj(registry_slice_first=b"first-slice1",
+                  registry_slice_second=b"second-slice22")
     obj["versions_chain"]["head"] = _chain([n1, n2])
 
     def factory(o, name, dump):
@@ -212,8 +214,28 @@ def test_second_slice_factory_per_flagged_node():
     hooks = {"registry_lookup": registry.lookup}
     _runner, _calls, _freed = _run(obj, hooks)
     # First slice once; second slice once per flagged node (n1 only).
-    assert [s[1] for s in seen] == [b"first-slice", b"second-slice"]
+    # Each call receives its slice's trailing-digit suffix.
+    assert [s[1] for s in seen] == [b"1", b"22"]
     assert seen[1][0] is n1.subobject
+
+
+def test_trim_invoke_passes_digit_suffix():
+    # 0x5eeea2f: lea (%r10,%r8,1),%rdx is the address just past the
+    # trimmed name; %rcx is the trailing-digit count at 0x5eeea46.
+    dump = StdString()
+    target = object()
+    for name, suffix in ((b"level-files12", b"12"),
+                         (b"level-files007", b"007"),
+                         (b"a1b2", b"2"),
+                         (b"level-files", b""),
+                         (b"42", b"42"),
+                         (b"", b""),
+                         ("level-files3", b"3")):
+        seen = []
+        result = trim_invoke(target, "entry", name, dump,
+                             {"entry": lambda *a: seen.append(a) or 7})
+        assert result == 7
+        assert seen == [(target, suffix, dump)], (name, seen)
 
 
 def test_malloc_branch_noop_hook_emits_nothing_extra():

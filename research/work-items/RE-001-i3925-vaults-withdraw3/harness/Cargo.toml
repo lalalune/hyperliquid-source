@@ -1,0 +1,14 @@
+[workspace]
+members = ["bin", "l", "l2", "base"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.i3925wv]
+codegen-units = 1
+
+[profile.release.package.i3925ww]
+codegen-units = 1

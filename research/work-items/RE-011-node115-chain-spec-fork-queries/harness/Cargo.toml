@@ -1,0 +1,25 @@
+[package]
+name = "chain_spec_fork_queries"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+fee = { path = "fee" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+once_cell = { path = "../../../../src/node115-db/vendor/once_cell-1.21.4" }
+
+[features]
+# Links with the system allocator so the queries can be executed. The compared build leaves it off.
+run = []
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.chain_spec_fork_queries]
+codegen-units = 16
+
+[workspace]
