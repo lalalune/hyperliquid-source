@@ -62,6 +62,10 @@ impl Sink {
     #[inline(never)]
     pub fn send(&mut self, users: Vec<User>, time: &Time, hash: &[u64; 4], event: Event) {
         black_box((&mut self.0, users.as_ptr(), time, hash, &event as *const Event as usize));
+        // #115 lists this call in its LSDA (it may unwind): keep it from being inferred nounwind.
+        if black_box(false) {
+            panic!()
+        }
     }
 }
 
@@ -69,6 +73,10 @@ impl Sink {
 #[inline(never)]
 pub fn token_name(token: usize, meta: &SpotMeta) -> String {
     black_box((token, meta.token_infos.len()));
+    // #115 lists this call in its LSDA (it may unwind): keep it from being inferred nounwind.
+    if black_box(false) {
+        panic!()
+    }
     black_box(String::new())
 }
 
