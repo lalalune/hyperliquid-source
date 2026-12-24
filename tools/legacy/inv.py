@@ -79,6 +79,8 @@ if ".eh_frame_hdr" in sec:
         if fmt in (0x01, 0x09):  # DW_EH_PE_uleb128 / DW_EH_PE_sleb128
             value = shift = 0
             while True:
+                if off >= len(h):  # truncated LEB128: omit the field, do not crash
+                    return None, None
                 byte = h[off]
                 off += 1
                 value |= (byte & 0x7F) << shift
@@ -93,6 +95,8 @@ if ".eh_frame_hdr" in sec:
         if fmt not in sizes:
             return None, None
         fmt_str, size = sizes[fmt]
+        if off + size > len(h):  # truncated field: omit it, do not crash
+            return None, None
         return struct.unpack_from(fmt_str, h, off)[0], off + size
 
     _, cnt_off = eh_pe_field(ptr_enc, 4)
