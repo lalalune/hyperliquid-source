@@ -47,6 +47,35 @@ EXPECTED_NAMES = {
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde")
 
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+
+
+def strict_lines(path):
+    count = 0
+    prev = None
+    with open(path) as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+                    or _OBJDUMP_CONT_RE.match(line):
+                continue
+            if not STRICT_RE.match(line):
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            addr = int(line.split(":", 1)[0], 16)
+            if prev is not None and addr <= prev:
+                raise ValueError(
+                    "objdump exhibit addresses not strictly increasing: "
+                    "%#x after %#x" % (addr, prev))
+            prev = addr
+            count += 1
+    return count
+
+
 passes = 0
 failures = []
 
@@ -143,8 +172,7 @@ def main():
         raw = open(os.path.join(packet_dir, name + ".hex"), "rb").read()
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
-        txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
-        strict = sum(1 for l in txt if STRICT_RE.match(l))
+        strict = strict_lines(os.path.join(packet_dir, name + ".objdump.txt"))
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
     check(rec["totals"]["bytes"] == 1194, "total bytes 1194")
