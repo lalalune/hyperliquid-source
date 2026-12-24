@@ -1,6 +1,6 @@
-//! MIT, RE-027 #3924. Node #115 central cancel-batch result collector (0x231d1c0).
-//! Row, request and result layouts follow RE-010-node115-cancel-batches and
-//! RE-006-i3915-client-batch-collect. No order execution.
+//! MIT, RE-027 #3924. Node #115 central cancel-batch collectors: client conversion (0x231aec0)
+//! and result collector (0x231d1c0). Row, request and result layouts follow
+//! RE-010-node115-cancel-batches and RE-006-i3915-client-batch-collect. No order execution.
 use std::hint::black_box;
 use std::mem::MaybeUninit;
 use std::vec::IntoIter;
@@ -11,9 +11,9 @@ static ALLOC: jem_abi::Jemalloc = jem_abi::Jemalloc;
 type Key = [u8; 20];
 #[derive(Clone)]
 #[repr(C)]
-pub struct Request(u64, u32);
+pub struct Request<I>(I, u32);
 #[repr(C)]
-pub struct Action(Vec<Request>, u8);
+pub struct Action<I>(Vec<Request<I>>, u8);
 #[repr(C)]
 pub struct State {
     head: [u8; 96],
@@ -88,7 +88,7 @@ mod collection {
 mod guard {
     use super::*;
     unit!(fill_guard);
-    pub fn checked(rows: Vec<Request>) -> Result<IntoIter<Request>, Error> {
+    pub fn checked<I>(rows: Vec<Request<I>>) -> Result<IntoIter<Request<I>>, Error> {
         let n = rows.len();
         if n <= 10000 {
             Ok(rows.into_iter())
@@ -101,19 +101,26 @@ use guard::checked;
 
 unit!(fill_root);
 #[inline(never)]
-pub fn cancel(s: &mut State, k: &Key, action: Action) -> Result<Vec<Item>, Error> {
+pub fn cancel(s: &mut State, k: &Key, action: Action<u64>) -> Result<Vec<Item>, Error> {
     let input = checked(action.0)?;
     let rows = input
         .map(|Request(id, asset)| Row(asset, Id::Numeric(id)))
         .collect();
-    Ok(finish(s, k, rows, action.1))
+    Ok(finish(s, k, rows, action.1, Kind::Numeric))
+}
+#[inline(never)]
+pub fn cancel_client(s: &mut State, k: &Key, action: Action<[u8; 16]>) -> Result<Vec<Item>, Error> {
+    let input = checked(action.0)?;
+    let rows = input
+        .map(|Request(id, asset)| Row(asset, Id::Client(id)))
+        .collect();
+    Ok(finish(s, k, rows, action.1, Kind::Client))
 }
 
 mod end {
     use super::*;
     unit!(fill_end);
-    pub fn finish(s: &mut State, k: &Key, rows: Vec<Row>, flag: u8) -> Vec<Item> {
-        let kind = Kind::Numeric;
+    pub fn finish(s: &mut State, k: &Key, rows: Vec<Row>, flag: u8, kind: Kind) -> Vec<Item> {
         s.count = s.count.saturating_add(rows.len() as u64);
         if first(k) || second(k) {
             s.saved = s.current
@@ -172,6 +179,8 @@ fn main() {
     black_box(x);
     let s: &mut State = Box::leak(unsafe { Box::<State>::new_zeroed().assume_init() });
     let out = cancel(s, &black_box([0; 20]), Action(black_box(Vec::new()), black_box(0)));
+    black_box(out.map(|v| v.len()).unwrap_or(0));
+    let out = cancel_client(s, &black_box([0; 20]), Action(black_box(Vec::new()), black_box(0)));
     black_box(out.map(|v| v.len()).unwrap_or(0));
 }
 
