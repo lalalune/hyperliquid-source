@@ -44,3 +44,5 @@ Reproduce
     python3 research/work-items/RE-009-node115-receipt-in-place-collect/controls.py $TMPDIR/ripc-ctl
 
 offline.log holds the commands and outputs of one such run. MIT.
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x3d55320 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.

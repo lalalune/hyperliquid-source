@@ -30,3 +30,6 @@ control codegen-units-16: 0x3d5ce90 [202]/0; 0x3d55320 [512]/1
 control types-in-caller-module: 0x3d5ce90 [673]/1; 0x3d55320 [512]/1
 + rm -rf /home/user/tmp/storage-p01/ripc-ctl /home/user/tmp/storage-p01/ripc-out
 EXIT 0
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x3d55320 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

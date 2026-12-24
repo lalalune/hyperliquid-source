@@ -159,7 +159,7 @@ def verify(doc, blob):
 
 def tags(r):
     return dict(label=f"{r['crate']} {OWNERS[r['crate']]} {r['symbol']}", component="foundation",
-                dependency="rust-alloc" if r["crate"] == "alloc" else "vendored-crates",
+                dependency=("rust-core" if "drop_in_place" in r["symbol"] else "rust-alloc") if r["crate"] == "alloc" else "vendored-crates",
                 source_kind="rustc 1.95.0 ThinLTO build of the foundation L1Map serde visitor harness "
                             "(serde_json 1.0.154, rmp-serde 1.3.0, alloc 1.95.0 callees)")
 

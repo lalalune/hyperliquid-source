@@ -41,3 +41,5 @@ those two and the iterator drop 0x148a450 from that packet's `lto/` crate, **unc
   different element drop (Arc releases), so it is a different type and is not registered here.
 
 Static analysis only; no node or visor binary was executed. MIT.
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x148a450 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.

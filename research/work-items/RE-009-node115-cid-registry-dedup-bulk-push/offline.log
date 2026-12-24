@@ -28,3 +28,6 @@ $ python3 -B research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/mat
 NodeRef<Owned, EvmChain, BTreeMap<Cid, H160>, LeafOrInternal>::bulk_push 0x149c130..0x149ca27: 2295 B, raw equal 2153, masked 148, unmasked equal True, relocations bound 37/37
 drop_in_place::<DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>>> 0x148a450..0x148a546: 246 B, raw equal 221, masked 28, unmasked equal True, relocations bound 7/7
 match.json reproduces: True
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x148a450 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log
