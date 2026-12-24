@@ -45,6 +45,12 @@ pub fn decode_storage_slot_text(text: &str) -> Result<[u8; 32], SlotTextError> {
         Some(b"0b" | b"0B") => (2, &bytes[2..]),
         _ => (10, bytes),
     };
+    // A prefix/underscores with no digit is not slot zero: like the sibling
+    // hex/u64 parsers, an empty numeric text is invalid params, so a client
+    // that serializes an unset slot as ""/"0x" cannot silently read slot 0.
+    if digits.iter().all(|&byte| byte == b'_') {
+        return Err(SlotTextError::InvalidDigit);
+    }
     let limbs = if radix == 10 {
         decimal(digits)?
     } else {
