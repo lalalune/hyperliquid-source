@@ -79,6 +79,19 @@ class ListHeader:
         self.first = self if first is None else first
 
 
+def _pinned(name, expected):
+    # MASK is the qword width the 0x5f13090 walk reads each 0x5f09a50
+    # callee component at and wraps both running sums in: rebound or
+    # deleted, another component width passed as the recorded list
+    # scaled-pair sum.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 0xffffffffffffffff)
+
 def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     """Walk the header-terminated list and sum both callee components.
 
@@ -92,6 +105,7 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     # happens to spell first/payload/next_node, is silently summed
     # as a chain nobody modelled. Refuse inexactly shaped inputs
     # the same way malformed chains and callee results refuse.
+    _pinned_constants()
     if type(header) is not ListHeader:
         raise ValueError("header is not an exact list header")
     scaled_sum = 0
