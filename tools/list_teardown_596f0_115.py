@@ -36,11 +36,26 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _pinned(name, expected):
+    # NODE_SIZE is the 0x18 sized-delete size list_teardown 0x5d596f0
+    # frees every chain node with, and MASK64 is the qword width the
+    # count, node bound and buffer size wrap at: rebound or deleted,
+    # another free size or width passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('NODE_SIZE', 0x18)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def list_teardown(holder):
     """holder: {"nodes": int (chain length),
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
+    _pinned_constants()
     if type(holder) is not dict or set(holder) != {
             "nodes", "count", "buffer_inline"} or any(
             type(key) is not str for key in holder):
