@@ -3,7 +3,7 @@ rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum ../../../artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
 $ python3 census.py --rebuild   # empty CARGO_HOME, run twice from clean target directories, identical bodies.bin and records.json
-built owner _ZN16hl_i3908_p02t_l16deploy11check_owner17h04df7c9b0ce25264E 759 B sha256 6813fc29404e463f0b22e3f79fb7d0360fcc53ce01ecd7f5ca100d5c04cf7f47
+built owner _ZN16hl_i3908_p02t_l16deploy11check_owner17h04df7c9b0ce25264E 790 B sha256 867f767fb702caa46598506570c615ad696e8fd1f6025a4ddf6b835967ec6ee5
 built ptoken _ZN16hl_i3908_p02q_l110pair_check5check17h4c8837b930e39f64E 259 B sha256 1ea74c868f7cae048fd12c6bdfa6deeb87f888b0148137a3f3d8241447de93ed
 built summarize _ZN8hl_qa_l19perp_meta9summarize17hc132a405913e2517E 749 B sha256 93638695b4baf079ce60943beade82def9b684fc7311d8c67dfc93ddd5098894
 built aname _ZN16hl_i3908_p02w_l116parse_asset_name17h1e2e435276578a5bE 1029 B sha256 444761682276c8a03cf4e08fd27ad881810c3b5d3178fc24f42500908f73e6e5
@@ -12,9 +12,9 @@ built rareq _ZN16hl_i3908_p02x_l16deploy1_104_$LT$impl$u20$serde_core..ser..Seri
 built close _ZN16hl_i3908_p02y_l17removal13close_54ef2c017h88ff9aa5aeee104eE 1260 B sha256 bbd92569fc10281815cff50d3abbbaa94d631ef930e83dac13f8fe570848148b
 built close _ZN16hl_i3908_p02y_l17removal13close_54ef7b017h447eb8f5e9e8a95bE 1260 B sha256 a05ffd7ce83a1fa193022f3f962a00c1de1528ddbadf092a652ce89e5333ce9f
 $ python3 census.py
-0x55cee20  786 B target (181 insns) vs  759 B rebuild (177 insns): 84 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check (t
+0x55cee20  786 B target (181 insns) vs  790 B rebuild (183 insns): 32 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check (t
    target sha256 c7cecdd0409043597d5a548bff7c7c045f636e4740f02176835cf422d3abe174
-0x55cf140  786 B target (181 insns) vs  759 B rebuild (177 insns): 86 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check, s
+0x55cf140  786 B target (181 insns) vs  790 B rebuild (183 insns): 34 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check, s
    target sha256 3dc66defa533e1f8a41bf530b648a9a6877f7bcc97478ab1e784e3cb00a438bc
 0x5a22c10  736 B target (171 insns) vs  749 B rebuild (172 insns): 55 normalized diff lines, equal=False  unmatched extent-mismatch candidate: perp fill summary (aggregate fill
    target sha256 652cf26601d83096328fcabbd8861b1f03aa0543b753d2e596d9609cf289c3da
