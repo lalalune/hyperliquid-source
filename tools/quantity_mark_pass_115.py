@@ -81,7 +81,157 @@ class Case:
         self.real_kernel = False
 
 
+def _pinned(name, expected):
+    # SATURATE/LIMIT/M64/MIN are the bounds u64_cast and mark_count
+    # clamp mark quantities to, BIAS/TABLE the decimal scale table,
+    # HYPE/PURR the token words the pass exempts,
+    # ENTRY/SINK/INSERT/GUARD/BTREE/RINGS/KERNEL/DROP_TMP/DROP_ERR/DRAIN
+    # the subject bodies, SLOT_*/SLOTS/PANIC_NAMES the panic slots and
+    # their names, STRIDE/USED/BIG_USED/OUT_UNTOUCHED the row geometry
+    # and harness marks,
+    # REACH/FIELD_ROWS/PATCHES/MUTANTS/EQUIVALENT_NOTES the case plan:
+    # rebound or deleted, another bound, token or slot passed as the
+    # recorded mark quantity pass.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ENTRY', 0x2c4fe30)
+    _pinned('SINK', 0x2c509b0)
+    _pinned('INSERT', 0x2dc25d0)
+    _pinned('GUARD', 0x44e0810)
+    _pinned('BTREE', 0x35bd660)
+    _pinned('RINGS', 0x45547e0)
+    _pinned('KERNEL', 0x5c43c60)
+    _pinned('DROP_TMP', 0x42320d0)
+    _pinned('DROP_ERR', 0x2c94f00)
+    _pinned('DRAIN', 0x2447830)
+    _pinned('SLOT_DEALLOC', 0x64df4a0)
+    _pinned('SLOT_FIND', 0x64e78b0)
+    _pinned('SLOT_ROUND', 0x64e1890)
+    _pinned('SLOT_UNWRAP', 0x64df6a0)
+    _pinned('SLOT_ASSERT', 0x64df830)
+    _pinned('SLOT_ADD', 0x64df520)
+    _pinned('SLOT_MUL', 0x64df870)
+    _pinned('SLOT_INDEX', 0x64df848)
+    _pinned('SLOTS', (105772192,
+ 105806000,
+ 105781392,
+ 105772704,
+ 105773104,
+ 105772320,
+ 105773168,
+ 105773128))
+    _pinned('PANIC_NAMES', {105772704: 'dex-index',
+ 105773104: 'oracle-id',
+ 105772320: 'key-add',
+ 105773168: 'key-mul',
+ 105773128: 'decimals'})
+    _pinned('MIN', 0x8000000000000000)
+    _pinned('M64', 0xffffffffffffffff)
+    _pinned('STRIDE', 0x510)
+    _pinned('USED', 0x10000)
+    _pinned('BIG_USED', 0x70000)
+    _pinned('OUT_UNTOUCHED', 0xa5a5)
+    _pinned('HYPE', b'HYPE')
+    _pinned('PURR', b'PURR')
+    _pinned('TABLE', [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0])
+    _pinned('SATURATE', 1.844674407370955e+19)
+    _pinned('LIMIT', 1.8446744073709552e+19)
+    _pinned('BIAS', 9.223372036854776e+18)
+    _pinned('REACH', {'zero': 0, 'denormal': 0})
+    _pinned('FIELD_ROWS', ['struct\toffset\twidth\tuse\tfirst instruction',
+ 'book (rsi)\t0x60\t8+4\thasher key words passed to the mark table '
+ 'lookup\t0x2c4fece',
+ 'book (rsi)\t0x7a0\tf64\tbook scale, formed as (s + -1.0) + 1.0\t'
+ '0x2c4ffbf',
+ 'book (rsi)\t0x7c8\t8\tpointer to the dex entry vector\t0x2c4fe61',
+ 'book (rsi)\t0x7d0\t8\tdex entry count, bound for the index argument\t'
+ '0x2c4fe44',
+ 'dex entry\t0x8\t8\tpointer to 32-byte asset metadata rows (first '
+ 'entry only)\t0x2c503b6',
+ 'dex entry\t0x10\t8\tasset slot count; for the first entry also the '
+ 'metadata row count\t0x2c4ffaa',
+ 'dex entry\t0x50\t8\tdex id; slot key is 10000 * id + slot\t0x2c500b6',
+ 'dex entry\t0x58\t8\tnonzero makes the pass return 0x101\t0x2c4ff0c',
+ 'dex entry\t0x148\ttable\toracle index to mark integer table (first '
+ 'entry only)\t0x2c4ffcd',
+ 'dex entry\t0x378\t8\t0x8000000000000000 makes the pass return 0x19e\t'
+ '0x2c4fee7',
+ 'dex entry\t0x408\t8\t0x8000000000000001 makes the pass return 0x19e\t'
+ '0x2c4feff',
+ 'dex entry\t0x428\t8\tring capacity, or 0x8000000000000000 for the '
+ 'ordered-map form\t0x2c500f8',
+ 'dex entry\t0x430\t8\tring buffer pointer, or ordered-map root\t'
+ '0x2c50107',
+ 'dex entry\t0x438\t8\tring head, or ordered-map height\t0x2c50113',
+ 'dex entry\t0x440\t8\tring length\t0x2c50165',
+ 'metadata row\t0x8\t8\tname pointer (u32 compared with HYPE and '
+ 'PURR)\t0x2c503cd',
+ 'metadata row\t0x10\t8\tname length, must be 4\t0x2c503c1',
+ 'metadata row\t0x1d\t1\tsize decimals, below 7\t0x2c502de',
+ 'sink call\trcx\t32\tmoved 32-byte argument r8 (drained or freed on '
+ 'the early exits)\t0x2c50507',
+ 'sink call\tr8\t22\tbyte 1 then the first 21 bytes of the third '
+ 'argument\t0x2c50537',
+ 'sink call\tr9\t32\tlocal map {0, 8, 0, 0} grown by the insert '
+ 'callee; length at +0x18\t0x2c50566',
+ 'sink call\tstack\t8\tthe dex entry pointer\t0x2c50566'])
+    _pinned('PATCHES', ((46464587, 1, 131, 130, 'dex index bound jae -> jb'),
+ (46464774, 0, 116, 117, 'sentinel test on +0x408 inverted'),
+ (46464785, 0, 116, 117, 'busy flag +0x58 test inverted'),
+ (46464754, 0, 112, 113, 'None niche test on +0x378 jo -> jno'),
+ (46465201, 1, 16, 17, 'slot key stride 10000 -> 10001'),
+ (46465210, 1, 128, 129, 'key multiply overflow jo -> jno'),
+ (46465232, 1, 130, 131, 'key add carry jb -> jae'),
+ (46465253, 0, 116, 117, 'map-niche skip inside loop inverted'),
+ (46465329, 1, 132, 133, 'ordered-map miss test inverted'),
+ (46465388, 1, 131, 130, 'ring length bound jae -> jb'),
+ (46465404, 0, 115, 114, 'ring wrap test inverted'),
+ (46465481, 1, 132, 133, 'dex id zero test inverted'),
+ (46465606, 2, 92, 88, 'u64 cast bias subsd -> addsd'),
+ (46465688, 3, 1, 2, 'cast floor 1 -> 2'),
+ (46465692, 3, 0, 1, 'cast floor adc 0 -> 1'),
+ (46465712, 3, 11, 12, 'division by 10000 shift 11 -> 12'),
+ (46465724, 1, 133, 132, 'oracle id mismatch test inverted'),
+ (46465744, 1, 131, 130, 'local asset bound jae -> jb'),
+ (46465758, 5, 29, 28, 'size decimals byte offset 0x1d -> 0x1c'),
+ (46465764, 3, 7, 8, 'decimals bound 7 -> 8'),
+ (46465774, 1, 6, 5, 'decimals base 6 -> 5'),
+ (46465814, 2, 3, 2, 'power table stride 8 -> 4'),
+ (46465863, 1, 141, 140, 'non-finite test jge -> jl'),
+ (46465941, 3, 15, 14, 'name probe limit 0x270f -> 0x270e'),
+ (46465948, 1, 135, 134, 'name probe limit branch ja -> jbe'),
+ (46465985, 5, 4, 5, 'name length 4 -> 5'),
+ (46465991, 1, 133, 132, 'name length test inverted'),
+ (46466054, 0, 116, 117, 'zero mantissa test inverted'),
+ (46466086, 1, 153, 152, 'positive flag setns -> sets'),
+ (46466102, 2, 1, 0, 'kernel is64 argument 1 -> 0'),
+ (46466108, 2, 1, 0, 'kernel rounding argument 1 -> 0'),
+ (46466136, 1, 133, 132, 'kernel success tag test inverted')))
+    _pinned('MUTANTS', ('round_half_even',
+ 'round_floor',
+ 'no_saturate',
+ 'floor_two',
+ 'no_floor',
+ 'ignore_flag58',
+ 'swap_codes',
+ 'scale_plain',
+ 'purr_off',
+ 'dealloc_always',
+ 'no_id_check',
+ 'dec_off_by_one',
+ 'sign_flip',
+ 'kernel_round_off'))
+    _pinned('EQUIVALENT_NOTES', {46466054: 'the zero or denormal exponent branch is dead: the f64 is '
+           'count / 10**k with count >= 1 and k <= 6, so it is >= 1e-6 '
+           'and its exponent field is never 0; the corpus counts zero '
+           'denormal reaches'})
+
 def u64_cast(x):
+    _pinned_constants()
     if type(x) not in (int, float):
         raise ValueError('u64_cast requires exact numeric x')
     """The saturating f64 -> u64 sequence of the pass for x >= 0 or NaN-free input (see model)."""
@@ -89,6 +239,7 @@ def u64_cast(x):
 
 
 def round_away(x):
+    _pinned_constants()
     if type(x) not in (int, float):
         raise ValueError('round_away requires exact numeric x')
     if x != x or x in (math.inf, -math.inf):
@@ -100,6 +251,7 @@ def round_away(x):
 
 
 def mark_count(mark, scale, mut):
+    _pinned_constants()
     if type(mark) is not int or type(scale) not in (int, float) or type(mut) is not tuple:
         raise ValueError('mark_count requires exact int mark, numeric scale and tuple mut')
     prod = float(mark) * scale
@@ -120,6 +272,7 @@ def mark_count(mark, scale, mut):
 
 def model(c, mut=()):
     """Return (events, outcome) the pass must produce for case c."""
+    _pinned_constants()
     ev = []
     n = len(c.dexes)
     if c.index >= n:
