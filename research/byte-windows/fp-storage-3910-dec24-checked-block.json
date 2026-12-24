@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-storage-3910-dec24-41d5d90",
+   "label": "Convert an archived wire block and check its hash and roots (0x41d5d90)",
+   "component": "storage",
+   "target": "node115",
+   "start": 69033360,
+   "end": 69034188,
+   "target_body_sha256": "72919df983d7b7fc0957e541a264f61c100d3310ddf9c65d9acc8a88ba04219d",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-checked-block/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 828,
+    "body_sha256": "1547ee83d5e11f5b4f42c0f3f7119d2d891b09cd1cf62da4824c480e64b28d45"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-009-i3910-storage-dec24-checked-block/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-checked-block/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
