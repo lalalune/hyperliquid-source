@@ -1915,6 +1915,15 @@ pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<S
 
 /// Extract an unsigned integer top-level JSON field (e.g., `token`, `id`, `outcome`, `question`).
 pub fn extract_top_level_u64_field(body: &[u8], target_key: &str) -> Option<u64> {
+    // A repeated declared field is a serde duplicate-field failure,
+    // not a first-value-wins query: `{"type":"settledOutcome",
+    // "outcome":1,"outcome":2}` must not answer for outcome 1.
+    // Same rule `validate_file_snapshot_fields` already applies to
+    // its nested flags; `duplicate_object_key` compares keys after
+    // JSON decoding and ignores nested repeats.
+    if duplicate_object_key(body, target_key) {
+        return None;
+    }
     let value = top_level_value(body, target_key)?;
     let end = value
         .iter()
@@ -2381,5 +2390,34 @@ mod perp_dex_required_dex_tests {
         ] {
             assert!(validate_request_fields(kind, body).is_ok());
         }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_u64_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_numeric_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"outcome":2}"#[..]),
+            (InfoRequestKind::SettledQuestion, br#"{"type":"settledQuestion","question":1,"questio\u006e":2}"#),
+            (InfoRequestKind::TokenAnnotation, br#"{"type":"tokenAnnotation","token":1,"token":2}"#),
+            (InfoRequestKind::Aqav2InterestHistory, br#"{"type":"aqav2InterestHistory","token":1,"token":1}"#),
+            (InfoRequestKind::MarginTable, br#"{"type":"marginTable","id":1,"id":2}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+        }
+        // Single field, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1}"#[..]),
+            (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"outcome":2}}"#),
+            (InfoRequestKind::TokenAnnotation, br#"{"type":"tokenAnnotation","token":1,"note":"token"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
+        }
+        assert_eq!(extract_top_level_u64_field(br#"{"outcome":7}"#, "outcome"), Some(7));
+        assert_eq!(extract_top_level_u64_field(br#"{"outcome":7,"outcome":8}"#, "outcome"), None);
     }
 }
