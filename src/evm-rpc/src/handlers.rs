@@ -2555,7 +2555,17 @@ pub fn admit_log_filter(
                 );
             }
             JsonVal::Array(arr) => {
+                // The #115 filter visitor `0x26e6df0` reads `address` as
+                // `ValueOrArray<Option<Address>>`: a `null` entry is a
+                // wildcard, so an array containing one is the empty set
+                // (alloy `FilterSet` conversion). Non-null entries are
+                // still decoded, so a malformed one stays invalid params.
+                let mut wildcard = false;
                 for item in arr {
+                    if matches!(item, JsonVal::Null) {
+                        wildcard = true;
+                        continue;
+                    }
                     let s = item
                         .as_str()
                         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
@@ -2563,6 +2573,9 @@ pub fn admit_log_filter(
                         parse_address_str(s)
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
+                }
+                if wildcard {
+                    addrs.clear();
                 }
             }
             JsonVal::Null => {}
@@ -2587,13 +2600,25 @@ pub fn admit_log_filter(
                     topic_filters[pos].insert(h);
                 }
                 JsonVal::Array(sub) => {
+                    // Each position is a `ValueOrArray<Option<B256>>` in
+                    // the #115 filter visitor `0x26e6df0`: a `null` entry
+                    // makes the whole position a wildcard (empty set),
+                    // while non-null entries are still decoded.
+                    let mut wildcard = false;
                     for item in sub {
+                        if matches!(item, JsonVal::Null) {
+                            wildcard = true;
+                            continue;
+                        }
                         let s = item
                             .as_str()
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
                         let h = parse_hash32_str(s)
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
                         topic_filters[pos].insert(h);
+                    }
+                    if wildcard {
+                        topic_filters[pos].clear();
                     }
                 }
                 _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
