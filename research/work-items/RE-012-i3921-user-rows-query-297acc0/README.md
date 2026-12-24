@@ -1,12 +1,13 @@
-RE-012 / 3921: subAccounts reader 0x297acc0 (unmatched same-extent candidate)
-=============================================================================
+RE-012 / 3921: subAccounts reader 0x297acc0 (relocation-qualified match)
+========================================================================
 
 - Target: Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
-- Claim: PARTIAL. The complete FDE 0x297acc0..0x297ae87 (455 B) is compared with a rebuilt function of the same
-  length: 427 raw-equal bytes, 24 relocation bytes, 4 other differing bytes (offsets 32, 34, 40, 42). The 4 bytes
-  are the ModRM and displacement bytes of two 16-byte stores of the query copy that come out in the other order
-  (node stores rsp+0x90 then rsp+0x80; the rebuild stores rsp+0x80 then rsp+0x90). Registered as an
-  unmatched same-extent candidate, component info-api. Not a match; no gate change.
+- Claim: MATCH (relocation-qualified). The complete FDE 0x297acc0..0x297ae87 (455 B) is compared with a rebuilt
+  function of the same length: 431 raw-equal bytes, 24 relocation bytes, 0 other differences. Registered in
+  research/byte-windows/fp-info-api-user-rows-query-297acc0.json, component info-api. The types are layout stand-ins
+  (see Inferred), so this is a codegen match of the reader, not a recovery of the real type names. No gate change.
+- History: the first registration (aa05ad46b1) had 4 differing bytes: two 16-byte stores of the query copy in the
+  other order. Fixed 2026-12-24, see "Store order" below.
 - Every number comes from verify.py; offline.log is the recorded run (generate, rebuild in an empty directory,
   8 negative controls, and the scratch variants with their instruction-text ratios).
 
@@ -41,12 +42,23 @@ Inferred (model, harness/state.rs)
 - Types are stand-ins with the observed layout (State, Dex, Users, Item, Out, Spot, Reply, Position). The real
   query type, trait and error enum are unknown.
 
-Not solved
-----------
+Store order (solved 2026-12-24)
+-------------------------------
 
-- The store order of the 48-byte copy. Tried without effect here and in earlier runs: repr(Rust) query, an extra
-  u32 or bool field (variants/extra-u32-field.rs), a newtype address, destructuring, ptr::read, rlib codegen units
-  1 to 16.
+- The node stores the query copy as rsp+0x90, rsp+0x80, rsp+0x70; the earlier model (`let name = q.name()?;` then
+  `lookup(&s.dexes, name)?`) stored rsp+0x80 first. The order is fixed in SelectionDAG (the same with
+  -enable-misched=false). Cause, found by editing the post-LTO IR and running rustc's own LLVM 22 code generator on it
+  (variants/llc.py, through the C API of the toolchain's libLLVM): when the length load directly follows the memcpy,
+  the DAG combiner rechains it to the one store it overlaps (offset 16), which then comes first. With
+  `llvm.lifetime.start` of the 112-byte lookup result between the memcpy and the load (or an atomic load, or any
+  other chained node), the load keeps the full chain and the stores keep the node order. The IR edit alone gave the
+  node's instruction text for the whole function.
+- Source that does this: the name check written as the lookup's argument,
+  `let d = unsafe { lookup(&s.dexes, q.name()?) }?;`. The outer call's result temporary becomes live before its
+  argument is evaluated, so its lifetime starts before the length check. harness/state.rs uses this form.
+- Tried without effect before (earlier runs): repr(Rust) query, an extra u32 or bool field
+  (variants/extra-u32-field.rs), a newtype address, destructuring, ptr::read, rlib codegen units 1 to 16. The
+  variants/*.rs files keep the old two-statement form.
 
 Reproduction
 ------------
