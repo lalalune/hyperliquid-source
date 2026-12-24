@@ -692,14 +692,29 @@ impl EvmRpcServer {
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
-                    let key = match canonical_method {
-                        "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
-                        // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
-                        "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
-                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
-                        _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
+                    // eth_getBlockReceipts takes the BlockId argument the
+                    // sibling named visitors spell blockId/block_id (see
+                    // storage_named.rs); both aliases share one presence.
+                    let mut values = if canonical_method == "eth_getBlockReceipts" {
+                        fields
+                            .iter()
+                            .filter(|(name, _)| name == "block_id" || name == "blockId")
+                            .collect::<Vec<_>>()
+                            .into_iter()
+                    } else {
+                        let key = match canonical_method {
+                            "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
+                            // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
+                            "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
+                            | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
+                            _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
+                        };
+                        fields
+                            .iter()
+                            .filter(|(name, _)| name == key)
+                            .collect::<Vec<_>>()
+                            .into_iter()
                     };
-                    let mut values = fields.iter().filter(|(name, _)| name == key);
                     match (values.next(), values.next()) {
                         (Some((_, value)), None) => std::slice::from_ref(value),
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
