@@ -49,12 +49,12 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
 | Target .text bytes compared | 75,931,067/83,719,936 | 90.69652% |
-| Target .text bytes raw-equal | 72,630,066/83,719,936 | 86.75361% |
-| Target .text bytes relocation-qualified | 75,854,068/83,719,936 | 90.60455% |
+| Target .text bytes raw-equal | 72,630,114/83,719,936 | 86.75367% |
+| Target .text bytes relocation-qualified | 75,856,406/83,719,936 | 90.60734% |
 | Non-.text file-backed bytes compared | 13,201,225/22,176,096 | 59.52908% |
 | Non-.text file-backed bytes raw-equal | 13,201,225/22,176,096 | 59.52908% |
 | Whole-ELF bytes compared | 89,132,292/105,896,032 | 84.16962% |
-| Whole-ELF bytes raw-equal | 85,831,291/105,896,032 | 81.05241% |
+| Whole-ELF bytes raw-equal | 85,831,339/105,896,032 | 81.05246% |
 | First-party .text bytes compared | 23,268,453/83,719,936 | 27.79320% |
 | Indexed unwind starts with a comparison window at the same address | 132,742/135,313 | 98.09996% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -192,7 +192,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,931,067/83,719,936 bytes (90.69652%). Raw-equal positions: 72,630,066/83,719,936 (86.75361%). Whole ELF reproduced: no.
+Compared .text: 75,931,067/83,719,936 bytes (90.69652%). Raw-equal positions: 72,630,114/83,719,936 (86.75367%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 13,201,225/22,176,096 bytes (59.52908%). Raw-equal positions: 13,201,225/22,176,096 (59.52908%).
 
@@ -124515,10 +124515,10 @@ Of 135,313 node #115 unwind-index entries, 132,742 start at the address of a com
 | [core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<Side>>, the unwind cleanup of the [Side; 2] clone inside the order-book Book clone [stand-in level row types; called from 0x5b44140+0xe8a with the initialised count 0 or 1] (0x5b115c0)](../research/work-items/RE-002-node115-p08-side-guard-drop/records.json) | `0x5b115c0..0x5b1168f` | sysroot-crate rebuild | 190/207 (91.79%) |
 | [OpenOrderTracker: user_to_data](../research/work-items/RE-006-i3915-tracker-writers/records.json) | `0x2d172c0..0x2d1739e` | rustc 1.95.0 ThinLTO unplaced compiler section | 202/222 (90.99%) |
 | [OpenOrderTracker: user_to_data](../research/work-items/RE-006-i3915-tracker-writers/records.json) | `0x517e770..0x517e84e` | rustc 1.95.0 ThinLTO unplaced compiler section | 206/222 (92.79%) |
-| [unmatched same-extent candidate: orderbook per-user open-order count decrement (+0x968 half, Kind::B): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert; one store-path load order differs (0x5913430)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x5913430..0x591367a` | independent Rust rebuild | 524/586 (89.42%) |
-| [unmatched same-extent candidate: orderbook per-user open-order count decrement (+0x14d8 half, Kind::A): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert; one store-path load order differs (0x5913680)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x5913680..0x59138c7` | independent Rust rebuild | 521/583 (89.37%) |
-| [unmatched same-extent candidate: orderbook per-user open-order count decrement (+0x968 half, Kind::A): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert; one store-path load order differs (0x59138d0)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x59138d0..0x5913b17` | independent Rust rebuild | 521/583 (89.37%) |
-| [unmatched same-extent candidate: orderbook per-user open-order count decrement (+0x14d8 half, Kind::B): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert; one store-path load order differs (0x5913b20)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x5913b20..0x5913d6a` | independent Rust rebuild | 524/586 (89.42%) |
+| [orderbook per-user open-order count decrement (+0x968 half, Kind::B): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert (0x5913430)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x5913430..0x591367a` | independent Rust rebuild | 536/586 (91.47%) |
+| [orderbook per-user open-order count decrement (+0x14d8 half, Kind::A): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert (0x5913680)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x5913680..0x59138c7` | independent Rust rebuild | 533/583 (91.42%) |
+| [orderbook per-user open-order count decrement (+0x968 half, Kind::A): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert (0x59138d0)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x59138d0..0x5913b17` | independent Rust rebuild | 533/583 (91.42%) |
+| [orderbook per-user open-order count decrement (+0x14d8 half, Kind::B): IndexMap user stats, L1Map open count remove at 0/1, L1Map BTreeSet insert (0x5913b20)](../research/work-items/RE-006-node115-user-order-count-dec/comparison.json) | `0x5913b20..0x5913d6a` | independent Rust rebuild | 536/586 (91.47%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::book::UserData as serde_core::de::Deserializ (0x1e94860)](../research/work-items/RE-001-node115-userdata-json-p02/census.json) | `0x1e94860..0x1e95407` | first-party clean-room rebuild | 2,689/2,983 (90.14%) |
 | [<<alt_state_decode::book::UserData as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x184f9e0)](../research/work-items/RE-008-alt-userdata-reader-p02/census.json) | `0x184f9e0..0x184fbce` | first-party clean-room rebuild | 455/494 (92.11%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserData as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1bc2bc0)](../research/work-items/RE-008-alt-userdata-reader-p02/census.json) | `0x1bc2bc0..0x1bc40bd` | first-party clean-room rebuild | 5,042/5,373 (93.84%) |
