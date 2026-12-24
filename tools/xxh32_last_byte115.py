@@ -273,12 +273,31 @@ def _exact_int(value, name, limit):
     return value
 
 
+def _pinned(name, expected):
+    # P1..P5 are the XXH32 primes the one-shot model seeds, rounds,
+    # tails and avalanches with, and MASK32 the dword width every step
+    # wraps at: rebound or deleted, another prime or width passed as the
+    # recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK32', 0xffffffff)
+    _pinned('P1', 0x9e3779b1)
+    _pinned('P2', 0x85ebca77)
+    _pinned('P3', 0xc2b2ae3d)
+    _pinned('P4', 0x27d4eb2f)
+    _pinned('P5', 0x165667b1)
+
 def xxh32_oneshot(data, seed=0):
     """Standard XXH32, one-shot reference (upstream spec v0.2.0).
 
     Convergence is the rotate-sum only; the mergeAccumulator rounds
     belong to XXH64.
     """
+    _pinned_constants()
     data = _exact_bytes(data, 'data')
     seed = _exact_int(seed, 'seed', MASK32)
     n = len(data)
@@ -379,6 +398,7 @@ def checksum_xxh32_arm(data, last_byte):
     createState, reset(seed 0), update(data, n), update(&last_byte, 1),
     digest, freeState; the 32-bit digest is the result.
     """
+    _pinned_constants()
     data = _exact_bytes(data, 'data')
     last_byte = _exact_int(last_byte, 'last_byte', 0xFF)
     state = XXH32State(0)
