@@ -6507,6 +6507,84 @@
         ]
       },
       "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-fp-transport-exchange-2ae0100",
+      "label": "Gossip RPC request poll, timeout setup inlined (0x2ae0100)",
+      "component": "transport",
+      "target": "node115",
+      "start": 44957952,
+      "end": 44960023,
+      "target_body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d7f6fb9c814e17ef6c68d82b45c49cf42851da2c36788e3965c489271a8eaa5a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-2cb1eb0",
+      "label": "Gossip RPC request poll, timeout setup called (0x2cb1eb0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 46866096,
+      "end": 46867811,
+      "target_body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 2071,
+        "body_sha256": "6370229102f4c4bfdfb9850d39a30dca0a43c9a786eab3f02d2dc359ec96cc4b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-2c8a330",
+      "label": "Gossip RPC exchange future drop, retry drop inlined (0x2c8a330)",
+      "component": "transport",
+      "target": "node115",
+      "start": 46703408,
+      "end": 46704119,
+      "target_body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 3786,
+        "body_sha256": "486f96e6503c2d9b0c3f920f79a5a0534f07e4900a88504b8c21bd860433899f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
