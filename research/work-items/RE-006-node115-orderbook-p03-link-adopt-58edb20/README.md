@@ -1,4 +1,4 @@
-# RE-006 node 115: order-link twins, adopt 0x58edb20 / 0x58ee320 and link 0x58f87f0 / 0x58f8d30 (partial, unequal extent)
+# RE-006 node 115: order-link twins, adopt 0x58edb20 / 0x58ee320 and link 0x58f87f0 / 0x58f8d30 (partial)
 
 Component: orderbook. Two pairs of twins (spot first, perp second) that rebuild the parent / child / peer links of a
 book order.
@@ -29,6 +29,26 @@ with registers masked) and link 1,329 B (234 of 313), frame 0x78 for all four li
 the same bytes. This is NOT a match. offline.log also records the same source at 2 to 5 codegen units (all worse
 in total).
 
+## Update: adopt at equal extent (adopt.py, adopt.bin, adopt.json)
+
+adopt.py builds the same book.rs with two changes and gets 2,033 B for both twins, the #115 extent. 10 bytes outside the
+16 relocation fields differ, so this is still NOT a match.
+
+- Vec<u64>::grow_one comes from a small upstream crate (up.rs) compiled `pic`. rustc reuses an upstream instance of an
+  `#[inline(never)]` generic, and the call then goes through the GOT as in #115. Without up.rs the body is 2,032 B.
+- The rlibs are compiled at opt-level 2; the ThinLTO link stays at opt-level 3. At opt-level 3 LLVM merges the two
+  unwind-path frees of `children` into one block (2,056 B); #115 keeps them apart.
+- Remaining difference, offsets 1976-1987: on the first unwind path the build has `shl rsi, 3` before the two loads that
+  fetch the buffer pointer, #115 has it after them.
+
+opt-level 2 is a build setting that reproduces the shape. It is not evidence that the node was built that way: the
+remaining difference suggests that the real cause is something else. About 35 source shapes, 12 allocator placements,
+unit counts, inline thresholds and debuginfo levels did not remove it. Relocation targets are recorded by name and not
+bound to #115 addresses; unwind tables are not part of the comparison.
+
+record.py, bodies.bin and compiled.json are unchanged. They hold the opt-level 3 build: the registered link bodies and the
+earlier adopt result as a negative.
+
 ## Inferences and unknowns
 
 - Names (adopt, link, Group::Peer) are guesses; layouts are inferred from field offsets, shared with the earlier
@@ -36,12 +56,13 @@ in total).
   unwind-capable placeholders.
 - Source shapes the evidence supports: adopt's second loop consumes the Vec by value (for c in children), link
   destructures terms.links before the retain and passes a fresh copy of user to find (&{ user }).
-- Known gaps: the stack-slot layout of adopt differs; in the target grow_one is reached through the GOT (an upstream
-  instance), in the build it is a direct call; the target keeps two separate bounds-check panic calls in adopt where
-  the build merges them; link register allocation and the placement of the second retain phase differ.
+- Known gaps of the record.py build: the stack-slot layout of adopt differs and grow_one is a direct call (both
+  resolved by adopt.py); link register allocation and the placement of the second retain phase differ.
 
 ## Reproduce
 
     python3 research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/record.py --out SCRATCH
+    python3 research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/adopt.py --out SCRATCH [--controls]
+    python3 research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/adopt.py --corrupt
 
 tests/test_orderbook_p03_link_adopt_58edb20_115.py checks the bodies, the records and the registry windows.
