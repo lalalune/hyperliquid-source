@@ -1,0 +1,50 @@
+$ python3 -B research/work-items/RE-005-i3912-seqmap-fee-readers/neg.py <objects of each build>   (best FeeUserState visit_seq body per target: length, mnemonic similarity)
+builds: maps7+hasher = fee.patch without the fee-model hunk (both.patch, OrderId hasher, indexmap 2.10.0, crate:7); m8f = rmp.patch with the same hasher and fee model, 8 units; fee7 = this packet (fee.patch, crate:7)
+maps7+hasher 0x4ee2410 1127 best 1127 0.988 SeqDeserializer
+maps7+hasher 0x4ee2880 1102 best 1102 0.988 rmp SeqAccess
+m8f 0x4ee2410 1127 best 1157 0.986 SeqDeserializer
+m8f 0x4ee2880 1102 best 1132 0.986 rmp SeqAccess
+fee7 0x4ee2410 1127 best 1127 0.986 SeqDeserializer
+fee7 0x4ee2880 1102 best 1102 0.995 rmp SeqAccess
+
+$ python3 -B research/work-items/RE-005-i3912-seqmap-fee-readers/symdiff.py work/fr/fee7.pkl 0x4ee2410 1127 1127 (target - / rebuild +, operands of branches and rip-relative loads blanked)
+--- t
++++ h
+@@ -9,17 +9,17 @@
+ mov r15, qword ptr [rsi]
+-mov rbx, qword ptr [rsi + 8]
+-mov qword ptr [rsp + 0x58], rbx
+-sub rbx, r15
++mov rax, qword ptr [rsi + 8]
++mov qword ptr [rsp + 0x58], rax
++sub rax, r15
++cmp rax, 0x1084
++mov r14d, 0x1084
++cmovb r14, rax
+ test r15, r15
+-cmove rbx, r15
+-cmp rbx, 0x1084
+-mov r14d, 0x1084
+-cmovb r14, rbx
++cmove r14, r15
+ mov qword ptr [rsp + 8], rdi
+-mov r12, 0xfffffffffffffbb0
+-cmp byte ptr fs:[r12 + 0x10], 0
+-je 
+-movups xmm1, xmmword ptr fs:[r12]
+-inc qword ptr fs:[r12]
+-test rbx, rbx
++mov 
++cmp byte ptr fs:[rbx + 0x10], 0
++je 
++movups xmm1, xmmword ptr fs:[rbx]
++inc qword ptr fs:[rbx]
++test r14, r14
+ je 
+@@ -49,8 +49,8 @@
+ mov rdi, qword ptr fs:[0]
+-lea rdi, [rdi - 0x450]
++add 
+ xor esi, esi
+ call 
+-movups xmm1, xmmword ptr fs:[r12]
