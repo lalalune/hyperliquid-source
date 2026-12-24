@@ -404,5 +404,63 @@ class SpecDomainsTest(unittest.TestCase):
         self.assertEqual(t.stale(3), b"ZZZ")
         self.assertEqual(t.stale(0), b"")
 
+
+def _pinned_constants_refused_1015():
+    # PAD/SLICE2 rebound changed input padding and slice lengths,
+    # OOG/BAD_LEN/OK_MARK rebound spelled substituted status words,
+    # VT_SLOT/bool/static/vtable words rebound changed dispatch and
+    # result frames, fills/ALLOC_BASE/M64 rebound changed frame bytes,
+    # the boxed pointer and the overflow width; any name deleted crashed
+    # raw. The names could be rebound or deleted unchecked.
+    import evm_bn254_precompiles_115 as mod
+    names = ('M64', 'OOG', 'BAD_LEN', 'OK_MARK', 'PAD', 'SLICE2',
+             'VT_SLOT', 'BOOL_TRUE', 'BOOL_FALSE', 'STATIC_A', 'STATIC_B',
+             'V_ODD', 'V_EVEN', 'STACK_FILL', 'OUT_FILL', 'ALLOC_BASE')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.stale(3)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.PAD = {}
+        try:
+            refused()
+        finally:
+            mod.PAD = saved['PAD']
+        del mod.PAD
+        try:
+            refused()
+        finally:
+            mod.PAD = saved['PAD']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.stale(3) == bytes([0x5a]) * 3
+    _case = {'target': 'add-run', 'entry': 0x5c15e20,
+             'family': 'add', 'wrapper': False, 'once': 0,
+             'parity': 0, 'alloc_fail': False, 'ctx': 0,
+             'vt': ('ok', bytes(64)), 'mode': 'hand',
+             'input': b'', 'limit': 0, 'cost': 150}
+    _out, _events, _panic = mod.model(_case)
+    assert _panic is None and _events == []
+    assert int.from_bytes(_out[8:16], 'little') == mod.OOG
+    assert mod.BAD_LEN == 0x800000000000000a
+    assert mod.PAD == {'add': 0x80, 'mul': 0x60}
+    assert mod.VT_SLOT == {'add': 0x30, 'mul': 0x38, 'pair': 0x40}
+
+
+class PinnedConstantsRefused1015(unittest.TestCase):
+    def test_pinned_constants_refused_1015(self):
+        _pinned_constants_refused_1015()
+
 if __name__ == "__main__":
     unittest.main()
