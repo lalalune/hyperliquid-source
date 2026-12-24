@@ -1097,11 +1097,27 @@ impl EvmRpcServer {
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
                 let block = self.backend.archive_block(blk_param)?;
-                let tx = block
-                    .and_then(|b| b.tx_hashes.get(idx))
-                    .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
+                // The containing block is the locator authority, as in the
+                // system-transaction reply (`format_system_transactions`)
+                // and the `eth_getBlockReceipts` mapper: a stored row whose
+                // `block_hash`/`block_number`/`tx_index` is stale must not
+                // make this reply name a different block or position than
+                // the one the caller selected by number/hash and index.
+                Ok(match block {
+                    Some(b) => match b
+                        .tx_hashes
+                        .get(idx)
+                        .and_then(|h| self.backend.transactions.get(h))
+                    {
+                        Some(t) => format_tx_at(
+                            t,
+                            &b.hash,
+                            b.number,
+                            idx as u64,
+                            Some(b.base_fee_per_gas),
+                        ),
+                        None => "null".to_string(),
+                    },
                     None => "null".to_string(),
                 })
             }
@@ -1116,11 +1132,27 @@ impl EvmRpcServer {
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
                 let block = self.backend.block_by_hash_115(&hash)?;
-                let tx = block
-                    .and_then(|b| b.tx_hashes.get(idx))
-                    .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
+                // The containing block is the locator authority, as in the
+                // system-transaction reply (`format_system_transactions`)
+                // and the `eth_getBlockReceipts` mapper: a stored row whose
+                // `block_hash`/`block_number`/`tx_index` is stale must not
+                // make this reply name a different block or position than
+                // the one the caller selected by number/hash and index.
+                Ok(match block {
+                    Some(b) => match b
+                        .tx_hashes
+                        .get(idx)
+                        .and_then(|h| self.backend.transactions.get(h))
+                    {
+                        Some(t) => format_tx_at(
+                            t,
+                            &b.hash,
+                            b.number,
+                            idx as u64,
+                            Some(b.base_fee_per_gas),
+                        ),
+                        None => "null".to_string(),
+                    },
                     None => "null".to_string(),
                 })
             }
@@ -1825,12 +1857,22 @@ impl EvmRpcServer {
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
-            for h in &b.tx_hashes {
+            for (index, h) in b.tx_hashes.iter().enumerate() {
                 if let Some(tx) = self.backend.transactions.get(h) {
                     if s.len() > 1 {
                         s.push(',');
                     }
-                    s.push_str(&format_tx_json(tx, Some(b.base_fee_per_gas)));
+                    // Stamp the containing block's locator (see the
+                    // by-block-and-index replies), not the stored row's:
+                    // every transaction in this reply is in block `b` at
+                    // its enumerated position.
+                    s.push_str(&format_tx_at(
+                        tx,
+                        &b.hash,
+                        b.number,
+                        index as u64,
+                        Some(b.base_fee_per_gas),
+                    ));
                 }
             }
             s.push(']');
