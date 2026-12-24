@@ -412,7 +412,7 @@
     "use_in_main": "called at 0x5f0f30d for the TryAgain status"
   },
   "tail": {
-    "once_resolver": "non-0xf tail at 0x5f0ef58: once helper 0x5f07490(owner) at 0x5f0ef46, then resolver 0x5f074e0(owner) at 0x5f0ef5b (re-shipped from #3304/#3322); the out struct is then zeroed (bytes 0..5 and 8..15; bytes 6..7 untouched) at 0x5f0ef67..0x5f0ef7f",
+    "once_resolver": "once helper 0x5f07490(owner) at 0x5f0ef46 on the flag==0 path only, every type, ahead of the type test at 0x5f0ef4b; resolver 0x5f074e0(owner) at 0x5f0ef5b for every type and flag, the type-0xf install rejoining at 0x5f0ef58 via the jmp at 0x5f0f201 (re-shipped from #3304/#3322); the out struct is then zeroed (bytes 0..5 and 8..15; bytes 6..7 untouched) at 0x5f0ef67..0x5f0ef7f",
     "type_0xf": "install loop at 0x5f0ec70..0x5f0ed4a and 0x5f0f1d0..0x5f0f1fc; see type_0xf_install"
   },
   "type_0xf_install": {
