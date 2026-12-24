@@ -313,6 +313,22 @@ fn main() -> ExitCode {
                     print!("{}", approve_agent::publisher_lines(time, program, &outcome.secret, outcome.agent));
                     ExitCode::from(3)
                 }
+                Subcommand::ChangeValidatorProfile => {
+                    use hl_node::change_validator_profile;
+                    let change = change_validator_profile::from_values(&cmd.values, &cmd.flags)
+                        .expect("validated change-validator-profile arguments");
+                    let chain = hl_node::send_signed::selector(cmd.chain);
+                    match change_validator_profile::run(cmd.key.as_deref(), &change, chain) {
+                        Ok(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(3)
+                        }
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
                 other => {
                     eprintln!(
                         "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",
