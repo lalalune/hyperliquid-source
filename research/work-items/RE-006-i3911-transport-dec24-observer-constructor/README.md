@@ -1,5 +1,7 @@
 # RE-006 #3911 · Latency observer constructor, 0x1548bb0 (909 B)
 
+Owner: `foundation` (#3906), not transport. #115 code reaches this constructor only through GOT slot `0x64e1020`, so it is compiled in another crate than `net_utils`; its neighbours `0x1547530` (latency observer record) and `0x15474d0` are foundation windows, and #3911 names `0x1548bb0` as #3906 code. Reassigned by the transport lead on 2026-12-24.
+
 Transport, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
 Static comparison only. Neither the capture nor the probe is run. No gate change.
