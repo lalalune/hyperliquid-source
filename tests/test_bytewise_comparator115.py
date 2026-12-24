@@ -396,3 +396,54 @@ def test_multibyte_element_views_refused():
     # Single-byte views (including signed-byte format) keep working.
     assert m.compare(memoryview(b"ab").cast("b"), b"ab") == 0
     assert m.compare(memoryview(bytearray(b"ab")), b"ab") == 0
+
+def _pinned_constants_refused_1315():
+    # FUNCTIONS rebound substituted the comparator body census,
+    # RELOCATION_OFFSETS/SOURCE_BODY_SHA256 rebound moved relocation
+    # sites and source hashes, VTABLE_SLOTS rebound changed comparator
+    # slots, ARTIFACT_SHA256 rebound moved the identity; any name
+    # deleted passed unchecked.
+    import unittest
+    import bytewise_comparator115 as mod
+    names = ('ARTIFACT_SHA256', 'CENSUS_PATH', 'FUNCTIONS',
+             'RELOCATION_OFFSETS', 'SOURCE_BODY_SHA256', 'VTABLE_SLOTS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.compare(b'abc', b'abd')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FUNCTIONS = []
+        try:
+            refused()
+        finally:
+            mod.FUNCTIONS = saved['FUNCTIONS']
+        del mod.ARTIFACT_SHA256
+        try:
+            refused()
+        finally:
+            mod.ARTIFACT_SHA256 = saved['ARTIFACT_SHA256']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.compare(b'abc', b'abd') == -1
+    assert mod.compare(b'a\x00', b'a\xff') == -255
+    assert mod.reverse_compare(b'abc', b'abd') == 1
+    assert mod.equal_without_timestamp(b'ab', b'ab') is True
+    assert mod.equal_without_timestamp(b'ab', b'ac') is False
+    assert mod.find_short_successor(b'ab') == b'b'
+    assert len(mod.FUNCTIONS) == 11
+
+
+class PinnedConstantsRefused1315(unittest.TestCase):
+    def test_pinned_constants_refused_1315(self):
+        _pinned_constants_refused_1315()
