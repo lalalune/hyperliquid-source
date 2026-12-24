@@ -173,7 +173,11 @@ def ours():
 # Vtables with an orderbook slot window that no inventoried orderbook function loads: (vtable, drop, method).
 # 0x64b6be0 is the reduce_only_oids field vtable of the exchange-owned UserState Debug bodies 0x5941020 and
 # 0x5941850 (lea at 0x594108e and 0x59418be, found by a rip-relative lea scan of .text; see the README).
-EXTRA = [(0x64b6be0, 0x5958370, 0x582bcf0)]
+# 0x6424690/0x64264f0 (struct Half) and 0x6425e10/0x6426cf0 (struct TwapTracker) left data.tsv in run 17: the
+# serde_json readers that load them (0x1e53e00, 0x1f47e20, 0x1f14f70, 0x1f7ae10) are registered foundation /
+# vendored-crates, so the ownership inventory no longer names them. Their slots are orderbook Expected windows.
+EXTRA = [(0x64b6be0, 0x5958370, 0x582bcf0), (0x6424690, None, 0x24205f0), (0x64264f0, None, 0x24205f0),
+         (0x6425e10, None, 0x2d4a300), (0x6426cf0, None, 0x2d4a300)]
 
 
 def node_rows(img):

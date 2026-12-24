@@ -7,48 +7,49 @@
 
 ## Question
 
-Which data must be reproduced along with the 1,487 functions that the
+Which data must be reproduced along with the 1,547 functions that the
 [ownership inventory](../RE-006-i3915-orderbook-ownership-inventory/README.md) names as orderbook?
 
 ## Result
 
-The functions refer to 2,393 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
-functions that use it. The input is the 1,467 reviewed orderbook windows and 20 core-file functions of the ownership
+The functions refer to 2,418 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
+functions that use it. The input is the 1,528 reviewed orderbook windows and 19 core-file functions of the ownership
 inventory, so this packet is regenerated (`data.py --write`) whenever that inventory is. (Regenerated 2026-12-22: the
 2026-12-19 inventory refreshes had grown the input from 1,228 to 1,376 functions without a regeneration, which left
 the replay red. Regenerated again in run 10 of the orderbook lead, 2026-12-22, from the refreshed inventory at
 66a1c3c363 and after the jump-table owner moves of
 [RE-006-i3915-orderbook-table-owners](../RE-006-i3915-orderbook-table-owners/README.md). Regenerated in run 11,
 2026-12-22, from the inventory at df9ae0852a plus the seven UserData/PerpData windows moved from risk to orderbook. Regenerated in run 12, 2026-12-23, from the inventory
-refreshed at a863ef7f09 after 31 more windows of the part workers.)
+refreshed at a863ef7f09 after 31 more windows of the part workers. Regenerated in run 17, 2026-12-23, from the
+inventory refreshed at 5f68698928.)
 
 | Section | Kind | Addresses |
 | --- | --- | ---: |
-| `.rodata` | constant or text | 1,671 |
-| `.data.rel.ro` | vtable | 336 |
-| `.data.rel.ro` | panic `Location` | 172 |
-| `.data.rel.ro` | pointer table, for example format pieces | 210 |
+| `.rodata` | constant or text | 1,692 |
+| `.data.rel.ro` | vtable | 332 |
+| `.data.rel.ro` | panic `Location` | 182 |
+| `.data.rel.ro` | pointer table, for example format pieces | 208 |
 | `.data` | other | 4 |
 
-The vtables point to 248 distinct methods and 37 distinct drop functions. 99 of the methods are among the 1,487 input
+The vtables point to 246 distinct methods and 37 distinct drop functions. 97 of the methods are among the 1,547 input
 functions.
 
 ## Who owns the slot targets
 
-[slots.tsv](slots.tsv) has one row per vtable slot (386 slots, 285 distinct targets) with the registry owner of its
+[slots.tsv](slots.tsv) has one row per vtable slot (382 slots, 283 distinct targets) with the registry owner of its
 target when the table was written (`slots.py --write`). The replay checks the slot and target columns against
 `data.tsv`; the owner column is a snapshot and later registry changes are only counted on stderr.
 Output: [slots.log](slots.log).
 
 | Owner of the slot target (snapshot) | Distinct targets |
 | --- | ---: |
-| registered library code (`dependency`; foundation 140, storage 4, orderbook 3, action-wire 1) | 148 |
-| registered orderbook | 99 |
-| registered other first-party (assets 12, foundation 10, risk 3, action-wire 2, node-runtime 2, l1-shared 1, bridge 1, consensus 1) | 32 |
+| registered library code (`dependency`; foundation 140, storage 4, orderbook 3, action-wire 2) | 149 |
+| registered orderbook | 97 |
+| registered other first-party (assets 12, foundation 10, risk 3, action-wire 1, node-runtime 2, l1-shared 1, bridge 1, consensus 1) | 31 |
 | no registered window | 6 |
 
-327 of the 336 vtables have every slot on a registered window. That compares the code the slots point to, not the
-vtable words themselves; no vtable is compared with a rebuilt one here. The 6 open targets (2026-12-23, run 12): 0x22f4740,
+323 of the 332 vtables have every slot on a registered window. That compares the code the slots point to, not the
+vtable words themselves; no vtable is compared with a rebuilt one here. The 6 open targets (2026-12-23, runs 12 and 17, all drop slots): 0x22f4740,
 0x23206f0, 0x23209b0, 0x2453a40, 0x25fe560, 0x2e30500 (0x24e9ec0, 0x24e9fc0, 0x25fe820, 0x51f7420 and 0x582bdf0 have
 windows since run 11; 0x2b47620 and 0x4ecf2c0 since an earlier snapshot). None is in the orderbook work list. The list membership is a one-off join with the part lists, not part of the replay.
 
@@ -60,13 +61,20 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
-| `.rodata` constant or text | 874 | 1,671 |
-| `.data.rel.ro` vtable | 259 | 336 |
-| `.data.rel.ro` pointer table | 204 | 210 |
-| `.data.rel.ro` panic `Location` | 145 | 172 |
+| `.rodata` constant or text | 887 | 1,692 |
+| `.data.rel.ro` vtable | 281 | 332 |
+| `.data.rel.ro` pointer table | 202 | 208 |
+| `.data.rel.ro` panic `Location` | 152 | 182 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-23 (run 17), the numbers in the table above: 9 more vtables are covered, the `<Option<BookOrderKey> as Debug>` and `<Option<PriorityRate> as Debug>` vtables of RE-006-i3915-orderbook-expected-vtables (library code under foundation 281 -> 290); the other counts are unchanged.
+Snapshot of 2026-12-23 (run 17, third), the numbers in the table above: regenerated with data.tsv from the refreshed
+inventory (2,418 addresses; covering window components as printed in [coverage.log](coverage.log)).
+Earlier snapshot of 2026-12-23 (run 17, second; 2,393 addresses, vtables 285 of 336): 26 more vtables are covered, the market
+`Px` / `Sz` / `&Px` Debug vtables of RE-006-i3915-orderbook-expected-vtables registered under assets (assets 11 -> 37);
+two addresses moved between other lanes' windows (orderbook 958 -> 956, library code under foundation 290 -> 292). The five
+open `<&str as Expected>` vtables (slot 0x5c4f180) are covered by data windows of other packets' registry files outside
+`research/data-windows/` (bridge `RE-011-node115-m-bridge-b/candidates.json`, `overlaps.py`), which this snapshot does not read.
+Earlier snapshot of 2026-12-23 (run 17): 9 more vtables are covered, the `<Option<BookOrderKey> as Debug>` and `<Option<PriorityRate> as Debug>` vtables of RE-006-i3915-orderbook-expected-vtables (library code under foundation 281 -> 290); the other counts are unchanged.
 Earlier snapshot of 2026-12-23 (run 15): 3 more vtables are covered, the
 `VecDeque<Oid>` / `VecDeque<PriorityDequeEntry>` Debug vtables 0x642fdf8, 0x642fd78 and 0x64a38b8 of
 RE-006-i3915-orderbook-expected-vtables (library code under orderbook 32 -> 35); the other counts are unchanged.

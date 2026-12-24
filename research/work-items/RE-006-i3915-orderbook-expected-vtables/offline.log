@@ -1,7 +1,6 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 ours.elf 6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741 rebuilt vtables 64
-0x6424690 0x24205f0 Expected Half               words [0, 0, 1] dyn {'24': '0x24205f0'} fmt 25 masked [14, 15, 16, 17] texts ['struct Half']
 0x6424750 0x2420220 Expected Trigger            words [0, 0, 1] dyn {'24': '0x2420220'} fmt 25 masked [14, 15, 16, 17] texts ['struct Trigger']
 0x6424c90 0x2d4a710 Expected OrderBuilderInfo   words [0, 0, 1] dyn {'24': '0x2d4a710'} fmt 25 masked [14, 15, 16, 17] texts ['struct OrderBuilderInfo']
 0x6424e50 0x2d4a650 Expected UserData           words [0, 0, 1] dyn {'24': '0x2d4a650'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserData']
@@ -19,16 +18,13 @@ ours.elf 6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741 rebuil
 0x6425950 0x2d4a7d0 Expected OpenOrderTracker   words [0, 0, 1] dyn {'24': '0x2d4a7d0'} fmt 25 masked [14, 15, 16, 17] texts ['struct OpenOrderTracker']
 0x6425c50 0x2420780 Expected LevelSummary       words [0, 0, 1] dyn {'24': '0x2420780'} fmt 25 masked [14, 15, 16, 17] texts ['struct LevelSummary']
 0x6425cb0 0x2420470 Expected TriggerOrder       words [0, 0, 1] dyn {'24': '0x2420470'} fmt 25 masked [14, 15, 16, 17] texts ['struct TriggerOrder']
-0x6425e10 0x2d4a300 Expected TwapTracker        words [0, 0, 1] dyn {'24': '0x2d4a300'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTracker']
 0x6425ed0 0x2d4a5d0 Expected TwapSchedule       words [0, 0, 1] dyn {'24': '0x2d4a5d0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapSchedule']
 0x6425f10 0x2d4a360 Expected WaitingTwap        words [0, 0, 1] dyn {'24': '0x2d4a360'} fmt 25 masked [14, 15, 16, 17] texts ['struct WaitingTwap']
 0x6425f90 0x2420630 Expected Level              words [0, 0, 1] dyn {'24': '0x2420630'} fmt 25 masked [14, 15, 16, 17] texts ['struct Level']
 0x6425ff0 0x25eb740 Expected OrderCore          words [0, 0, 1] dyn {'24': '0x25eb740'} fmt 25 masked [14, 15, 16, 17] texts ['struct OrderCore']
 0x6426270 0x2420220 Expected Trigger            words [0, 0, 1] dyn {'24': '0x2420220'} fmt 25 masked [14, 15, 16, 17] texts ['struct Trigger']
-0x64264f0 0x24205f0 Expected Half               words [0, 0, 1] dyn {'24': '0x24205f0'} fmt 25 masked [14, 15, 16, 17] texts ['struct Half']
 0x6426730 0x2d4a3e0 Expected TwapTrigger        words [0, 0, 1] dyn {'24': '0x2d4a3e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTrigger']
 0x6426bf0 0x2420470 Expected TriggerOrder       words [0, 0, 1] dyn {'24': '0x2420470'} fmt 25 masked [14, 15, 16, 17] texts ['struct TriggerOrder']
-0x6426cf0 0x2d4a300 Expected TwapTracker        words [0, 0, 1] dyn {'24': '0x2d4a300'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTracker']
 0x6426d90 0x25eb8e0 Expected BookOrder          words [0, 0, 1] dyn {'24': '0x25eb8e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct BookOrder']
 0x6426fb0 0x2d4a140 Expected PerpData           words [0, 0, 1] dyn {'24': '0x2d4a140'} fmt 25 masked [14, 15, 16, 17] texts ['struct PerpData']
 0x64279e8 0x25ebb30 Expected Cancel             words [0, 0, 1] dyn {'24': '0x25ebb30'} fmt 25 masked [14, 15, 16, 17] texts ['struct Cancel']
@@ -210,6 +206,10 @@ ours.elf 6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741 rebuil
 0x64ba8e8 0x5aa7ae0 Debug    Option<OrderBuilderInfo> words [0, 56, 8] dyn {'0': '0x5a575c0', '24': '0x5aa7ae0'} fmt 338 masked [37, 38, 39, 40, 80, 81, 82, 83, 127, 128, 129, 130, 155, 156, 157, 158, 182, 183, 184, 185, 248, 249, 250, 251, 268, 269, 270, 271, 293, 294, 295, 296, 316, 317, 318, 319] texts ['N', 'S', '(', '(', '\x00', ',', ')']
 0x64ba908 0x5a8a5e0 Debug    Side               words [0, 1, 1] dyn {'24': '0x5a8a5e0'} fmt 42 masked [3, 4, 5, 6, 10, 11, 12, 13] texts ['Ask', 'Bid']
 0x64b6be0 0x582bcf0 Debug    VecDeque<Oid>      words [0, 32, 8] dyn {'0': '0x5958370', '24': '0x582bcf0'} fmt 249 masked [30, 31, 32, 33, 137, 138, 139, 140, 168, 169, 170, 171, 222, 223, 224, 225] texts ['[', '\x00', ']']
+0x6424690 0x24205f0 Expected Half               words [0, 0, 1] dyn {'24': '0x24205f0'} fmt 25 masked [14, 15, 16, 17] texts ['struct Half']
+0x64264f0 0x24205f0 Expected Half               words [0, 0, 1] dyn {'24': '0x24205f0'} fmt 25 masked [14, 15, 16, 17] texts ['struct Half']
+0x6425e10 0x2d4a300 Expected TwapTracker        words [0, 0, 1] dyn {'24': '0x2d4a300'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTracker']
+0x6426cf0 0x2d4a300 Expected TwapTracker        words [0, 0, 1] dyn {'24': '0x2d4a300'} fmt 25 masked [14, 15, 16, 17] texts ['struct TwapTracker']
 vtables 209 equal with matching slot 209 bytes 6688
 registered 202 bytes 6464 by component {'orderbook': 134, 'action-wire': 1, 'foundation': 36, 'assets': 31} library 40
 not registered 0x642d938 &Option<Oid> slot window node115-i3929-hse-22f4740 foundation
