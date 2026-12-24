@@ -53,8 +53,10 @@ impl Uri {
         };
 
         // Authority is `[userinfo@]host[:port]` (RFC 3986 §3.2): drop any
-        // userinfo so `host()` returns the host, not `user:pass@host`.
+        // userinfo so `host()` returns the host, not `user:pass@host`. #115
+        // links http 0.2.12, which rejects an authority ending in `@`.
         let authority = match authority.rsplit_once('@') {
+            Some((_, "")) => return Err(InvalidUri("empty host after userinfo".to_string())),
             Some((_, host_port)) => host_port,
             None => authority,
         };
@@ -149,9 +151,9 @@ mod tests {
     }
 
     #[test]
-    fn empty_host_after_userinfo_is_missing() {
-        let uri = Uri::parse("https://@/info").unwrap();
-        assert_eq!(uri.host(), None);
+    fn empty_host_after_userinfo_is_rejected() {
+        assert!(Uri::parse("https://@/info").is_err());
+        assert!(Uri::parse("https://user:pass@/info").is_err());
     }
 
     #[test]
