@@ -123,7 +123,93 @@ def call_target(data, va):
     return va + 5 + struct.unpack_from('<i', raw, 1)[0]
 
 
+
+def _pinned(name, expected):
+    # TAKE/RETAIN/EXTRACT/INSERT/SECOND_FILL/SELECTOR are the store
+    # routines bind() censuses and spells, MAP_INSERT the map writer,
+    # DISPATCHER the selector caller, TABLE the selector jump table,
+    # SIXTY/FAR_FUTURE the deadline constants it reads, and
+    # FIXED/REFERENCES/CALLS the pinned bytes, rip references and call
+    # targets it checks (the tables are read-only, their names were
+    # not): rebound or deleted, checks were skipped or another routine
+    # was censused or spelled in the evidence.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('TAKE', 0x5afa1f0)
+    _pinned('RETAIN', 0x4de1d80)
+    _pinned('EXTRACT', 0x51515f0)
+    _pinned('INSERT', 0x5afa5d0)
+    _pinned('MAP_INSERT', 0x4dbe1e0)
+    _pinned('SELECTOR', 0x54cae80)
+    _pinned('SECOND_FILL', 0x5afa3b0)
+    _pinned('DISPATCHER', 0x538cd30)
+    _pinned('TABLE', 0x926a70)
+    _pinned('SIXTY', 0x459718)
+    _pinned('FAR_FUTURE', 0x4679d0)
+    _pinned('FIXED', MappingProxyType({95396360: '488b4678',
+ 95396364: '31f6',
+ 95396366: '482de8030000',
+ 95396372: '480f43f0',
+ 95396471: '49c7464800000000',
+ 95396479: '49c7465008000000',
+ 95396487: '49c7465800000000',
+ 95396528: '48837d9800',
+ 81665427: '49bd0000000000000080',
+ 81665599: '488b4318',
+ 81665603: '4c392b',
+ 81665609: '4883f820',
+ 85268105: '488b4018',
+ 85268109: 'f20f1000',
+ 85268890: '488b4128',
+ 85268894: '488b5130',
+ 85268898: '488b08',
+ 85268901: '483b0a',
+ 85268904: '0f82ef010000',
+ 85269405: '48ffc1',
+ 85269408: '488908',
+ 85269737: '498b4608',
+ 85269741: '48ff08',
+ 95397429: '498b4610',
+ 95397438: '4983c660',
+ 95397550: '498b8780000000',
+ 95397557: '4939c5',
+ 95397560: '490f47c5',
+ 95397568: '49898780000000',
+ 95397594: '498d7760',
+ 95397598: '4c89ea',
+ 95397601: '4c89f1',
+ 95397616: '4c3b6c2410',
+ 95397623: '6641c787900000000100',
+ 95397633: '4981ed50c30000',
+ 95397645: '4c0f42e8',
+ 88911536: '400fb6c6',
+ 88911547: '48630481',
+ 88911938: '488dbd983d0000',
+ 88911970: '488dbd503e0000',
+ 87629833: '31f6',
+ 87629843: 'be01000000',
+ 87629856: 'be02000000',
+ 87629869: 'be03000000'}))
+    _pinned('REFERENCES', ((85268539, b'\xf2\x0f\x10\x05', 8, 4560664),
+ (85268444, b'H\x8d\r', 7, 4618708),
+ (88911540, b'H\x8d\r', 7, 9595504),
+ (95397604, b'L\x8d\x05', 7, 105629744)))
+    _pinned('CALLS', MappingProxyType({95396448: 81665408,
+ 81665990: 85267952,
+ 95397611: 81519072,
+ 88911960: 95397328,
+ 88911992: 95396784,
+ 87629835: 88911488,
+ 87629848: 88911488,
+ 87629861: 88911488,
+ 87629874: 88911488}))
+
+
 def bind(data, fdes):
+    _pinned_constants()
     # The image is the captured binary and the FDEs its frame extents:
     # a mutable image could change under the checks, and a torn FDE
     # record would crash inside frame() instead of being refused.
