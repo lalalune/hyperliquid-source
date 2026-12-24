@@ -1,0 +1,70 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=2",
+  "-Crelocation-model=pie"
+ ],
+ "probe_flags": [
+  "-Cllvm-args=-import-instr-limit=50"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "newest_epoch",
+   "start": 57444224,
+   "end": 57444869,
+   "source_offset": 0,
+   "source_body_sha256": "130329a470736710a76f7303ddd4b8c8f36760172b44fae013c7a823da169912",
+   "target_body_sha256": "5cd3ffcc19da291d16450f01b89a622a65572883d1ef50935f9dd2f260e3d160",
+   "relocations": [
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 580,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 273,
+     "target": "0x37c6220",
+     "role": "btree_map::Iter<u64, Snapshot>::next (first item)"
+    },
+    {
+     "offset": 580,
+     "target": "0x37c6220",
+     "role": "btree_map::Iter<u64, Snapshot>::next (fold loop)"
+    }
+   ],
+   "comparison": {
+    "bytes": 645,
+    "raw_equal_bytes": 639,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 637,
+    "equal_non_relocation_bytes": 637,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     273,
+     274,
+     275,
+     580,
+     581,
+     582
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
