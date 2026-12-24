@@ -1473,7 +1473,7 @@ impl EvmRpcServer {
         valid.then_some(()).ok_or_else(invalid)
     }
 
-    fn validate_code(value: &JsonVal) -> Result<(), RpcError> {
+    fn validate_code(value: &JsonVal, apply: bool) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let code: Vec<u8> = match value {
             JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?,
@@ -1484,8 +1484,11 @@ impl EvmRpcServer {
             _ => return Err(invalid()),
         };
         // Code starting `ef01` must have 23 bytes and version 0; #115 refuses the
-        // rest with these texts (RE-012-i11361-state-overrides).
-        if code.starts_with(&[0xef, 0x01]) {
+        // rest with these texts (RE-012-i11361-state-overrides). That refusal is
+        // hl-node's apply stage (`check_code`), so it only runs for the entry
+        // that survives a repeated account; the hex/array reader above runs for
+        // every entry, replaced or not.
+        if apply && code.starts_with(&[0xef, 0x01]) {
             if code.len() != 23 {
                 return Err(RpcError::invalid_params(
                     "Invalid bytecode: Eip7702 is not 23 bytes long",
@@ -1512,7 +1515,7 @@ impl EvmRpcServer {
         Ok(())
     }
 
-    fn validate_account_override(value: &JsonVal) -> Result<(), RpcError> {
+    fn validate_account_override(value: &JsonVal, apply: bool) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         // Field order of the array form, as in hl-node AccountOverride.
         let fields: [Option<&JsonVal>; 6] = match value {
@@ -1554,9 +1557,10 @@ impl EvmRpcServer {
             Self::validate_quantity(nonce, 64)?;
         }
         if let Some(code) = present(2) {
-            Self::validate_code(code)?;
+            Self::validate_code(code, apply)?;
         }
-        if present(3).is_some() && present(4).is_some() {
+        // Likewise the state/stateDiff refusal is apply-stage in hl-node.
+        if apply && present(3).is_some() && present(4).is_some() {
             return Err(invalid());
         }
         if let Some(state) = present(3) {
@@ -1576,9 +1580,24 @@ impl EvmRpcServer {
         match value {
             JsonVal::Null => Ok(()),
             JsonVal::Object(entries) => {
-                for (account, change) in entries {
+                // hl-node reads the map into `BTreeMap<Fixed<20>, _>`: a
+                // repeated account (in any accepted spelling) replaces the
+                // earlier entry, so apply-stage refusals only see the last
+                // entry per account. Reader-stage validation still runs for
+                // every entry, as deserialization does.
+                let normalized: Vec<String> = entries
+                    .iter()
+                    .map(|(account, _)| {
+                        account
+                            .strip_prefix("0x")
+                            .unwrap_or(account)
+                            .to_ascii_lowercase()
+                    })
+                    .collect();
+                for (index, (account, change)) in entries.iter().enumerate() {
                     Self::validate_fixed(&JsonVal::Str(account.clone()), 20)?;
-                    Self::validate_account_override(change)?;
+                    let apply = !normalized[index + 1..].contains(&normalized[index]);
+                    Self::validate_account_override(change, apply)?;
                 }
                 Ok(())
             }
