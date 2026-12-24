@@ -476,6 +476,21 @@ def test_refill_gate_shortcircuit_and_prelock_field40():
     assert alloc.gate_c == "unread"
     assert shard.remaining == 512 - 128
 
+    # The arena callee pushes a block (+0x8a8 store at 0x605d40f): neither
+    # refill arm writes the gate fields it read back over that value.
+    for gate_d in (0, 1):  # equal second pair: direct; unequal: grow
+        alloc = ShardAllocator(field40=400, shards=[])
+        alloc.snap_remaining = 512
+        alloc.gate_d = gate_d
+
+        def push_block(*a, alloc=alloc):
+            alloc.gate_b = 8
+            return 0x8000
+        alloc.arena_allocate = push_block
+        shard = Shard(cursor=7000, remaining=16, locked=True)
+        assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+        assert (alloc.gate_a, alloc.gate_b) == (0, 8)
+
     # Grow arm validates field40 before acquiring global_locked / calling arena.
     alloc = ShardAllocator(field40=True, shards=[])
     alloc.snap_remaining = 64

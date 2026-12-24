@@ -295,7 +295,6 @@ class ShardAllocator:
         snap_remaining = _exact(self.snap_remaining,
                                 "snapshot remaining")
         direct = False
-        gate_a = gate_b = gate_c = gate_d = None
         if snap_remaining >= size:
             gate_a = _exact(self.gate_a, "gate field +0x888")
             gate_b = _exact(self.gate_b, "gate field +0x8a8")
@@ -321,10 +320,8 @@ class ShardAllocator:
                     "allocated block")
                 self.calls.append(("arena", 0x60, size, 0, logger))
                 self.snap_remaining = snap_remaining
-                self.gate_a = gate_a
-                self.gate_b = gate_b
-                self.gate_c = gate_c
-                self.gate_d = gate_d
+                # The window never stores the gate fields; the arena
+                # callee does (+0x8a8 at 0x605d40f), so its values stay.
                 try:
                     self.post_direct(self)
                 except Exception as error:
