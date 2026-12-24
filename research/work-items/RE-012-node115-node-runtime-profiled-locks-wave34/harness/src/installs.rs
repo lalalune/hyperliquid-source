@@ -86,8 +86,8 @@ impl<S> CLock<S> {
                 (value, overlap(t, enter))
             }),
         );
-        if let Some(o) = blocked
-            && let Some(t) = tracking
+        if let Some(t) = tracking
+            && let Some(o) = blocked
         {
             sampler::record(&t.samples, *site, o);
         }
@@ -112,6 +112,37 @@ pub fn r_4fc4770(id: &Id, l: &CLock<Engine>, owner: &Owner, site: &Site) -> Stat
     })
 }
 
+/// 0x58-byte value returned by the second counted reader: two owned byte buffers and 0x28 bytes of plain data.
+pub struct Signed {
+    pub a: Vec<u8>,
+    pub b: Vec<u8>,
+    pub n: u64,
+    pub h: [u8; 32],
+}
+/// Request read by the operation (its fields are not used by the reader itself).
+pub struct Claim(pub [u64; 10]);
+
+/// Stand-in for the operation that 0x59ed8f0 (Registry::in_worker with the operation inlined, node.rs:1023) runs.
+#[inline(always)]
+fn sign(claim: &Claim, kind: &u8, g: &Engine) -> Signed {
+    let b = black_box((claim, *kind, g.record as *const Record));
+    Signed { a: vec![b.1], b: Vec::new(), n: b.0.0[0], h: [0; 32] }
+}
+
+#[inline(never)]
+pub fn r_4fc99a0(id: &Id, l: &CLock<Engine>, owner: &CLock<crate::counted::Data>, claim: &Claim, kind: &u8, site: &Site) -> Signed {
+    scope(id, move || {
+        let lock = l;
+        let owner = owner;
+        let claim = claim;
+        let kind = kind;
+        let site = *site;
+        let allow = lock.enabled;
+        lock.counted_read(allow, &site, move |g| crate::counted::install(&owner.pool[16], move || sign(claim, kind, g)))
+    })
+}
+
 pub fn keep() {
     black_box(r_4fc4770 as *const ());
+    black_box(r_4fc99a0 as *const ());
 }
