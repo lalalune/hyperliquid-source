@@ -78,13 +78,16 @@ class ExactCopyRegistration115(unittest.TestCase):
                 if ident == 'node115-dcopy-3c6f090':
                     self.check_bridge_refresh(registry, w, r)
                     continue
+                if ident in by_id and w['evidence'] != rel:
+                    self.check_refreshed(registry, w, r)
+                    continue
                 for key in ('start', 'end', 'component', 'target_body_sha256', 'source'):
                     self.assertEqual(w[key], r[key], w['id'])
                 self.assertEqual(w.get('dependency'), r.get('dependency'))
                 self.assertEqual(w['relocations'], {'path': rel, 'pointer': ['records', i, 'relocations']})
                 if ident in retyped:
                     self.assertEqual(w['label'], retyped[ident])
-                    self.assertIn(f"same compiled body as {r['twin']} ({r['twin_start']:#x})", w['label'])
+                    self.assertIn(f"Same compiled body as {r['twin']} ({r['twin_start']:#x})", w['label'])
                     self.assertEqual([[o, y] for o, _, y in r['differing_fields']],
                                      [[7, int(re.search(r'dyn Error vtable (0x[0-9a-f]+)', w['label'])[1], 16)]])
                     continue
@@ -105,6 +108,24 @@ class ExactCopyRegistration115(unittest.TestCase):
         end = start + body['end'] - body['start']
         self.assertEqual((start, end), (window['start'], window['end']), prior['id'])
         return {**prior, 'start': start, 'end': end, 'target_body_sha256': window['target_body_sha256']}
+
+    def check_refreshed(self, registry, window, record):
+        # Another packet linked its own body for this copy in place (search.refreshed keeps it). It must cover the same
+        # function for the same owner, from pinned evidence, and equal the target in every byte.
+        ident = window['id']
+        for field in ('start', 'end', 'component', 'target_body_sha256'):
+            self.assertEqual(window[field], record[field], ident)
+        self.assertEqual(window.get('dependency'), record.get('dependency'), ident)
+        self.assertFalse(window['evidence'].startswith(search.REL + '/'), ident)
+        self.assertFalse(window['source']['path'].startswith(search.REL + '/'), ident)
+        for name in {window['source']['path'], window['evidence']}:
+            self.assertEqual(registry['evidence_sha256'][name], hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), name)
+        source = window['source']
+        body = (ROOT / source['path']).read_bytes()[source['offset']:source['offset'] + source['length']]
+        self.assertEqual(len(body), window['end'] - window['start'], ident)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), source['body_sha256'], ident)
+        self.assertEqual(source['body_sha256'], window['target_body_sha256'], ident)
+        self.assertIsNone(window.get('relocations'), ident)
 
     def check_bridge_refresh(self, registry, window, record):
         # The Bridge2 probe replaced this entry in place. Prove it compiled
