@@ -108,6 +108,9 @@ pub fn matures_at(time: &BridgeTime, delay: f64) -> BridgeTime {
     let ordinal = i64::from((time.days_or_signed >> 4) & 0x1ff);
     let day = year_start(year) + ordinal - 1 + (seconds / 86_400) as i64;
     let mut year = day.div_euclid(366);
+    while year_start(year) > day {
+        year -= 1;
+    }
     while year_start(year + 1) <= day {
         year += 1;
     }
@@ -135,4 +138,22 @@ pub fn encode_dvp_msgpack(records: &VecDeque<DvpRecord>, named: bool, out: &mut 
     }
     out.extend_from_slice(&bytes);
     Some(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_delay_is_identity_for_negative_years() {
+        // 1 Jan of year -1000: packed = (-1000 << 13) | (1 << 4) | 9.
+        // The div_euclid(366) year estimate overshoots to -998 for this
+        // day, so without a downward correction the written ordinal is
+        // -729 and the packed date is corrupt.
+        let time = BridgeTime::new(-8_191_975, 0, 0);
+        assert_eq!(time_text(&time).as_deref(), Some("-1000-01-01T00:00:00"));
+        assert_eq!(matures_at(&time, 0.0), time);
+        let next = matures_at(&time, 86_400.0);
+        assert_eq!(time_text(&next).as_deref(), Some("-1000-01-02T00:00:00"));
+    }
 }
