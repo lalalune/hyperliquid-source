@@ -168,7 +168,10 @@ class Status:
 
     @property
     def ok(self):
-        return _exact(_field(self, "code"), 0xFFFF, "status code") == OK
+        # All six wrappers test Status::code_ as a single byte (cmpb $0x0
+        # at 0x5e94581, 0x5e94b61, 0x5e94ddc, 0x5e952fc, 0x5e95841, 0x5e95daf)
+        # while movzwl copies the 2-byte (code_, subcode_) word on non-OK.
+        return _exact(_field(self, "code"), 0xFF, "status code") == OK
 
     def to_bytes(self, msg_ptr=0):
         """The 16-byte layout: code u16 at +0x00, subcode u32 at

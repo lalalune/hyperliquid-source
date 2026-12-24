@@ -265,7 +265,11 @@ def level_skip(level, elem_count):
     a level is skipped (no snapshot accumulation, no metric insert, no
     outer-map node) when its first 16 bytes are both zero and it has no
     elements.  Its elem/flagged counts still join the Sum totals."""
-    return level["f00"] == 0 and level["f08"] == 0 and elem_count <= 0
+    # 0x5ef219b..0x5ef21aa: ORs two 64-bit qwords (f00 | f08), then tests
+    # signed 32-bit %edx with test %edx,%edx; jle.
+    f00 = _exact_int(level["f00"], "f00") & MASK64
+    f08 = _exact_int(level["f08"], "f08") & MASK64
+    return (f00 | f08) == 0 and s32(_exact_int(elem_count, "elem_count")) <= 0
 
 
 def ratio_for_level(level, level_index, owner90=0, owner98=0):
@@ -424,12 +428,15 @@ def emit_compaction_stats(outer, name_map=None):
 def tag_index(i, ebp):
     """0x5fc9e20: the (i, ebp) -> tag table.  Returns 0xe (skip) for
     out-of-range inputs."""
-    if i == 0:
-        return 0 if ebp == 0 else 1 if ebp == 1 else 0xE
-    if i == 1:
-        return 2 if ebp == 0 else 3 if ebp == 1 else 0xE
-    if i == 2:
-        return 4 if ebp == 0 else 5 if ebp == 1 else 0xE
+    # 0x5fc9e24..0x5fc9e86 compares 32-bit %edi and %esi.
+    i32 = _exact_int(i, "i") & MASK32
+    ebp32 = _exact_int(ebp, "ebp") & MASK32
+    if i32 == 0:
+        return 0 if ebp32 == 0 else 1 if ebp32 == 1 else 0xE
+    if i32 == 1:
+        return 2 if ebp32 == 0 else 3 if ebp32 == 1 else 0xE
+    if i32 == 2:
+        return 4 if ebp32 == 0 else 5 if ebp32 == 1 else 0xE
     return 0xE
 
 
@@ -457,12 +464,18 @@ def part_b(ebp):
 
 def name_builder(i, ebp):
     """0x5fca2d0: part_a(i) + "-" + part_b(ebp), defined only when the
-    gates (i <= 2 or i == 4) and (ebp in {0, 1}) pass; else ""."""
-    if not (i <= 2 or i == 4):
+    gates (unsigned 32-bit i <= 2 or i == 4) and (32-bit ebp in {0, 1})
+    pass; else ""."""
+    # 0x5fc9eb4 (cmp $0x2,%edi; setbe %al) and 0x5fc9ec4 (cmp $0x4,%edi;
+    # sete %al) are unsigned 32-bit comparisons on %edi, and 0x5fc9d19/
+    # 0x5fc9d1d test 32-bit %ebx.
+    i32 = _exact_int(i, "i") & MASK32
+    ebp32 = _exact_int(ebp, "ebp") & MASK32
+    if not (i32 <= 2 or i32 == 4):
         return ""
-    if ebp not in (0, 1):
+    if ebp32 not in (0, 1):
         return ""
-    return part_a(i) + "-" + part_b(ebp)
+    return part_a(i32) + "-" + part_b(ebp32)
 
 
 def final_summary(owner):

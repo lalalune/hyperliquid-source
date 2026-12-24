@@ -280,8 +280,11 @@ class Histogram:
         _b, _lo, _hi, count, total, total_sq = self._fields()
         if not count:
             return 0.0
-        avg = total / count
-        var = total_sq / count - avg * avg
+        # 0x606b61e..0x606b640: (n*sumsq - sum*sum) / (n*n) in doubles;
+        # a negative quotient returns 0.0.
+        n = float(count)
+        total = float(total)
+        var = (float(total_sq) * n - total * total) / (n * n)
         return math.sqrt(var) if var > 0 else 0.0
 
     def median(self):
@@ -467,6 +470,11 @@ class StatisticsImpl:
         runs. Returns whatever the dispatched call returns.
         """
         if callable(self.slot_d8):
+            # 0x6070078..0x607007f: the tail jump restores the qword value from
+            # %rbx to %rdx and leaves the id in %esi, a uint32_t argument (the
+            # canonical slot reads it as a dword too).
+            hist_id = _exact(hist_id, "histogram id", 0xFFFFFFFF)
+            value = _exact(value, "histogram value")
             return self.slot_d8(self, hist_id, value, cpu_count, seed)
         if _exact(self.slot_d8, "slot 0xd8") != self.CANONICAL_D8:
             raise ValueError("slot 0xd8 must be callable or canonical")

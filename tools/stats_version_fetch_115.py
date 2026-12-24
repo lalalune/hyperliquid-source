@@ -306,16 +306,18 @@ def chain_destroy(head):
     while node is not None:
         if type(node) is not ChainNode or id(node) in seen:
             raise ValueError("cyclic or malformed cleanup chain")
-        if node.callback is not None and not callable(node.callback):
-            raise ValueError("chain callback must be callable or None")
+        # chain_dtor.txt 0x61bd0e4..0x61bd0ea only null-checks head->callback;
+        # the loop at 0x61bd110 executes `call *(%rbx)` unconditionally on
+        # every chained node, so a null or non-callable callback there is invalid.
+        if not callable(node.callback):
+            raise ValueError("cleanup chain node callback must be callable")
         seen.add(id(node))
         # Snapshot the validated callback/args: an early callback
         # mutating a later node cannot change what runs.
         nodes.append((node.callback, node.arg1, node.arg2))
         node = node.next
     for callback, arg1, arg2 in nodes:
-        if callback is not None:
-            callback(arg1, arg2)
+        callback(arg1, arg2)
 
 
 def _source_field(source, name):
