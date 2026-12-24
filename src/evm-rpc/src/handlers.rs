@@ -960,6 +960,32 @@ impl EvmRpcServer {
     }
 
     fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        // The hl-node typed visitors for the account/storage reads
+        // (`parse_single_address`, `parse_address_opt_block`,
+        // `parse_storage_params`) report an exhausted positional list as
+        // MissingParams, which replies -32602 with data "No more params"
+        // (rpc_params.rs), the same shape eth_sendRawTransaction already
+        // uses here for missing/null/[] params. A named object missing its
+        // field never reaches dispatch and stays a bare -32602, as in
+        // hl-node. For eth_getStorageAt the slot is read before the address
+        // text is validated, so ["0xzz"] is missing-params too, while a
+        // non-string address fails deserialization first and stays bare.
+        let missing_required = (matches!(
+            method,
+            "eth_usingBigBlocks"
+                | "eth_getBalance"
+                | "eth_getTransactionCount"
+                | "eth_getCode"
+                | "eth_getStorageAt"
+        ) && params.is_empty())
+            || (method == "eth_getStorageAt" && matches!(params, [JsonVal::Str(_)]));
+        if missing_required {
+            return Err(RpcError::with_data(
+                JSONRPC_INVALID_PARAMS,
+                MSG_INVALID_PARAMS,
+                r#""No more params""#,
+            ));
+        }
         match method {
             "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
             "eth_chainId" => Ok(format!(r#""{:#x}""#, evm_chain_id_for(self.backend.chain))),
