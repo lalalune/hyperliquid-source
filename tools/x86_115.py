@@ -750,8 +750,8 @@ class Machine:
     def set_logic(self, result, width):
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
-        self.unsupported_flags.add("pf")  # parity is defined by x86 but not implemented here
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
         self.sf = bool(result & SIGN[width])
 
     def add_sub(self, left, right, carry, width, subtract):
@@ -765,8 +765,8 @@ class Machine:
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
-        self.unsupported_flags.add("pf")
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         return result
