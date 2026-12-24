@@ -96,8 +96,28 @@ def _exact_list(value, name):
     return value
 
 
+def _pinned(name, expected):
+    # SCANNER/STUB/INDEX_LEAF/GROUP_SUM/LEAF record the routines this
+    # model implements (scanner 0x5d52bb0, stub 0x60d5390, index leaf
+    # 0x5f6c740, group sum 0x5f6c300, leaf 0x5da4de0) and _MASK64 is the
+    # 64-bit width index values, size fields and the unsigned a<b
+    # comparison are read at: rebound or deleted, the model silently
+    # claimed other routines or compared and summed at the wrong width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SCANNER', 0x5d52bb0)
+    _pinned('STUB', 0x60d5390)
+    _pinned('INDEX_LEAF', 0x5f6c740)
+    _pinned('GROUP_SUM', 0x5f6c300)
+    _pinned('LEAF', 0x5da4de0)
+    _pinned('_MASK64', 0xffffffffffffffff)
+
 def index_leaf(index_array, i):
     """The leaf 0x5f6c740: [[sub + 0x58] + i * 8], i sign-extended."""
+    _pinned_constants()
     index = _signed32(_exact(i, "index", 0xFFFFFFFF))
     _exact_list(index_array, "index array")
     if index < 0 or index >= len(index_array):
@@ -113,6 +133,7 @@ def leaf_sum(group):
     through to the return, so the sum covers the leading non-null run
     and stops at the first null. The result wraps at 64 bits.
     """
+    _pinned_constants()
     _exact_dict(group, "group", {"pointers"})
     total = 0
     for element in _exact_list(group["pointers"], "pointers"):
@@ -126,6 +147,7 @@ def leaf_sum(group):
 
 def group_sum(groups, n):
     """The wrapper 0x5f6c300: select entry n, then the leaf."""
+    _pinned_constants()
     index = _signed32(_exact(n, "count", 0xFFFFFFFF))
     _exact_list(groups, "groups")
     if index < 0 or index >= len(groups):
@@ -141,6 +163,7 @@ def downward_scan(n, groups, index_array):
     opening stub call (0x60d5390) is endbr64; ret and has no observable
     effect, so it contributes nothing to the result.
     """
+    _pinned_constants()
     n = _signed32(_exact(n, "count", 0xFFFFFFFF))
     if _signed32(n - 1) <= 0:
         return n
