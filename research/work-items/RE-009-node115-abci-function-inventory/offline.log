@@ -1,20 +1,20 @@
 $ git rev-parse HEAD
-b7ea1963d4d23c489f9770ad7a315e2ce60c8ac5
+a8b56be2788ac44d10efae9c9bed46b83695a96a
 $ git log -1 --format=%H -- research/catalogue/byte-coverage.json
-09a850ffa564086421334984a9bc2d2b1af4c1f8
+313fad05bc372b5a6409f070c7d75abaf4d692ce
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 2376,
-   "bytes": 968696,
-   "compared": 2358,
-   "raw_equal": 530,
-   "compared_bytes": 959093
+   "functions": 2367,
+   "bytes": 1044901,
+   "compared": 2366,
+   "raw_equal": 532,
+   "compared_bytes": 1043868
   },
   "B own-location": {
-   "functions": 6,
-   "bytes": 13918,
+   "functions": 1,
+   "bytes": 4350,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -27,87 +27,85 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 38,
-   "bytes": 59729,
+   "functions": 16,
+   "bytes": 35476,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-abci-callers": {
-   "functions": 57,
-   "bytes": 210591,
+   "functions": 19,
+   "bytes": 41600,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open location-minority": {
-   "functions": 5,
-   "bytes": 34178,
+   "functions": 3,
+   "bytes": 29898,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-abci-callers": {
-   "functions": 15,
-   "bytes": 39805,
+   "functions": 14,
+   "bytes": 40426,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 2423,
-  "bytes": 1062945,
-  "compared": 2358,
-  "raw_equal": 530,
-  "normalized_only": 1828,
-  "compared_bytes": 959093
+  "functions": 2387,
+  "bytes": 1105329,
+  "compared": 2366,
+  "raw_equal": 532,
+  "normalized_only": 1834,
+  "compared_bytes": 1043868
  }
 }
 $ python3 verify.py
 {
- "rows": 2500,
+ "rows": 2423,
  "counted": {
-  "functions": 2423,
-  "bytes": 1062945
+  "functions": 2387,
+  "bytes": 1105329
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
   "drop_one_B_seed_breaks_C": true,
-  "dropped_seed": "0x5afa7f0",
+  "dropped_seed": "0x2253210",
   "shift_C_start_rejected": true
  }
 }
 exit 0
 $ python3 checks.py
 inventory v2 rows 2639 by (basis, registered, set here)
-  1 86 ('owner', 'elsewhere', 'A')
-  3 2472 ('owner', 'elsewhere', 'C')
-  188 147157 ('owner', 'elsewhere', 'absent')
-  102 115890 ('owner', 'none', 'A')
-  9 34520 ('owner', 'none', 'B')
-  24 36595 ('owner', 'none', 'C')
-  133 203247 ('owner', 'none', 'absent')
-  5 21027 ('owner', 'none', 'open')
-  2043 711840 ('owner+registry', 'abci', 'A')
-  13 2539 ('owner+registry', 'abci', 'absent')
-  105 97998 ('registry', 'abci', 'A')
-  13 9877 ('registry', 'abci', 'absent')
-counted here but not in inventory v2 136 63544 {'A': 125, 'C': 11}
-A windows whose owners.tsv owner is not abci 230 140880
-  95 16367 ('unknown', '')
-  53 43855 ('lead', 'crate:rmp_serde')
-  25 8980 ('proved', 'sysroot:core')
-  15 49811 ('lead', 'component:action-wire')
-  12 6449 ('lead', 'crate:serde_json')
-  7 4830 ('lead', 'sysroot:std')
-  5 1052 ('proved', 'component:evm')
-  4 3270 ('lead', 'component:foundation')
+  192 149715 ('owner', 'elsewhere', 'absent')
+  117 142413 ('owner', 'none', 'A')
+  4 24952 ('owner', 'none', 'B')
+  7 21221 ('owner', 'none', 'C')
+  139 200371 ('owner', 'none', 'absent')
+  6 22322 ('owner', 'none', 'open')
+  1985 694270 ('owner+registry', 'abci', 'A')
+  71 20109 ('owner+registry', 'abci', 'absent')
+  102 97096 ('registry', 'abci', 'A')
+  16 10779 ('registry', 'abci', 'absent')
+counted here but not in inventory v2 172 125377 {'A': 163, 'C': 9}
+A windows whose owners.tsv owner is not abci 265 208218
+  98 21181 ('unknown', '')
+  79 94602 ('lead', 'crate:rmp_serde')
+  24 8922 ('proved', 'sysroot:core')
+  17 50941 ('lead', 'component:action-wire')
+  16 10637 ('lead', 'crate:serde_json')
+  10 5502 ('lead', 'sysroot:std')
+  6 5457 ('lead', 'component:foundation')
   2 654 ('lead', 'component:dex-registry')
+  2 887 ('lead', 'component:exchange')
   2 1352 ('lead', 'component:fees')
-  2 796 ('lead', 'component:evm')
   2 650 ('lead', 'component:staking')
   1 281 ('proved', 'crate:alloy_eip2930')
-  1 565 ('lead', 'component:exchange')
+  1 4668 ('lead', 'component:info-api')
+  1 516 ('lead', 'component:evm')
   1 967 ('lead', 'component:bridge')
