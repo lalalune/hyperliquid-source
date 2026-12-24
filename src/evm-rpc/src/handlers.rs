@@ -441,6 +441,9 @@ impl InMemoryEvmRpcBackend {
             .filter(|r| r.block_number == receipt.block_number && r.tx_index < receipt.tx_index)
             .fold(0u64, |sum, r| sum.saturating_add(r.logs.len() as u64));
         let timestamp = self.blocks_by_number.get(&receipt.block_number).map(|b| b.timestamp);
+        // Re-inserting a receipt replaces its scanned copies instead of
+        // duplicating them.
+        self.logs.retain(|log| log.tx_hash != Some(receipt.tx_hash));
         for (offset, log) in receipt.logs.iter().enumerate() {
             self.logs.push(RpcLog {
                 block_number: receipt.block_number,
@@ -454,7 +457,31 @@ impl InMemoryEvmRpcBackend {
             });
         }
         self.transactions.insert(tx.hash, tx);
+        let block_number = receipt.block_number;
         self.receipts.insert(receipt.tx_hash, receipt);
+        // Receipts can land out of tx order: restamp the whole block so
+        // every scanned log keeps its block-global logIndex (tx 1 inserted
+        // before tx 0 must not leave both starting at 0).
+        let mut first_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
+        let mut block_receipts: Vec<&RpcReceipt> = self
+            .receipts
+            .values()
+            .filter(|r| r.block_number == block_number)
+            .collect();
+        block_receipts.sort_by_key(|r| r.tx_index);
+        let mut next = 0u64;
+        for r in block_receipts {
+            first_by_tx.insert(r.tx_hash, next);
+            next = next.saturating_add(r.logs.len() as u64);
+        }
+        let mut offset_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
+        for log in self.logs.iter_mut().filter(|log| log.block_number == block_number) {
+            let Some(tx_hash) = log.tx_hash else { continue };
+            let Some(first) = first_by_tx.get(&tx_hash) else { continue };
+            let offset = offset_by_tx.entry(tx_hash).or_insert(0);
+            log.log_index = first.saturating_add(*offset);
+            *offset = offset.saturating_add(1);
+        }
     }
 
     pub fn latest_block_number(&self) -> u64 {

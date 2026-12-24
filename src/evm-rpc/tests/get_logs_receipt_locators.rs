@@ -128,3 +128,53 @@ fn get_logs_stamps_receipt_log_locators() {
     );
     assert_eq!(field(&logs[2], "transactionIndex"), "0x1");
 }
+
+#[test]
+fn get_logs_restamps_log_index_for_out_of_order_receipts() {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    backend.insert_block(RpcBlock {
+        number: 7,
+        hash: [0xb7; 32],
+        parent_hash: [0; 32],
+        timestamp: 1_700_000_007,
+        is_big_block: false,
+        gas_limit: 0,
+        gas_used: 0,
+        base_fee_per_gas: 0,
+        blob_gas_used: None,
+        excess_blob_gas: None,
+        tx_hashes: vec![[0xc0; 32], [0xc1; 32]],
+        system_transactions: vec![],
+    });
+    // Reverse tx order: tx 1 (2 logs) lands before tx 0 (1 log).
+    insert(
+        &mut backend,
+        1,
+        vec![placeholder_log(0xa1), placeholder_log(0xa2)],
+    );
+    insert(&mut backend, 0, vec![placeholder_log(0xa0)]);
+
+    let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(16, 16, 10.0, 10.0));
+    let (status, body) = srv.handle_http_body(
+        br#"{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"fromBlock":"0x7","toBlock":"0x7"}]}"#,
+    );
+    assert_eq!(status, 200, "{body}");
+    let reply = parse_json(&body).unwrap();
+    let logs = reply
+        .get_field("result")
+        .and_then(JsonVal::as_array)
+        .unwrap_or_else(|| panic!("result array in {body}"));
+    assert_eq!(logs.len(), 3, "{body}");
+    let field = |log: &JsonVal, key: &str| {
+        log.get_field(key)
+            .and_then(JsonVal::as_str)
+            .unwrap_or_else(|| panic!("{key} in {body}"))
+            .to_owned()
+    };
+    for (i, log) in logs.iter().enumerate() {
+        assert_eq!(field(log, "logIndex"), format!("0x{i:x}"), "{body}");
+    }
+    assert_eq!(field(&logs[0], "transactionIndex"), "0x0", "{body}");
+    assert_eq!(field(&logs[1], "transactionIndex"), "0x1", "{body}");
+    assert_eq!(field(&logs[2], "transactionIndex"), "0x1", "{body}");
+}
