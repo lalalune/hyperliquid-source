@@ -22,14 +22,9 @@ pub struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    #[inline]
     fn one(&mut self, token: Token) -> Result<Token, Kind> {
-        if self.seen.insert(token, *self.value).is_some() {
-            return Err(Kind::Repeated);
-        }
-        if !self.pending.remove(&token) {
-            return Err(Kind::Unknown);
-        }
-        Ok(token)
+        match self.seen.insert(token, *self.value) { Some(_) => Err(Kind::Repeated), None => if self.pending.remove(&token) { Ok(token) } else { Err(Kind::Unknown) } }
     }
 
 }
@@ -37,16 +32,7 @@ impl Ctx<'_> {
 pub mod pair_check {
     use super::*;
 pub fn check(pair: &[(String, Token); 2], ctx: &mut Ctx) -> [Result<Token, Kind>; 2] {
-        let mut f = |t: Token| {
-            if ctx.seen.insert(t, *ctx.value).is_some() {
-                Err(Kind::Repeated)
-            } else if !ctx.pending.remove(&t) {
-                Err(Kind::Unknown)
-            } else {
-                Ok(t)
-            }
-        };
-        [f(pair[0].1), f(pair[1].1)]
+        [ctx.one(pair[0].1), ctx.one(pair[1].1)]
     }
 }
 pub use pair_check::check;
@@ -85,6 +71,8 @@ pub fn register_d(state: &mut State, pair: &[(String, Token); 2], extra: &u64) -
 
 pub mod others {
     use super::*;
+    pub fn s1(m: &mut IndexMap<u32, u64>, k: u32) -> Option<u64> { std::hint::black_box(m.get(&k)); m.insert(k, 0) }
+    pub fn s2(m: &mut IndexMap<u16, u64>, k: u16) -> Option<u64> { std::hint::black_box(m.get(&k)); m.insert(k, 0) }
     pub fn take(set: &mut BTreeSet<Token>, t: &[Token]) -> usize {
         t.iter().filter(|x| set.remove(x)).count()
     }
@@ -114,6 +102,8 @@ pub mod others {
 }
 
 pub fn anchor_all() {
+    std::hint::black_box(others::s1 as fn(&mut IndexMap<u32, u64>, u32) -> Option<u64>);
+    std::hint::black_box(others::s2 as fn(&mut IndexMap<u16, u64>, u16) -> Option<u64>);
     std::hint::black_box(others::take as fn(&mut BTreeSet<Token>, &[Token]) -> usize);
     std::hint::black_box(others::take2 as fn(&mut BTreeSet<Token>, Token, Token) -> bool);
     std::hint::black_box(others::h1 as fn(&IndexMap<Token, u64>, Token) -> bool);

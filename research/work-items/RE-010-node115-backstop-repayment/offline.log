@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-010-node115-backstop-repayment/verify.py
+src/exchange/tests/data/backstop_repayment.tsv: 2069 rows
+src/exchange/tests/data/borrow_lend_step_joined.tsv: 433 rows
+0x2c37ee0: 129/647 instructions interpreted
+0x2a88380: 113/130 instructions interpreted
+0x2a8bc40: 96/96 instructions interpreted
+0x2761fe0: 112/162 instructions interpreted
+0x2bb48c0: 358/477 instructions interpreted
+0x2bb98a0: 329/411 instructions interpreted
+0x2bbf970: 220/267 instructions interpreted
+0x2bba100: 534/757 instructions interpreted
+0x36945b0: 210/249 instructions interpreted
+0x2a892f0: 72/110 instructions interpreted
+0x2a89500: 250/556 instructions interpreted
+0x269b140: 190/218 instructions interpreted
+0x369b360: 162/180 instructions interpreted
+0x22b2750: 141/189 instructions interpreted
+controls: 36, all effective
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test backstop_repayment --test borrow_lend_step
+running 1 test
+test passes_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+running 2 tests
+test whole_steps_match_the_target ... ok
+test joined_steps_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s

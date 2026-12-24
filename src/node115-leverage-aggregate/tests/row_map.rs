@@ -1,7 +1,9 @@
 //! Row order of `RowMap` and the bytes of `write_user_to_data` on small
 //! hand-made states. The #115 vectors are replayed in
 //! `src/exchange/tests/perp_rest_index_bytes_115.rs`.
-use node115_leverage_aggregate::{write_user_to_data, Row, RowMap, User, Users};
+use node115_leverage_aggregate::{
+    write_open_order_tracker, write_user_to_data, Row, RowMap, User, Users,
+};
 
 fn keys(map: &RowMap<u64, char>) -> Vec<u64> {
     map.rows().iter().map(|(k, _)| *k).collect()
@@ -98,4 +100,24 @@ fn a_panicking_value_leaves_the_map_as_it_was() {
     );
     map.insert(7, 'b');
     assert_eq!(keys(&map), [5, 7]);
+}
+
+/// 0x448161a..0x44816ba on a Clearinghouse without resting-margin users.
+#[test]
+fn tracker_field_without_users() {
+    let users = Users::new();
+    let mut plain = Vec::new();
+    write_open_order_tracker(&users, false, &mut plain);
+    assert_eq!(plain, [0x91, 0x90]);
+    let mut named = Vec::new();
+    write_open_order_tracker(&users, true, &mut named);
+    let want = [
+        &[0xb2][..],
+        b"open_order_tracker",
+        &[0x81, 0xac],
+        b"user_to_data",
+        &[0x90],
+    ]
+    .concat();
+    assert_eq!(named, want);
 }
