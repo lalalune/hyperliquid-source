@@ -308,3 +308,54 @@ def test_native_width_and_exact_types():
             pass
         else:
             raise AssertionError(bad)
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # M64 rebound to 0xff rendered 0x1234 as its low byte '52';
+    # _PAIR_TABLE deleted was never read by the model arm.
+    import unique_id_human_string115 as mod
+    names = ('M64', '_PAIR_TABLE',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.format_u64_decimal(0x1234)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.M64 = 0xff
+        try:
+            refused()
+        finally:
+            mod.M64 = saved['M64']
+        del mod._PAIR_TABLE
+        try:
+            refused()
+        finally:
+            mod._PAIR_TABLE = saved['_PAIR_TABLE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.format_u64_decimal(0) == '0'
+    assert mod.format_u64_decimal(0x1234) == '4660'
+    assert mod.format_u64_decimal(123456789) == \
+        '123456789'
+    assert mod.internal_unique_id_to_human_string_model(
+        [1, 2], False) == '{1,2}'
+    assert mod.internal_unique_id_to_human_string_model(
+        [(1 << 64) - 1, 0, 3], True) == \
+        '{18446744073709551615,0,3}'
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
