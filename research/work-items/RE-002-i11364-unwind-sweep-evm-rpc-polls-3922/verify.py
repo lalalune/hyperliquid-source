@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as unwind  # noqa: E402
 from unwind_registry import frame_digest  # noqa: E402
 
-PACKETS = ("RE-011-node115-evm-rpc-identity-batch-12", "RE-011-node115-evm-rpc-identity-batch-13")
+PACKETS = ("RE-011-node115-evm-rpc-identity-batch-12", "RE-011-node115-evm-rpc-identity-batch-13",
+           "RE-011-node115-evm-rpc-identity-batch-14")
 HEADER = "start\tpacket\tresult\trecord\tsymbol"
 BYTES = ("cfa", "cie", "lsda")
 

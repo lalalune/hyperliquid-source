@@ -1,4 +1,4 @@
-"""RE-011 #3922: committed eth_getLogs and eth_estimateGas request polls and their unwind rows recheck against #115."""
+"""RE-011 #3922: committed request and job polls and their unwind rows recheck against #115."""
 from pathlib import Path
 import subprocess
 import sys
@@ -24,8 +24,14 @@ class RequestPolls(unittest.TestCase):
         self.assertIn("3222 B", out)
         self.assertIn("controls=4/4 rejected", out)
 
+    def test_blocking_jobs(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-14", "--self-test")
+        self.assertIn("0x2b29f80: 2534 B", out)
+        self.assertIn("0x2b215d0: 2614 B", out)
+        self.assertIn("controls=5/5 rejected", out)
+
     def test_unwind(self):
-        self.assertIn("PASS: 2 ", self.run_packet("RE-002-i11364-unwind-sweep-evm-rpc-polls-3922"))
+        self.assertIn("PASS: 4 ", self.run_packet("RE-002-i11364-unwind-sweep-evm-rpc-polls-3922"))
 
 
 if __name__ == "__main__":
