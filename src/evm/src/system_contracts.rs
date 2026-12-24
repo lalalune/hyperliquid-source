@@ -30,6 +30,7 @@ const SUB: u8 = 0x03;
 const LT: u8 = 0x10;
 const EQ: u8 = 0x14;
 const ISZERO: u8 = 0x15;
+const AND: u8 = 0x16;
 const SHR: u8 = 0x1c;
 const SHA3: u8 = 0x20;
 const CALLER: u8 = 0x33;
@@ -204,27 +205,16 @@ pub fn build_core_writer_bytecode() -> Vec<u8> {
     a.finish()
 }
 
-/// Emit `slot = keccak256(abi.encode(addr_on_top, 0))` for Solidity `mapping(address => uint256)` at slot 0.
-fn emit_balance_slot(a: &mut EvmAsm) {
-    a.push1(0);
-    a.op(MSTORE);
-    a.push1(0);
-    a.push1(32);
-    a.op(MSTORE);
-    a.push1(64);
-    a.push1(0);
-    a.op(SHA3);
-}
-
-/// Emit `slot = keccak256(abi.encode(spender, keccak256(abi.encode(owner, 1))))` for the
-/// Solidity nested `mapping(address => mapping(address => uint256))` at slot 1.
+/// Emit `slot = keccak256(abi.encode(spender, keccak256(abi.encode(owner, 4))))` for the
+/// Solidity nested `mapping(address => mapping(address => uint256))` at slot 4,
+/// where the WHype bytecode of #115 keeps it (`0x7a0be5`).
 /// Stack in (bottom..top): `[spender, owner]`; stack out: `[slot]`.
 fn emit_allowance_slot(a: &mut EvmAsm) {
     a.push1(0);
     a.op(MSTORE); // mem[0..32] = owner
-    a.push1(1);
+    a.push1(4);
     a.push1(32);
-    a.op(MSTORE); // mem[32..64] = 1
+    a.op(MSTORE); // mem[32..64] = 4
     a.push1(64);
     a.push1(0);
     a.op(SHA3); // [spender, inner]
@@ -269,6 +259,31 @@ fn emit_return_true(a: &mut EvmAsm) {
     a.push1(32);
     a.push1(0);
     a.op(RETURN);
+}
+
+/// Emit `slot = keccak256(abi.encode(addr_on_top, 3))` for Solidity `mapping(address => uint256)` at slot 3,
+/// where the WHype bytecode of #115 keeps it (`0x7a0be5`).
+fn emit_balance_slot(a: &mut EvmAsm) {
+    a.push1(0);
+    a.op(MSTORE);
+    a.push1(3);
+    a.push1(32);
+    a.op(MSTORE);
+    a.push1(64);
+    a.push1(0);
+    a.op(SHA3);
+}
+
+/// Mask the address word on top of the stack to its low 160 bits, as the
+/// WETH9 (Solidity ABI decoder v1) `address` parameter decoding does.
+/// Without this, a `transfer` whose destination word carries nonzero
+/// padding debits the sender but credits a storage slot keyed by the
+/// dirty word, which no clean `balanceOf`/`withdraw` can ever reach.
+fn emit_mask_address(a: &mut EvmAsm) {
+    let mut mask = [0xffu8; 32];
+    mask[..12].fill(0);
+    a.push32(mask);
+    a.op(AND);
 }
 
 /// Clean-room EVM bytecode for `WHype` (`0x5555...5555`), implementing WETH9 semantics:
@@ -386,6 +401,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.jumpi(do_revert);
     a.push1(4);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     emit_balance_slot(&mut a);
     a.op(SLOAD);
     a.push1(0);
@@ -449,6 +465,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.op(SSTORE); // [wad]
     a.push1(4);
     a.op(CALLDATALOAD); // [dst, wad]
+    emit_mask_address(&mut a);
     emit_balance_slot(&mut a); // [dst_slot, wad]
     a.op(DUP1);
     a.op(SLOAD); // [dst_bal, dst_slot, wad]
@@ -463,6 +480,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.op(CALLER);
     a.push1(4);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     emit_event3(&mut a, keccak256(b"Transfer(address,address,uint256)"));
     emit_return_true(&mut a);
 
@@ -472,6 +490,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.jumpi(do_revert);
     a.push1(4);
     a.op(CALLDATALOAD); // [guy]
+    emit_mask_address(&mut a);
     a.op(CALLER); // [guy, CALLER]
     emit_allowance_slot(&mut a); // [slot]
     a.push1(36);
@@ -484,6 +503,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.op(CALLER);
     a.push1(4);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     emit_event3(&mut a, keccak256(b"Approval(address,address,uint256)"));
     emit_return_true(&mut a);
 
@@ -493,8 +513,10 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.jumpi(do_revert);
     a.push1(36);
     a.op(CALLDATALOAD); // [spender]
+    emit_mask_address(&mut a);
     a.push1(4);
     a.op(CALLDATALOAD); // [spender, owner]
+    emit_mask_address(&mut a);
     emit_allowance_slot(&mut a); // [slot]
     a.op(SLOAD);
     a.push1(0);
@@ -513,6 +535,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.op(CALLDATALOAD); // [wad]
     a.push1(4);
     a.op(CALLDATALOAD); // [wad, src]
+    emit_mask_address(&mut a);
     emit_balance_slot(&mut a); // [wad, src_slot]
     a.op(DUP1);
     a.op(SLOAD); // [wad, src_slot, src_bal]
@@ -528,12 +551,14 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     // Allowance is only debited when src != CALLER (WETH9).
     a.push1(4);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     a.op(CALLER);
     a.op(EQ);
     a.jumpi(tf_credit);
     a.op(CALLER); // [wad, CALLER]
     a.push1(4);
     a.op(CALLDATALOAD); // [wad, CALLER, src]
+    emit_mask_address(&mut a);
     emit_allowance_slot(&mut a); // [wad, allowance_slot]
     a.op(DUP1);
     a.op(SLOAD); // [wad, allowance_slot, allowance]
@@ -559,6 +584,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.bind(tf_credit);
     a.push1(36);
     a.op(CALLDATALOAD); // [wad, dst]
+    emit_mask_address(&mut a);
     emit_balance_slot(&mut a); // [wad, dst_slot]
     a.op(DUP1);
     a.op(SLOAD); // [wad, dst_slot, dst_bal]
@@ -572,8 +598,10 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.op(CALLDATALOAD);
     a.push1(4);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     a.push1(36);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     emit_event3(&mut a, keccak256(b"Transfer(address,address,uint256)"));
     emit_return_true(&mut a);
 

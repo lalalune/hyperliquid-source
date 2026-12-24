@@ -153,4 +153,31 @@ fn whype_approve_allowance_transfer_from_and_events() {
     data.extend(addr_word(&ALICE));
     let r = run(&mut st, call(ALICE, 7, 0, data));
     assert_eq!(output_word(&r), U256::from_u64(38_000));
+
+    // The WHype bytecode of #115 (`0x7a0be5`) keeps balances in slot 3 and allowances in slot 4.
+    let slot = |key: Vec<u8>, base: Vec<u8>| keccak256(&[key, base].concat());
+    let stored = |st: &EvmStateAdapter, slot: [u8; 32]| {
+        U256::from_be_bytes(st.storage_peek(&evm::system::WHYPE_SYSTEM_ADDRESS, &slot))
+    };
+    let alice_allowances = slot(addr_word(&ALICE), word(4)).to_vec();
+    let bob_allowance = slot(addr_word(&BOB), alice_allowances);
+    assert_eq!(stored(&st, slot(addr_word(&ALICE), word(3))), U256::from_u64(38_000));
+    assert_eq!(stored(&st, bob_allowance), U256::from_u64(8_000));
+
+    // It reads only the low 160 bits of an address, for the slots and for the events.
+    let dirty = |address: &Address| {
+        let mut word = addr_word(address);
+        word[0] = 0xff;
+        word
+    };
+    let mut data = selector("transferFrom(address,address,uint256)");
+    data.extend(dirty(&ALICE));
+    data.extend(dirty(&BOB));
+    data.extend(word(3_000));
+    let r = run(&mut st, call(BOB, 2, 0, data));
+    assert_eq!(r.exit, ExitKind::Success);
+    assert_eq!(r.logs[0].topics[1], U256::from_address(&ALICE).to_be_bytes());
+    assert_eq!(r.logs[0].topics[2], U256::from_address(&BOB).to_be_bytes());
+    assert_eq!(stored(&st, slot(addr_word(&BOB), word(3))), U256::from_u64(15_000));
+    assert_eq!(stored(&st, bob_allowance), U256::from_u64(5_000));
 }
