@@ -1423,6 +1423,101 @@ impl EvmRpcServer {
         }
     }
 
+    /// Typed call-request fields, as hl-node `http_server/evm_call.rs`
+    /// `parse_sim_params` parses them: `from`/`to` are `parse_address20`
+    /// addresses (absent/`null` `from` is the zero caller, absent/`null`
+    /// `to` is a create), `gas` is a hex `u64`, and `value`/`gasPrice`/
+    /// `maxFeePerGas`/`maxPriorityFeePerGas` are hex `U256`s, all as
+    /// strings. A legacy `gasPrice` cannot combine with the dynamic-fee
+    /// caps, and the priority cap cannot exceed the fee cap. Ignoring
+    /// these fields simulated a different request than the client sent:
+    /// e.g. `value:"0xzz"` or a short `from` still returned `0x` /
+    /// a 21_000 estimate instead of invalid params.
+    fn validate_call_request_fields(obj: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(fields) = obj else {
+            return Err(invalid());
+        };
+        // Serde struct deserialization rejects a repeated known field.
+        let mut seen: Vec<&str> = Vec::new();
+        let mut present: Vec<(&str, &JsonVal)> = Vec::new();
+        for (name, value) in fields {
+            if matches!(
+                name.as_str(),
+                "from" | "to" | "gas" | "gasPrice" | "maxFeePerGas" | "maxPriorityFeePerGas"
+                    | "value"
+            ) {
+                if seen.contains(&name.as_str()) {
+                    return Err(invalid());
+                }
+                seen.push(name.as_str());
+                if !matches!(value, JsonVal::Null) {
+                    present.push((name.as_str(), value));
+                }
+            }
+        }
+        let valid_address = |value: &JsonVal| -> bool {
+            let Some(text) = value.as_str() else {
+                return false;
+            };
+            let body = text.strip_prefix("0x").unwrap_or(text);
+            let Some(prefix_len) = body.len().checked_sub(40) else {
+                return false;
+            };
+            let Some((padding, digits)) = body.split_at_checked(prefix_len) else {
+                return false;
+            };
+            padding.bytes().all(|b| b == b'0')
+                && digits.bytes().all(|b| b.is_ascii_hexdigit())
+        };
+        // `parse_hex_u64` / `parse_hex_u256`: `0x` plus 1..=max_digits hex.
+        let hex_quantity = |value: &JsonVal, max_digits: usize| -> Option<String> {
+            let digits = value.as_str()?.strip_prefix("0x")?;
+            (!digits.is_empty()
+                && digits.len() <= max_digits
+                && digits.bytes().all(|b| b.is_ascii_hexdigit()))
+            .then(|| format!("{digits:0>64}").to_ascii_lowercase())
+        };
+        let mut gas_price = false;
+        let mut max_fee: Option<String> = None;
+        let mut max_priority: Option<String> = None;
+        for (name, value) in present {
+            match name {
+                "from" | "to" => {
+                    if !valid_address(value) {
+                        return Err(invalid());
+                    }
+                }
+                "gas" => {
+                    hex_quantity(value, 16).ok_or_else(invalid)?;
+                }
+                "value" => {
+                    hex_quantity(value, 64).ok_or_else(invalid)?;
+                }
+                "gasPrice" => {
+                    hex_quantity(value, 64).ok_or_else(invalid)?;
+                    gas_price = true;
+                }
+                "maxFeePerGas" => {
+                    max_fee = Some(hex_quantity(value, 64).ok_or_else(invalid)?);
+                }
+                "maxPriorityFeePerGas" => {
+                    max_priority = Some(hex_quantity(value, 64).ok_or_else(invalid)?);
+                }
+                _ => unreachable!(),
+            }
+        }
+        if gas_price && (max_fee.is_some() || max_priority.is_some()) {
+            return Err(invalid());
+        }
+        if let (Some(fee), Some(priority)) = (&max_fee, &max_priority) {
+            if priority > fee {
+                return Err(invalid());
+            }
+        }
+        Ok(())
+    }
+
     /// The #115 simulation visitor caps `eth_call` at request, block,
     /// state overrides and block overrides, and `eth_estimateGas` at
     /// request, block and state override. Override values deserialize into
@@ -1672,6 +1767,7 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
+        Self::validate_call_request_fields(obj)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1708,6 +1804,7 @@ impl EvmRpcServer {
             Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
+        Self::validate_call_request_fields(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
