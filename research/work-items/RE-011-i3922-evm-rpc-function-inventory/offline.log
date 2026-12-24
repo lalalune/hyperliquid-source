@@ -1,14 +1,14 @@
 $ git rev-parse origin/main  (working tree: origin/main plus this commit)
-fffb7793ddbf68f8720e97596fe40575232c0143
+f0f08db722a3d1e7a58b11395990709079a0231d
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 168,
-   "bytes": 190369,
-   "compared": 168,
-   "raw_equal": 10,
-   "compared_bytes": 190369
+   "functions": 169,
+   "bytes": 192319,
+   "compared": 169,
+   "raw_equal": 13,
+   "compared_bytes": 192319
   },
   "B closure-body": {
    "functions": 2,
@@ -54,20 +54,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 199,
-  "bytes": 304387,
-  "compared": 168,
-  "raw_equal": 10,
-  "normalized_only": 158,
-  "compared_bytes": 190369
+  "functions": 200,
+  "bytes": 306337,
+  "compared": 169,
+  "raw_equal": 13,
+  "normalized_only": 156,
+  "compared_bytes": 192319
  }
 }
 $ python3 verify.py
 {
- "rows": 211,
+ "rows": 212,
  "counted": {
-  "functions": 199,
-  "bytes": 304387
+  "functions": 200,
+  "bytes": 306337
  },
  "failures": [],
  "failure_count": 0,
@@ -90,9 +90,9 @@ reachability classes against this inventory
   33 ('evm_rpc-source', 'A')
   15 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
-  15 ('names-other-source', 'A')
+  16 ('names-other-source', 'A')
   11 ('names-other-source', 'library')
-  739 ('names-other-source', 'not listed')
+  738 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
   63 ('unattributed', 'A')
   2 ('unattributed', 'B')
