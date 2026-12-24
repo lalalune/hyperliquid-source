@@ -1140,9 +1140,96 @@ def _check_case(c):
             raise ValueError("case iter half runs backwards")
 
 
+def _pinned(name, expected):
+    # ERR_TAG/OK_TAG/NICHE/WRITER_OK/NIL/GROW_ERR are the result and
+    # writer words, KIND_OF/FAMILY_OF/BODIES the vec/ser/send/seq body
+    # dispatch for both families, FIELDS the
+    # token/system_address/contract/wei/user/send_to_evm_data record
+    # layout, RECORD/NREC/BUF_SIZE/ST_SIZE the record and buffer sizes,
+    # VEC_AT/SVEC_AT/SER_AT/OUT_AT/STACK_LO/STACK_TOP the model
+    # addresses, MODEL_MUTANTS the mutant names and M64 the word width:
+    # rebound or deleted, dispatch, result words or pointer
+    # classification were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('ERR_TAG', 0x8000000000000000)
+    _pinned('OK_TAG', 0x8000000000000004)
+    _pinned('NICHE', 0x8000000000000000)
+    _pinned('WRITER_OK', 0x2)
+    _pinned('NIL', 0xc0)
+    _pinned('GROW_ERR', 0x2600000003)
+    _pinned('RECORD', 0xc0)
+    _pinned('NREC', 0x8)
+    _pinned('BUF_SIZE', 0x1000)
+    _pinned('ST_SIZE', 0x600)
+    _pinned('KIND_OF', {36610640: 'vec',
+ 36611568: 'ser',
+ 36944624: 'send',
+ 38906832: 'seq',
+ 59511424: 'vec',
+ 59510848: 'ser',
+ 59877104: 'send',
+ 72396832: 'seq'})
+    _pinned('FAMILY_OF', {36610640: 'a',
+ 36611568: 'a',
+ 36944624: 'a',
+ 38906832: 'a',
+ 59511424: 'b',
+ 59510848: 'b',
+ 59877104: 'b',
+ 72396832: 'b'})
+    _pinned('BODIES', (36610640,
+ 36611568,
+ 36944624,
+ 38906832,
+ 59511424,
+ 59510848,
+ 59877104,
+ 72396832))
+    _pinned('FIELDS', (('token', 'uint', 32, 'inline'),
+ ('system_address', 'b160', 128, 'inline'),
+ ('contract', 'b160', 148, 'inline'),
+ ('wei', 'u256', 0, 'str'),
+ ('user', 'b160', 168, 'str'),
+ ('send_to_evm_data', 'send', 40, 'writer')))
+    _pinned('VEC_AT', 0x718000000000)
+    _pinned('SVEC_AT', 0x719000000000)
+    _pinned('SER_AT', 0x71a000000000)
+    _pinned('OUT_AT', 0x750000000000)
+    _pinned('STACK_LO', 0x7fefffff0000)
+    _pinned('STACK_TOP', 0x7ff000000000)
+    _pinned('MODEL_MUTANTS', ('marker-map-array-only',
+ 'marker-no-mask',
+ 'grow-min-9',
+ 'no-marker-reserve',
+ 'reserve-lt',
+ 'names-when-nonzero',
+ 'uint-error-raw',
+ 'field-offset-unbased',
+ 'str-error-raw',
+ 'swap-addresses',
+ 'all-names-str',
+ 'map-when-one',
+ 'count-five',
+ 'send-name-when-one',
+ 'send-tag-lo32',
+ 'send-tag-one',
+ 'nil-skips',
+ 'grow-qword-test',
+ 'halves-swapped',
+ 'iter-store-after',
+ 'no-count',
+ 'count-wraps'))
+
 def vec_marker(flag, mut=frozenset()):
     """Inline-Vec record header byte: ((flag ^ 1) << 4 | 0x86) & 0xff. flag 1 -> fixmap 6, flag 0 -> fixarray 6,
     any other flag -> whatever the shifted bits make (2 -> 0xb6, a fixstr marker)."""
+    _pinned_constants()
     _check_int("flag", flag, 0, 0xFF)
     _check_mut(mut)
     if "marker-map-array-only" in mut:
@@ -1154,6 +1241,7 @@ def vec_marker(flag, mut=frozenset()):
 
 def grow_target(ln, mut=frozenset()):
     """RawVec amortized growth of the nil push: 2 * len, but at least 8 (`cmp $9; cmovae`)."""
+    _pinned_constants()
     _check_int("length", ln, 0, M64)
     _check_mut(mut)
     if "grow-min-9" in mut:
@@ -1336,6 +1424,7 @@ class Flow:
 
 def model(c, mut=frozenset()):
     """Predict calls, appended Vec bytes, final capacity/length, counter, iterator and the result record."""
+    _pinned_constants()
     _check_case(c)
     _check_mut(mut)
     f = Flow(c, mut)
@@ -1353,6 +1442,7 @@ def model(c, mut=frozenset()):
 
 # ---------------------------------------------------------------- evaluation
 def uses_ser(c):
+    _pinned_constants()
     _check_case(c)
     kind = KIND_OF[c["body"]]
     return kind in ("ser", "send") or (kind == "seq" and c["comp_w0"] == NICHE)
@@ -1367,6 +1457,7 @@ def arg_ptr(m, v):
 
 
 def who(v):
+    _pinned_constants()
     return {VEC_AT: "vec", SVEC_AT: "vec", SER_AT: "ser"}.get(v, ("ptr", v))
 
 
@@ -1380,6 +1471,7 @@ def text_at(m, ptr, n):
 
 
 def slot_of(v):
+    _pinned_constants()
     if STACK_LO <= v < STACK_TOP:
         return "stk"
     if v == OUT_AT:
@@ -1518,6 +1610,7 @@ def match_call(want, got):
 
 
 def result_bytes(res):
+    _pinned_constants()
     if type(res) is not tuple or len(res) not in (1, 3):
         raise ValueError("result must be an exact 1- or 3-word tuple")
     for word in res:
