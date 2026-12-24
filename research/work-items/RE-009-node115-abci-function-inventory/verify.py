@@ -56,9 +56,12 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
-    # The first B or M seed (by address) that calls some C row; without it that C row must fail the caller rule.
-    seed = next(r for r in rows if r['set'] in ('B', 'M') and any(
-        int(r['start_va'], 16) in callers[int(c['start_va'], 16)] for c in rows if c['set'] == 'C'))
+    # The first counted seed (by address) that is the only caller of some C row; without it that C row must fail
+    # the caller rule. B and M seeds are preferred; once every C caller is registered the seed is an A row.
+    def sole(r):
+        return any(callers[int(c['start_va'], 16)] == {int(r['start_va'], 16)} for c in rows if c['set'] == 'C')
+    seed = next((r for r in rows if r['set'] in ('B', 'M') and sole(r)), None) or next(
+        r for r in rows if r['set'] == 'A' and sole(r))
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     controls['dropped_seed'] = seed['start_va']
