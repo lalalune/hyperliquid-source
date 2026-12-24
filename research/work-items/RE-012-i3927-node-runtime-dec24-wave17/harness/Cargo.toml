@@ -1,0 +1,26 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec24-wave17"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+rocksdb = "=0.21.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package."*"]
+codegen-units = 16
+
+# Vendored copies of this repository; ffi holds the vendored declarations without the C++ library.
+[patch.crates-io]
+rocksdb = { path = "../../../../src/node115-db/vendor/rocksdb-0.21.0" }
+librocksdb-sys = { path = "ffi" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
