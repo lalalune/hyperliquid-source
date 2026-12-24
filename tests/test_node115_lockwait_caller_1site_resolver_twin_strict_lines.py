@@ -1,5 +1,7 @@
+import collections
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -33,13 +35,97 @@ class StrictLinesTest(unittest.TestCase):
         self.assertEqual(
             sum(1 for line in lines
                 if walk.mnemonic_of(line) == "call"), 6)
+        self.assertEqual(
+            collections.Counter(
+                re.search(r"\tcall\s+([0-9a-f]+)", line).group(1)
+                for line in lines
+                if walk.mnemonic_of(line) == "call"
+                and re.search(r"\tcall\s+([0-9a-f]+)", line)),
+            {"6388310": 1, "63bf680": 1, "63bfb90": 1,
+             "63f0b70": 1, "63f0d70": 1, "63f17b0": 1})
+        self.assertEqual(
+            [walk.addr_of(line) for line in lines
+             if walk.mnemonic_of(line) == "call"
+             and "63bf680" in line], [0x63A4B14])
+        self.assertEqual(
+            [walk.addr_of(line) for line in lines
+             if walk.mnemonic_of(line) == "ret"], [0x63A4AB7])
 
     def test_banner_and_continuation_lines_allowed(self):
+        wide = (" 63a4a3b:\t64 48 8b 04 25 28 00 "
+                "\tmov    %fs:0x28,%rax")
+        after = " 63a4a44:\t48 89 44 24 08       \tmov    %rax,0x8(%rsp)"
         text = ("\n/path/hl-node:     file format elf64-x86-64\n\n"
                 "Disassembly of section .text:\n\n"
-                "00000000063a4a10 <sym+0x1>:\n"
-                + GOOD + "\n 63a4a42:\t00 00 \n" + NEXT + "\n")
-        self.assertEqual(walk.strict_lines(text), [GOOD, NEXT])
+                "00000000063a4a3b <sym+0x1>:\n"
+                + wide + "\n 63a4a42:\t00 00 \n" + after + "\n")
+        self.assertEqual(walk.strict_lines(text), [wide, after])
+        cont = [line for line in packet_text().splitlines()
+                if re.match(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$",
+                            line)]
+        self.assertEqual(len(cont), 6)
+        self.assertEqual(len(walk.strict_lines(packet_text())), 191)
+
+    def test_allowances_do_not_drop_appended_lines(self):
+        text = packet_text()
+        appended = [
+            " 63a4ce8:\te8 00 00 00 00 \n",
+            "Disassembly of section .text:\n",
+            "00000000063a4ce8 <bogus>:\n",
+            "/path/hl-node:     file format elf64-x86-64\n",
+            "\n",
+        ]
+        for line in appended:
+            with self.subTest(line=line):
+                with self.assertRaises(ValueError):
+                    walk.strict_lines(text + line)
+        repeated = text.replace(
+            "Disassembly of section .text:\n",
+            "Disassembly of section .text:\n"
+            "Disassembly of section .text:\n", 1)
+        self.assertNotEqual(repeated, text)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(repeated)
+        wrong_label = text.replace(
+            "00000000063a4a10 <", "00000000063a4a11 <", 1)
+        self.assertNotEqual(wrong_label, text)
+        with self.assertRaisesRegex(
+                ValueError, "label address .* does not match"):
+            walk.strict_lines(wrong_label)
+        mid_label = text.replace(
+            " 63a4a14:", "00000000063a4a14 <bogus>:\n 63a4a14:", 1)
+        self.assertNotEqual(mid_label, text)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(mid_label)
+        out_of_order = text.replace(
+            "Disassembly of section .text:\n\n00000000063a4a10",
+            "00000000063a4a10", 1).replace(
+            " 63a4a10:", "Disassembly of section .text:\n 63a4a10:", 1)
+        self.assertNotEqual(out_of_order, text)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(out_of_order)
+        wrong_cont = text.replace(
+            " 63a4a42:\t00 00 \n", " 63a4a43:\t00 00 \n", 1)
+        self.assertNotEqual(wrong_cont, text)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(wrong_cont)
+        blank_break = text.replace(
+            " 63a4a42:\t00 00 \n", "\n 63a4a42:\t00 00 \n", 1)
+        self.assertNotEqual(blank_break, text)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(blank_break)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(" 63a4a00:\t00 \n" + text)
+        with self.assertRaises(ValueError):
+            walk.strict_lines(
+                GOOD + "\n 63a4a14:\t00 \n"
+                " 63a4a15:\t57                   \tpush   %rdi\n")
+
+    def test_overlapping_address_refused(self):
+        with self.assertRaisesRegex(
+                ValueError, "inside preceding instruction"):
+            walk.strict_lines(packet_text()
+                              + " 63a4ce5:\t90\tnop\n")
 
     def test_malformed_extra_instruction_refused(self):
         # Regression: the old filter silently dropped each of these, so
@@ -85,6 +171,7 @@ class StrictLinesTest(unittest.TestCase):
             (PACKET / "records.json").read_text(encoding="utf-8"))
         self.assertIs(type(rec["census"]["strict"]), int)
         self.assertEqual(rec["census"]["strict"], 191)
+        self.assertEqual(rec["census"]["calls"], 6)
         self.assertEqual(rec["window"]["range"],
                          "0x63a4a10..0x63a4ce8")
         self.assertEqual(len((PACKET / (NAME + ".hex")).read_bytes()),
