@@ -115,5 +115,56 @@ class Crc32cExtendTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+def _pinned_constants_refused_1315():
+    # POLY rebound generated another CRC, TABLES/WINDOWS rebound
+    # attested other table addresses and code windows, extents rebound
+    # moved the extend/initializer bodies, DIGEST rebound moved the
+    # identity; any name deleted crashed raw or passed unchecked.
+    from tools import crc32c_extend115 as mod
+    names = ('DIGEST', 'POLY', 'FUNCTION_START', 'FUNCTION_END',
+             'INITIALIZER_START', 'INITIALIZER_END', 'FNPTR_SLOT',
+             'CASE_COUNT', 'CASE_SEED', 'TABLES', 'WINDOWS',
+             'BOUNDARY_LENGTHS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.crc32c_bitwise(0, b'123456789')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.TABLES = ()
+        try:
+            refused()
+        finally:
+            mod.TABLES = saved['TABLES']
+        del mod.POLY
+        try:
+            refused()
+        finally:
+            mod.POLY = saved['POLY']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.crc32c_bitwise(0, b'123456789') == 0xE3069283
+    assert mod.crc32c_bitwise(0, b'') == 0
+    assert len(mod.generated_tables()['T0']) == 256
+    assert mod.crc32c_extend(0, b'123456789',
+                               mod.generated_tables()) == 0xE3069283
+    assert mod.POLY == 0x82F63B78
+
+
+class PinnedConstantsRefused1315(unittest.TestCase):
+    def test_pinned_constants_refused_1315(self):
+        _pinned_constants_refused_1315()
+
 if __name__ == '__main__':
     unittest.main()
