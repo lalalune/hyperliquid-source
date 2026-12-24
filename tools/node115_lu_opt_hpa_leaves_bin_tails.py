@@ -71,8 +71,32 @@ JUMP_MNEMS = {
 }
 
 
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+
+
 def strict_count(lines):
-    return sum(1 for l in lines if STRICT_RE.match(l))
+    count = 0
+    prev = None
+    for line in lines:
+        line = line.rstrip("\n")
+        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+                or _OBJDUMP_CONT_RE.match(line):
+            continue
+        if not STRICT_RE.match(line):
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % (line,))
+        addr = int(line.split(":", 1)[0], 16)
+        if prev is not None and addr <= prev:
+            raise ValueError(
+                "objdump exhibit addresses not strictly increasing: "
+                "%#x after %#x" % (addr, prev))
+        prev = addr
+        count += 1
+    return count
 
 
 def strip_header(lines):
