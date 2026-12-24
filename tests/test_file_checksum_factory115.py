@@ -132,5 +132,55 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(m, field, saved)
 
+
+
+import unittest as _unittest_1945
+def _pinned_constants_refused_1945():
+    # WORD0 rebound to 0 rejected the correct name; EXPECTED_NAME
+    # deleted was never read by the model arm.
+    from tools import file_checksum_factory115 as mod
+    names = ('EXPECTED_NAME', 'NAME_LENGTH', 'WORD0', 'WORD1', 'TAIL',
+             'OBJECT_SIZE', 'VTABLE_ADDRESS_POINT',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.create(b'FileChecksumCrc32c')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.WORD0 = 0
+        try:
+            refused()
+        finally:
+            mod.WORD0 = saved['WORD0']
+        del mod.EXPECTED_NAME
+        try:
+            refused()
+        finally:
+            mod.EXPECTED_NAME = saved['EXPECTED_NAME']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.create(b'FileChecksumCrc32c') is True
+    assert mod.create(b'FileChecksumCrc32d') is False
+    assert mod.create(b'') is True
+    layout = mod.init_object()
+    assert layout['vptr'] == 0x64d7970
+    assert layout['object_size'] == 0x30
+
+
+
+class PinnedConstantsRefused1945(_unittest_1945.TestCase):
+    def test_pinned_constants_refused_1945(self):
+        _pinned_constants_refused_1945()
+
 if __name__ == '__main__':
     unittest.main()
