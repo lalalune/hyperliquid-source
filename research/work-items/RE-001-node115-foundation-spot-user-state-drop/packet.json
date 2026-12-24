@@ -1,0 +1,19 @@
+{
+ "id": "i3906-spot-user-state-drop",
+ "configurations": [
+  {
+   "name": "units16",
+   "units": 16
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "drop_in_place.*Option.*SpotUserState",
+   "label": "core::ptr::drop_in_place::<Option<SpotUserState>> (b L1Map 32-B rows, D L1Map 24-B rows; None = 0x8000000000000001 at +0) [layout stand-in row types]",
+   "component": "foundation",
+   "dependency": "rust-core"
+  }
+ ],
+ "offset_data": true,
+ "shard": "research/byte-windows/foundation-spot-user-state-drop.json"
+}

@@ -53,3 +53,9 @@ for x in cached-fee-state indexed-fee-credit reward-rows reward-writer; do
     rm -rf $O/obj/$x; COLLECT=$O/obj/$x python3 -B $W/RE-004-node115-$x/verify.py > $O/obj/$x.log 2>&1
     echo "$x rc=$? objects=$(ls $O/obj/$x 2>/dev/null | wc -l)"; feed $x $O/obj/$x
 done
+mkdir -p $O/exact
+for x in perp-quote spot-quote register-referrer; do
+    CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --offline \
+        --manifest-path $W/RE-004-node115-fees-$x-exact/harness/Cargo.toml --target-dir $O/exact/$x > $O/exact/$x.log 2>&1
+    echo "$x rc=$?"; feed $x-exact $O/exact/$x/release
+done
