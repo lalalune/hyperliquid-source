@@ -55,3 +55,5 @@ Static only. Every number below is in offline.log or in windows.json.
     DEDUP_OUT=BUILD python3 research/work-items/RE-001-node115-dedup-iter-drops-p02/match.py --build --match --check
     bash research/work-items/RE-001-node115-dedup-iter-drops-p02/controls.sh BUILD   (rewrites windows.json; run the line above after it)
     python3 tools/run_tests.py --only test_dedup_iter_drops_p02_115.py
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x1c5a1b0, 0x1c5a210, 0x1c5b150, 0x1c5b380 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.

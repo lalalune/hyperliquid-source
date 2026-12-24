@@ -96,3 +96,5 @@ make verify catalogue-check
 Use `--generate` to refresh the packet and `--register` to register
 through register_census_delta and move each row to its dependency
 shard. Run `make catalogue` after registration.
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x27755c0 (now in dep-rust-core-02.json, written by census.py --register) are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.

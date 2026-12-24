@@ -44,3 +44,5 @@ bash build.sh OUT1 && bash build.sh OUT2
 python3 census.py --write OUT1 OUT2
 python3 census.py
 ```
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x1c57de0, 0x34a74b0, 0x4c2d500 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
