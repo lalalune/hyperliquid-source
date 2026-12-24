@@ -212,3 +212,44 @@ def test_exact_source_and_deque_shapes():
         else:
             raise AssertionError("foreign holder accepted")
 
+def test_pinned_constants_refused_0845():
+    # MAX_SIZE rebound to 0 made map growth throw BadAlloc for a 1-slot
+    # map; CHUNK_SLOTS rebound changed the accepted chunk shape and size
+    # math; guard/PLT/chunk-byte constants rebound spelled other callees
+    # and sizes in the trace; any name deleted crashed raw or passed
+    # silently. The names could be rebound or deleted unchecked.
+    from tools import drain_append_527a0_115 as mod
+    names = ('CHUNK_SLOTS', 'CHUNK_BYTES', 'MAX_SIZE', 'GUARD', 'PLT_NEW',
+             'PLT_DELETE', 'PLT_MEMMOVE', 'INLINE_CAPACITY', 'MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.map_growth_slots(1)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MAX_SIZE = 0
+        try:
+            refused()
+        finally:
+            mod.MAX_SIZE = saved['MAX_SIZE']
+        del mod.CHUNK_SLOTS
+        try:
+            refused()
+        finally:
+            mod.CHUNK_SLOTS = saved['CHUNK_SLOTS']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.CHUNK_SLOTS == 64
+    assert mod.MAX_SIZE == 0xfffffffffffffff
+    assert mod.map_growth_slots(0) == 3
+    assert mod.map_growth_slots(1) == 4
