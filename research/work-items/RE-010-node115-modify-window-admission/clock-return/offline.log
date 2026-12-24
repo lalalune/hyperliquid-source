@@ -1,0 +1,194 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+001e2a5c 000000000000002c 001e2a60 FDE cie=00000000 pc=000000000420bdc0..000000000420bfab
+006b41b4 0000000000000050 0031da8c FDE cie=0039672c pc=0000000005591630..0000000005591cd3
+00000000064e5130  0000000000000008 R_X86_64_RELATIVE                         420bdc0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000055916f4:
+ 55916f4:	49 89 c6             	mov    r14,rax
+ 55916f7:	49 8b 94 24 28 07 00 00 	mov    rdx,QWORD PTR [r12+0x728]
+ 55916ff:	49 8b 8c 24 30 07 00 00 	mov    rcx,QWORD PTR [r12+0x730]
+ 5591707:	4d 8b bc 24 38 07 00 00 	mov    r15,QWORD PTR [r12+0x738]
+ 559170f:	49 8b ac 24 40 07 00 00 	mov    rbp,QWORD PTR [r12+0x740]
+ 5591717:	48 8d b4 24 d0 00 00 00 	lea    rsi,[rsp+0xd0]
+ 559171f:	48 89 c7             	mov    rdi,rax
+ 5591722:	ff 15 08 3a f5 00    	call   QWORD PTR [rip+0xf53a08]        # 64e5130
+ 5591728:	89 c3                	mov    ebx,eax
+ 559172a:	4c 89 f7             	mov    rdi,r14
+ 559172d:	48 83 c7 18          	add    rdi,0x18
+ 5591731:	48 8d b4 24 d0 00 00 00 	lea    rsi,[rsp+0xd0]
+ 5591739:	4c 89 fa             	mov    rdx,r15
+ 559173c:	48 89 e9             	mov    rcx,rbp
+ 559173f:	ff 15 eb 39 f5 00    	call   QWORD PTR [rip+0xf539eb]        # 64e5130
+ 5591745:	08 c3                	or     bl,al
+ 5591747:	0f 84 14 01 00 00    	je     5591861
+ 559174d:	49 8b 46 30          	mov    rax,QWORD PTR [r14+0x30]
+ 5591751:	48 ff c0             	inc    rax
+ 5591754:	48 c7 c1 ff ff ff ff 	mov    rcx,0xffffffffffffffff
+ 559175b:	48 0f 44 c1          	cmove  rax,rcx
+ 559175f:	49 89 46 30          	mov    QWORD PTR [r14+0x30],rax
+ 5591763:	49 8b 84 24 18 16 00 00 	mov    rax,QWORD PTR [r12+0x1618]
+ 559176b:	48 ff c0             	inc    rax
+ 559176e:	48 0f 44 c1          	cmove  rax,rcx
+ 5591772:	49 89 84 24 18 16 00 00 	mov    QWORD PTR [r12+0x1618],rax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000420bdc0:
+ 420bdc0:	55                   	push   rbp
+ 420bdc1:	41 56                	push   r14
+ 420bdc3:	53                   	push   rbx
+ 420bdc4:	49 89 d0             	mov    r8,rdx
+ 420bdc7:	44 8b 4f 08          	mov    r9d,DWORD PTR [rdi+0x8]
+ 420bdcb:	8b 47 0c             	mov    eax,DWORD PTR [rdi+0xc]
+ 420bdce:	8b 57 10             	mov    edx,DWORD PTR [rdi+0x10]
+ 420bdd1:	44 89 cb             	mov    ebx,r9d
+ 420bdd4:	c1 fb 0d             	sar    ebx,0xd
+ 420bdd7:	44 8d 53 ff          	lea    r10d,[rbx-0x1]
+ 420bddb:	45 31 db             	xor    r11d,r11d
+ 420bdde:	85 db                	test   ebx,ebx
+ 420bde0:	7f 28                	jg     420be0a
+ 420bde2:	41 bb 01 00 00 00    	mov    r11d,0x1
+ 420bde8:	41 29 db             	sub    r11d,ebx
+ 420bdeb:	4d 69 db 1f 85 eb 51 	imul   r11,r11,0x51eb851f
+ 420bdf2:	49 c1 eb 27          	shr    r11,0x27
+ 420bdf6:	41 ff c3             	inc    r11d
+ 420bdf9:	41 69 db 90 01 00 00 	imul   ebx,r11d,0x190
+ 420be00:	41 01 da             	add    r10d,ebx
+ 420be03:	45 69 db 4f c5 fd ff 	imul   r11d,r11d,0xfffdc54f
+ 420be0a:	41 c1 e9 04          	shr    r9d,0x4
+ 420be0e:	41 81 e1 ff 01 00 00 	and    r9d,0x1ff
+ 420be15:	45 01 d9             	add    r9d,r11d
+ 420be18:	45 69 da b5 05 00 00 	imul   r11d,r10d,0x5b5
+ 420be1f:	41 c1 fb 02          	sar    r11d,0x2
+ 420be23:	4d 63 d2             	movsxd r10,r10d
+ 420be26:	4d 69 d2 1f 85 eb 51 	imul   r10,r10,0x51eb851f
+ 420be2d:	4c 89 d3             	mov    rbx,r10
+ 420be30:	48 c1 eb 3f          	shr    rbx,0x3f
+ 420be34:	49 c1 fa 25          	sar    r10,0x25
+ 420be38:	41 01 da             	add    r10d,ebx
+ 420be3b:	45 29 d1             	sub    r9d,r10d
+ 420be3e:	41 c1 fa 02          	sar    r10d,0x2
+ 420be42:	45 01 d9             	add    r9d,r11d
+ 420be45:	45 01 d1             	add    r9d,r10d
+ 420be48:	41 81 c1 c5 06 f5 ff 	add    r9d,0xfff506c5
+ 420be4f:	4d 63 c9             	movsxd r9,r9d
+ 420be52:	4d 69 c9 80 51 01 00 	imul   r9,r9,0x15180
+ 420be59:	49 01 c1             	add    r9,rax
+ 420be5c:	89 d0                	mov    eax,edx
+ 420be5e:	48 69 c0 83 de 1b 43 	imul   rax,rax,0x431bde83
+ 420be65:	48 c1 e8 32          	shr    rax,0x32
+ 420be69:	49 69 d1 e8 03 00 00 	imul   rdx,r9,0x3e8
+ 420be70:	48 01 c2             	add    rdx,rax
+ 420be73:	31 c0                	xor    eax,eax
+ 420be75:	48 85 d2             	test   rdx,rdx
+ 420be78:	48 0f 4f c2          	cmovg  rax,rdx
+ 420be7c:	48 89 c2             	mov    rdx,rax
+ 420be7f:	4c 09 c2             	or     rdx,r8
+ 420be82:	48 c1 ea 20          	shr    rdx,0x20
+ 420be86:	74 0a                	je     420be92
+ 420be88:	31 d2                	xor    edx,edx
+ 420be8a:	49 f7 f0             	div    r8
+ 420be8d:	49 89 c1             	mov    r9,rax
+ 420be90:	eb 08                	jmp    420be9a
+ 420be92:	31 d2                	xor    edx,edx
+ 420be94:	41 f7 f0             	div    r8d
+ 420be97:	41 89 c1             	mov    r9d,eax
+ 420be9a:	44 8b 16             	mov    r10d,DWORD PTR [rsi]
+ 420be9d:	8b 46 04             	mov    eax,DWORD PTR [rsi+0x4]
+ 420bea0:	8b 56 08             	mov    edx,DWORD PTR [rsi+0x8]
+ 420bea3:	45 89 d6             	mov    r14d,r10d
+ 420bea6:	41 c1 fe 0d          	sar    r14d,0xd
+ 420beaa:	45 8d 5e ff          	lea    r11d,[r14-0x1]
+ 420beae:	31 db                	xor    ebx,ebx
+ 420beb0:	45 85 f6             	test   r14d,r14d
+ 420beb3:	7f 24                	jg     420bed9
+ 420beb5:	bb 01 00 00 00       	mov    ebx,0x1
+ 420beba:	44 29 f3             	sub    ebx,r14d
+ 420bebd:	48 69 db 1f 85 eb 51 	imul   rbx,rbx,0x51eb851f
+ 420bec4:	48 c1 eb 27          	shr    rbx,0x27
+ 420bec8:	ff c3                	inc    ebx
+ 420beca:	69 eb 90 01 00 00    	imul   ebp,ebx,0x190
+ 420bed0:	41 01 eb             	add    r11d,ebp
+ 420bed3:	69 db 4f c5 fd ff    	imul   ebx,ebx,0xfffdc54f
+ 420bed9:	41 c1 ea 04          	shr    r10d,0x4
+ 420bedd:	41 81 e2 ff 01 00 00 	and    r10d,0x1ff
+ 420bee4:	41 01 da             	add    r10d,ebx
+ 420bee7:	41 69 db b5 05 00 00 	imul   ebx,r11d,0x5b5
+ 420beee:	c1 fb 02             	sar    ebx,0x2
+ 420bef1:	4d 63 db             	movsxd r11,r11d
+ 420bef4:	4d 69 db 1f 85 eb 51 	imul   r11,r11,0x51eb851f
+ 420befb:	4d 89 de             	mov    r14,r11
+ 420befe:	49 c1 ee 3f          	shr    r14,0x3f
+ 420bf02:	49 c1 fb 25          	sar    r11,0x25
+ 420bf06:	45 01 f3             	add    r11d,r14d
+ 420bf09:	45 29 da             	sub    r10d,r11d
+ 420bf0c:	41 c1 fb 02          	sar    r11d,0x2
+ 420bf10:	41 01 da             	add    r10d,ebx
+ 420bf13:	45 01 da             	add    r10d,r11d
+ 420bf16:	41 81 c2 c5 06 f5 ff 	add    r10d,0xfff506c5
+ 420bf1d:	4d 63 d2             	movsxd r10,r10d
+ 420bf20:	4d 69 d2 80 51 01 00 	imul   r10,r10,0x15180
+ 420bf27:	49 01 c2             	add    r10,rax
+ 420bf2a:	89 d0                	mov    eax,edx
+ 420bf2c:	48 69 c0 83 de 1b 43 	imul   rax,rax,0x431bde83
+ 420bf33:	48 c1 e8 32          	shr    rax,0x32
+ 420bf37:	49 69 d2 e8 03 00 00 	imul   rdx,r10,0x3e8
+ 420bf3e:	48 01 c2             	add    rdx,rax
+ 420bf41:	31 c0                	xor    eax,eax
+ 420bf43:	48 85 d2             	test   rdx,rdx
+ 420bf46:	48 0f 4f c2          	cmovg  rax,rdx
+ 420bf4a:	48 89 c2             	mov    rdx,rax
+ 420bf4d:	4c 09 c2             	or     rdx,r8
+ 420bf50:	48 c1 ea 20          	shr    rdx,0x20
+ 420bf54:	74 3f                	je     420bf95
+ 420bf56:	31 d2                	xor    edx,edx
+ 420bf58:	49 f7 f0             	div    r8
+ 420bf5b:	48 8d 57 08          	lea    rdx,[rdi+0x8]
+ 420bf5f:	41 b8 01 00 00 00    	mov    r8d,0x1
+ 420bf65:	49 39 c1             	cmp    r9,rax
+ 420bf68:	72 11                	jb     420bf7b
+ 420bf6a:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 420bf6d:	48 ff c0             	inc    rax
+ 420bf70:	49 c7 c0 ff ff ff ff 	mov    r8,0xffffffffffffffff
+ 420bf77:	4c 0f 45 c0          	cmovne r8,rax
+ 420bf7b:	4c 89 07             	mov    QWORD PTR [rdi],r8
+ 420bf7e:	8b 46 08             	mov    eax,DWORD PTR [rsi+0x8]
+ 420bf81:	89 42 08             	mov    DWORD PTR [rdx+0x8],eax
+ 420bf84:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 420bf87:	48 89 02             	mov    QWORD PTR [rdx],rax
+ 420bf8a:	49 39 c8             	cmp    r8,rcx
+ 420bf8d:	0f 96 c0             	setbe  al
+ 420bf90:	5b                   	pop    rbx
+ 420bf91:	41 5e                	pop    r14
+ 420bf93:	5d                   	pop    rbp
+ 420bf94:	c3                   	ret
+ 420bf95:	31 d2                	xor    edx,edx
+ 420bf97:	41 f7 f0             	div    r8d
+ 420bf9a:	48 8d 57 08          	lea    rdx,[rdi+0x8]
+ 420bf9e:	41 b8 01 00 00 00    	mov    r8d,0x1
+ 420bfa4:	49 39 c1             	cmp    r9,rax
+ 420bfa7:	73 c1                	jae    420bf6a
+ 420bfa9:	eb d0                	jmp    420bf7b
+0000000000000000 00000000000001eb T _ZN6window7advance17h509ae365c4ceb421E
+f43b0d0b4339821beb49c60c28f307cfda1aad5205e560bb9b684575b05caf50  src/node115-base/src/bucket_guard/period_counter.rs
+target 491 b6ff1ccc09ddb941a1b3bd88600c4aca7f4c0a87ebe72168fd98e904aa148990 554156534989d0448b4f088b470c8b57104489cbc1fb0d448d53ff4531db85db7f2841bb010000004129db4d69db1f85eb5149c1eb2741ffc34169db900100004101da4569db4fc5fdff41c1e9044181e1ff0100004501d94569dab505000041c1fb024d63d24d69d21f85eb514c89d348c1eb3f49c1fa254101da4529d141c1fa024501d94501d14181c1c506f5ff4d63c94d69c9805101004901c189d04869c083de1b4348c1e8324969d1e80300004801c231c04885d2480f4fc24889c24c09c248c1ea20740a31d249f7f04989c1eb0831d241f7f04189c1448b168b46048b56084589d641c1fe0d458d5eff31db4585f67f24bb010000004429f34869db1f85eb5148c1eb27ffc369eb900100004101eb69db4fc5fdff41c1ea044181e2ff0100004101da4169dbb5050000c1fb024d63db4d69db1f85eb514d89de49c1ee3f49c1fb254501f34529da41c1fb024101da4501da4181c2c506f5ff4d63d24d69d2805101004901c289d04869c083de1b4348c1e8324969d2e80300004801c231c04885d2480f4fc24889c24c09c248c1ea20743f31d249f7f0488d570841b8010000004939c17211488b0748ffc049c7c0ffffffff4c0f45c04c89078b4608894208488b064889024939c80f96c05b415e5dc331d241f7f0488d570841b8010000004939c173c1ebd0
+advance 491 b6ff1ccc09ddb941a1b3bd88600c4aca7f4c0a87ebe72168fd98e904aa148990 554156534989d0448b4f088b470c8b57104489cbc1fb0d448d53ff4531db85db7f2841bb010000004129db4d69db1f85eb5149c1eb2741ffc34169db900100004101da4569db4fc5fdff41c1e9044181e1ff0100004501d94569dab505000041c1fb024d63d24d69d21f85eb514c89d348c1eb3f49c1fa254101da4529d141c1fa024501d94501d14181c1c506f5ff4d63c94d69c9805101004901c189d04869c083de1b4348c1e8324969d1e80300004801c231c04885d2480f4fc24889c24c09c248c1ea20740a31d249f7f04989c1eb0831d241f7f04189c1448b168b46048b56084589d641c1fe0d458d5eff31db4585f67f24bb010000004429f34869db1f85eb5148c1eb27ffc369eb900100004101eb69db4fc5fdff41c1ea044181e2ff0100004101da4169dbb5050000c1fb024d63db4d69db1f85eb514d89de49c1ee3f49c1fb254501f34529da41c1fb024101da4501da4181c2c506f5ff4d63d24d69d2805101004901c289d04869c083de1b4348c1e8324969d2e80300004801c231c04885d2480f4fc24889c24c09c248c1ea20743f31d249f7f0488d570841b8010000004939c17211488b0748ffc049c7c0ffffffff4c0f45c04c89078b4608894208488b064889024939c80f96c05b415e5dc331d241f7f0488d570841b8010000004939c173c1ebd0
+two builds, 491/491 raw equal, masks none
+foundation rebuild 490 068f4d569a90cd47cbf35d0b08d637029aa1df10bbe149b98e7e8907df08fe25 554156534989d0448b4f088b470c8b57104489cbc1fb0d448d53ff4531db85db7f2841bb010000004129db4d69db1f85eb5149c1eb2741ffc34169db900100004101da4569db4fc5fdff41c1e9044181e1ff0100004501d94569dab505000041c1fb024d63d24d69d21f85eb514c89d348c1eb3f49c1fa254101da4529d141c1fa024501d94501d14181c1c506f5ff4d63c94d69c9805101004901c189d04869c083de1b4348c1e8324969d1e80300004801c231c04885d2480f4fc24889c24c09c248c1ea20740a31d249f7f04989c1eb0831d241f7f04189c1448b168b46048b56084589d641c1fe0d458d5eff31db4585f67f24bb010000004429f34869db1f85eb5148c1eb27ffc369eb900100004101eb69db4fc5fdff41c1ea044181e2ff0100004101da4169dbb5050000c1fb024d63db4d69db1f85eb514d89de49c1ee3f49c1fb254501f34529da41c1fb024101da4501da4181c2c506f5ff4d63d24d69d2805101004901c289d04869c083de1b4348c1e8324969d2e80300004801c231c04885d2480f4fc24889c24c09c248c1ea20744331d249f7f0ba010000004939c172114c8b0749ffc048c7c2ffffffff490f45d04889174c39c872104883c7088b4608894708488b064889074839ca0f96c05b415e5dc331d241f7f0ba010000004939c173bdebcc equal False
+timestamp destination mutation rejected
+ms=120000 allowed=true counts=[1, 1] charged=1
+ms=120000 allowed=true counts=[2, 2] charged=2
+ms=60000 allowed=false counts=[3, 3] charged=2
+ms=120000 allowed=true counts=[1, 1] charged=3
+paired transitions 576 passed
