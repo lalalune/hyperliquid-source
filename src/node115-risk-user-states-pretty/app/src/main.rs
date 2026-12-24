@@ -2,6 +2,14 @@
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
+    let gx = std::hint::black_box(0usize) as *const book::gpx::GpState;
+    if !gx.is_null() {
+        println!("{}", book::write_gpx(unsafe { &*gx }));
+    }
+    let gc = std::hint::black_box(0usize) as *const book::gpx::GpxCompany;
+    if !gc.is_null() {
+        println!("{}", book::write_gpx_company(unsafe { &*gc }));
+    }
     let nz = std::hint::black_box(0usize) as *const book::nz_company::NzCompany;
     if !nz.is_null() {
         println!("{}", book::write_nz_company(unsafe { &*nz }));
