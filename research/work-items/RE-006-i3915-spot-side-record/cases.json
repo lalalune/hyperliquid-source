@@ -1,0 +1,55 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "spot-side",
+   "cargo": [
+    "--bin",
+    "spot-side"
+   ],
+   "units": 1
+  }
+ },
+ "bindings": {
+  "^_RINvCs[0-9A-Za-z]+_9spot_side6chargeKh2_ECs[0-9A-Za-z]+_9spot_side(\\.llvm\\.\\d+)?$": "0x2bbfd50",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN9spot_side5state6totals17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x46de680",
+  "^_ZN9spot_side5state7DEFAULT17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fd958",
+  "^_ZN9spot_side5state9state_get17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4716cc0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy"
+ },
+ "cases": [
+  {
+   "address": "0x22efa60",
+   "symbol": "^_RINvCs[0-9A-Za-z]+_9spot_side5buildKh2_EB2_$",
+   "component": "orderbook",
+   "label": "Spot fill: record of one participant (balances before, order id, client id, builder, priority fee), instance called by 0x23f0a80",
+   "bindings": {
+    "^_ZN58_\\$LT\\$spot_side\\.\\.Error\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2308120"
+   }
+  },
+  {
+   "address": "0x50bd800",
+   "symbol": "^_ZN9spot_side5build17h[0-9a-f]{16}E$",
+   "component": "orderbook",
+   "label": "Spot fill: record of one participant (balances before, order id, client id, builder, priority fee), instance called by 0x5905cf0",
+   "bindings": {
+    "^_ZN9spot_side6charge17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57cc7e0",
+    "^_ZN58_\\$LT\\$spot_side\\.\\.Error\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50f0280"
+   }
+  },
+  {
+   "address": "0x50be510",
+   "symbol": "^_ZN9spot_side5build17h[0-9a-f]{16}E$",
+   "component": "orderbook",
+   "label": "Spot fill: record of one participant (balances before, order id, client id, builder, priority fee), instance called by 0x590da50",
+   "bindings": {
+    "^_ZN9spot_side6charge17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57cd2c0",
+    "^_ZN58_\\$LT\\$spot_side\\.\\.Error\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50f0280"
+   }
+  }
+ ]
+}
