@@ -28,6 +28,7 @@ const STOP: u8 = 0x00;
 const ADD: u8 = 0x01;
 const SUB: u8 = 0x03;
 const LT: u8 = 0x10;
+const GT: u8 = 0x11;
 const EQ: u8 = 0x14;
 const ISZERO: u8 = 0x15;
 const AND: u8 = 0x16;
@@ -166,8 +167,8 @@ pub fn build_core_writer_bytecode() -> Vec<u8> {
     a.op(CALLVALUE);
     a.jumpi(revert_lbl);
 
-    // Need at least 4-byte selector
-    a.push1(4);
+    // Need the 4-byte selector plus the ABI offset word.
+    a.push1(36);
     a.op(CALLDATASIZE);
     a.op(LT);
     a.jumpi(revert_lbl);
@@ -182,21 +183,69 @@ pub fn build_core_writer_bytecode() -> Vec<u8> {
     a.op(ISZERO);
     a.jumpi(revert_lbl);
 
-    // Copy calldata[4..] to mem[0..len], where len = CALLDATASIZE - 4
+    // Decode the `bytes` argument instead of copying calldata verbatim:
+    // a valid non-canonical offset (e.g. 64) must still emit the canonical
+    // RawAction log the block scan accepts, and truncated arguments revert
+    // like the Solidity ABI decoder instead of logging malformed bytes.
     a.push1(4);
+    a.op(CALLDATALOAD); // [offset]
+    // The length word at 4 + offset must fit: offset <= CALLDATASIZE - 36.
+    a.op(DUP1);
+    a.push1(36);
     a.op(CALLDATASIZE);
-    a.op(SUB); // [len]
-    a.op(DUP1); // [len, len]
-    a.push1(4); // [4, len, len]
-    a.push1(0); // [0, 4, len, len]
-    a.op(CALLDATACOPY); // [len]
+    a.op(SUB);
+    a.op(SWAP1);
+    a.op(GT);
+    a.jumpi(revert_lbl); // [offset]
+    // len = CALLDATALOAD(4 + offset)
+    a.op(DUP1);
+    a.push1(4);
+    a.op(ADD);
+    a.op(CALLDATALOAD); // [len, offset]
+    // The data at 36 + offset must fit: len <= CALLDATASIZE - 36 - offset.
+    a.op(DUP1);
+    a.op(DUP3);
+    a.push1(36);
+    a.op(ADD);
+    a.op(CALLDATASIZE);
+    a.op(SUB);
+    a.op(SWAP1);
+    a.op(GT);
+    a.jumpi(revert_lbl); // [len, offset]
 
-    // LOG2(offset=0, size=len, topic0=RAW_ACTION_TOPIC, topic1=CALLER)
-    a.op(CALLER); // [caller, len]
-    a.push32(raw_action_topic()); // [topic0, caller, len]
-    a.op(DUP3); // [len, topic0, caller, len]
-    a.push1(0); // [0, len, topic0, caller, len]
-    a.op(LOG2); // [len]
+    // Canonical log data: mem[0..32] = 32, mem[32..64] = len, then the
+    // argument bytes (memory past them is zero, supplying ABI padding).
+    a.push1(32);
+    a.push1(0);
+    a.op(MSTORE);
+    a.op(DUP1);
+    a.push1(32);
+    a.op(MSTORE); // [len, offset]
+    a.op(DUP1);
+    a.op(DUP3);
+    a.push1(36);
+    a.op(ADD);
+    a.push1(64);
+    a.op(CALLDATACOPY); // [len, offset]
+
+    // LOG2(offset=0, size=64 + ceil32(len), topic0=RAW_ACTION_TOPIC, topic1=CALLER)
+    a.push1(31);
+    a.op(ADD);
+    a.push32([
+        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+        0xff, 0xe0,
+    ]);
+    a.op(AND);
+    a.push1(64);
+    a.op(ADD);
+    a.op(SWAP1);
+    a.op(POP); // [log_len]
+    a.op(CALLER); // [caller, log_len]
+    a.push32(raw_action_topic()); // [topic0, caller, log_len]
+    a.op(DUP3); // [log_len, topic0, caller, log_len]
+    a.push1(0); // [0, log_len, topic0, caller, log_len]
+    a.op(LOG2); // [log_len]
     a.op(POP);
     a.op(STOP);
 
