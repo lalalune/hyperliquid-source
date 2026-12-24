@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
 | Node code matched | 23.0 of 26.7 MB | **86%** |
-| All code matched, including libraries | 75.4 of 83.7 MB | 90% |
+| All code matched, including libraries | 75.5 of 83.7 MB | 90% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -65,20 +65,20 @@ masking linked addresses. Another 4.5 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,577 of 4,660 | 4,943 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **92%** | 6,387 of 6,600 | 5,069 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **91%** | 417 of 434 | 478 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **89%** | 969 of 1,013 | 1,121 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,579 of 4,662 | 4,946 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **92%** | 6,387 of 6,599 | 5,066 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 417 of 432 | 475 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **89%** | 971 of 1,015 | 1,124 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **87%** | 354 of 375 | 432 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **87%** | 221 of 237 | 384 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 576 of 602 | 974 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **85%** | 126 of 142 | 112 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage) | **86%** | 126 of 141 | 111 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **84%** | 703 of 742 | 834 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 684 of 709 | 1,138 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 594 of 629 | 1,213 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **82%** | 2,375 of 2,441 | 1,284 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **80%** | 232 of 245 | 156 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **79%** | 935 of 1,013 | 912 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **79%** | 936 of 1,014 | 914 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **78%** | 1,579 of 1,694 | 2,523 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 588 of 684 | 968 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **73%** | 604 of 672 | 442 KB |
