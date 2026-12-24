@@ -41,8 +41,22 @@ def _s32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width the 0x5f132c0 gate compares the linked
+    # record value at against the sign-extended own value before tail-
+    # delegating to the 0x5f132a0 compare: rebound or deleted, another
+    # link width passed as the recorded gate.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
+    _pinned_constants()
     _exact_dict(record, "record", ("flag", "value"))
     flag = _exact_int(record["flag"], "flag") & 0xFF
     value = _s32(_exact_int(record["value"], "value"))
@@ -57,6 +71,7 @@ def flag_compare(record):
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
+    _pinned_constants()
     _exact_dict(record, "record", ("link_value", "value"))
     link_value = record["link_value"]
     if link_value is None:
@@ -69,6 +84,7 @@ def gate(record):
 
 def getter(record):
     """The 0x5eeb460 getter: (stored_byte, return_value)."""
+    _pinned_constants()
     return flag_compare(record) & 0xFF, 1
 
 
