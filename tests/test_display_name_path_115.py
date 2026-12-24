@@ -326,5 +326,55 @@ class Surrogate1045Test(unittest.TestCase):
         for data in ('\ud800', bytearray(), None):
             with self.assertRaisesRegex(ValueError, "exact bytes"):
                 evidence.generate(data, evidence.Path('out'))
+
+
+class PinnedConstants0745Test(unittest.TestCase):
+    def test_pinned_constants_refused_0745(self):
+        # DIGEST rebound to another image hash made verify_digest accept
+        # that image and spelled the rebound digest in the evidence;
+        # empty WINDOWS skipped every hashed-window check and empty
+        # EDGES/INDIRECTS every edge check, so a patched image generated
+        # clean; FUNCTIONS/SWITCHES/NAME_TABLES/SLOTS rebound framed
+        # other routines or read other tables and slots. The names could
+        # be rebound or deleted unchecked.
+        pass  # tables are plain tuples here
+        names = ('DIGEST', 'FUNCTIONS', 'WINDOWS', 'EDGES', 'SWITCHES',
+                 'NAME_TABLES', 'SLOTS', 'INDIRECTS')
+        saved = {name: getattr(evidence, name) for name in names}
+        try:
+            for field in names:
+                setattr(evidence, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        evidence.generate(b'', evidence.Path('out'))
+                finally:
+                    setattr(evidence, field, saved[field])
+            evidence.WINDOWS = ()
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    evidence.generate(b'', evidence.Path('out'))
+            finally:
+                evidence.WINDOWS = saved['WINDOWS']
+            del evidence.DIGEST
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    evidence.generate(b'', evidence.Path('out'))
+            finally:
+                evidence.DIGEST = saved['DIGEST']
+        finally:
+            for name, value in saved.items():
+                setattr(evidence, name, value)
+        self.assertEqual(
+            evidence.DIGEST,
+            'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+        self.assertEqual(evidence.NAME_TABLES,
+                         (0x644cc40, 0x6467f98, 0x649bac8))
+        self.assertEqual(evidence.FUNCTIONS[0],
+                         ('action_router', 0x2bda7c0))
+
+
 if __name__ == '__main__':
     unittest.main()
