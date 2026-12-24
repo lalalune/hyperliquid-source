@@ -1,4 +1,4 @@
-"""Cargo feature witnesses for serde_json and clap in node 115 reproduce from the ELF (Refs 11389)."""
+"""Cargo feature witnesses for serde_json, clap and tokio in node 115 reproduce from the ELF (Refs 11389)."""
 import subprocess
 import sys
 import unittest
@@ -22,6 +22,7 @@ class FeatureWitnesses115Test(unittest.TestCase):
         self.assertEqual(rows[('serde_json', 'raw_value')], 'on')
         self.assertEqual(rows[('clap 2.34.0', 'suggestions')], 'off')
         self.assertEqual(rows[('clap 2.34.0', 'color')], 'off')
+        self.assertEqual(rows[('tokio 1.53.1', 'parking_lot')], 'on')
 
 
 if __name__ == '__main__':
