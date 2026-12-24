@@ -337,7 +337,132 @@ def _u64(data, off):
     return struct.unpack_from('<Q', data, off)[0]
 
 
+def _pinned(name, expected):
+    # POLY is the CRC32C polynomial extend_bitwise folds with,
+    # MASK_CONST/MASK_SUB_IMMEDIATE/MASK_SUB_SITE the RocksDB mask
+    # addend and its subtraction site, P1_32..P5_32/P1_64..P5_64/AVALANC
+    # HE_MUL/RRMXMX_MUL/EMPTY_HASH/SECRET_WORDS/C1_9TO16/C2_9TO16/BITFLI
+    # P_4TO8/BITFLIP_1TO3 the xxhash primes and secret words,
+    # MASK32/MASK64 the word bounds, FUNCTION_*/CRC32C_ARM_*/XXHASH_ARM_
+    # */MULMIX_*/XXHASH64_ARM_*/DEFAULT_ARM_*/EXTEND_STUB*/FNPTR_SLOT/XX
+    # H32_*/XXH64_*/XXH3_* the dispatcher and arm extents,
+    # CENSUS_BODY/XXH32_BODY/XXH64_BODY/XXH3_BODY/WINDOWS/DISPATCH the
+    # recorded bodies and dispatch table, CASE_COUNT/CASE_SEED/MAX_MULMI
+    # X_LEN/BOUNDARY_LENGTHS/BOUNDARY_LENGTHS_MULMIX the case plan and
+    # DIGEST the node #115 identity: rebound or deleted, another
+    # polynomial, prime or arm passed as the recorded checksum
+    # dispatcher.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('POLY', 0x82f63b78)
+    _pinned('MASK_CONST', 0xa282ead8)
+    _pinned('MASK_SUB_IMMEDIATE', 0x5d7d1528)
+    _pinned('MASK_SUB_SITE', 0x616bd29)
+    _pinned('MULMIX_IMUL', 0x6b9083d9)
+    _pinned('FUNCTION_START', 0x616bca0)
+    _pinned('FUNCTION_END', 0x616bd51)
+    _pinned('CRC32C_ARM_START', 0x616bd18)
+    _pinned('CRC32C_ARM_END', 0x616bd30)
+    _pinned('XXHASH_ARM_START', 0x616bcc8)
+    _pinned('XXHASH_ARM_END', 0x616bce0)
+    _pinned('MULMIX_ARM_START', 0x616bce0)
+    _pinned('MULMIX_ARM_END', 0x616bd18)
+    _pinned('XXHASH64_ARM_START', 0x616bd30)
+    _pinned('XXHASH64_ARM_END', 0x616bd48)
+    _pinned('DEFAULT_ARM_START', 0x616bd48)
+    _pinned('DEFAULT_ARM_END', 0x616bd51)
+    _pinned('EXTEND_STUB', 0x61c25f0)
+    _pinned('EXTEND_STUB_END', 0x61c25fa)
+    _pinned('FNPTR_SLOT', 0x6508908)
+    _pinned('XXH32_START', 0x61da8b0)
+    _pinned('XXH32_END', 0x61daa52)
+    _pinned('XXH64_START', 0x61dae20)
+    _pinned('XXH64_END', 0x61db121)
+    _pinned('XXH3_START', 0x61db650)
+    _pinned('XXH3_END', 0x61db93a)
+    _pinned('CASE_COUNT', 0x960)
+    _pinned('CASE_SEED', 0x13528f5)
+    _pinned('MAX_MULMIX_LEN', 0x11)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('P1_32', 0x9e3779b1)
+    _pinned('P2_32', 0x85ebca77)
+    _pinned('P3_32', 0xc2b2ae3d)
+    _pinned('P4_32', 0x27d4eb2f)
+    _pinned('P5_32', 0x165667b1)
+    _pinned('P1_64', 0x9e3779b185ebca87)
+    _pinned('P2_64', 0xc2b2ae3d27d4eb4f)
+    _pinned('P3_64', 0x165667b19e3779f9)
+    _pinned('P4_64', 0x85ebca77c2b2ae63)
+    _pinned('P5_64', 0x27d4eb2f165667c5)
+    _pinned('AVALANCHE_MUL', 0x165667919e3779f9)
+    _pinned('RRMXMX_MUL', 0x9fb21c651e98df25)
+    _pinned('EMPTY_HASH', 0x2d06800538d394c2)
+    _pinned('SECRET_WORDS', (13712233961653862072,
+ 2066345149520216444,
+ 15823274712020931806,
+ 2262974939099578482,
+ 8711581037947681227,
+ 2410270004345854594,
+ 10242386182634080440,
+ 5487137525590930912,
+ 14627906620379768892))
+    _pinned('C1_9TO16', 0x6782737bea4239b9)
+    _pinned('C2_9TO16', 0xaf56bc3b0996523a)
+    _pinned('BITFLIP_4TO8', 0xc73ab174c5ecd5a2)
+    _pinned('BITFLIP_1TO3', 0x87275a9b)
+    _pinned('CENSUS_BODY', {'function': 'be940db36c40290321b93a1c386040a55c14fd0beab8a1c5de9688c1ad3674f2'})
+    _pinned('XXH32_BODY', 'b2d5ccf56d670650affce9c0efa1fe0ce5eaaf92543d3b3658fd03350f9675b8')
+    _pinned('XXH64_BODY', '577ad945e65ddde3fc0ca78ae8d6316c7cb08203bbca5d08a07babca5d08bec8')
+    _pinned('XXH3_BODY', 'adde9328dc4c355cf1410323721f18dea26b8d5508920d127f8cdfdabe5aa3bb')
+    _pinned('WINDOWS', (('entry_dispatch', 102153376, 102153416),
+ ('xxhash_arm', 102153416, 102153440),
+ ('mulmix_arm', 102153440, 102153496),
+ ('crc32c_arm', 102153496, 102153520),
+ ('xxhash64_arm', 102153520, 102153544),
+ ('default_arm', 102153544, 102153553),
+ ('xxh32_oneshot', 102607024, 102607442),
+ ('xxh64_oneshot', 102608416, 102609185),
+ ('xxh3_64bits', 102610512, 102611258)))
+    _pinned('DISPATCH', ((0, 'default_arm', 'returns 0 (kNoChecksum and any other type)'),
+ (1, 'crc32c_arm', 'mask(extend(0, data, n))'),
+ (2, 'xxhash_arm', 'XXH32(data, n, seed 0)'),
+ (3, 'xxhash64_arm', '(u32) XXH64(data, n, seed 0)'),
+ (4,
+  'mulmix_arm',
+  '(u32) XXH3_64bits(data, n-1) ^ (data[n-1] * 0x6b9083d9); n == 0 '
+  'returns 0; modelled for n <= 17')))
+    _pinned('BOUNDARY_LENGTHS', (0,
+ 1,
+ 2,
+ 3,
+ 4,
+ 5,
+ 7,
+ 8,
+ 9,
+ 15,
+ 16,
+ 17,
+ 31,
+ 32,
+ 33,
+ 63,
+ 64,
+ 65,
+ 127,
+ 128,
+ 256,
+ 1024))
+    _pinned('BOUNDARY_LENGTHS_MULMIX', (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17))
+
 def rol32(value, count):
+    _pinned_constants()
     value = _u32v(value, 'rol32 value')
     count = _int(count, 'rol32 count', 0, 31)
     if count == 0:
@@ -346,6 +471,7 @@ def rol32(value, count):
 
 
 def rol64(value, count):
+    _pinned_constants()
     value = _u64v(value, 'rol64 value')
     count = _int(count, 'rol64 count', 0, 63)
     if count == 0:
@@ -354,6 +480,7 @@ def rol64(value, count):
 
 
 def ror32(value, count):
+    _pinned_constants()
     value = _u32v(value, 'ror32 value')
     count = _int(count, 'ror32 count', 0, 31)
     if count == 0:
@@ -362,6 +489,7 @@ def ror32(value, count):
 
 
 def ror64(value, count):
+    _pinned_constants()
     value = _u64v(value, 'ror64 value')
     count = _int(count, 'ror64 count', 0, 63)
     if count == 0:
@@ -384,6 +512,7 @@ def step(state):
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
+    _pinned_constants()
     crc = _u32v(crc, 'extend crc') ^ 0xFFFFFFFF
     for byte in _bytes(data, 'extend data'):
         crc ^= byte
@@ -414,6 +543,7 @@ def extend_table(crc, data, table):
 
 def mask(crc):
     """rocksdb::crc32c::Mask: ror32(crc, 15) + 0xa282ead8 (mod 2**32)."""
+    _pinned_constants()
     return (ror32(_u32v(crc, 'mask crc'), 15) + MASK_CONST) & MASK32
 
 
@@ -465,6 +595,7 @@ def xxh32_oneshot(data, seed=0):
     Convergence is the rotate-sum only; the mergeAccumulator rounds
     belong to XXH64.
     """
+    _pinned_constants()
     data = _bytes(data, 'xxh32 data')
     seed = _u32v(seed, 'xxh32 seed')
     n = len(data)
@@ -589,6 +720,7 @@ def xxh64_merge(acc, val):
 
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
+    _pinned_constants()
     data = _bytes(data, 'xxh64 data')
     seed = _u64v(seed, 'xxh64 seed')
     n = len(data)
@@ -888,6 +1020,7 @@ def _type4_payload(payload):
 
 def compute_checksum(type_, data):
     """The dispatcher at 0x616bca0, via the per-arm models."""
+    _pinned_constants()
     type_ = _u8(type_, 'checksum type')
     data = _bytes(data, 'checksum data')
     if type_ == 1:
