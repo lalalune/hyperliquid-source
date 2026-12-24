@@ -22,9 +22,9 @@ the window they copy (label `copy of node115-... (0x...)`).
 
 | Group and verdict | Windows | FDE bytes | LSDA bytes |
 | --- | ---: | ---: | ---: |
-| open.equal (record equal) | 183 | 12,536 | 4,334 |
+| open.equal (record equal) | 203 | 14,184 | 8,256 |
 | open.padding (equal apart from end-of-object DW_CFA_nop) | 23 | 1,712 | 769 |
-| total rows | 206 | 14,248 | 5,103 |
+| total rows | 226 | 15,896 | 9,025 |
 
 Rerun of 2026-12-24 (last section of offline.log): Cargo harnesses of packets that landed or changed since the
 previous run were built (478 harnesses attempted, 178 with functions). Rows went from 184 to 194, and equal from 164 to 175.
@@ -37,7 +37,11 @@ The previous table: equal 164, padding 17, call-site-ranges 2, cfa-and-table 1, 
 --ingest-objects NAME DIR... (added 2026-12-24) adds the objects that a packet's own replay script built to the
 ledger, for packets whose flags the generic passes do not reproduce. The first use took the three probes of
 RE-001-node115-l1-quantity-json (build.py size, signed and ntl): 12 more rows, 8 equal and 4 padding. That made
-194 rows with 175 equal into 206 rows with 183 equal (last section of offline.log).
+194 rows with 175 equal into 206 rows with 183 equal (last section of offline.log). The second use took the replay builds of
+RE-001-node115-token-info-writers-dual (check.py), RE-004-pair-checks-115 (replay.sh), the four configurations of
+RE-010-i3919-exchange-state-readers (build.sh) and the save-temps build of RE-004-node115-spot-claim-and-moves: 20 more
+equal rows (writers-dual 6, exchange-state-readers 6, spot-claim-and-moves 4, pair-checks 3, json-struct-readers-wave2b 1),
+so 226 rows with 203 equal. Files that are not x86-64 relocatable objects are skipped.
 
 The first --report run in offline.log listed 3 of the 136 equal rows as improved over a worse verdict in another
 ledger. Once this packet results.tsv exists, tools/unwind_registry.py merges the best verdict per window, so the
@@ -71,7 +75,8 @@ perp-quantity-fmt 3, core-debug-partials 2). Its harness rows carry the suffix `
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:signed work/q115al-signed
     python3 research/work-items/RE-001-node115-l1-quantity-json/build.py ntl work/q115al-ntl
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl work/q115al-ntl
+    (the other --ingest-objects builds and paths are listed command by command in offline.log)
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
     python3 tools/run_tests.py --only tests/test_unwind_sweep_assets_3908_115.py
 
-`verify.py` without options rechecks the 206 rows and 6 negative controls (all rejected) against #115.
+`verify.py` without options rechecks the 226 rows and 6 negative controls (all rejected) against #115.
