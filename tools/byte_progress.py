@@ -159,7 +159,9 @@ def compare(source, target, relocations):
     masks = set()
     plt32_offsets = {
         row['offset'] for row in relocations
-        if type(row.get('offset')) is int and row.get('width', 4) == 4 and row.get('kind', row.get('type')) == 4
+        if type(row.get('offset')) is int and type(row.get('width', 4)) is int
+        and row.get('width', 4) == 4 and type(row.get('kind', row.get('type'))) is int
+        and row.get('kind', row.get('type')) == 4
     }
     for row in relocations:
         offset, width = row['offset'], row.get('width', 4)
@@ -169,7 +171,8 @@ def compare(source, target, relocations):
         # (%fs:imm32), with no instruction rewrite; TLSGD (19) and GOTTPOFF (22) are accepted
         # only with an exact named psABI TLS relaxation verified byte-for-byte against both captures.
         require(type(offset) is int and type(width) is int and width == 4
-                and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
+                and type(kind) is int and kind in (2, 4, 9, 19, 22, 23, 41, 42)
+                and type(row['addend']) is int,
                 'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported')
         field = set(range(offset, offset + width))
         if kind == 23 and 'tls_offset' in row:
