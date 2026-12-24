@@ -410,8 +410,10 @@ def fresh_owner(width=8, table_bits=0):
 
 def pick_product(owner, typ):
     """The product for a type: +0xa58 when type is 0xf,
-    +0xa50 otherwise (0x5f0e959..0x5f0e97f)."""
-    return owner["products"][0xA58 if typ == TYPE_TABLE else 0xA50]
+    +0xa50 otherwise (0x5f0e959..0x5f0e97f). The compare is
+    cmp $0xf,%r15b (0x5f0e971), so only the low byte counts."""
+    return owner["products"][
+        0xA58 if typ & 0xFF == TYPE_TABLE else 0xA50]
 
 
 def get_buffer(product, size):
@@ -538,6 +540,12 @@ def record_insert(owner, out, part1, part2, keypart, typ,
         # Refuse a malformed out before any phase mutates
         # anything.
         raise ValueError("out must be a 16-byte bytearray")
+    # Type and flag are byte operands at every use: %r15b/%r14
+    # (movzbl %r15b,%r14d) at 0x5f0e971, 0x5f0eb1c, 0x5f0ec66,
+    # 0x5f0ee31, 0x5f0ee3c and 0x5f0ef4b; cmpb $0x0,0x48(%rsp)
+    # at 0x5f0eaae, 0x5f0ecc1 and 0x5f0f1d0.
+    typ &= 0xFF
+    flag &= 0xFF
     events = []
     width = owner["width"]
     product = pick_product(owner, typ)

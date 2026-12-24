@@ -505,6 +505,29 @@ def main():
         check(owner["a78"] == want,
               "owner a78 for type %#x" % typ)
 
+    # Type and flag are byte operands: cmp $0xf,%r15b (0x5f0e971,
+    # 0x5f0ef4b), cmp $0x14,%r15b (0x5f0ee31) and cmpb
+    # $0x0,0x48(%rsp) (0x5f0eaae) never see the bits above 7.
+    for typ, want in ((0x100, 1), (0x107, 1), (0x114, 1),
+                      (0x103, 0), (-1, 0)):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        model.record_insert(owner, bytearray(16), **insert_args(typ=typ))
+        check(owner["a78"] == want,
+              "owner a78 reads type %#x as a byte" % typ)
+    owner = model.fresh_owner()
+    owner["products"][0xA58] = canonical_product()
+    events = model.record_insert(
+        owner, bytearray(16), **insert_args(typ=0x10F))[2]
+    check("shared_install" in events and "once_resolver" not in events,
+          "type 0x10f picks +0xa58 and the table tail")
+    owner = model.fresh_owner()
+    owner["products"][0xA50] = canonical_product()
+    events = model.record_insert(
+        owner, bytearray(16), **insert_args(flag=0x100))[2]
+    check("direct:0x8" in events and owner["a70"] == 1,
+          "flag 0x100 takes the flag==0 path")
+
     # End to end, type 0xf installs the shared_ptr table.
     owner = model.fresh_owner(table_bits=1)
     owner["products"][0xA50] = canonical_product()
