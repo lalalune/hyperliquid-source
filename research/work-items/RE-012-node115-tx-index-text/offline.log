@@ -1,0 +1,24 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+function 0x26e6440, 1842 bytes, sha256 b8897dcf43c8a0c33077359f0e2fffc93c6443111ccbe66f8bb7b4b78a6a1721
+call site 0x1d6c1e7 -> 0x26e6440
+call site 0x1ebc1d9 -> 0x26e6440
+call site 0x1ebc280 -> 0x26e6440
+call site 0x1f1f44b -> 0x26e6440
+call site 0x1f1f4f6 -> 0x26e6440
+432 strings: 58 accepted, 374 refused
+  "0x1" -> 1
+  "0X1" -> err
+  "0xA" -> 10
+  "0x0001" -> 1
+  "0x+1" -> 1
+  "5" -> 5
+  "05" -> 5
+  "+5" -> 5
+  "0x" -> err
+  "" -> err
+control 0x26e6601 0x30 -> 0x31 (first prefix byte 0 -> 1): 32 strings differ
+control 0x26e6602 0x78 -> 0x58 (second prefix byte x -> X): 49 strings differ
+control 0x26e69ac 0xdf -> 0xff (hex loop stops folding letter case): 12 strings differ
+control 0x26e6981 0x2b -> 0x2d (hex sign byte + -> -): 32 strings differ
+control 0x26e66a6 0xd0 -> 0xd1 (decimal digit base): 18 strings differ
+ok

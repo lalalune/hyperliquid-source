@@ -26,7 +26,7 @@ use evm_rpc::handlers::{
 use evm_rpc::{
     BlockIdText, FeeHistoryRange, FeeHistoryResult, JSONRPC_INTERNAL_ERROR, JsonVal, LogAdmission,
     MSG_INTERNAL_ERROR, NumberSelector, RpcLog, decode_raw_tx_hex, format_log_json,
-    parse_block_id_text, parse_number_text,
+    parse_block_id_text, parse_number_text, parse_tx_index_text,
 };
 use global_constants::ChainName;
 use node115_base::address_text::parse_address20;
@@ -115,22 +115,14 @@ fn parse_hash32_str(text: &str) -> Result<[u8; 32], RpcError> {
     bytes.try_into().map_err(|_| RpcError::InvalidParams)
 }
 
-fn parse_tx_index_value(value: &Value) -> Result<u64, RpcError> {
+/// The index argument of the two transaction-by-index methods (#115 `0x26e6440`).
+fn parse_tx_index_value(value: &Value) -> Result<usize, RpcError> {
     match value {
-        Value::Number(n) => n.as_u64().ok_or(RpcError::InvalidParams),
-        Value::String(s) => {
-            // #115 Index decoder 0x26e65fe compares the first two string bytes
-            // with 0x7830 (`0x`). Uppercase `0X` is not that prefix. Leading
-            // zeros after `0x` stay accepted: the hex loop at 0x26e69a0 has no
-            // leading-zero reject, matching the #18698 review.
-            let digits = s.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
-            if digits.is_empty() || digits.len() > 16 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-                return Err(RpcError::InvalidParams);
-            }
-            u64::from_str_radix(digits, 16).map_err(|_| RpcError::InvalidParams)
-        }
-        _ => Err(RpcError::InvalidParams),
+        Value::Number(n) => n.as_u64().and_then(|n| usize::try_from(n).ok()),
+        Value::String(s) => parse_tx_index_text(s),
+        _ => None,
     }
+    .ok_or(RpcError::InvalidParams)
 }
 
 fn deserialize_strict<'de, S: de::DeserializeSeed<'de>>(
@@ -837,7 +829,6 @@ pub(super) fn parse_tx_by_number_and_index(
         Parsed::Present(number_text, index_val) => {
             let selector = parse_number_text(&number_text).map_err(|_| RpcError::InvalidParams)?;
             let idx = parse_tx_index_value(&index_val)?;
-            let idx = usize::try_from(idx).map_err(|_| RpcError::InvalidParams)?;
             Ok((selector, idx))
         }
     }
@@ -910,7 +901,6 @@ pub(super) fn parse_tx_by_hash_and_index(
         Parsed::Present(hash_text, index_val) => {
             let hash = parse_hash32_str(&hash_text)?;
             let idx = parse_tx_index_value(&index_val)?;
-            let idx = usize::try_from(idx).map_err(|_| RpcError::InvalidParams)?;
             Ok((hash, idx))
         }
     }

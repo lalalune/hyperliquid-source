@@ -30,6 +30,7 @@ pub mod store;
 pub mod storage_key_read;
 pub mod system_tx;
 pub mod transaction;
+mod tx_index;
 
 pub use block_id::{parse_block_id_text, BlockIdText, BlockIdTextError};
 pub use fee_history::{
@@ -70,6 +71,7 @@ pub use system_tx::{
     SYSTEM_TX_STOP_SENTINEL,
 };
 
+pub use tx_index::parse_tx_index_text;
 pub use handlers::{
     admit_log_filter, evm_chain_id_for, format_log_json, parse_json, receipt_blob_gas_used, invalid_block_height, receipt_effective_gas_price, receipt_prefix, receipt_price, receipt_rpc_logs, logs_bloom, create_address,
     DynamicFee, EvmRpcServer, InMemoryEvmRpcBackend, JsonVal, LogAdmission, ResolvedBlock, RpcBlock, RpcError, RpcLog, RpcReceipt, RpcTransaction,

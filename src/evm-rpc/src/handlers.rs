@@ -45,6 +45,7 @@ use crate::forwarder::{
     Response,
 };
 use crate::gas_price::{gas_price_quote, ParentGas};
+use crate::tx_index::parse_tx_index_text;
 use crate::limiter::{
     log_range_charge, log_scan_needs_permit, validate_log_filter_limits, ExpensiveCallLimiter,
     LimiterSelector, PermitOutcome, LOG_BLOCK_RANGE_ERROR, LOG_FILTER_LIMIT_ERROR,
@@ -128,6 +129,15 @@ impl JsonVal {
         match self {
             Self::Number(s) => s.parse::<u64>().ok(),
             Self::Str(s) => parse_hex_u64(s),
+            _ => None,
+        }
+    }
+
+    /// The index argument of the two transaction-by-index methods (#115 `0x26e6440`).
+    fn as_tx_index(&self) -> Option<usize> {
+        match self {
+            Self::Number(s) => s.parse().ok(),
+            Self::Str(s) => parse_tx_index_text(s),
             _ => None,
         }
     }
@@ -980,9 +990,8 @@ impl EvmRpcServer {
                 // Both positional parameters are decoded before the handler reads the block.
                 let idx = params
                     .get(1)
-                    .and_then(JsonVal::as_u64_strict)
-                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
-                    as usize;
+                    .and_then(JsonVal::as_tx_index)
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
                 let block = self.backend.archive_block(blk_param)?;
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
@@ -999,9 +1008,8 @@ impl EvmRpcServer {
                 let hash = parse_single_hash_param(params.first())?;
                 let idx = params
                     .get(1)
-                    .and_then(JsonVal::as_u64_strict)
-                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
-                    as usize;
+                    .and_then(JsonVal::as_tx_index)
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
                 let block = self.backend.block_by_hash_115(&hash)?;
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))

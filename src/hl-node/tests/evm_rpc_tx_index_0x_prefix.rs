@@ -109,6 +109,30 @@ fn tx_index_rejects_uppercase_0x_prefix_and_keeps_leading_zeros() {
         );
     }
 
+    // Every string of the interpreted #115 decoder (0x26e6440): it is accepted
+    // there exactly when the reply here is not invalid params.
+    let vectors = include_str!(
+        "../../../research/work-items/RE-012-node115-tx-index-text/vectors.tsv"
+    );
+    let mut wrong = Vec::new();
+    for line in vectors.lines() {
+        let (text, expected) = line.split_once('\t').unwrap();
+        for (method, block) in [
+            ("eth_getTransactionByBlockNumberAndIndex", "0x1"),
+            ("eth_getTransactionByBlockHashAndIndex", dummy_hash.as_str()),
+        ] {
+            let req = format!(
+                r#"{{"jsonrpc":"2.0","id":7,"method":"{method}","params":["{block}",{text}]}}"#
+            );
+            let resp = post_evm(addr, &req);
+            if body_of(&resp).contains("-32602") != (expected == "err") {
+                wrong.push(format!("{method} {text}: #115 {expected}, got {}", body_of(&resp)));
+            }
+        }
+    }
+    assert_eq!(vectors.lines().count(), 432);
+    assert!(wrong.is_empty(), "{} replies differ:\n{}", wrong.len(), wrong.join("\n"));
+
     drop(server);
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -63,9 +63,10 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
     let (_, reply_by_num) = srv.handle_http_body(
         br#"{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x1","0x+0"]}"#,
     );
+    // The index is read by #115 0x26e6440, which takes one `+` after `0x` (0x26e697f).
     assert!(
-        reply_by_num.contains("-32602"),
-        "expected -32602 for 0x+0 index, got: {reply_by_num}"
+        reply_by_num.contains(&"c1".repeat(32)),
+        "0x+0 is index 0 in #115, got: {reply_by_num}"
     );
 
     let hash_hex = format!("0x{}", "b1".repeat(32));
@@ -74,7 +75,7 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
     );
     let (_, reply_by_hash) = srv.handle_http_body(req_by_hash.as_bytes());
     assert!(
-        reply_by_hash.contains("-32602"),
-        "expected -32602 for 0x+0 index by hash, got: {reply_by_hash}"
+        reply_by_hash.contains(&"c1".repeat(32)),
+        "0x+0 is index 0 in #115 by hash, got: {reply_by_hash}"
     );
 }
