@@ -38,3 +38,7 @@ The binary copied from `hl-node-rr07:shlex1` is the one `cli.sh` ran in
 The live-lock pin moves from the RR-07 packet's MANIFEST to this packet's. The
 RR-07 packet's own records stay as they were for its source commit
 `cb67a97b623`. RR-08/09/10 are unchanged. No live network was contacted.
+
+The live pin of `src/hl-node/collect-notices.sh` is in the
+[docker delivery packet](../RE-012-i3929-hl-node-docker-delivery/README.md), which added four source notices to it.
+The records here stay as they were for the script `e0686a8a…`.

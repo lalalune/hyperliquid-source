@@ -100,3 +100,7 @@ research/work-items/RE-012-i3929-rr07-rocksdb-openssl-container/container-accept
   `DT_NEEDED` order differs as shown above.
 - No catalogue gate is edited by hand. Whether RR-07 is satisfied is decided
   by `tools/catalogue.py` and review.
+
+The live pin of `src/hl-node/collect-notices.sh` is in the
+[docker delivery packet](../RE-012-i3929-hl-node-docker-delivery/README.md), which added four source notices to it.
+The records here stay as they were for the script `e0686a8a…`.
