@@ -706,6 +706,7 @@ impl EvmRpcServer {
                         // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
                         "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
                         | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
+                        "eth_getLogs" => "filter",
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
                     };
                     let mut values = fields.iter().filter(|(name, _)| name == key);
