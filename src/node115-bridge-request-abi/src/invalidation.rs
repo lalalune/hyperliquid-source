@@ -170,3 +170,44 @@ fn convert<S: TokenStorage>(
     output[24..32].copy_from_slice(&count.to_le_bytes());
     Ok(())
 }
+
+/// Detached slice passed to the ABI encoder at 0x44e6cfd.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EncoderInput {
+    pub address: u64,
+    pub count: u64,
+}
+
+/// Build the three owning tokens from the 56-byte tuple at 0x44e6c40.
+/// The caller supplies the label and message vector headers, followed by
+/// the scalar. Only initialized fields are written. Stop at encoder entry
+/// or the first error, before any outer cleanup. Use fresh storage on error.
+pub fn encoder_input(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut impl TokenStorage,
+) -> Result<EncoderInput, TokenError> {
+    let base = storage.reserve(120).ok_or(TokenError::Allocation {
+        alignment: 8,
+        bytes: 120,
+    })?;
+    let mut array = [0; 40];
+    array_token(
+        tuple[24..48].try_into().unwrap(),
+        messages,
+        storage,
+        &mut array,
+    )?;
+
+    storage.write(base, &[6]);
+    storage.write(base.wrapping_add(8), &tuple[..24]);
+    storage.write(base.wrapping_add(40), &array[..1]);
+    storage.write(base.wrapping_add(48), &array[8..32]);
+    storage.write(base.wrapping_add(80), &[4]);
+    storage.write(base.wrapping_add(88), &tuple[48..]);
+    storage.write(base.wrapping_add(96), &[0; 24]);
+    Ok(EncoderInput {
+        address: base,
+        count: 3,
+    })
+}
