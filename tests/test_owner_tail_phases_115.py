@@ -216,6 +216,18 @@ def test_tail_init():
     check(mem.read_qword(owner + 0xCF8) == 0, "tail +0xcf8 zero")
     check(mem.read_qword(owner + 0xD08) == 0, "tail +0xd08 zero")
 
+    # The owner comes from operator new (0x5d8ca1d), so its bytes are
+    # not zero on entry. The movups stores at 0x5f108fa, 0x5f10905 and
+    # 0x5f1090c are 16 bytes wide and the movq at 0x5f108ef is 8.
+    mem = m.Memory()
+    owner = mem.alloc(m.OWNER_SIZE)
+    mem.write_bytes(owner, b"\xa5" * m.OWNER_SIZE)
+    m.tail_init(mem, owner, opts, arg4)
+    check(mem.read_bytes(owner + 0xCD8, 0x38) == bytes(0x38),
+          "tail +0xcd8..+0xd10 zeroed over dirty memory")
+    check(mem.read_bytes(owner + 0xD10, 0x10) == b"\xa5" * 0x10,
+          "tail leaves +0xd10.. to the table init")
+
 
 def test_small_install_gate():
     # small iff (+0x20 != 0) and (+0xc58 != 0 or +0x30 != 0).
