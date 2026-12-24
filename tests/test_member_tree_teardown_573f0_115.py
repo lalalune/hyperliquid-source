@@ -247,3 +247,58 @@ def test_string_text_must_be_exact_text():
     # Exact text still disposes on both idiom arms.
     assert run_teardown("a", {"a": _node(string=("hi", None))})[1] == (
         "dispose_string", "a", "manual", "short")
+
+
+import unittest as _unittest_2045
+def _pinned_constants_refused_2045():
+    # NODE_SIZE rebound to 0x60 silently changed the node sized-delete
+    # size; MASK64 deleted was never read for a token id with a short
+    # string.
+    import member_tree_teardown_573f0_115 as mod
+    names = ('MEMBER_CALL', 'NODE_SIZE', 'FRAME_LEVELS', 'MANUAL_LEVELS',
+             'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.teardown('a', {'a': {'next': None, 'child': None, 'string': ('hi', None)}})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.NODE_SIZE = 0x60
+        try:
+            refused()
+        finally:
+            mod.NODE_SIZE = saved['NODE_SIZE']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.teardown('a', {'a': {
+        'next': None, 'child': None,
+        'string': ('hi', None)}}) == [
+        ('member_call', 'a', 0x5D35C30),
+        ('dispose_string', 'a', 'manual', 'short'),
+        ('free_node', 'a', 0x58)]
+    assert mod.teardown('a', {'a': {
+        'next': None, 'child': None,
+        'string': ('hello', 0x20)}})[1] == (
+        'dispose_string', 'a', 'manual', 'sized', 0x21)
+    assert mod.teardown(None, {}) == []
+
+
+
+class PinnedConstantsRefused2045(_unittest_2045.TestCase):
+    def test_pinned_constants_refused_2045(self):
+        _pinned_constants_refused_2045()
