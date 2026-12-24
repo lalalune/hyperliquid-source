@@ -1,0 +1,113 @@
+$ python3 research/work-items/RE-008-node115-block-msg-drop-2df91e0/verify.py
+0x2df91e0 drop_in_place of a niche enum {Boxed(Box<0x190-byte message>), Shared(Arc), Rows(Vec<0x1b0-byte row: 0x178-byte head + 0x38-byte tail>), no-drop variants}; tags 0x8000000000000000+n in the capacity word 334 bytes, 292 raw, 11 edges
+PASS #115 boxed/Arc/rows enum drop 0x2df91e0, 1 FDEs, 334 bytes, 334 corruption controls, two fresh builds, source control differs
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x2df91e0 --stop-address=0x2df932e artifacts/node/115/hl-node
+ 2df91e0:	push   rbp
+ 2df91e1:	push   r15
+ 2df91e3:	push   r14
+ 2df91e5:	push   r13
+ 2df91e7:	push   r12
+ 2df91e9:	push   rbx
+ 2df91ea:	push   rax
+ 2df91eb:	mov    r12,QWORD PTR [rdi]
+ 2df91ee:	movabs rcx,0x8000000000000000
+ 2df91f8:	xor    rcx,r12
+ 2df91fb:	test   r12,r12
+ 2df91fe:	mov    eax,0x2
+ 2df9203:	cmovs  rax,rcx
+ 2df9207:	test   rax,rax
+ 2df920a:	je     2df927b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f1b5>
+ 2df920c:	cmp    rax,0x1
+ 2df9210:	je     2df9259 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f1d7>
+ 2df9212:	cmp    rax,0x2
+ 2df9216:	jne    2df92b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f179>
+ 2df921c:	mov    rbx,QWORD PTR [rdi+0x8]
+ 2df9220:	mov    r15,QWORD PTR [rdi+0x10]
+ 2df9224:	mov    rbp,rbx
+ 2df9227:	nop    WORD PTR [rax+rax*1+0x0]
+ 2df9230:	mov    r13,r15
+ 2df9233:	sub    r15,0x1
+ 2df9237:	jb     2df9292 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f19e>
+ 2df9239:	mov    r14,rbp
+ 2df923c:	mov    rdi,rbp
+ 2df923f:	call   2313280 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a351b0>
+ 2df9244:	lea    rdi,[r14+0x178]
+ 2df924b:	lea    rbp,[r14+0x1b0]
+ 2df9252:	call   22fdb10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4a920>
+ 2df9257:	jmp    2df9230 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f200>
+ 2df9259:	mov    rax,QWORD PTR [rdi+0x8]
+ 2df925d:	lock dec QWORD PTR [rax]
+ 2df9261:	jne    2df92b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f179>
+ 2df9263:	add    rdi,0x8
+ 2df9267:	add    rsp,0x8
+ 2df926b:	pop    rbx
+ 2df926c:	pop    r12
+ 2df926e:	pop    r13
+ 2df9270:	pop    r14
+ 2df9272:	pop    r15
+ 2df9274:	pop    rbp
+ 2df9275:	jmp    QWORD PTR [rip+0x36eba3d]        # 64e4cb8 <__register_atfork@plt+0xf3128>
+ 2df927b:	mov    rdi,QWORD PTR [rdi+0x8]
+ 2df927f:	add    rsp,0x8
+ 2df9283:	pop    rbx
+ 2df9284:	pop    r12
+ 2df9286:	pop    r13
+ 2df9288:	pop    r14
+ 2df928a:	pop    r15
+ 2df928c:	pop    rbp
+ 2df928d:	jmp    2e00890 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f47ba0>
+ 2df9292:	test   r12,r12
+ 2df9295:	je     2df92b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f179>
+ 2df9297:	imul   rsi,r12,0x1b0
+ 2df929e:	mov    rdi,rbx
+ 2df92a1:	xor    edx,edx
+ 2df92a3:	add    rsp,0x8
+ 2df92a7:	pop    rbx
+ 2df92a8:	pop    r12
+ 2df92aa:	pop    r13
+ 2df92ac:	pop    r14
+ 2df92ae:	pop    r15
+ 2df92b0:	pop    rbp
+ 2df92b1:	jmp    QWORD PTR [rip+0x36e61e9]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2df92b7:	add    rsp,0x8
+ 2df92bb:	pop    rbx
+ 2df92bc:	pop    r12
+ 2df92be:	pop    r13
+ 2df92c0:	pop    r14
+ 2df92c2:	pop    r15
+ 2df92c4:	pop    rbp
+ 2df92c5:	ret
+ 2df92c6:	mov    r15,rax
+ 2df92c9:	lea    rdi,[r14+0x178]
+ 2df92d0:	call   22fdb10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4a920>
+ 2df92d5:	jmp    2df92e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f150>
+ 2df92d7:	call   QWORD PTR [rip+0x36e61e3]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 2df92dd:	mov    r15,rax
+ 2df92e0:	add    r14,0x1b0
+ 2df92e7:	nop    WORD PTR [rax+rax*1+0x0]
+ 2df92f0:	dec    r13
+ 2df92f3:	je     2df9309 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f127>
+ 2df92f5:	lea    rbp,[r14+0x1b0]
+ 2df92fc:	mov    rdi,r14
+ 2df92ff:	call   230c050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a3c3e0>
+ 2df9304:	mov    r14,rbp
+ 2df9307:	jmp    2df92f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f140>
+ 2df9309:	test   r12,r12
+ 2df930c:	je     2df9320 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f4f110>
+ 2df930e:	imul   rsi,r12,0x1b0
+ 2df9315:	mov    rdi,rbx
+ 2df9318:	xor    edx,edx
+ 2df931a:	call   QWORD PTR [rip+0x36e6180]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2df9320:	mov    rdi,r15
+ 2df9323:	call   63f0a50 <_Unwind_Resume@plt>
+ 2df9328:	call   QWORD PTR [rip+0x36e6192]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ direct callers of 0x2df91e0 and 0x2e00890 (rel32 scan of .text) and owner rows (owners.tsv.gz)
+0x2df91e0 0x2e1112d call
+0x2e00890 0x2df928d jmp
+0x2e00890 0x2e110ab call
+0x22fdb10	0x22fdc10	256	1	proved	sysroot:core	registered-symbol	symbol	rust-core	
+0x230c050	0x230c092	66	1	lead	crate:bytes	registered-claim	twin of a labelled function	vendored-crates	
+0x2313280	0x231343b	443	0	unknown		none	no evidence of its own; its callers have different owners		
+0x2df91e0	0x2df932e	334	0	lead	component:consensus	callers-first-party	all 1 callers		
+0x2e00890	0x2e009f9	361	0	lead	component:consensus	callers-first-party	all 2 callers		
+0x2e098e0	0x2e11140	30816	0	proved	component:consensus	own-location	node/src/consensus/mempool.rs:358		consensus
