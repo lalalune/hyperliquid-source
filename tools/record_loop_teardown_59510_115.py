@@ -60,8 +60,35 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _pinned(name, expected):
+    # RECORD_STRIDE is the 0x1d8 record size routine 0x5d59510 advances
+    # its cursor by, FIELDS the eleven (pointer, capacity) offset pairs
+    # it disposes per record in order, and MASK64 the qword width the
+    # capacities and buffer size wrap at: rebound or deleted, another
+    # field count or width passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('RECORD_STRIDE', 0x1d8)
+    _pinned('FIELDS', [(432, 448),
+         (400, 416),
+         (368, 384),
+         (336, 352),
+         (304, 320),
+         (208, 224),
+         (176, 192),
+         (128, 144),
+         (96, 112),
+         (32, 48),
+         (0, 16)])
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def dispose_string(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
+    _pinned_constants()
     if type(field) is not tuple or not field or type(field[0]) is not str:
         raise ValueError("field is not a (kind, ...) tuple: %r" % (field,))
     if field[0] == "short":
@@ -79,6 +106,7 @@ def record_loop_teardown(holder):
     """holder: {"records": [[field per record, in FIELDS order], ...],
     "buffer_size": int | None (None = null begin, plain return)}.
     Returns the ordered op list."""
+    _pinned_constants()
     if type(holder) is not dict or set(holder) != {
             "records", "buffer_size"} or any(
             type(key) is not str for key in holder):
