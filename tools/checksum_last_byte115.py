@@ -153,8 +153,23 @@ def step(state):
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
+def _pinned(name, expected):
+    # POLY is the reflected CRC32C polynomial the bit step xors in and
+    # MASK_CONST the 0xA282EAD8 the mask adds after the rotate: rebound
+    # or deleted, another polynomial or mask passed as the recorded
+    # checksum.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('POLY', 0x82f63b78)
+    _pinned('MASK_CONST', 0xa282ead8)
+
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
+    _pinned_constants()
     crc = _exact_u32(crc, "crc") ^ 0xFFFFFFFF
     data = _exact_bytes(data)
     for byte in data:
@@ -187,6 +202,7 @@ def extend_table(crc, data, table):
 
 def mask(crc):
     """rocksdb::crc32c::Mask: ror32(crc, 15) + 0xa282ead8 (mod 2**32)."""
+    _pinned_constants()
     crc = _exact_u32(crc, "crc")
     rotated = ((crc >> 15) | ((crc << 17) & 0xFFFFFFFF)) & 0xFFFFFFFF
     return (rotated + MASK_CONST) & 0xFFFFFFFF
@@ -203,6 +219,7 @@ def _last_byte(value):
 
 def checksum_crc32c_arm(data, last_byte, table=None):
     """The type-1 arm: mask(extend(extend(0, data), last_byte))."""
+    _pinned_constants()
     crc = extend_bitwise(0, data)
     crc = extend_bitwise(crc, bytes((_last_byte(last_byte),)))
     return mask(crc)
