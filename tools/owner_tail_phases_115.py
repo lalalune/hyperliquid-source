@@ -405,8 +405,11 @@ class Control:
     def release(self):
         """The shared release: counts exactly {1,1} take the
         inline dispose+destroy path; otherwise the use count is
-        decremented and a drop to 0 use calls the destroy
-        dispatch. Returns "disposed", "dispatch" or "kept"."""
+        decremented and a drop from 1 to 0 calls 0x5d35070
+        (_M_release_last_use_cold): invoke dispose (+0x10),
+        re-read and decrement the 32-bit weak count at +0x0c,
+        and invoke destroy (+0x18) when old_weak == 1.
+        Returns "disposed", "dispatch" or "kept"."""
         counts = self.mem.read_qword(self.addr + 0x08)
         if counts == CONTROL_COUNTS:
             self.mem.write_qword(self.addr + 0x08, 0)
@@ -416,6 +419,11 @@ class Control:
         old_use = self.use
         self.mem.write_u32(self.addr + 0x08, (old_use - 1) & 0xFFFFFFFF)
         if old_use == 1:
+            self.dispose()
+            old_weak = self.weak
+            self.mem.write_u32(self.addr + 0x0C, (old_weak - 1) & 0xFFFFFFFF)
+            if old_weak == 1:
+                self.destroy()
             return "dispatch"
         return "kept"
 

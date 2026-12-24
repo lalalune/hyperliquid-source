@@ -1,0 +1,9 @@
+[package]
+name = "global_constants"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[lib]
+path = "lib.rs"
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
