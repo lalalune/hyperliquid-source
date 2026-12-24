@@ -428,8 +428,30 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn insert_tx_and_receipt(&mut self, tx: RpcTransaction, receipt: RpcReceipt) {
-        for log in &receipt.logs {
-            self.logs.push(log.clone());
+        // A receipt's stored logs carry no locator of their own: the receipt
+        // reply rebuilds it from the receipt metadata (`receipt_rpc_logs`).
+        // Stamp the copies `eth_getLogs` scans the same way, with the
+        // block-global `logIndex` after the earlier receipts in the block, or
+        // placeholder locators filter the log out of its own block and report
+        // stale fields (issue #18842). The scan still lets the block header's
+        // hash and timestamp win.
+        let first_log_index = self
+            .receipts
+            .values()
+            .filter(|r| r.block_number == receipt.block_number && r.tx_index < receipt.tx_index)
+            .fold(0u64, |sum, r| sum.saturating_add(r.logs.len() as u64));
+        let timestamp = self.blocks_by_number.get(&receipt.block_number).map(|b| b.timestamp);
+        for (offset, log) in receipt.logs.iter().enumerate() {
+            self.logs.push(RpcLog {
+                block_number: receipt.block_number,
+                block_hash: receipt.block_hash,
+                tx_hash: Some(receipt.tx_hash),
+                tx_index: receipt.tx_index,
+                log_index: first_log_index.saturating_add(offset as u64),
+                block_timestamp: timestamp,
+                removed: false,
+                ..log.clone()
+            });
         }
         self.transactions.insert(tx.hash, tx);
         self.receipts.insert(receipt.tx_hash, receipt);
