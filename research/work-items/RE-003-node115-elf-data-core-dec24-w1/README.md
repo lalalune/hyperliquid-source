@@ -11,7 +11,7 @@
 
 ## Result
 
-4,723 records in 4,675 windows, 289,446 bytes; 131,719 bytes belong to first-party functions.
+4,723 records in 4,692 windows, 289,446 bytes; 131,719 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|

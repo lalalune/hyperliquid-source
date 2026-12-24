@@ -6,6 +6,8 @@
                                 list yet
   register.py --refresh-owners  no builds: take the owners again from the registered .text windows, and drop records
                                 whose bytes another shard covers by now
+
+Records that are already published keep their order, so their data.bin offsets do not move; new ones follow by address.
 """
 import bisect
 from collections import Counter
@@ -169,6 +171,12 @@ def write(node, rows):
     print(files['summary.json'])
 
 
+def published():
+    """Position of each range in the present records.tsv."""
+    lines = (HERE / 'records.tsv').read_text().splitlines()[1:]
+    return {(int(line.split('\t')[1], 16), int(line.split('\t')[2])): n for n, line in enumerate(lines)}
+
+
 def current(node):
     """Committed records with the present owners, without those whose bytes another shard covers by now."""
     return [(*r[:6], node.windows[r[3]][1:], r[7]) for r in records()
@@ -204,7 +212,8 @@ def add(node, rows, lines):
             rows.append(row)
             end = row[0] + len(row[2])
     (HERE / 'builds.tsv').write_text('\n'.join(lines) + '\n')
-    return sorted(rows, key=lambda r: r[0])
+    order = published()
+    return sorted(rows, key=lambda r: (order.get((r[0], len(r[2])), len(order)), r[0]))
 
 
 if __name__ == '__main__':

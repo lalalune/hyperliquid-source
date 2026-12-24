@@ -32,8 +32,8 @@ def manifest():
 
 
 def disjoint(node, rows):
-    ends = [(r[0], r[0] + len(r[2])) for r in rows]
-    unwind.require(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])), 'records overlap or are not sorted')
+    ends = sorted((r[0], r[0] + len(r[2])) for r in rows)
+    unwind.require(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])), 'records overlap')
     unwind.require(all(node.free(a, b) for a, b in ends), 'a record overlaps another shard')
 
 
