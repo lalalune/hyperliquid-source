@@ -19,20 +19,21 @@ fn malformed_eip7702_override_code_is_invalid() {
     let to = format!("0x{}", "22".repeat(20));
     let account = format!("0x{}", "11".repeat(20));
     let version_one = format!("0xef0101{}", "33".repeat(20));
-    // `ef01` starts an EIP-7702 delegation designator: hl-node
-    // `state_overrides.rs` `check_code` refuses any length but 23 bytes
-    // and any version but 0 as invalid bytecode.
+    // Code and texts of #115's 0x2a2ffe0 (RE-012-i11361-state-overrides).
+    let length = "Invalid bytecode: Eip7702 is not 23 bytes long";
+    let version = "Invalid bytecode: Unsupported Eip7702 version.";
     let cases = [
         // eth_call: truncated designator, hex form.
-        ("eth_call", format!(r#"{{"to":"{to}"}},"latest",{{"{account}":{{"code":"0xef01"}}}}"#)),
+        ("eth_call", format!(r#"{{"to":"{to}"}},"latest",{{"{account}":{{"code":"0xef01"}}}}"#), length),
         // eth_call: 23 bytes but version 1.
-        ("eth_call", format!(r#"{{"to":"{to}"}},"latest",{{"{account}":{{"code":"{version_one}"}}}}"#)),
+        ("eth_call", format!(r#"{{"to":"{to}"}},"latest",{{"{account}":{{"code":"{version_one}"}}}}"#), version),
         // eth_estimateGas: truncated designator, byte-array form.
-        ("eth_estimateGas", format!(r#"{{"to":"{to}"}},"latest",{{"{account}":{{"code":[239,1,0]}}}}"#)),
+        ("eth_estimateGas", format!(r#"{{"to":"{to}"}},"latest",{{"{account}":{{"code":[239,1,0]}}}}"#), length),
     ];
-    for (method, params) in cases {
+    for (method, params, message) in cases {
         let response = call(method, &params);
         assert!(response.contains(r#""code":-32602"#), "{method} {params}: {response}");
+        assert!(response.contains(message), "{method} {params}: {response}");
     }
 }
 

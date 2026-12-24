@@ -1431,13 +1431,19 @@ impl EvmRpcServer {
                 .collect::<Result<_, _>>()?,
             _ => return Err(invalid()),
         };
-        // Code starting `ef01` is an EIP-7702 delegation designator, as
-        // hl-node `state_overrides.rs` `check_code` reads it: it must be
-        // exactly 23 bytes (`ef0100` + address) at version 0, otherwise
-        // the override is invalid bytecode, not a successful call that
-        // silently installs the malformed code.
-        if code.starts_with(&[0xef, 0x01]) && (code.len() != 23 || code[2] != 0) {
-            return Err(invalid());
+        // Code starting `ef01` must have 23 bytes and version 0; #115 refuses the
+        // rest with these texts (RE-012-i11361-state-overrides).
+        if code.starts_with(&[0xef, 0x01]) {
+            if code.len() != 23 {
+                return Err(RpcError::invalid_params(
+                    "Invalid bytecode: Eip7702 is not 23 bytes long",
+                ));
+            }
+            if code[2] != 0 {
+                return Err(RpcError::invalid_params(
+                    "Invalid bytecode: Unsupported Eip7702 version.",
+                ));
+            }
         }
         Ok(())
     }
