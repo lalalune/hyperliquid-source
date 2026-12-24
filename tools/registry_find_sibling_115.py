@@ -35,8 +35,8 @@ Behaviour, pinned from the node #115 binary
   * The '.id' path, variant 1: name5 ends with ".id"
     (0x61d1390) -> slot-0x50; arg7 empty -> clear out,
     success; node null -> slot-0x50; otherwise the node's
-    slot-0x78 name plus "." is compared with key6
-    (0x61d13e0): unequal -> slot-0x50; equal -> arg7 with '='
+    slot-0x78 name plus "." is tested as a prefix of key6
+    (0x61d13e0): no prefix -> slot-0x50; prefix -> arg7 with '='
     runs the '=' helper 0x6099e70, arg7 without '=' runs the
     no-'=' helper 0x609ba30.
   * The '.id' path, variant 2: name5 ends with ".id", or
@@ -135,9 +135,9 @@ Behaviour, pinned from the node #115 binary
   * ends_with 0x61d1390 (haystack, suffix): 1 when the
     suffix fits and the haystack's last len(suffix) bytes
     equal it, else 0; an empty suffix returns 1.
-  * str_compare 0x61d13e0 (a, b): equality: 1 when memcmp over
-    the shorter length and the length difference are both
-    zero, else 0.
+  * str_compare 0x61d13e0 (a, b): prefix test: 1 when
+    memcmp over min(len a, len b) bytes is zero and that
+    minimum equals len b (``a`` starts with ``b``), else 0.
   * zero_stub 0x60956f0 (out): the default vtable slot-0x40
     implementation; zeroes the 16-byte Status and returns
     out. find_e70 compares a node's slot 0x40 against this
