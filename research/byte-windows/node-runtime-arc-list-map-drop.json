@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-node-runtime-arc-list-map-drop-5a45720",
+   "target": "node115",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<{Arc at +0, enum at +8: Vec<16-byte rows> or a map at +0x10}> (None 0x8000000000000001, map 0x8000000000000000) (0x5a45720) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 94656288,
+   "end": 94656394,
+   "target_body_sha256": "2126d61870adeb645cd5370bd7bef9a28f028e5cc252afd2741272c26f1e5a31",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-arc-list-map-drop-5a45720/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-arc-list-map-drop-5a45720/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "73816065c41bea1b8566695e1e613d19c6ebbdfc7fb93e2b881e895afcbfd374"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-arc-list-map-drop-5a45720/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "e277992af09eeb4c6a1acc99680bad8a71ffa82859b945f61dab04116f69d086"
+ },
+ "got": {
+  "0x64e5f80": "0x5a8baa0",
+  "0x64df4a0": "0x635de30"
+ },
+ "direct_callers": [
+  "0x5a642d5",
+  "0x5a7057f"
+ ],
+ "control": {
+  "edit": [
+   "main.rs",
+   "List(Vec<[u64; 2]>, u64)",
+   "List(Vec<[u64; 3]>, u64)"
+  ],
+  "mutated_size": 110,
+  "target_size": 106
+ },
+ "records": [
+  {
+   "start": 94656288,
+   "end": 94656394,
+   "role": "drop_in_place of Option<{Arc at +0, enum at +8: Vec<16-byte rows> (cap +8, ptr +0x10) or a map at +0x10 (niche 0x8000000000000000)}> (None: 0x8000000000000001 at +8)",
+   "symbol": "drop_5a45720",
+   "source_body_sha256": "73816065c41bea1b8566695e1e613d19c6ebbdfc7fb93e2b881e895afcbfd374",
+   "target_body_sha256": "2126d61870adeb645cd5370bd7bef9a28f028e5cc252afd2741272c26f1e5a31",
+   "prediction_sha256": "2126d61870adeb645cd5370bd7bef9a28f028e5cc252afd2741272c26f1e5a31",
+   "comparison": {
+    "bytes": 106,
+    "raw_equal_bytes": 96,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 94,
+    "equal_non_relocation_bytes": 94,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     46,
+     47,
+     48,
+     74,
+     75,
+     76,
+     77,
+     102,
+     103,
+     104
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 46,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 74,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 102,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "arc_drop_slow",
+     "destination": 105799552
+    },
+    {
+     "role": "drop_52489e0",
+     "destination": 86280672
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}
