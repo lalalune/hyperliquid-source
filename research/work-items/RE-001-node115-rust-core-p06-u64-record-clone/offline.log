@@ -1,12 +1,14 @@
 $ bash build.sh OUT   (fresh OUT; cargo +1.95.0, offline, locked)
-    Finished `release` profile [optimized] target(s) in 39.08s
+    Finished `release` profile [optimized] target(s) in 54.49s
 $ bash compare.sh OUT
 node115 0x5205190 bytes=1450 insns=314
-probe   0x000000000002f210 bytes=1457 insns=312
-differing normalized lines: 334
-differing mnemonics: 72
+probe   0x000000000002f720 bytes=1452 insns=308
+differing normalized lines: 152
+differing mnemonics: 18
 $ sibling check: node115 0x3916cd0 vs 0x5205190, normalized
 differing lines: 0
-$ python3 callers.py 0x5205190 0x3916cd0   (E8/E9 rel32 scan of .text)
+$ python3 callers.py 0x5205190 0x3916cd0 0x3920540 0x392a5e0   (E8/E9 rel32 scan of .text)
 0x5205190 ['0x521c9ed', '0x521cbab', '0x523b1bd', '0x523b37b']
 0x3916cd0 ['0x392063d', '0x39207fb', '0x392a6dd', '0x392a89b', '0x45093e1', '0x45094b1', '0x450a0c1', '0x450a191', '0x450d327', '0x450d3df', '0x450db97', '0x450dc4f']
+0x3920540 ['0x39160d3', '0x392057b', '0x3920656']
+0x392a5e0 ['0x3916253', '0x392a61b', '0x392a6f6']
