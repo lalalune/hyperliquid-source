@@ -445,5 +445,69 @@ class DeletedFieldControls(unittest.TestCase):
         flow.push(b"xy")
         self.assertEqual((flow.cap, flow.ln, bytes(flow.out)), (5, 4, b"xy"))
 
+
+def _pinned_constants_refused_1145():
+    # M64 rebound truncated result words, FIELDS/RECORD/NFIELDS rebound
+    # attested another record layout, FAMILY_BODIES/KIND_OF/STUBS/ROLE
+    # tables rebound dispatched other encoder bodies, VFLAG_AT/SFLAG_AT
+    # rebound read flags at other offsets, ERR_TAG/OK_TAG/WRITER_OK
+    # rebound spelled substituted result words, SHA256 rebound moved the
+    # identity gate; any name deleted crashed raw or passed unchecked.
+    import evm_wei_user_record_115 as mod
+    names = ('SHA256', 'M64', 'M128', 'M256', 'STACK_TOP', 'RETURN_MARK',
+             'SENTINEL', 'IMPORT_BASE', 'ERR_TAG', 'OK_TAG', 'WRITER_OK',
+             'VFLAG_AT', 'SFLAG_AT', 'RECORD', 'NFIELDS', 'FAMILY_BODIES',
+             'HELPERS', 'MEMCPY_GOT', 'ESCAPE_GOT', 'JSON_PANICS',
+             'JSON_PANIC_LOC', 'KIND_OF', 'FAMILY_OF', 'BODIES', 'CODE',
+             'KIND_NAME', 'BODY_NAME', 'STUBS', 'ROLE_KIND', 'ROLE_VA',
+             'FIELDS', 'VEC_AT', 'SVEC_AT', 'SER_AT', 'INDENT_AT',
+             'JSER_SIZE', 'BUF_AT', 'BUF_SIZE', 'ST_AT', 'NREC', 'ST_SIZE',
+             'OUT_AT', 'SAVED_REGS', 'SAVED', 'STACK_LO', 'CASES', 'FLAGS',
+             'MODEL_MUTANTS', 'SAMPLE_STEP', 'HELPER_NAME')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.who(mod.VEC_AT)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIELDS = ()
+        try:
+            refused()
+        finally:
+            mod.FIELDS = saved['FIELDS']
+        del mod.M64
+        try:
+            refused()
+        finally:
+            mod.M64 = saved['M64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.who(mod.VEC_AT) == 'vec'
+    assert mod.who(mod.SER_AT) == 'ser'
+    assert mod.who(123) == ('ptr', 123)
+    assert mod.slot_of(mod.STACK_LO) == 'stk'
+    assert mod.slot_of(mod.OUT_AT) == 'out'
+    assert mod.result_bytes((1,)) == b'\x01' + b'\x00' * 7 + b'\x5a' * 16
+    assert mod.uses_ser({'body': mod.FAMILY_BODIES['a']['json']}) is True
+    assert mod.uses_ser({'body': mod.FAMILY_BODIES['a']['vec']}) is False
+    assert mod.FIELDS == (('wei', 'u256', 0), ('user', 'b160', 32))
+    assert mod.RECORD == 64 and mod.NFIELDS == 2
+    assert mod.CASES == {'vec': 4000, 'ser': 4000, 'json': 6000}
+
+
+class PinnedConstantsRefused1145(unittest.TestCase):
+    def test_pinned_constants_refused_1145(self):
+        _pinned_constants_refused_1145()
+
 if __name__ == "__main__":
     unittest.main()
