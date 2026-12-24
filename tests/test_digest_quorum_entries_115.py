@@ -99,5 +99,55 @@ class DigestQuorumEntriesTests(unittest.TestCase):
         self._rejects(self._patch(0x5444c62 + 1, b'\x00\x00\x00\x00'))
 
 
+class PinnedConstants0715Test(unittest.TestCase):
+    def test_pinned_constants_refused_0715(self):
+        # FIXED rebound to an empty table skipped every
+        # fixed-byte check, so a patched threshold/slice
+        # byte bound clean; FILL_HELPER/FIELD_DROP/
+        # MAP_INSERT rebound spelled other routines in
+        # the returned evidence while every check still
+        # passed; the census/owner constants rebound
+        # censused or framed another routine. The names
+        # could be rebound or deleted unchecked (the
+        # FIXED table itself is read-only, its name was
+        # not).
+        from types import MappingProxyType
+        names = ('WRAPPER_A', 'WRAPPER_B', 'PRODUCE_A', 'PRODUCE_B',
+                 'TAKE', 'TAKE2', 'FILL_HELPER', 'ENTRY_DROP',
+                 'FIELD_DROP', 'INSERT_DISPATCH', 'INSERT',
+                 'MAP_INSERT', 'DISPATCHER_A', 'FIXED')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.FIXED = MappingProxyType({})
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.FIXED = saved['FIXED']
+            del packet.TAKE
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.TAKE = saved['TAKE']
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.TAKE, 0x5afa1f0)
+        self.assertEqual(packet.FIXED[0x5a055a0],
+                         '488dbc2460010000')
+        self.assertEqual(packet.WRAPPER_A, 0x5a04e40)
+
+
 if __name__ == '__main__':
     unittest.main()
