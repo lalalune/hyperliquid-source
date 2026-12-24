@@ -440,6 +440,29 @@ def prior(target, results):
                        result_here=dict(Counter(results[s][0] for s in rows if s in results)), compiled_bytes=dict(texts))
 
 
+def ledger(results=None, harnesses=None):
+    """Window start -> (result, record, note of the harness row it names) from results.tsv and harnesses.tsv."""
+    notes = {}
+    for line in (harnesses or (HERE / 'harnesses.tsv').read_text()).splitlines()[1:]:
+        p = line.split('\t')
+        notes[p[0]] = p[6] if len(p) > 6 else ''
+    out = {}
+    for line in (results or (HERE / 'results.tsv').read_text()).splitlines()[1:]:
+        p = line.split('\t')
+        out[int(p[0], 16)] = (p[1], p[2], notes.get(p[5]))
+    return out
+
+
+def closed_by_kept_build(target, start, before, rows):
+    """Whether the ledger rows moved window `start` from the open verdict `before` to equal on a kept build's
+    evidence: its row is now equal, its record is the node's own, and the harness row it names was added by
+    amend.py (a kept cargo target folder folded in after the bulk run). A window that was equal, had no row, or
+    that is now open or equal without such a build is not closed."""
+    row = rows.get(start)
+    return (before not in ('-', 'equal') and row is not None and row[0] == 'equal'
+            and row[1] == digest(target.frame(start)) and (row[2] or '').startswith('amend.py'))
+
+
 def check(target):
     """Recompute every committed verdict that can be decided without a compiler."""
     windows, rows = registry_windows(target), {}

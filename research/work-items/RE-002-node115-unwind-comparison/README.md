@@ -55,6 +55,12 @@ harnesses.tsv); those builds also bind 91 to 266 registered windows that have no
 leaves out. In every case LLVM's view of one callee
 decides the table: if the callee is defined in the caller's codegen unit and cannot unwind, the call needs no row.
 
+Packets that recorded the ledger's verdict of a window before such a fold (RE-002-i11364-unwind-sweep-w1,
+RE-002-i11364-build-variants, the 13-window records of RE-002-i11364-callsite-windows) accept the change through
+`compare.closed_by_kept_build`: the recorded verdict was open, the row is now `equal`, its record digest is the
+node's own and the harness row it names carries amend.py's note. Any other change of the verdict, equal to open
+included, still fails their checks.
+
 | Window | Callee that decides | Direction | Build that gives the #115 record | Result |
 | --- | --- | --- | --- | --- |
 | `0x232be90`, `0x232c5f0`, `0x232d270` | `u64` element decoder | must look unwindable | [container harness](../RE-005-node115-bincode-fork-container-unwind-records/README.md), 3 units, `--cfg apart="int"` | equal |

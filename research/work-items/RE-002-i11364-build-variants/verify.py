@@ -164,9 +164,10 @@ def compiled_record(ledger, start, ident):
     return {}
 
 
-def check(target, rows=None, records=None):
+def check(target, rows=None, records=None, ledger=None):
     """Recheck every committed verdict that can be decided from the node alone."""
-    windows, bulk = compare.registry_windows(target), bulk_results()
+    ledger = ledger or compare.ledger()
+    windows, bulk = compare.registry_windows(target), {va: row[0] for va, row in ledger.items()}
     if rows is None:
         rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text().splitlines()[1:]]
     if records is None:
@@ -180,7 +181,10 @@ def check(target, rows=None, records=None):
             continue
         frame = target.frame(va)
         unwind.require((compare.digest(frame) == ident) == (result == 'equal'), f'{start}: verdict {result}')
-        unwind.require(bulk.get(va, '-') == before, f'{start}: bulk result changed')
+        # The bulk verdict named here may since have been closed by a later kept build (compare.closed_by_kept_build);
+        # any other change to it fails.
+        unwind.require(bulk.get(va, '-') == before or compare.closed_by_kept_build(target, va, before, ledger),
+                       f'{start}: bulk result changed')
         if result == 'padding':
             cfa = bytes.fromhex(kept[start]['cfa'])
             unwind.require(cfa != frame['cfa'] and unwind.trimmed(cfa) == unwind.trimmed(frame['cfa']),
