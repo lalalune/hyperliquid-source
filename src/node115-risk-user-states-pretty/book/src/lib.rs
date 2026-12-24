@@ -690,3 +690,69 @@ pub fn write_refo(v: &refo::ReferenceOracle) -> String {
 pub fn write_refo_company(v: &refo::RefoCompany) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod epochs {
+    //! Staking epoch tracker pretty JSON writer (node 115 0x36c6290). Observed: keys and order
+    //! epoch_states (+0, out-of-line entry 0x4648100 that inlines an L1Map writer), active_epoch
+    //! (+0x58, u64 written in place by serialize_u64 0x43cdf40), cur_epoch_state (+0x20, the
+    //! out-of-line EpochState writer 0x36c6dc0, also called from the epoch_states element writer),
+    //! cur_epoch (+0x60, in place), epoch_duration_seconds (+0x50) and allowed_validators (+0x68)
+    //! through out-of-line serialize_field calls 0x37ba820 and 0x37ba420. EpochState: keys
+    //! validator_states (+0, entry 0x4661eb0) and start_time (+0x20, chrono collect_str 0x4592eb0).
+    //! ValidatorState and the L1Map key types are stand-ins; EpochCount and EpochCompany are a harness
+    //! companion (a second u64 newtype in the unit keeps serialize_u64 out of line).
+    use crate::{L1Map, User};
+    use serde::Serialize;
+    use std::collections::BTreeSet;
+    #[derive(Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct Epoch(pub u64);
+    #[derive(Serialize)]
+    pub struct ValidatorState { pub stake: u64, pub jailed: bool }
+    #[derive(Serialize)]
+    pub struct EpochState {
+        pub validator_states: L1Map<User, ValidatorState>,
+        pub start_time: chrono::NaiveDateTime,
+    }
+    #[derive(Serialize)]
+    pub struct EpochTracker {
+        pub epoch_states: L1Map<Epoch, EpochState>,
+        pub active_epoch: Epoch,
+        pub cur_epoch_state: EpochState,
+        pub cur_epoch: Epoch,
+        pub epoch_duration_seconds: std::num::NonZeroU64,
+        pub allowed_validators: BTreeSet<Validator>,
+    }
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct Validator(pub [u8; 20]);
+    impl Serialize for Validator {
+        fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+            impl_serde::serialize::serialize_raw(&mut [0; 42], &self.0, s)
+        }
+    }
+    #[derive(Serialize)]
+    pub struct EpochCount(pub u64);
+    #[derive(Serialize)]
+    pub struct EpochCompany { pub a: EpochCount, pub b: EpochCount }
+    const _: () = assert!(std::mem::offset_of!(EpochTracker, cur_epoch_state) == 0x20);
+    const _: () = assert!(std::mem::offset_of!(EpochTracker, epoch_duration_seconds) == 0x50);
+    const _: () = assert!(std::mem::offset_of!(EpochTracker, active_epoch) == 0x58);
+    const _: () = assert!(std::mem::offset_of!(EpochTracker, cur_epoch) == 0x60);
+    const _: () = assert!(std::mem::offset_of!(EpochTracker, allowed_validators) == 0x68);
+}
+#[inline(never)]
+pub fn write_epochs(v: &epochs::EpochTracker) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_epoch_company(v: &epochs::EpochCompany) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+pub mod nz_company {
+    //! Harness companion: a second user of the NonZeroU64 serialize_entry, outside the epochs unit.
+    #[derive(serde::Serialize)]
+    pub struct NzCompany { pub d: std::num::NonZeroU64, pub e: bool }
+}
+#[inline(never)]
+pub fn write_nz_company(v: &nz_company::NzCompany) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
