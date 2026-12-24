@@ -55,6 +55,13 @@ class CensusReaderTests(unittest.TestCase):
             'schema_version': 1, 'windows': [window('mine-40', 0x40, 0x50)]})
         registry = self.registry([window('mine-10', 0x10, 0x20)], [overlap, own])
         self.assertEqual(self.extents(registry), {(0x40, 0x50): DIGEST})
+        # A finite float in an extra shard field stays readable.
+        finite = self.shard(
+            'research/shard-c.json',
+            '{"schema_version": 1, "windows": [%s], "pad": 1.5}'
+            % json.dumps(window('mine-60', 0x60, 0x70)))
+        self.assertEqual(self.extents(self.registry(shards=[finite])),
+                         {(0x60, 0x70): DIGEST})
 
     def test_malformed_shards_are_refused(self):
         cases = {
@@ -69,6 +76,16 @@ class CensusReaderTests(unittest.TestCase):
             'missing schema': {'windows': []},
             'nested shards': {'schema_version': 1, 'windows': [],
                               'shards': ['research/inner.json']},
+            # Non-JSON constants and overflowing literals are refused
+            # wherever they sit, as the registry reader refuses them;
+            # a finite float in an extra field stays readable (below).
+            'non-json constant': (
+                '{"schema_version": 1, "windows": [], "pad": NaN}'),
+            'overflow float': (
+                '{"schema_version": 1, "windows": [], "pad": 1e999}'),
+            'negative overflow float': (
+                '{"schema_version": 1, "windows": [%s], "pad": -1e999}'
+                % json.dumps(window('mine-10', 0x10, 0x20))),
         }
         for name, payload in cases.items():
             with self.subTest(name=name):
