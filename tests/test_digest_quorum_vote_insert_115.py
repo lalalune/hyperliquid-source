@@ -100,5 +100,54 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.call_sites(bytes(64), {True})
 
+
+
+class PinnedConstants0745Test(unittest.TestCase):
+    def test_pinned_constants_refused_0745(self):
+        # FIXED rebound to an empty table skipped every fixed-byte
+        # check, so a patched handler byte bound clean; empty
+        # CALLS/SLOT_CALLS/SLOTS skipped the call, slot-call and
+        # relocation checks; MSG_HASH/RELATIVE rebound spelled another
+        # routine and target in the returned evidence while every check
+        # still passed; the handler/update constants rebound censused or
+        # framed another routine. The names could be rebound or deleted
+        # unchecked (the tables themselves are read-only, their names
+        # were not).
+        from types import MappingProxyType
+        names = ('RELATIVE', 'HANDLER_A', 'HANDLER_B', 'HANDLER2_A',
+                 'HANDLER2_B', 'UPDATE', 'UPDATE2', 'VOTE_INSERT', 'MSG_HASH',
+                 'FIXED', 'CALLS', 'SLOTS', 'SLOT_CALLS')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.FIXED = MappingProxyType({})
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.FIXED = saved['FIXED']
+            del packet.UPDATE
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.UPDATE = saved['UPDATE']
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.UPDATE, 0x5afa7f0)
+        self.assertEqual(packet.VOTE_INSERT, 0x537b870)
+        self.assertEqual(packet.HANDLER_A, 0x5862560)
+
+
 if __name__ == '__main__':
     unittest.main()
