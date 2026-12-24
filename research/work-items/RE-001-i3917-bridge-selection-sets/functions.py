@@ -47,13 +47,15 @@ FLAT = {"4next": (0x3D66A60,), "13drop_in_place": (0x3D8D720,), "21do_reserve_an
         "_Unwind_Resume": (0x63F0A50,)}
 FLAT_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "12handle_error": 0x141E264,
               "memcpy": "memcpy", "16panic_in_cleanup": 0x1680CAB}
+TOKEN = {"14spec_from_iter": (0x3DC5DD0,), "27bulk_build_from_sorted_iter": (0x39003E0,), "_Unwind_Resume": (0x63F0A50,)}
+TOKEN_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x36F9560}
 DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core", "ref_from_iter": "rust-alloc",
                 "quad_from_iter": "rust-alloc", "nref_from_iter": "rust-alloc",
                 "oid_from_iter": "rust-alloc", "big_from_iter": "rust-alloc", "row_from_iter": "rust-alloc",
                 "adr_from_iter": "rust-alloc", "pair_from_iter": "rust-alloc",
                 "wide_from_iter": "rust-alloc", "mapped_from_iter": "rust-alloc",
                 "copy_from_iter": "rust-alloc", "deficit_from_iter": "rust-alloc",
-                "deficit_vec": "rust-alloc"}
+                "deficit_vec": "rust-alloc", "token_from_iter": "rust-alloc"}
 FUNCTIONS = (
     ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
@@ -107,4 +109,7 @@ FUNCTIONS = (
     ("deficit_vec", "pairb", "assets",
      "Vec<Deficit>::from_iter (SpecFromIterNested) over the L1Map<User, Vec<Deficit>> flat_map, next and drop out of "
      "line", (0x3DAD900,), FLAT_SLOTS, FLAT),
+    ("token_from_iter", "pairb", "assets",
+     "BTreeSet<usize>::from_iter over (lo..hi).filter_map of spot quote tokens kept by is_other_quote: collect, "
+     "inlined insertion sort, bulk build", (0x451EAE0,), TOKEN_SLOTS, TOKEN),
 )
