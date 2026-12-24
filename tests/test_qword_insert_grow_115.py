@@ -355,5 +355,54 @@ def test_group_refcount_keys_are_value_pointers():
     arm, _ = append_group_element([[10]], [1], 0, 9, refs)
     check("wide key grow arm", arm == "grow" and refs == {9: 8})
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # MAX_ELEMENTS rebound to 10 capped growth at 10 instead of
+    # doubling; DWORD_MASK deleted was never read by the capacity rule.
+    import qword_insert_grow_115 as mod
+    names = ('MAX_ELEMENTS', 'QWORD_MASK', 'DWORD_MASK',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.new_capacity_for_size(3)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MAX_ELEMENTS = 10
+        try:
+            refused()
+        finally:
+            mod.MAX_ELEMENTS = saved['MAX_ELEMENTS']
+        del mod.DWORD_MASK
+        try:
+            refused()
+        finally:
+            mod.DWORD_MASK = saved['DWORD_MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.new_capacity_for_size(0) == 1
+    assert mod.new_capacity_for_size(3) == 6
+    assert mod.new_capacity_for_size(6) == 12
+    assert mod.insert_grow([10, 20, 30], 3, 40) == (
+        [10, 20, 30, 40], 6, True)
+    assert mod.allocation_bytes(6) == 48
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     main()
