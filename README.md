@@ -83,7 +83,7 @@ masking linked addresses. Another 4.1 MB is not yet assigned to a module or a ma
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 976 of 1,011 | 1,114 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 230 of 237 | 384 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **87%** | 581 of 604 | 973 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 701 of 715 | 1,140 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 702 of 715 | 1,140 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 708 of 744 | 832 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **84%** | 2,372 of 2,412 | 1,249 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 605 of 640 | 1,222 KB |
