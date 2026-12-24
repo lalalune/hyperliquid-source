@@ -114,11 +114,13 @@ STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 # The only non-instruction lines a stored objdump exhibit may carry:
 # the file-format banner, the section banner, the symbol label, and
 # byte-continuation lines for instructions wider than the byte column.
-_OBJDUMP_BANNER_RE = re.compile(
-    r"^\S.*: +file format elf64-x86-64$"
-    r"|^Disassembly of section \.text:$"
-    r"|^[0-9a-f]+ <.+>:$")
-_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+_OBJDUMP_BANNERS = (
+    re.compile(r"^\S.*: +file format elf64-x86-64$"),
+    re.compile(r"^Disassembly of section \.text:$"),
+    re.compile(r"^([0-9a-f]+) <.+>:$"),
+)
+_OBJDUMP_CONT_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*$")
 
 
 def strict_lines(text):
@@ -134,19 +136,60 @@ def strict_lines(text):
         raise ValueError("strict_lines requires exact str text")
     out = []
     prev = None
+    prev_end = None
+    prev_full = False
+    banner = 0
+    label_addr = None
     for line in text.splitlines():
-        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
-                or _OBJDUMP_CONT_RE.match(line):
+        if not line.strip():
+            if prev is not None:
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            continue
+        if prev is None:
+            matched = False
+            for index in range(banner, len(_OBJDUMP_BANNERS)):
+                match = _OBJDUMP_BANNERS[index].match(line)
+                if match:
+                    banner = index + 1
+                    if index == len(_OBJDUMP_BANNERS) - 1:
+                        label_addr = int(match.group(1), 16)
+                    matched = True
+                    break
+            if matched:
+                continue
+        cont = _OBJDUMP_CONT_RE.match(line)
+        if cont:
+            addr = int(cont.group(1), 16)
+            size = len(cont.group(2).split())
+            if not prev_full or addr != prev_end or size > 7:
+                raise ValueError(
+                    "objdump continuation line does not continue "
+                    "the preceding instruction: %r" % (line,))
+            prev_end = addr + size
+            prev_full = size == 7
             continue
         if not STRICT_RE.match(line):
             raise ValueError(
                 "malformed objdump exhibit line: %r" % (line,))
         addr = addr_of(line)
+        if prev is None and label_addr is not None \
+                and addr != label_addr:
+            raise ValueError(
+                "objdump exhibit label address %#x does not match "
+                "first instruction %#x" % (label_addr, addr))
         if prev is not None and addr <= prev:
             raise ValueError(
                 "objdump exhibit addresses not strictly increasing: "
                 "%#x after %#x" % (addr, prev))
+        if prev_end is not None and addr < prev_end:
+            raise ValueError(
+                "objdump exhibit address inside preceding "
+                "instruction: %#x before %#x" % (addr, prev_end))
         prev = addr
+        size = len(line.split("\t")[1].split())
+        prev_end = addr + size
+        prev_full = size == 7
         out.append(line)
     return out
 
@@ -433,7 +476,15 @@ def main():
           hexb == node[toff(START):toff(END)])
     objdump = read(os.path.join(
         PACKET, "lockwait_caller_1site_tablecopy.objdump.txt")).decode()
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines 258", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for f in FAILURES:
+            print(" - " + f)
+        sys.exit(1)
     check("strict lines 258", len(lines) == 258, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
