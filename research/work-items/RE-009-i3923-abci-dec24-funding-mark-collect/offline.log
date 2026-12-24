@@ -1,0 +1,18 @@
+two offline builds with empty CARGO_HOME are identical
+0x5b32600..0x5b32a03 collect second 949/1027 raw, 931/931 outside 24 relocations
+0x5b32a10..0x5b32e13 collect first  949/1027 raw, 931/931 outside 24 relocations
+0x5b34d90..0x5b35336 helper  first  1378/1446 raw, 1358/1358 outside 22 relocations
+0x5b39440..0x5b399e6 helper  second 1377/1446 raw, 1358/1358 outside 22 relocations
+rejected: one code bit of the collector
+rejected: one code bit of the helper
+rejected: one bit of the modulus 10000
+rejected: one relocated bit
+rejected: one exception table bit
+rejected: library Location line
+rejected: one panic text bit
+rejected: wrong allocator symbol
+rejected: helper copy at its twin
+rejected: collector copy at its twin
+rejected: short body
+rejected: shifted start
+ok
