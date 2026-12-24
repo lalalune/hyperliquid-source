@@ -31,18 +31,22 @@ function (rule `got`).
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 703 | 702,540 | 702: 37 raw-equal, 665 equal outside relocations |
+| A registered | 704 | 703,209 | 703: 37 raw-equal, 666 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 37 | 99,255 | 0 |
-| C private callee | 39 | 42,817 | 0 |
-| **Counted** | **779** | **844,612** | **702** |
+| C private callee | 37 | 37,969 | 0 |
+| **Counted** | **778** | **840,433** | **703** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
 | open, sysroot Locations only | 16 | 38,223 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 779: 37 raw-equal, 665 equal only outside relocations, 0 differing
-outside relocations, 77 not compared in the committed catalogue (1 A extent-mismatch row 0x4210fa0, 37 M, 39 C).
-`research/progress.json` stores 37 and 665, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 778: 37 raw-equal, 666 equal only outside relocations, 0 differing
+outside relocations, 75 not compared in the committed catalogue (1 A extent-mismatch row 0x4210fa0, 37 M, 37 C).
+`research/progress.json` stores 37 and 666, the compared A counts of this table.
+
+Eighth refresh of 2026-12-24, on main `f0f08db722` (offline.log): 779 + 0 - 1 = 778. Joined A from C: 0x421e240
+(ApproveBuilderFee maxFeeRate reader, registered by foundation-p07 as action-dispatch). Left C: 0x51c1f00 (Action
+destructor, 4,179 B, registered under action-wire by 3551548163; drop glue of the action type belongs there).
 
 Seventh refresh of 2026-12-23, on main `a928db3458` (offline.log): 776 + 3 = 779. Joined A from C: 0x36c3030
 (delay selector), 0x4210fa0 (pending guard; registered as an extent-mismatch row, so not compared), 0x4ddd750
