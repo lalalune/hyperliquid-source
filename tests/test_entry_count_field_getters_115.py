@@ -236,6 +236,50 @@ def test_exact_documented_key_sets():
     assert guarded_field_getter({"ptr": 1, "sentinel": 1}) == (1, 0)
 
 
+
+def test_pinned_constants_refused_0915():
+    # MASK rebound to a 32-bit mask truncated the entry range and plain
+    # fields and flipped the guarded sentinel compare; SIGN64 rebound
+    # read a negative span as a huge positive count; either name deleted
+    # crashed raw. The names could be rebound or deleted unchecked.
+    import entry_count_field_getters_115 as mod
+    names = ('MASK', 'SIGN64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.count_getter({'sub30': {'begin': 0x1000, 'end': 0x1050}})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+        del mod.SIGN64
+        try:
+            refused()
+        finally:
+            mod.SIGN64 = saved['SIGN64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK == 0xffffffffffffffff
+    assert mod.SIGN64 == 0x8000000000000000
+    assert mod.count_getter(
+        {'sub30': {'begin': 0x1000, 'end': 0x1050}}) == (1, 5)
+    assert mod.count_getter(
+        {'sub30': {'begin': 0x10, 'end': 0}}) == (1, -1)
+    assert mod.field_770_getter({'f770': 42}) == (1, 42)
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
