@@ -140,7 +140,144 @@ def load_image(path=BINARY, expected=SHA256):
     return Image(blob)
 
 
+def _pinned(name, expected):
+    # TAG_OK/TAG_BAND/TAG_INVALID/TAG_LARGE are the status words
+    # band_outcome/cap_outcome/spec write, CAP/SCALE/VOTE_LOW/VOTE_HIGH
+    # the value cap, payload scale and vote band, SPOT_GATE/PERP_GATE/GA
+    # TE_SLOTS/HASH/FIND_FIRST/FIND_SECOND/SLOT_EXEMPT/SLOT_BOUNDS/BOUND
+    # S_META/BOUNDS_INDEX/CONVERT_START/JOIN/TAG_TABLE/DISPLAY the gate,
+    # find, slot and conversion bodies, MASK/SIGN the word bounds
+    # to_float masks to, ABS_MASK/CONVERT_OPS/CONVERT_CONSTANTS the
+    # conversion operands, the META/FIRST/SECOND/TREE/NODE offsets and
+    # HEAP_USED/OUT/CONTEXT/META/NODES/FIRST_ROWS/SECOND_ROWS the
+    # harness layout, BOUNDS_MARK/DECOY/USER_MARK/UNUSED_MARK/HASH_FIRST
+    # /HASH_SECOND/HASH_KEYS/TREES/FIRSTS/SECONDS/FIRST_INDEX/SECOND_IND
+    # EX the case plan, STACK_MARK/STACK_TOP/STACK_SIZE/HEAP_BASE/HEAP_S
+    # IZE/RETURN_SENTINEL/POISON/STEP_LIMIT/MUTANT_STEP_LIMIT/GROUP1/SHI
+    # FTS the evaluator model and SHA256 the node #115 identity: rebound
+    # or deleted, another tag, cap or gate passed as the recorded order
+    # band gates.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_MARK', 0xa5)
+    _pinned('STACK_TOP', 0x7ff000000)
+    _pinned('STACK_SIZE', 0x8000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x40000)
+    _pinned('RETURN_SENTINEL', 0xdead0000)
+    _pinned('POISON', 0xa5a5a5a5a5a5a5a5)
+    _pinned('STEP_LIMIT', 0x30d40)
+    _pinned('MUTANT_STEP_LIMIT', 0x1770)
+    _pinned('GROUP1', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('SHIFTS', {4: 'shl', 5: 'shr', 7: 'sar'})
+    _pinned('SPOT_GATE', 0x3c0f840)
+    _pinned('PERP_GATE', 0x4488300)
+    _pinned('GATE_SLOTS', (105802376, 105802384))
+    _pinned('HASH', 0x47172c0)
+    _pinned('FIND_FIRST', 0x3ed2180)
+    _pinned('FIND_SECOND', 0x3ed2280)
+    _pinned('SLOT_EXEMPT', 0x64e5ae8)
+    _pinned('SLOT_BOUNDS', 0x64df620)
+    _pinned('BOUNDS_META', 0x6476678)
+    _pinned('BOUNDS_INDEX', 0x6493b30)
+    _pinned('CONVERT_START', {'spot': 62978471, 'perp': 71861029})
+    _pinned('JOIN', {'spot': 62978755, 'perp': 71861136})
+    _pinned('TAG_TABLE', 0x7d8c1c)
+    _pinned('DISPLAY', 0x46ef710)
+    _pinned('TAG_OK', 0x1a2)
+    _pinned('TAG_BAND', 0x63)
+    _pinned('TAG_INVALID', 0x195)
+    _pinned('TAG_LARGE', 0x100)
+    _pinned('CAP', 0x5f5dd18)
+    _pinned('SCALE', 100.0)
+    _pinned('VOTE_LOW', 0.2)
+    _pinned('VOTE_HIGH', 0.99)
+    _pinned('ABS_MASK', b'\xff\xff\xff\xff\xff\xff\xff\x7f\xff\xff\xff\xff\xff\xff\xff\x7f')
+    _pinned('CONVERT_OPS', ('movq',
+ 'movq',
+ 'punpckldq',
+ 'movx',
+ 'subpd',
+ 'movx',
+ 'unpckhpd',
+ 'addsd',
+ 'movq',
+ 'punpckldq',
+ 'subpd',
+ 'movx',
+ 'unpckhpd',
+ 'addsd'))
+    _pinned('CONVERT_CONSTANTS', {'exponents': b'\x00\x000C\x00\x000E',
+ 'offsets': b'\x00\x00\x00\x00\x00\x000C\x00\x00\x00\x00\x00\x000E'})
+    _pinned('META_POINTER', 0x18)
+    _pinned('META_COUNT', 0x20)
+    _pinned('META_STRIDE', 0x20)
+    _pinned('FIRST_TABLE', 0x58)
+    _pinned('FIRST_ENTRIES', 0x60)
+    _pinned('FIRST_COUNT', 0x68)
+    _pinned('FIRST_HASHER', 0x90)
+    _pinned('FIRST_STRIDE', 0x18)
+    _pinned('SECOND_TABLE', 0xe8)
+    _pinned('SECOND_ENTRIES', 0xf0)
+    _pinned('SECOND_COUNT', 0xf8)
+    _pinned('SECOND_HASHER', 0x120)
+    _pinned('SECOND_STRIDE', 0xa0)
+    _pinned('SECOND_VALUE', 0x98)
+    _pinned('TREE_ROOT', 0x210)
+    _pinned('TREE_HEIGHT', 0x218)
+    _pinned('NODE_KEYS', 0x8)
+    _pinned('NODE_LEN', 0x62)
+    _pinned('NODE_EDGES', 0x68)
+    _pinned('HEAP_USED', 0x14000)
+    _pinned('OUT', 0x600000100)
+    _pinned('CONTEXT', 0x600001000)
+    _pinned('META', 0x600003800)
+    _pinned('NODES', 0x600004000)
+    _pinned('FIRST_ROWS', 0x600008400)
+    _pinned('SECOND_ROWS', 0x600009400)
+    _pinned('BOUNDS_MARK', 0xd0000001)
+    _pinned('DECOY', 0xc3c3c3c3c3c3c3c3)
+    _pinned('USER_MARK', 0xb7b7b7b7b7b7b7b0)
+    _pinned('UNUSED_MARK', 0xe1e1e1e1e1e1e1e0)
+    _pinned('HASH_FIRST', 0x1111aaaa00000001)
+    _pinned('HASH_SECOND', 0x2222bbbb00000002)
+    _pinned('HASH_KEYS', {144: (7667941315551690753, 7667941315551690754),
+ 288: (7740280384566329345, 7740280384566329346)})
+    _pinned('TREES', ('none',
+ 'root_miss',
+ 'root_hit',
+ 'leaf_miss',
+ 'leaf_hit',
+ 'deep_miss',
+ 'deep_hit',
+ 'leaf_above',
+ 'deep_above'))
+    _pinned('FIRSTS', ('none',
+ 'single_hit',
+ 'single_miss',
+ 'multi_hit',
+ 'multi_miss',
+ 'multi_last',
+ 'multi_oob'))
+    _pinned('SECONDS', ('none',
+ 'single_hit',
+ 'single_miss',
+ 'multi_hit',
+ 'multi_miss',
+ 'multi_oob',
+ 'multi_null'))
+    _pinned('FIRST_INDEX', {'multi_hit': 1, 'multi_last': 2, 'multi_oob': 3})
+    _pinned('SECOND_INDEX', {'multi_hit': 2, 'multi_oob': 3, 'multi_null': 1})
+
 def to_float(bits):
+    _pinned_constants()
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
@@ -991,6 +1128,7 @@ SECONDS = ("none", "single_hit", "single_miss", "multi_hit", "multi_miss", "mult
 # ---- specification, written from the claim and not from the walker ----
 
 def band_ratio(a, b):
+    _pinned_constants()
     left, right = float(a), float(b)
     if right == 0.0:
         return math.nan if left == 0.0 else math.inf
@@ -998,6 +1136,7 @@ def band_ratio(a, b):
 
 
 def band_admits(a, b, p):
+    _pinned_constants()
     ratio = band_ratio(a, b)
     if abs(ratio) < p:
         return True
@@ -1007,6 +1146,7 @@ def band_admits(a, b, p):
 
 
 def band_outcome(a, b, p):
+    _pinned_constants()
     if band_admits(a, b, p):
         return TAG_OK, None
     return TAG_BAND, to_bits(p * SCALE)
@@ -1036,11 +1176,13 @@ SECOND_INDEX = {"multi_hit": 2, "multi_oob": 3, "multi_null": 1}
 
 
 def cap_outcome(a):
+    _pinned_constants()
     return (TAG_OK, None) if a <= CAP else (TAG_LARGE, None)
 
 
 def spec(case):
     """(kind, tag or location, payload, calls) for one gate run."""
+    _pinned_constants()
     if case.kind == "perp":
         if case.exempt & 0xFF:
             return "tag", TAG_OK, None, ("exempt",)
