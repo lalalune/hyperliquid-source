@@ -172,6 +172,31 @@ def inventories_equal(left, right):
 def main():
     out = root / 'work/reproduced'
     out.mkdir(parents=True, exist_ok=True)
+    # The regenerated inventory is compared against the imported record,
+    # so its target must be a plain scratch file: a symlinked or
+    # hardlinked output name (linked to the imported record itself, say,
+    # or to the pinned binary) makes inv.py overwrite the linked file
+    # and the gate then compares the record against itself. Refuse
+    # every linked/non-plain output -- inventory, stdout and stderr,
+    # for both artifacts -- before anything is regenerated, and refuse
+    # an output directory resolving onto a compared record or artifact.
+    protected = {root / 'artifacts/node/115/hl-node',
+                 root / 'artifacts/visor/captured/hl-visor',
+                 root / 'research/imported/hl-node-115.inventory.json',
+                 root / 'research/imported/hl-visor.inventory.json'}
+    protected = {path.resolve() for path in protected}
+    if not out.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f'Reproduced output escapes the repository: {out}')
+    for name in ('hl-node-115', 'hl-visor'):
+        for suffix in ('.inventory.json', '.stdout', '.stderr'):
+            target = out / f'{name}{suffix}'
+            if target.resolve() in protected:
+                raise ValueError(
+                    f'Reproduced output would overwrite a pinned file: {target}')
+            if target.is_symlink() or (target.exists() and (
+                    not target.is_file() or target.stat().st_nlink != 1)):
+                raise ValueError(
+                    f'Reproduced output is not a plain file: {target}')
     subprocess.run([sys.executable, str(root / 'tools/artifacts.py'), 'verify'],
                    check=True)
     for relative, name in [('artifacts/node/115/hl-node', 'hl-node-115'),
