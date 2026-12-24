@@ -121,5 +121,53 @@ class SizeStateTests(unittest.TestCase):
         self.assertEqual(machine.load(subject.VALUE, 8), 251)
 
 
+
+
+import unittest as _unittest_1415
+def _pinned_constants_refused_1415():
+    # SITES rebound substituted the ABI site windows, SHA rebound moved
+    # the image identity, COUNTER/VALUE/OUT/RECORD rebound moved the
+    # qualified cells; any name deleted passed unchecked.
+    import varint_size_state_115 as mod
+    names = ('SHA', 'SITES', 'COUNTER', 'VALUE', 'OUT', 'RECORD')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(251, 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SITES = []
+        try:
+            refused()
+        finally:
+            mod.SITES = saved['SITES']
+        del mod.SHA
+        try:
+            refused()
+        finally:
+            mod.SHA = saved['SHA']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(250, 0) == 'O\t1'
+    assert mod.model(251, 0) == 'O\t3'
+    assert mod.model(0, (1 << 64) - 1) == \
+        'P\t%d' % ((1 << 64) - 1)
+    assert len(mod.SITES) == 5
+
+
+class PinnedConstantsRefused1415(_unittest_1415.TestCase):
+    def test_pinned_constants_refused_1415(self):
+        _pinned_constants_refused_1415()
+
 if __name__ == '__main__':
     unittest.main()
