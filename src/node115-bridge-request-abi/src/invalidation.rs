@@ -211,3 +211,33 @@ pub fn encoder_input(
         count: 3,
     })
 }
+
+/// Run a detached encoder over the tag-seven slice, then release its owners
+/// in the order observed after 0x44e6cfd. The encoder borrows the tokens
+/// and must return a result independent of their storage. Only normal
+/// returns are modeled. Errors during construction stop at error entry.
+pub fn with_encoder_input<S: CleanupStorage, T>(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut S,
+    encoder: impl FnOnce(EncoderInput, &S) -> T,
+) -> Result<T, TokenError> {
+    let input = encoder_input(tuple, messages, storage)?;
+    let result = encoder(input, storage);
+    let word = |at| u64::from_le_bytes(tuple[at..at + 8].try_into().unwrap());
+    if word(0) != 0 {
+        storage.release(word(8), word(0));
+    }
+    let count = word(40);
+    if count != 0 {
+        // The conversion reserved exactly count slots and 32 bytes per payload.
+        let array = storage.read_pointer(input.address.wrapping_add(56));
+        for index in 0..count {
+            let payload = storage.read_pointer(array.wrapping_add(40 * index + 16));
+            storage.release(payload, 32);
+        }
+        storage.release(array, count * 40);
+    }
+    storage.release(input.address, 120);
+    Ok(result)
+}
