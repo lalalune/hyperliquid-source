@@ -32,7 +32,7 @@ for i in range(shnum):
 # names are simply unknown, and the basics/stamps/crates below
 # must still be reported instead of crashing or decoding names
 # out of the ELF header.
-if secs and shstrndx:
+if secs and 0 < shstrndx < len(secs):
     stroff = secs[shstrndx]["off"]
     for s in secs:
         s["name"] = data[stroff + s["name"]:data.index(b"\0", stroff + s["name"])].decode()
