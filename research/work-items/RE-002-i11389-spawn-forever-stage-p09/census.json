@@ -1,0 +1,244 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "target_dir": "work/i11389-sfs-target",
+  "pattern": ".",
+  "min_len": 48,
+  "replace_registered": false,
+  "roles": {
+   "stage_drop": "drop_in_place\\$LT\\$tokio\\.\\.runtime\\.\\.task\\.\\.core\\.\\.CoreStage\\$LT\\$node115_base\\.\\.worker\\.\\.Measured\\$LT\\$tracing",
+   "other": "."
+  },
+  "prefix": "node115-i11389-sfs-p09-",
+  "shard": "research/byte-windows/vendored-crates-i11389-spawn-forever-stage-p09.json",
+  "standin_callees": "release_wake_state_probe",
+  "labels": {
+   "stage_drop": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1) core::ptr::drop_in_place::<tokio::runtime::task::core::CoreStage<Measured<tracing::Instrumented<Pin<Box<dyn Future<Output = ()> + Send>>>>>> for the traced tokio_spawn_forever worker task (task cell dealloc 0x15e4f80 / 0x15e5c60, vtables 0x6402d20 / 0x6402690): Measured drop (dropped counter +1) inlined, drop_in_place::<Instrumented<_>> called, state Arc released through the GOT, Finished(Err(JoinError::Panic)) box freed [Measured, WakeState: src/node115-base/src/worker.rs]"
+   },
+   "other": {
+    "dependency": "vendored-crates",
+    "label": "compiled body"
+   }
+  },
+  "bins": [
+   [
+    "hl_fsup",
+    4
+   ]
+  ],
+  "register_roles": [
+   "stage_drop"
+  ],
+  "control_window": "0x15dcfd0",
+  "controls": [
+   [
+    false,
+    4
+   ],
+   [
+    true,
+    3
+   ],
+   [
+    true,
+    4
+   ],
+   [
+    true,
+    6
+   ],
+   [
+    true,
+    8
+   ],
+   [
+    true,
+    16
+   ]
+  ],
+  "callers": {
+   "0x15dcfd0": [
+    "0x15e4f80",
+    "0x15e5c60"
+   ]
+  }
+ },
+ "summary": {
+  "windows": 1,
+  "replaced": 0,
+  "new": 1,
+  "bytes": 218,
+  "raw_equal_bytes": 188,
+  "replaced_non_relocation_differences": 0,
+  "by_role_length": {
+   "stage_drop/218": 1
+  },
+  "compiled_bodies": 362,
+  "rejected": 0,
+  "callee_conflicts": 0,
+  "relocation_fields": 8
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i11389-sfs-p09-15dcfd0",
+   "start": 22925264,
+   "end": 22925482,
+   "role": "stage_drop",
+   "body": "_ZN4core3ptr285drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$node115_base..worker..Measured$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$$GT$$GT$17hfc41ac066c1fd500E@hl_fsup",
+   "codegen_units": 4,
+   "source_offset": 21764,
+   "source_body_sha256": "ed4df590b3c61d2a3779f2067bc7a74c737cd10723b2e6e4dd9101ea7573ec09",
+   "target_body_sha256": "5ea533e873545eef408898799dbc23678dc7da7165ca3b8cd1b896cdb9ba5df6",
+   "comparison": {
+    "bytes": 218,
+    "raw_equal_bytes": 188,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 186,
+    "equal_non_relocation_bytes": 186,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 171,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 179,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 48,
+     "kind": 4,
+     "callee": "_ZN4core3ptr202drop_in_place$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$17h721d95f8d998a8e4E",
+     "node": "0x15dbdd0",
+     "section": ".text",
+     "registered_label": "foundation release handoff traced task (0x15dbdd0)"
+    },
+    {
+     "offset": 71,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17had2a068608bb62a8E",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 151,
+     "kind": 9,
+     "callee": "_rjem_sdallocx",
+     "node": "0x635de30",
+     "got_slot": "0x64df4a0",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    },
+    {
+     "offset": 171,
+     "kind": 4,
+     "callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h066dcb0d701326a0E",
+     "node": "0x15e7650",
+     "section": ".text",
+     "registered_label": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 179,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 200,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17had2a068608bb62a8E",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 208,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 214,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "also_qualified_not_registered": {
+  "0x15dc550": {
+   "length": 419,
+   "body": "_ZN4core3ptr286drop_in_place$LT$node115_base..worker..outer$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$C$hl_fsup..Sink$C$hl_fsup..main..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h6b55d806eaeb2c84E@hl_fsup",
+   "raw_equal_bytes": 367
+  },
+  "0x15dcde0": {
+   "length": 338,
+   "body": "_ZN4core3ptr327drop_in_place$LT$node115_base..worker..outer$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$C$hl_fsup..Sink$C$hl_fsup..main..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h60063c99135d03f8E@hl_fsup",
+   "raw_equal_bytes": 288
+  }
+ },
+ "captured_binary_executed": false
+}

@@ -4,12 +4,72 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "records": [
   {
+   "start": 49395184,
+   "end": 49395931,
+   "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry",
+   "build": "jb",
+   "type": null,
+   "source_offset": 0,
+   "source_body_sha256": "8422bacc488d0a3ff9f68ee5798cf4392efcbe887b5bd44797b7207bfef2a41a",
+   "callee_sizes_equal": 0,
+   "callee_sizes_differ": [],
+   "relocations": [
+    {
+     "offset": 358,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 735,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "bcmp"
+    ],
+    [
+     "symbol",
+     "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash"
+    ]
+   ]
+  },
+  {
+   "start": 49395936,
+   "end": 49396545,
+   "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$12contains_key",
+   "build": "jb",
+   "type": null,
+   "source_offset": 747,
+   "source_body_sha256": "ea0aa3483d8804ec2c96951f345aa55708338f7ef5ef006416f7aa282843c2c6",
+   "callee_sizes_equal": 0,
+   "callee_sizes_differ": [],
+   "relocations": [
+    {
+     "offset": 356,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "bcmp"
+    ]
+   ]
+  },
+  {
    "start": 49398912,
    "end": 49399306,
    "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
    "build": "j",
    "type": null,
-   "source_offset": 0,
+   "source_offset": 1356,
    "source_body_sha256": "840f751530090d449a67934a60047895237a12e9bb76be35e900b2a97a5e1269",
    "callee_sizes_equal": 6,
    "callee_sizes_differ": [],
@@ -114,7 +174,7 @@
    "symbol": "_ZN14jsonrpsee_core6server15method_response20BatchResponseBuilder6append",
    "build": "j",
    "type": null,
-   "source_offset": 394,
+   "source_offset": 1750,
    "source_body_sha256": "61eacbeafd7974ee2981b9b9773bcae18be632b021b9896e2182e811b0a8844a",
    "callee_sizes_equal": 9,
    "callee_sizes_differ": [
