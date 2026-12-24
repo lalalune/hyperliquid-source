@@ -1512,7 +1512,7 @@ impl EvmRpcServer {
         Ok(())
     }
 
-    fn validate_account_override(value: &JsonVal) -> Result<(), RpcError> {
+    fn validate_account_override(account: &str, value: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         // Field order of the array form, as in hl-node AccountOverride.
         let fields: [Option<&JsonVal>; 6] = match value {
@@ -1556,9 +1556,6 @@ impl EvmRpcServer {
         if let Some(code) = present(2) {
             Self::validate_code(code)?;
         }
-        if present(3).is_some() && present(4).is_some() {
-            return Err(invalid());
-        }
         if let Some(state) = present(3) {
             Self::validate_slots(state)?;
         }
@@ -1567,6 +1564,16 @@ impl EvmRpcServer {
         }
         if let Some(moved) = present(5) {
             Self::validate_fixed(moved, 20)?;
+        }
+        // #115 reads both maps, then refuses to apply them together with
+        // this text (hl-node state_overrides.rs apply); a malformed field
+        // above is refused first, as in its reader.
+        if present(3).is_some() && present(4).is_some() {
+            let digits = account.strip_prefix("0x").unwrap_or(account);
+            return Err(RpcError::invalid_params(format!(
+                "account 0x{} has both 'state' and 'stateDiff'",
+                digits.to_ascii_lowercase()
+            )));
         }
         Ok(())
     }
@@ -1578,7 +1585,7 @@ impl EvmRpcServer {
             JsonVal::Object(entries) => {
                 for (account, change) in entries {
                     Self::validate_fixed(&JsonVal::Str(account.clone()), 20)?;
-                    Self::validate_account_override(change)?;
+                    Self::validate_account_override(account, change)?;
                 }
                 Ok(())
             }
