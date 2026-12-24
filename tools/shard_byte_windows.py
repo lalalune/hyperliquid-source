@@ -12,8 +12,9 @@ deleted or created: component/dependency names become filenames, so a name
 carrying a path separator, two groups planning the same shard file (a
 chunked `a` beside a component `a-01`, a large dependency `other` beside
 the tiny-dependency `dep-other` bucket), a shard directory resolving
-outside the repository or over the index itself, a symlinked or directory
-shard target, and a single window too large for the shard cap are all
+outside the repository or over the index itself, a symlinked, directory
+or hardlinked shard target (or a hardlinked index), and a single window
+too large for the shard cap are all
 refused with the registry untouched, instead of overwriting a planned
 shard, writing or deleting outside the shard directory, or leaving new
 shard contents under an index that still describes the old registry.
@@ -156,9 +157,16 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
 
     # Existing entries the plan would write through or delete. A symlinked
     # shard target would rewrite whatever it points at, possibly outside
-    # the repository; a directory or special file cannot hold a shard.
-    # Stale entries are only regular files and symlinks: a stale directory
-    # named *.json is not a shard and is left alone.
+    # the repository; a directory or special file cannot hold a shard. A
+    # hardlinked shard target (to the index, to a sibling shard, or to a
+    # file outside the repository) is the same write-through under a
+    # second name: writing the shard payload, then the index, truncates
+    # the shared inode each time, so one planned file silently ends up
+    # holding another's payload and its windows are lost. The index
+    # itself is rewritten in place too, so a hardlinked index would
+    # overwrite its other name the same way.
+    _require(registry_path.stat().st_nlink == 1,
+             'byte registry index is hardlinked to another file')
     written_files = {filename for filename, _ in planned}
     stale_files = []
     if shard_dir.is_dir():
@@ -167,6 +175,9 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
             _require(not target.is_symlink()
                      and (not os.path.lexists(target) or target.is_file()),
                      f'planned byte shard target is not a regular file: {filename}')
+            _require(not os.path.lexists(target)
+                     or target.stat().st_nlink == 1,
+                     f'planned byte shard target is hardlinked: {filename}')
         for entry in sorted(shard_dir.glob('*.json')):
             if entry.name not in written_files and (entry.is_symlink() or entry.is_file()):
                 stale_files.append(entry)
