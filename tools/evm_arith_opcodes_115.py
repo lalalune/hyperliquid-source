@@ -138,9 +138,9 @@ class XMachine(base.TraceMachine):
             src = self.xmm_operand(f, va)
             dst = self.xmm[f["reg"]]
             self.xmm[f["reg"]] = {0x0f56: dst | src, 0x0f54: dst & src, 0x0f55: ~dst & src & ((1 << 128) - 1)}[op]
-        elif op == 0x0f6c:
+        elif op == 0x0f6c:  # punpckhqdq xmm, xmm/m128 (66 0f 6c): high qwords, not low (0f 6d)
             src = self.xmm_operand(f, va)
-            self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (src & M64) << 64
+            self.xmm[f["reg"]] = (self.xmm[f["reg"]] >> 64) | (src >> 64) << 64
         elif op == 0x0feb:
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
         elif op == 0x0fef and f["rm"][0] == "m":
@@ -156,6 +156,9 @@ class XMachine(base.TraceMachine):
                 res = ((a >> count) | (c << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                # CF is the last bit shifted out of the destination, not the
+                # False flags_logic leaves for logic ops.
+                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xf6 and f["reg"] & 7 == 3:
             a = self.get(f["rm"], 8, f, va)
