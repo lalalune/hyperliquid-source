@@ -77,6 +77,24 @@ class Record:
         self.buffer_70 = None if _is_null_qword(buffer_70) else buffer_70
 
 
+def _pinned(name, expected):
+    # FLAG_OFFSET, FIRST_BUFFER_OFFSET, SECOND_BUFFER_OFFSET and
+    # CONDITION_VARIABLE_OFFSET are the +0x50 flag, +0x80/+0x70 buffer
+    # and +0xc0 condition-variable slots routine 0x5d509c0 reads, and
+    # MASK64 the qword width a null buffer spelling wraps at: rebound or
+    # deleted, another offset or width passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('FLAG_OFFSET', 0x50)
+    _pinned('SECOND_BUFFER_OFFSET', 0x70)
+    _pinned('FIRST_BUFFER_OFFSET', 0x80)
+    _pinned('CONDITION_VARIABLE_OFFSET', 0xc0)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def teardown_record(record):
     """Return the ordered teardown events for ``record``.
 
@@ -87,6 +105,7 @@ def teardown_record(record):
     # could spell the +0x50 flag or the +0x80/+0x70 buffer
     # tokens the record does not hold, inventing or skipping
     # the condition-variable destroy and the delete[] arms.
+    _pinned_constants()
     if type(record) is not Record:
         raise TypeError("record must be a Record (the binary reads"
                         " +0x50 immediately, so a null record is not"
