@@ -85,3 +85,5 @@ Controls inside [census.py](census.py): flipping a bit of any byte outside the
 fields fails the comparison, flipping one inside a field moves the operand, and
 an FDE range shortened by one byte fails. A constant, location line, jump table
 entry, import name or `_Unwind_Resume` address that differs is an error.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-5): window 0x51d3e30 (alloc::collections::btree::map::BTreeMap::insert) is now tagged dependency rust-alloc instead of rust-core, in targets.json, census.json and the registry shard: the item is defined in alloc. No extent, body, relocation, label or count changed.
