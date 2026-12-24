@@ -27,9 +27,9 @@ class L1SharedJumpTableData115(unittest.TestCase):
     def test_shard(self):
         rows = json.loads((PACKET / "records.json").read_text())["tables"]
         shard = json.loads((ROOT / jt.SHARD).read_text())["data_windows"]
-        self.assertEqual(len(shard), 17)
+        self.assertEqual(len(shard), 18)
         self.assertEqual({w["component"] for w in shard}, {"l1-shared"})
-        self.assertEqual(sum(w["size"] for w in shard), 12072)
+        self.assertEqual(sum(w["size"] for w in shard), 12192)
         # GOTTPOFF to local-exec TLS relaxations (one at 0x1ed22b0, five in 0x40b9cd0), documented by RE-001-json-agent-1ed1180
         known = {"0x1ed1180": 2, "0x40b9cd0": 10}
         self.assertTrue(all(r["equal"] and r["consumer_bytes_differing_outside_relocations"] == known.get(r["consumer"], 0) for r in rows))
