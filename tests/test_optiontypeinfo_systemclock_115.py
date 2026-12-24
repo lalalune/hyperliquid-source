@@ -672,6 +672,50 @@ def test_native_widths():
     check("predicate result tested at byte width", dest.obj is None)
 
 
+def test_cold_release_0x5d35070():
+    # 0x5fd4ca1 -> 0x5d350c0 -> 0x5d35070: invoker slow-path release (use=1, weak=2)
+    # calls _M_dispose(), decrements weak_count 2->1, does not call _M_destroy().
+    events = []
+    cb = m.CountedBase(use=1, weak=2,
+                       dispose=lambda c: events.append("dispose"),
+                       destroy=lambda c: events.append("destroy"))
+    slot = m.SharedPtr(obj="PosixClock", control=cb)
+    m.invoker(m.Status(code=5), None, b"id", b"", [slot], lambda *a: None)
+    check("invoker cold release ran dispose", events == ["dispose"])
+    check("invoker cold release decremented weak 2->1",
+          cb.use == 0 and cb.weak == 1 and cb.disposed and not cb.destroyed)
+
+    # 0x5fd49c3 (_adopt) -> 0x5d350c0 -> 0x5d35070: reloading weak after
+    # _M_dispose() sees weak dropped 2->1 and invokes _M_destroy().
+    events2 = []
+
+    def drop_weak(c):
+        events2.append("dispose")
+        c.weak -= 1
+
+    old_cb = m.CountedBase(use=1, weak=2,
+                           dispose=drop_weak,
+                           destroy=lambda c: events2.append("destroy"))
+    dest = m.SharedPtr(obj="OldClock", control=old_cb)
+    cur = _make_current()
+    m.create_host(m.Status(), {}, b"SystemClock", dest, cur,
+                  lambda *a: None, None, None)
+    check("adopt cold release reloaded weak and destroyed",
+          events2 == ["dispose", "destroy"]
+          and old_cb.use == 0 and old_cb.weak == 0 and old_cb.destroyed)
+
+    # 0x5fd4955 (default empty-map reset) with use=1, weak=0 wraps weak -> 0xffffffff.
+    events3 = []
+    cb3 = m.CountedBase(use=1, weak=0,
+                        dispose=lambda c: events3.append("dispose"),
+                        destroy=lambda c: events3.append("destroy"))
+    dest3 = m.SharedPtr(obj="OldClock", control=cb3)
+    m.create_host(m.Status(), {}, b"other", dest3, _make_current(),
+                  lambda c, n: (m.Status(), b"", 0), None, None)
+    check("default reset cold release wraps weak 0->0xffffffff without destroy",
+          events3 == ["dispose"] and cb3.weak == 0xFFFFFFFF and not cb3.destroyed)
+
+
 def main():
     test_native_widths()
     test_builder_layout()
@@ -698,6 +742,7 @@ def main():
     test_default_init_registers()
     test_null_qword_pointers()
     test_host_control_lifetime()
+    test_cold_release_0x5d35070()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
