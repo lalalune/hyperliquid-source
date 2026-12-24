@@ -78,7 +78,22 @@ def test_no_section_name_table():
     assert report["sections"] == {".text": 4, ".shstrtab": len(shstr)}, report
 
 
+def test_out_of_range_section_name_table():
+    shstr = b"\0.text\0.shstrtab\0"
+    sections = (
+        sh(0, 0, 0, 0, 0, 0)
+        + sh(1, 1, 6, 0x401000, 256, 4)
+        + sh(7, 3, 0, 0, 256, len(shstr))
+    )
+    # e_shstrndx past the table (short of SHN_XINDEX): names unknown,
+    # not an IndexError.
+    report = inventory(build_elf(64, 3, 99, sections, shstr))
+    assert report["sections"] == {}, report
+    assert report["rustc_commits"] == ["a" * 40], report
+
+
 if __name__ == "__main__":
     test_no_section_headers()
     test_no_section_name_table()
-    print("ALL TESTS PASSED (2)")
+    test_out_of_range_section_name_table()
+    print("ALL TESTS PASSED (3)")
