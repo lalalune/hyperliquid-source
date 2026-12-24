@@ -1,0 +1,93 @@
+# RE-012-i3929-send-slack-alert-default-write-panic offline log (2026-12-24T18:47:10Z)
+# target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; rustc rustc 1.95.0 (59807616e 2026-04-14); CARGO_HOME empty, --offline --locked
+
+$ python3 research/work-items/RE-012-i3929-send-slack-alert-default-write-panic/check.py
+11 unwind rows from the unwraps to the executor are cleanup or none
+54 instruction anchors, 9 data records and 11 slots match; 63 changed bytes, 11 moved slots and 1 catching row are each reported once
+exit=0
+
+$ cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+  --> /workspace/workers/docker-node-sync/src/net-utils/vendor/rand_core-0.6.4/src/error.rs:50:16
+  --> /workspace/workers/docker-node-sync/src/net-utils/vendor/rand_core-0.6.4/src/error.rs:64:16
+  --> /workspace/workers/docker-node-sync/src/net-utils/vendor/rand_core-0.6.4/src/error.rs:75:16
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+   --> /workspace/workers/docker-node-sync/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    Finished `release` profile [optimized] target(s) in 30.28s
+exit=0
+$ sha256sum work/target/release/hl-node
+ec55f553adce3c2d78e12ae78922ad07877be40f77099489684884c08e3d1f86  work/target/release/hl-node
+
+$ CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib
+test send_slack_alert::tests::a_grounded_default_write_failure_panics_at_the_initializer_line ... ok
+test send_slack_alert::tests::an_undecodable_ack_list_reports_once_through_the_reentrant_sink ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_reports_at_load_and_again_in_the_handler ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_still_lets_the_ack_default_be_written ... ok
+test send_slack_alert::tests::an_unmapped_default_write_failure_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_slack_alert::tests::decodable_ack_lists_are_silent_and_bad_ack_records_are_reported ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::report_lines_follow_templates_0x448a8e_0x448b05_and_0x448b64 ... ok
+test send_slack_alert::tests::reports_made_before_the_ack_panic_are_printed_first ... ok
+test send_slack_alert::tests::the_panic_report_follows_the_std_hook_and_note ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test send_slack_alert::tests::the_third_report_prints_only_the_lazy_mutex_line ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+test result: ok. 354 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+
+$ CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+test an_unwritable_cham_dir_panics_at_the_ignore_tracker_line_and_exits_101 ... ok
+test configured_chains_are_refused_at_once ... ok
+test local_with_decodable_acknowledgements_is_silent ... ok
+test a_directory_in_place_of_a_tracker_is_not_a_regular_file ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test a_fresh_home_gets_both_default_trackers_and_stays_silent ... ok
+test a_matching_ignore_rule_is_as_silent_as_a_miss ... ok
+test undecodable_trackers_print_the_reentrant_reports_and_still_succeed ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.06s
+
+$ bash research/work-items/RE-012-i3929-send-slack-alert-default-write-panic/cli.sh work/target/release/hl-node
+$ chmod 0555 $H/hl; env -u RUST_BACKTRACE -u RUST_LIB_BACKTRACE HOME=$H hl-node --chain Local send-slack-alert x
+
+thread 'main' (<pid>) panicked at base/src/crit_msg.rs:766:13:
+called `Result::unwrap()` on an `Err` value: ensure_dirs $H/hl/file_mod_time_tracker: Permission denied (os error 13)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit=101 elapsed_ms=14
+$ find /tmp/$H $H   # nothing staged, not even at the /tmp fallback of 0x1502f90
+find: ‘/tmp/$H’: No such file or directory
+$H
+$H/hl
+
+$ RUST_BACKTRACE=1 HOME=$H hl-node --chain Local send-slack-alert x   # backtrace output is not reconstructed
+send-slack-alert: #115 panics at base/src/crit_msg.rs:766:13 with a backtrace enabled; the backtrace output is not reconstructed: ensure_dirs $H/hl/file_mod_time_tracker: Permission denied (os error 13)
+exit=4 elapsed_ms=13
+
+$ HOME=$H2 hl-node --chain Local send-slack-alert x   # undecodable ignore list, read-only tracker dir, no ack file
+send-slack-alert: writing the default $H2/hl/file_mod_time_tracker/bug_alert_ack.json failed (mv exited with exit status: 1); #115 unwraps this at base/src/crit_msg.rs:767:13, but the error text of this step is not mapped
+exit=4 elapsed_ms=14
+$ find $H2 -type f
+$H2/hl/file_mod_time_tracker/crit_msg_ignore.json
+$H2/hl/tmp/fu_write_string_to_file_tmp/<generated name>
+
+# Negative control (run earlier in this session, source restored afterwards): main.rs with 'ensure_dirs(path)?;'
+# replaced by 'let _ = ensure_dirs;' -> cargo test --test send_slack_alert an_unwritable:
+#   thread 'an_unwritable_cham_dir_panics_at_the_ignore_tracker_line_and_exits_101' (3146147) panicked at tests/send_slack_alert.rs:255:5:
+#   /tmp/tmp/hl-node-slack-panic-3146146/hl/tmp
+#   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out

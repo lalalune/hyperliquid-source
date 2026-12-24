@@ -1,0 +1,11 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.86"
+base_crate = { path = "../base_crate" }
+logic = { path = "../logic" }
+tikv-jemallocator = "=0.6.0"

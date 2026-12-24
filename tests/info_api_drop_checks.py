@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+from registry_history import packet_row
+
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "research/work-items"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -29,6 +31,8 @@ def check_owner(case, packet, row, owner_id, source_packet, offset, record_index
     case.assertEqual((window["component"], window.get("dependency")),
                      ("foundation", "rust-core") if core else ("info-api", None))
     case.assertEqual(window["target_body_sha256"], row["target_sha256"])
+    refs = WORK / (evidence or f"{source_packet}/records.json")
+    window = packet_row(case, window, refs.parent.name, history=True)
 
     src = window["source"]
     path = WORK / source_packet / "bodies.bin"
@@ -41,7 +45,6 @@ def check_owner(case, packet, row, owner_id, source_packet, offset, record_index
     case.assertEqual(hashlib.sha256(body).hexdigest(), row["source_body_sha256"])
     case.assertEqual(src["body_sha256"], row["source_body_sha256"])
 
-    refs = WORK / (evidence or f"{source_packet}/records.json")
     case.assertEqual(ROOT / window["evidence"], refs)
     case.assertEqual(window["relocations"], {"path": str(refs.relative_to(ROOT)),
                                              "pointer": ["records", record_index, "relocations"]})
