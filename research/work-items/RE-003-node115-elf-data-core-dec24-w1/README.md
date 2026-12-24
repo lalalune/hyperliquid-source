@@ -11,14 +11,14 @@
 
 ## Result
 
-5,865 records in 5,830 windows, 359,551 bytes; 153,574 bytes belong to first-party functions.
+5,856 records in 5,821 windows, 359,191 bytes; 153,214 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
 | Exception tables (`.gcc_except_table`) | 3,035 | 175,773 | as compiled |
 | Jump tables (`.rodata`) | 414 | 140,572 | case offsets compiled, **cells placed** |
 | Entries of mergeable sections (`.rodata`) | 271 | 4,050 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,145 | 39,156 | as compiled; 3,456 B are pointer slots recorded as relocations |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 2,136 | 38,796 | as compiled; 3,312 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -64,7 +64,7 @@
 | `RE-005-i3912-indexmap-clones/harness` | - | 72 | 4,899 | 83 | 4,689 |
 | `RE-001-node115-alloc-l1map-set-clone-subtree/probe` | - | 223 | 3,100 | 34 | 2,982 |
 | `RE-002-node115-vendored-p05-content-rows` | - | 78 | 32,700 | 78 | 4,318 |
-| `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 395 | 3,750 |
+| `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 386 | 3,390 |
 | `RE-002-node115-vendored-p20-rmp-containers` | - | 202 | 5,154 | 49 | 2,276 |
 | `RE-001-node115-state-type-drop-glue/harness` | - | 63 | 8,507 | 50 | 2,304 |
 | `RE-015-node115-info-api-identity-batch-11/harness` | - | 294 | 2,276 | 12 | 1,875 |

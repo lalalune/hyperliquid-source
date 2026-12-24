@@ -11,15 +11,15 @@
 
 ## Result
 
-5,451 FDEs in 4,466 windows, 392,020 bytes; 136,132 bytes belong to first-party functions.
+5,431 FDEs in 4,447 windows, 391,272 bytes; 135,520 bytes belong to first-party functions.
 3,022 of the functions have an exception table.
 
-**55,696 of these bytes are computed link fields, not compiled content**; 336,324 are compiled. The windows have
+**55,536 of these bytes are computed link fields, not compiled content**; 335,736 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
 |---|---:|---:|
-| `RE-002-node115-deps-wave-deployments` (0) | 196 | 11,484 |
+| `RE-002-node115-deps-wave-deployments` (0) | 186 | 11,284 |
 | `RE-002-node115-elf-json-struct-readers` (1) | 4 | 136 |
 | `RE-001-node115-foundation-small-map-json-wave4` (2) | 40 | 2,272 |
 | `RE-010-alt-action-serializers/harness` (3) | 171 | 12,808 |
@@ -29,13 +29,13 @@
 | `RE-002-node115-rayon-bridge-jobs` (7) | 199 | 17,672 |
 | `RE-002-node115-vendored-p16-json-readers` (8) | 42 | 3,508 |
 | `RE-005-node115-vote-msgpack-serializers/third` (10) | 194 | 15,936 |
-| `RE-008-alt-state-type-decoders/harness/evm` (11) | 128 | 7,516 |
+| `RE-008-alt-state-type-decoders/harness/evm` (11) | 125 | 7,320 |
 | `RE-002-node115-alloc-p03-unit-splits` (12) | 146 | 10,560 |
 | `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 53 | 3,580 |
 | `RE-001-node115-alt-vote-clones` (14) | 10 | 840 |
 | `RE-008-alt-state-type-decoders/harness/artifacts` (15) | 38 | 2,260 |
 | `RE-002-node115-deps-wave-join-owners` (16) | 73 | 5,332 |
-| `RE-008-alt-state-type-decoders/harness/state` (17) | 127 | 9,464 |
+| `RE-008-alt-state-type-decoders/harness/state` (17) | 120 | 9,112 |
 | `RE-002-node115-btree-owned-values` (18) | 101 | 8,092 |
 | `RE-001-node115-p06-l1map-readers/harness` (19) | 89 | 6,852 |
 | `RE-001-node115-state-rmp-readers/harness` (20) | 54 | 4,008 |
