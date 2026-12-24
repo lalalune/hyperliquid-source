@@ -471,5 +471,60 @@ class ImageOffGuard(unittest.TestCase):
                 img.off(va, size)
 
 
+
+def _pinned_constants_refused_1215():
+    # SIP_CONST rebound hashed under other IVs, EMPTY/DELETED rebound
+    # changed probe control bytes, SHAPES/ENTRY_STRIDE rebound changed
+    # table geometry, subject addresses rebound attested other
+    # hashers/probes, U64 rebound moved the rotation mask, SHA256
+    # rebound moved the identity; any name deleted crashed raw or passed
+    # unchecked.
+    import ledger_maps_115 as mod
+    names = ('BINARY', 'SHA256', 'I64_MIN', 'I64_MAX', 'U64',
+             'PANIC_SLOTS', 'R', 'NAMES64', 'CC', 'ALU', 'S_H20', 'S_H16',
+             'S_H8', 'S_WRITE', 'S_FA', 'S_FB', 'S_UA', 'S_UB', 'S_ENTRY',
+             'S_INSERT', 'SUBJECTS', 'CALLEES', 'NAMES', 'LOC_BOUNDS_FIND',
+             'LOC_BOUNDS_ENTRY', 'SIP_CONST', 'SHAPES', 'ENTRY_STRIDE',
+             'EMPTY', 'DELETED', 'PAD', 'GROUPS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.siphash(0, 0, b'')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SUBJECTS = ()
+        try:
+            refused()
+        finally:
+            mod.SUBJECTS = saved['SUBJECTS']
+        del mod.U64
+        try:
+            refused()
+        finally:
+            mod.U64 = saved['U64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.rotl(1, 13) == 8192
+    assert mod.Hasher(1, 2).finish() == mod.siphash(1, 2, b'')
+    assert mod.siphash(1, 2, b'abc') != mod.siphash(2, 1, b'abc')
+    assert mod.EMPTY == 0xff and mod.DELETED == 0x80
+    assert mod.ENTRY_STRIDE == 256
+    assert mod.NAMES[mod.S_H20] == 'hash20'
+
+
+class PinnedConstantsRefused1215(unittest.TestCase):
+    def test_pinned_constants_refused_1215(self):
+        _pinned_constants_refused_1215()
+
 if __name__ == '__main__':
     unittest.main()
