@@ -175,5 +175,56 @@ class ExchangeMiscReadersSurrogateRender1815Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+def _pinned_constants_refused_1045():
+    # FIELDS/MISC_A/MISC_B rebound scanned substituted displacements and
+    # layouts, FIXED rebound checked substituted instruction bytes or
+    # none, EPOCH_DATE/F600 rebound moved the date and 600.0 witnesses,
+    # GATE_HANDLERS rebound attested other gate sites, SHA256/RELATIVE
+    # rebound moved the identity gate; any name deleted crashed raw. The
+    # names could be rebound or deleted unchecked.
+    import exchange_misc_readers_115 as mod
+    names = ('RELATIVE', 'SHA256', 'MISC_A', 'MISC_B', 'FIELDS',
+             'EPOCH_DATE', 'F600', 'FIXED', 'GATE_HANDLERS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.bind(b'', [])
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIELDS = {}
+        try:
+            refused()
+        finally:
+            mod.FIELDS = saved['FIELDS']
+        del mod.SHA256
+        try:
+            refused()
+        finally:
+            mod.SHA256 = saved['SHA256']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.naive_date(mod.EPOCH_DATE) == (1970, 1)
+    assert mod.FIELDS == {'aci': 192, 'mtpt': 200, 'pmc': 232,
+                          'tde': 244, 'tce': 245}
+    assert mod.MISC_A == 14600 and mod.MISC_B == 17528
+    assert mod.F600 == (4560232, 600.0)
+    assert mod.GATE_HANDLERS[0] == 92053344
+
+
+class PinnedConstantsRefused1045(unittest.TestCase):
+    def test_pinned_constants_refused_1045(self):
+        _pinned_constants_refused_1045()
+
 if __name__ == '__main__':
     unittest.main()
