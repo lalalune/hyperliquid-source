@@ -209,6 +209,52 @@ def test_exact_object_and_entry_shapes():
     assert share(100, 100, 30, 1, [(0, 1600), b"xx"]) == 140
 
 
+
+
+import unittest as _unittest_2245
+def _pinned_constants_refused_2245():
+    # MASK64 rebound to 0 masked total to 0 and returned 0 instead of
+    # span 10; TWO63 deleted was never read on the count<=0 arm.
+    import proportional_share_115 as mod
+    names = ('MASK64', 'TWO63',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.proportional_share(mod.ShareObject(1, 10, 0, 0, []))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.TWO63
+        try:
+            refused()
+        finally:
+            mod.TWO63 = saved['TWO63']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.proportional_share(mod.ShareObject(1, 10, 0, 0, [])) == 10
+    assert mod.proportional_share(mod.ShareObject(0, 10, 0, 0, [])) == 0
+    assert mod.proportional_share(mod.ShareObject(100, 100, 30, 1, [(0, 800)])) == 70
+
+
+
+class PinnedConstantsRefused2245(_unittest_2245.TestCase):
+    def test_pinned_constants_refused_2245(self):
+        _pinned_constants_refused_2245()
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
