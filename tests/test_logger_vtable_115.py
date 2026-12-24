@@ -376,5 +376,55 @@ class TestTimestampNativeWidth(unittest.TestCase):
                 bad()
 
 
+
+
+import unittest as _unittest_2015
+def _pinned_constants_refused_2015():
+    # HEADER_LEVEL rebound to 2 suppressed WARN at a WARN threshold;
+    # INFO_LEVEL deleted was never read on the non-HEADER arm.
+    import logger_vtable_115 as mod
+    names = ('INFO_LEVEL', 'HEADER_LEVEL', 'SIZE_REFRESH_THRESHOLD',
+             'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.envlogger_emission_gate(2, 2)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.HEADER_LEVEL = 2
+        try:
+            refused()
+        finally:
+            mod.HEADER_LEVEL = saved['HEADER_LEVEL']
+        del mod.INFO_LEVEL
+        try:
+            refused()
+        finally:
+            mod.INFO_LEVEL = saved['INFO_LEVEL']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.envlogger_emission_gate(2, 2) is True
+    assert mod.envlogger_emission_gate(1, 5) is True
+    assert mod.envlogger_emission_gate(2, 5) is False
+    assert mod.envlogger_emission_gate(2, 1) is False
+    assert mod.size_refresh_needed(0x4C4B40, 0) is True
+    assert mod.size_refresh_needed(0x4C4B3F, 0) is False
+
+
+
+class PinnedConstantsRefused2015(_unittest_2015.TestCase):
+    def test_pinned_constants_refused_2015(self):
+        _pinned_constants_refused_2015()
+
 if __name__ == "__main__":
     unittest.main()
