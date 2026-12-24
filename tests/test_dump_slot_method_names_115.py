@@ -312,5 +312,52 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(tool, field, saved)
 
+
+class PinnedConstants0845Test(unittest.TestCase):
+    def test_pinned_constants_refused_0845(self):
+        # HOST_DUMP_MAX_CFS rebound to 0 flipped the dump gate to skip;
+        # INFO/HEADER levels rebound re-gated the helpers at other levels;
+        # SLOTS/NAMES/base defaults rebound returned other dispatch
+        # addresses, names and arms. Deletion was already refused, but the
+        # names could be rebound unchecked.
+        from tools import dump_slot_method_names_115 as mod
+        names = ('INFO_LEVEL', 'HEADER_LEVEL', 'HOST_DUMP_MAX_CFS', 'SLOTS',
+                 'NAMES', 'BASE_GET_PRINTABLE_OPTIONS', 'BASE_TOSTRING')
+        saved = {name: getattr(mod, name) for name in names}
+        def refused():
+            try:
+                mod.vtable_slot('EnvLogger', 0)
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), exc
+            else:
+                raise AssertionError('tampered constant accepted')
+        try:
+            for field in names:
+                setattr(mod, field, object())
+                try:
+                    refused()
+                finally:
+                    setattr(mod, field, saved[field])
+            mod.HOST_DUMP_MAX_CFS = 0
+            try:
+                refused()
+            finally:
+                mod.HOST_DUMP_MAX_CFS = saved['HOST_DUMP_MAX_CFS']
+            del mod.SLOTS
+            try:
+                refused()
+            finally:
+                mod.SLOTS = saved['SLOTS']
+        finally:
+            for name, value in saved.items():
+                setattr(mod, name, value)
+        assert mod.INFO_LEVEL == 1
+        assert mod.HEADER_LEVEL == 5
+        assert mod.HOST_DUMP_MAX_CFS == 10
+        assert mod.host_dump_gate(9) == 'dump'
+        assert mod.host_dump_gate(10) == 'skip'
+        assert mod.vtable_slot('EnvLogger', 0) == mod.SLOTS['EnvLogger'][0]
+
+
 if __name__ == "__main__":
     unittest.main()
