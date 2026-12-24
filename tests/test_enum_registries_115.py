@@ -177,3 +177,50 @@ def test_unknown_option_type_refused_with_value_error():
                     f"{func.__name__}({bad_type!r}) not refused")
     assert serialize(13, 1) == "kSnappyCompression"
     assert parse(13, "kZSTD") == 7
+
+def test_pinned_constants_refused_0915():
+    # UNORDERED/TYPES rebound resolved names against a substituted
+    # registry, losing the as-built 64/255 CompressionType values;
+    # FIELD_BYTES rebound read the serialize value at another width;
+    # HASH_THRESHOLD/HASH_SEED rebound moved the recorded hash path; any
+    # name deleted crashed raw or passed silently. The names could be
+    # rebound or deleted unchecked.
+    import enum_registries_115 as mod
+    names = ('TYPES', 'UNORDERED', 'ORDERED', 'HASH_THRESHOLD',
+             'HASH_SEED', 'FIELD_BYTES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.parse(13, 'kZSTD')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.UNORDERED = {}
+        try:
+            refused()
+        finally:
+            mod.UNORDERED = saved['UNORDERED']
+        del mod.TYPES
+        try:
+            refused()
+        finally:
+            mod.TYPES = saved['TYPES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.HASH_THRESHOLD == 20
+    assert mod.HASH_SEED == 0xc70f6907
+    assert mod.parse(13, 'kZSTD') == 7
+    assert mod.parse(13, 'kZSTDNotFinalCompression') == 64
+    assert mod.parse(13, 'kDisableCompressionOption') == 255
+    assert mod.serialize(13, 0x107) == 'kZSTD'
+    assert 'kZSTD' in mod.usable_compressions()
+    assert 'kDisableCompressionOption' not in mod.usable_compressions()
