@@ -358,5 +358,59 @@ class Surrogate1145Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             tool.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+def _pinned_constants_refused_1015():
+    # M64 rebound saturated memory gas at another width, RET_* rebound
+    # spelled substituted statuses, SLOTS/TABLES/HANDLERS/SIZES rebound
+    # changed dispatch, EMPTY_VT/MSG/RESIZE_MSG rebound changed vtables
+    # and panic addresses, BOXSZ/NO_PENDING/record layout rebound
+    # changed the queued request; any name deleted crashed raw. The
+    # names could be rebound or deleted unchecked.
+    import evm_create_opcodes_115 as mod
+    names = ('M32', 'M64', 'M128', 'TABLES', 'SLOTS', 'HANDLERS', 'SIZES',
+             'EMPTY_VT', 'MSG', 'RESIZE_MSG', 'BOXSZ', 'RET_STATIC',
+             'RET_UNDERFLOW', 'RET_BIG', 'RET_GAS', 'RET_MEMGAS',
+             'RET_SPEC', 'RET_LIMIT', 'RET_OK', 'NO_PENDING', 'DEF_COMMON',
+             'DEF_SALT')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.mem_cost(2, 3, 512)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SLOTS = {}
+        try:
+            refused()
+        finally:
+            mod.SLOTS = saved['SLOTS']
+        del mod.MSG
+        try:
+            refused()
+        finally:
+            mod.MSG = saved['MSG']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.mem_cost(32, 3, 512) == 98
+    assert mod.mem_cost(1 << 32, 1, (1 << 64) - 1) == (1 << 32) + 1
+    assert mod.word_count(33) == 2
+    assert mod.sat_i64_add((1 << 63) - 1, 1) == (1 << 63) - 1
+    assert mod.SLOTS == {'create': 0xf0, 'create2': 0xf5}
+    assert mod.RET_OK == 4 and mod.BOXSZ == 0xc8
+
+
+class PinnedConstantsRefused1015(unittest.TestCase):
+    def test_pinned_constants_refused_1015(self):
+        _pinned_constants_refused_1015()
+
 if __name__ == "__main__":
     unittest.main()
