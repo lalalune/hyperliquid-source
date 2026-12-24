@@ -1913,6 +1913,15 @@ fn extract_required_bool_field(body: &[u8], field: &str) -> Result<bool, InfoHtt
 
 /// Only an absent flag may use a default. A present flag must be true or false.
 fn extract_optional_bool_field(body: &[u8], field: &str) -> Result<Option<bool>, InfoHttpResponse> {
+    // A repeated declared bool field (`only_use_db` on
+    // `settledOutcome`/`settledQuestion`) is a serde duplicate-field
+    // failure, not a first-value-wins query -- the same rule the
+    // numeric and address extractors above already apply. Without
+    // this, `{"type":"settledOutcome","outcome":1,"only_use_db":true,
+    // "only_use_db":false}` answered 200 for the first flag.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     let Some(value) = top_level_value(body, field) else {
         return Ok(None);
     };
@@ -2497,6 +2506,35 @@ mod duplicate_address_field_tests {
                 "{}",
                 String::from_utf8_lossy(body)
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_bool_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_bool_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true,"only_use_db":false}"#[..]),
+            (InfoRequestKind::SettledQuestion, br#"{"type":"settledQuestion","question":1,"only_use_db":false,"only_use_\u0064b":true}"#),
+            (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","includeDebugDetails":true,"includeDebugDetails":true}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Single flag, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true}"#[..]),
+            (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"only_use_db":true,"only_use_db":false}}"#),
+            (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","note":"includeDebugDetails"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
         }
     }
 }
