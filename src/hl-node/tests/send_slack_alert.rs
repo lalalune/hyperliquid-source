@@ -195,3 +195,65 @@ fn local_with_decodable_acknowledgements_is_silent() {
     assert_eq!(fs::read_to_string(dir.join("bug_alert_ack.json")).unwrap(), acks);
     fs::remove_dir_all(home).unwrap();
 }
+
+/// An unwritable `cham_dir`: the writer's inlined `ensure_dirs` of
+/// `file_mod_time_tracker` fails before anything is staged (error 0x1500b90),
+/// and the unwrap at the initializer's Location `crit_msg.rs:766:13` panics
+/// through the std default hook. `lang_start_internal` exits 101 and the
+/// five-second sleep is never reached. A backtrace setting is refused (exit 4)
+/// because backtrace output is not reconstructed.
+/// See RE-012-i3929-send-slack-alert-default-write-panic.
+#[cfg(unix)]
+#[test]
+fn an_unwritable_cham_dir_panics_at_the_ignore_tracker_line_and_exits_101() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = home("panic");
+    let hl = home.join("hl");
+    fs::set_permissions(&hl, fs::Permissions::from_mode(0o555)).unwrap();
+    if fs::create_dir(hl.join("probe")).is_ok() {
+        // Permission bits do not bind this user (root); nothing to observe.
+        fs::set_permissions(&hl, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::remove_dir_all(&home).unwrap();
+        return;
+    }
+    let spawn = |backtrace: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+        command
+            .args(["--chain", "Local", "send-slack-alert", "disk full"])
+            .env("HOME", &home)
+            .env_remove("RUST_BACKTRACE")
+            .env_remove("RUST_LIB_BACKTRACE")
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped());
+        if let Some(value) = backtrace {
+            command.env("RUST_BACKTRACE", value);
+        }
+        let start = Instant::now();
+        let child = command.spawn().unwrap();
+        let pid = child.id();
+        (pid, child.wait_with_output().unwrap(), start.elapsed())
+    };
+    for value in [None, Some("0")] {
+        let (pid, out, elapsed) = spawn(value);
+        assert_eq!(out.status.code(), Some(101), "{out:?}");
+        assert!(elapsed < Duration::from_secs(4), "{elapsed:?}");
+        assert!(out.stdout.is_empty());
+        let dir = hl.join("file_mod_time_tracker");
+        let want = format!(
+            "\nthread 'main' ({pid}) panicked at base/src/crit_msg.rs:766:13:\n\
+             called `Result::unwrap()` on an `Err` value: ensure_dirs {}: Permission denied (os error 13)\n\
+             note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+            dir.display()
+        );
+        assert_eq!(String::from_utf8_lossy(&out.stderr), want);
+    }
+    let (_, out, _) = spawn(Some("1"));
+    assert_eq!(out.status.code(), Some(4), "{out:?}");
+    assert!(String::from_utf8_lossy(&out.stderr).contains("backtrace output is not reconstructed"), "{out:?}");
+    // Nothing was staged, not even at the /tmp fallback of 0x1502f90.
+    let fallback = Path::new("/tmp").join(home.strip_prefix("/").unwrap()).join("hl/tmp");
+    assert!(!fallback.exists(), "{}", fallback.display());
+    fs::set_permissions(&hl, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(listing(&home).iter().all(|p| p == &hl), "{:?}", listing(&home));
+    fs::remove_dir_all(&home).unwrap();
+}

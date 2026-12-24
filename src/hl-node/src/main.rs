@@ -338,15 +338,41 @@ fn main() -> ExitCode {
                         msg,
                         send_slack_alert::read_regular,
                         |path, bytes| {
+                            // The writers prepare the tracker's parent first
+                            // (inlined ensure_dirs, 0x1504f40/0x1504660), then
                             // 0x15024a0 stages below the configured base.
-                            use node115_db::db_home::publish::{Staging, execute};
+                            use node115_db::db_home::publish::{Staging, ensure_dirs, execute};
+                            let path = std::path::Path::new(path);
+                            ensure_dirs(path)?;
                             Staging::new(global_constants::STATIC_CONFIG.cham_dir.as_str())
-                                .write_bytes_to_file(bytes, std::path::Path::new(path), &mut execute)
+                                .write_bytes_to_file(bytes, path, &mut execute)
                         },
                         std::thread::sleep,
                     ) {
                         Ok(()) => ExitCode::SUCCESS,
-                        Err(line) => {
+                        Err(send_slack_alert::Failure::Panicked { location, error }) => {
+                            // The case runs on the main thread, whose OS id is the pid.
+                            let thread = std::thread::current();
+                            match send_slack_alert::panic_report(
+                                location,
+                                &error,
+                                thread.name().unwrap_or("<unnamed>"),
+                                u64::from(std::process::id()),
+                                std::env::var("RUST_BACKTRACE").ok().as_deref(),
+                                std::env::var("RUST_LIB_BACKTRACE").ok().as_deref(),
+                            ) {
+                                // lang_start_internal's catch: `mov ebx, 0x65` at 0x5c99f92.
+                                Ok(text) => {
+                                    eprint!("{text}");
+                                    ExitCode::from(101)
+                                }
+                                Err(line) => {
+                                    eprintln!("{line}");
+                                    ExitCode::from(4)
+                                }
+                            }
+                        }
+                        Err(send_slack_alert::Failure::Refused(line)) => {
                             eprintln!("{line}");
                             ExitCode::from(4)
                         }
