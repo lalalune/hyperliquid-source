@@ -407,7 +407,18 @@ def dispatch(registry, name, out_slot, invokers,
     raw_slot = [None]
     message_slot = [None]
     raw = creator(record, name, raw_slot, message_slot)
+    # 0x5fd4153..0x5fd4168: manager op 3 destroys the cloned std::function
+    # record on both the raw == NULL error path (via 0x5fd43f0/0x5fd4424
+    # -> 0x5fd414b) and the non-null path.
+    record.destroy()
     if raw is None:
+        # 0x5fd41fa..0x5fd4207: epilogue destroys any raw pointer left in
+        # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
+        if raw_slot[0] is not None:
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
         # 0x5fd4340: the factory's string arg decides the message. Empty
         # (0x88(%rsp) == 0) -> "Could not load SystemClock: <name>";
         # filled -> "<factory message>: <name>". Both are built into the
@@ -417,7 +428,6 @@ def dispatch(registry, name, out_slot, invokers,
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    record.destroy()  # manager op 3 (no-op for these lambdas)
     if raw_slot[0] is None:
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
