@@ -51,3 +51,32 @@ impl<B> ImmediateWriter<B> {
         complete
     }
 }
+
+impl<B> WriterSlot<B> {
+    /// Select a replacement for an enabled slot. The builder receives the
+    /// packed day and optional hour before the old backend is released.
+    /// A daily candidate has no initialized hour in the native result.
+    pub fn rotation(
+        &self,
+        now: [u8; 12],
+        build: impl FnOnce(u32, Option<u8>) -> B,
+    ) -> Option<Self> {
+        let day = u32::from_le_bytes(now[..4].try_into().unwrap());
+        let hour = if self.flags[0] == 1 {
+            let seconds = u32::from_le_bytes(now[4..8].try_into().unwrap());
+            let hour = u8::try_from(seconds / 3600).expect("hour exceeds byte range");
+            assert!(hour <= 24, "hour outside recorder range");
+            Some(hour)
+        } else {
+            None
+        };
+        if self.period == day && hour.is_none_or(|h| h == self.flags[1]) {
+            return None;
+        }
+        Some(Self {
+            backend: build(day, hour),
+            period: day,
+            flags: [u8::from(hour.is_some()), hour.unwrap_or_default()],
+        })
+    }
+}
