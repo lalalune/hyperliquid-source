@@ -255,5 +255,75 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+def _pinned_constants_refused_1245():
+    # SAT_LIMIT/CLAMP_TOP rebound saturated prices, ROUND_BIAS/POW10
+    # rebound respaced rounding, HYPE/PURR rebound changed scale
+    # exemptions, geometry rebound changed tree capacity, subject/slot
+    # addresses rebound attested other bodies and panic sites, MASK/U64
+    # rebound moved word bounds, SHA256 rebound moved the identity; any
+    # name deleted crashed raw or passed unchecked.
+    import quantities_price_map_115 as mod
+    names = ('SHA256', 'MASK', 'SIGN', 'STACK_MARK', 'STACK_TOP',
+             'STACK_SIZE', 'HEAP_BASE', 'HEAP_SIZE', 'RETURN_SENTINEL',
+             'POISON', 'STEP_LIMIT', 'MUTANT_STEP_LIMIT', 'OVERLAY_LOW',
+             'MARK_BASE', 'QUIET_BIT', 'INDEFINITE', 'GROUP1', 'SHIFTS',
+             'ROOT_FN', 'BTREE_SEARCH', 'RING_SEARCH', 'KERNEL',
+             'ROUND_FN', 'INSERT', 'NEXT_STAGE', 'DROP_A', 'DROP_B',
+             'DROP_C', 'DROP_VEC', 'DYING_NEXT', 'DIRECT_STUBS',
+             'SLOT_FREE', 'SLOT_PRICE', 'SLOT_ROUND', 'SLOT_MUL',
+             'SLOT_ADD', 'SLOT_ASSERT', 'SLOT_INDEX', 'SLOT_UNWRAP',
+             'SLOTS', 'PANIC_KIND', 'SITE_ENTRY_A', 'SITE_ENTRY_B',
+             'SITE_FREE', 'SITE_NEXT', 'SITE_PRICE', 'SITE_DROP_OK',
+             'SITE_INSERT', 'SITE_DROP_ERR', 'SITE_FINAL', 'NICHE', 'U64',
+             'MARKET_SIZE', 'KEY_STRIDE', 'ROW_SIZE', 'HYPE', 'PURR',
+             'POW10', 'ROUND_BIAS', 'SAT_LIMIT', 'CLAMP_TOP', 'H', 'CTX',
+             'OUT', 'ARG', 'TAIL', 'MARKETS', 'ROWS', 'NAMES', 'ARG_BUF',
+             'RING', 'NODES', 'USED', 'LEAF_KEYS', 'KEYS_AT', 'VALUES_AT',
+             'LEN_AT', 'CHILDREN_AT', 'LEAF_SIZE', 'NODE_SIZE',
+             'NAME_POOL', 'DEC_POOL')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.saturate_u64(1.5)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SLOTS = ()
+        try:
+            refused()
+        finally:
+            mod.SLOTS = saved['SLOTS']
+        del mod.SAT_LIMIT
+        try:
+            refused()
+        finally:
+            mod.SAT_LIMIT = saved['SAT_LIMIT']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.saturate_u64(1.5) == 1
+    assert mod.saturate_u64(-3.0) == 0
+    assert mod.round_ref(0.5) == 1.0
+    assert mod.round_ref(2.5) == 3.0
+    assert mod.tree_capacity(0) == 11
+    assert mod.tree_capacity(1) == 143
+    assert mod.signed_ok(-1) == mod.U64
+    assert mod.to_float(0x3FF0000000000000) == 1.0
+    assert mod.LEAF_KEYS == 11
+
+
+class PinnedConstantsRefused1245(unittest.TestCase):
+    def test_pinned_constants_refused_1245(self):
+        _pinned_constants_refused_1245()
+
 if __name__ == "__main__":
     unittest.main()
