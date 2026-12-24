@@ -73,12 +73,28 @@ def _to_signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width leaf550/leaf560 and getter E load their
+    # fields at (and the empty-list leaf560 result), and MASK32 the
+    # dword width leaf610 and the getter E count are sign-read at:
+    # rebound or deleted, another field width passed as the recorded
+    # rdx-arg getters.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+
 def leaf550(obj):
     """Leaf 0x5e4b550: return [[obj + 0x68] + 0xe0], no null check.
 
     The load at 0x5e4b558 is a qword ``mov 0xe0(%rax),%rax``, so the
     returned value is read at qword width.
     """
+    _pinned_constants()
     _exact_dict(obj, "obj", {"slot68"})
     return _exact(_exact_dict(obj["slot68"], "slot68",
                               {"field_e0"})["field_e0"],
@@ -92,6 +108,7 @@ def leaf560(obj, refresh):
     by contract, return ignored), then returns MASK64 (signed -1)
     for the empty list or the first node's payload otherwise.
     """
+    _pinned_constants()
     _exact_dict(obj, "obj", {"head_first"})
     # The pre-refresh head is validated (existence and shape)
     # before refresh runs, so a malformed record cannot run
@@ -122,12 +139,14 @@ def leaf610_raw(value32):
     upper 24 bits and forces the low byte to 1 (positive) or 0
     (zero or negative). It is NOT a clean 0/1.
     """
+    _pinned_constants()
     value = _to_signed32(value32)
     return (value & 0xFFFFFF00) | (1 if value > 0 else 0)
 
 
 def getter_c(outer, out, obj):
     """Getter 0x5eeb6c0: *out = leaf550(obj); return 1. Outer ignored."""
+    _pinned_constants()
     _exact_out(out)
     out[0] = leaf550(obj)
     return 1
@@ -135,6 +154,7 @@ def getter_c(outer, out, obj):
 
 def getter_d(outer, out, obj, refresh):
     """Getter 0x5eeb6e0: *out = leaf560(obj); return 1. Outer ignored."""
+    _pinned_constants()
     _exact_out(out)
     out[0] = leaf560(obj, refresh)
     return 1
@@ -142,6 +162,7 @@ def getter_d(outer, out, obj, refresh):
 
 def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
+    _pinned_constants()
     _exact_out(out)
     _exact_dict(obj, "obj", {"count", "ptr"})
     count = _to_signed32(obj["count"])
@@ -158,6 +179,7 @@ def getter_f(outer, out, value32):
     is exactly 1 iff the signed 32-bit value is positive, else 0.
     Outer ignored; ``value32`` mirrors [obj + 0x1100].
     """
+    _pinned_constants()
     _exact_out(out)
     out[0] = leaf610_raw(value32) & 0xFF
     return 1
