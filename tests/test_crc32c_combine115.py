@@ -199,5 +199,51 @@ class ExactReferenceInputTests(unittest.TestCase):
         self.assertEqual(m.generate_cases(0), [])
 
 
+
+
+import unittest as _unittest_2215
+def _pinned_constants_refused_2215():
+    # POLY rebound to 0 advanced state 1 to 0; TABLES deleted was never
+    # read by the bit advance.
+    from tools import crc32c_combine115 as mod
+    names = ('POLY', 'TABLES', 'FUNCTION_START', 'FUNCTION_END',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.advance(1, 1)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.POLY = 0
+        try:
+            refused()
+        finally:
+            mod.POLY = saved['POLY']
+        del mod.TABLES
+        try:
+            refused()
+        finally:
+            mod.TABLES = saved['TABLES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.advance(1, 0) == 1
+    assert mod.advance(1, 1) == 0xF26B8303
+    assert mod.crc32c_combine_reference(0, 0, 0) == 0
+
+
+
+class PinnedConstantsRefused2215(_unittest_2215.TestCase):
+    def test_pinned_constants_refused_2215(self):
+        _pinned_constants_refused_2215()
+
 if __name__ == '__main__':
     unittest.main()
