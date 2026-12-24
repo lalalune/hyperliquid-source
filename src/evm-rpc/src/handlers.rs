@@ -53,6 +53,7 @@ use crate::limiter::{
 
 /// Code of the EthApiError `HeaderNotFound` arm (`0x5bdc158`, kind 7 with `.rodata` `0x452880`).
 pub const BLOCK_NOT_FOUND_CODE: i32 = -32001;
+use crate::request_admission::{admit, invalid_request, refused_batch, Member};
 use crate::method_router::{
     MethodRouter, EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
     JSONRPC_INTERNAL_ERROR, JSONRPC_INVALID_PARAMS, JSONRPC_INVALID_REQUEST,
@@ -568,11 +569,8 @@ impl EvmRpcServer {
 
         match val {
             JsonVal::Array(items) => {
-                if items.is_empty() {
-                    return (
-                        200,
-                        error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
-                    );
+                if let Some(reply) = refused_batch(items.len()) {
+                    return (200, reply);
                 }
                 let mut out = String::from("[");
                 for (idx, item) in items.into_iter().enumerate() {
@@ -585,32 +583,31 @@ impl EvmRpcServer {
                 (200, out)
             }
             JsonVal::Object(_) => (200, self.handle_single_value(&val, params_source[0])),
-            _ => (
-                200,
-                error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
-            ),
+            _ => (200, invalid_request("null")),
         }
     }
 
     fn handle_single_value(&mut self, req: &JsonVal, params_source: ParamsSource<'_>) -> String {
-        let JsonVal::Object(_) = req else {
-            return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+        let JsonVal::Object(fields) = req else {
+            return invalid_request("null");
         };
-        let id_json = match req.get_field("id") {
-            Some(v @ (JsonVal::Null | JsonVal::Number(_) | JsonVal::Str(_))) => v.to_compact_json(),
-            None => "null".to_string(),
-            Some(_) => {
-                return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-            }
-        };
-        if let Some(ver) = req.get_field("jsonrpc") {
-            if ver.as_str() != Some("2.0") {
-                return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-            }
+        let members = fields.iter().filter_map(|(name, value)| match name.as_str() {
+            "jsonrpc" => Some(Member::Version(value.as_str() == Some("2.0"))),
+            "id" => Some(Member::Id(match value {
+                JsonVal::Null | JsonVal::Str(_) => Some(value.to_compact_json()),
+                JsonVal::Number(text) => text.parse::<u64>().ok().map(|id| id.to_string()),
+                _ => None,
+            })),
+            "method" => Some(Member::Method(value.as_str().is_some())),
+            "params" => Some(Member::Params),
+            _ => None,
+        });
+        if let Err(reply) = admit(members) {
+            return reply;
         }
-        let Some(method_name) = req.get_field("method").and_then(JsonVal::as_str) else {
-            return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-        };
+        let field = |name| req.get_field(name).expect("an admitted request has it");
+        let id_json = field("id").to_compact_json();
+        let method_name = field("method").as_str().expect("an admitted method is a string");
         let method = self.router.get(method_name).copied();
         let supplied = req.get_field("params");
         if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
