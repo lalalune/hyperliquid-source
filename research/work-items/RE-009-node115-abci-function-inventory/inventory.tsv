@@ -74,7 +74,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x186b340	0x186b479	313	A	registered	node115-harness-rematch-01-186b340	component:abci	proved	own-type
 0x1897f80	0x18980b5	309	A	registered	node115-fde-comptwin-1897f80	sysroot:core	proved	copy
 0x189a010	0x189a145	309	A	registered	node115-fde-comptwin-189a010	sysroot:core	proved	copy
-0x199ce60	0x19a2806	22950	library	only-abci-callers;call	rmp-serde	component:exchange	proved	own-type
 0x19d7f20	0x19da462	9538	A	registered	node115-alt-decode3-19d7f20	component:abci	proved	own-type
 0x1a816c0	0x1a82bab	5355	A	registered	node115-alt-decode5-1a816c0	component:action-wire	lead	type-unsettled
 0x1b44f30	0x1b463a7	5239	A	registered	node115-alt-pairctx-1b44f30	component:abci	proved	own-type
@@ -83,26 +82,18 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1da84c0	0x1da85f5	309	A	registered	node115-fde-comptwin-1da84c0	sysroot:core	proved	copy
 0x1da97b0	0x1da98e5	309	A	registered	node115-fde-comptwin-1da97b0	sysroot:core	proved	copy
 0x1ef3000	0x1ef566e	9838	A	registered	node115-state-json-readers-1ef3000	component:abci	proved	own-type
-0x1f2bd40	0x1f2f2ae	13678	library	only-abci-callers;call	serde_json	component:exchange	proved	own-type
 0x1f3d760	0x1f3dfa3	2115	A	registered	node115-abci-json-restore-1f3d760	component:abci	proved	own-type
 0x1f8c2f0	0x1f8e95e	9838	A	registered	node115-state-json-readers-1f8c2f0	component:abci	proved	own-type
 0x21fbc60	0x21fc21c	1468	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x21fc220	0x21fd150	3888	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x2200060	0x220088d	2093	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x2203b00	0x220446d	2413	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x220f5b0	0x220fe8f	2271	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x221a5c0	0x221ab65	1445	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x2221430	0x2221cf0	2240	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x2221cf0	0x222244f	1887	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x2200060	0x220088d	2093	A	registered	node115-state-sequence-writers-2200060	crate:rmp_serde	lead	library-location
+0x221a5c0	0x221ab65	1445	A	registered	node115-state-sequence-writers-221a5c0	crate:rmp_serde	lead	library-location
+0x2221cf0	0x222244f	1887	A	registered	node115-state-sequence-writers-b-2221cf0	crate:rmp_serde	lead	library-location
 0x22283f0	0x2228b93	1955	A	registered	node115-dcopy-22283f0	crate:rmp_serde	lead	library-location
-0x222d8b0	0x222deb6	1542	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x222f090	0x222f36c	732	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x22330d0	0x2233e96	3526	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x223dbe0	0x223e2a5	1733	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x223b660	0x223c177	2839	A	registered	node115-state-sequence-writers-b-223b660	crate:rmp_serde	lead	library-location
 0x2253210	0x22539b5	1957	A	registered	node115-dcopy-2253210	crate:rmp_serde	lead	library-location
 0x225beb0	0x225cbd6	3366	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x2263480	0x22639e8	1384	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x226a6d0	0x226a98d	701	C	private-callee;call	2ce8220	component:abci	lead	callers-first-party
+0x2263480	0x22639e8	1384	A	registered	node115-state-sequence-writers-2263480	crate:rmp_serde	lead	library-location
 0x226bb10	0x226bd3c	556	A	registered	node115-dcopy-226bb10	crate:rmp_serde	lead	callers-dependency
 0x226c0f0	0x226c31c	556	A	registered	node115-dcopy-226c0f0	crate:rmp_serde	lead	callers-dependency
 0x229b760	0x229b88e	302	A	registered	node115-fp-abci-batch-iterator-next-229b760	component:abci	proved	own-location
@@ -142,10 +133,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x22a1bb0	0x22a1cbd	269	A	registered	node115-fp-elf-root-shape-22a1bb0	component:abci	lead	registered-claim
 0x22a1cc0	0x22a1dd2	274	A	registered	node115-fp-elf-root-shape-22a1cc0	component:abci	lead	registered-claim
 0x22a1de0	0x22a1ef1	273	A	registered	node115-dcopy-22a1de0	component:abci	lead	registered-claim
-0x22e6790	0x22e6b93	1027	A	registered	node115-fp-i3923-abci-large-w5-22e6790	component:abci	lead	registered-claim
 0x22ebc70	0x22ebdbd	333	A	registered	node115-abci-live-exchange-json-22ebc70	crate:serde_json	lead	library-location
 0x22ebdc0	0x22ebea4	228	A	registered	node115-fp-abci-state-serialize-wrapper-22ebdc0	component:abci	lead	registered-claim
-0x22ec9b0	0x22ed1ec	2108	B	own-location		component:abci	proved	own-location
+0x22ec9b0	0x22ed1ec	2108	A	registered	node115-abci-action-status-22ec9b0	component:abci	proved	own-location
 0x22ed1f0	0x22ed70a	1306	A	registered	node115-fp-abci-state-save-and-link-live-22ed1f0	component:abci	proved	own-location
 0x22ed710	0x22ed8ff	495	A	registered	node115-fp-abci-parallel-runner-22ed710	component:abci	lead	registered-claim
 0x22ed900	0x22ee14d	2125	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
@@ -157,20 +147,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2312020	0x23120f1	209	A	registered	node115-fp-abci-reduction-row-drop-2312020	component:abci	lead	registered-claim
 0x23303f0	0x233043d	77	A	registered	node115-fp-elf-root-ctor-23303f0	component:abci	lead	registered-claim
 0x2330440	0x2330445	5	C	private-callee;vtable	2456840		unknown	none
-0x2339870	0x23399b5	325	A	registered	node115-fp-i3923-abci-w8-2339870	component:abci	lead	registered-claim
-0x2339b60	0x2339c78	280	A	registered	node115-fp-i3923-abci-l1map-w2-2339b60	component:abci	lead	registered-claim
-0x2339c80	0x2339cdc	92	A	registered	node115-abci-i3923-w1-serfield-2339c80	component:abci	lead	registered-claim
-0x2339e20	0x2339e80	96	A	registered	node115-abci-i3923-w1-serfield-2339e20	component:abci	lead	registered-claim
-0x2339f50	0x2339fac	92	A	registered	node115-abci-i3923-w1-serfield-2339f50	component:abci	lead	registered-claim
-0x233a1b0	0x233a2fd	333	A	registered	node115-fp-i3923-abci-w8-233a1b0	component:abci	lead	registered-claim
-0x233a750	0x233a7ac	92	A	registered	node115-abci-i3923-w1-serfield-233a750	component:abci	lead	registered-claim
-0x233aba0	0x233acbe	286	A	registered	node115-fp-i3923-abci-l1map-w2-233aba0	component:abci	lead	registered-claim
-0x233b250	0x233b368	280	A	registered	node115-fp-i3923-abci-l1map-w2-233b250	component:abci	lead	registered-claim
 0x2392310	0x23924eb	475	A	registered	node115-dcopy-2392310		unknown	none
 0x23924f0	0x23924fc	12	A	registered	node115-xcopy-23924f0	component:abci	lead	callers-first-party
 0x239b320	0x239bb2b	2059	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
 0x239c8a0	0x239d0ab	2059	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
-0x2414400	0x2414b20	1824	C	private-callee;call	2253210	crate:rmp_serde	lead	callers-dependency
+0x2414400	0x2414b20	1824	A	registered	node115-abci-ust-fields-2414400	crate:rmp_serde	lead	callers-dependency
 0x2414b20	0x241503f	1311	C	private-callee;call	2253210	crate:rmp_serde	lead	callers-dependency
 0x2420960	0x2420979	25	A	registered	node115-fp-w3-exp-258-unit-struct-coldhardquorumpolicy-2420960	component:abci	proved	own-type
 0x24567d0	0x245683b	107	A	registered	node115-fp-elf-root-ctor-24567d0	component:abci	lead	registered-claim
@@ -255,14 +236,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2747510	0x274760f	255	A	registered	node115-i3925-p01-2747510	component:abci	proved	registered-component
 0x2754c70	0x2754e4c	476	A	registered	node115-fp-abci-history-record-entry-copy-2754c70	component:abci	lead	registered-claim
 0x27551c0	0x275562d	1133	A	registered	node115-fp-i3923-abci-large-w5-27551c0	component:abci	lead	registered-claim
-0x2756230	0x275646d	573	A	registered	node115-fp-ser2-abci-2756230	component:abci	lead	registered-claim
 0x27564f0	0x2756607	279	A	registered	node115-fp-i3923-abci-w10-27564f0	component:abci	lead	registered-claim
 0x27578f0	0x2757a93	419	A	registered	node115-fp-i3923-abci-struct-w4-27578f0	component:abci	lead	registered-claim
 0x2757cd0	0x2757de3	275	A	registered	node115-fp-abci-hard-quorum-rmp-serialize-2757cd0	component:abci	lead	registered-claim
+0x275c4f0	0x275c79f	687	A	registered	node115-dcopy-275c4f0	crate:rmp_serde	lead	callers-dependency
+0x275c7a0	0x275cae9	841	A	registered	node115-xcopy-275c7a0	crate:rmp_serde	lead	callers-dependency
 0x275ce30	0x275d1b1	897	A	registered	node115-fp-i3923-abci-w9-275ce30	component:abci	lead	registered-claim
-0x275d1c0	0x275d3f1	561	A	registered	node115-fp-ser3-abci-275d1c0	component:abci	lead	registered-claim
 0x275d6d0	0x275d8d4	516	A	registered	node115-fp-i3923-abci-struct-w4-275d6d0	component:abci	lead	registered-claim
-0x275dbc0	0x275ddf4	564	C	private-callee;call	29a67c0	component:abci	lead	callers-first-party
 0x275e1f0	0x275e330	320	A	registered	node115-xcopy-275e1f0	crate:rmp_serde	lead	callers-dependency
 0x275ef30	0x275f127	503	A	registered	node115-fp-ser5-consensus-275ef30	component:abci	proved	registered-component
 0x275f130	0x275f352	546	A	registered	node115-fp-i3923-abci-struct-prim-w3-275f130	component:abci	lead	registered-claim
@@ -295,6 +275,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2773c90	0x2773ca9	25	A	registered	node115-fp-w3-exp-259-unit-struct-noophardquorumpolicy-2773c90	component:abci	proved	own-type
 0x2774150	0x27743d3	643	A	registered	node115-dcopy-2774150	component:abci	lead	callers-first-party
 0x27743e0	0x277458a	426	A	registered	node115-fp-ser3-abci-27743e0	component:abci	lead	registered-claim
+0x2774590	0x2774670	224	A	registered	node115-abci-apply-caller-2774590	sysroot:std	lead	library-location
 0x277bad0	0x277bbd5	261	A	registered	node115-fde-comptwin-277bad0	component:abci	lead	registered-claim
 0x2785e50	0x2785f96	326	A	registered	node115-fp-ser2-abci-2785e50	component:abci	lead	registered-claim
 0x2785fa0	0x27860b9	281	A	registered	node115-fp-ser2-abci-2785fa0	component:abci	lead	registered-claim
@@ -306,24 +287,17 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x282bd30	0x282bd7d	77	A	registered	node115-fp-elf-root-ctor-282bd30	component:abci	lead	registered-claim
 0x282bd80	0x282beda	346	A	registered	node115-abci-record-projection-282bd80		unknown	none
 0x282e340	0x282e396	86	A	registered	node115-abci-i3923-w1-serfield-282e340	component:abci	lead	registered-claim
-0x282e3a0	0x282e3fc	92	A	registered	node115-abci-i3923-w1-serfield-282e3a0	component:abci	lead	registered-claim
 0x282e400	0x282e478	120	A	registered	node115-fp-abci-rmp-f64-serialize-field-282e400	component:abci	lead	registered-claim
-0x282e480	0x282e4e0	96	A	registered	node115-abci-i3923-w1-serfield-282e480	component:abci	lead	registered-claim
 0x282e4e0	0x282e53c	92	A	registered	node115-dcopy-282e4e0	component:abci	lead	registered-claim
 0x282e540	0x282e5d1	145	A	registered	node115-fp-i3923-abci-struct-prim-w3-282e540	component:abci	lead	registered-claim
-0x282e670	0x282e6d0	96	A	registered	node115-abci-i3923-w1-serfield-282e670	component:abci	lead	registered-claim
 0x282e8a0	0x282eb6c	716	A	registered	node115-fp-i3923-abci-w10-282e8a0	component:abci	lead	registered-claim
 0x282ec30	0x282ec8c	92	A	registered	node115-abci-i3923-w1-serfield-282ec30	component:abci	lead	registered-claim
-0x282ee90	0x282eef0	96	A	registered	node115-abci-i3923-w1-serfield-282ee90	component:abci	lead	registered-claim
 0x282efd0	0x282f061	145	A	registered	node115-fp-i3923-abci-struct-prim-w3-282efd0	component:abci	lead	registered-claim
 0x282f1e0	0x282f23c	92	A	registered	node115-abci-i3923-w1-serfield-282f1e0	component:abci	lead	registered-claim
-0x282f3f0	0x282f450	96	A	registered	node115-abci-i3923-w1-serfield-282f3f0	component:abci	lead	registered-claim
 0x282f690	0x282f6ec	92	A	registered	node115-abci-i3923-w1-serfield-282f690	component:abci	lead	registered-claim
 0x282f9d0	0x282fa30	96	A	registered	node115-abci-i3923-w1-serfield-282f9d0	component:abci	lead	registered-claim
-0x282fbd0	0x282fc30	96	A	registered	node115-abci-i3923-w1-serfield-282fbd0	component:abci	lead	registered-claim
 0x282ffe0	0x283003c	92	A	registered	node115-abci-i3923-w1-serfield-282ffe0	component:abci	lead	registered-claim
 0x2830040	0x283016a	298	A	registered	node115-fp-i3923-abci-l1map-w2-2830040	component:abci	lead	registered-claim
-0x28304e0	0x28305fe	286	A	registered	node115-fp-i3923-abci-l1map-w2-28304e0	component:abci	lead	registered-claim
 0x283af20	0x283b051	305	A	registered	node115-xcopy-283af20	component:abci	lead	callers-first-party
 0x283b060	0x283b191	305	A	registered	node115-xcopy-283b060	component:abci	lead	callers-first-party
 0x283b1a0	0x283b2d1	305	A	registered	node115-xcopy-283b1a0	component:abci	lead	callers-first-party
@@ -337,6 +311,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x285f1a0	0x285f283	227	A	registered	node115-fp-elf-root-enum-285f1a0	component:abci	lead	registered-claim
 0x2885cf0	0x2885dab	187	A	registered	node115-fp-serde-2885cf0	component:abci	lead	registered-claim
 0x2885db0	0x2885df0	64	A	registered	node115-fp-w3-enum-quorum-status-rmp-2885db0	component:abci	proved	registered-component
+0x288a160	0x288a2bf	351	A	registered	node115-alt-action-deserialize-288a160	crate:rmp_serde	lead	callers-dependency
+0x289be20	0x289c1c3	931	A	registered	node115-alt-action-deserialize-289be20	crate:serde_json	lead	library-location
 0x28aa370	0x28ab093	3363	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; component:dex-registry	component:dex-registry	lead	callers-first-party
 0x28ab0a0	0x28abdc3	3363	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; component:dex-registry	component:dex-registry	lead	callers-first-party
 0x28ac490	0x28acecb	2619	C	private-callee;call	27605d0	component:abci	lead	callers-first-party
@@ -349,30 +325,25 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x28b5950	0x28b5a69	281	A	registered	node115-i3906-line-serializer-28b5950	crate:alloy_eip2930	proved	registered-symbol
 0x2925930	0x2925b34	516	A	registered	node115-residual-spot-infos-2925930	crate:rmp_serde	lead	callers-dependency
 0x2925b40	0x2925e3c	764	A	registered	node115-residual-spot-json-2925b40	crate:serde_json	lead	library-location
-0x2926290	0x29266ec	1116	A	registered	node115-fp-i3923-abci-large-w5-2926290	component:abci	lead	registered-claim
 0x2928d10	0x2928fc5	693	A	registered	node115-dcopy-2928d10	crate:rmp_serde	lead	callers-dependency
 0x292c9d0	0x292c9e9	25	A	registered	node115-fp-w3-exp-009-enum-quorumstatus-292c9d0	component:abci	proved	own-type
 0x292d2b0	0x292d2c9	25	A	registered	node115-fp-w3-exp-222-tuple-struct-abcidigest-292d2b0	component:abci	proved	own-type
 0x2930f20	0x2931055	309	A	registered	node115-fp-i3923-abci-w7-2930f20	sysroot:core	proved	drop-slot
-0x2931280	0x2931372	242	C	private-callee;call	28ac490	component:abci	lead	callers-first-party
 0x29315e0	0x2931715	309	A	registered	node115-fp-i3923-abci-w7-29315e0	sysroot:core	proved	drop-slot
-0x2931790	0x2931882	242	C	private-callee;call	28aced0	component:abci	lead	callers-first-party
+0x29329b0	0x2932cbb	779	A	registered	node115-dcopy-29329b0	component:action-wire	lead	registered-claim
 0x293c4c0	0x293c520	96	A	registered	node115-abci-i3923-w1-serfield-293c4c0	component:abci	lead	registered-claim
 0x293c520	0x293c638	280	A	registered	node115-fp-i3923-abci-l1map-w2-293c520	component:abci	lead	registered-claim
 0x293c640	0x293c6a0	96	A	registered	node115-dcopy-293c640	component:abci	lead	registered-claim
 0x293c6a0	0x293c7ca	298	A	registered	node115-fp-i3923-abci-l1map-w2-293c6a0	component:abci	lead	registered-claim
-0x293dae0	0x293dc77	407	A	registered	node115-fp-i3923-abci-w8-293dae0	component:abci	lead	registered-claim
 0x293dc80	0x293dcd6	86	A	registered	node115-abci-i3923-w1-serfield-293dc80	component:abci	lead	registered-claim
 0x293e190	0x293e2a8	280	A	registered	node115-fp-i3923-abci-l1map-w2-293e190	component:abci	lead	registered-claim
 0x293ee10	0x293ee6c	92	A	registered	node115-abci-i3923-w1-serfield-293ee10	component:abci	lead	registered-claim
 0x29401a0	0x29402c1	289	A	registered	node115-fp-i3923-abci-l1map-w2-29401a0	component:abci	lead	registered-claim
-0x2940b60	0x2940cb3	339	A	registered	node115-fp-i3923-abci-w8-2940b60	component:abci	lead	registered-claim
 0x2940cc0	0x2940de7	295	A	registered	node115-fp-i3923-abci-l1map-w2-2940cc0	component:abci	lead	registered-claim
 0x2951490	0x29514dd	77	A	registered	node115-fp-elf-root-ctor-2951490	component:abci	lead	registered-claim
 0x29514e0	0x2951586	166	A	registered	node115-fp-elf-root-shape-29514e0	component:abci	lead	registered-claim
 0x299ece0	0x299ee5c	380	A	registered	node115-fp-serde3-abci-299ece0	component:abci	lead	registered-claim
 0x299ee60	0x299efea	394	A	registered	node115-fp-serde2-abci-299ee60	component:abci	lead	registered-claim
-0x29a08e0	0x29a0a41	353	A	registered	node115-fp-i3923-abci-w9-29a08e0	component:abci	lead	registered-claim
 0x29a67c0	0x29a6b0c	844	A	registered	node115-fp-i3923-abci-exloc-w6-29a67c0	component:abci	lead	registered-claim
 0x2a1abb0	0x2a1ac4c	156	A	registered	node115-fp-elf-root-ctor-2a1abb0	component:abci	lead	registered-claim
 0x2a1ac50	0x2a1b071	1057	A	registered	node115-abci-field-loops-2a1ac50		unknown	none
@@ -401,7 +372,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2b71080	0x2b71140	192	A	registered	node115-fp-abci-rmp-module-enum-serialize-field-2b71080	component:abci	lead	registered-claim
 0x2b71140	0x2b711d1	145	A	registered	node115-fp-i3923-abci-struct-prim-w3-2b71140	component:abci	lead	registered-claim
 0x2b711e0	0x2b71263	131	A	registered	node115-fp-i3923-abci-struct-prim-w3-2b711e0	component:abci	lead	registered-claim
-0x2b7f5b0	0x2b807ec	4668	C	private-callee;call	269a1b0	component:info-api	lead	inventory
+0x2b7f5b0	0x2b807ec	4668	A	registered	node115-abci-exchange-launch-2b7f5b0	component:info-api	lead	inventory
 0x2b81650	0x2b8165c	12	A	registered	node115-xcopy-2b81650	component:abci	lead	callers-first-party
 0x2b932b0	0x2b93301	81	A	registered	node115-fp-elf-root-ctor-2b932b0	component:abci	lead	registered-claim
 0x2b93310	0x2b9339d	141	A	registered	node115-fp-elf-root-visit-2b93310	component:abci	lead	registered-claim
@@ -412,7 +383,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2bbb0b0	0x2bbb243	403	A	registered	node115-deps-pc-serialize-2bbb0b0	crate:rmp_serde	lead	callers-dependency
 0x2bbb250	0x2bbb4f8	680	A	registered	node115-deps-pc-serialize-2bbb250	crate:rmp_serde	lead	callers-dependency
 0x2bbb8d0	0x2bbba13	323	A	registered	node115-fp-i3923-abci-w9-2bbb8d0	component:abci	lead	registered-claim
-0x2bbec80	0x2bbef9d	797	C	private-callee;call	282ffe0	component:abci	lead	callers-first-party
 0x2c67ba0	0x2c67dfb	603	A	registered	node115-xcopy-2c67ba0	crate:rmp_serde	lead	callers-dependency
 0x2c67e00	0x2c68019	537	A	registered	node115-dcopy-2c67e00	crate:rmp_serde	lead	callers-dependency
 0x2c6bee0	0x2c6c800	2336	A	registered	node115-fp-i3923-abci-exloc-w6-2c6bee0	component:abci	lead	registered-claim
@@ -444,7 +414,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2ce76f0	0x2ce774c	92	A	registered	node115-abci-i3923-w1-serfield-2ce76f0	component:abci	lead	registered-claim
 0x2ce7750	0x2ce7868	280	A	registered	node115-fp-i3923-abci-l1map-w2-2ce7750	component:abci	lead	registered-claim
 0x2ce7870	0x2ce7b39	713	A	registered	node115-fp-i3923-abci-w10-2ce7870	component:abci	lead	registered-claim
-0x2ce7b40	0x2ce80e2	1442	C	private-callee;call	2c6bee0	component:abci	lead	inventory
+0x2ce7b40	0x2ce80e2	1442	A	registered	node115-abci-checkpoint-pt-2ce7b40	component:abci	lead	inventory
 0x2ce80f0	0x2ce8220	304	A	registered	node115-fp-i3923-abci-w8-2ce80f0	component:abci	lead	registered-claim
 0x2ce8220	0x2ce835c	316	A	registered	node115-fp-i3923-abci-w8-2ce8220	component:abci	lead	registered-claim
 0x2ce8360	0x2ce83bc	92	A	registered	node115-abci-i3923-w1-serfield-2ce8360	component:abci	lead	registered-claim
@@ -490,9 +460,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2d21860	0x2d21b6d	781	A	registered	node115-fp-i3923-abci-w9-2d21860	component:abci	lead	registered-claim
 0x2d23610	0x2d2561c	8204	B	own-location-majority	abci:8 exchange:1 foundation:1	component:abci	lead	inlined-location
 0x2d25620	0x2d275c3	8099	open	location-minority	abci:1 exchange:1 foundation:1		unknown	none
+0x2d275d0	0x2d27712	322	A	registered	node115-fp-abci-catchup-constructor-2d275d0	component:exchange	lead	inventory
 0x2d293a0	0x2d2969e	766	A	registered	node115-fp-i3923-abci-w9-2d293a0	component:abci	lead	registered-claim
 0x2d48220	0x2d48234	20	A	registered	node115-fp-abci-state-diagnostic-quoted-2d48220	component:abci	lead	registered-claim
-0x2d49a20	0x2d49b71	337	open	only-abci-callers;vtable	sysroot Locations only: generic library code or inlined; sysroot:core	sysroot:core	lead	library-location
 0x2d4ede0	0x2d4f0a0	704	A	registered	node115-residual-funding-guard-2d4ede0	component:foundation	lead	inventory
 0x2d4f0a0	0x2d4f464	964	A	registered	node115-residual-guard-owned-2d4f0a0	component:foundation	lead	inventory
 0x2d4fbc0	0x2d4fc11	81	A	registered	node115-fp-elf-root-ctor-2d4fbc0	component:abci	lead	registered-claim
@@ -522,15 +492,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2d54f10	0x2d552c7	951	A	registered	node115-fp-elf-root-map-2d54f10	component:abci	lead	registered-claim
 0x2d552d0	0x2d55697	967	A	registered	node115-fp-i3923-root-map-w2-2d552d0	component:abci	lead	registered-claim
 0x2d556a0	0x2d55a57	951	A	registered	node115-fp-elf-root-map-2d556a0	component:abci	lead	registered-claim
-0x2d55e70	0x2d55f4b	219	A	registered	node115-fp-i3923-abci-l1map-w2-2d55e70	component:abci	lead	registered-claim
-0x2d56030	0x2d56119	233	A	registered	node115-fp-i3923-abci-l1map-w2-2d56030	component:abci	lead	registered-claim
 0x2d564b0	0x2d5658b	219	A	registered	node115-fp-i3923-abci-l1map-w2-2d564b0	component:abci	lead	registered-claim
 0x2d56590	0x2d5666e	222	A	registered	node115-dcopy-2d56590	component:abci	lead	registered-claim
-0x2d56750	0x2d56839	233	A	registered	node115-fp-i3923-abci-l1map-w2-2d56750	component:abci	lead	registered-claim
 0x2d56af0	0x2d56bce	222	A	registered	node115-fp-i3923-abci-l1map-w2-2d56af0	component:abci	lead	registered-claim
 0x2d56e50	0x2d56f39	233	A	registered	node115-fp-i3923-abci-l1map-w2-2d56e50	component:abci	lead	registered-claim
-0x2d571d0	0x2d572ab	219	A	registered	node115-fp-i3923-abci-l1map-w2-2d571d0	component:abci	lead	registered-claim
-0x2d57b80	0x2d57c5a	218	A	registered	node115-fp-i3923-abci-l1map-w2-2d57b80	component:abci	lead	registered-claim
 0x2d57d40	0x2d57e1e	222	A	registered	node115-dcopy-2d57d40	component:abci	lead	registered-claim
 0x2dafd30	0x2dafe59	297	A	registered	node115-xcopy-2dafd30		unknown	none
 0x2dbe650	0x2dbeb4f	1279	A	registered	node115-fp-abci-history-insert-frame-2dbe650	component:abci	lead	registered-claim
@@ -562,7 +527,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3266520	0x3267997	5239	A	registered	node115-alt-pairctx-3266520	component:abci	proved	own-type
 0x3292f90	0x329447b	5355	A	registered	node115-alt-decode5-3292f90	component:action-wire	lead	type-unsettled
 0x32ab7a0	0x32ae17a	10714	A	registered	serde-family-b-32ab7a0	component:action-wire	lead	type-unsettled
-0x32caf70	0x32d0916	22950	library	only-abci-callers;call	rmp-serde	component:exchange	proved	own-type
 0x35c2c10	0x35c2c65	85	A	registered	node115-fp-elf-root-ctor-35c2c10	component:abci	lead	registered-claim
 0x35c2c70	0x35c2d19	169	A	registered	node115-fp-elf-root-visit-35c2c70	component:abci	lead	registered-claim
 0x35c2d50	0x35c2e41	241	A	registered	node115-fp-elf-root-enum-35c2d50	component:abci	lead	registered-claim
@@ -621,10 +585,12 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3668d70	0x3668e2b	187	A	registered	node115-fp-serde-3668d70	component:abci	lead	registered-claim
 0x3668e30	0x3668e70	64	A	registered	node115-fp-w3-enum-quorum-status-rmp-3668e30	component:abci	proved	registered-component
 0x366c3a0	0x366c501	353	A	registered	node115-dcopy-366c3a0	component:abci	lead	registered-claim
+0x3671c00	0x3671d36	310	A	registered	i3912-latest-rate-3671c00	crate:rmp_serde	lead	callers-dependency
 0x3672610	0x3672863	595	A	registered	node115-dcopy-3672610	crate:rmp_serde	lead	callers-dependency
 0x3673480	0x36737c2	834	A	registered	p06-f64-outline-3673480	component:abci	lead	callers-first-party
+0x3678140	0x36784e3	931	A	registered	node115-dcopy-3678140	crate:serde_json	lead	library-location
+0x3690580	0x36908c9	841	A	registered	node115-dcopy-3690580	crate:rmp_serde	lead	callers-dependency
 0x3690ec0	0x3691241	897	A	registered	node115-dcopy-3690ec0	component:abci	lead	registered-claim
-0x3691250	0x3691481	561	A	registered	node115-fp-ser3-abci-3691250	component:abci	lead	registered-claim
 0x36c5b50	0x36c5ce5	405	A	registered	node115-abci-lthash-rmp-36c5b50	component:abci	lead	inventory
 0x36c5fa0	0x36c6053	179	A	registered	node115-json2-rest-36c5fa0	component:abci	lead	callers-first-party
 0x36c6550	0x36c684f	767	A	registered	node115-dcopy-36c6550	component:abci	lead	registered-claim
@@ -632,7 +598,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x36cc890	0x36ccb2f	671	A	registered	node115-dcopy-36cc890	component:abci	lead	registered-claim
 0x36cd050	0x36cd069	25	A	registered	node115-fp-w3-exp-009-enum-quorumstatus-36cd050	component:abci	proved	own-type
 0x36cd190	0x36cd1a9	25	A	registered	node115-fp-w3-exp-077-struct-lthash-36cd190	component:abci	lead	type-unsettled
-0x36cf2f0	0x36cf3d2	226	A	registered	node115-dcopy-36cf2f0	component:abci	lead	registered-claim
 0x36dc900	0x36dc961	97	A	registered	node115-dcopy-36dc900	sysroot:core	proved	drop-slot
 0x36dcbf0	0x36dcc71	129	A	registered	node115-xcopy-36dcbf0	sysroot:core	proved	drop-slot
 0x36de320	0x36de3ad	141	A	registered	node115-xcopy-36de320	sysroot:core	proved	drop-slot
@@ -760,7 +725,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3b6a530	0x3b6a5a9	121	A	registered	node115-fp-elf-root-ctor-3b6a530	component:abci	lead	registered-claim
 0x3b6a5b0	0x3b6a75c	428	A	registered	node115-fp-elf-root-enum-3b6a5b0	component:abci	lead	registered-claim
 0x3b82eb0	0x3b82f09	89	A	registered	node115-fp-elf-root-ctor-3b82eb0	component:abci	lead	registered-claim
-0x3b82f10	0x3b83126	534	C	private-callee;vtable	4510ac0		unknown	none
+0x3b82f10	0x3b83126	534	A	registered	node115-abci-locus-3b82f10		unknown	none
 0x3b83130	0x3b83136	6	A	registered	node115-abci-leaf-forward2-3b83130		unknown	none
 0x3b83140	0x3b83146	6	A	registered	node115-abci-leaf-forward2-3b83140		unknown	none
 0x3b83200	0x3b83272	114	A	registered	node115-fp-elf-root-ctor-3b83200	component:abci	lead	registered-claim
@@ -804,9 +769,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3bcd150	0x3bcd24b	251	A	registered	node115-fp-elf-root-visit-3bcd150	component:abci	lead	registered-claim
 0x3bcd2b0	0x3bcd301	81	A	registered	node115-fp-elf-root-ctor-3bcd2b0	component:abci	lead	registered-claim
 0x3bcd310	0x3bcd396	134	A	registered	node115-fp-elf-root-visit-3bcd310	component:abci	lead	registered-claim
-0x3bef260	0x3bef49d	573	A	registered	node115-fp-ser2-abci-3bef260	component:abci	lead	registered-claim
 0x3bef6d0	0x3bef8b9	489	A	registered	node115-dcopy-3bef6d0	component:fees	lead	registered-claim
 0x3befd50	0x3bf00af	863	A	registered	node115-dcopy-3befd50	component:fees	lead	registered-claim
+0x3bfed80	0x3bff1c5	1093	C	private-callee;call	417a2c0	crate:rmp_serde	lead	callers-dependency
+0x3bff1d0	0x3bff708	1336	C	private-callee;call	417a2c0	crate:rmp_serde	lead	callers-dependency
+0x3bff710	0x3bffb9b	1163	A	registered	node115-state-sequence-writers-3bff710	crate:serde_json	lead	library-location
 0x3c12010	0x3c1226f	607	A	registered	node115-dcopy-3c12010	crate:serde_json	lead	library-location
 0x3c12800	0x3c12af5	757	A	registered	node115-fp-abci-state-restore-height-verify-3c12800	component:abci	proved	own-location
 0x3c13520	0x3c13609	233	A	registered	node115-fp-w9-abci-3c13520	component:abci	proved	own-location
@@ -815,11 +782,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3c13960	0x3c154c1	7009	C	private-callee;call	422ed40	component:abci	lead	callers-first-party
 0x3c2d520	0x3c2d77b	603	A	registered	node115-dcopy-3c2d520	crate:rmp_serde	lead	callers-dependency
 0x3c2da40	0x3c2dc59	537	A	registered	node115-dcopy-3c2da40	crate:rmp_serde	lead	callers-dependency
+0x3c2e860	0x3c2f45b	3067	A	registered	node115-live-restore-3c2e860	component:abci	lead	inventory
 0x3c2fec0	0x3c301bf	767	A	registered	node115-residual-user-evm-rows-3c2fec0	crate:rmp_serde	lead	callers-dependency
 0x3c301c0	0x3c30598	984	A	registered	node115-residual-user-evm-rows-3c301c0	crate:rmp_serde	lead	callers-dependency
 0x3c434c0	0x3c43775	693	A	registered	node115-residual-pretty-pairs-3c434c0	crate:serde_json	lead	library-location
 0x3c438d0	0x3c43ad4	516	A	registered	node115-residual-spot-infos-3c438d0	crate:rmp_serde	lead	callers-dependency
 0x3c466b0	0x3c46965	693	A	registered	node115-fp-abci-aqav2-token-3c466b0	crate:rmp_serde	lead	callers-dependency
+0x3c46f60	0x3c4713b	475	A	registered	node115-p16-dayh-3c46f60	crate:rmp_serde	lead	callers-dependency
 0x3c4d7b0	0x3c4d7c9	25	A	registered	node115-fp-w3-exp-019-struct-abcistatede-3c4d7b0	component:abci	proved	own-type
 0x3c4d910	0x3c4d961	81	A	registered	node115-fp-elf-root-ctor-3c4d910	component:abci	lead	registered-claim
 0x3c4d970	0x3c4dd27	951	A	registered	node115-fp-elf-root-map-3c4d970	component:abci	lead	registered-claim
@@ -946,7 +915,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3c69f80	0x3c6a337	951	A	registered	node115-fp-elf-root-map-3c69f80	component:abci	lead	registered-claim
 0x3c6a340	0x3c6a6f7	951	A	registered	node115-fp-elf-root-map-3c6a340	component:abci	lead	registered-claim
 0x3c6a700	0x3c6aac6	966	A	registered	node115-fp-elf-root-map-3c6a700	component:abci	lead	registered-claim
-0x3c6aad0	0x3c6ae75	933	C	private-callee;vtable	44e80d0	component:abci	lead	inventory
+0x3c6aad0	0x3c6ae75	933	A	registered	node115-abci-locus-3c6aad0	component:abci	lead	inventory
 0x3c6ae80	0x3c6b237	951	A	registered	node115-fp-elf-root-map-3c6ae80	component:abci	lead	registered-claim
 0x3c6b240	0x3c6b5f7	951	A	registered	node115-fp-elf-root-map-3c6b240	component:abci	lead	registered-claim
 0x3c6b600	0x3c6b9b7	951	A	registered	node115-fp-i3923-root-map-w2-3c6b600	component:abci	lead	registered-claim
@@ -1044,7 +1013,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3d29e70	0x3d29ed5	101	A	registered	node115-fp-elf-root-visit-3d29e70	component:abci	lead	registered-claim
 0x3d29ee0	0x3d29f45	101	A	registered	node115-fp-elf-root-visit-3d29ee0	component:abci	lead	registered-claim
 0x3d29f50	0x3d29ff3	163	A	registered	node115-fp-elf-root-ctor-3d29f50	component:abci	lead	registered-claim
-0x3d2a000	0x3d2a522	1314	C	private-callee;vtable	2b7f5b0 54423c0	component:abci	lead	inventory
+0x3d2a000	0x3d2a522	1314	A	registered	node115-abci-locus-parallel-3d2a000	component:abci	lead	inventory
 0x3d2a530	0x3d2a595	101	A	registered	node115-fp-elf-root-visit-3d2a530	component:abci	lead	registered-claim
 0x3d2a5a0	0x3d2a5e9	73	A	registered	node115-fp-elf-root-ctor-3d2a5a0	component:abci	lead	registered-claim
 0x3d2a5f0	0x3d2a6a8	184	A	registered	node115-fp-elf-root-enum-3d2a5f0	component:abci	lead	registered-claim
@@ -1216,7 +1185,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3d6b420	0x3d6b5b2	402	A	registered	node115-fp-elf-root-list-3d6b420	component:abci	lead	registered-claim
 0x3d6b5c0	0x3d6b758	408	A	registered	node115-fp-i3923-root-list-w2-3d6b5c0	component:abci	lead	registered-claim
 0x3d71a60	0x3d71df8	920	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x3d839f0	0x3d83ad2	226	A	registered	node115-dcopy-3d839f0	component:abci	lead	registered-claim
 0x3ef38d0	0x3ef3921	81	A	registered	node115-fp-elf-root-ctor-3ef38d0	component:abci	lead	registered-claim
 0x3ef3930	0x3ef3981	81	A	registered	node115-fp-elf-root-ctor-3ef3930	component:abci	lead	registered-claim
 0x3ef3990	0x3ef3a1d	141	A	registered	node115-fp-elf-root-visit-3ef3990	component:abci	lead	registered-claim
@@ -1230,33 +1198,27 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3f7a8b0	0x3f7a915	101	A	registered	node115-fp-elf-root-visit-3f7a8b0	component:abci	lead	registered-claim
 0x4000c30	0x40030f2	9410	A	registered	node115-fp-abci-json-hst-4000c30	component:abci	proved	own-type
 0x404c260	0x404cb22	2242	A	registered	node115-fp-abci-json-restore-404c260	component:abci	proved	own-type
-0x40908e0	0x4093e93	13747	library	only-abci-callers;call	serde_json	component:exchange	proved	own-type
 0x40fd150	0x40ff612	9410	A	registered	node115-fp-abci-json-hst-40fd150	component:abci	proved	own-type
 0x4129620	0x412a550	3888	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x412ad90	0x412bab6	3366	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x412fcb0	0x4130255	1445	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x41338d0	0x41343e7	2839	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x412fcb0	0x4130255	1445	A	registered	node115-state-sequence-writers-412fcb0	crate:rmp_serde	lead	library-location
+0x41338d0	0x41343e7	2839	A	registered	node115-state-sequence-writers-41338d0	crate:rmp_serde	lead	library-location
 0x413a030	0x413a303	723	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x413dae0	0x413e293	1971	A	registered	node115-fp-abci-nonce-set-sequence-413dae0	crate:rmp_serde	lead	library-location
-0x4140b70	0x4141926	3510	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x4147640	0x414848f	3663	A	registered	node115-agent-rmp-sequences-4147640	crate:rmp_serde	lead	library-location
 0x41496a0	0x4149e43	1955	A	registered	node115-dcopy-41496a0	crate:rmp_serde	lead	library-location
 0x4152840	0x4152d36	1270	A	registered	node115-fp-abci-agent-user-sequence-4152840	crate:rmp_serde	lead	library-location
-0x4153a80	0x41542ad	2093	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x41567f0	0x415715d	2413	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x41577f0	0x4158504	3348	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x4153a80	0x41542ad	2093	A	registered	node115-state-sequence-writers-4153a80	crate:rmp_serde	lead	library-location
 0x415a7e0	0x415aa94	692	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x415c1d0	0x415d037	3687	A	registered	node115-agent-rmp-sequences-415c1d0	crate:rmp_serde	lead	library-location
-0x41646f0	0x4164db5	1733	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x41646f0	0x4164db5	1733	A	registered	node115-state-sequence-writers-b-41646f0	crate:rmp_serde	lead	library-location
 0x4171970	0x4172113	1955	A	registered	node115-fp-abci-priority-paid-sequence-4171970	crate:rmp_serde	lead	library-location
-0x417a2c0	0x417ab80	2240	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x417a2c0	0x417ab80	2240	A	registered	node115-state-sequence-writers-417a2c0	crate:rmp_serde	lead	library-location
 0x417d5a0	0x417db5c	1468	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x417ed50	0x417f2b8	1384	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x417ed50	0x417f2b8	1384	A	registered	node115-state-sequence-writers-417ed50	crate:rmp_serde	lead	library-location
 0x4180ab0	0x4181255	1957	A	registered	node115-fp-abci-ust-sequence-4180ab0	crate:rmp_serde	lead	library-location
-0x4182530	0x4182d2a	2042	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4183630	0x41845aa	3962	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x4182530	0x4182d2a	2042	A	registered	node115-state-sequence-writers-4182530	crate:rmp_serde	lead	library-location
 0x4186d30	0x4186fc4	660	A	registered	node115-fp-abci-display-names-4186d30	component:abci	lead	callers-first-party
-0x4199910	0x4199bcd	701	C	private-callee;call	3d2fdc0	component:abci	lead	callers-first-party
 0x41a3a60	0x41a3c8c	556	A	registered	node115-fp-abci-nonce-deque-41a3a60	crate:rmp_serde	lead	callers-dependency
 0x41a4c70	0x41a4e9c	556	A	registered	node115-fp-abci-nonce-deque-41a4c70	crate:rmp_serde	lead	callers-dependency
 0x41ad060	0x41ad066	6	A	registered	node115-abci-leaf-forward-41ad060		unknown	none
@@ -1356,7 +1318,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4214e10	0x421504d	573	A	registered	node115-p12-state-encode-4214e10	crate:serde_json	lead	library-location
 0x421d2c0	0x421d729	1129	A	registered	node115-fp-abci-checkpoint-context-421d2c0	component:abci	lead	callers-first-party
 0x421f360	0x421f87a	1306	C	private-callee;call	4180ab0	crate:rmp_serde	lead	callers-dependency
-0x421f880	0x421ff92	1810	C	private-callee;call	4180ab0	crate:rmp_serde	lead	callers-dependency
+0x421f880	0x421ff92	1810	A	registered	node115-abci-ust-fields-421f880	crate:rmp_serde	lead	callers-dependency
 0x4228f10	0x4228f29	25	A	registered	node115-fp-w3-exp-057-struct-hashsignaturetracker-4228f10	component:abci	proved	own-type
 0x4229100	0x4229119	25	A	registered	node115-fp-w3-exp-055-struct-hardforkhashtracker-4229100	component:abci	proved	own-type
 0x4229120	0x4229139	25	A	registered	node115-fp-w3-exp-056-struct-hashhardquorum-4229120	component:abci	lead	type-unsettled
@@ -1443,7 +1405,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4320520	0x4320525	5	A	registered	node115-abci-root-thunk-4320520	component:abci	lead	registered-claim
 0x4325510	0x4325559	73	A	registered	node115-fp-elf-root-ctor-4325510	component:abci	lead	registered-claim
 0x4325560	0x43255e3	131	A	registered	node115-fp-elf-root-shape-4325560	component:abci	lead	registered-claim
-0x434af20	0x434b432	1298	C	private-callee;call	3d33000	component:abci	lead	callers-first-party
+0x434b9f0	0x434bd95	933	A	registered	node115-live-restore-434b9f0	component:abci	lead	callers-first-party
 0x43c6a00	0x43c6a4d	77	A	registered	node115-fp-elf-root-ctor-43c6a00	component:abci	lead	registered-claim
 0x43c6a50	0x43c6ab5	101	A	registered	node115-fp-elf-root-visit-43c6a50	component:abci	lead	registered-claim
 0x43ca170	0x43ca1f3	131	A	registered	node115-fp-elf-root-shape-43ca170	component:abci	lead	registered-claim
@@ -1451,14 +1413,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x43ca260	0x43ca2f3	147	A	registered	node115-fp-elf-root-visit-43ca260	component:abci	lead	registered-claim
 0x43cafe0	0x43cb02d	77	A	registered	node115-fp-elf-root-ctor-43cafe0	component:abci	lead	registered-claim
 0x43cb030	0x43cb095	101	A	registered	node115-fp-elf-root-visit-43cb030	component:abci	lead	registered-claim
-0x43cb480	0x43cb5cd	333	A	registered	node115-dcopy-43cb480	component:evm	proved	registered-component
 0x43cb780	0x43cb7dc	92	A	registered	node115-dcopy-43cb780	crate:rmp_serde	lead	masked-twin
-0x43cb920	0x43cbacf	431	A	registered	node115-dcopy-43cb920	component:evm	proved	registered-component
-0x43cbbf0	0x43cbc50	96	A	registered	node115-dcopy-43cbbf0	component:evm	proved	registered-component
-0x43cc010	0x43cc128	280	A	registered	node115-dcopy-43cc010	component:evm	lead	registered-claim
-0x43cc2d0	0x43cc326	86	A	registered	node115-dcopy-43cc2d0	component:abci	lead	registered-claim
-0x43cc390	0x43cc3f0	96	A	registered	node115-dcopy-43cc390	component:evm	proved	registered-component
-0x43cc910	0x43cc970	96	A	registered	node115-dcopy-43cc910	component:evm	proved	registered-component
 0x43cc970	0x43cc9c6	86	A	registered	node115-dcopy-43cc970	crate:rmp_serde	lead	masked-twin
 0x43ce3e0	0x43ce3e6	6	A	registered	node115-abci-leaf-forward2-43ce3e0	component:action-wire	lead	inventory
 0x43ce3f0	0x43ce413	35	A	registered	node115-xcopy-43ce3f0	component:abci	lead	registered-claim
@@ -1811,8 +1766,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x451d190	0x451d195	5	A	registered	node115-abci-root-thunk-451d190	component:abci	lead	registered-claim
 0x451d1a0	0x451d1a5	5	A	registered	node115-abci-root-thunk-451d1a0	component:abci	lead	registered-claim
 0x451d1b0	0x451d1b5	5	A	registered	node115-abci-root-thunk-451d1b0	component:abci	lead	registered-claim
-0x452c850	0x452c932	226	A	registered	node115-dcopy-452c850	component:abci	lead	registered-claim
+0x452aab0	0x452aeb9	1033	A	registered	node115-i3923-checkpoint-blocking-452aab0	component:foundation	lead	inlined-location
 0x4545400	0x4545525	293	A	registered	node115-fp-w4-4545400	component:abci	lead	registered-claim
+0x457cf60	0x457d46f	1295	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	inventory
 0x457d470	0x457d476	6	A	registered	node115-abci-leaf-forward-457d470		unknown	none
 0x457d480	0x457d486	6	A	registered	node115-abci-leaf-forward-457d480		unknown	none
 0x457d600	0x457d606	6	A	registered	node115-abci-leaf-forward2-457d600		unknown	none
@@ -1922,7 +1878,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x46a6040	0x46a62cf	655	A	registered	node115-fp-elf-root-list-46a6040	component:abci	lead	registered-claim
 0x46dd3a0	0x46dd5df	575	A	registered	node115-fp-abci-quoted-duration-copy-46dd3a0	component:abci	lead	registered-claim
 0x46ed210	0x46ed291	129	A	registered	node115-xcopy-46ed210	sysroot:core	proved	drop-slot
-0x46edac0	0x46edafa	58	A	registered	node115-xcopy-46edac0	sysroot:core	proved	drop-slot
 0x46f3220	0x46f3226	6	A	registered	node115-abci-leaf-forward2-46f3220		unknown	none
 0x46f3230	0x46f3236	6	A	registered	node115-abci-leaf-forward2-46f3230		unknown	none
 0x46f4480	0x46f450d	141	A	registered	node115-fp-elf-root-visit-46f4480	component:abci	lead	registered-claim
@@ -2004,7 +1959,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x486c4b0	0x486c5e5	309	A	registered	node115-xcopy-486c4b0	sysroot:core	proved	copy
 0x486e3e0	0x486e515	309	A	registered	node115-xcopy-486e3e0	sysroot:core	proved	copy
 0x492c600	0x492daeb	5355	A	registered	node115-alt-decode5-492c600	component:action-wire	lead	type-unsettled
-0x49da420	0x49dfdc6	22950	library	only-abci-callers;call	rmp-serde	component:exchange	proved	own-type
 0x49dfdd0	0x49e2312	9538	A	registered	node115-alt-decode3-49dfdd0	component:abci	proved	own-type
 0x4a49820	0x4a4b884	8292	A	registered	alt-state-type-4a49820	component:abci	proved	own-type
 0x4a66ab0	0x4a68394	6372	A	registered	node115-re006-twr-4a66ab0	component:abci	lead	type-unsettled
@@ -2041,12 +1995,12 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4d748f0	0x4d74aec	508	A	registered	node115-fp-i3923-abci-w9-4d748f0	component:abci	lead	registered-claim
 0x4d74d40	0x4d74f3f	511	A	registered	node115-fp-i3923-abci-w9-4d74d40	component:abci	lead	registered-claim
 0x4d74f40	0x4d753ad	1133	A	registered	node115-fp-i3923-abci-large-w5-4d74f40	component:abci	lead	registered-claim
-0x4d76070	0x4d762ad	573	A	registered	node115-fp-ser2-abci-4d76070	component:abci	lead	registered-claim
 0x4d762b0	0x4d763cc	284	A	registered	node115-fp-ser2-abci-4d762b0	component:abci	lead	registered-claim
 0x4d769a0	0x4d76e5f	1215	A	registered	node115-fp-abci-high-reserve-accumulators-4d769a0		unknown	none
 0x4d76e60	0x4d7708e	558	A	registered	node115-fp-abci-high-reserve-accumulators-4d76e60		unknown	none
 0x4d77b00	0x4d77df8	760	A	registered	node115-fp-abci-high-state-maps-4d77b00	component:abci	lead	registered-claim
 0x4d77e00	0x4d7823b	1083	A	registered	node115-fp-abci-high-state-maps-4d77e00	component:abci	lead	registered-claim
+0x4d78240	0x4d786cb	1163	A	registered	node115-state-sequence-writers-4d78240	crate:serde_json	lead	library-location
 0x4d7d650	0x4d7d8af	607	A	registered	node115-validator-rate-writer-4d7d650	crate:serde_json	lead	library-location
 0x4d7d8b0	0x4d7d98e	222	A	registered	node115-fp-i3923-abci-struct-w4-4d7d8b0	component:abci	lead	registered-claim
 0x4d8ead0	0x4d8fcc8	4600	C	private-callee;call	5922bd0	crate:rmp_serde	lead	callers-dependency
@@ -2058,7 +2012,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4d95850	0x4d95d0f	1215	A	registered	node115-dcopy-4d95850	component:action-wire	lead	inventory
 0x4d98c40	0x4d98f80	832	A	registered	node115-fp-abci-evm-maintenance-dispatch-4d98c40	component:abci	proved	own-location
 0x4d99190	0x4d99275	229	A	registered	node115-fp-abci-state-decode-thread-4d99190	component:abci	lead	registered-claim
-0x4d9aa20	0x4d9ab71	337	open	only-abci-callers;vtable	sysroot Locations only: generic library code or inlined; sysroot:core	sysroot:core	lead	library-location
 0x4d9ab80	0x4d9ac5d	221	A	registered	node115-fp-w4-4d9ab80	component:abci	lead	registered-claim
 0x4d9c630	0x4d9c649	25	A	registered	node115-fp-dbg-w1-abci-4d9c630	component:abci	proved	own-type
 0x4d9ca80	0x4d9cd40	704	A	registered	node115-dcopy-4d9ca80		unknown	none
@@ -2091,28 +2044,19 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4da35e0	0x4da3997	951	A	registered	node115-fp-elf-root-map-4da35e0	component:abci	lead	registered-claim
 0x4da8f20	0x4da9063	323	A	registered	node115-abci-filtered-map-4da8f20	component:foundation	lead	callers-first-party
 0x4da9220	0x4da92fe	222	A	registered	node115-fp-abci-high-quorum-time-4da9220	component:abci	lead	registered-claim
-0x4da94e0	0x4da95c9	233	A	registered	node115-fp-abci-high-state-maps-4da94e0	component:abci	lead	registered-claim
-0x4da9cc0	0x4da9d9a	218	A	registered	node115-fp-abci-high-state-maps-4da9cc0	component:abci	lead	registered-claim
 0x4da9f80	0x4daa05b	219	A	registered	node115-fp-abci-high-state-maps-4da9f80	component:abci	lead	registered-claim
-0x4daa060	0x4daa149	233	A	registered	node115-fp-abci-high-state-maps-4daa060	component:abci	lead	registered-claim
 0x4daa150	0x4daa239	233	A	registered	node115-dcopy-4daa150	component:abci	lead	registered-claim
 0x4dc0330	0x4dc0459	297	A	registered	node115-abci-replay-map-4dc0330	component:abci	lead	inventory
 0x4de0540	0x4de0907	967	A	registered	node115-abci-replay-pending-4de0540	component:abci	lead	inventory
 0x4de1d80	0x4de2147	967	A	registered	node115-dcopy-4de1d80	component:bridge	lead	inventory
 0x4df2940	0x4df2a75	309	A	registered	node115-xcopy-4df2940	sysroot:core	proved	copy
 0x4df36d0	0x4df3805	309	A	registered	node115-xcopy-4df36d0	sysroot:core	proved	copy
-0x4e0c3a0	0x4e0c400	96	A	registered	node115-abci-i3923-w1-serfield-4e0c3a0	component:abci	lead	registered-claim
 0x4e0cab0	0x4e0cb41	145	A	registered	node115-fp-i3923-abci-struct-prim-w3-4e0cab0	component:abci	lead	registered-claim
-0x4e0d980	0x4e0d9e0	96	A	registered	node115-abci-i3923-w1-serfield-4e0d980	component:abci	lead	registered-claim
-0x4e0d9e0	0x4e0da40	96	A	registered	node115-abci-i3923-w1-serfield-4e0d9e0	component:abci	lead	registered-claim
-0x4e0df60	0x4e0dfbc	92	A	registered	node115-abci-i3923-w1-serfield-4e0df60	component:abci	lead	registered-claim
-0x4e0ecf0	0x4e0ed50	96	A	registered	node115-abci-i3923-w1-serfield-4e0ecf0	component:abci	lead	registered-claim
 0x4e0ee30	0x4e0eea8	120	A	registered	node115-fp-abci-rmp-f64-serialize-field-4e0ee30	component:abci	lead	registered-claim
-0x4e0f910	0x4e0f970	96	A	registered	node115-abci-i3923-w1-serfield-4e0f910	component:abci	lead	registered-claim
 0x4e1a6f0	0x4e1a73d	77	A	registered	node115-fp-elf-root-ctor-4e1a6f0	component:abci	lead	registered-claim
 0x4e1a740	0x4e1a953	531	A	registered	node115-fp-elf-root-list-4e1a740	component:abci	lead	registered-claim
 0x4e1a960	0x4e1a9ad	77	A	registered	node115-fp-elf-root-ctor-4e1a960	component:abci	lead	registered-claim
-0x4e1a9b0	0x4e1ab0c	348	C	private-callee;vtable	57b9ea0	component:abci	lead	inventory
+0x4e1a9b0	0x4e1ab0c	348	A	registered	node115-abci-oh-row-4e1a9b0	component:abci	lead	inventory
 0x4e1ab10	0x4e1ae94	900	A	registered	node115-fp-elf-root-group-4e1ab10	component:abci	lead	registered-claim
 0x4e1aea0	0x4e1b10d	621	A	registered	node115-fp-elf-root-group-4e1aea0	component:abci	lead	registered-claim
 0x4e1b110	0x4e1b630	1312	A	registered	node115-fp-elf-root-group-4e1b110	component:abci	lead	registered-claim
@@ -2132,6 +2076,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4f0d8d0	0x4f0d8e4	20	A	registered	node115-fp-abci-state-diagnostic-quoted-4f0d8d0	component:abci	lead	registered-claim
 0x4faed00	0x4faee19	281	A	registered	node115-fp-ser2-abci-4faed00	component:abci	lead	registered-claim
 0x4ff2800	0x4ff280c	12	A	registered	node115-xcopy-4ff2800	component:abci	lead	callers-first-party
+0x50d9c50	0x50da0d2	1154	A	registered	node115-abci-version-resolver-50d9c50	component:foundation	lead	callers-first-party
 0x50dd9d0	0x50ddcb4	740	A	registered	node115-fp-abci-state-writer-50dd9d0	component:abci	lead	registered-claim
 0x50de010	0x50de2f4	740	A	registered	node115-fp-abci-state-writer-50de010	component:abci	lead	registered-claim
 0x50deb30	0x50dee14	740	A	registered	node115-fp-abci-state-writer-50deb30	component:abci	lead	registered-claim
@@ -2143,17 +2088,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5106b40	0x5106be4	164	A	registered	node115-fp-elf-root-shape-5106b40	component:abci	lead	registered-claim
 0x51515f0	0x5151dfb	2059	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; sysroot:std	sysroot:std	lead	library-location
 0x51520f0	0x51528fb	2059	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	inventory
-0x517ec20	0x517ed81	353	A	registered	node115-fp-i3923-abci-w9-517ec20	component:abci	lead	registered-claim
-0x517feb0	0x517fff8	328	A	registered	node115-dcopy-517feb0	crate:rmp_serde	lead	callers-dependency
 0x5184630	0x5184747	279	A	registered	node115-fp-i3923-abci-w10-5184630	component:abci	lead	registered-claim
 0x5185200	0x5185476	630	A	registered	node115-i3923-hyperliquidity-ensure-orders-5185200	sysroot:std	lead	library-location
 0x5185480	0x51856f6	630	A	registered	node115-i3923-hyperliquidity-ensure-orders-5185480	sysroot:std	lead	library-location
 0x5188d10	0x5188f1c	524	A	registered	node115-fp-i3923-abci-struct-w4-5188d10	component:abci	lead	registered-claim
 0x518af60	0x518b103	419	A	registered	node115-fp-i3923-abci-struct-w4-518af60	component:abci	lead	registered-claim
-0x518c690	0x518c8c1	561	A	registered	node115-fp-ser3-abci-518c690	component:abci	lead	registered-claim
 0x518c8d0	0x518cc51	897	A	registered	node115-fp-i3923-abci-w9-518c8d0	component:abci	lead	registered-claim
 0x518cc60	0x518ce64	516	A	registered	node115-fp-i3923-abci-struct-w4-518cc60	component:abci	lead	registered-claim
-0x518d280	0x518d4e2	610	C	private-callee;call	5673ff0	component:abci	lead	callers-first-party
 0x51a77c0	0x51a7abf	767	A	registered	node115-fp-i3923-abci-w9-51a77c0	component:abci	lead	registered-claim
 0x51a7d80	0x51a7f9f	543	A	registered	node115-dcopy-51a7d80	component:staking	lead	masked-twin
 0x51a94e0	0x51a9756	630	A	registered	node115-fp-abci-high-state-maps-51a94e0	component:abci	lead	registered-claim
@@ -2174,25 +2115,20 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x520a4d0	0x520a530	96	A	registered	node115-abci-i3923-w1-serfield-520a4d0	component:abci	lead	registered-claim
 0x520cd30	0x520cd9b	107	A	registered	node115-dcopy-520cd30	component:staking	lead	masked-twin
 0x5265fc0	0x5266fc0	4096	A	registered	alt-state-type-5265fc0	component:abci	proved	own-type
-0x5278fd0	0x5279280	688	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x528a930	0x528afc7	1687	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x5289200	0x5289e31	3121	A	registered	node115-state-sequence-writers-b-5289200	crate:rmp_serde	lead	library-location
+0x528a930	0x528afc7	1687	A	registered	node115-state-sequence-writers-528a930	crate:rmp_serde	lead	library-location
 0x528b320	0x528bbea	2250	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x528bf30	0x528c82c	2300	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x5293d60	0x52949d2	3186	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52971d0	0x5297a54	2180	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x52971d0	0x5297a54	2180	A	registered	node115-state-sequence-writers-b-52971d0	crate:rmp_serde	lead	library-location
 0x529d140	0x529dbb6	2678	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x52a1d50	0x52a240a	1722	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52a4860	0x52a50e6	2182	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x52a4860	0x52a50e6	2182	A	registered	node115-state-sequence-writers-b-52a4860	crate:rmp_serde	lead	library-location
 0x52a9060	0x52aa05e	4094	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x52b2230	0x52b2a26	2038	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52b2d80	0x52b364d	2253	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52bab90	0x52bba60	3792	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52c1050	0x52c132c	732	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52c1b90	0x52c212e	1438	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x52b2d80	0x52b364d	2253	A	registered	node115-state-sequence-writers-52b2d80	crate:rmp_serde	lead	library-location
+0x52bab90	0x52bba60	3792	A	registered	node115-state-sequence-writers-b-52bab90	crate:rmp_serde	lead	library-location
 0x52c5350	0x52c5a6e	1822	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	symbol-order
-0x52c7300	0x52c82a3	4003	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	symbol-order
+0x52c7300	0x52c82a3	4003	A	registered	node115-state-sequence-writers-52c7300	crate:rmp_serde	lead	symbol-order
 0x52e0e50	0x52e1d3d	3821	library	only-abci-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x52f01e0	0x52f0559	889	C	private-callee;call	5674ef0	component:abci	lead	callers-first-party
 0x52f8f80	0x52f91ac	556	A	registered	node115-dcopy-52f8f80	crate:rmp_serde	lead	callers-dependency
 0x52fcf20	0x52fd14c	556	A	registered	node115-dcopy-52fcf20	crate:rmp_serde	lead	callers-dependency
 0x532e3b0	0x532e4e1	305	A	registered	node115-abci-tracker-option-532e3b0	component:abci	lead	inventory
@@ -2215,6 +2151,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x534ba80	0x534bb63	227	A	registered	node115-fp-elf-root-enum-534ba80	component:abci	lead	registered-claim
 0x535a830	0x535a8eb	187	A	registered	node115-fp-serde-535a830	component:abci	lead	registered-claim
 0x535a8f0	0x535a930	64	A	registered	node115-fp-w3-enum-quorum-status-rmp-535a8f0	component:abci	proved	registered-component
+0x535af40	0x535b09f	351	A	registered	node115-alt-action-deserialize-535af40	component:action-wire	lead	inventory
 0x5363e30	0x5363fe2	434	A	registered	node115-fp-i3923-abci-w9-5363e30	component:abci	lead	registered-claim
 0x5373e40	0x5374b63	3363	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	callers-first-party
 0x5374b70	0x5375893	3363	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; component:abci	component:abci	lead	callers-first-party
@@ -2230,10 +2167,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x53d5d70	0x53d5d89	25	A	registered	node115-fp-w3-exp-009-enum-quorumstatus-53d5d70	component:abci	proved	own-type
 0x53d63d0	0x53d63e9	25	A	registered	node115-fp-w3-exp-258-unit-struct-coldhardquorumpolicy-53d63d0	component:abci	proved	own-type
 0x53da7c0	0x53da8f5	309	A	registered	node115-fp-i3923-abci-w7-53da7c0	sysroot:core	proved	drop-slot
-0x53dab20	0x53dac12	242	C	private-callee;call	5376540	component:abci	lead	callers-first-party
 0x53dae80	0x53dafb5	309	A	registered	node115-fp-i3923-abci-w7-53dae80	sysroot:core	proved	drop-slot
-0x53db030	0x53db122	242	C	private-callee;call	5376f80	component:abci	lead	callers-first-party
-0x54423c0	0x54435c4	4612	C	private-callee;call	4e34320 4e34ce0	component:abci	lead	callers-first-party
+0x54423c0	0x54435c4	4612	A	registered	node115-abci-exchange-launch-54423c0	component:abci	lead	callers-first-party
 0x547d200	0x547d3af	431	A	registered	node115-fp-i3923-abci-w9-547d200	component:abci	lead	registered-claim
 0x5480950	0x548168c	3388	A	registered	node115-fp-i3923-abci-large-w5-5480950	component:abci	lead	registered-claim
 0x5481690	0x54818f5	613	A	registered	abci-p02-json-writer-5481690	component:abci	lead	registered-claim
@@ -2242,8 +2177,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5483230	0x54834c8	664	A	registered	node115-abci-buffered-response-5483230	crate:rmp_serde	lead	callers-dependency
 0x54835f0	0x5483849	601	A	registered	node115-abci-nested-response-54835f0	crate:rmp_serde	lead	callers-dependency
 0x5484670	0x54848d5	613	A	registered	node115-fp-i3927-quorum-worker-5484670		unknown	none
-0x54848e0	0x548519f	2239	B	own-location		component:abci	proved	own-location
-0x54851a0	0x5485a5f	2239	B	own-location		component:abci	proved	own-location
+0x54848e0	0x548519f	2239	A	registered	node115-abci-action-status-54848e0	component:abci	proved	own-location
+0x54851a0	0x5485a5f	2239	A	registered	node115-abci-action-status-54851a0	component:abci	proved	own-location
 0x5485a60	0x5485f7f	1311	A	registered	node115-fp-abci-state-save-and-link-slow1-5485a60	component:abci	proved	own-location
 0x5485f80	0x548649f	1311	A	registered	node115-fp-abci-state-save-and-link-slow2-5485f80	component:abci	proved	own-location
 0x54864a0	0x548660e	366	A	registered	node115-fp-abci-batch-runner-54864a0	component:abci	lead	registered-claim
@@ -2251,6 +2186,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x548c8e0	0x548ce2e	1358	A	registered	node115-abci-batch-priority-548c8e0	component:abci	lead	inventory
 0x548d8c0	0x548dac3	515	A	registered	node115-fp-abci-hash-writer-bridge-548d8c0	component:abci	proved	own-location
 0x548dad0	0x548dcd3	515	A	registered	node115-fp-abci-hash-writer-bridge-548dad0	component:abci	proved	own-location
+0x54a8da0	0x54a94b2	1810	A	registered	node115-abci-ust-fields-54a8da0	crate:rmp_serde	lead	callers-dependency
 0x55e7ed0	0x55e80e9	537	A	registered	node115-fp-abci-high-exchange-versions-55e7ed0	component:abci	lead	registered-claim
 0x55e83b0	0x55e860b	603	A	registered	node115-fp-abci-high-exchange-versions-55e83b0	component:abci	lead	registered-claim
 0x55fd910	0x55fdc0f	767	A	registered	node115-dcopy-55fd910	crate:rmp_serde	lead	callers-dependency
@@ -2259,6 +2195,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5615f60	0x561619f	575	A	registered	node115-fp-abci-state-diagnostic-quoted-duration-5615f60	component:abci	lead	registered-claim
 0x5616dd0	0x5616de9	25	A	registered	node115-fp-w3-exp-019-struct-abcistatede-5616dd0	component:abci	proved	own-type
 0x5617020	0x561712f	271	A	registered	node115-fp-abci-bucket-guard-rmp-5617020	component:abci	lead	registered-claim
+0x56185e0	0x56186c0	224	A	registered	node115-abci-apply-caller-56185e0	sysroot:std	lead	library-location
+0x56186c0	0x56187a0	224	A	registered	node115-abci-apply-caller-56186c0	sysroot:std	lead	library-location
 0x5618890	0x5618986	246	A	registered	node115-fp-abci-owned-map-group-5618890	component:abci	proved	own-location
 0x5618990	0x5618a86	246	A	registered	node115-fp-abci-owned-map-group-5618990	component:abci	proved	own-location
 0x5620340	0x56203bb	123	A	registered	node115-abci-freeze-abci-height-path-5620340	component:abci	lead	registered-claim
@@ -2290,7 +2228,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5673f90	0x5673fec	92	A	registered	node115-abci-i3923-w1-serfield-5673f90	component:abci	lead	registered-claim
 0x5673ff0	0x5674387	919	A	registered	node115-fp-i3923-abci-exloc-w6-5673ff0	component:abci	lead	registered-claim
 0x5674660	0x56746c0	96	A	registered	node115-abci-i3923-w1-serfield-5674660	component:abci	lead	registered-claim
-0x5674790	0x5674eee	1886	C	private-callee;call	5480950 5481900	component:abci	lead	callers-first-party
+0x5674790	0x5674eee	1886	A	registered	node115-abci-checkpoint-blp-5674790	component:abci	lead	callers-first-party
 0x5674ef0	0x567502c	316	A	registered	node115-fp-i3923-abci-w8-5674ef0	component:abci	lead	registered-claim
 0x5675030	0x567508c	92	A	registered	node115-abci-i3923-w1-serfield-5675030	component:abci	lead	registered-claim
 0x56751e0	0x567578e	1454	A	registered	node115-fp-i3923-abci-w10-56751e0	component:abci	lead	registered-claim
@@ -2308,7 +2246,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x56762d0	0x56763ee	286	A	registered	node115-fp-abci-high-exchange-versions-56762d0	component:abci	lead	registered-claim
 0x56763f0	0x56764b0	192	A	registered	node115-fp-abci-rmp-module-enum-serialize-field-56763f0	component:abci	lead	registered-claim
 0x56764b0	0x5676584	212	A	registered	node115-fp-abci-rmp-hcm-mode-serialize-field-56764b0	component:abci	lead	registered-claim
-0x5676590	0x5676b32	1442	C	private-callee;call	5480950 5481900	component:abci	lead	callers-first-party
+0x5676590	0x5676b32	1442	A	registered	node115-abci-checkpoint-pt-5676590	component:abci	lead	callers-first-party
 0x5676c30	0x5676d5a	298	A	registered	node115-fp-abci-rmp-l1map-proposals-serialize-field-5676c30	component:abci	lead	registered-claim
 0x5676f00	0x5676f7d	125	A	registered	node115-fp-i3923-abci-w8-5676f00	component:abci	lead	registered-claim
 0x5676f80	0x5676fdc	92	A	registered	node115-abci-i3923-w1-serfield-5676f80	component:abci	lead	registered-claim
@@ -2321,7 +2259,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x56774c0	0x567760d	333	A	registered	node115-fp-i3923-abci-w8-56774c0	component:abci	lead	registered-claim
 0x5677610	0x56778da	714	A	registered	node115-fp-i3923-abci-w8-5677610	component:abci	lead	registered-claim
 0x56778e0	0x567793c	92	A	registered	node115-abci-i3923-w1-serfield-56778e0	component:abci	lead	registered-claim
-0x5677a50	0x5677e22	978	C	private-callee;call	5480950 5481900	component:abci	lead	callers-first-party
+0x5677a50	0x5677e22	978	A	registered	node115-abci-checkpoint-msc-5677a50	component:abci	lead	callers-first-party
 0x5677e30	0x5677f5a	298	A	registered	node115-dcopy-5677e30	component:abci	lead	registered-claim
 0x5677f60	0x5677fbc	92	A	registered	node115-abci-i3923-w1-serfield-5677f60	component:abci	lead	registered-claim
 0x5677fc0	0x5678108	328	A	registered	node115-fp-i3923-abci-w8-5677fc0	component:abci	lead	registered-claim
@@ -2358,8 +2296,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x57c0dd0	0x57c0e21	81	A	registered	node115-fp-elf-root-ctor-57c0dd0	component:abci	lead	registered-claim
 0x57c0e30	0x57c0ebd	141	A	registered	node115-fp-elf-root-visit-57c0e30	component:abci	lead	registered-claim
 0x57c0ec0	0x57c0f4d	141	A	registered	node115-fp-elf-root-visit-57c0ec0	component:abci	lead	registered-claim
-0x57c9430	0x57c96bb	651	C	private-callee;call	5afa7f0	component:abci	lead	callers-first-party
-0x57c96c0	0x57c994b	651	C	private-callee;call	5afadd0	component:abci	lead	callers-first-party
 0x57d1030	0x57d117a	330	A	registered	node115-fp-w5-abci-57d1030	component:abci	lead	registered-claim
 0x57d1970	0x57d1989	25	A	registered	node115-fp-w3-exp-036-struct-coldquoruml1hash-57d1970	component:abci	proved	own-type
 0x58294f0	0x582953d	77	A	registered	node115-fp-elf-root-ctor-58294f0	component:abci	lead	registered-claim
@@ -2408,14 +2344,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a02200	0x5a02453	595	A	registered	node115-rate-owned-5a02200	crate:rmp_serde	lead	callers-dependency
 0x5a02460	0x5a025a0	320	A	registered	node115-stream-latest-5a02460	crate:rmp_serde	lead	callers-dependency
 0x5a03320	0x5a0362d	781	A	registered	node115-fp-i3923-abci-w9-5a03320	component:abci	lead	registered-claim
+0x5a03fa0	0x5a046ec	1868	C	private-callee;call	5a07ec0 5a08720	component:abci	lead	inventory
+0x5a046f0	0x5a04e3c	1868	C	private-callee;call	5a07ec0 5a08720	component:abci	lead	inventory
 0x5a04e40	0x5a065f8	6072	B	own-location-majority	abci:8 exchange:1	component:abci	lead	inlined-location
 0x5a06600	0x5a07eb6	6326	B	own-location-majority	abci:8 exchange:1	component:abci	lead	inlined-location
-0x5a07ec0	0x5a0871c	2140	open	location-minority	abci:1 exchange:1		unknown	none
-0x5a08720	0x5a08f7c	2140	open	location-minority	abci:1 exchange:1		unknown	none
-0x5a0a380	0x5a0a69d	797	C	private-callee;call	5678e40	component:abci	lead	callers-first-party
+0x5a07ec0	0x5a0871c	2140	A	registered	node115-fp-abci-end-root-5a07ec0		unknown	none
+0x5a08720	0x5a08f7c	2140	A	registered	node115-fp-abci-end-root-5a08720		unknown	none
 0x5a0cae0	0x5a0cdde	766	A	registered	node115-fp-i3923-abci-w9-5a0cae0	component:abci	lead	registered-claim
-0x5a27d20	0x5a27f24	516	A	registered	node115-spot-info-dual-5a27d20	crate:rmp_serde	lead	callers-dependency
-0x5a28380	0x5a287dc	1116	A	registered	node115-fp-i3923-abci-large-w5-5a28380	component:abci	lead	registered-claim
 0x5a2b210	0x5a2b4c5	693	A	registered	node115-dcopy-5a2b210	crate:rmp_serde	lead	callers-dependency
 0x5a3dd20	0x5a3de02	226	A	registered	node115-xcopy-5a3dd20	component:abci	lead	registered-claim
 0x5a8aed0	0x5a8aff5	293	A	registered	node115-fp-w4-5a8aed0	component:abci	lead	registered-claim
@@ -2428,7 +2363,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5aaf9b0	0x5aafa10	96	A	registered	node115-abci-i3923-w1-serfield-5aaf9b0	component:abci	lead	registered-claim
 0x5aafca0	0x5aafcfc	92	A	registered	node115-abci-i3923-w1-serfield-5aafca0	component:abci	lead	registered-claim
 0x5ab0a20	0x5ab0b38	280	A	registered	node115-fp-abci-rmp-l1map-quote-token-status-serialize-field-5ab0a20	component:abci	lead	registered-claim
-0x5ab0b40	0x5ab0c6a	298	A	registered	node115-dcopy-5ab0b40	component:abci	lead	registered-claim
 0x5ab0e80	0x5ab0ee4	100	A	registered	node115-fp-elf-root-ctor-5ab0e80	component:abci	lead	registered-claim
 0x5ab0ef0	0x5ab1043	339	A	registered	node115-fp-elf-root-visit-5ab0ef0	component:abci	lead	registered-claim
 0x5ab1050	0x5ab10a1	81	A	registered	node115-fp-elf-root-ctor-5ab1050	component:abci	lead	registered-claim
@@ -2460,7 +2394,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5aea0f0	0x5aea1ef	255	A	registered	node115-serde-fields-5aea0f0	component:abci	proved	registered-component
 0x5aeade0	0x5aeafd3	499	A	registered	node115-fp-i3923-abci-w9-5aeade0	component:abci	lead	registered-claim
 0x5aeb0f0	0x5aeb2f7	519	A	registered	node115-fp-i3923-abci-w9-5aeb0f0	component:abci	lead	registered-claim
-0x5aefeb0	0x5af02b3	1027	A	registered	node115-fp-i3923-abci-large-w5-5aefeb0	component:abci	lead	registered-claim
 0x5af8590	0x5af86d0	320	A	registered	node115-fp-abci-high-quorum-time-5af8590	component:abci	lead	registered-claim
 0x5af8830	0x5af891d	237	A	registered	node115-fp-abci-high-quorum-time-5af8830	component:abci	lead	registered-claim
 0x5af9430	0x5af9652	546	A	registered	node115-fp-i3923-abci-struct-prim-w3-5af9430	component:abci	lead	registered-claim
@@ -2473,8 +2406,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5afa1f0	0x5afa3ae	446	A	registered	node115-dcopy-5afa1f0	component:abci	lead	inventory
 0x5afa3b0	0x5afa5cf	543	A	registered	node115-fp-w9-abci-5afa3b0	component:abci	proved	own-location
 0x5afa5d0	0x5afa7ef	543	A	registered	node115-fp-w9-abci-5afa5d0	component:abci	proved	own-location
-0x5afa7f0	0x5afadc3	1491	B	own-location		component:abci	proved	own-location
-0x5afadd0	0x5afb3a3	1491	B	own-location		component:abci	proved	own-location
+0x5afa7f0	0x5afadc3	1491	A	registered	node115-signature-tracker-5afa7f0	component:abci	proved	own-location
+0x5afadd0	0x5afb3a3	1491	A	registered	node115-signature-tracker-5afadd0	component:abci	proved	own-location
 0x5b065e0	0x5b066f4	276	A	registered	node115-fp-abci-atomic-ptc-rmp-serialize-5b065e0	component:abci	lead	registered-claim
 0x5b07290	0x5b07527	663	A	registered	node115-dcopy-5b07290	component:abci	lead	callers-first-party
 0x5b08940	0x5b08a3d	253	A	registered	node115-fp-w5-abci-5b08940	component:abci	lead	registered-claim
@@ -2487,15 +2420,5 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5b26420	0x5b264f1	209	A	registered	node115-fp-abci-reduction-row-drop-5b26420	component:abci	lead	registered-claim
 0x5b4e510	0x5b4e584	116	A	registered	node115-fp-abci-alt-decode-elem-slice-drop-5b4e510	component:abci	lead	registered-claim
 0x5b555e0	0x5b55705	293	A	registered	node115-fp-w4-5b555e0	component:abci	lead	registered-claim
-0x5b68120	0x5b6823e	286	A	registered	node115-dcopy-5b68120	component:abci	lead	registered-claim
-0x5b683d0	0x5b684e8	280	A	registered	node115-dcopy-5b683d0	component:abci	lead	registered-claim
-0x5b68680	0x5b687d3	339	A	registered	node115-fp-i3923-abci-w8-5b68680	component:abci	lead	registered-claim
-0x5b68aa0	0x5b68be5	325	A	registered	node115-fp-i3923-abci-w8-5b68aa0	component:abci	lead	registered-claim
-0x5b69960	0x5b699bc	92	A	registered	node115-abci-i3923-w1-serfield-5b69960	component:abci	lead	registered-claim
 0x5b6a7a0	0x5b6aa6c	716	A	registered	node115-fp-i3923-abci-w10-5b6a7a0	component:abci	lead	registered-claim
-0x5b6aa70	0x5b6ac07	407	A	registered	node115-fp-i3923-abci-w8-5b6aa70	component:abci	lead	registered-claim
-0x5b6b090	0x5b6b0ec	92	A	registered	node115-abci-i3923-w1-serfield-5b6b090	component:abci	lead	registered-claim
-0x5b6b750	0x5b6b7b0	96	A	registered	node115-abci-i3923-w1-serfield-5b6b750	component:abci	lead	registered-claim
-0x5b6b9f0	0x5b6bb3d	333	A	registered	node115-fp-i3923-abci-w8-5b6b9f0	component:abci	lead	registered-claim
-0x5b6bc90	0x5b6bcec	92	A	registered	node115-abci-i3923-w1-serfield-5b6bc90	component:abci	lead	registered-claim
 0x5b785d0	0x5b78e3c	2156	open	only-abci-callers;call	sysroot Locations only: generic library code or inlined; sysroot:core	sysroot:core	lead	library-location

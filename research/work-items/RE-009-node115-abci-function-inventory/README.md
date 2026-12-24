@@ -35,31 +35,34 @@ the right owner in 78 of 195 checked cases, so it is not used as a seed.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 2,376 | 968,696 | 2,358 (530 raw-equal), 959,093 B |
-| B own-location | 6 | 13,918 | 0 |
+| A registered | 2,367 | 1,044,901 | 2,366 (532 raw-equal), 1,043,868 B |
+| B own-location | 1 | 4,350 | 0 |
 | B own-location-majority | 3 | 20,602 | 0 |
 | M owners-proved | 0 | 0 | 0 |
-| C private callee | 38 | 59,729 | 0 |
-| **Counted** | **2,423** | **1,062,945** | **2,358** |
-| library, only abci callers | 57 | 210,591 | not counted |
-| open, only abci callers | 15 | 39,805 | not counted |
-| open, abci Location minority | 5 | 34,178 | not counted |
+| C private callee | 16 | 35,476 | 0 |
+| **Counted** | **2,387** | **1,105,329** | **2,366** |
+| library, only abci callers | 19 | 41,600 | not counted |
+| open, only abci callers | 14 | 40,426 | not counted |
+| open, abci Location minority | 3 | 29,898 | not counted |
 
-`total_function_windows` for abci is 2,423 (in `research/progress.json`). The first run (56c66e7107) counted 2,394
-functions (1,021,187 B: A 2,311, B 11, M 8, C 64). Since then all 8 M rows and 2 B rows (tracker_record_vote 0x27606d0,
-0x2760bc0) were registered as abci windows, so they moved to A; some C callees moved with their callers, and 42 serde
-library rows were registered and tagged as dependency code.
+`total_function_windows` for abci is 2,387 (in `research/progress.json`), rerun on main HEAD a8b56be278 (offline.log).
+The previous run counted 2,423 functions (1,062,945 B: A 2,376, B 9, C 38). Net changes since then: B 9 -> 4 and C 38 -> 16
+(rows now registered, so in A, or no longer called only from counted rows), library 57 -> 19 (rows registered with a
+dependency tag leave the set), and abci-lead moved 59 windows whose type or sole caller belongs to another component out of
+abci (RE-001-node115-function-owners, moved-windows.tsv), so they are no longer counted. Parts registered further abci
+windows in the same period. verify.py's
+seed control now falls back to an A row: no B or M row is the only caller of a C row any more. The first run
+(56c66e7107) counted 2,394 functions (1,021,187 B: A 2,311, B 11, M 8, C 64).
 
-- B own-location: `0x22ec9b0`, `0x38c40f0` (archive step), `0x54848e0`, `0x54851a0`, `0x5afa7f0`, `0x5afadd0`.
+- B own-location: `0x38c40f0` (archive step).
 - B own-location-majority: the apply_block functions `0x2d23610`, `0x5a04e40`, `0x5a06600` (8 abci Locations, one
   exchange or foundation Location).
 - M in the first run (all registered abci windows now): the HashSignatureTracker readers `0x1ef3000`, `0x1f8c2f0` (9,838 B), `0x4000c30`, `0x40fd150` (9,410 B),
   `0x2ff1ad0`, `0x2ff22a0` (1,990 B) and the AbciStateDe JSON readers `0x1f3d760`, `0x404c260`.
 - Open, location minority: `0x2ae41e0`, `0x2cde430` (owner decided node-runtime in cecf34482b, correctly not counted),
-  `0x2d25620` (abci, exchange and foundation one each), and the end-block root pair `0x5a07ec0`, `0x5a08720` (one abci and
-  one exchange Location). The owner of that pair was decided abci in 15ac1e56e4 from its exclusive `engine.rs` Location,
-  but the rule here does not use that decision; counting them would add 2 functions (4,280 B).
-- The 57 library rows (99 in the first run) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
+  `0x2d25620` (abci, exchange and foundation one each). The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
+  previous run; it is now a registered abci window (abci-end-root.json), so it counts in A.
+- The 19 library rows (57 in the previous run, 99 in the first) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
   tags them as dependency code, so they are not counted as first-party functions.
 
 ## Checks
