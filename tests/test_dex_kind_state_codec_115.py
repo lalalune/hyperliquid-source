@@ -257,5 +257,71 @@ class DexKindStateCodecSurrogateRender1645Test(unittest.TestCase):
                 tool.render(bad)
 
 
+class PinnedConstants0715Test(unittest.TestCase):
+    def test_pinned_constants_refused_0715(self):
+        # MASK=255 wrapped u64 at a byte; NAMES swapped
+        # spelled Main tag 1; a mutated MAIN_KEYS entry
+        # wrote another field key; PREFIX_KEY rebound
+        # wrote another prefix; NICHE_MAIN/NONE_90
+        # rebound selected the other variant or read an
+        # absent +0x90 present; OK_WORD/PATTERN/ERR/
+        # ERR_KEY rebound spelled another result. The
+        # names could be rebound, mutated or deleted
+        # unchecked.
+        names = ('MASK', 'NAMES', 'MAIN_KEYS', 'HIP3_KEYS',
+                 'PREFIX_KEY', 'NICHE_MAIN', 'NONE_90',
+                 'OK_WORD', 'PATTERN', 'ERR', 'ERR_KEY')
+        saved = {name: getattr(tool, name) for name in names}
+        copy = tool.SERIALIZERS[0]
+        main = {0: saved['NICHE_MAIN'], 0x30: 0, 0x78: 0,
+                0x90: saved['NONE_90']}
+        try:
+            for field in names:
+                setattr(tool, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        tool.recon_serialize(copy, 0, main, 64, 0,
+                                             None)
+                finally:
+                    setattr(tool, field, saved[field])
+            tool.NAMES = (b'Hip3', b'Main')
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    tool.recon_classify(b'Main')
+            finally:
+                tool.NAMES = saved['NAMES']
+            tool.MAIN_KEYS['f3'] = b'x'
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    tool.recon_serialize(copy, 1, main, 64, 0, None)
+            finally:
+                tool.MAIN_KEYS['f3'] = b'reset_recent_oi_bucket_guard'
+            del tool.OK_WORD
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    tool.recon_serialize(copy, 0, main, 64, 0, None)
+            finally:
+                tool.OK_WORD = saved['OK_WORD']
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.u64(-1), (1 << 64) - 1)
+        self.assertEqual(tool.recon_classify(b'Main'), 0)
+        self.assertEqual(tool.recon_visitor(b'Hip3'), ('ok', 0x109))
+        data, log, end, result = tool.recon_serialize(
+            copy, 0, main, 64, 0, None)
+        self.assertEqual(data, b'\x81\xa4Main\x94')
+        self.assertEqual(result, (saved['OK_WORD'], saved['PATTERN'],
+                                  saved['PATTERN']))
+        hip3 = {0: 0, 0x30: 0, 0x78: 1, 0x90: saved['NONE_90']}
+        self.assertEqual(
+            tool.recon_serialize(copy, 1, hip3, 64, 0, None)[0],
+            b'\x81\xa4Hip3\xa6limits\xa6schema\xa5state')
+
+
 if __name__ == '__main__':
     unittest.main()
