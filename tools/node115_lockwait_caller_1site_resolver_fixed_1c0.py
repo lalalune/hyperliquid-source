@@ -102,11 +102,92 @@ def parse_eh_frame(node):
     return fdes
 
 
-STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+_INSN_RE = re.compile(
+    r" ([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2}) *\t"
+    r"([a-z][a-z0-9]*)(?: +.*)?\Z")
+_OBJDUMP_FILE_RE = re.compile(r"^\S.*: +file format elf64-x86-64$")
+_OBJDUMP_SECTION_RE = re.compile(r"^Disassembly of section \.text:$")
+_OBJDUMP_LABEL_RE = re.compile(r"^([0-9a-f]+) <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(
+    r" ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) \Z")
 
 
 def strict_lines(text):
-    return [l for l in text.splitlines() if STRICT_RE.match(l)]
+    if type(text) is not str:
+        raise ValueError("strict_lines requires exact str text")
+    out = []
+    prev = None
+    prev_end = None
+    prev_full = False
+    banner = 0
+    label_addr = None
+    lines = text.split("\n")
+    if lines and not lines[-1]:
+        lines.pop()
+    for line in lines:
+        if not line:
+            if out:
+                raise ValueError(
+                    "objdump blank line after first instruction")
+            continue
+        if not out:
+            if banner == 0 and _OBJDUMP_FILE_RE.match(line):
+                banner = 1
+                continue
+            if banner <= 1 and _OBJDUMP_SECTION_RE.match(line):
+                banner = 2
+                continue
+            if banner <= 2:
+                label = _OBJDUMP_LABEL_RE.match(line)
+                if label:
+                    banner = 3
+                    label_addr = int(label.group(1), 16)
+                    continue
+        cont = _OBJDUMP_CONT_RE.match(line)
+        if cont:
+            if len(cont.group(1)) > 1 \
+                    and cont.group(1).startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
+            addr = int(cont.group(1), 16)
+            size = len(cont.group(2).split(" "))
+            if not prev_full or addr != prev_end or size > 7:
+                raise ValueError(
+                    "objdump continuation line does not continue "
+                    "the preceding instruction: %r" % line)
+            prev = addr
+            prev_end = addr + size
+            prev_full = size == 7
+            continue
+        insn = _INSN_RE.match(line)
+        if not insn:
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % (line,))
+        if len(insn.group(1)) > 1 and insn.group(1).startswith("0"):
+            raise ValueError(
+                "instruction address is not canonical: %r" % line)
+        addr = int(insn.group(1), 16)
+        size = len(insn.group(2).split(" "))
+        if size > 7:
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % (line,))
+        if not out and label_addr is not None and addr != label_addr:
+            raise ValueError(
+                "objdump label address %#x does not match "
+                "first instruction %#x" % (label_addr, addr))
+        if prev is not None and addr <= prev:
+            raise ValueError(
+                "objdump exhibit addresses not strictly increasing: "
+                "%#x after %#x" % (addr, prev))
+        if prev_end is not None and addr < prev_end:
+            raise ValueError(
+                "objdump address inside preceding instruction: "
+                "%#x before %#x" % (addr, prev_end))
+        prev = addr
+        prev_end = addr + size
+        prev_full = size == 7
+        out.append(line)
+    return out
 
 
 def addr_of(line):
@@ -556,7 +637,15 @@ def main():
           hexb == node[toff(START):toff(END)])
     objdump = read(os.path.join(
         PACKET, "lockwait_caller_1site_resolver_fixed_1c0.objdump.txt")).decode()
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines 187", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for f in FAILURES:
+            print(" - " + f)
+        sys.exit(1)
     check("strict lines 187", len(lines) == 187, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
