@@ -250,7 +250,19 @@ def main():
             & model.MASK64
     words0 = {}
     model.bloom_insert(words0, 0x1000, 0, b"hello")
-    check(words0 == {}, "bloom zero probes sets nothing")
+    # The probe loop is bottom-tested (0x5f0eed9 enters the body,
+    # 0x5f0ef17 cmp 0x4(%rbp),%esi / jb repeats it), so a zero
+    # count still sets probe 0's two bits.
+    words1 = {}
+    model.bloom_insert(words1, 0x1000, 1, b"hello")
+    check(len(words1) == 1, "bloom one probe sets one word")
+    check(words0 == words1, "bloom zero probes still runs probe 0")
+    # The count is the dword at +0x4: bits above 31 never read.
+    for wide, low in ((1 << 32, 1), ((1 << 32) + 3, 3)):
+        got, want = {}, {}
+        model.bloom_insert(got, 0x1000, wide, b"hello")
+        model.bloom_insert(want, 0x1000, low, b"hello")
+        check(got == want, "bloom probe count %#x reads as a dword" % wide)
 
     # Min-install (0x5f0ec22 / 0x5f0f188). Block A installs
     # rbx when (old-1) >= rbx; block B, gated on C20 being
