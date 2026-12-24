@@ -184,6 +184,17 @@ pub enum StateFileError {
     Unrecovered(&'static str),
 }
 
+impl StateFileError {
+    // RE-012-i11358-pair23-B-state-array-excess. The #115 readers store
+    // tag 4 and a u32 *consumed* count at +4. Clear unspecified bytes.
+    fn excess_elements(consumed: u32) -> Self {
+        Self::Decoder {
+            words: [4 | (u64::from(consumed) << 32), 0, 0, 0],
+            message: None,
+        }
+    }
+}
+
 impl std::fmt::Display for StateFileError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -518,11 +529,6 @@ impl<'a> Reader<'a> {
         };
         match layout {
             Layout::Array => {
-                if count as usize > N {
-                    return Err(StateFileError::Unrecovered(
-                        "array record longer than its field count",
-                    ));
-                }
                 // Elements are read in field order; past the end, a field
                 // without a default is `invalid length` with its own index.
                 for index in 0..N {
@@ -535,6 +541,11 @@ impl<'a> Reader<'a> {
                             expected: N,
                         });
                     }
+                }
+                // Exchange 0x32ccb1c and Locus 0x333168f check the remainder
+                // after the last field succeeds, without reading another marker.
+                if count as usize > N {
+                    return Err(StateFileError::excess_elements(N as u32));
                 }
             }
             Layout::Map => {
@@ -667,14 +678,9 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
         messages.len() as u64 - 1
     });
     reader.messages = messages;
-    let remaining = match dispatch.map_err(|e| reader.error(e))? {
-        RootDispatch::MapExchange { remaining } => Some(remaining),
-        RootDispatch::ArrayExchange { remaining: 0 } => None,
-        RootDispatch::ArrayExchange { .. } => {
-            return Err(StateFileError::Unrecovered(
-                "root array longer than one element",
-            ));
-        }
+    let (map_pairs, excess_root) = match dispatch.map_err(|e| reader.error(e))? {
+        RootDispatch::MapExchange { remaining } => (remaining, false),
+        RootDispatch::ArrayExchange { remaining } => (0, remaining != 0),
         RootDispatch::DeferredKey { .. } => {
             return Err(StateFileError::Unrecovered("root key form"));
         }
@@ -704,7 +710,11 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
             Ok(&start[..start.len() - reader.span().len()])
         },
     )?;
-    for _ in 0..remaining.unwrap_or(0) {
+    // 0x32670e4 checks the root array length only after reading Exchange.
+    if excess_root {
+        return Err(StateFileError::excess_elements(1));
+    }
+    for _ in 0..map_pairs {
         match reader.input.read_root_key().map_err(|e| reader.error(e))? {
             RootKey::Exchange => {
                 return Err(StateFileError::Duplicate {
