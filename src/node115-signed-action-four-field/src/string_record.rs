@@ -438,11 +438,28 @@ pub fn encode_string_record(
         }
         return Some(out);
     }
+    if action == 0x9d {
+        // 0x2bc92c6 selects nil or an inline address. Both occupy the v field.
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x82 } else { 0x92 });
+        field_str(&mut out, mode, "type", b"validatorL1Status");
+        if map {
+            write_str(&mut out, b"v");
+        }
+        match *record.get(8)? {
+            0 => out.push(0xc0),
+            1 => write_str(&mut out, &address_hex(record.get(9..29)?.try_into().ok()?)),
+            _ => return None,
+        }
+        return Some(out);
+    }
     // Distinct dispatch arms, each with a single native String at payload +0.
     let text = match action {
         0x8c => Some(("createSubAccount", "name")),
         0x95 => Some(("registerReferrer", "code")),
         0x99 => Some(("setDisplayName", "displayName")),
+        0x9c => Some(("validatorL1Stream", "riskFreeRate")),
         0xa0 => Some(("setReferrer", "code")),
         _ => None,
     };
@@ -1013,8 +1030,29 @@ mod tests {
     }
 
     #[test]
-    fn names_and_codes_require_the_length_word_even_for_empty_values() {
-        for tag in [0x8c, 0x95, 0x99, 0xa0] {
+    fn validator_status_keeps_nil_and_requires_all_present_address_bytes() {
+        let mut record = [0; 29];
+        record[0] = 0x9d;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Map, r, 0, &[]);
+        assert_eq!(
+            encode(&record[..9]).unwrap(),
+            b"\x82\xa4type\xb1validatorL1Status\xa1v\xc0"
+        );
+        record[8] = 1;
+        for end in 0..29 {
+            assert!(encode(&record[..end]).is_none());
+        }
+        record[28] = 0xab;
+        assert!(encode(&record)
+            .unwrap()
+            .ends_with(b"\xd9\x2a0x00000000000000000000000000000000000000ab"));
+        record[8] = 2;
+        assert!(encode(&record).is_none());
+    }
+
+    #[test]
+    fn text_fields_require_the_length_word_even_for_empty_values() {
+        for tag in [0x8c, 0x95, 0x99, 0x9c, 0xa0] {
             let mut record = [0; 32];
             record[0] = tag;
             let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Map, r, 0, b"AB");
