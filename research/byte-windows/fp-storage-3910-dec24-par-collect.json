@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-storage-3910-dec24-231e880",
+   "label": "rayon collect_extended into a Vec of 80-byte storage snapshot rows (0x231e880)",
+   "component": "storage",
+   "target": "node115",
+   "start": 36825216,
+   "end": 36825995,
+   "target_body_sha256": "fcce7e0d6260f52f85ef72ca1c28070e6f1e5e53509f95911b887e17de702084",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-par-collect/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 779,
+    "body_sha256": "8dc35a4f8755faf2043f0e16b006f3cb2257c7ce40cc0ea23d08180395101f21"
+   },
+   "source_kind": "vendored rayon 1.10.0 rebuilt with stand-in row types",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-009-i3910-storage-dec24-par-collect/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-par-collect/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-storage-3910-dec24-231eb90",
+   "label": "rayon collect_extended into a Vec of 48-byte key and pair-vector rows (0x231eb90)",
+   "component": "storage",
+   "target": "node115",
+   "start": 36826000,
+   "end": 36826913,
+   "target_body_sha256": "064df510ccfaad6d22b467222aaa0e266c640fd5d0674bd6c2374433f1e74afd",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-par-collect/bodies.bin",
+    "encoding": "binary",
+    "offset": 779,
+    "length": 913,
+    "body_sha256": "7e30f4ac51d5a18cf23b1ab587a1b1d0fb73477f9e0f79fde40d11e2e2aae640"
+   },
+   "source_kind": "vendored rayon 1.10.0 rebuilt with stand-in row types",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-009-i3910-storage-dec24-par-collect/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-par-collect/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-storage-3910-dec24-231ef30",
+   "label": "rayon collect_extended into a Vec of 80-byte storage snapshot rows, second map (0x231ef30)",
+   "component": "storage",
+   "target": "node115",
+   "start": 36826928,
+   "end": 36827707,
+   "target_body_sha256": "2b96dcd972d0e45ed03ca03e624975fbcc0aeca83ea3ba030e947ac64bf616b8",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-par-collect/bodies.bin",
+    "encoding": "binary",
+    "offset": 1692,
+    "length": 779,
+    "body_sha256": "8dc35a4f8755faf2043f0e16b006f3cb2257c7ce40cc0ea23d08180395101f21"
+   },
+   "source_kind": "vendored rayon 1.10.0 rebuilt with stand-in row types",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-009-i3910-storage-dec24-par-collect/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-par-collect/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}
