@@ -302,12 +302,17 @@ def configure_host(name, opts, obj, caller_map,
         return OK, out_name, caller_map, GATE_FAIL
     opts_copy = copy_config(opts)
     status, text = serialize(opts_copy)
-    # 0x609e819..0x609e828: movzbl 0x70(%rsp), %ebp; test %bpl, %bpl.
+    # 0x609e80f..0x609e82b: serialize writes a stack temporary Status at
+    # 0x70(%rsp), frees its state buffer, tests %bpl, and on non-OK jumps
+    # directly to epilogue 0x609e93e -> 0x609ea03 without overwriting the
+    # caller's sret Status at (%rbx), which still holds kOk from 0x609e637.
     if _byte(status, "serialize status") != OK:
-        return status, out_name, caller_map, "serialize error"
+        return OK, out_name, caller_map, "serialize error"
     status, entries, _message = parse(text)
-    # 0x609e8a0..0x609e8af: movzbl 0x60(%rsp), %ebp; test %bpl, %bpl.
+    # 0x609e896..0x609e8b2: parse writes a stack temporary Status at
+    # 0x60(%rsp), frees its state buffer, tests %bpl, and on non-OK jumps
+    # to 0x609e934 -> 0x609ea03 without overwriting (%rbx) (still kOk).
     if _byte(status, "parse status") != OK:
-        return status, out_name, caller_map, "parse error"
+        return OK, out_name, caller_map, "parse error"
     merged, _inserted = merge_maps(caller_map, entries)
     return OK, out_name, merged, PROCEED

@@ -8,6 +8,7 @@ POLL = (0x2a225c0, 3471)
 SYM = r'EthServer\$GT\$12estimate_gas28_.*closure.*17h'
 VARIANTS = [(n, f, c, 'harness') for n, f, c in [('model', [], None), ('no_early_exit', ['no_early_exit'], None), ('one_acquire_user', ['one_acquire_user'], None), ('consume_overrides', ['consume_overrides'], None)] + [('model cgu %d' % n, [], n) for n in (1, 4, 8, 12, 24)]]
 VARIANTS += [('harness2 cgu 4', [], 4, 'harness2'), ('harness2 cgu 16', [], 16, 'harness2'), ('h2 question_tail 4', ['question_tail'], 4, 'harness2')]
+VARIANTS += [('harness3 dep cgu 4', [], None, 'harness3')]
 HELPERS = [(0x29ef890, 213, r'ptr64drop_in_place\$LT\$alloy_rpc_types_eth\.\.state\.\.AccountOverride\$GT\$'), (0x29ebee0, 288, r'ptr313drop_in_place\$LT\$\$LP\$alloy_rpc_types_eth\.\.transaction'), (0x29e9670, 224, r'ptr241drop_in_place\$LT\$core\.\.option\.\.Option\$LT\$std\.\.collections\.\.hash\.\.map\.\.HashMap\$LT\$alloy_primitives\.\.bits\.\.address\.\.Address')]
 FLAG = re.compile(r'^(mov|cmp)\s+(BYTE|WORD|DWORD) PTR \[rbx\+0x(42[0-2]|89[89a-c])\],0x[0-9a-f]+$')
 
@@ -75,10 +76,10 @@ def main():
         diff = [d for d in difflib.unified_diff(want, got, lineterm='', n=0) if d[:1] in '+-' and d[:3] not in ('+++', '---')]
         lead = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
         print('%-17s size %4d insns %3d frame %-16s leading equal insns %3d normalized diff lines %4d RawTable::drop sizes %s' % (name, size, len(got), got[6], lead, len(diff), tables))
-        if hdir == 'harness2':
+        if hdir in ('harness2', 'harness3'):
             got_flags = [l for l in got if FLAG.match(l)]
             print('    drop-flag ops equal to target: %s (%d vs %d ops)' % (got_flags == want_flags, len(got_flags), len(want_flags)))
-            if cgu == 4 and not feats:
+            if (cgu == 4 or hdir == 'harness3') and not feats:
                 syms = subprocess.run(['nm', '-S', str(tdir / 'release/egp')], capture_output=True, text=True, check=True).stdout.split(chr(10))
                 for addr, n, pat in HELPERS:
                     hits = [l.split() for l in syms if len(l.split()) == 4 and re.search(pat, l.split()[3])]
