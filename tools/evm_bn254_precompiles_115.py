@@ -206,7 +206,41 @@ def _check_case(c):
     _check_run_fields(run)
 
 
+def _pinned(name, expected):
+    # OOG/BAD_LEN/OK_MARK are the out-of-gas, bad-pair-length and
+    # wrapper-ok status words, PAD/SLICE2 the 128/96-byte input pads and
+    # second-slice lengths, VT_SLOT the provider vtable slots
+    # +0x30/+0x38/+0x40,
+    # BOOL_TRUE/BOOL_FALSE/STATIC_A/STATIC_B/V_ODD/V_EVEN the result
+    # words and Bytes vtables, STACK_FILL/OUT_FILL the frame fills,
+    # ALLOC_BASE the boxed-result base and M64 the gas-overflow width:
+    # rebound or deleted, statuses, padding, slice lengths or result
+    # words were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('OOG', 0x8000000000000001)
+    _pinned('BAD_LEN', 0x800000000000000a)
+    _pinned('OK_MARK', 0x8000000000000024)
+    _pinned('PAD', {'add': 128, 'mul': 96})
+    _pinned('SLICE2', {'add': 64, 'mul': 32})
+    _pinned('VT_SLOT', {'add': 48, 'mul': 56, 'pair': 64})
+    _pinned('BOOL_TRUE', 0x4576a0)
+    _pinned('BOOL_FALSE', 0x457f80)
+    _pinned('STATIC_A', 0x64c0190)
+    _pinned('STATIC_B', 0x64c0420)
+    _pinned('V_ODD', 0x64040c0)
+    _pinned('V_EVEN', 0x64040e8)
+    _pinned('STACK_FILL', 0x5a)
+    _pinned('OUT_FILL', 0xee)
+    _pinned('ALLOC_BASE', 0x7d0003000000)
+
 def stale(n):
+    _pinned_constants()
     if type(n) is not int or n < 0:
         raise ValueError('stale requires exact non-negative int n')
     return bytes([STACK_FILL]) * n
@@ -214,6 +248,7 @@ def stale(n):
 
 def model_run(c, mut=frozenset(), under_wrapper=False):
     """Reconstruct the body at the entry: returns (out bytes, events, panic).  c carries the decoded arguments."""
+    _pinned_constants()
     _check_mut(mut)
     if type(under_wrapper) is not bool:
         raise ValueError("under_wrapper must be an exact bool")
@@ -328,6 +363,7 @@ def model_run(c, mut=frozenset(), under_wrapper=False):
 
 def model_wrapper(c, mut=frozenset()):
     """Reconstruct a wrapper: constants for the body, then widen the 0x28-byte result to the 0x58-byte frame."""
+    _pinned_constants()
     _check_mut(mut)
     _check_case(c)
     if not c["wrapper"]:
@@ -364,6 +400,7 @@ def model_wrapper(c, mut=frozenset()):
 
 
 def model(c, mut=frozenset()):
+    _pinned_constants()
     _check_mut(mut)
     _check_case(c)
     return (model_wrapper if c["wrapper"] else model_run)(c, mut)
