@@ -121,11 +121,12 @@ pub struct DexLimits {
 #[inline(never)]
 pub fn dex_limits(query: String, chain: &Chain) -> Reply<Option<DexLimits>> {
     let query = std::convert::identity(query);
-    let dex = match chain.dexes.perp_dex(&query) {
+    let found = chain.dexes.perp_dex(&query);
+    let dex = match found {
         Ok(d) => d,
         Err(e) => return Err(e),
     };
-    let limits = match &dex.limits {
+    Ok(match &dex.limits {
         Some(l) => Some(DexLimits {
             coin_to_oi_cap: l.caps.map.iter().map(|(a, c)| (dex.coin(*a), *c)).collect(),
             total_oi_cap: l.total_oi_cap as f64 / 1e6,
@@ -133,6 +134,5 @@ pub fn dex_limits(query: String, chain: &Chain) -> Reply<Option<DexLimits>> {
             max_transfer_ntl: l.max_transfer_ntl as f64 / 1e6,
         }),
         None => None,
-    };
-    Ok(limits)
+    })
 }
