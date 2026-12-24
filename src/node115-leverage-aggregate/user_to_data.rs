@@ -77,6 +77,14 @@ fn name(out: &mut Vec<u8>, named: bool, letter: u8) {
     }
 }
 
+/// A field name of up to 31 bytes.
+fn text(out: &mut Vec<u8>, named: bool, text: &[u8]) {
+    if named {
+        out.push(0xa0 | text.len() as u8);
+        out.extend(text);
+    }
+}
+
 fn pair(out: &mut Vec<u8>, values: [u64; 2]) {
     out.push(0x92);
     unsigned(out, values[0]);
@@ -131,4 +139,17 @@ pub fn write_user_to_data(users: &Users, named: bool, out: &mut Vec<u8>) {
         }
         user(out, named, state);
     }
+}
+
+/// Appends the `open_order_tracker` field of `user_states`, as the window
+/// 0x448161a..0x44816ba of node #115's Clearinghouse writer 0x4481380 does.
+///
+/// The value is a struct with the one field `user_to_data`. It is written
+/// when there are no users too. With names the field name comes first and
+/// the struct is a one-entry map; otherwise it is a one-item list.
+pub fn write_open_order_tracker(users: &Users, named: bool, out: &mut Vec<u8>) {
+    text(out, named, b"open_order_tracker");
+    fields(out, named, 1);
+    text(out, named, b"user_to_data");
+    write_user_to_data(users, named, out);
 }

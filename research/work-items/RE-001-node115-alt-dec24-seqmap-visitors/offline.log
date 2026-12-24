@@ -1,0 +1,6 @@
+node 115 a6e2897c...5301, rustc 1.95.0; nothing from the node is executed
+$ python3 -B research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/verify.py --self-test --rebuild
+two rebuilds identical for lookups value-drops
+RE-001-node115-alt-dec24-seqmap-visitors windows 5 bytes 5465 raw equal 4927 controls rejected 6
+$ python3 tools/byte_window_overlaps.py
+(no output, exit 0)

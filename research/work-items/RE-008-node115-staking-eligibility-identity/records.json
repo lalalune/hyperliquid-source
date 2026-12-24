@@ -1,0 +1,207 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clinker=true",
+  "-Cllvm-args=-threads=1"
+ ],
+ "codegen_units": {
+  "eligibility.rs": 6
+ },
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "eligible",
+   "source": "eligibility.rs",
+   "start": 64345408,
+   "end": 64346792,
+   "source_offset": 0,
+   "source_body_sha256": "f0c2eab063506440e245b7171d2c90cd491f13ef325850ada8554cb1caa4f53e",
+   "target_body_sha256": "f579b472d739aa3b2738d4948c116dc22eeca76c6673a9e0374164e3d8c1d251",
+   "relocations": [
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 549,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 753,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 822,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1020,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1205,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1372,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1380,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 357,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 454,
+     "target": "0x4554cb0",
+     "role": "ring search, profiles"
+    },
+    {
+     "offset": 549,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 753,
+     "target": "0x35bdfb0",
+     "role": "tree search, owners"
+    },
+    {
+     "offset": 822,
+     "target": "0x45523a0",
+     "role": "ring search, validators of an owner"
+    },
+    {
+     "offset": 1020,
+     "target": "0x4551930",
+     "role": "ring search, owners"
+    },
+    {
+     "offset": 1205,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 1372,
+     "target": "0x64df4a0",
+     "role": "release the row buffer"
+    },
+    {
+     "offset": 1380,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "unwind": {
+    "cfi": "410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f0386020323050e38410e30420e28420e20420e18420e10410e08410ea002",
+    "lsda": "ffff010dc003c004bf0a008008e8020000000000"
+   },
+   "callees": [
+    {
+     "address": "0x4554cb0",
+     "bytes": 455,
+     "body_sha256": "eb81e5b7c32a3d2e079c633d981358379f7ae04c9185ecb113d5543563473257",
+     "outside_relocations": 435
+    },
+    {
+     "address": "0x35bdfb0",
+     "bytes": 243,
+     "body_sha256": "1c7660a4d40283075d93ee0b63136097eea7d36e44840edd368db67df8dd5e02",
+     "outside_relocations": 239
+    },
+    {
+     "address": "0x45523a0",
+     "bytes": 509,
+     "body_sha256": "c10079d73c84e5b42b86312d2cc2350696a618c1dbcaa3179e0cdddd877e2e1b",
+     "outside_relocations": 489
+    },
+    {
+     "address": "0x4551930",
+     "bytes": 455,
+     "body_sha256": "09b72319595e1d0eee56bb64b8face81bf3d3ac5fcd9c8e7cef1309c29aa26bb",
+     "outside_relocations": 435
+    }
+   ],
+   "comparison": {
+    "bytes": 1384,
+    "raw_equal_bytes": 1352,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 1348,
+    "equal_non_relocation_bytes": 1348,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     357,
+     358,
+     359,
+     360,
+     454,
+     455,
+     456,
+     549,
+     550,
+     551,
+     552,
+     753,
+     754,
+     755,
+     756,
+     822,
+     823,
+     824,
+     1020,
+     1021,
+     1022,
+     1205,
+     1206,
+     1207,
+     1208,
+     1373,
+     1374,
+     1375,
+     1380,
+     1381,
+     1382,
+     1383
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
