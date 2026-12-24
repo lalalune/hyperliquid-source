@@ -33,27 +33,25 @@ fn seeded_server() -> EvmRpcServer {
 }
 
 #[test]
-fn basic_state_reads_reject_future_block_number() {
+fn basic_state_reads_ignore_the_block_number() {
     let mut srv = seeded_server();
     let user = format!("0x{}", "11".repeat(20));
     let contract = format!("0x{}", "22".repeat(20));
 
-    // Head is block 2: an explicit future height must not silently
-    // answer with the current (latest) balance / nonce / code.
-    for (id, method, addr) in [
-        (1, "eth_getBalance", &user),
-        (2, "eth_getTransactionCount", &user),
-        (3, "eth_getCode", &contract),
+    // Head is block 2. #115 decodes the block and never reads it (0x2a2b8b0,
+    // 0x2a25520, 0x2a2c220; RE-012-i11361-simulation-context), so a height
+    // above the head still answers with the current state.
+    for (id, method, addr, expected) in [
+        (1, "eth_getBalance", &user, r#""result":"0x12345678""#),
+        (2, "eth_getTransactionCount", &user, r#""result":"0x7""#),
+        (3, "eth_getCode", &contract, r#""result":"0x602a6000f3""#),
     ] {
         let req = format!(
             r#"{{"jsonrpc":"2.0","id":{id},"method":"{method}","params":["{addr}","0x3"]}}"#
         );
         let (status, body) = srv.handle_http_body(req.as_bytes());
         assert_eq!(status, 200);
-        assert!(
-            body.contains(r#""code":-32001"#) && body.contains("block not found"),
-            "{method} future block: {body}"
-        );
+        assert!(body.contains(expected), "{method} future block: {body}");
     }
 
     // Head itself and the named selectors still answer current state.

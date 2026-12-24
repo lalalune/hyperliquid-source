@@ -501,18 +501,7 @@ impl InMemoryEvmRpcBackend {
                 .get(&h)
                 .copied()
                 .ok_or_else(|| RpcError::invalid_params("unknown block hash")),
-            BlockIdText::Number(sel) => {
-                let height = self.resolve_number_selector(sel);
-                // A numeric selector past the head names a block that does not
-                // exist yet; answering with current state would silently report
-                // latest balance/nonce/code for that future height. Named
-                // selectors resolve to head/0 above, so only explicit numbers
-                // can trip this (EthApi HeaderNotFound, -32001).
-                if sel.raw_mode == 5 && height > self.latest_block_number() {
-                    return Err(block_not_found(&height.to_string()));
-                }
-                Ok(height)
-            }
+            BlockIdText::Number(sel) => Ok(self.resolve_number_selector(sel)),
         }
     }
 
@@ -650,24 +639,21 @@ impl EvmRpcServer {
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
-                // Zero-argument methods take the empty named-params object as
-                // the named form of `[]`; omitted/`null` params already
-                // dispatch with no arguments, and sibling single-argument
-                // reads accept named params below. A non-empty object still
-                // names an argument these methods do not have.
-                Some(JsonVal::Object(fields))
-                    if fields.is_empty()
-                        && matches!(
-                            canonical_method,
-                            "eth_blockNumber"
-                                | "eth_chainId"
-                                | "net_version"
-                                | "web3_clientVersion"
-                                | "eth_syncing"
-                                | "eth_gasPrice"
-                                | "eth_bigBlockGasPrice"
-                                | "eth_maxPriorityFeePerGas"
-                        ) =>
+                // The #115 callbacks of the zero-argument methods release the
+                // params without reading them (RE-011-i3922-static-replies,
+                // RE-011-i3922-quantity-replies, RE-011-i3922-chain-id).
+                Some(JsonVal::Object(_))
+                    if matches!(
+                        canonical_method,
+                        "eth_blockNumber"
+                            | "eth_chainId"
+                            | "net_version"
+                            | "web3_clientVersion"
+                            | "eth_syncing"
+                            | "eth_gasPrice"
+                            | "eth_bigBlockGasPrice"
+                            | "eth_maxPriorityFeePerGas"
+                    ) =>
                 {
                     &[]
                 }
@@ -2586,7 +2572,7 @@ mod zero_arg_named_params_tests {
     use super::*;
 
     #[test]
-    fn zero_arg_methods_accept_empty_named_params_object() {
+    fn zero_arg_methods_ignore_named_params() {
         let mut server = EvmRpcServer::new(
             InMemoryEvmRpcBackend::new(ChainName::Mainnet),
             ExpensiveCallLimiter::new(2, 2, 5.0, 5.0),
@@ -2613,14 +2599,14 @@ mod zero_arg_named_params_tests {
             );
         }
 
-        // A named argument these methods do not take is still invalid params.
+        // The params are never read, so their contents do not matter.
         let (status, body) = server.handle_http_body(
             br#"{"jsonrpc":"2.0","id":9,"method":"eth_blockNumber","params":{"number":"0x1"}}"#,
         );
         assert_eq!(status, 200);
         assert_eq!(
             body,
-            error_envelope("9", JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS)
+            r#"{"jsonrpc":"2.0","id":9,"result":"0x0"}"#
         );
     }
 }
