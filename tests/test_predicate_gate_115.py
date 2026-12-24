@@ -246,5 +246,55 @@ def main():
     return 0
 
 
+
+
+import unittest as _unittest_1445
+def _pinned_constants_refused_1445():
+    # MASK64 rebound moved the qword width of the gate link compare; the
+    # name deleted crashed raw on the matching-link arm.
+    import predicate_gate_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.gate({'link_value': 5, 'value': 5, 'flag': 0, 'threshold': 10})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.gate({'link_value': 5, 'value': 5,
+                     'flag': 0, 'threshold': 10}) == 0
+    assert mod.gate({'link_value': 6, 'value': 5,
+                     'flag': 0, 'threshold': 10}) == 1
+    assert mod.flag_compare({'flag': 3, 'value': 5,
+                             'threshold': 10}) == 3
+    assert mod.getter({'flag': 0, 'value': 5,
+                       'threshold': 10}) == (0, 1)
+
+
+class PinnedConstantsRefused1445(_unittest_1445.TestCase):
+    def test_pinned_constants_refused_1445(self):
+        _pinned_constants_refused_1445()
+
 if __name__ == "__main__":
     raise SystemExit(main())
