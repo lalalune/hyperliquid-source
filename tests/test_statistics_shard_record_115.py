@@ -387,6 +387,8 @@ def main():
         except ValueError:
             check("override refuses bad value %r" % (bad_v,), True)
 
+    # Recount here: the checks above run after the first count.
+    failed = [n for n, ok in CHECKS if not ok]
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
     return 1 if failed else 0

@@ -467,8 +467,9 @@ class StatisticsImpl:
         runs. Returns whatever the dispatched call returns.
         """
         if callable(self.slot_d8):
-            # 0x606ffd6 mov %esi,%r12d; 0x606ffe1 mov %rdx,%rbx; 0x6070078..0x607007f
-            # tail-jump passes hist_id as 32-bit dword and value as 64-bit qword.
+            # 0x6070078..0x607007f: the tail jump restores the qword value from
+            # %rbx to %rdx and leaves the id in %esi, a uint32_t argument (the
+            # canonical slot reads it as a dword too).
             hist_id = _exact(hist_id, "histogram id", 0xFFFFFFFF)
             value = _exact(value, "histogram value")
             return self.slot_d8(self, hist_id, value, cpu_count, seed)
