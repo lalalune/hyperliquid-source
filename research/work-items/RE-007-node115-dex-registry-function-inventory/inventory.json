@@ -3,8 +3,8 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    233,
-    768093
+    228,
+    763278
    ],
    "dependency": [
     14,
@@ -27,32 +27,32 @@
     6566
    ],
    "registered:assets": [
-    13,
-    9921
+    12,
+    7560
    ],
    "registered:consensus/dependency": [
     1,
     721
    ],
    "registered:dex-registry": [
-    584,
-    707416
+    582,
+    706644
    ],
    "registered:dex-registry/dependency": [
     142,
     75191
    ],
    "registered:exchange": [
-    36,
-    31931
+    37,
+    32149
    ],
    "registered:exchange/dependency": [
-    13,
-    9602
+    14,
+    10218
    ],
    "registered:foundation": [
-    11,
-    31111
+    12,
+    31382
    ],
    "registered:foundation/dependency": [
     65,
@@ -71,16 +71,16 @@
     66
    ],
    "registered:orderbook": [
-    33,
-    37242
+    36,
+    42639
    ],
    "registered:orderbook/dependency": [
     6,
     5322
    ],
    "registered:risk": [
-    9,
-    6788
+    10,
+    7680
    ],
    "registered:risk/dependency": [
     4,
@@ -95,12 +95,12 @@
     27325
    ]
   },
-  "registered_first_party": 584,
+  "registered_first_party": 582,
   "open_registry": 3,
   "undecided": 0,
   "total_function_windows": [
-   587,
-   587
+   585,
+   585
   ]
  },
  "rows": [
@@ -828,8 +828,8 @@
   {
    "start": 36591264,
    "end": 36592782,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x2c2e230",
+   "decision": "registered:orderbook",
+   "why": "perp TWAP order validation, compact state layout (0x22e56a0)",
    "owners": "lead:inlined-location"
   },
   {
@@ -1213,8 +1213,8 @@
   {
    "start": 37948144,
    "end": 37948760,
-   "decision": "callers:action-dispatch+assets+exchange+orderbook",
-   "why": "callers 0x23e0ef0 0x23ea310",
+   "decision": "registered:exchange/dependency",
+   "why": "core (rustc 1.95.0) drop_in_place of a two-variant value: a vector of 0x278-byte",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3131,7 +3131,7 @@
   {
    "start": 47367904,
    "end": 47370265,
-   "decision": "registered:assets",
+   "decision": "registered:orderbook",
    "why": "exact copy of node115-re004-spot-trigger-removal-2d2d020 (0x2d2d020); every call",
    "owners": "lead:callers-first-party"
   },
@@ -3201,14 +3201,14 @@
   {
    "start": 47404320,
    "end": 47404996,
-   "decision": "callers:action-dispatch+foundation+orderbook",
+   "decision": "callers:foundation+orderbook",
    "why": "callers 0x22e56a0 0x22e5c90 0x2c774c0 0x2d36860",
    "owners": "lead:inventory"
   },
   {
    "start": 47405008,
    "end": 47405684,
-   "decision": "callers:action-dispatch+foundation+orderbook",
+   "decision": "callers:foundation+orderbook",
    "why": "callers 0x22e56a0 0x22e5c90 0x2c774c0 0x2d35a80",
    "owners": "unknown:none"
   },
@@ -3264,8 +3264,8 @@
   {
    "start": 47906400,
    "end": 47906671,
-   "decision": "callers:info-api",
-   "why": "callers 0x2b7d0a0",
+   "decision": "registered:foundation",
+   "why": "L1Map last-value collector for 128-byte TWAP rows (0x2dafe60)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -4573,8 +4573,8 @@
   {
    "start": 69217408,
    "end": 69218300,
-   "decision": "callers:assets",
-   "why": "scope-split body: first-party Locations of assets, foundation",
+   "decision": "registered:risk",
+   "why": "risk position set_table (0x4202c80): L1Map<asset, Position 64 B>::entry with the",
    "owners": "lead:inlined-location"
   },
   {
@@ -6645,7 +6645,7 @@
   {
    "start": 87439584,
    "end": 87439802,
-   "decision": "registered:dex-registry",
+   "decision": "registered:exchange",
    "why": "same compiled body as node115-i3920-hip3-serde7-4da9790 (0x4da9790), but 1 of 1 ",
    "owners": "lead:registered-claim"
   },
@@ -8129,8 +8129,8 @@
   {
    "start": 92053344,
    "end": 92054862,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x556caa0",
+   "decision": "registered:orderbook",
+   "why": "perp TWAP order validation, compact state layout (0x57c9f60)",
    "owners": "lead:inlined-location"
   },
   {
@@ -8692,13 +8692,6 @@
    "decision": "registered:dex-registry",
    "why": "dex-registry dex_ex_perp3ac0_book_summary_232 (RE-007-node115-dex-registry-logic",
    "owners": "lead:registered-claim"
-  },
-  {
-   "start": 95343216,
-   "end": 95343770,
-   "decision": "registered:dex-registry",
-   "why": "per-clearinghouse order admission check (zero size, halted asset, risk check, HI",
-   "owners": "unknown:none"
   },
   {
    "start": 95344336,

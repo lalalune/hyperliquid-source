@@ -1,66 +1,34 @@
-$ python3 verify.py --write   (main a0a2a5afc1 + registry repair ce09249109 + ReferenceOracleConfigs move to risk)
-callers (other components)           233    768093
-dependency                            14     19860
-registered:abci                        2       654
-registered:action-dispatch/dependency     2       260
-registered:action-wire                64     60398
-registered:action-wire/dependency      3      6566
-registered:assets                     13      9921
-registered:consensus/dependency        1       721
-registered:dex-registry              584    707416
-registered:dex-registry/dependency   142     75191
-registered:exchange                   36     31931
-registered:exchange/dependency        13      9602
-registered:foundation                 11     31111
-registered:foundation/dependency      65     51004
-registered:info-api                   16      8559
-registered:info-api/dependency         3      1309
-registered:l1-shared                   1        66
-registered:orderbook                  33     37242
-registered:orderbook/dependency        6      5322
-registered:risk                        9      6788
-registered:risk/dependency             4      2253
-registered:vaults                      1      2468
-registry                               3     27325
-registered_first_party 584
-open_registry 3
-undecided 0
-total_function_windows [587, 587]
-0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x4469de0   2681 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collat
-0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-wrote inventory.json
-
+$ python3 verify.py --write   (main d4da8f6d90; 0x5aed270 now orderbook after b99 withdrawal 518111eda0; dcopy 0x53638e0 now exchange, hourly copy rerun 2b60f1443a)
 $ python3 verify.py
-callers (other components)           233    768093
+callers (other components)           228    763278
 dependency                            14     19860
 registered:abci                        2       654
 registered:action-dispatch/dependency     2       260
 registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
-registered:assets                     13      9921
+registered:assets                     12      7560
 registered:consensus/dependency        1       721
-registered:dex-registry              584    707416
+registered:dex-registry              582    706644
 registered:dex-registry/dependency   142     75191
-registered:exchange                   36     31931
-registered:exchange/dependency        13      9602
-registered:foundation                 11     31111
+registered:exchange                   37     32149
+registered:exchange/dependency        14     10218
+registered:foundation                 12     31382
 registered:foundation/dependency      65     51004
 registered:info-api                   16      8559
 registered:info-api/dependency         3      1309
 registered:l1-shared                   1        66
-registered:orderbook                  33     37242
+registered:orderbook                  36     42639
 registered:orderbook/dependency        6      5322
-registered:risk                        9      6788
+registered:risk                       10      7680
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
 registry                               3     27325
-registered_first_party 584
+registered_first_party 582
 open_registry 3
 undecided 0
-total_function_windows [587, 587]
+total_function_windows [585, 585]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x4469de0   2681 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collat
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-pinned rows 1259, live rows 1259, decisions changed since pinning 0
+pinned rows 1258, live rows 1258, decisions changed since pinning 0
 PASS: inventory.json reproduces

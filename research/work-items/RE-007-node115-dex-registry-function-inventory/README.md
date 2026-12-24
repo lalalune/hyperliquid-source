@@ -4,7 +4,7 @@ Component `dex-registry`, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `a0a2a5afc1` plus the registry repair ce09249109 (plus this commit).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **587** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **585** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -54,11 +54,11 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 584 | 707,416 |
+| registered `dex-registry` first-party | 582 | 706,644 |
 | registered `dex-registry` dependency | 142 | 75,191 |
-| registered under another component (18 classes in the log) | 283 | 266,175 |
+| registered under another component (18 classes in the log) | 289 | 271,208 |
 | open, registry | 3 | 27,325 |
-| open, other components (callers or body) | 233 | 768,093 |
+| open, other components (callers or body) | 228 | 763,278 |
 | open, dependency | 14 | 19,860 |
 | open, undecided | 0 | 0 |
 
@@ -108,7 +108,7 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 584 registered + 3 open registry = **587**. It was 645 before
+`total_function_windows` = 582 registered + 3 open registry = **585**. The order admission check copy `0x5aed270` left the owned term when its `order-admission-b99` shard was withdrawn (518111eda0); it is registered under `orderbook` (neighbour-layout-variants). The differing-callee copy `0x53638e0` of `0x4da9790` went to `exchange` in the hourly copy rerun (2b60f1443a): its only caller `0x4d7bba1` lies in the exchange outcome deployer writer `0x4d7b9d0`. It was 645 before
 [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 83
 first-party outcome windows (and [RE-007-node115-dex-registry-subdeployer-owners](../RE-007-node115-dex-registry-subdeployer-owners/README.md) 17 sub-deployer serializers) to `exchange`, `action-wire` and `info-api` (the last 2, `0x2f17210` and `0x2f173b0`, by
 its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). The owned term grows when parts register the open rows; copies
