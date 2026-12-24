@@ -1,0 +1,21 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+function 0x414df50..0x414e28f
+function 0x41c29e0..0x41c2c2f
+function 0x41b0be0..0x41b0cfe
+function 0x3674bc0..0x3674d9d
+function 0x37c4c80..0x37c4ea4
+72 states, without and with names: the bytes of 0x3bea4b0 equal the model
+3 users with daily volumes through 0x416a630, without and with names: equal the model
+mutation 0x3bea6ff 0x3bea4b0: jne -> je: the test that leaves out `D`: changed
+mutation 0x3bea736 0x3bea4b0: name byte `D` -> `E`: changed
+mutation 0x3bea749 0x3bea4b0: jne -> je: the test that tells a tree from a ring: stopped: unmodelled indirect call at 0x37c4e8d
+mutation 0x3bea7cc 0x3bea4b0: ja -> jbe: the test that a ring wraps: stopped: unmodelled indirect call at 0x1628dc9
+mutation 0x3bea7e6 0x3bea4b0: lea rcx,[rcx+rcx*2] -> [rcx+rcx*4]: the 24-byte step to the ring's head: stopped: step limit
+mutation 0x414df6d 0x414df50: jne -> je: the test of the walk's first word: changed
+mutation 0x41c2a1f 0x41c29e0: pair header 0x92 -> 0x93: changed
+mutation 0x3674c30 0x3674bc0: je -> jne: the test that leaves out `a`: changed
+mutation 0x3674c64 0x3674bc0: name byte `a` -> `b`: changed
+mutation 0x3674c87 0x3674bc0: je -> jne: the test that leaves out `c`: changed
+mutation 0x3674cbb 0x3674bc0: name byte `c` -> `d`: changed
+rust derived Serialize, rmp-serde 1.3.0: 72 states (7 trees), 195 days, bytes equal without and with names
+ok
