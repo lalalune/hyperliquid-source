@@ -877,6 +877,54 @@ class Stream:
         return seq[self.below(len(seq))]
 
 
+def _pinned(name, expected):
+    # M32/M64/M128/M256 are the word widths mem_cost saturates at and
+    # u256_limbs splits by, TABLES/HANDLERS the A/B/C tables and
+    # LOG0..LOG4 handler addresses per family, RESIZE/LOG_GROW/RESERVE
+    # the memory-expansion, Vec<Log> grow and reserve bodies,
+    # EMPTY_VT/MSG/RESIZE_MSG the vtable and panic message witnesses,
+    # LOG_SIZES the per-family handler sizes, REC the log record size,
+    # RET_STATIC/RET_UNDERFLOW/RET_BIG/RET_GAS/RET_MEMGAS the status
+    # words, WORD_BOUNDS/MODES the case plan and SHA256 the node #115
+    # identity: rebound or deleted, another charge, handler or status
+    # passed as the recorded LOG opcodes.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('M32', (1 << 32) - 1)
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('M128', (1 << 128) - 1)
+    _pinned('M256', (1 << 256) - 1)
+    _pinned('TABLES', {'A': 105406200, 'B': 105409632, 'C': 105508512})
+    _pinned('HANDLERS', {'AB': (70452992, 70450672, 70449568, 70453728, 70451648),
+ 'C': (82848832, 82853232, 82850912, 82852016, 82849568)})
+    _pinned('RESIZE', 0x45244c0)
+    _pinned('LOG_GROW', 0x1437200)
+    _pinned('RESERVE', 0x5be8d40)
+    _pinned('EMPTY_VT', {'AB': 105403440, 'C': 105510584})
+    _pinned('MSG', {'AB': {'end': 105443816,
+        'base1': 105643112,
+        'base2': 105643136,
+        'topic': 105409176},
+ 'C': {'end': 105575296,
+       'base1': 105643112,
+       'base2': 105643136,
+       'topic': 105510720}})
+    _pinned('RESIZE_MSG', {'div': 105443888, 'words': 105443792, 'add': 105643256})
+    _pinned('LOG_SIZES', {'AB': (725, 972, 1094, 1212, 1337), 'C': (725, 972, 1094, 1212, 1337)})
+    _pinned('REC', 0x50)
+    _pinned('RET_STATIC', 0x28)
+    _pinned('RET_UNDERFLOW', 0x2c)
+    _pinned('RET_BIG', 0x24)
+    _pinned('RET_GAS', 0x20)
+    _pinned('RET_MEMGAS', 0x21)
+    _pinned('WORD_BOUNDS', (0, 1, 31, 32, 33, 63, 64, 65, 1023, 1024))
+    _pinned('MODES', 0x20)
+
 def put(buf, off, size, value):
     # Native-width field store: an overrunning slice assignment used
     # to grow the buffer and shift every later field, a negative
@@ -884,6 +932,7 @@ def put(buf, off, size, value):
     # unchecked. Refuse anything but an exact bytearray, exact int
     # offset/value and a 1/2/4/8-byte field fully inside the buffer.
     # The value itself still wraps at the field width (qword spelling).
+    _pinned_constants()
     if type(buf) is not bytearray:
         raise ValueError('put requires exact bytearray buffer')
     if type(off) is not int or type(size) is not int or type(value) is not int:
@@ -896,6 +945,7 @@ def put(buf, off, size, value):
 def u(buf, off, size):
     # Matching field load: a short slice used to return a truncated
     # word and a negative offset read the tail instead of refusing.
+    _pinned_constants()
     if type(buf) not in (bytes, bytearray):
         raise ValueError('u requires exact bytes or bytearray buffer')
     if type(off) is not int or type(size) is not int:
@@ -942,6 +992,7 @@ RET_STATIC, RET_UNDERFLOW, RET_BIG, RET_GAS, RET_MEMGAS = 0x28, 0x2c, 0x24, 0x20
 # ---------------------------------------------------------------- pure-Python reconstruction
 def mem_cost(words, c50, c58):
     """Total memory gas for `words` 32-byte words: words*c50 + words*words/c58 (u64 saturating; c58 == 0 panics)."""
+    _pinned_constants()
     if type(words) is not int or not 0 <= words <= M64:
         raise ValueError('mem_cost requires exact int words in u64 range')
     if type(c50) is not int or not 0 <= c50 <= M64:
@@ -960,6 +1011,7 @@ def mem_cost(words, c50, c58):
 
 def resize_model(s, words, mut=frozenset()):
     """Model of 0x45244c0 on the mutable state dict `s`; returns a status: 0, RET_MEMGAS or ('panic', msg)."""
+    _pinned_constants()
     if type(words) is not int or not 0 <= words <= M64:
         raise ValueError('resize_model requires exact int words in u64 range')
     cost = mem_cost(words, s["c50"], s["c58"] if "no_square" not in mut else M64)
@@ -995,6 +1047,7 @@ def resize_model(s, words, mut=frozenset()):
 
 
 def u256_limbs(w):
+    _pinned_constants()
     if type(w) is not int or not 0 <= w <= M256:
         raise ValueError('u256_limbs requires exact int word in u256 range')
     return [(w >> (64 * i)) & M64 for i in range(4)]
