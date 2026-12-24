@@ -156,3 +156,54 @@ def test_events_aliasing_node_list_refused_before_any_event():
     assert destroy(holder, events=events) is events
     assert events == [("free", 16), ("free", 16),
                       ("zero", 8), ("free_span", 8)]
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # NODE_SIZE rebound to 0x18 silently changed the node sized-delete
+    # size; NODE_SIZE deleted was never read on the empty arm.
+    from tools import node_list_teardown_5aff0_115 as mod
+    names = ('NODE_SIZE', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.destroy({'nodes': [None], 'begin': 1000, 'count': 1, 'inline': False})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.NODE_SIZE = 0x18
+        try:
+            refused()
+        finally:
+            mod.NODE_SIZE = saved['NODE_SIZE']
+        del mod.NODE_SIZE
+        try:
+            refused()
+        finally:
+            mod.NODE_SIZE = saved['NODE_SIZE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.destroy({'nodes': [None], 'begin': 1000,
+                        'count': 1, 'inline': False}) == [
+        ('free', 16), ('zero', 8), ('free_span', 8)]
+    assert mod.destroy({'nodes': [], 'begin': 2000,
+                        'count': 1, 'inline': True}) == [
+        ('zero', 8)]
+    assert mod.destroy({'nodes': [], 'begin': None,
+                        'count': 0, 'inline': False}) == [
+        ('zero', 0), ('free_span', 0)]
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
