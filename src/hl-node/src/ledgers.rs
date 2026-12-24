@@ -755,7 +755,16 @@ impl Ledgers {
             for (asset, rows) in take::<Vec<CloidRow>>(input)? {
                 let book = out.books.get_mut(&asset).ok_or("client IDs without a book")?;
                 for (user, (cloid, oid)) in rows {
-                    if !book.set_cloid_entry(user, cloid, oid) {
+                    // The tracker also names stored trigger orders, which
+                    // do not rest in the book (`Book::track_cloid`).
+                    let stored = oid.is_some_and(|oid| {
+                        out.triggers
+                            .get(oid)
+                            .is_some_and(|order| order.user == user && order.cloid == Some(cloid))
+                    });
+                    if stored {
+                        book.track_cloid(user, cloid, oid.unwrap());
+                    } else if !book.set_cloid_entry(user, cloid, oid) {
                         return Err("client ID entry names no such order".into());
                     }
                 }
@@ -1211,6 +1220,33 @@ mod tests {
         assert!(!book.set_cloid_entry(user, [7; 16], Some(101)));
         assert!(!book.set_cloid_entry([0xb; 20], [7; 16], Some(100)));
         assert!(book.set_cloid_entry(user, [7; 16], Some(100)));
+    }
+
+    #[test]
+    fn a_trigger_client_id_tracker_entry_survives_a_round_trip() {
+        // A stored trigger order takes the book's client-ID entry
+        // (`Book::track_cloid`) without resting in the book, so the rows
+        // alone do not imply the entry and it is stored as a difference.
+        let user = [0xa; 20];
+        let mut l = Ledgers::new(CHAIN);
+        l.triggers.insert(TriggerOrder {
+            oid: 101,
+            user,
+            side: Side::Bid,
+            limit_px: Px(49001),
+            sz: Sz(500),
+            reduce_only: false,
+            is_position_tpsl: false,
+            trigger: TriggerCondition { is_market: false, trigger_px: Px(48000), tpsl: Tpsl::Sl },
+            timestamp: 25000,
+            cloid: Some([7; 16]),
+            peer_oid: None,
+        });
+        l.books.entry_or_default(0).track_cloid(user, [7; 16], 101);
+        let bytes = l.encode();
+        let back = decode(&bytes).unwrap();
+        assert_eq!(back.books.get(&0).unwrap().cloid_oid(&user, [7; 16]), Some(101));
+        assert_eq!(back.encode(), bytes);
     }
 
     #[test]
