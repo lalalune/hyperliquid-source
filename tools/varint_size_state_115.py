@@ -47,11 +47,35 @@ def put(m,a,v,n=8):
  roles=[(m.counter,8),(OUT,8),(cpu.STACK+120,16),(VALUE,8),(RECORD+0x10,8)]
  if not any(lo<=a and a+n<=lo+size for lo,size in roles):raise ValueError('size-state put')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
+def _pinned(name, expected):
+    # SITES are the five recorded ABI site windows evaluate replays, SHA
+    # the node #115 image identity, and COUNTER/VALUE/OUT/RECORD the
+    # qualified memory cells the size-state accesses are confined to:
+    # rebound or deleted, another site table, identity or cell layout
+    # passed as the recorded varint size state.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('SITES', [(43213024, 43213179, 64, 'direct-rcx'),
+ (92414176, 92414295, 32, 'inline'),
+ (92414304, 92414423, 32, 'indirect'),
+ (92416080, 92416260, 64, 'direct-rdx'),
+ (92416912, 92417092, 64, 'direct-rdx')])
+    _pinned('COUNTER', 0x71000000)
+    _pinned('VALUE', 0x71001000)
+    _pinned('OUT', 0x71002000)
+    _pinned('RECORD', 0x71003000)
+
 def evaluate(image,which,value,count,flag=0):
  # The site selector and the value/count/flag operands are exact
  # integers: which=-1 silently evaluated the last ABI site,
  # which=True aliased site 1, bool operands aliased 1, and a
  # float value crashed in put instead of refusing.
+ _pinned_constants()
  if any(type(v) is not int for v in (which,value,count,flag)) or not 0<=which<len(SITES):raise ValueError('domain')
  a,b,width,abi=SITES[which]
  if not 0<=value<1<<width or not 0<=count<=cpu.U64 or not 0<=flag<=255:raise ValueError('domain')
@@ -85,6 +109,7 @@ def model(value,count):
  # Value and the size counter are qwords (the counter cell is loaded
  # and stored 8 bytes wide), so only their low 64 bits participate:
  # a wide or negative spelling is its low qword, never a wider int.
+ _pinned_constants()
  if type(value) is not int or type(count) is not int:raise ValueError('domain')
  value&=cpu.U64;count&=cpu.U64
  length=1 if value<251 else 3 if value<65536 else 5 if value<1<<32 else 9
