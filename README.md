@@ -58,7 +58,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 23.2 of 26.9 MB | **87%** |
+| Node code matched | 23.3 of 26.9 MB | **87%** |
 | All code matched, including libraries | 75.9 of 83.7 MB | 91% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
@@ -76,7 +76,7 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,598 of 4,667 | 4,977 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **92%** | 6,415 of 6,610 | 5,102 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 416 of 431 | 475 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 417 of 431 | 475 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **90%** | 976 of 1,017 | 1,124 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **88%** | 355 of 376 | 433 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **87%** | 221 of 237 | 384 KB |
@@ -92,7 +92,7 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **73%** | 614 of 676 | 442 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 575 of 671 | 930 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,133 of 1,384 | 3,201 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,133 of 1,383 | 3,198 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **51%** | 729 of 792 | 643 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **41%** | 776 of 948 | 1,275 KB |
 
