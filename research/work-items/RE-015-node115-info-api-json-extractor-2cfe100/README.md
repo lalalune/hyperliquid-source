@@ -69,6 +69,15 @@ of the inner box drop glue, all leave `0x2cfe100`'s build at 709 B.
   drop glues and the `Box<dyn Future>` drops in one unit (`cgu.3`) as internal copies. In #115 the closure drop
   glue `0x2dee600` lies about 1 MB from the poll `0x2cfe100`, so there they are in different units.
 
+## Resolved elsewhere (2026-12-24)
+
+Both functions are now registered at full length, equal outside relocations, by
+[RE-001-node115-info-server-bodies](../RE-001-node115-info-server-bodies/) (commit 2e4347c101, windows
+node115-unit-sweep-2cfe100 and node115-unit-sweep-2e45a40, foundation with the vendored-crates tag, 3 codegen units).
+That harness builds a whole axum 0.6.20 router (routes /evm and /info, connect info, serde_path_to_error on the
+request path) instead of one extractor. This packet did not isolate which of those differences makes the node inline the
+cleanup-path Box::drop; it registers nothing and its numbers above stay a record of the isolated harness.
+
 ## Unknown
 
 - What lowers the inline cost or removes the other `Box::drop` users in the node unit (inference: with the drop glue in another unit the cleanup call is the last call to a local copy and gets the last-call bonus); what makes the node inline the cleanup-path `Box::drop` (next: the codegen-unit simulator,

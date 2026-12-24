@@ -165,6 +165,21 @@ scope. 0x2a51d10 changes class from bracketed residual to callee-only (sole call
 Result: 714 owned (488,396 B) + 21 callee-only (21,237 B) + 1 vtable-slot (738 B) = **736 FDEs (510,371 B)**, 648 registered
 windows. The count is unchanged, so progress.json keeps total_function_windows 736.
 
+## Refresh at f0f08db722 (2026-12-24)
+
+Sixteen more windows are registered under info-api: the seven profiled read closures of RE-012-node115-dex-named-reads
+(0x2a44610, 0x2a46df0, 0x2a48550, 0x2a4ac50, 0x2a4b590, 0x2a51d10, 0x2a54310; 0x2a51d10 was callee-only, the others already
+owned), eight user-query reads (0x2a37dc0, 0x2a3b6a0, 0x2a42a60, 0x2a49ce0, 0x2a4e390, 0x2a4f580, 0x2a53be0, 0x2a55b20; all
+already owned) and the position row 0x2c7fd80 (already owned). Owners agree with owners.tsv (component:info-api, or a
+sysroot:std lead from the inlined lock code with node-runtime and info-api inventories).
+Ten rows leave the scope because other packets registered them under another component:
+0x23b5a10 (foundation rust-alloc BTreeMap FromIterator), 0x29ee570 (foundation rust-core drop glue), 0x2c6fa00 and 0x2c6fdb0
+(assets asset_by_name), 0x2daff70 (foundation L1Map collector), 0x2e4a270 and 0x2cfe100 (foundation vendored-crates axum
+bodies of RE-001-node115-info-server-bodies; 0x2cfe100 was the vtable-slot row), 0x2eac9e0, 0x2eae410 and 0x2ec5f70
+(foundation vendored-crates list writers). One src-cited FDE joins: 0x2343d20 (1,214 B, cited in response/extended.rs).
+Result: 712 owned (484,682 B) + 15 callee-only (14,255 B) + 0 vtable-slot = **727 FDEs (498,937 B)**, 664 registered
+windows. progress.json total_function_windows changes from 736 to 727. Command and output are in offline.log.
+
 ## Reproduce & Verify
 
 ```sh
