@@ -1,0 +1,17 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustsecp256k1_v0_10_0_context_preallocated_create raw differences 22 offsets 0x10 0x11 0x12 0x13 0x17 0x18 0x19 0x1a 0x26 0x28 0x29 0x2a 0x2b 0x4a 0x4c 0x4d 0x4e 0x4f 0x63 0x64 0x65 0x66
+rustsecp256k1_v0_11_context_preallocated_create raw differences 22 offsets 0x10 0x11 0x12 0x13 0x17 0x18 0x19 0x1a 0x26 0x28 0x29 0x2a 0x2b 0x4a 0x4c 0x4d 0x4e 0x4f 0x63 0x64 0x65 0x66
+text=0x631ce50+119200 peer=0x6318940/0x102b9c8 CIE=0xca6ed8
+103 FDEs raw differing bytes {'CIE': 309, 'PC32': 408} total 717
+.eh_frame [0x102ba28,0x102d1a0) 6008 exact 8154a095ed26e679a1a9f1fff809a29b83d69fe776a8619339a374175aed10f3
+.eh_frame_hdr [0xca467c,0xca49b4) 824 exact 517c67ab8a820431a218f55ee43956bc15dcfc224d16e014eda31c851948d991
+rustsecp256k1_v0_10_0_ 0x632b380 FDE 0x102c46c
+  0x632b38f selftest 0x632b1f0 CFA=rsp+32 RIP/RBP/RBX=-8/-16/-24
+  0x632b396 context_preallocated_size 0x632b2f0 CFA=rsp+32 RIP/RBP/RBX=-8/-16/-24
+  0x632b3e2 ecmult_gen_blind 0x632ae70 CFA=rsp+32 RIP/RBP/RBX=-8/-16/-24
+rustsecp256k1_v0_11_ 0x6339a50 FDE 0x102d088
+  0x6339a5f selftest 0x63398c0 CFA=rsp+32 RIP/RBP/RBX=-8/-16/-24
+  0x6339a66 context_preallocated_size 0x63399c0 CFA=rsp+32 RIP/RBP/RBX=-8/-16/-24
+  0x6339ab2 ecmult_gen_blind 0x63393a0 CFA=rsp+32 RIP/RBP/RBX=-8/-16/-24
+rejected first CFA opcode bit flip +18
+rejected exchanged first two FDE pointers
