@@ -500,6 +500,52 @@ impl InMemoryEvmRpcBackend {
         if matches!(param, JsonVal::Null) {
             return Ok(self.latest_block_number());
         }
+        // EIP-1898 object arm of the same #115 BlockId reader (0x26e32c0,
+        // object at 0x26e33b7) that eth_getBlockReceipts already accepts:
+        // `blockHash` with an optional bool `requireCanonical`, or
+        // `blockNumber` alone. Repeated or mixed keys and any other key
+        // (0x26e3cec) are errors. State reads (eth_getBalance,
+        // eth_getTransactionCount, eth_getCode, eth_getStorageAt, eth_call)
+        // must not reject this standard selector with -32602 while the
+        // sibling read and eth_estimateGas's decoder accept it.
+        if let JsonVal::Object(fields) = param {
+            let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+            let mut block_hash = None;
+            let mut block_number = None;
+            let mut require_canonical = None;
+            for (name, value) in fields {
+                let slot = match name.as_str() {
+                    "blockHash" => &mut block_hash,
+                    "blockNumber" => &mut block_number,
+                    "requireCanonical" => &mut require_canonical,
+                    _ => return Err(invalid()),
+                };
+                if slot.replace(value).is_some() {
+                    return Err(invalid());
+                }
+            }
+            return match (block_hash, block_number, require_canonical) {
+                (Some(hash), None, require) => {
+                    if require.is_some_and(|value| value.as_bool().is_none()) {
+                        return Err(invalid());
+                    }
+                    // 0x26e3776 reads the hash through 0x298e150, as in
+                    // eth_getBlockReceipts; an unknown hash gets the same
+                    // refusal as the bare-string hash arm below.
+                    let hash = parse_single_hash_param(Some(hash))?;
+                    self.hash_to_number
+                        .get(&hash)
+                        .copied()
+                        .ok_or_else(|| RpcError::invalid_params("unknown block hash"))
+                }
+                (None, Some(number), None) => {
+                    let text = number.as_str().ok_or_else(invalid)?;
+                    let sel = parse_number_text(text).map_err(|_| invalid())?;
+                    Ok(self.resolve_number_selector(sel))
+                }
+                _ => Err(invalid()),
+            };
+        }
         let Some(text) = param.as_str() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
