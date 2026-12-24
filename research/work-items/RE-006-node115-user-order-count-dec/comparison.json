@@ -8,104 +8,91 @@
    "end": 93402746,
    "bytes": 586,
    "source_offset": 0,
-   "source_body_sha256": "4144d841ca32c60acc71df702c638359aabdf133662a89ccd5abf1979a8b83c4",
+   "source_body_sha256": "00f4db8d65c7cd822ecc02be4b7dc3722553e4f788411de33b9a4ecfc6c58ea1",
    "target_body_sha256": "877967747f5254e5a9f0cb7a6f2b4602fabd3af9fed6a1defc648727f698227a",
-   "raw_equal_bytes": 524,
+   "raw_equal_bytes": 536,
    "masked_bytes": 56,
-   "unmasked_equal": false,
-   "differing_unmasked_offsets": [
-    436,
-    437,
-    438,
-    439,
-    440,
-    441,
-    442,
-    443,
-    444,
-    446,
-    447,
-    448
-   ],
-   "relocations_bound": 0,
+   "unmasked_equal": true,
+   "differing_unmasked_offsets": [],
+   "relocations_bound": 10,
    "relocations": [
     {
      "offset": 56,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909",
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17haeaf1bf8877dbf7eE.llvm.23170197904597612",
      "destination": "0x4ef4560",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w4-thinlto-vendored-crates-4ef4560"
     },
     {
      "offset": 119,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909",
+     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he6e594e79cfe7a24E.llvm.23170197904597612",
      "destination": "0x4eff000",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-rust-vendor-w5-vendored-crates-4eff000"
     },
     {
      "offset": 186,
      "type": 4,
      "addend": -4,
-     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E",
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h1ff216b6c9dde932E",
      "destination": "0x582c250",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w21-ihb-582c250"
     },
     {
      "offset": 270,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h22fabcbd7742b53bE",
      "destination": "0x4dc85c0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc85c0"
     },
     {
      "offset": 413,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E",
+     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h083658aeb8eb44a2E",
      "destination": "0x4da8ba0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-removal-4da8ba0"
     },
     {
      "offset": 488,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h812f3e0d91bf9d24E",
      "destination": "0x4dc7110",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc7110"
     },
     {
      "offset": 496,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE",
+     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h7c3a8286789adf86E",
      "destination": "0x4da51e0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-w5-foundation-4da51e0"
     },
     {
      "offset": 514,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E",
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0e8d922d27ab9368E",
      "destination": "0x51d4750",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-harness-units-51d4750"
     },
     {
      "offset": 539,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -114,7 +101,7 @@
      "offset": 546,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976",
      "destination": "0x649cbf0",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -125,14 +112,14 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     },
     {
      "offset": 564,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -141,7 +128,7 @@
      "offset": 571,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976",
      "destination": "0x649cc08",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -152,8 +139,8 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     }
    ]
   },
@@ -164,104 +151,91 @@
    "end": 93403335,
    "bytes": 583,
    "source_offset": 586,
-   "source_body_sha256": "811c8c78feb7088241cbb7c7d65ab4051b4e7c27eccb209a50937dfe2ef0a729",
+   "source_body_sha256": "5bdeb8580aeca1ab3abf98a3f66e43b11aa7c8ac7038e2a9b1e46a848a7583de",
    "target_body_sha256": "fad35b1d159eb984823d0a215fd969e3cc3031235211c2da935e493855602019",
-   "raw_equal_bytes": 521,
+   "raw_equal_bytes": 533,
    "masked_bytes": 56,
-   "unmasked_equal": false,
-   "differing_unmasked_offsets": [
-    436,
-    437,
-    438,
-    439,
-    440,
-    441,
-    442,
-    443,
-    444,
-    446,
-    447,
-    448
-   ],
-   "relocations_bound": 0,
+   "unmasked_equal": true,
+   "differing_unmasked_offsets": [],
+   "relocations_bound": 10,
    "relocations": [
     {
      "offset": 56,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909",
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17haeaf1bf8877dbf7eE.llvm.23170197904597612",
      "destination": "0x4ef4560",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w4-thinlto-vendored-crates-4ef4560"
     },
     {
      "offset": 119,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909",
+     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he6e594e79cfe7a24E.llvm.23170197904597612",
      "destination": "0x4eff000",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-rust-vendor-w5-vendored-crates-4eff000"
     },
     {
      "offset": 186,
      "type": 4,
      "addend": -4,
-     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E",
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h1ff216b6c9dde932E",
      "destination": "0x582c250",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w21-ihb-582c250"
     },
     {
      "offset": 270,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h22fabcbd7742b53bE",
      "destination": "0x4dc85c0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc85c0"
     },
     {
      "offset": 413,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E",
+     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h083658aeb8eb44a2E",
      "destination": "0x4da8ba0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-removal-4da8ba0"
     },
     {
      "offset": 488,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h812f3e0d91bf9d24E",
      "destination": "0x4dc7110",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc7110"
     },
     {
      "offset": 496,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE",
+     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h7c3a8286789adf86E",
      "destination": "0x4da51e0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-w5-foundation-4da51e0"
     },
     {
      "offset": 511,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E",
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0e8d922d27ab9368E",
      "destination": "0x51d4750",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-harness-units-51d4750"
     },
     {
      "offset": 536,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -270,7 +244,7 @@
      "offset": 543,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976",
      "destination": "0x649cbf0",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -281,14 +255,14 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     },
     {
      "offset": 561,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -297,7 +271,7 @@
      "offset": 568,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976",
      "destination": "0x649cc08",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -308,8 +282,8 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     }
    ]
   },
@@ -320,104 +294,91 @@
    "end": 93403927,
    "bytes": 583,
    "source_offset": 1169,
-   "source_body_sha256": "cbb9d2501efccfe94428b0b18d0df59348eef29223b4adc3a3fba1e62a19922a",
+   "source_body_sha256": "80c5e8749daa6357e470b6e20824490197d7611f8ac324db49b8856a9abe0334",
    "target_body_sha256": "ccc889b53a94f68f5a99f77b649681fa164d1322f91d54230cbdc7977aee6a68",
-   "raw_equal_bytes": 521,
+   "raw_equal_bytes": 533,
    "masked_bytes": 56,
-   "unmasked_equal": false,
-   "differing_unmasked_offsets": [
-    436,
-    437,
-    438,
-    439,
-    440,
-    441,
-    442,
-    443,
-    444,
-    446,
-    447,
-    448
-   ],
-   "relocations_bound": 0,
+   "unmasked_equal": true,
+   "differing_unmasked_offsets": [],
+   "relocations_bound": 10,
    "relocations": [
     {
      "offset": 56,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909",
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17haeaf1bf8877dbf7eE.llvm.23170197904597612",
      "destination": "0x4ef4560",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w4-thinlto-vendored-crates-4ef4560"
     },
     {
      "offset": 119,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909",
+     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he6e594e79cfe7a24E.llvm.23170197904597612",
      "destination": "0x4eff000",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-rust-vendor-w5-vendored-crates-4eff000"
     },
     {
      "offset": 186,
      "type": 4,
      "addend": -4,
-     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E",
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h1ff216b6c9dde932E",
      "destination": "0x582c250",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w21-ihb-582c250"
     },
     {
      "offset": 270,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h22fabcbd7742b53bE",
      "destination": "0x4dc85c0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc85c0"
     },
     {
      "offset": 413,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E",
+     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h083658aeb8eb44a2E",
      "destination": "0x4da8ba0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-removal-4da8ba0"
     },
     {
      "offset": 488,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h812f3e0d91bf9d24E",
      "destination": "0x4dc7110",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc7110"
     },
     {
      "offset": 496,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE",
+     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h7c3a8286789adf86E",
      "destination": "0x4da51e0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-w5-foundation-4da51e0"
     },
     {
      "offset": 511,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E",
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0e8d922d27ab9368E",
      "destination": "0x51d4750",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-harness-units-51d4750"
     },
     {
      "offset": 536,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -426,7 +387,7 @@
      "offset": 543,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976",
      "destination": "0x649cbf0",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -437,14 +398,14 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     },
     {
      "offset": 561,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -453,7 +414,7 @@
      "offset": 568,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976",
      "destination": "0x649cc08",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -464,8 +425,8 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     }
    ]
   },
@@ -476,104 +437,91 @@
    "end": 93404522,
    "bytes": 586,
    "source_offset": 1752,
-   "source_body_sha256": "ba2f7bda83c4e4f8336d7029863d234e4c40a59395b7fdbc39da00bdbb4570ec",
+   "source_body_sha256": "1a6165dee7160cb5ec377656d81e9f5323e624dab97523e790e169e19ec3a51f",
    "target_body_sha256": "230ed9d4a281660e9a85f59fac78ad9d2e64fb278995d093d27c7bf6d400f82e",
-   "raw_equal_bytes": 524,
+   "raw_equal_bytes": 536,
    "masked_bytes": 56,
-   "unmasked_equal": false,
-   "differing_unmasked_offsets": [
-    436,
-    437,
-    438,
-    439,
-    440,
-    441,
-    442,
-    443,
-    444,
-    446,
-    447,
-    448
-   ],
-   "relocations_bound": 0,
+   "unmasked_equal": true,
+   "differing_unmasked_offsets": [],
+   "relocations_bound": 10,
    "relocations": [
     {
      "offset": 56,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909",
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17haeaf1bf8877dbf7eE.llvm.23170197904597612",
      "destination": "0x4ef4560",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w4-thinlto-vendored-crates-4ef4560"
     },
     {
      "offset": 119,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909",
+     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17he6e594e79cfe7a24E.llvm.23170197904597612",
      "destination": "0x4eff000",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-rust-vendor-w5-vendored-crates-4eff000"
     },
     {
      "offset": 186,
      "type": 4,
      "addend": -4,
-     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E",
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h1ff216b6c9dde932E",
      "destination": "0x582c250",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-w21-ihb-582c250"
     },
     {
      "offset": 270,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h22fabcbd7742b53bE",
      "destination": "0x4dc85c0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc85c0"
     },
     {
      "offset": 413,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E",
+     "symbol": "_ZN12node115_base6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h083658aeb8eb44a2E",
      "destination": "0x4da8ba0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-removal-4da8ba0"
     },
     {
      "offset": 488,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE",
+     "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h812f3e0d91bf9d24E",
      "destination": "0x4dc7110",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-foundation-map-lookup-4dc7110"
     },
     {
      "offset": 496,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE",
+     "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$10or_default17h7c3a8286789adf86E",
      "destination": "0x4da51e0",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-fp-w5-foundation-4da51e0"
     },
     {
      "offset": 514,
      "type": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E",
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0e8d922d27ab9368E",
      "destination": "0x51d4750",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": "registered window node115-harness-units-51d4750"
     },
     {
      "offset": 539,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -582,7 +530,7 @@
      "offset": 546,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976",
      "destination": "0x649cbf0",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -593,14 +541,14 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     },
     {
      "offset": 564,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976",
      "destination": "0x9171a2",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -609,7 +557,7 @@
      "offset": 571,
      "type": 2,
      "addend": -4,
-     "symbol": "anon.4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457",
+     "symbol": "anon.10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976",
      "destination": "0x649cc08",
      "bound": false,
      "resolution": "unbound: no registered window expected for this symbol"
@@ -620,8 +568,8 @@
      "addend": -4,
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
      "destination": "0x64df770",
-     "bound": false,
-     "resolution": "unbound: no registered window expected for this symbol"
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680bd0"
     }
    ]
   }

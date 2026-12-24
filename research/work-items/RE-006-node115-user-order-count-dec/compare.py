@@ -5,8 +5,8 @@
 --object DEPS    check that fresh build objects equal rebuilt.bin and the match.json relocations.
 --verify         recheck match.json and rebuilt.bin against the target without any build.
 
-Every record is an unmatched same-extent candidate: equal length, one scheduling hunk differs
-outside relocation fields (listed per record as differing_unmasked_offsets). Each relocation destination in the target is
+Every record has the target length and equals the target outside relocation fields; any byte that
+differs is listed per record as differing_unmasked_offsets. Each relocation destination in the target is
 then read and checked: calls and pointers against the registered window named in EXPECT or another
 record of this packet, GOT loads through .rela.dyn, libc calls through .rela.plt, and constants
 without relocations of their own against the bytes of the rebuilt object. The rest is listed as
@@ -29,7 +29,17 @@ FUNCS = [
     ("Outer::note_a0", "5Outer7note_a0", 0x59138d0, 0x5913b17),
     ("Outer::note_b1", "5Outer7note_b1", 0x5913b20, 0x5913d6a),
 ]
-EXPECT = dict([])
+# symbol fragment -> registered windows it may name (two L1Map::entry instances share one fragment)
+EXPECT = {
+    "3map25IndexMap$LT$K$C$V$C$S$GT$4hash": ("node115-w4-thinlto-vendored-crates-4ef4560",),
+    "21RawTable$LT$T$C$A$GT$4find": ("node115-rust-vendor-w5-vendored-crates-4eff000",),
+    "8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default": ("node115-w21-ihb-582c250",),
+    "6l1_map18L1Map$LT$K$C$V$GT$5entry": ("node115-fp-foundation-map-lookup-4dc85c0", "node115-fp-foundation-map-lookup-4dc7110"),
+    "6l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry": ("node115-fp-foundation-map-removal-4da8ba0",),
+    "6l1_map18Entry$LT$K$C$V$GT$10or_default": ("node115-fp-w5-foundation-4da51e0",),
+    "3map25BTreeMap$LT$K$C$V$C$A$GT$6insert": ("node115-harness-units-51d4750",),
+    "4core6option13expect_failed": ("node115-std-1680bd0",),
+}
 
 
 def sha(b):
@@ -107,7 +117,7 @@ def vread(data, secs, addr, n):
 
 def window_starts():
     """Starts of the EXPECT windows, read straight from the shard files."""
-    want, out = set(EXPECT.values()), {}
+    want, out = {i for ids in EXPECT.values() for i in ids}, {}
     reg = json.load(open(os.path.join(ROOT, "research/byte-windows.json")))
     for doc in [reg] + [json.load(open(os.path.join(ROOT, p))) for p in reg["shards"]]:
         for w in doc["windows"]:
@@ -118,7 +128,7 @@ def window_starts():
 
 def bind(data, maps, starts, start, tgt, rels):
     secs, got, stubs = maps
-    out = []
+    out, seen = [], {}
     for r in rels:
         sym, field = r["symbol"], struct.unpack_from("<i", tgt, r["offset"])[0]
         # The addend of a section symbol selects the constant; rodata_hex already starts there.
@@ -131,7 +141,7 @@ def bind(data, maps, starts, start, tgt, rels):
             final, how = val if kind == "rel" else None, ".rela.dyn RELATIVE to "
             if kind == "sym":
                 ok, how = val == sym, ".rela.dyn GLOB_DAT " + sym
-        wid = next((v for k, v in EXPECT.items() if k in sym), None)
+        wid = next((i for k, ids in EXPECT.items() if k in sym for i in ids if starts.get(i) == final), None)
         own = [f for f in FUNCS if f[2] == final and f[1] in sym]
         if ok:
             pass
@@ -143,7 +153,7 @@ def bind(data, maps, starts, start, tgt, rels):
         elif own:
             ok, how = True, how + "record %s of this packet" % own[0][0]
         elif wid:
-            ok, how = starts.get(wid) == final, how + "registered window " + wid
+            ok, how = seen.setdefault(sym, final) == final, how + "registered window " + wid
         else:
             how = "unbound: no registered window expected for this symbol"
         out.append(dict(r, destination=hex(dest), bound=ok, resolution=how))
@@ -187,13 +197,33 @@ def main():
     ap.add_argument("--generate")
     ap.add_argument("--object")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--corrupt", action="store_true", help="flip one bit at every unmasked byte; each flip must be refused")
     ap.add_argument("--sizes", help="control: print the rebuilt sizes found in a deps directory")
     a = ap.parse_args()
     data = open(TARGET, "rb").read()
+    if a.corrupt:
+        text = next(s for s in sections(data) if s["name"] == ".text")
+        doc, blob, n = json.load(open(OUT)), open(BIN, "rb").read(), 0
+        for r in doc["records"]:
+            tgt = data[text["offset"] + r["start"] - text["address"]:][:r["bytes"]]
+            body = blob[r["source_offset"]:][:r["bytes"]]
+            masked = {i for x in r["relocations"] for i in range(x["offset"], x["offset"] + 4)}
+            for i in range(len(body)):
+                if i not in masked:
+                    bad = body[:i] + bytes([body[i] ^ 1]) + body[i + 1:]
+                    if unmasked_equal(bad, tgt, r["relocations"]):
+                        raise SystemExit("corruption accepted at %s +%#x" % (r["name"], i))
+                    n += 1
+        print("corruption control: %d single-bit flips refused" % n)
+        return 0
     if a.sizes:
         objs = list(objects(a.sizes))
         for name, pat, start, end in FUNCS:
-            print("control %s: target %d B, rebuilt sizes %s" % (name, end - start, [len(o[1]) for o in objs if pat in o[0]]))
+            text = next(s for s in sections(data) if s["name"] == ".text")
+            tgt = data[text["offset"] + start - text["address"]:][:end - start]
+            for _, body, rels in (o for o in objs if pat in o[0]):
+                print("control %s: target %d B, rebuilt %d B, unmasked bytes that differ: %s" % (
+                    name, len(tgt), len(body), len(differing(body, tgt, rels)) if len(body) == len(tgt) else "sizes differ"))
         return 0
     if a.generate:
         found = select(a.generate, data)
