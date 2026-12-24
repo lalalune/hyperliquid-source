@@ -75,6 +75,13 @@ The 13 open windows:
 - `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
 - 8 have no compiled source in the repository (placed.bin bodies or a committed hex body): `0x28b7cf0`
   `0x294bcd0` `0x3c17fc0` `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x5ab7f60`.
+  `0x5ab7f60` has a crate (`src/node115-fees/segments`), but the body of RE-004-i3913-b-segments is built with
+  `-Crelocation-model=static`. That build writes CIEs with absolute pointer encodings (the ledger refuses
+  personality encoding 0x3), while #115 uses encoding 0x1b (pcrel) for this FDE; the same crate built with the
+  default PIC model does not bind the body (its
+  `node115_fee_segments::sum` is 377 B; the #115 FDE is 363 B). So the registered body comes from a setting whose unwind records
+  cannot equal #115 (inference: #115 was not built with a static relocation model; the code match needs another
+  explanation). Commands in the last section of offline.log.
 
 ## Limits
 
