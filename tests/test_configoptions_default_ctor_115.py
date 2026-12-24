@@ -85,6 +85,18 @@ trace3 = cfg3.destroy()
 check(trace3[-1] == "dispose delimiter: heap buffer freed",
       "long delimiter heap-freed by the dtor")
 
+# libstdc++ SSO capacity is 15 UTF-8 bytes (0x5e33fc6..0x5e33fdc): an
+# 8-character 2-byte UTF-8 delimiter is 16 bytes -> heap-allocated/freed,
+# whereas 15 UTF-8 bytes stays in the inline SSO buffer.
+cfg_utf8_heap = m.ConfigOptions.default()
+cfg_utf8_heap.delimiter = "\u00e9" * 8  # 8 chars, 16 UTF-8 bytes
+check(cfg_utf8_heap.destroy()[-1] == "dispose delimiter: heap buffer freed",
+      "16-byte UTF-8 delimiter heap-freed despite len <= 15")
+cfg_utf8_sso = m.ConfigOptions.default()
+cfg_utf8_sso.delimiter = "\u00e9" * 7 + "a"  # 8 chars, 15 UTF-8 bytes
+check(cfg_utf8_sso.destroy()[-1] == "dispose delimiter: SSO, no free",
+      "15-byte UTF-8 delimiter stays SSO")
+
 # --- _M_release paths ----------------------------------------------------
 cb = m.ControlBlock(object(), vtable=0x64D8F00)
 cb.use_count = 3
