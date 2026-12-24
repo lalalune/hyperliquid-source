@@ -19,8 +19,6 @@ RE-011-node115-evm-json-readers	cargo	harness
 RE-015-node115-evm-db-table-helpers	cargo	harness
 RE-011-evm-tx-seq-17ff280	sh	OUT
 RE-002-node115-vendored-p16-json-readers	sh	OUT
-RE-011-evm-json-fields-5b640d0	sh	OUT
-RE-011-evm-eip2930-5b5faa0	sh	OUT
 RE-002-node115-evm-wire-encoders	cargo	harness
 RE-011-node115-evm-identity-batch-3	cargo	harness
 RE-011-node115-evm-identity-batch-8	cargo	harness
@@ -61,8 +59,6 @@ RE-011-i3921-revm-host-sstore-2977910	cargo	harness
 RE-001-node115-evm-pool-replace	sh	OUT
 RE-011-evm-block-vectors-3da0cd0	sh	OUT
 RE-001-i11390-p03-btree-vec-drops	cargo	harness
-RE-011-evm-rmp-wide-4f00770	sh	OUT
-RE-011-evm-outcome-5af5b00	sh	OUT
 RE-002-node115-revm-journal-entry-revert	cargo	harness
 RE-001-node115-foundation-l1map-owned-iter-drop	cargo	probe
 RE-015-node115-enum-visit-bytes	cargo	harness
@@ -74,8 +70,6 @@ RE-011-evm-header-seq-18027b0	sh	OUT
 RE-011-evm-pretty-4212780	sh	OUT
 RE-011-evm-archive-json-5af7b60	sh	OUT
 RE-011-evm-archive-fields-5b63d50	sh	OUT
-RE-011-evm-system-mp-5af6460	sh	OUT
-RE-011-evm-receipt-mp-5b5e2e0	sh	OUT
 RE-002-node115-evm-account-view-action9	sh	OUT
 RE-011-i3906-revm-timeout-inspector-frames	sh	OUT
 RE-002-node115-serde-family-b	sh	OUT
@@ -94,8 +88,6 @@ RE-011-evm-archive-cleanup-5b1c460	sh	OUT
 RE-002-node115-core-drop-offset-thunks	sh	OUT
 RE-002-node115-alloy-signature-json-22ddef0	cargo	harness
 RE-011-evm-archive-header-5ae03e0	sh	OUT
-RE-011-evm-rmp-u64-4fb2950	sh	OUT
-RE-011-evm-nested-5056520	sh	OUT
 RE-002-i11389-reth115-tx-signed-json	sh	OUT
 RE-002-i11388-chainspec-builder	cargo	harness
 RE-002-i3914-chainspec-blob-params-4309bf0	cargo	harness
@@ -134,3 +126,16 @@ RE-001-i3912-evm-set-record-clone	cargo	harness
 RE-002-node115-elf-rmp-message-readers	sh	OUT
 RE-001-node115-harness-units	sh	OUT
 RE-001-node115-p08-small-drops	sh	OUT
+RE-011-evm-rmp-signed-5b63fb0	sh	OUT a		mp-a
+RE-011-evm-eip2930-5b5faa0	sh	@mp-a OUT		RE-011-evm-eip2930-5b5faa0--full-a
+RE-011-evm-rmp-wide-4f00770	sh	@mp-a OUT		RE-011-evm-rmp-wide-4f00770--uint-a
+RE-011-evm-rmp-wide-4f00770	sh	@mp-a OUT vec		RE-011-evm-rmp-wide-4f00770--vec-a
+RE-011-evm-system-mp-5af6460	sh	@mp-a OUT		RE-011-evm-system-mp-5af6460--st-a
+RE-011-evm-receipt-mp-5b5e2e0	sh	@RE-011-evm-rmp-wide-4f00770--uint-a OUT		RE-011-evm-receipt-mp-5b5e2e0--rc-a
+RE-011-evm-rmp-u64-4fb2950	sh	@mp-a OUT		RE-011-evm-rmp-u64-4fb2950--uint64-a
+RE-011-evm-json-fields-5b640d0	sh	OUT pretty		RE-011-evm-json-fields-5b640d0--pretty
+RE-011-evm-json-fields-5b640d0	sh	OUT compact		RE-011-evm-json-fields-5b640d0--compact
+RE-011-evm-json-fields-5b640d0	sh	OUT vec		RE-011-evm-json-fields-5b640d0--vec
+RE-011-evm-wire-json-5b61290	sh	OUT compact 2		wj-compact-2
+RE-011-evm-outcome-5af5b00	sh	@wj-compact-2 OUT		RE-011-evm-outcome-5af5b00--out
+RE-011-evm-nested-5056520	sh	@wj-compact-2 OUT		RE-011-evm-nested-5056520--nest

@@ -237,3 +237,112 @@ $ overlaps.py
 261703 windows 0 overlaps
 $ python3 ~/bin/regcheck.py
 regcheck: 216 windows checked, 0 problems
+
+$ pass 3 (chained builds; the 8 failed single-row JSONs of these packets removed; synced to origin/main 9d70765dfb)
+$ python3 extract.py --build-root $TMPDIR/uw/c
+wanted evm windows without an .eh_frame data window 569
+mp-a objects 436 records kept 0 
+RE-011-evm-eip2930-5b5faa0--full-a objects 17 records kept 7 
+RE-011-evm-rmp-wide-4f00770--uint-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-rmp-wide-4f00770--vec-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-system-mp-5af6460--st-a objects 17 records kept 4 
+RE-011-evm-receipt-mp-5b5e2e0--rc-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-rmp-u64-4fb2950--uint64-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-json-fields-5b640d0--pretty objects 38 records kept 0 
+RE-011-evm-json-fields-5b640d0--compact objects 38 records kept 0 
+RE-011-evm-json-fields-5b640d0--vec objects 38 records kept 0 
+wj-compact-2 objects 40 records kept 0 
+RE-011-evm-outcome-5af5b00--out objects 4 records kept 1 
+RE-011-evm-nested-5056520--nest objects 4 records kept 2 
+
+$ python3 register.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 635
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 353,
+   "windows": 219,
+   "windows_if_registered": 219,
+   "bytes": 24600,
+   "filled_link_field_bytes": 3444,
+   "compiled_bytes": 21156,
+   "owners": {
+    "evm/-": 229,
+    "evm/vendored-crates": 107,
+    "evm/rust-core": 15,
+    "evm/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 155,
+   "windows": 0,
+   "windows_if_registered": 138,
+   "bytes": 16487,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 16487,
+   "owners": {
+    "evm/-": 92,
+    "evm/vendored-crates": 48,
+    "evm/rust-core": 14,
+    "evm/rust-alloc": 1
+   },
+   "tables_found_once_in_the_section": 91
+  }
+ }
+}
+
+
+$ python3 register.py --check
+508 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 635
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 353,
+   "windows": 219,
+   "windows_if_registered": 219,
+   "bytes": 24600,
+   "filled_link_field_bytes": 3444,
+   "compiled_bytes": 21156,
+   "owners": {
+    "evm/-": 229,
+    "evm/vendored-crates": 107,
+    "evm/rust-core": 15,
+    "evm/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 155,
+   "windows": 0,
+   "windows_if_registered": 138,
+   "bytes": 16487,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 16487,
+   "owners": {
+    "evm/-": 92,
+    "evm/vendored-crates": 48,
+    "evm/rust-core": 14,
+    "evm/rust-alloc": 1
+   },
+   "tables_found_once_in_the_section": 91
+  }
+ }
+}
+
+
+$ extract.wanted_starts() with this shard counted
+evm one-FDE windows without an .eh_frame data window now 216
