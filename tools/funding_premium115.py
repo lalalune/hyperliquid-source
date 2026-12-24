@@ -139,11 +139,147 @@ def load_image(path=BINARY, expected=SHA256):
     return Image(blob)
 
 
+def _pinned(name, expected):
+    # PREMIUM/RATE_BODY/HASH/FIND/IMPACT are the premium body, rate
+    # body, hash, probe and book-walk addresses, SLOT_LOCAL/SLOT_DECIMAL
+    # S/SLOT_BOUNDS/SLOT_ONCE/LOC_LOCAL/LOC_DECIMALS/LOC_BOUNDS/ONCE_WOR
+    # D/ONCE_CLOSURE_A/ONCE_CLOSURE_B/ONCE_CLOSURE_C the panic/once
+    # slots and locations, MASK/SIGN the word bounds to_float/hash_of
+    # mask to, MARK_BASE/OUT/OUT_SENTINEL/BOOK/SELF/SELF_SIZE/META/META_
+    # SIZE/ROWS/ARENA/USED/SIDE_FIRST/SIDE_SECOND/T_ENTRIES/T_COUNT/T_HA
+    # SH_A/T_HASH_B/T_DEFAULT/T_ROOT/T_HEIGHT/T_FLAG/M_ROWS/M_COUNT/M_DE
+    # X/ROW_STRIDE/ROW_DECIMALS the harness and metadata layout, STACK_M
+    # ARK/STACK_TOP/STACK_SIZE/HEAP_BASE/HEAP_SIZE/RETURN_SENTINEL/POISO
+    # N/STEP_LIMIT/MUTANT_STEP_LIMIT/GROUP1/SHIFTS the evaluator model,
+    # CONSTANTS/VARIANTS/U64_SPECIAL the constant pool and case plan and
+    # SHA256 the node #115 identity: rebound or deleted, another body,
+    # slot or mask passed as the recorded funding premium.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_MARK', 0xa5)
+    _pinned('STACK_TOP', 0x7ff000000)
+    _pinned('STACK_SIZE', 0x8000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x20000)
+    _pinned('RETURN_SENTINEL', 0xdead0000)
+    _pinned('POISON', 0xa5a5a5a5a5a5a5a5)
+    _pinned('STEP_LIMIT', 0x30d40)
+    _pinned('MUTANT_STEP_LIMIT', 0x4e20)
+    _pinned('GROUP1', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('SHIFTS', {1: 'ror', 4: 'shl', 5: 'shr', 7: 'sar'})
+    _pinned('PREMIUM', 0x44d9060)
+    _pinned('RATE_BODY', 0x44d8590)
+    _pinned('HASH', 0x47172c0)
+    _pinned('FIND', 0x3ed2180)
+    _pinned('IMPACT', 0x46a6370)
+    _pinned('SLOT_LOCAL', 0x64df830)
+    _pinned('SLOT_DECIMALS', 0x64df848)
+    _pinned('SLOT_BOUNDS', 0x64df620)
+    _pinned('SLOT_ONCE', 0x64df9f0)
+    _pinned('LOC_LOCAL', 0x64768a8)
+    _pinned('LOC_DECIMALS', 0x6478258)
+    _pinned('LOC_BOUNDS', 0x6493b30)
+    _pinned('ONCE_WORD', 0x64f01d8)
+    _pinned('ONCE_CLOSURE_A', 0x63fe250)
+    _pinned('ONCE_CLOSURE_B', 0x63fe278)
+    _pinned('ONCE_CLOSURE_C', 0x64f01c0)
+    _pinned('MARK_BASE', 0x7700000000)
+    _pinned('OUT', 0x600000100)
+    _pinned('OUT_SENTINEL', (7740398493674204011, 7812738666512280684, 7885078839350357357))
+    _pinned('BOOK', 0x600000200)
+    _pinned('SELF', 0x600001000)
+    _pinned('SELF_SIZE', 0x170)
+    _pinned('META', 0x600001200)
+    _pinned('META_SIZE', 0x60)
+    _pinned('ROWS', 0x600001300)
+    _pinned('ARENA', 0x600002000)
+    _pinned('USED', 0x8000)
+    _pinned('SIDE_FIRST', 0xa8)
+    _pinned('SIDE_SECOND', 0xc8)
+    _pinned('T_ENTRIES', 0x8)
+    _pinned('T_COUNT', 0x10)
+    _pinned('T_HASH_A', 0x38)
+    _pinned('T_HASH_B', 0x40)
+    _pinned('T_DEFAULT', 0x148)
+    _pinned('T_ROOT', 0x150)
+    _pinned('T_HEIGHT', 0x158)
+    _pinned('T_FLAG', 0x168)
+    _pinned('M_ROWS', 0x8)
+    _pinned('M_COUNT', 0x10)
+    _pinned('M_DEX', 0x50)
+    _pinned('ROW_STRIDE', 0x20)
+    _pinned('ROW_DECIMALS', 0x1d)
+    _pinned('CONSTANTS', ((8107296, 'scale_table', 56),
+ (4560016, 'half', 8),
+ (4559904, 'negative_half', 8),
+ (4560024, 'hundred', 8),
+ (4558280, 'negative_one', 8),
+ (4544960, 'sign_mask', 16),
+ (4522368, 'abs_mask', 16),
+ (4543008, 'finite_limit', 16),
+ (4528480, 'half_pair', 16),
+ (4526608, 'convert_high_a', 16),
+ (4522352, 'convert_bias_a', 16),
+ (4548496, 'convert_low_mask', 16),
+ (4541888, 'convert_low_or', 16),
+ (4530224, 'convert_high_or', 16),
+ (4530240, 'convert_bias_b', 16)))
+    _pinned('VARIANTS', ('mid_minus_oracle_first',
+ 'hl_after_clamp',
+ 'hl_divide_skipped',
+ 'no_clamp',
+ 'clamp_wider',
+ 'oracle_zero_is_zero_premium',
+ 'decimals_unused',
+ 'flag_inverted',
+ 'binance_no_floor',
+ 'sides_swapped',
+ 'second_skipped_when_first_zero',
+ 'override_ignored',
+ 'override_zero_uses_default',
+ 'first_entry_only',
+ 'words_swapped',
+ 'none_clears_all_words',
+ 'dex_not_checked',
+ 'local_check_le',
+ 'decimals_limit_8',
+ 'hl_divisor_10',
+ 'oracle_signed',
+ 'mid_not_halved',
+ 'hl_only_ignored_on_binance',
+ 'once_always'))
+    _pinned('U64_SPECIAL', (0,
+ 1,
+ 2,
+ 3,
+ 999999,
+ 1000000,
+ 1000001,
+ 9007199254740991,
+ 9007199254740992,
+ 9007199254740993,
+ 9223372036854775807,
+ 9223372036854775808,
+ 9223372036854775809,
+ 18446744073709551615,
+ 12345678901234567,
+ 250000,
+ 5000000))
+
 def to_float(bits):
+    _pinned_constants()
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    _pinned_constants()
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1068,6 +1204,7 @@ def constant_bits(image):
 
 
 def scale_of(k, index):
+    _pinned_constants()
     if type(k) is not dict or type(index) is not int or not -6 <= index <= 6:
         raise ValueError('scale_of requires exact dict constants and int index in -6..6')
     if index < 0:
@@ -1079,12 +1216,14 @@ def scale_of(k, index):
 
 
 def one(k, name):
+    _pinned_constants()
     if type(k) is not dict or type(name) is not str or name not in k or type(k[name]) is not bytes or len(k[name]) < 8:
         raise ValueError('one requires exact dict constants and a known constant name')
     return to_float(int.from_bytes(k[name][:8], "little"))
 
 
 def word(k, name):
+    _pinned_constants()
     if type(k) is not dict or type(name) is not str or name not in k or type(k[name]) is not bytes or len(k[name]) < 8:
         raise ValueError('word requires exact dict constants and a known constant name')
     return int.from_bytes(k[name][:8], "little")
@@ -1105,6 +1244,7 @@ class Case:
 
 
 def hash_of(key):
+    _pinned_constants()
     if type(key) is not int:
         raise ValueError('hash_of requires exact int key')
     return (key * 0x9E3779B97F4A7C15 + 0x1234) & MASK[8]
@@ -1208,6 +1348,7 @@ def spec_premium(case, k, flags=frozenset()):
 
 
 def clamp_value(value, low, high, off):
+    _pinned_constants()
     if type(value) is not float or type(low) is not float or type(high) is not float or type(off) is not bool:
         raise ValueError('clamp_value requires exact float value/low/high and bool off')
     if off or value != value or abs(value) == math.inf:
