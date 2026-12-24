@@ -1,0 +1,749 @@
+RE-004-i3913-pair23-A-perp-volume
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source 979e2fa219541d989738686f494d3d5c00d0d557
+Darwin arm64 26.6.2, Rust 1.95.0 (59807616e), Cargo 1.95.0 (f2d3ce0bd), CARGO_BUILD_JOBS=1
+Staging and build directory names normalized below. No captured node execution.
+
+Baseline with regression test only. Expected failure
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test perp_volume_order
+   Compiling node115-fees v0.1.0 (src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.02s
+     Running tests/perp_volume_order.rs (target/debug/deps/perp_volume_order-31887efc1ca44c7c)
+
+running 1 test
+test extra_credit_precedes_every_scaler_failure ... FAILED
+
+failures:
+
+---- extra_credit_precedes_every_scaler_failure stdout ----
+
+thread 'extra_credit_precedes_every_scaler_failure' (144354807) panicked at tests/perp_volume_order.rs:70:5:
+case, extra actual/target, reports actual/target: [("first_GrossOverflow", 18446744073708625691, 18446744073709551615, 0, "1"), ("first_RebateOverflow", 18446744073708625691, 18446744073709551615, 0, "1"), ("first_PrimaryOverflow", 18446744073708625691, 18446744073709551615, 0, "1"), ("first_SecondaryTotalOverflow", 18446744073708625691, 18446744073709551615, 0, "1"), ("first_ProtocolOverflow", 18446744073708625691, 18446744073709551615, 0, "1")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    extra_credit_precedes_every_scaler_failure
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `--test perp_volume_order`
+
+Patched host tests
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test perp_volume_order --test perp_volume_writer --test perp_fill_trial_ledger_emulation --test window_shapes_emulation --test scale_table_emulation --test base_fee_cap --test integration
+   Compiling node115-fees v0.1.0 (src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 33s
+     Running tests/base_fee_cap.rs (target/debug/deps/base_fee_cap-9c78176f635e6b2c)
+
+running 2 tests
+test base_compares_integer_even_when_unit_scale_rounds_up ... ok
+test bypass_divides_original_integer_before_next_ten_thousand ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/integration.rs (target/debug/deps/integration-f8a1daa97837c25d)
+
+running 11 tests
+test fee_tiers_staking_referral_spot_and_builder_fees ... ok
+test fee_trial_referral_claim_and_builder_cap_match_node115 ... ok
+test fee_x100_scaler_and_credit_mode_match_0x46a6860_and_0x3c10000 ... ok
+test fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration ... ok
+test fee_credit_distribution_matches_node115_worked_examples ... ok
+test fee_credit_borrow_hooks_and_zero_semantics_match_node115 ... ok
+test fresh_referrer_code_starts_with_zero_bucket_quota ... ok
+test protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115 ... ok
+test schedule_monotonicity_and_microcrate_interop ... ok
+test volume_fold_and_open_order_cap_match_node115 ... ok
+test fill_fee_scaling_and_settlement_pipeline_match_0x44896f0 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/perp_fill_trial_ledger_emulation.rs (target/debug/deps/perp_fill_trial_ledger_emulation-9be8342e00e85498)
+
+running 3 tests
+test held_trial_surcharge_is_settled_by_the_daily_records ... ok
+test quote_cases_carry_the_trial_surcharge_into_t ... ok
+test settle_perp_fill_replays_the_interpreted_writer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/perp_volume_order.rs (target/debug/deps/perp_volume_order-31887efc1ca44c7c)
+
+running 1 test
+test extra_credit_precedes_every_scaler_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_volume_writer.rs (target/debug/deps/perp_volume_writer-a234e5abf2938302)
+
+running 1 test
+test volume_and_fee_effects_follow_target_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scale_table_emulation.rs (target/debug/deps/scale_table_emulation-baf063aad9741415)
+
+running 4 tests
+test every_tag_arm_is_covered_and_distinguished ... ok
+test scale_table_cases_match_interpreted_0x44896f0 ... ok
+test legacy_growth_arguments_are_a_nonzero_tag_entry ... ok
+test rule_mutants_are_refuted_by_the_vectors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/window_shapes_emulation.rs (target/debug/deps/window_shapes_emulation-6245134298b4889a)
+
+running 3 tests
+test every_representation_pair_is_covered ... ok
+test limit_mutants_are_refuted_by_the_vectors ... ok
+test window_cases_match_interpreted_0x44896f0 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Patched cross-target type check
+$ cargo +1.95.0 check --offline --locked --target x86_64-unknown-linux-gnu --manifest-path src/node115-fees/Cargo.toml --test perp_volume_order --test perp_volume_writer
+    Checking node115-open-interest-cap v0.1.0 (src/node115-open-interest-cap)
+    Checking node115-price-list-retain v0.1.0 (src/node115-price-list-retain)
+    Checking node115-daycount-date v0.1.0 (src/node115-daycount-date)
+    Checking node115-fee-point-classifier v0.1.0 (src/node115-fee-point-classifier)
+    Checking node115-spot-scalar-conversions v0.1.0 (src/node115-spot-scalar-conversions)
+    Checking node115-f64-decimal v0.1.0 (src/node115-f64-decimal)
+    Checking node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+    Checking node115-decimal96-conversion v0.1.0 (src/node115-decimal96-conversion)
+    Checking node115-spot-price-band v0.1.0 (src/node115-spot-price-band)
+    Checking node115-quantity-source v0.1.0 (src/node115-quantity-source)
+    Checking node115-five-significant-digits v0.1.0 (src/node115-five-significant-digits)
+    Checking node115-f64-powi-leaf v0.1.0 (src/node115-f64-powi-leaf)
+    Checking node115-three-digit-decimal v0.1.0 (src/node115-three-digit-decimal)
+    Checking node115-quantity-preparation-adapter v0.1.0 (src/node115-quantity-preparation-adapter)
+    Checking node115-u256-decimal-scale v0.1.0 (src/node115-u256-decimal-scale)
+    Checking node115-signed-scalar v0.1.0 (src/node115-signed-scalar)
+    Checking node115-assets v0.1.0 (src/node115-assets)
+    Checking node115-fee-failure-selection v0.1.0 (src/node115-fee-failure-selection)
+    Checking node115-fee-trial v0.1.0 (src/node115-fee-trial)
+    Checking node115-fee-map-iteration v0.1.0 (src/node115-fee-map-iteration)
+    Checking node115-fee-history-reward v0.1.0 (src/node115-fee-history-reward)
+    Checking node115-fee-rate-map-codec v0.1.0 (src/node115-fee-rate-map-codec)
+    Checking node115-fee-schedule-compose v0.1.0 (src/node115-fee-schedule-compose)
+    Checking node115-fees v0.1.0 (src/node115-fees)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.09s
+
+Follow-up at 235301406f18926c24928a38a6b54c74c360257e (fee sources also verified at e6b04c0624a464a157480899c1705ceb3c8857b5).
+Corrected writer with the old atomicity test. Expected failure
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test settle_fill_fee_atomicity
+   Compiling node115-open-interest-cap v0.1.0 (src/node115-open-interest-cap)
+   Compiling node115-price-list-retain v0.1.0 (src/node115-price-list-retain)
+   Compiling node115-quantity-source v0.1.0 (src/node115-quantity-source)
+   Compiling node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (src/node115-quantity-preparation-adapter)
+   Compiling node115-spot-price-band v0.1.0 (src/node115-spot-price-band)
+   Compiling node115-three-digit-decimal v0.1.0 (src/node115-three-digit-decimal)
+   Compiling node115-f64-powi-leaf v0.1.0 (src/node115-f64-powi-leaf)
+   Compiling node115-u256-decimal-scale v0.1.0 (src/node115-u256-decimal-scale)
+   Compiling node115-decimal96-conversion v0.1.0 (src/node115-decimal96-conversion)
+   Compiling node115-signed-scalar v0.1.0 (src/node115-signed-scalar)
+   Compiling node115-five-significant-digits v0.1.0 (src/node115-five-significant-digits)
+   Compiling node115-fee-point-classifier v0.1.0 (src/node115-fee-point-classifier)
+   Compiling node115-f64-decimal v0.1.0 (src/node115-f64-decimal)
+   Compiling node115-spot-scalar-conversions v0.1.0 (src/node115-spot-scalar-conversions)
+   Compiling node115-daycount-date v0.1.0 (src/node115-daycount-date)
+   Compiling node115-fee-trial v0.1.0 (src/node115-fee-trial)
+   Compiling node115-assets v0.1.0 (src/node115-assets)
+   Compiling node115-fee-failure-selection v0.1.0 (src/node115-fee-failure-selection)
+   Compiling node115-fee-rate-map-codec v0.1.0 (src/node115-fee-rate-map-codec)
+   Compiling node115-fee-schedule-compose v0.1.0 (src/node115-fee-schedule-compose)
+   Compiling node115-fee-history-reward v0.1.0 (src/node115-fee-history-reward)
+   Compiling node115-fee-map-iteration v0.1.0 (src/node115-fee-map-iteration)
+   Compiling node115-fees v0.1.0 (src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.44s
+     Running tests/settle_fill_fee_atomicity.rs (target/debug/deps/settle_fill_fee_atomicity-635d60af1fb5fb75)
+
+running 1 test
+test settle_fill_fee_leaves_ledger_and_sink_unchanged_on_scale_error ... FAILED
+
+failures:
+
+---- settle_fill_fee_leaves_ledger_and_sink_unchanged_on_scale_error stdout ----
+
+thread 'settle_fill_fee_leaves_ledger_and_sink_unchanged_on_scale_error' (149772849) panicked at tests/settle_fill_fee_atomicity.rs:22:5:
+assertion `left == right` failed
+  left: FeeLedger { primary_cells: {([17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17], 0): FeeCell { extra_credit: 500, credit: 0, primary_paid: 0, net_fee: 0, protocol_fee: 0 }}, secondary_credits: {} }
+ right: FeeLedger { primary_cells: {}, secondary_credits: {} }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    settle_fill_fee_leaves_ledger_and_sink_unchanged_on_scale_error
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test settle_fill_fee_atomicity`
+
+Independent fill scaling byte checks
+$ python3 -B -m unittest tests.test_fill_fee_scaling_115
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.504s
+
+OK
+
+Corrected writer and atomicity cases
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test settle_fill_fee_atomicity --test perp_volume_order --test perp_volume_writer
+   Compiling node115-fees v0.1.0 (src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.75s
+     Running tests/perp_volume_order.rs (target/debug/deps/perp_volume_order-e480ff28acf0ca44)
+
+running 1 test
+test extra_credit_precedes_every_scaler_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_volume_writer.rs (target/debug/deps/perp_volume_writer-69485d9256e8482e)
+
+running 1 test
+test volume_and_fee_effects_follow_target_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/settle_fill_fee_atomicity.rs (target/debug/deps/settle_fill_fee_atomicity-635d60af1fb5fb75)
+
+running 1 test
+test scale_error_keeps_the_earlier_credit_but_skips_distribution ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Library and integration tests
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --lib --tests
+   Compiling node115-fees v0.1.0 (src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 45s
+     Running unittests src/lib.rs (target/debug/deps/node115_fees-8c755d687de49227)
+
+running 45 tests
+volume overflow 0 at src/referral_volume.rs:145:21
+volume overflow 0 at src/referral_volume.rs:145:test daily_trial::tests::daily_selection_recomputes_stake_then_retains_through_end_date ... ok
+test cached_state::tests::both_exemptions_override_cached_rates_and_trial ... ok
+test cached_state::tests::absent_and_uninitialized_fall_back_but_cached_no_trial_keeps_scale ... ok
+21
+test cached_state::tests::tracker_and_return_offsets ... ok
+volume overflow 0test open_order_cap::tests::layout ... ok
+test daily_lanes::tests::empty_storage_still_subtracts_dates ... ok
+ at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rstest open_order_cap::tests::flat_cap_users ... ok
+test open_order_cap::tests::thresholds ... ok
+:114:29
+test daily_lanes::tests::wrapped_ring_and_tree_use_the_same_dates_and_lane_order ... ok
+test owned_scaling::tests::carries_split_allocation_through_each_active_combination ... ok
+test owned_scaling::tests::word_offsets_and_drop_stride ... ok
+test referral_total::tests::layout ... ok
+test referral_total::tests::wrapped_deque_visits_both_slices ... ok
+test referral_total::tests::sums_and_saturates_in_both_representations ... ok
+test rate_error::tests::scalar_never_converts_to_four_lanes ... ok
+test owned_scaling::tests::each_active_word_has_the_same_checked_boundary ... ok
+test referral_volume::tests::both_storage_modes_and_empty_users ... ok
+test referral_volume::tests::selector_offsets ... ok
+test referrer_entry::tests::quantity_precision_and_zero ... ok
+test referral_volume::tests::both_slices_and_carry_are_observable ... ok
+test reward_claim::tests::a_later_bad_exponent_keeps_prior_writes ... ok
+test reward_claim::tests::non_fitting_floor_and_zero_skip ... ok
+volume overflow 0 at src/stake_delta.rs:79:test reward_claim::tests::ring_and_tree_keep_order_through_vector_growth ... ok
+17
+volume overflow 0 at src/stake_delta.rs:79:17
+volume overflow 0 at src/stake_delta.rs:test reward_claim::tests::writer_offsets_and_missing_user ... ok
+79:17
+volume overflow 0 at src/stake_delta.rs:79:17
+volume overflow 0 at src/stake_delta.rs:79:17
+test reward_claim::tests::exact_floor_dust_carry_and_second_claim ... ok
+volume overflow 0 at src/stake_delta.rs:79test reward_rows::tests::deque_changes_span_without_revisiting_rows ... ok
+test reward_rows::tests::writer_layout ... ok
+:17
+volume overflow 0 at test reward_rows::tests::tree_visits_internal_keys_and_leaves_in_order ... ok
+test spot_index::hash::tests::frozen_original_return_words ... src/stake_delta.rsok:79:17
+
+test spot_index::tests::bypass_and_corruption ... ok
+test stake_delta::tests::fraction_cutoff_precedes_market_selection ... ok
+test stake_delta::tests::fraction_defaults_and_nonpositive_discounts ... ok
+test stake_delta::tests::missing_rows_use_unit_scale_and_system_addresses_have_no_stake ... volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:112:5
+ok
+test stake_delta::tests::nan_minimum_is_passed_and_an_empty_table_has_no_result ... ok
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0test stake_delta::tests::offsets ...  at src/volume_fold.rs:130:22
+ok
+test stake_delta::tests::tier_equality_and_scale ... ok
+volume overflow 0 at src/stake_delta.rs:79:test token_state::tests::empty_cell_and_empty_ledger ... ok
+test token_state::tests::zero_words_are_left_out ... 17
+ok
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22test spot_index::tests::chain ... ok
+test trial_rates::tests::length_is_in_bytes_and_reports_the_offending_string ... ok
+test trial_rates::tests::order_and_failure_precedence ... ok
+test volume_fold::tests::layout ... ok
+
+volume overflow test stake_delta::tests::volume_carry_does_not_change_the_result ... 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+ok
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:test volume_fold::tests::missing_rows_and_independent_carries_in_both_layouts ... ok
+22
+volume overflow 0 at src/volume_fold.rs:164:5
+test volume_fold::tests::seeded_paths_ignore_raw_total_but_preserve_its_carry ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/adversarial_115.rs (target/debug/deps/adversarial_115-16dd63454cd0ad1f)
+
+running 6 tests
+test builder_fee_registry_perp_and_spot_caps ... ok
+test credit_vs_extra_credit_zero_amount_cell_creation_divergence ... ok
+test fee_credit_mode_and_float_to_u64_clamping ... ok
+test distribute_secondary_1_01_cap_skip_exceeds_remaining_and_underflow_hooks ... ok
+test schedule_nan_divergence_between_raw_0x36e1b10_and_strict_validator ... ok
+test scale_x100_pre_cap_boundary_and_overflow_rejection ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/approve_builder_fee_emulation.rs (target/debug/deps/approve_builder_fee_emulation-1241a09c5a1aa84b)
+
+running 1 test
+test approve_builder_fee_capped_matches_interpreted_0x3c1a510_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/base_fee_cap.rs (target/debug/deps/base_fee_cap-75c555d7156c1875)
+
+running 2 tests
+test bypass_divides_original_integer_before_next_ten_thousand ... ok
+test base_compares_integer_even_when_unit_scale_rounds_up ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/builder_balance.rs (target/debug/deps/builder_balance-9bbbba62752106fb)
+
+running 2 tests
+test wrapped_and_ordered_saturate_in_visit_order ... ok
+test balance_precedes_count_and_uses_builder ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/daily_settlement_emulation.rs (target/debug/deps/daily_settlement_emulation-29c7553ee45fad53)
+
+running 2 tests
+test tag_two_never_touches_the_ledger_and_tag_bit_zero_decides_the_destination ... ok
+test rust_settlement_reproduces_the_interpreted_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/daily_trial_records_emulation.rs (target/debug/deps/daily_trial_records_emulation-c724d9d3a154c039)
+
+running 2 tests
+test daily_records_replay_the_interpreted_selection ... ok
+test trial_records_drive_the_daily_ledger_settlement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dex_gate.rs (target/debug/deps/dex_gate-4005bcb399a02c8b)
+
+running 2 tests
+test ordered_gate ... ok
+test vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_rate_triplets_emulation_115.rs (target/debug/deps/fee_rate_triplets_emulation_115-7136d5ac138210dd)
+
+running 2 tests
+test packed_naive_date_matches_115_leap_and_year_boundaries ... ok
+test emulated_115_fee_rate_triplets_vectors_match_rust_bit_for_bit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/indexed.rs (target/debug/deps/indexed-1f03ce6d6e3dcce9)
+
+running 5 tests
+test raw_headroom ... ok
+test singleton_keys ... ok
+test invalid_perp_bucket - should panic ... ok
+test indexed_and_empty ... ok
+test invalid_spot_bucket - should panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-121600a439237802)
+
+running 11 tests
+test fee_credit_borrow_hooks_and_zero_semantics_match_node115 ... ok
+test fee_tiers_staking_referral_spot_and_builder_fees ... ok
+test fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration ... ok
+test fee_x100_scaler_and_credit_mode_match_0x46a6860_and_0x3c10000 ... ok
+test fee_credit_distribution_matches_node115_worked_examples ... ok
+test fill_fee_scaling_and_settlement_pipeline_match_0x44896f0 ... ok
+test protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115 ... ok
+test schedule_monotonicity_and_microcrate_interop ... ok
+test volume_fold_and_open_order_cap_match_node115 ... ok
+test fee_trial_referral_claim_and_builder_cap_match_node115 ... ok
+test fresh_referrer_code_starts_with_zero_bucket_quota ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/linked_stake.rs (target/debug/deps/linked_stake-e400c969d3467bf7)
+
+running 4 tests
+test exclusion_missing_supply_and_zero_delegation_short_circuit ... ok
+test failed_collection_differs_from_empty_and_free_is_not_added ... ok
+test saturate_before_deduction_and_report_each_carry_even_with_zero_supply ... ok
+test linked_address_supplies_all_inputs_and_crosses_discount_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mapped_gate.rs (target/debug/deps/mapped_gate-714096ab095917c8)
+
+running 3 tests
+test corrupt_bucket - should panic ... ok
+test truncated_storage - should panic ... ok
+test mapped ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/middle.rs (target/debug/deps/middle-0f9eb7761af33684)
+
+running 2 tests
+test middle_gate ... ok
+test truncated_batch - should panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/open_order_cap_emulation.rs (target/debug/deps/open_order_cap_emulation-9ab69755bf241857)
+
+running 1 test
+test caps_match_the_interpreted_target_bodies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_fill_trial_ledger_emulation.rs (target/debug/deps/perp_fill_trial_ledger_emulation-d1901bf06c95e251)
+
+running 3 tests
+test quote_cases_carry_the_trial_surcharge_into_t ... ok
+test settle_perp_fill_replays_the_interpreted_writer ... ok
+test held_trial_surcharge_is_settled_by_the_daily_records ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/perp_volume_order.rs (target/debug/deps/perp_volume_order-e480ff28acf0ca44)
+
+running 1 test
+test extra_credit_precedes_every_scaler_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_volume_writer.rs (target/debug/deps/perp_volume_writer-69485d9256e8482e)
+
+running 1 test
+test volume_and_fee_effects_follow_target_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/probe.rs (target/debug/deps/probe-caa8d12ff045d7e5)
+
+running 3 tests
+test no_empty_control - should panic ... ok
+test corrupt_candidate - should panic ... ok
+test probe_layouts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rate_map.rs (target/debug/deps/rate_map-384874e6cb5356d9)
+
+running 2 tests
+test no_arithmetic_or_reordering_on_success ... ok
+test truncated_fourth_lane_keeps_the_reader_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/referral_ledger_emulation.rs (target/debug/deps/referral_ledger_emulation-9625cc78ffb9bad2)
+
+running 2 tests
+volume overflow 0 at src/referral_volume.rs:145:21
+volume overflow 0 at src/referral_volume.rs:145:21
+test referral_ledger_writers_match_the_interpreted_target ... ok
+volume overflow 0 at src/referral_volume.rs:145:21
+volume overflow 0 at src/referral_volume.rs:145:21
+volume overflow 0 at src/referral_volume.rs:145:21
+volume overflow 0 at src/referral_volume.rs:145:21
+test other_representation_limits_are_refuted ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/referral_rewards_scale_emulation.rs (target/debug/deps/referral_rewards_scale_emulation-77350f478e68c5c7)
+
+running 1 test
+test referral_rewards_and_scale_match_interpreted_target_bodies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/register_referrer_emulation.rs (target/debug/deps/register_referrer_emulation-495029881c578ce0)
+
+running 1 test
+test interpreted_target_vectors_replay_through_the_lifecycle_tracker ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/reward_claim_emulation.rs (target/debug/deps/reward_claim_emulation-94d42214bd7c8a04)
+
+running 4 tests
+test trial_surcharge_reaches_c_through_the_daily_record_and_the_claim ... ok
+volume overflow 0 at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rs:114:29
+test fee_users_claim_replays_every_word_and_report ... volume overflow 0 at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rs:ok114:29
+
+test claim_rewards_replays_the_interpreted_writer ... ok
+test every_claim_moves_u_into_c_once ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/scale_table_emulation.rs (target/debug/deps/scale_table_emulation-72571ba979b95bd3)
+
+running 4 tests
+test every_tag_arm_is_covered_and_distinguished ... ok
+test scale_table_cases_match_interpreted_0x44896f0 ... ok
+test rule_mutants_are_refuted_by_the_vectors ... ok
+test legacy_growth_arguments_are_a_nonzero_tag_entry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scaled_batch.rs (target/debug/deps/scaled_batch-eef81fb258abf0ae)
+
+running 1 test
+test scaled_batch_return_and_carries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/segments.rs (target/debug/deps/segments-3c22149042aac9d4)
+
+running 1 test
+test dispatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/settle_fill_fee_atomicity.rs (target/debug/deps/settle_fill_fee_atomicity-635d60af1fb5fb75)
+
+running 1 test
+test scale_error_keeps_the_earlier_credit_but_skips_distribution ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shared_maps.rs (target/debug/deps/shared_maps-de93bb5a747005f3)
+
+running 1 test
+test shared ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/solvency_binding.rs (target/debug/deps/solvency_binding-8296b4c53b27124f)
+
+running 3 tests
+test caller_duplicates_keep_for_both_sides ... ok
+test referral_before_stake_on_perp ... ok
+test referral_before_stake_on_spot ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_balance.rs (target/debug/deps/spot_balance-b29b89a926b28e9e)
+
+running 2 tests
+test selected_book_errors_keep_their_address ... ok
+test physical_account ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_base.rs (target/debug/deps/spot_base-ad513363c10a2968)
+
+running 3 tests
+test ordered_through_thresholds ... ok
+test truncated_ring - should panic ... ok
+test vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_books.rs (target/debug/deps/spot_books-8f6c140724afd7b4)
+
+running 1 test
+test paired_bridge_in_balance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_exclusion.rs (target/debug/deps/spot_exclusion-3f7715f4223209b3)
+
+running 2 tests
+test corrupt ... ok
+test paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/spot_fee_breakdown_115.rs (target/debug/deps/spot_fee_breakdown_115-e6090939c913fe02)
+
+running 3 tests
+test breakdown_bridges_cleanly_into_spot_fill_settlement ... ok
+test caller_group_rejects_malformed_active_tag_2 ... ok
+test emulated_115_spot_fee_breakdown_vectors_match_rust ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/spot_fill_writer_emulation.rs (target/debug/deps/spot_fill_writer_emulation-c9a6f424c8be5c57)
+
+running 3 tests
+test spot_records_reach_the_distributor_unscaled ... ok
+test classified_tokens_credit_both_sides_only_beyond_the_builder_amount ... ok
+test settle_spot_fill_replays_the_interpreted_writer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/spot_levels.rs (target/debug/deps/spot_levels-737b59315240acc1)
+
+running 2 tests
+test bad_backing ... ok
+test first_keys ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/spot_members.rs (target/debug/deps/spot_members-d5f131e3f6024948)
+
+running 2 tests
+test hash::tests::frozen_original_return_words ... ok
+test through_quote ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_ordered.rs (target/debug/deps/spot_ordered-8f51b8b54abdcdec)
+
+running 3 tests
+test empty_and_prefix ... ok
+test overstated_count - should panic ... ok
+test ordered_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_routes.rs (target/debug/deps/spot_routes-df3eb93bfd895f18)
+
+running 3 tests
+test through_balance_fold ... ok
+test bounds_follow_the_scan ... ok
+test routes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_valuation.rs (target/debug/deps/spot_valuation-0d6fcd76a936e3ac)
+
+running 2 tests
+test invalid_metadata ... ok
+test quotient_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/table_fold.rs (target/debug/deps/table_fold-46fc8cd66c866b9f)
+
+running 3 tests
+test candidate_at_length - should panic ... ok
+test table_matrix ... ok
+test initialized_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/table_hash.rs (target/debug/deps/table_hash-2425a22b7ccd7e2f)
+
+running 1 test
+test all_input_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tag_four.rs (target/debug/deps/tag_four-11288c1c9682a729)
+
+running 1 test
+test tag_four_thresholds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tier_selection.rs (target/debug/deps/tier_selection-84e3cf8fa7a8d147)
+
+running 18 tests
+test stake_discount_scales_positive_rates_only ... ok
+test scans_follow_the_interpreted_selection ... ok
+test min_blend_follows_the_native_nan_and_zero_order ... ok
+test standard_quote_edges ... ok
+test tier_perps_change_both_vip_total_and_maker_denominator ... ok
+test indexed_users_get_no_records_before_selection ... ok
+test trial_states_are_refused_and_nan_always_differs ... ok
+test accounts_double_spot_then_add_perps_and_sub_accounts ... ok
+test trials_are_stored_in_the_record_with_the_original_factor ... ok
+test mm_threshold_truncates_rounded_products_and_reaches_the_rebate ... ok
+test vip_floor_division_reaches_the_taker_and_maker_debits ... ok
+test special_users_use_zero_state_and_zero_rates ... ok
+test lifecycle_reader_returns_the_active_record_as_stored ... ok
+test tier_perps_filter_full_width_words_before_window_reads ... ok
+test volume_lanes_follow_the_interpreted_fill_writers ... ok
+test trial_gate_matches_the_interpreted_0x3c18390_cases ... ok
+test window_excludes_today_and_stops_after_day_fourteen ... ok
+test standard_perp_quotes_match_the_interpreted_netting_records ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/token_state_json_emulation.rs (target/debug/deps/token_state_json_emulation-02b925ac3af6970b)
+
+running 3 tests
+test every_word_has_its_own_key ... ok
+test a_wrong_key_order_is_refuted ... ok
+test rust_writers_reproduce_the_interpreted_outputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/traversal_return.rs (target/debug/deps/traversal_return-fd0703ecbc98b26f)
+
+running 2 tests
+test floor_failure_skips_its_traversal ... ok
+test both_tags_are_full_words_and_first_rejection_stops ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/window_shapes_emulation.rs (target/debug/deps/window_shapes_emulation-7b022f738ac50909)
+
+running 3 tests
+test limit_mutants_are_refuted_by_the_vectors ... ok
+test window_cases_match_interpreted_0x44896f0 ... ok
+test every_representation_pair_is_covered ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Patched Linux type check
+$ cargo +1.95.0 check --offline --locked --target x86_64-unknown-linux-gnu --manifest-path src/node115-fees/Cargo.toml --test settle_fill_fee_atomicity --test perp_volume_order --test perp_volume_writer
+    Blocking waiting for file lock on build directory
+    Checking node115-open-interest-cap v0.1.0 (src/node115-open-interest-cap)
+    Checking node115-price-list-retain v0.1.0 (src/node115-price-list-retain)
+    Checking node115-daycount-date v0.1.0 (src/node115-daycount-date)
+    Checking node115-u256-decimal-scale v0.1.0 (src/node115-u256-decimal-scale)
+    Checking node115-spot-price-band v0.1.0 (src/node115-spot-price-band)
+    Checking node115-signed-scalar v0.1.0 (src/node115-signed-scalar)
+    Checking node115-f64-powi-leaf v0.1.0 (src/node115-f64-powi-leaf)
+    Checking node115-quantity-source v0.1.0 (src/node115-quantity-source)
+    Checking node115-three-digit-decimal v0.1.0 (src/node115-three-digit-decimal)
+    Checking node115-fee-point-classifier v0.1.0 (src/node115-fee-point-classifier)
+    Checking node115-spot-scalar-conversions v0.1.0 (src/node115-spot-scalar-conversions)
+    Checking node115-decimal96-conversion v0.1.0 (src/node115-decimal96-conversion)
+    Checking node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+    Checking node115-f64-decimal v0.1.0 (src/node115-f64-decimal)
+    Checking node115-five-significant-digits v0.1.0 (src/node115-five-significant-digits)
+    Checking node115-quantity-preparation-adapter v0.1.0 (src/node115-quantity-preparation-adapter)
+    Checking node115-assets v0.1.0 (src/node115-assets)
+    Checking node115-fee-failure-selection v0.1.0 (src/node115-fee-failure-selection)
+    Checking node115-fee-trial v0.1.0 (src/node115-fee-trial)
+    Checking node115-fee-map-iteration v0.1.0 (src/node115-fee-map-iteration)
+    Checking node115-fee-schedule-compose v0.1.0 (src/node115-fee-schedule-compose)
+    Checking node115-fee-rate-map-codec v0.1.0 (src/node115-fee-rate-map-codec)
+    Checking node115-fee-history-reward v0.1.0 (src/node115-fee-history-reward)
+    Checking node115-fees v0.1.0 (src/node115-fees)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 12s

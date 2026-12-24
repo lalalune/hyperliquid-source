@@ -110,7 +110,7 @@ fn cli_parsing_and_node115_validators() {
     .unwrap_err();
     assert!(matches!(bad_bool, NodeError::Cli(_)));
 
-    let missing_chain = parse_args(&["serve-eth-rpc"]).unwrap_err();
+    let missing_chain = parse_args(&["run-non-validator"]).unwrap_err();
     assert!(missing_chain.to_string().contains("The chain is required"));
 }
 

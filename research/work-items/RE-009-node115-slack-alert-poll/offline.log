@@ -1,0 +1,42 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-009-node115-slack-alert-poll/build.sh   (final model, harness/src, codegen-units 4)
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x1383f0: 2742 B, 515 insns, 9 _Unwind_Resume, diff lines 270
+best copy: diff lines 270
+$ CGU=8 bash research/work-items/RE-009-node115-slack-alert-poll/build.sh
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x1645e0: 2742 B, 515 insns, 9 _Unwind_Resume, diff lines 270
+best copy: diff lines 270
+$ CGU=16 bash research/work-items/RE-009-node115-slack-alert-poll/build.sh
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x149be0: 2658 B, 476 insns, 2 _Unwind_Resume, diff lines 679
+rebuilt copy 0x165e60: 2672 B, 478 insns, 2 _Unwind_Resume, diff lines 681
+rebuilt copy 0x1729d0: 2997 B, 552 insns, 9 _Unwind_Resume, diff lines 593
+best copy: diff lines 593
+$ CGU=32 bash research/work-items/RE-009-node115-slack-alert-poll/build.sh
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x14eba0: 2658 B, 476 insns, 2 _Unwind_Resume, diff lines 679
+rebuilt copy 0x18cac0: 2672 B, 478 insns, 2 _Unwind_Resume, diff lines 681
+best copy: diff lines 679
+$ OPT=2 bash research/work-items/RE-009-node115-slack-alert-poll/build.sh
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x1301b0: 2689 B, 499 insns, 1 _Unwind_Resume, diff lines 452
+best copy: diff lines 452
+$ bash research/work-items/RE-009-node115-slack-alert-poll/build.sh research/work-items/RE-009-node115-slack-alert-poll/variants/b-positional-helper
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x136dd0: 2814 B, 524 insns, 9 _Unwind_Resume, diff lines 551
+best copy: diff lines 551
+$ bash research/work-items/RE-009-node115-slack-alert-poll/build.sh research/work-items/RE-009-node115-slack-alert-poll/variants/a-positional-from-secs
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x1146e0: 3134 B, 601 insns, 2 _Unwind_Resume, diff lines 660
+best copy: diff lines 660
+$ CGU=16 bash research/work-items/RE-009-node115-slack-alert-poll/build.sh research/work-items/RE-009-node115-slack-alert-poll/variants/a-positional-from-secs
+node 0x15a0890: 2628 B, 493 insns, 2 _Unwind_Resume
+rebuilt copy 0x1354d0: 3153 B, 590 insns, 2 _Unwind_Resume, diff lines 749
+rebuilt copy 0x152d30: 3170 B, 592 insns, 2 _Unwind_Resume, diff lines 751
+rebuilt copy 0x180390: 3445 B, 638 insns, 2 _Unwind_Resume, diff lines 737
+best copy: diff lines 737

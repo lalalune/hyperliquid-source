@@ -279,7 +279,7 @@ def main(packet):
         require(not directory.exists() or not any(directory.iterdir()), "the build directory must be new or empty")
         directory.mkdir(parents=True, exist_ok=True)
         if arguments.plain:
-            plan["builds"] = [dict(b, edit=plan["control_edit"], append={}) for b in plan["builds"]]
+            plan["builds"] = [dict(b, edit=b.get("control_edit", plan["control_edit"]), append={}) for b in plan["builds"]]
         EXPECT.update({int(k, 16): v for k, v in plan.get("expect_type", {}).items()})
         functions = [(b["name"], f) for b in plan["builds"] for f in compile_one(packet, b, directory)]
         records, data = make_records(image, search(image, functions, [int(a, 16) for a in plan["targets"]]))

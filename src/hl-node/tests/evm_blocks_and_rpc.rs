@@ -233,6 +233,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             max_priority_fee_per_gas: U256::from_u64(75_000_000),
             access_list: Vec::new(),
             hash: tx_b1_create_hash,
+            envelope: None,
         };
         // Rejected tx (wrong nonce 99): must be excluded from stored block/txs/receipts.
         let mut tx1_rejected = Transaction::legacy(
@@ -275,6 +276,7 @@ fn executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_r
             max_priority_fee_per_gas: U256::from_u64(80_000_000),
             access_list: Vec::new(),
             hash: tx_b2_emit_hash,
+            envelope: None,
         };
         // Reverted tx with default zero hash (verifies deterministic hash derivation + status 0x0).
         let tx2_1 = Transaction::legacy(
@@ -941,6 +943,8 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
 
     // 2. Missing blocks (0, 2, 99) on executed-block-only by-number methods MUST fail closed (-32603).
     for (method, rest) in [
+        ("eth_getBlockByNumber", ",false"),
+        ("eth_getBlockByNumber", ",true"),
         ("eth_getBlockTransactionCountByNumber", ""),
         ("eth_getTransactionByBlockNumberAndIndex", r#","0x0""#),
         ("eth_getBlockReceipts", ""),
@@ -1052,7 +1056,7 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
 
     server.stop();
 
-    // 7. Empty EVM block store: `[{}]` returns `[]`, but past-tip range fails closed with `-32602 "invalid block range"`.
+    // 7. The archive has no row even at the head. Both ranges are incomplete.
     let empty_dir = TempDir::new("empty-logs-bounds");
     let empty_engine = Arc::new(RwLock::new(
         NodeEngine::open_or_restore(ChainName::Local, &empty_dir.0).unwrap(),
@@ -1067,11 +1071,12 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
     )
     .unwrap();
     let empty_addr = empty_server.local_addr();
-    let ok_tip = post_rpc(
+    let missing_tip = post_rpc(
         empty_addr,
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{}]}"#,
     );
-    assert_eq!(ok_tip["result"], serde_json::json!([]));
+    assert_eq!(missing_tip["error"]["code"], -32602);
+    assert_eq!(missing_tip["error"]["message"], "invalid block range");
     let past_tip = post_rpc(
         empty_addr,
         r#"{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x99"}]}"#,

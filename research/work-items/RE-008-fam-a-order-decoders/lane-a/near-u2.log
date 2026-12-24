@@ -1,0 +1,14 @@
+0x1e8c2c0 #115 10509 B, no rebuilt function matches (inlined into its callers or not built)
+0x18d5760 #115 11458 B, rebuilt 11654 B, 2186 vs 2243 instructions, 307 differing runs, ratio 0.7324
+    rebuilt: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::oracle_hip3::SettledOutcomeHistory as serde_core::de::Deserialize>::deserialize::__Visitor>
+    replace #115 [75:76] ['movzx ebp, dil'] | rebuilt [75:76] ['movzx r15d, dil']
+    replace #115 [84:85] ['mov qword ptr [rsp + 0x350], rcx'] | rebuilt [84:85] ['mov qword ptr [rsp + 0x340], rcx']
+    replace #115 [86:88] ['mov qword ptr [rsp + 0x190], rcx', 'test ebp, ebp'] | rebuilt [86:88] ['mov qword ptr [rsp + 0xb0], rcx', 'test r15d, r15d']
+0x1eb84c0 #115 6281 B, no rebuilt function matches (inlined into its callers or not built)
+0x1f4b070 #115 4083 B, no rebuilt function matches (inlined into its callers or not built)
+codegen units (cgu number, size, function):
+    0 0x1d <alloc::raw_vec::RawVec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>> as core::ops::drop::Drop>::drop
+    0 0x3c <alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>> as core::ops::drop::Drop>::drop
+    0 0x64 <alloc::raw_vec::RawVec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>::grow_one
+    0 0x66 core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>
+    1 0x66 core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>>

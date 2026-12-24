@@ -2260,7 +2260,6 @@ impl NodeEngine {
             txs,
             output,
             |hash| self.evm_blocks.has_tx_hash_outside_block(hash, height),
-            |hash| self.evm_blocks.has_block_hash_outside_block(hash, height),
         );
         let block_hash = stored.hash;
         self.evm_blocks

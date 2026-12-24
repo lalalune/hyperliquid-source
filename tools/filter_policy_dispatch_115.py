@@ -415,7 +415,8 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     (+0x98); per library locks its mutex and queries its map for the type
     name through an inlined unordered_map find (hash path above 0x14
     entries, linear node walk below); the first candidate whose
-    Matches(name) holds wins. On exhaustion recurses into the parent
+    Matches(name) holds wins if its manager is non-null, else the walk
+    moves on to the next library. On exhaustion recurses into the parent
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
@@ -426,7 +427,12 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
                 continue
             for candidate in candidates:
                 if candidate.matches(name):
-                    return candidate.record.clone()
+                    # 0x613678f / 0x61367c5: a null manager is an empty
+                    # record, so the walk goes on to the next library
+                    # (0x61367d2), not to this library's next entry.
+                    if candidate.record.manager != 0:
+                        return candidate.record.clone()
+                    break
         reg = reg.parent
     return None
 
@@ -454,7 +460,17 @@ def dispatch(registry, name, out_slot, invokers,
     raw_slot = [None]
     message_slot = [""]
     raw = invokers[record.invoker](record, name, raw_slot, message_slot)
+    # 0x6136c2d..0x6136c42: manager op 3 destroys the cloned std::function
+    # record on both the raw == NULL error path (via 0x6136e50) and success.
+    record.destroy()
     if raw is None:
+        # 0x6136cd3..0x6136ce4: epilogue destroys any raw pointer left in
+        # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
+        if raw_slot[0] is not None:
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
         # 0x6136e50..0x6136e7b: the factory's string arg size (0x88(%rsp))
         # decides the message. Empty (None or "") -> "Could not load
         # FilterPolicy: <name>"; non-empty -> "<factory message>: <name>".
@@ -465,7 +481,6 @@ def dispatch(registry, name, out_slot, invokers,
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    record.destroy()  # manager op 3 (no-op for these lambdas)
     if raw_slot[0] is None:
         return (Status(K_INVALID_ARGUMENT,
                        status_message(

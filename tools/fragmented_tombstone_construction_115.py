@@ -111,7 +111,9 @@ class SharedPtr:
         """Copy-construct: bump the use count, return the new holder."""
         _require_fields('SharedPtr', '_count')
         if self.ctrl is None:
-            return SharedPtr(None, None, 0, 0)
+            # 0x5f314d7..0x5f314e7 / 0x5f31603..0x5f31618: store {ptr, ctrl}
+            # before testing ctrl; a null ctrl skips only the refcount bump.
+            return SharedPtr(self.ptr, None, 0, 0)
         # The bump is an `addl`: it wraps at 32 bits.
         return SharedPtr(self.ptr, self.ctrl,
                          (_count(self.use_count, "use_count") + 1)
@@ -389,10 +391,10 @@ def truncated_split_by_snapshot(inner_map, truncated_fields):
 
 def block_table_new_iterator(shared_list, icmp, snapshot, upper_bound):
     """BlockBasedTable::NewRangeTombstoneIterator 0x60fcee0: null list
-    -> null; else ctor List with seq = snapshot (or -1 when the
-    ReadOptions snapshot is absent), slice = ReadOptions+0x58,
-    arg6 = 0."""
-    _require_fields('MAX_SEQNUM', 'SharedPtr', 'ctor_list')
+    -> null; else ctor List with seq = snapshot (or 0x00ffffffffffffff
+    kMaxSequenceNumber via 0x60fcefe movabs when the ReadOptions snapshot
+    is absent), slice = ReadOptions+0x58, arg6 = 0."""
+    _require_fields('SPLIT_MAX_SEQNUM', 'SharedPtr', 'ctor_list')
     if shared_list is None:
         return None
     # A duck with ptr None is not the null shared_ptr<List>:
@@ -401,7 +403,8 @@ def block_table_new_iterator(shared_list, icmp, snapshot, upper_bound):
         raise ValueError("shared_list must be an exact SharedPtr")
     if shared_list.ptr is None:
         return None
-    seq = MAX_SEQNUM if snapshot is None else snapshot
+    # 0x60fcefe: movabs $0xffffffffffffff,%r13 when snapshot is null.
+    seq = SPLIT_MAX_SEQNUM if snapshot is None else snapshot
     return ctor_list(shared_list, icmp, seq, upper_bound, 0)
 
 
@@ -409,7 +412,8 @@ def compaction_new_iterator(frag_list, icmp):
     """CompactionRangeDelAggregator::NewIterator 0x5f29140: build a
     make_shared<FragmentedRangeTombstoneList> via the List ctor
     0x5f37410 from a TruncatedRangeDelMergingIter source (by contract),
-    then ctor List with seq = -1, slice = null, arg6 = 0."""
-    _require_fields('MAX_SEQNUM', 'SharedPtr', 'ctor_list')
+    then ctor List with seq = 0x00ffffffffffffff (0x5f293a3 movabs),
+    slice = null, arg6 = 0."""
+    _require_fields('SPLIT_MAX_SEQNUM', 'SharedPtr', 'ctor_list')
     shared = SharedPtr(frag_list, ctrl=id(frag_list), use_count=1)
-    return ctor_list(shared, icmp, MAX_SEQNUM, None, 0)
+    return ctor_list(shared, icmp, SPLIT_MAX_SEQNUM, None, 0)

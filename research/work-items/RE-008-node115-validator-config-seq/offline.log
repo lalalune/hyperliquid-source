@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 verify.py --build
+two clean builds agree, 658 compiled bytes
+0x1835d70 658 bytes, 630 equal outside 7 operands
+1 functions, 658 bytes; {'byte_flips_rejected': 658, 'omitted_operands_rejected': 7}
+$ python3 verify.py
+0x1835d70 658 bytes, 630 equal outside 7 operands
+1 functions, 658 bytes; {'byte_flips_rejected': 658, 'omitted_operands_rejected': 7}
+$ python3 sibling.py
+0x480e170 first 658 bytes: 566 differ outside the operands (FDE is 686 bytes)

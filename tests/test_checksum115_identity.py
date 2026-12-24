@@ -314,7 +314,7 @@ class CaseIdentityTests(unittest.TestCase):
         digest = m.case_aggregate(rows)
         self.assertEqual(len(digest), 64)
         for bad in ([(True, b'a')], [(2, [97])], [[2, b'a']],
-                    [(4, b'x' * 18)], 'cases'):
+                    [(4, memoryview(b'x' * 18))], 'cases'):
             with self.assertRaises(ValueError):
                 m.run_cases(bad, table)
         for bad in ([(1, b'a', True)], [(256, b'a', 0)],

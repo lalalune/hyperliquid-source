@@ -272,6 +272,27 @@ def test_post_callee_snapshot_refresh():
     assert alloc2.global_locked is False
 
 
+def test_refill_grow_smaller_than_size_wraps():
+    # 0x5f11f4d..0x5f11f63 / 0x5f11fc0: grow-refill performs no grow >= size
+    # check; remaining wraps mod 2**64 for both aligned and unaligned sizes.
+    snap = {"field40": 16, "snap_remaining": 0, "cur_end": 0,
+            "cur_remaining": 0, "member_940": 0, "member_counter": 0}
+    alloc = Allocator(field40=16, shift=0, shards=[Shard(0x1000, 0)])
+    alloc.next_block = 0x50000
+    res_aligned = alloc._refill_locked("grow", 24, alloc.shards[0], snap)
+    assert res_aligned == 0x50000
+    assert alloc.shards[0].cursor == 0x50018
+    assert alloc.shards[0].remaining == (16 - 24) & ((1 << 64) - 1)
+
+    alloc2 = Allocator(field40=16, shift=0, shards=[Shard(0x1000, 0)])
+    alloc2.next_block = 0x60000
+    res_unaligned = alloc2._refill_locked("grow", 25, alloc2.shards[0], snap)
+    expected_rem = (16 - 25) & ((1 << 64) - 1)
+    assert alloc2.shards[0].cursor == 0x60000
+    assert alloc2.shards[0].remaining == expected_rem
+    assert res_unaligned == (0x60000 + expected_rem) & ((1 << 64) - 1)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

@@ -1,4 +1,4 @@
-RE-007 · node #115 container drops: maps, vectors of enums, one shared value (12 functions)
+RE-007 · node #115 container drops: maps, vectors of enums, one shared value (13 functions)
 =========================================================================================
 
 - Component ID: node runtime, DEX registry, consensus and rust-core drop glue (issue 3929).
@@ -10,7 +10,7 @@ RE-007 · node #115 container drops: maps, vectors of enums, one shared value (1
   types. Partial, no gate change. Same method as
   [RE-007-node115-state-value-drops](../RE-007-node115-state-value-drops/).
 
-Registered (4,131 bytes)
+Registered (4,366 bytes)
 ------------------------
 
 | Address | Bytes | Probe type | Context |
@@ -22,6 +22,7 @@ Registered (4,131 bytes)
 | 0x282abb0 | 444 | `vec::IntoIter<(u64, Vec<E58>)>::drop` | `rows`, 4 units |
 | 0x59d1420 | 460 | the same | `rows`, 5 units |
 | 0x2306c20, 0x277d550, 0x2c93090 | 236 each | `(u64, Vec<E58>)` | `rows`, 4 units |
+| 0x2c91900 | 235 | `Vec<E58>` | `rows`, 4 units |
 | 0x562dc50, 0x59500c0, 0x5b18e20 | 236 each | the same | `rows`, 5 units |
 
 Observations
@@ -80,3 +81,16 @@ Owner correction (2026-12-23, issue 11390)
 The windows whose compiled items are defined in alloc (vec::IntoIter::drop at 0x282abb0 and 0x59d1420, Arc::drop_slow at 0x2ee4040) carry dependency rust-alloc, the crate that defines the
 item; the drop_in_place glue windows keep rust-core. packet.json and the shard changed only in that tag; bytes, extents,
 labels and components are unchanged. The rerun of packet.py --check after the change is appended to offline.log.
+
+Vec<E58> drop (2026-12-24, issue 11390)
+---------------------------------------
+
+0x2c91900 (235 bytes, `rust-core-p05` part list, whose nearest-label column called it a tokio `Rx` drop) is
+`drop_in_place::<Vec<E58>>` of the same 0x58-byte enum as the row drops above: it loops over the elements, calls the
+stand-in `n115_22fc050` for the `M` variant, frees the `String` of `S::A`, and its cleanup path calls the out-of-line
+`drop_in_place::<E58>`, whose node destination is 0x2304690 (registered by RE-002-node115-rust-core-drop-glue). The
+only change to the probe is one more kept item in probe/rows (`K_VEC`); the 12 earlier windows rebuild unchanged. The
+function has one caller, 0x2bf8a56, in an unregistered function before 0x2bf8ae0; owners.tsv gives the lead
+`component:dex-registry` (rule callers-first-party), so the window takes component dex-registry, dependency rust-core,
+like 0x282abb0. Logged in offline.log: 13 functions, 4,366 bytes, 3,922 raw-equal, 0 differences outside 125
+relocation fields.
