@@ -158,3 +158,58 @@ def test_pointer_fields_refuse_inexact_spellings():
         ("release", "r"), ("cond_destroy", 0)]
     assert run_teardown(None, None, 22, P(0), 0.0, S("a18")) == [
         ("cond_destroy_abort", 22)]
+
+
+import unittest as _unittest_2045
+def _pinned_constants_refused_2045():
+    # MASK64 rebound to the 32-bit mask masked a nonzero cell qword to
+    # zero and skipped terminate; MASK64 deleted was never read on the
+    # all-null arm.
+    import teardown_558f0_115 as mod
+    names = ('MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.teardown(None, 1 << 32, 0, None, None, None)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.teardown(None, 1 << 32, 0,
+                        None, None, None) == [
+        ('terminate',)]
+    assert mod.teardown(None, None, 0,
+                        None, None, None) == [
+        ('cond_destroy', 0)]
+    assert mod.teardown('r', 0, 0, 'a38', 'a28',
+                        'a18') == [
+        ('release', 'r'),
+        ('sized_delete', 'cell98', 8),
+        ('cond_destroy', 0), ('delete_array', '38'),
+        ('delete_array', '28'), ('delete_array', '18')]
+
+
+
+class PinnedConstantsRefused2045(_unittest_2045.TestCase):
+    def test_pinned_constants_refused_2045(self):
+        _pinned_constants_refused_2045()
