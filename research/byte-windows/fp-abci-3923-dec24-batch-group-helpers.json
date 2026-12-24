@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-3923-dec24-batch-groups-5b38500",
+   "target": "node115",
+   "component": "abci",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper over drained batch groups (0x20-byte rows): map of each group through its callback, collected in place",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95651072,
+   "end": 95652266,
+   "target_body_sha256": "6f4f9c0eff3964bfd5496a259600784fea60a56d45c0cf70cecfe62fbe66a2a7",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-batch-group-helpers/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-batch-group-helpers/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1194,
+    "body_sha256": "b340a65212faae61e8c391c3a4b394fab25300e33fdb8bb91551321c1607d2ce"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-batch-group-helpers/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-abci-3923-dec24-batch-groups-5b3a2d0",
+   "target": "node115",
+   "component": "abci",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper over drained batch groups (0x20-byte rows): map of each group through its callback, collected in place",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95658704,
+   "end": 95659898,
+   "target_body_sha256": "f95cf78fa4c50de81cfac5d4d438eafafa1bcf1476a409f6f46b966d62dd111f",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-batch-group-helpers/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-batch-group-helpers/bodies.bin",
+    "encoding": "binary",
+    "offset": 1194,
+    "length": 1194,
+    "body_sha256": "b340a65212faae61e8c391c3a4b394fab25300e33fdb8bb91551321c1607d2ce"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-batch-group-helpers/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
