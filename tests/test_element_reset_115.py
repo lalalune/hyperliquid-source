@@ -79,4 +79,64 @@ def main():
     check(obj["dword_0x00"] == 1 and obj["buf_0x08"] == bytearray(b"x"),
           "refused callback leaves object untouched")
     print(f"{CHECKS[0]} checks pass")
-if __name__=="__main__": main()
+
+def test_pinned_constants_refused_0915():
+    # MASK64 rebound to a 32-bit mask truncated live counts and tail
+    # qwords, read a heap pointer above 32 bits as null so its buffer
+    # was never deleted, and wrapped delete sizes early; deleted, the
+    # reset crashed raw. The name could be rebound or deleted unchecked.
+    import element_reset_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.element_reset({}, None)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    _obj = {
+        'dword_0x00': 1, 'buf_0x08': bytearray(b'x'),
+        'qword_0x10': 2, 'field_0x20': 3,
+        'buf_0x28': bytearray(b'y'), 'qword_0x30': 4,
+        'block_0x48': bytearray(0x38),
+        'array_0x80': {'elements': [
+            {'field': mod.string_field(mod.EMBEDDED, 'unread')}],
+            'live': 1},
+        'list_0xa8': {'head': None, 'field_0xb0': 0,
+                      'field_0xb8': 0, 'field_0xc0': 9},
+        'array_0xc8': {'elements': [], 'live': 0},
+        'array_0xe0': {'elements': [], 'live': 0},
+        'field_0xf8': 5, 'field_0x100': 0, 'field_0x110': 6,
+        'field_0x118': 0, 'field_0x128': 7, 'field_0x130': 8,
+        'field_0x134': 9, 'field_0x140': 10,
+        'buf_0x138': bytearray(b'z'), 'field_0x158': 11,
+        'field_0x15c': 12, 'field_0x168': 13,
+        'buf_0x160': bytearray(b'w'),
+    }
+    assert mod.element_reset(_obj, None) == {'deletes': [], 'node_calls': []}
+
+if __name__=="__main__":
+    test_pinned_constants_refused_0915()
+    main()
