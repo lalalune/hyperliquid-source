@@ -208,10 +208,28 @@ def pow10_scale_closed(reference):
     return 10 ** max(0, digits - 5)
 
 
+def _pinned(name, expected):
+    # DIV_MAGIC and DIV_SHIFT are the magic division by DIVISOR=10000
+    # the checked decomposition runs, MASK64 the qword width it wraps
+    # at, and ROUTINE the recorded routine address: rebound or deleted,
+    # another quotient passed as the recorded decomposition.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ROUTINE', 0x5a01110)
+    _pinned('DIVISOR', 0x2710)
+    _pinned('DIV_MAGIC', 0x346dc5d63886594b)
+    _pinned('DIV_SHIFT', 0x4b)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def divmod_10000(value):
     """The binary's magic division by 10000: the quotient is
     (value * 0x346dc5d63886594b) >> 75 over the 128-bit product,
     the remainder is value - quotient * 10000."""
+    _pinned_constants()
     x = _exact(value, 64, 'value')
     quotient = (x * DIV_MAGIC) >> DIV_SHIFT
     return quotient, x - quotient * DIVISOR
@@ -256,6 +274,7 @@ class ScaleObject:
 def pow10_scale_select(obj, value, reference):
     """Run the pinned behaviour. Returns the selected power of
     ten, or raises Panic on either non-returning exit."""
+    _pinned_constants()
     if obj is None:
         raise ValueError("null object pointer")
     # reference is consumed only by the final pow10_scale call,
