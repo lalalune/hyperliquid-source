@@ -153,8 +153,25 @@ def step_inv(state):
     return out & 0xFFFFFFFF
 
 
+def _pinned(name, expected):
+    # POLY is the reflected CRC32C polynomial every bit step xors in,
+    # and TABLES/FUNCTION_START/FUNCTION_END pin the recorded power-
+    # table and routine extents: rebound or deleted, another polynomial
+    # passed as the recorded combine.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('POLY', 0x82f63b78)
+    _pinned('TABLES', (('POW', 9948640, 256),))
+    _pinned('FUNCTION_START', 0x61c2600)
+    _pinned('FUNCTION_END', 0x61c26c9)
+
 def advance(state, nbytes):
     """Raw state after feeding nbytes zero bytes (bit-by-bit reference)."""
+    _pinned_constants()
     for _ in range(8 * nbytes):
         state = step(state)
     return state & 0xFFFFFFFF
@@ -234,6 +251,7 @@ def crc32c_combine(crc1, crc2, n, table):
     position i multiplies the state by table entry i (advance by
     32 * 2**i zero bits). The result is crc2 xored with the advanced crc1.
     """
+    _pinned_constants()
     if type(crc1) is not int or type(crc2) is not int:
         raise ValueError('crc1/crc2 must be exact u32 ints')
     if type(n) is not int:
@@ -263,6 +281,7 @@ def crc32c_combine_reference(crc1, crc2, n):
     all, aliasing n = 0 -- and n = 1 << 64 looped 8 * 2**64 times
     instead of wrapping to 0 as the combine does.
     """
+    _pinned_constants()
     if type(crc1) is not int or type(crc2) is not int or type(n) is not int:
         raise ValueError('crc1/crc2/len must be exact ints')
     return (crc2 ^ advance(crc1 & 0xFFFFFFFF,
