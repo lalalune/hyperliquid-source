@@ -21,15 +21,16 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 
 ## Result
 
-| Fees windows (set A, 408) | Windows | FDE function bytes |
+| Fees windows (set A, 421 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
-| Bulk comparison, unwind record equal | 264 | 254,645 |
-| This packet, unwind record equal | 116 | 122,451 |
+| Bulk comparison, unwind record equal | 263 | 253,576 |
+| This packet, unwind record equal | 130 | 166,247 |
 | This packet, equal except end-of-object padding | 4 | 4,375 |
-| Not bound to a compiled function | 24 | 22,147 |
+| Not bound to a compiled function | 24 | 22,605 |
 
-So 384 of 408 compared fees windows (380 equal, 4 padding-only) now have a compared unwind record. No bound window
-differs in the call-frame program, CIE, personality, LSDA or call-site ranges.
+So 397 of 421 compared fees windows (393 equal, 4 padding-only) now have a compared unwind record. No bound window
+differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
+of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
 [offline.log](offline.log).
 
@@ -46,16 +47,28 @@ binding rule is unchanged: complete code equal outside relocation fields. This b
 padding-only) and turned two padding-only results into equal ones (`0x3028a30`, `0x3f3b5c0`, now also bound from
 tracker-drop). The third part of offline.log has every command and its output.
 
+Fourth part (Dec 24): 15 fees windows registered after the third part had no row. `unwind.py --new` limits
+`--build`, `--objects` and `--report` to windows without a row or with a not-bound row, and keeps the other rows.
+`--build --new` built the four Cargo harnesses of their packets; [collect4.sh](collect4.sh) runs the own build
+scripts of nine more packet builds (state sequence writers at three settings, row prelink, tracker readers, user
+parent, referral sequence, update triplets, schedule acceptance) and feeds their objects. 14 of the 15 are equal:
+`0x220f5b0` `0x224f760` `0x5279c20` `0x52c45b0` (state sequence writers), `0x273ab80`, `0x28b6ee0` `0x3c1bd60`,
+`0x2f932a0` (FeeTracker visit_seq, second copy, from the tracker-readers build), `0x36a1c20` (FeeSchedule::is_valid),
+`0x3c1dc70`, `0x413d530`, and the three `Exchange::fee_updates` copies `0x2beafb0` `0x54c2af0` `0x54c4510`.
+`0x28b6160` (exact copy of DayRates `0x5497eb0`) is not bound. `0x5ab80d0` left fees set A (re-owned) and its row
+is gone; the bulk set also holds one fees window fewer than on Dec 23. The fourth part of offline.log has the
+commands and output, including a first report that wrongly kept four earlier not-bound rows (fixed in unwind.py
+before the final report).
+
 The 24 open windows:
 
-- 6 are extent mismatches in the catalogue (`0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50`, `0x5497eb0`,
-  `0x5499f70`); no compiled body has their size.
+- 6 have no compiled body bound by this ledger: `0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50` (extent
+  mismatches in the catalogue), `0x5497eb0` DayRates and `0x5499f70` DayParent (their packets match them with
+  rustc-direct builds that were not fed here).
 - `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
 - 17 have no compiled source in the repository (placed.bin, placed-operand copies or archived objects):
-  `0x24a5b60` `0x27586c0` `0x2898e50` `0x28b7cf0` `0x294bcd0` `0x2a8aa70` `0x3674da0` `0x36752b0` `0x3c17fc0`
-  `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x4d766d0` `0x4d77590` `0x5ab7f60` `0x5ab80d0`.
-  The archived-object builds (RE-001-i3913-fees-expecting-and-business-refs rebuild.py, wave1 debug census
-  verify.py) wrote no object in this checkout.
+  `0x24a5b60` `0x27586c0` `0x2898e50` `0x28b6160` `0x28b7cf0` `0x294bcd0` `0x2a8aa70` `0x3674da0` `0x36752b0`
+  `0x3c17fc0` `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x4d766d0` `0x4d77590` `0x5ab7f60`.
 
 ## Limits
 
@@ -72,7 +85,8 @@ python3 -B $p/unwind.py --plan
 python3 -B $p/unwind.py --build     (about 12 minutes at CARGO_BUILD_JOBS=3)
 python3 -B $p/unwind.py --objects NAME DIR   (packet builds, see offline.log)
 bash $p/collect.sh                          (third part, about 45 minutes)
-python3 -B $p/unwind.py --report
+python3 -B $p/unwind.py --build --new; bash $p/collect4.sh   (fourth part, about 40 minutes)
+python3 -B $p/unwind.py --report [--new]
 python3 -B $p/unwind.py --check     (no compiler)
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
