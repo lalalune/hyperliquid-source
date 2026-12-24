@@ -48,7 +48,8 @@ def test_builder_layout():
     check("reserved +0xa0 zero", rec["+0xa0"] == 0)
     check("type is 22", rec["+0xa8"] == 22)
     check("verification field", rec["+0xac"] == 2)
-    check("flags field", rec["+0xb0"] == 0x1100)
+    # 0x6083a99 or $0x4,%ch sets 0x400 before the +0xb0 store.
+    check("flags field", rec["+0xb0"] == 0x1500)
     # The +0x04 padding dword is never written by the builder or
     # the copy helper, so it is absent from the model.
     check("padding +0x04 unwritten", "+0x04" not in rec)
@@ -57,7 +58,11 @@ def test_builder_layout():
     rec2 = m.build_record(0xC0, 2, 0)
     check("offset varies", rec2["+0x00"] == 0xC0)
     check("verification varies", rec2["+0xac"] == 2)
-    check("flags vary", rec2["+0xb0"] == 0)
+    check("flags vary", rec2["+0xb0"] == 0x400)
+    check("kShared already set is unchanged",
+          m.build_record(0, 0, 0x400)["+0xb0"] == 0x400)
+    check("wide flags read as a dword",
+          m.build_record(0, 0, 1 << 32)["+0xb0"] == 0x400)
     check("hooks fixed", rec2["+0x18"] == 0x607D190
           and rec2["+0x20"] == 0x60809E0 and rec2["+0xa8"] == 22)
 
@@ -95,7 +100,7 @@ def test_copy_record():
     check("copy leaves member 4 empty", out["+0x88"]["invoker"] is None)
     check("copy type", out["+0xa8"] == 22)
     check("copy verification", out["+0xac"] == 2)
-    check("copy flags", out["+0xb0"] == 0x1100)
+    check("copy flags", out["+0xb0"] == 0x1500)
     check("copy never writes padding", "+0x04" not in out)
 
 
@@ -109,7 +114,9 @@ def test_status_move():
     check("move moves state", dst.state == "new")
     check("move zeroes src subcode", src.subcode == 0)
     check("move nulls src state", src.state is None)
-    check("move keeps src code byte", src.code == 3)
+    # 0x5fcdf86 movb $0x0,(%rsi) clears the source code byte.
+    check("move zeroes src code byte", src.code == 0)
+    check("moved-from status is empty", src.is_empty())
     # Self-move is a no-op.
     self_status = m.Status(code=5, subcode=6, state="keep")
     m.status_move(self_status, self_status)

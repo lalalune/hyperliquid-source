@@ -149,4 +149,6 @@ fn main() {
     black_box(FileModTimeTracker::<ValidatorConfig>::reload_if_changed as fn(&mut _) -> _);
     black_box(FileModTimeTracker::<GossipConfig>::reload_if_changed as fn(&mut _) -> _);
     black_box(FileModTimeTracker::<IpOverrides>::reload_if_changed as fn(&mut _) -> _);
+    black_box(FileModTimeTracker::<base::node_files::FirewallIps>::reload_if_changed as fn(&mut _) -> _);
+    black_box(FileModTimeTracker::<base::node_files::NodeConfig>::reload_if_changed as fn(&mut _) -> _);
 }

@@ -42,7 +42,7 @@ pub struct MarginState {
     /// Position +4 and +0x38. Keys use the same global asset IDs as funding.
     pub terms: BTreeMap<(Address, PerpAsset), PositionTerms>,
     /// Clearinghouse +0xa8, maintained on position creation or leverage change.
-    pub leverage_index: BTreeMap<Address, leverage_aggregate::User>,
+    pub leverage_index: leverage_aggregate::Users,
 }
 
 #[derive(Debug, PartialEq, Eq)]

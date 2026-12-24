@@ -1,0 +1,36 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "start": 89935040,
+      "end": 89937188,
+      "target_body_sha256": "d4fc8c8be7163c40e7761b0cb7be6e8dd94c539211f5adbf5ad29d2b4fa1f205",
+      "symbol": "register_spot",
+      "raw_equal_bytes": 196,
+      "source_offset": 0,
+      "source_length": 2166,
+      "source_body_sha256": "0c96c0a83f4f541363fb77f37c03e78f9872b639d0c84cc9d305d22fb67edb0f",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x1d8",
+      "built_frame": "0x218",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 409,
+          "built_instructions": 403,
+          "equal_instructions": 195
+        },
+        "registers_masked": {
+          "target_instructions": 409,
+          "built_instructions": 403,
+          "equal_instructions": 233
+        },
+        "registers_and_stack_masked": {
+          "target_instructions": 409,
+          "built_instructions": 403,
+          "equal_instructions": 302
+        }
+      }
+    }
+  ]
+}

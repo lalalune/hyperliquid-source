@@ -360,13 +360,21 @@ class ConfigOptions:
         # copied field.
         if not isinstance(env, Env):
             raise ValueError("env must be an Env pointer token")
-        if not isinstance(_field(registry, "ptr"), ObjectRegistry):
-            raise ValueError("registry ptr must be a registry token")
+        ptr = _field(registry, "ptr")
         cb = _field(registry, "cb")
-        if type(cb) is not ControlBlock:
-            raise ValueError("registry control block must be "
-                             "an exact ControlBlock")
-        use_count = _dword(_field(cb, "use_count"), "use count")
+        if cb is None:
+            # 0x60d28db: test %rax,%rax; je 0x60d28f4 skips use-count bump
+            # when copying a null shared_ptr control block.
+            if ptr is not None and not isinstance(ptr, ObjectRegistry):
+                raise ValueError("registry ptr must be a registry token")
+            use_count = None
+        else:
+            if not isinstance(ptr, ObjectRegistry):
+                raise ValueError("registry ptr must be a registry token")
+            if type(cb) is not ControlBlock:
+                raise ValueError("registry control block must be "
+                                 "an exact ControlBlock")
+            use_count = _dword(_field(cb, "use_count"), "use count")
         other = ConfigOptions.__new__(ConfigOptions)
         other.flag0, other.flag1, other.flag2, other.flag3, other.flag4 = \
             flags
@@ -376,10 +384,11 @@ class ConfigOptions:
         other.scalar2c = scalar2c
         other.scalar30 = scalar30
         other.env = env
-        other.registry = SharedPtr(registry.ptr, cb)
+        other.registry = SharedPtr(ptr, cb)
         other._destroyed = False
-        cb.use_count = (use_count + 1) & 0xFFFFFFFF
-        trace.append("copy registry: use-count bump")
+        if cb is not None:
+            cb.use_count = (use_count + 1) & 0xFFFFFFFF
+            trace.append("copy registry: use-count bump")
         return other
 
 
@@ -405,7 +414,9 @@ def bbtopen_gate(name_present, transform_present):
 
 def persist_scalar30(db_options_220):
     """Outer Persist: +0x30 keeps the 0x80000 default unless
-    DBOptions+0x220 is non-null, in which case it is overwritten."""
+    DBOptions+0x220 is nonzero (0x60d4a7a: test %rax,%rax; je 0x60d4a83),
+    in which case it is overwritten."""
     if db_options_220 is None:
         return SCALAR30_DEFAULT
-    return _exact(db_options_220, "DBOptions+0x220")
+    value = _exact(db_options_220, "DBOptions+0x220")
+    return SCALAR30_DEFAULT if value == 0 else value

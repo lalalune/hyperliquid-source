@@ -11,28 +11,34 @@
 
 | | Records | Windows | Bytes | Filled link-field bytes | Compiled bytes |
 |---|---:|---:|---:|---:|---:|
-| `.eh_frame`, registered | 89,973 | 23,246 | 4,683,400 | 831,928 | 3,851,472 |
-| `.gcc_except_table`, checked, not registered | 28,036 | (20,533) | 1,171,178 | 8 | 1,171,170 |
+| `.eh_frame`, registered | 102,463 | 26,241 | 5,465,900 | 954,552 | 4,511,348 |
+| `.gcc_except_table`, checked, not registered | 33,712 | (25,254) | 1,403,427 | 8 | 1,403,419 |
 
-From 57 of the 502 harnesses. Left out after extraction: none.
+From the 234 of 502 harness builds extracted so far. 27 records are left out after extraction because another packet registered their bytes.
 
 [summary.json](summary.json) has these numbers, per section and per owner. [records.tsv](records.tsv) has one line per record:
 its address, size, function, owner, and every filled field with its referent and its value in the object.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts every filled
-byte as an equal non-relocation byte. In `.eh_frame` these are 831,928 bytes of 4,683,400.
+byte as an equal non-relocation byte. In `.eh_frame` these are 954,552 bytes of 5,465,900.
 
 ## Linux rebuilds and registry growth
 
 All crate, file and RocksDB records were extracted from builds on the Linux x86-64 box. Many of them had first been
 compared on the arm64 Mac. A window counts only if the Linux build gives its record again; windows that no Linux build
-gave again are not registered. Of the windows assigned to the harnesses built so far, 382 are left out this way:
-- alt-action-serializers: 267 of 5,152;
+gave again are not registered. Of the windows assigned to the harnesses built so far, 299 are left out this way:
+- alt-action-serializers: 138 of 5,152;
 - the jemalloc probe: 44 of 598;
-- the EVM core writer decoders: 21, because the build found no Cargo.toml in the sparse checkout. It is tried again;
+- 72 whose builds failed and are tried again:
+  - 45 for the two direct-action-decoder harnesses, whose lock files need an update that `--locked` refuses;
+  - 21 for the EVM core writer decoders, whose build found no Cargo.toml in the sparse checkout;
+  - 6 for two kept builds with other unit counts (`@1`, `@3 apart=int`), which `extract.py` builds since this batch;
 - alt-l1map-rmp-visitors: 13;
-- 37 spread over 11 other harnesses. Five of them come from the 16-unit build of alt-l1map-ops, which failed for the
-  same reason and is tried again.
+- precompile-map-27fb8e0: 8;
+- 24 spread over 15 other harnesses.
+
+27 more records are left out because another packet already registered their bytes (`summary.json`, `left_out`).
+That packet's window keeps them, so the registry does not count them twice.
 
 The sysroot records were read from the x86-64 Linux rlibs of rustc 1.95.0. These rlibs are byte-identical on the two
 hosts; all 27 SHA-256 values were compared.
@@ -62,7 +68,7 @@ Symbol names are not used, because they hash the path of the checkout. For each 
 FDE, its CIE and its exception table, with the relocations inside them, as they are in the object.
 
 [register.py](register.py) takes those records for every function whose registered `.text` window still has the
-same extent. It leaves out the 302 records that differ only in padding, the records whose call-site ranges differ (13, and 6 since 599cfedc6d gave seven of them a kept build; those seven have no Linux extraction yet), and the
+same extent. It leaves out the 302 records that differ only in padding, the records whose call-site ranges differ. There were 13; since d55d4dbcdf, 3 remain, and the ten that were settled have no Linux extraction yet, and the
 1,351 functions with fewer than 8 code bytes outside relocation fields, as the comparison does. The FDE keeps its
 compiled bytes. Its link-time fields are computed from addresses and from the field's own place P in the node. All of
 them are PC-relative `sdata4`:
@@ -78,7 +84,7 @@ equal. In the object the CIE pointer holds the distance to the object's own CIE,
 
 L is read from the node's FDE, so the LSDA pointer only repeats the node. It is accepted only if the compiled table
 equals the node's table at L, byte for byte, with each type entry computed as D − P from the DW.ref slot D that the
-node's dynamic relocations name for the compiled entry's symbol. 3,299 of the 28,036 checked tables have contents
+node's dynamic relocations name for the compiled entry's symbol. 4,381 of the 33,712 checked tables have contents
 that occur nowhere else in `.gcc_except_table`.
 
 Adjacent FDEs form one window when their functions have the same owner, that is the component and dependency of
@@ -117,8 +123,10 @@ registry, then checks the following:
    - `docs/PROGRESS.md` is 42.6 MB with 149,477 lines, one per window.
 
    Every eligible FDE adds about 26,851 windows: +16% windows, +19 MB of shards, +15% byte-coverage and +18%
-   PROGRESS lines. The tables would add +16% windows again. The comparison loop costs 23–45 µs per data window.
-   Most of the cost is therefore the catalogue's size, not its run time.
+   PROGRESS lines. The tables would add +16% windows again. Before the fix of `compare_data` on main, each data window walked all
+   60,723 `.rela.dyn` slots, about 1.3 ms a window. load_coverage over this shard alone (23,246 windows) took 31 s on
+   the Mac, against 0.1 s without it. The fix probes only the window's own offsets. An earlier figure of 23–45 µs per
+   window had been measured with an empty relocation table and was wrong.
 
    The follow-up for when `tools/byte_progress.py` is free: a data window that lists its records, each with
    its own owner and range, so that one window covers a run of records across owners. Alternatively, a catalogue that

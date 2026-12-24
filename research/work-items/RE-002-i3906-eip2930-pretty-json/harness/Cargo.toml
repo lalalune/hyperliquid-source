@@ -9,12 +9,13 @@ publish = false
 alloy-consensus = { version = "=2.1.1", default-features = false, features = ["serde", "std"] }
 alloy-eips = { version = "=2.1.1", default-features = false, features = ["serde"] }
 alloy-primitives = { version = "=1.7.3", default-features = false, features = ["serde", "std"] }
+bw = { path = "bw" }
 jem_abi = { path = "jem" }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
 
 [workspace]
-members = ["jem"]
+members = ["jem", "bw"]
 
 [profile.release]
 opt-level = 3

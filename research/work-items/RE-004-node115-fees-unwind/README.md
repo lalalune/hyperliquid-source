@@ -24,11 +24,11 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 | Fees windows (set A, 420 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 263 | 253,576 |
-| This packet, unwind record equal | 132 | 167,889 |
+| This packet, unwind record equal | 141 | 173,303 |
 | This packet, equal except end-of-object padding | 5 | 5,582 |
-| Not bound to a compiled function | 20 | 19,529 |
+| Not bound to a compiled function | 11 | 14,115 |
 
-So 400 of 420 compared fees windows (395 equal, 5 padding-only) now have a compared unwind record. No bound window
+So 409 of 420 compared fees windows (404 equal, 5 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
 of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
@@ -62,13 +62,32 @@ is gone; the bulk set also holds one fees window fewer than on Dec 23. The fourt
 commands and output, including a first report that wrongly kept four earlier not-bound rows (fixed in unwind.py
 before the final report).
 
-The 20 open windows:
+Two more builds (Dec 24) bind seven windows that had no compiled body in this ledger: one release build of the
+RE-002-node115-trading-state-encoders harness (codegen units 16, save-temps, the default layout of its rebuild.py,
+built in a scratch target directory) binds the six volume serializers `0x27586c0` `0x2898e50` `0x3674da0`
+`0x36752b0` `0x4d766d0` `0x4d77590` (ScaledAndRawVlm / AddCrossScaledVlm, registered from
+RE-002-i3929-p12-trading-state-rematch), and the open-order-row crate plus `debit.rs` of
+RE-009-node115-abci-signer-debit (its own cargo command) binds `0x2a8aa70`. All seven are equal.
+
+Two rustc-direct packets bind the windows they model. lib_pic.rs of
+RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches (with its stubs.rs; the helpers are black_box stand-ins,
+so this is a projection, not original source) binds `0x294bcd0` FeeTracker::subaccounts_vlm_sum, and
+exchange_locus_wave6.rs of RE-009-i3923-abci-exchange-locus-wave6 binds `0x28b7cf0` FeeTracker rmp SerializeStruct.
+Both equal; the flags are those of the verify.py of each packet.
+
+The 11 open windows:
 
 - 4 are extent mismatches in the catalogue with no compiled body: `0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50`.
 - `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
-- 15 have no compiled source in the repository (placed.bin, placed-operand copies or archived objects):
-  `0x27586c0` `0x2898e50` `0x28b7cf0` `0x294bcd0` `0x2a8aa70` `0x3674da0` `0x36752b0`
-  `0x3c17fc0` `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x4d766d0` `0x4d77590` `0x5ab7f60`.
+- 6 have no compiled source in the repository that gives their body (placed.bin bodies or a committed hex body):
+  `0x3c17fc0` `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x5ab7f60`.
+  `0x5ab7f60` has a crate (`src/node115-fees/segments`), but the body of RE-004-i3913-b-segments is built with
+  `-Crelocation-model=static`. That build writes CIEs with absolute pointer encodings (the ledger refuses
+  personality encoding 0x3), while #115 uses encoding 0x1b (pcrel) for this FDE; the same crate built with the
+  default PIC model does not bind the body (its
+  `node115_fee_segments::sum` is 377 B; the #115 FDE is 363 B). So the registered body comes from a setting whose unwind records
+  cannot equal #115 (inference: #115 was not built with a static relocation model; the code match needs another
+  explanation). Commands in the last section of offline.log.
 
 ## Limits
 

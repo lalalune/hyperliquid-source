@@ -1,7 +1,7 @@
 //! Reconstruction of the EVM state commit into the LtHash tables (#115 0x38c3240).
 //! Built for its objects only; never run.
 use revm_context::primitives::{Address, B256, KECCAK_EMPTY, U256};
-use revm_context::state::{Account, AccountInfo, EvmState};
+use revm_context::state::EvmState;
 use std::sync::LazyLock;
 
 #[global_allocator]
@@ -38,20 +38,6 @@ pub mod lt {
     }
 }
 
-#[derive(PartialEq, Eq)]
-pub struct Record {
-    pub balance: U256,
-    pub code_hash: B256,
-    pub nonce: u64,
-}
-
-impl Record {
-    const EMPTY: Self = Self { balance: U256::ZERO, code_hash: KECCAK_EMPTY, nonce: 0 };
-    fn is_empty(&self) -> bool {
-        *self == Self::EMPTY
-    }
-}
-
 #[repr(C)]
 pub struct Db {
     pub head: [u64; 0x242],
@@ -63,14 +49,6 @@ impl Db {
     pub fn remove_account(&mut self, a: &Address) -> bool {
         std::hint::black_box((self as *mut Self, a)); false
     }
-    #[inline(never)]
-    pub fn put_account(&mut self, a: &Address, info: AccountInfo) -> Record {
-        let AccountInfo { balance, nonce, code_hash, code, .. } = info;
-        std::hint::black_box((self as *mut Self, a));
-        drop(std::hint::black_box(code));
-        Record { balance, code_hash, nonce }
-    }
-
     #[inline(never)]
     pub fn commit(&mut self, state: EvmState) {
         for (ref address, account) in state {
@@ -84,8 +62,8 @@ impl Db {
                 self.lt.remove_batch(prefix.as_slice());
                 continue;
             }
-            let Record { balance, code_hash, nonce } = self.put_account(address, account.info);
-            if !(balance.is_zero() && nonce == 0 && code_hash == KECCAK_EMPTY) {
+            let empty = is_empty_rec(hlstub::put_account(self as *mut Self as *mut (), address, account.info));
+            if !empty {
                 for (key, slot) in account.storage {
                     if !slot.is_changed() {
                         continue;
@@ -100,6 +78,12 @@ impl Db {
             }
         }
     }
+}
+
+#[inline]
+fn is_empty_rec(r: hlstub::Record) -> bool {
+    let hlstub::Record { balance, code_hash, nonce } = r;
+    balance.is_zero() && nonce == 0 && code_hash == KECCAK_EMPTY
 }
 
 fn main() {

@@ -79,10 +79,11 @@ SLOT_CONTRACTS = {
                     "when out == delegate, or (return 0) when the "
                     "delegate is null. Otherwise compare the "
                     "delegate's name with this object's name via "
-                    "slot 0x78; on mismatch rewrite the option name "
-                    "to \"id\" (0x441b15), then forward to "
-                    "Configurable's slot 0x18 (0x60996a0) when the "
-                    "value's +0x2c byte is > 2, else return 1.",
+                    "slot 0x78; on mismatch write \"id\" (0x441b15) "
+                    "to the mismatch string and return 0; on a "
+                    "match forward to Configurable's slot 0x18 "
+                    "(0x60996a0) when the value's +0x2c byte is "
+                    "> 2, else return 1.",
         "callees": ["0x60996a0", "slot 0x78 (delegate Name)"],
         "overrides": {"Configurable": 0x60996A0},
     },

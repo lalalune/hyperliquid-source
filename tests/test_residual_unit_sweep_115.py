@@ -85,5 +85,13 @@ class ServePoll(Shared.Packet, unittest.TestCase):
     name = "RE-012-node115-info-server-serve-poll"
 
 
+class RevFlag(Shared.Packet, unittest.TestCase):
+    name = "RE-002-node115-btree-search-rev-flag"
+
+
+class EvmKvsBatchWrite(Shared.Packet, unittest.TestCase):
+    name = "RE-012-node115-evm-kvs-batch-write"
+
+
 if __name__ == "__main__":
     unittest.main()

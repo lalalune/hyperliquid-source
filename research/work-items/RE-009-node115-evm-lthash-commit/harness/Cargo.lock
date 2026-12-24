@@ -930,8 +930,16 @@ name = "hl_evm_commit_115"
 version = "0.0.0"
 dependencies = [
  "bytes",
+ "hlstub",
  "revm-context",
  "tikv-jemallocator",
+]
+
+[[package]]
+name = "hlstub"
+version = "0.0.0"
+dependencies = [
+ "revm-context",
 ]
 
 [[package]]

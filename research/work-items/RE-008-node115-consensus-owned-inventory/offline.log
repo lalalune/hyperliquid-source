@@ -449,3 +449,48 @@ type-strings 1 10812 compared 0 raw 0
 counted 795 553309 compared 715 raw 180 normalized 535
 summary matches
 control foreign caller rejected
+
+== 2026-12-24 ~12:20 UTC, snapshot of the live registry at origin/main 57e7f24b09: inventory.py --write && total.py --write ==
+$ python3 inventory.py --write
+ancestors-elsewhere 24 16328
+base-instance 7 7049
+caller-only 45 40237
+callers-elsewhere 15 11558
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 15 29003
+library-instance 14 25365
+linked-elsewhere 1 2298
+other-source 14 91612
+owner-table 2 1546
+pool-literal 2 5726
+registered 731 341147
+source-path 28 161255
+std-inlined 1 5417
+type-strings 1 10812
+functions 913 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+$ python3 total.py --write
+emulated-entry 1 3397 compared 0 raw 0
+not-counted ancestors-elsewhere 24 16328 compared 0 raw 0
+not-counted base-instance 7 7049 compared 0 raw 0
+not-counted caller-only 5 4816 compared 0 raw 0
+not-counted callers-elsewhere 15 11558 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 10 9006 compared 0 raw 0
+not-counted lead-library 15 29003 compared 0 raw 0
+not-counted library-instance 14 25365 compared 0 raw 0
+not-counted linked-elsewhere 1 2298 compared 0 raw 0
+not-counted other-source 14 91612 compared 0 raw 0
+not-counted owner-table 2 1546 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 40 35421 compared 0 raw 0
+registered 731 341147 compared 725 raw 180
+source-path 28 161255 compared 0 raw 0
+std-inlined 1 5417 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 804 563175 compared 725 raw 180 normalized 545
+summary matches
+control foreign caller rejected

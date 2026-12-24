@@ -643,6 +643,13 @@ class Registry:
         self.entries.append(entry)
 
 
+def _is_null_manager(manager):
+    """The manager qword the find and the translator test for zero
+    (0x607676f, 0x607679e, 0x6076b69)."""
+    return manager is None or (type(manager) is int
+                               and manager & MASK64 == 0)
+
+
 class FoundFactory:
     """The 32-byte find result: {functor[16] +0x00, manager
     +0x10, creator +0x18}. manager None means not found."""
@@ -654,7 +661,7 @@ class FoundFactory:
 
     @property
     def found(self):
-        return _field(self, "manager") is not None
+        return not _is_null_manager(_field(self, "manager"))
 
 
 def find_factory(registry, name, type_key=TYPE_KEY):
@@ -663,7 +670,9 @@ def find_factory(registry, name, type_key=TYPE_KEY):
     look the type key up in the map; the first FactoryEntry whose
     pattern Matches the name wins and its functor is cloned
     (manager op 2, a no-op for the stateless lambda) into the
-    result. No match recurses into the parent; no parent at all
+    result. A matching entry whose manager is null leaves the
+    result empty and moves on to the next vector entry, without
+    trying the rest of this one. No match recurses into the parent; no parent at all
     returns a zeroed result (manager None)."""
     if registry is None:
         return FoundFactory()
@@ -677,6 +686,11 @@ def find_factory(registry, name, type_key=TYPE_KEY):
                     continue
                 for factory in factories:
                     if factory.matches(name):
+                        # 0x607676f/0x6076772: a null manager skips
+                        # the clone, so 0x607679e finds the result
+                        # empty and 0x60767ab steps the vector.
+                        if _is_null_manager(_field(factory, "manager")):
+                            break
                         # Clone the functor (op 2, no-op) into a
                         # fresh 16-byte slot; copy manager+creator.
                         manager_call(2, [None],
