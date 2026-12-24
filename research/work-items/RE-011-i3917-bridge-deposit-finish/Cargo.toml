@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "bridge-deposit-finish"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "probe.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+bridge = { path = "../../../src/bridge" }
+deposit-rows = { path = "rows" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16

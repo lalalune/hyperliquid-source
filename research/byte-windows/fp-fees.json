@@ -8380,18 +8380,25 @@
       "component": "fees",
       "start": 63003552,
       "end": 63006325,
-      "comparison_mode": "extent-mismatch",
       "label": "FeeTracker perpetual quote including trial, builder and referral",
       "target_body_sha256": "b0275edf64f53abdc324ad8c4fba79154245c891fa45fe3e9ea09b06ec48dab7",
-      "evidence": "research/work-items/RE-004-fees-perp-quote/census.json",
-      "source_kind": "Rust 1.95.0 indexed fee tracker",
-      "boundary_basis": "Full .eh_frame FDE versus full STT_FUNC",
+      "evidence": "research/work-items/RE-004-node115-fees-perp-quote-exact/census.json",
+      "source_kind": "first-party model rebuild (harness/fees/src/quote.rs; names inferred)",
+      "boundary_basis": "Complete node #115 .text FDE; rustc 1.95.0 ThinLTO function with equal unwind program and call sites",
       "source": {
-        "path": "research/work-items/RE-004-fees-perp-quote/bodies.bin",
+        "path": "research/work-items/RE-004-node115-fees-perp-quote-exact/bodies.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 2757,
-        "body_sha256": "8b4c41210fe4e57d08702532cd3b0325d264e214c6e3b1630bcaea6073470dcf"
+        "length": 2773,
+        "body_sha256": "f3ecd0708c48a147fda7d45ee67421596eb661a7244a6e6c7c1ccb25bd77c757"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-fees-perp-quote-exact/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
       }
     },
     {
@@ -8400,18 +8407,25 @@
       "component": "fees",
       "start": 63006336,
       "end": 63009680,
-      "comparison_mode": "extent-mismatch",
       "label": "FeeTracker spot quote and prior-rate branch",
       "target_body_sha256": "4d2d5136e5183e21be11c97f1321ab45aef95663b4a9228496f7577a535716a6",
-      "evidence": "research/work-items/RE-004-fees-spot-quote/census.json",
-      "source_kind": "Rust 1.95.0 indexed fee tracker",
-      "boundary_basis": "Full .eh_frame FDE versus full STT_FUNC",
+      "evidence": "research/work-items/RE-004-node115-fees-spot-quote-exact/census.json",
+      "source_kind": "first-party model rebuild (harness/fees/src/quote.rs; names inferred)",
+      "boundary_basis": "Complete node #115 .text FDE; rustc 1.95.0 ThinLTO function with equal unwind program and call sites",
       "source": {
-        "path": "research/work-items/RE-004-fees-spot-quote/bodies.bin",
+        "path": "research/work-items/RE-004-node115-fees-spot-quote-exact/bodies.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 3346,
-        "body_sha256": "6b0eb5f6d7ff36da8b70b6b70e63c022f8f1c337cd320d7b3876b08b30f3b45c"
+        "length": 3344,
+        "body_sha256": "eeb7c702fae08dfcc5433067a097352255c196f7ba1e44760e80625caddd86c2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-fees-spot-quote-exact/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
       }
     },
     {

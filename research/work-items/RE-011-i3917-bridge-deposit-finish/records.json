@@ -1,0 +1,244 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "-Csave-temps",
+    "-Crelocation-model=pie",
+    "-Cllvm-args=-import-instr-limit=40",
+    "--emit=obj"
+  ],
+  "records": [
+    {
+      "start": 72181376,
+      "end": 72182247,
+      "symbol": "finish_deposit",
+      "source_offset": 0,
+      "source_body_sha256": "c5b5cbdd223a2279feaec29bd94efd7282767d07eff097590dd96392e15a590f",
+      "target_sha256": "8c8bc482136ad0e11d85614ca2c35e062127249291b7e4a806a2ce648b60e888",
+      "relocations": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6bridge9small_map25SmallMap$LT$K$C$V$C$T$GT$5entry17h<path-hash>E",
+          "observed_destination": 63749040
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.<path-hash>.0",
+          "observed_destination": 8151629
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.<path-hash>.2",
+          "observed_destination": 105372784
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+          "observed_destination": 105772912
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h<path-hash>E",
+          "observed_destination": 72672256
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h<path-hash>E",
+          "observed_destination": 57738096
+        },
+        {
+          "offset": 563,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h<path-hash>E",
+          "observed_destination": 105785232
+        },
+        {
+          "offset": 678,
+          "width": 4,
+          "kind": 2,
+          "addend": 20,
+          "symbol": ".data._ZN21bridge_deposit_finish6FORCED17h<path-hash>E",
+          "observed_destination": 105841112
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.<path-hash>.0",
+          "observed_destination": 8151629
+        },
+        {
+          "offset": 725,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.<path-hash>.3",
+          "observed_destination": 105372808
+        },
+        {
+          "offset": 736,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+          "observed_destination": 105772912
+        },
+        {
+          "offset": 743,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN21bridge_deposit_finish6FORCED17h<path-hash>E",
+          "observed_destination": 105841088
+        },
+        {
+          "offset": 770,
+          "width": 4,
+          "kind": 2,
+          "addend": 20,
+          "symbol": ".data._ZN21bridge_deposit_finish6FORCED17h<path-hash>E",
+          "observed_destination": 105841112
+        },
+        {
+          "offset": 777,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.<path-hash>.4",
+          "observed_destination": 104850000
+        },
+        {
+          "offset": 784,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.<path-hash>.6",
+          "observed_destination": 104850040
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "observed_destination": 105773552
+        },
+        {
+          "offset": 843,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.<path-hash>.8",
+          "observed_destination": 105430336
+        },
+        {
+          "offset": 851,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "external_overflow",
+          "observed_destination": 105795240
+        }
+      ],
+      "comparison": {
+        "bytes": 871,
+        "raw_equal_bytes": 805,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 799,
+        "equal_non_relocation_bytes": 799,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          125,
+          126,
+          127,
+          128,
+          185,
+          186,
+          187,
+          188,
+          192,
+          193,
+          194,
+          195,
+          203,
+          204,
+          206,
+          325,
+          326,
+          327,
+          458,
+          459,
+          460,
+          461,
+          563,
+          564,
+          566,
+          678,
+          679,
+          680,
+          681,
+          718,
+          719,
+          720,
+          721,
+          725,
+          726,
+          727,
+          728,
+          736,
+          737,
+          739,
+          743,
+          744,
+          745,
+          746,
+          770,
+          771,
+          772,
+          773,
+          777,
+          778,
+          779,
+          780,
+          784,
+          785,
+          786,
+          787,
+          798,
+          799,
+          801,
+          843,
+          844,
+          845,
+          846,
+          851,
+          852,
+          854
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

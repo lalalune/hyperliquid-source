@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec24-w16-52e56d0",
+   "label": "rmp-serde 1.3.0 collect_seq over a vector of 4-byte node addresses, each written as a map with the key Ip (0x52e56d0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 86922960,
+   "end": 86923852,
+   "target_body_sha256": "d1a36b05810e9c147060ab379c7f7bb54c08ddd380f5aa3d3b2e7480e52fd58d",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave16/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 892,
+    "body_sha256": "158a2485c67cb1f64c964eb0b7ce10ad59952315486133c7f73023fa13eab82d"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave16/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave16/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "prefix": "node115-i3925-cv-",
+ "shard": "research/byte-windows/vaults-3925-dec24.json",
+ "windows": [
+  {
+   "start": "0x2bdd3b0",
+   "symbol": "i3925cv1a5state5State12create_vault",
+   "component": "vaults",
+   "label": "vaults createVault handler: name/amount gates, address derivation, caller-vault, dex and spot state checks, hand-off to the account wrapper (state layout +0x7c0) (RE-001-i3925 reconstruction)"
+  },
+  {
+   "start": "0x54a45a0",
+   "symbol": "i3925cw1a5state5State12create_vault",
+   "component": "vaults",
+   "label": "vaults createVault handler, second state layout (+0x1330) (RE-001-i3925 reconstruction)"
+  },
+  {
+   "start": "0x54a4cb0",
+   "symbol": "i3925cv1a5state5State12create_vault",
+   "component": "vaults",
+   "label": "vaults createVault handler, third instance (state layout +0x7c0, other callees) (RE-001-i3925 reconstruction)"
+  },
+  {
+   "start": "0x2c3c800",
+   "symbol": "i3925cv1a5state5State4with",
+   "component": "vaults",
+   "label": "vaults createVault account wrapper: class, 0x7b8/0x7b9/0x42af flag gates, rate check, DEX 0 preparation, the handler closure and the restoring move (RE-001-i3925 reconstruction)"
+  }
+ ]
+}
