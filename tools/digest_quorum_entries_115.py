@@ -127,7 +127,103 @@ FIXED = MappingProxyType({
 })
 
 
+
+def _pinned(name, expected):
+    # WRAPPER_A/B and PRODUCE_A/B are the step
+    # wrappers and their result producers, TAKE/
+    # TAKE2 the Vec builders, FILL_HELPER the
+    # retain pass, ENTRY_DROP/FIELD_DROP the drop
+    # glue, INSERT_DISPATCH/INSERT/MAP_INSERT the
+    # producer path, DISPATCHER_A its caller and
+    # FIXED the pinned instruction bytes bind()
+    # checks (the table is read-only, its name was
+    # not): rebound or deleted, the fixed-byte
+    # checks were skipped or another routine was
+    # censused or spelled in the evidence.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('WRAPPER_A', 0x5a04e40)
+    _pinned('WRAPPER_B', 0x5a06600)
+    _pinned('PRODUCE_A', 0x54897e0)
+    _pinned('PRODUCE_B', 0x5486720)
+    _pinned('TAKE', 0x5afa1f0)
+    _pinned('TAKE2', 0x5afa030)
+    _pinned('FILL_HELPER', 0x4de1d80)
+    _pinned('ENTRY_DROP', 0x5626ce0)
+    _pinned('FIELD_DROP', 0x5b0d830)
+    _pinned('INSERT_DISPATCH', 0x54cae80)
+    _pinned('INSERT', 0x5afa5d0)
+    _pinned('MAP_INSERT', 0x4dbe1e0)
+    _pinned('DISPATCHER_A', 0x538cd30)
+    _pinned('FIXED', MappingProxyType({94393760: '488dbc2460010000',
+ 94393776: 'e82b42a8ff',
+ 94393929: '488b9c2488010000',
+ 94393969: '488bb42480010000',
+ 94393990: '486bfb68',
+ 94399913: '488dbc2460010000',
+ 94399926: 'e865f9a7ff',
+ 88653549: '498db424983d0000',
+ 88653557: '4d8db424083f0000',
+ 88653565: '4c8dbc24c0000000',
+ 88653587: 'e8d8e26600',
+ 88653613: '498db424503e0000',
+ 88653643: 'e8e0e06600',
+ 88653849: '0f108424c0000000',
+ 88653857: '0f11442448',
+ 88653862: '488b8c24d0000000',
+ 88653870: '48894c2458',
+ 88654340: '488b842420050000',
+ 88654362: '488b542450',
+ 88654367: '488b4c2458',
+ 88654381: '48895020',
+ 88654385: '48894828',
+ 88640942: '488db508490000',
+ 88640949: '4c8db5784a0000',
+ 88640978: 'e819146700',
+ 88641007: '488db5c0490000',
+ 88641036: 'e81f126700',
+ 95396356: '488d7e60',
+ 95396360: '488b4678',
+ 95396366: '482de8030000',
+ 95396372: '480f43f0',
+ 95396448: 'e81b7b2eff',
+ 95396462: '410f104648',
+ 95396471: '49c7464800000000',
+ 95396479: '49c7465008000000',
+ 95396487: '49c7465800000000',
+ 95396528: '48837d9800',
+ 95396600: '496bcf68',
+ 95395912: '488b4678',
+ 95396000: 'e89b642eff',
+ 90336518: '4c8d6768',
+ 90336543: '486bf068',
+ 95475847: '488b7b08',
+ 95475851: '48c1e005',
+ 95475855: '488d3440',
+ 88909938: '488dbd08490000',
+ 88909960: 'e843fd6200',
+ 88911938: '488dbd983d0000',
+ 88911945: '488d95083f0000',
+ 88911960: 'e873f56200',
+ 88911970: '488dbd503e0000',
+ 88911992: 'e833f36200',
+ 95397594: '498d7760',
+ 95397611: 'e8f03a2cff',
+ 87629833: '31f6',
+ 87629835: 'e8708e1300',
+ 87629843: 'be01000000',
+ 87629856: 'be02000000',
+ 87629869: 'be03000000',
+ 82006312: '498d87983d0000',
+ 82006327: '498d87503e0000',
+ 88610303: '498d97983d0000'}))
+
+
 def bind(data, fdes):
+    _pinned_constants()
     # The image is the captured binary and the FDEs its frame extents:
     # a mutable image could change under the checks, and a torn FDE
     # record would crash inside frame() instead of being refused.
