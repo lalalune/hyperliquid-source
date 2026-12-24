@@ -322,5 +322,59 @@ def main():
     return 0
 
 
+
+
+import unittest as _unittest_1515
+def _pinned_constants_refused_1515():
+    # MASK64 rebound moved the qword width of the getter B-F field
+    # loads; the name deleted crashed raw.
+    import plain_field_getters_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.getter_b({'field788': {'field30': {'field1008': 7}}}, [None])
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    outer = {'field788': {
+        'field30': {'fieldb30': -42, 'field1008': 7},
+        'field8e8': {'fieldcd0': 8, 'fielda70': 9,
+                     'fielda78': 10},
+        'field928': 11}}
+    out = [None]
+    assert mod.getter_a(outer, out) == 1 and out[0] == -42
+    assert mod.getter_b(outer, out) == 1 and out[0] == 7
+    assert mod.getter_c(outer, out) == 1 and out[0] == 8
+    assert mod.getter_d(outer, out) == 1 and out[0] == 9
+    assert mod.getter_e(outer, out) == 1 and out[0] == 10
+    assert mod.getter_f(outer, out) == 1 and out[0] == 11
+
+
+class PinnedConstantsRefused1515(_unittest_1515.TestCase):
+    def test_pinned_constants_refused_1515(self):
+        _pinned_constants_refused_1515()
+
 if __name__ == "__main__":
     raise SystemExit(main())
