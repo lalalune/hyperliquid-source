@@ -1190,10 +1190,25 @@ impl EvmRpcServer {
         Ok(res.to_string())
     }
 
+    /// A call object is only valid on the chain its `chainId` names (alloy
+    /// `TransactionRequest.chain_id`, as `eth_chainId` reports it): a supplied
+    /// value for another chain is invalid params, not a call to execute here.
+    /// Absent/`null` leaves the node's chain implied.
+    fn validate_call_chain_id(&self, obj: &JsonVal) -> Result<(), RpcError> {
+        match obj.get_field("chainId") {
+            None | Some(JsonVal::Null) => Ok(()),
+            Some(value) if value.as_u64_strict() == Some(evm_chain_id_for(self.backend.chain)) => {
+                Ok(())
+            }
+            Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        }
+    }
+
     fn handle_eth_call(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
-        let Some(JsonVal::Object(_)) = params.first() else {
+        let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        self.validate_call_chain_id(obj)?;
         if let Some(blk) = params.get(1).filter(|blk| !matches!(blk, JsonVal::Null)) {
             let _ = self.backend.resolve_block_param(blk)?;
         }
@@ -1213,6 +1228,7 @@ impl EvmRpcServer {
         let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        self.validate_call_chain_id(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
