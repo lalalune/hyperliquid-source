@@ -265,5 +265,55 @@ def _run_all():
     return 0
 
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # PRIME64_1 rebound to 1 changed the merge seed and, the avalanche
+    # being bijective, the digest; PRIME32_1 deleted was never read
+    # below one full block.
+    import hash_seedless_61c2890_115 as mod
+    names = ('MASK', 'PRIME32_1', 'PRIME64_1', 'PRIME_MIX', 'INIT',
+             'SECRET',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.hash_seedless(bytes(241))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.PRIME64_1 = 1
+        try:
+            refused()
+        finally:
+            mod.PRIME64_1 = saved['PRIME64_1']
+        del mod.PRIME32_1
+        try:
+            refused()
+        finally:
+            mod.PRIME32_1 = saved['PRIME32_1']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.hash_seedless(bytes(241)) == \
+        0x77C5431D6B5B82A3
+    assert mod.hash_seedless(bytes(
+        (i * 31 + 241) & 0xFF for i in range(241))) == \
+        0xC88819340E98C88B
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     sys.exit(_run_all())
