@@ -139,6 +139,7 @@ ONCE_CONTROL = 0x65093A8
 REGISTER_FN = 0x62069F0
 REGISTER_MANAGER = 0x6201000
 REGISTER_INVOKER = 0x6200A30
+REGISTER_TYPEINFO = 0x64D9380
 CREATOR = 0x6208290
 CREATOR_COLD = 0x62080A4
 REGISTER_HELPER = 0x5FF8260  # pinned by PR #4028
@@ -388,19 +389,18 @@ class PatternEntry:
                     return -1
         return found + len(element)
 
-    def matches(self, name):
-        """Matcher per PR #3983 (str-match 0x61f8430 +
-        elem-match 0x61f8280): an empty +0x58 vector means
-        exact match only (flag not checked); otherwise the
-        query must start with the pattern, every element must
+    def _match_candidate(self, candidate, name):
+        """Per-candidate matcher 0x61f8430 + elem-match 0x61f8280:
+        an empty +0x58 vector means exact match only; otherwise
+        the query must start with candidate, every element must
         match in sequence, and the tail is decided by the last
         element's mode (2: reach the end; 3/4: remainder after
         an optional '-' is digits / digits with at most one '.'
         and at least one digit; 1: a non-empty remainder; 0:
         accept)."""
         if not self.elements:
-            return name == self.pattern
-        if not name.startswith(self.pattern):
+            return name == candidate
+        if not name.startswith(candidate):
             return False
         # Element 0 is governed by the initial mode 2; the mode
         # stored in element i governs element i+1 (elem-match
@@ -408,7 +408,7 @@ class PatternEntry:
         # mode 2 requires the element at pos, modes 0/1 find it
         # later (search from pos+1), and modes 3/4 additionally
         # require the gap to be digits / dotted digits.
-        pos = len(self.pattern)
+        pos = len(candidate)
         mode = 2
         for text, elem_mode in self.elements:
             pos = self._elem_match(pos, name, mode, text)
@@ -434,6 +434,19 @@ class PatternEntry:
             digits = tail.replace(".", "", 1)
             return digits.isascii() and digits.isdigit()
         return True
+
+    def matches(self, name):
+        """PatternEntry::Matches 0x61f8670: first checks the
+        primary pattern at +0x08 via 0x61f8430 (0x61f869a); on
+        a miss, walks the +0x30 sub_patterns vector
+        (0x61f86a3..0x61f86da) calling 0x61f8430 on each
+        alternate prefix and returning True on the first hit."""
+        if self._match_candidate(self.pattern, name):
+            return True
+        for sub in self.sub_patterns:
+            if self._match_candidate(sub, name):
+                return True
+        return False
 
 
 class FactoryEntry:
@@ -754,10 +767,7 @@ def register_ttl_objects(registry=None):
     library = ObjectLibrary(LIBRARY_NAME)
     registry.append_library(library)
     fn = StdFunction(CREATOR, REGISTER_MANAGER, REGISTER_INVOKER,
-                     "*Z18RegisterTtlObjectsEUlRKNSt7__cxx1112basic_"
-                     "stringIcSt11char_traitsIcESaIcEEEPSt10unique_"
-                     "ptrIN7rocksdb13MergeOperatorESt14default_"
-                     "deleteIS9_EEPS4_E_", target=_creator)
+                     REGISTER_TYPEINFO, target=_creator)
     fn.invoke(library, "")
     fn.destroy()
     return registry
