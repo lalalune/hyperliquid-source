@@ -545,5 +545,70 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+def _pinned_constants_refused_1215():
+    # M64 rebound truncated saturated prices, TAG_* rebound relabeled
+    # status outcomes, caps/FRACTION rebound moved the value gates,
+    # SYSTEM_USERS rebound changed exemptions, SLOT_* rebound stubbed
+    # other callees, layout/evaluator constants rebound shifted the
+    # harness, SHA256 rebound moved the identity; any name deleted
+    # crashed raw or passed unchecked.
+    import order_price_shape_115 as mod
+    names = ('SHA256', 'MASK', 'SIGN', 'STACK_MARK', 'STACK_TOP',
+             'STACK_SIZE', 'HEAP_BASE', 'HEAP_SIZE', 'RETURN_SENTINEL',
+             'POISON', 'STEP_LIMIT', 'MUTANT_STEP_LIMIT', 'OVERLAY_LOW',
+             'MARK_BASE', 'QUIET_BIT', 'INDEFINITE', 'GROUP1', 'SHIFTS',
+             'M64', 'H', 'STATE', 'MARKETS', 'ROWS', 'REQ', 'USER', 'OUT',
+             'HEAP_USED', 'MARKER', 'STRIDE', 'SLOT_EXEMPT', 'SLOT_AVAIL',
+             'SLOT_GATE', 'SLOT_BAND', 'SLOT_STAMP', 'SLOT_ROUND',
+             'SLOT_PANIC_A', 'SLOT_PANIC_B', 'PANIC_TEXTS', 'DROP_MARKET',
+             'DROP_SECOND', 'TAG_BLOCKED', 'TAG_REF_OK', 'TAG_STEP',
+             'TAG_FEE', 'TAG_CAP', 'TAG_BAND', 'TAG_VALUE', 'TAG_MIN',
+             'TAG_TIME', 'SYSTEM_USERS', 'MIN_NOTIONAL', 'NOTIONAL_CAP',
+             'SIZE_CAP', 'FRACTION', 'STATUS_NAMES', 'PRICES', 'SIZES',
+             'DELTAS', 'TICKS', 'AVAILS', 'ASSETS', 'TRIPLES', 'CONSTANTS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.saturate(1.5)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SYSTEM_USERS = ()
+        try:
+            refused()
+        finally:
+            mod.SYSTEM_USERS = saved['SYSTEM_USERS']
+        del mod.M64
+        try:
+            refused()
+        finally:
+            mod.M64 = saved['M64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.saturate(0.0) == 1
+    assert mod.saturate(1.5) == 2
+    assert mod.saturate(2.0 ** 64) == mod.M64
+    assert mod.round_away(0.5) == 1.0
+    assert mod.round_away(-0.5) == -1.0
+    assert mod.conv(1.5) == 2
+    assert mod.MIN_NOTIONAL == 9999999
+    assert mod.TAG_BLOCKED == 412
+    assert mod.FRACTION == 100000.0
+
+
+class PinnedConstantsRefused1215(unittest.TestCase):
+    def test_pinned_constants_refused_1215(self):
+        _pinned_constants_refused_1215()
+
 if __name__ == "__main__":
     unittest.main()
