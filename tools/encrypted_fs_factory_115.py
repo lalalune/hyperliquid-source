@@ -194,13 +194,41 @@ class OptionRecord:
                 | _exact(_field(self, "type"), "type", 0xFFFFFFFF))
 
 
+def _pinned(name, expected):
+    # OBJECT_SIZE/VTABLE_IMPL/VTABLE_WRAPPER/VTABLE_FS are the 0x40-byte
+    # object layout the factory 0x5ff6690 builds,
+    # GROUP_NAME/GROUP_MAP/TARGET_MAP the option groups it registers,
+    # CALLBACKS the record callback pair, MANAGER_TYPEINFO the lambda
+    # typeinfo manager_op stores, and MASK64 the pointer width null
+    # tests read at: rebound or deleted, the object carried substituted
+    # vtables, size and group registrations, or a live pointer above the
+    # rebound width read as null.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('OBJECT_SIZE', 0x40)
+    _pinned('VTABLE_IMPL', 0x64cfca0)
+    _pinned('VTABLE_WRAPPER', 0x64cf200)
+    _pinned('VTABLE_FS', 0x64cf008)
+    _pinned('GROUP_NAME', 'EncryptionProvider')
+    _pinned('GROUP_MAP', 0x6505300)
+    _pinned('TARGET_MAP', 0x65051e0)
+    _pinned('CALLBACKS', (100488288, 100496496))
+    _pinned('MANAGER_TYPEINFO', 0x64ceda8)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def build_target_record():
     """The 'target' record built by the static init 0x5feb760."""
+    _pinned_constants()
     return OptionRecord(offset=0, verification=1, flags=0x2000)
 
 
 def build_provider_record():
     """The 'provider' record built by the static init 0x5ff7c90."""
+    _pinned_constants()
     return OptionRecord(offset=0, verification=1, flags=0x0000)
 
 
@@ -284,6 +312,7 @@ def create_encrypted_fs(wrapped, cipher, out_slot):
     Returns (status_code, object): status 0 is kOk. The factory always
     returns kOk; the out slot holds the new object.
     """
+    _pinned_constants()
     obj = EncryptedFileSystemImpl(wrapped, cipher)
     out_slot.store(obj)
     return 0, obj
@@ -297,6 +326,7 @@ def create_registered_encrypted_fs(out_slot, error_string, fail=False):
     Status into the error string (via 0x61cfed0) and returns the
     out-slot contents (None here).
     """
+    _pinned_constants()
     if fail:
         error_string[0] = "Status(error)"
         return None
@@ -312,6 +342,7 @@ def manager_op(op, rdi_holder, rsi=None):
     """
     # The manager op is a dword: bool/float spellings of 0/1 must
     # not select a storing arm.
+    _pinned_constants()
     op = _exact(op, "manager op", 0xFFFFFFFF)
     if op in (0, 1):
         # The holder is the one-qword destination slot, modelled
