@@ -1,33 +1,16 @@
 $ git rev-parse HEAD
-2bcb8cb9001e4f5cfea52860f5d14341c9bb8465
+52e0d59c4936ee2545b9beb19437cdde18b7e3de
 Python 3.12.3
 Capstone 5.0.7
-GNU readelf (GNU Binutils for Ubuntu) 2.42
 GNU objdump (GNU Binutils for Ubuntu) 2.42
-$ sha256sum artifacts/node/115/hl-node research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv research/work-items/RE-001-node115-function-owners/owners.tsv.gz
+$ sha256sum (node, inventory.tsv, owners.tsv.gz)
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
-d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02  research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
+cbe07e3980c22ece63fbe36d1dd868645af16d69a5ec273ceb1d736322f1804b  research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
 37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  research/work-items/RE-001-node115-function-owners/owners.tsv.gz
 $ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py
-{"counted_functions": 2423, "distinct_targets": 2190, "by_class": {"counted": {"targets": 676, "bytes": 350864}, "registered": {"targets": 1443, "bytes": 1018874}, "unregistered": {"targets": 71, "bytes": 277373}}, "unregistered_by_inventory_set": {"library": {"targets": 35, "bytes": 166401}, "not listed": {"targets": 22, "bytes": 63742}, "open": {"targets": 14, "bytes": 47230}}, "unregistered_called_from_a_compared_window": {"targets": 63, "bytes": 235745}}
+{"counted_functions": 2388, "distinct_targets": 2279, "by_class": {"counted": {"targets": 651, "bytes": 407218}, "registered": {"targets": 1587, "bytes": 1176517}, "unregistered": {"targets": 41, "bytes": 113134}}, "unregistered_by_inventory_set": {"library": {"targets": 15, "bytes": 31008}, "not listed": {"targets": 16, "bytes": 55152}, "open": {"targets": 10, "bytes": 26974}}, "unregistered_called_from_a_compared_window": {"targets": 35, "bytes": 81463}}
 $ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/verify.py
-functions decoded 2423, call/jump/lea sites 7661, targets 2190, disagreements 0, class drift since written 0
+functions decoded 2388, call/jump/lea sites 8095, targets 2279, disagreements 0, class drift since written 0
 control drop caller of 0x14c3950: detected
 control drop caller of 0x141aa00: detected
 control move 0x141a8c0 by 1: detected
-$ python3 -B tools/run_tests.py --only tests/test_abci_call_target_closure_115.py
-
-[1/1] test_abci_call_target_closure_115.py
-test_binary_columns_reproduce (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_binary_columns_reproduce) ... ok
-test_classes_only_move_towards_registered (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
-test_committed_summary_matches_committed_table (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
-test_evm_writers_survive_reader_registration (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_evm_writers_survive_reader_registration) ... ok
-test_objdump_decode_agrees (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_objdump_decode_agrees) ... ok
-test_registered_extents_survive_inventory_changes (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_registered_extents_survive_inventory_changes) ... ok
-
-----------------------------------------------------------------------
-Ran 6 tests in 90.894s
-
-OK
-
-Isolated unittest discovery: 1 files attempted; 0 failed.

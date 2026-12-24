@@ -44,10 +44,10 @@ class AbciCallTargetClosureTests(unittest.TestCase):
     def test_binary_columns_reproduce(self):
         self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
                          [tuple(r[c] for c in COLS) for r in self.committed])
-        self.assertEqual(len(self.committed), 2190)
+        self.assertEqual(len(self.committed), 2279)
         summary = json.loads((CURRENT / "summary.json").read_text())
         self.assertEqual(summary["inventory_sha256"], hashlib.sha256(INVENTORY.read_bytes()).hexdigest())
-        self.assertEqual(summary["counted_functions"], 2423)
+        self.assertEqual(summary["counted_functions"], 2388)
 
     def test_classes_only_move_towards_registered(self):
         self.assertEqual([r["target_va"] for r in self.rows],

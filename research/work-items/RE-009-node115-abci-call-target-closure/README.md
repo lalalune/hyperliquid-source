@@ -9,7 +9,29 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
-## #17906 replay of the current inventory
+## Current inventory (2026-12-24, 2,388 functions)
+
+The [inventory rerun](../RE-009-node115-abci-function-inventory/README.md) of 2026-12-24 (`cbe07e39…`) changed the counted set:
+47 functions joined and 82 left. This packet was not rerun with it, so its tests failed until this refresh.
+
+| Class | Targets | Bytes |
+| --- | ---: | ---: |
+| counted | 651 | 407,218 |
+| registered | 1,587 | 1,176,517 |
+| unregistered | 41 | 113,134 |
+| **distinct targets, from 8,095 call, jump and lea sites** | **2,279** | |
+
+- Unregistered targets went from 71 to 41. 35 of them have a registered caller. The largest are `0x54897e0` (12,544 B) and `0x5486720`
+  (12,480 B), the two `exchange_end_block` candidates below.
+- 213 targets are new and 124 are gone. In the 2,066 common ones, 103 caller counts changed and no extent did.
+- All 2,108 registered rows of the 2,190-target table that this one replaces still have a window with the same extent and a matching
+  #115 body digest (checked once, at this refresh). That table is in git history before this change.
+- verify.py now gives objdump the bytes of one function at a time, six at once. Before, each call loaded all of `.text`. On every 40th
+  function (60) the edges of both ways are equal.
+
+[Current targets](current/targets.tsv), [summary](current/summary.json), [verification](current/offline.log).
+
+## #17906 replay of the 2,423-function inventory (2026-12-23)
 
 At `2bcb8cb9001e4f5cfea52860f5d14341c9bb8465`, comparing 2,423 callers with
 the historical table produced 77 GNU objdump disagreements. The original
@@ -19,7 +41,7 @@ The two input hashes below are SHA-256 of `inventory.tsv`.
 | Inventory source | SHA-256 | Callers | Direct call, jump and lea sites | Distinct targets |
 | --- | --- | ---: | ---: | ---: |
 | Original run at `5c2f6a5e060e13fc61456b93c251302e12211a3d` | `74bdc98be96fa82a97b6859d07072433ed9134eb2c3487835bd62e26ead11294` | 2,394 | 7,203 | 2,096 |
-| [Current inventory](../RE-009-node115-abci-function-inventory/inventory.tsv) | `d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02` | 2,423 | 7,661 | 2,190 |
+| Inventory of 2026-12-23 | `d2e7fc80e9f11fa7840a7629b8cf1eaf951304c9a7898fcfd5bb1c83813b2e02` | 2,423 | 7,661 | 2,190 |
 
 The counted set gained 47 functions and lost 18. All 131 new targets come
 from added callers, and all 37 removed targets were reached only from removed
@@ -28,9 +50,7 @@ extent stayed fixed. For example, adding `0x141a250` brings in the single
 caller of `0x141aa00`. Dropping `0x2754580` removes the only counted caller
 of `0x21fe880`.
 
-[Current targets](current/targets.tsv), [summary](current/summary.json) and
-[verification](current/offline.log) are separate from the historical files
-below. The current table has 676 counted, 1,443 registered and 71 unregistered
+The table of that run had 676 counted, 1,443 registered and 71 unregistered
 targets. Of the last group, 63 have a registered caller. The independent
 objdump check binds both the inventory and #115 ELF digests. It detects
 dropping either single caller at `0x14c3950` or `0x141aa00`, and a one-byte
