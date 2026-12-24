@@ -564,7 +564,7 @@
    "format": "Options.table_properties_collectors: %s",
    "offset": "0x138",
    "kind": "loop",
-   "notes": "vector at +0x138/+0x140; each element's vtable slot 0xa0 vs GOT 0x64edca8 (RELATIVE -> 0x60b1ea0), mismatch -> cold 0x60b64c0; Name() slot 0x70 joined with a separator via ostringstream; trailing separator trimmed via _M_replace; empty vector -> cold 0x60b72b0"
+   "notes": "vector at +0x138/+0x140; each element's vtable slot 0xa0 vs GOT 0x64edca8 (RELATIVE -> 0x60b1ea0), mismatch -> cold 0x60b64c0; each Name() slot 0x70 is followed by one ';' (0x3b at 0x60b5e06 / 0x60b6450) in an ostringstream; the whole buffer is copied via _M_replace, so the trailing ';' stays; empty vector -> cold 0x60b72b0"
   },
   {
    "line": 63,
