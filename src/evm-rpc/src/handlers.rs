@@ -627,9 +627,61 @@ impl EvmRpcServer {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
+            let mut owned_params: Vec<JsonVal> = Vec::new();
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                Some(JsonVal::Object(fields))
+                    if matches!(
+                        canonical_method,
+                        "eth_getBlockByNumber" | "eth_getBlockByHash"
+                    ) =>
+                {
+                    // Named parameters, like the single-argument block reads
+                    // below (`number` / `hash`) and the multi-field
+                    // `eth_feeHistory` map: retain the selector and the
+                    // optional full-transactions flag, skip unrelated keys,
+                    // and reject a repeated field. Reuse the typed
+                    // positional read, so a non-bool flag stays invalid.
+                    let selector_keys: &[&str] = if canonical_method == "eth_getBlockByNumber" {
+                        &["number", "block_number", "blockNumber"]
+                    } else {
+                        &["hash", "block_hash", "blockHash"]
+                    };
+                    let mut selector: Option<&JsonVal> = None;
+                    let mut full_txs: Option<&JsonVal> = None;
+                    for (name, value) in fields {
+                        let slot = if selector_keys.contains(&name.as_str()) {
+                            &mut selector
+                        } else if matches!(
+                            name.as_str(),
+                            "full" | "full_transactions" | "fullTransactions"
+                        ) {
+                            &mut full_txs
+                        } else {
+                            continue;
+                        };
+                        if slot.replace(value).is_some() {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            );
+                        }
+                    }
+                    let Some(selector) = selector else {
+                        return error_envelope(
+                            &id_json,
+                            JSONRPC_INVALID_PARAMS,
+                            MSG_INVALID_PARAMS,
+                        );
+                    };
+                    owned_params.push(selector.clone());
+                    if let Some(full_txs) = full_txs {
+                        owned_params.push(full_txs.clone());
+                    }
+                    &owned_params
+                }
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
