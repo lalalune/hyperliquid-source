@@ -76,7 +76,7 @@ masking linked addresses. Another 4.1 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,608 of 4,670 | 4,981 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **94%** | 249 of 252 | 169 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **93%** | 418 of 431 | 475 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 419 of 431 | 475 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **93%** | 6,436 of 6,619 | 5,113 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **92%** | 366 of 376 | 433 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 976 of 1,011 | 1,114 KB |
