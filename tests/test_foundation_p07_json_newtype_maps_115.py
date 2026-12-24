@@ -49,6 +49,11 @@ class FoundationP07JsonNewtypeMaps(unittest.TestCase):
         mine = PKT / "harness"
         changed = sorted(str(p.relative_to(mine)) for p in mine.rglob("*") if p.is_file()
                          and p.read_bytes() != (base / p.relative_to(mine)).read_bytes())
+        # p05 has since gained row types of its own in vecseq.rs; this packet's copy adds nothing to that file.
+        if "l/src/vecseq.rs" in changed:
+            theirs = iter((base / "l/src/vecseq.rs").read_text().splitlines())
+            self.assertTrue(all(line in theirs for line in (mine / "l/src/vecseq.rs").read_text().splitlines()))
+            changed.remove("l/src/vecseq.rs")
         self.assertEqual(changed, ["l/src/lib.rs", "l/src/oracle_hip3.rs", "l/src/votes.rs"])
         for name in ("StandingMap", "SubDeployerMap", "KeywordValues", "KeywordHints"):
             self.assertIn("pub struct " + name + "(pub L1Map<", "".join((mine / f).read_text() for f in changed))

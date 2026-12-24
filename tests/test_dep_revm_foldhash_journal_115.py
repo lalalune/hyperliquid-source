@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
+from registry_history import packet_row
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-foldhash-journal"
 spec = importlib.util.spec_from_file_location("revm_foldhash_journal", PACKET / "census.py")
@@ -25,7 +27,9 @@ class FoldhashJournalTests(unittest.TestCase):
     def test_population(self):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (7, 4196, 3943, 21, 3))
         self.assertEqual(len(self.doc["models"]), 6)
-        self.assertEqual(census.registered(), census.windows(self.doc))
+        shard = json.loads((ROOT / census.SHARD).read_text())
+        shard["windows"] = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
+        self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):
         for record in self.doc["records"]:
