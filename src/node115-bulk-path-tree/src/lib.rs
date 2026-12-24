@@ -268,3 +268,6 @@ pub fn replica_file<E>(
     let files = list(Listing::NonDirectories, directory).map_err(LookupError::Open)?;
     files.into_last_uncompressed().ok_or(LookupError::NoFile)
 }
+
+mod sample;
+pub use sample::{HeightError, replica_end_height};
