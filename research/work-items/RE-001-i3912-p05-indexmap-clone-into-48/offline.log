@@ -1,0 +1,31 @@
+$ git rev-parse origin/main
+fbbe72839b8c61e5e652081bfcf981c500a712f1
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cd research/work-items/RE-001-i3912-p05-indexmap-clone-into-48/harness && RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/c48p cargo +1.95.0 build --release --offline
+   Compiling equivalent v1.0.3 (~/w/action-wire-p05/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (~/w/action-wire-p05/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling indexmap v2.7.1 (~/w/action-wire-p05/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling aw_clone48 v0.0.0 (~/w/action-wire-p05/research/work-items/RE-001-i3912-p05-indexmap-clone-into-48/harness)
+    Finished `release` profile [optimized] target(s) in 4.41s
+$ nm -S --demangle $TMPDIR/c48p/release/aw_clone48 | grep -E "clone_into|clone_(tuple|named)"  (sizes in hex; the linked v0-free legacy names do not show K, V)
+0000000000013d50 0000000000000020 t aw_clone48::clone_named
+0000000000013d70 0000000000000020 t aw_clone48::clone_tuple
+00000000000135d0 000000000000019c t <[T] as alloc::slice::SpecCloneIntoVec<T,A>>::clone_into
+0000000000013770 00000000000001fd t <[T] as alloc::slice::SpecCloneIntoVec<T,A>>::clone_into
+$ objdump -d of the clone_into callees of clone_tuple / clone_named (which instance each one calls)
+clone_tuple -> IndexMapCore clone:
+13d7a:	call   13ba0 <_ZN85_$LT$indexmap..map..core..IndexMapCore$LT$K$C$V$GT$$u20$as$u20$core..clone..Clone$GT$5clone17had23666e0f834a5aE>
+clone_named -> IndexMapCore clone:
+13d5a:	call   139f0 <_ZN85_$LT$indexmap..map..core..IndexMapCore$LT$K$C$V$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h5eb42384f3886db5E>
+13d7a:	call   13ba0 <_ZN85_$LT$indexmap..map..core..IndexMapCore$LT$K$C$V$GT$$u20$as$u20$core..clone..Clone$GT$5clone17had23666e0f834a5aE>
+$ python3 research/work-items/RE-001-i3912-p05-indexmap-clone-into-48/clone48.py --write $TMPDIR/c48p/release/deps
+1 windows 412 bytes 408 raw-equal 1 bodies ['0x5b540a0'] {'registered': [], 'operand': [], 'other function': 43}
+$ python3 research/work-items/RE-001-i3912-p05-indexmap-clone-into-48/clone48.py --verify --rebuild $TMPDIR/c48q/release/deps  (second build, fresh target dir)
+rebuild reproduces 1 windows
+1 windows 412 bytes 408 raw-equal 1 bodies ['0x5b540a0'] {'registered': [], 'operand': [], 'other function': 43}
+$ diagnostic build with v0 symbol names, to tell the two clone_into instances apart: cd research/work-items/RE-001-i3912-p05-indexmap-clone-into-48/harness && RUSTFLAGS="-C symbol-mangling-version=v0" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/c48v cargo +1.95.0 build --release --offline; nm -S $TMPDIR/c48v/release/aw_clone48 | grep clone_into | rustfilt
+    Finished `release` profile [optimized] target(s) in 3.74s
+00000000000135d0 00000000000001fd t <[indexmap[622573a5bf53b6ce]::Bucket<u64, aw_clone48[1cef4be448b795df]::Named>] as alloc[fdfd2bd8633a6659]::slice::SpecCloneIntoVec<indexmap[622573a5bf53b6ce]::Bucket<u64, aw_clone48[1cef4be448b795df]::Named>, alloc[fdfd2bd8633a6659]::alloc::Global>>::clone_into
+00000000000137d0 000000000000019c t <[indexmap[622573a5bf53b6ce]::Bucket<u64, (core[c1f1a4ba060b9bfa]::option::Option<u64>, u64, u64)>] as alloc[fdfd2bd8633a6659]::slice::SpecCloneIntoVec<indexmap[622573a5bf53b6ce]::Bucket<u64, (core[c1f1a4ba060b9bfa]::option::Option<u64>, u64, u64)>, alloc[fdfd2bd8633a6659]::alloc::Global>>::clone_into
