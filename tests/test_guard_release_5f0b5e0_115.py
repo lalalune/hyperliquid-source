@@ -300,5 +300,65 @@ def _run_all():
     return 1 if failed else 0
 
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # OWNS_OFFSET rebound to 0 cleared the device pointer's low byte
+    # instead of the owns byte; THROW_CODE deleted was never read on the
+    # owning arm.
+    import guard_release_5f0b5e0_115 as mod
+    names = ('SLOT_SIZE', 'DEVICE_OFFSET', 'OWNS_OFFSET', 'THROW_CODE',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.guard_release(bytearray(b'\x40' + b'\x00' * 7 + b'\x01' + b'\x00' * 7), bytearray(256))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.OWNS_OFFSET = 0
+        try:
+            refused()
+        finally:
+            mod.OWNS_OFFSET = saved['OWNS_OFFSET']
+        del mod.THROW_CODE
+        try:
+            refused()
+        finally:
+            mod.THROW_CODE = saved['THROW_CODE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    slot = bytearray(b'\x40' + b'\x00' * 7
+                     + b'\x01' + b'\x00' * 7)
+    mem = bytearray(256)
+    mem[0x40] = 1
+    assert mod.guard_release(slot, mem) is None
+    assert mem[0x40] == 0 and slot[8] == 0
+    slot = bytearray(16)
+    slot[8] = 1
+    assert mod.guard_release(slot, bytearray(16)) is None
+    assert slot[8] == 1
+    try:
+        mod.guard_release(bytearray(16), bytearray(16))
+    except mod.SystemErrorThrow as exc:
+        assert exc.code == 1
+    else:
+        raise AssertionError('not-owning arm accepted')
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     sys.exit(_run_all())
