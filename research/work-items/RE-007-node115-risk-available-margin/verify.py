@@ -84,7 +84,14 @@ INSERTIONS = {
         ("480b7e2d5983cfc65ce2384b714a0d7f0c15323ee419a701efa2d3f67119d8a8", [(192, 194)]),
     "src/clearinghouse/src/margin_tiers.rs":
         ("752bb291c5ed80e09afa0dc76c27bd7872ed2c4fdf6c638073de775802475739", [(46, 55), (66, 79)]),
+    # The isolated-bounds unit test added by 20748465e9. It is not compiled here.
+    "src/node115-risk-available-margin/src/am.rs":
+        ("7597c289d0d64496a71de314ad17e2da7717a1d7f2f61eb5222006d893a760a3", [(319, 341)]),
+    # 50424c6c2d added this comment and the unused Default derive undone below.
+    "src/clearinghouse/src/margin_user_state.rs":
+        ("a7b851a9e3e9ebd22aec49018d0b37ba0c433fbd581ca41877b8a7c20e6b94a0", [(63, 64)]),
 }
+USER_STATE = "src/clearinghouse/src/margin_user_state.rs"
 OWNED = "src/clearinghouse/src/margin_owned.rs"
 AM = CRATE + "/src/am.rs"
 AM_DIGEST = "f6f6a1b634f886bbc98fa7fe267e98edbce680eb561558c34f6050033077beec"
@@ -108,6 +115,9 @@ def packet_sources(root=ROOT):
             for first, last in reversed(spans):
                 del lines[first - 1:last]
             data = b"".join(lines)
+        if name == USER_STATE:
+            data = data.replace(b"#[derive(Clone, Debug, Default, PartialEq, Eq)]\npub struct MarginTable",
+                                b"#[derive(Clone, Debug, PartialEq, Eq)]\npub struct MarginTable", 1)
         if name == AM:
             # Invert only the two mode predicates from #12995 for the archived
             # build. Authenticate the full file on both sides of the edit.
@@ -297,6 +307,12 @@ def extent_record(spec, image, fdes, delta, body, callees, offset, objects):
 
 def owned_build(root, report_digest):
     bodies, report = measure(root)
+    if root == ROOT:
+        # packet_sources() has pinned these live files and undone their later
+        # edits. Name the undone files, so that any change in the built code
+        # or its relocations still differs from the recorded report.
+        report["sources"][AM] = AM_DIGEST
+        report["sources"][USER_STATE] = json.loads((HERE / "records.json").read_bytes())["sources"][USER_STATE]
     report["sources"][OWNED] = digest((root / OWNED).read_bytes())
     require(digest((json.dumps(report, indent=2) + "\n").encode()) == report_digest, "owned report drift")
     return bodies
@@ -311,7 +327,7 @@ def replay():
         code, doc = measure(Path(tmp))
         # Reproduce the previous seven-file comparison, keeping its complete
         # report and byte equality check even after the new mode predicates.
-        for name in (*INSERTIONS, OWNED):
+        for name in (set(INSERTIONS) - {AM, USER_STATE}) | {OWNED}:
             (Path(tmp) / name).write_bytes((ROOT / name).read_bytes())
         require(owned_build(Path(tmp), PRE_MODE_REPORT) == code, "pre-#12995 bodies drift")
     current = owned_build(ROOT, LIVE_REPORT)

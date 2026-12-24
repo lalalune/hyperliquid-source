@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "preflight-evm"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[dependencies]
+hub-ownership = { path = "../../../RE-009-node115-db-hub-ownership" }
+anyhow = { version = "=1.0.86" }
+node115-db = { path = "../../../../../src/node115-db" }
+tikv-jemallocator = { version = "=0.6.0" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[[bin]]
+name = "preflight-evm"
+path = "../../../RE-009-node115-evm-restore-preflight/hub.rs"
+
+[patch.crates-io]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+snap = { path = "../../../../../src/node115-db/vendor/snap-1.1.1" }
+tikv-jemalloc-sys = { path = "../../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+twox-hash = { path = "../../../../../src/node115-db/vendor/twox-hash-2.1.5" }

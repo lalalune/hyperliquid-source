@@ -2450,46 +2450,6 @@
       }
     },
     {
-      "id": "node115-fp-tcp-client-5ab2680",
-      "label": "TcpClient connect poll (0x5ab2680)",
-      "component": "transport",
-      "target": "node115",
-      "start": 95102592,
-      "end": 95104601,
-      "target_body_sha256": "5f642b875e6f983d6bd55615e454cf73bf3fd14a10014d56b8bcb3002106f742",
-      "source": {
-        "path": "research/work-items/RE-012-node115-connect-poll/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "232768be2cec20fa11a7129aac2e69752e66e61b5ea5702333655bbfdb563905",
-        "length": 2066
-      },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
-      "evidence": "research/work-items/RE-012-node115-connect-poll/records.json",
-      "comparison_mode": "extent-mismatch"
-    },
-    {
-      "id": "node115-fp-tcp-client-5ab2e60",
-      "label": "TcpClient write poll (0x5ab2e60)",
-      "component": "transport",
-      "target": "node115",
-      "start": 95104608,
-      "end": 95107661,
-      "target_body_sha256": "fe2f33611b4eae18a0e1d42f649af2c51803da6e22d2726c7f80f6dd0832333e",
-      "source": {
-        "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1418,
-        "body_sha256": "45a025e38f2ebd47725e0a4cdb1143db6887cd0e6d09044f4671c21791c41882",
-        "length": 2968
-      },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
-      "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
-      "comparison_mode": "extent-mismatch"
-    },
-    {
       "id": "node115-fp-channels-2ced6b0",
       "label": "Metered unbounded receive poll (0x2ced6b0)",
       "component": "transport",
@@ -2937,46 +2897,6 @@
           ]
         }
       }
-    },
-    {
-      "id": "node115-fp-frame-read-5ab4390",
-      "label": "TCP RPC frame poll (0x5ab4390)",
-      "component": "transport",
-      "target": "node115",
-      "start": 95110032,
-      "end": 95116109,
-      "target_body_sha256": "26377c9a9058c82446ab086819b3f514ea321fc622974b6d4b3aad44e22e869e",
-      "source": {
-        "path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3254,
-        "body_sha256": "23e3784579ae93aa3384767fa47482836c919e5eb3f7fd68470c5e4c36fb8b2b",
-        "length": 5130
-      },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP read or cancellation call path",
-      "evidence": "research/work-items/RE-012-node115-frame-read/records.json",
-      "comparison_mode": "extent-mismatch"
-    },
-    {
-      "id": "node115-fp-frame-read-2b788e0",
-      "label": "TCP listener frame poll (0x2b788e0)",
-      "component": "transport",
-      "target": "node115",
-      "start": 45582560,
-      "end": 45588014,
-      "target_body_sha256": "12032589fd51ffa1d567160e0c38d98f6fbf8ea7be26eb1291c86ec7b4d2b0dc",
-      "source": {
-        "path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 8384,
-        "body_sha256": "23e3784579ae93aa3384767fa47482836c919e5eb3f7fd68470c5e4c36fb8b2b",
-        "length": 5130
-      },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP read or cancellation call path",
-      "evidence": "research/work-items/RE-012-node115-frame-read/records.json",
-      "comparison_mode": "extent-mismatch"
     },
     {
       "id": "node115-fp-async-greeting-2b79e30",

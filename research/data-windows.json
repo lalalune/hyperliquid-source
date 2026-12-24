@@ -193,6 +193,10 @@
     "research/work-items/RE-001-node115-small-map-token-rodata/linked.bin": "09c5475c5b17dc070232214307de302ae189b6b51134fdec7e679da0bab1a035",
     "research/work-items/RE-001-node115-small-map-token-rodata/records.json": "7554dd8a635ac99ae9b161868e8657068e151d02b5ac213a9c381e26ec78bba6",
     "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json": "3fcc9f88209c11eb02c41d9154234426950a6c8c94aa5ccbd2531136f33b2d6e",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/compiled.bin": "67951d6d1194d934020abf01df02855d8daec13f9d50f64e7c3f549dede5d3ba",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json": "2587c4642de93c49db5df7a82875dc355ddbc14a8875ec55b631b5e51bb0f1dd",
+    "research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/compiled.bin": "1095f795e90aa167b2df77a00a354fef9f440aa97bfc9bf13b566c826e789368",
+    "research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json": "478751c258cb04ff313b6ca2ed42e4ddd39ba4ba4612a681a376d3618f3c1611",
     "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o": "54d8e3771e3a242ff11a6f89b904643bbc2e0ee1517c721040b683f3e0053347",
     "research/work-items/RE-001-node115-foundation-dependency-locations/probe.bin": "ba3f32ea828133f4cee1960ce3d858106026b3a9462cfccc3eb62b87c7dcdc1b",
     "research/work-items/RE-001-node115-foundation-dependency-locations/records.json": "c7665e209e3b24545de64a3cbfe4ce713d191f1d1c5c7fbbef991627ce34c0cd",
@@ -374,7 +378,18 @@
     "research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/records.tsv": "5c49e7ec08e748ae443f6a9ae739ed47ff45efef0a1df5de517c93acb0eb0ce3",
     "research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/lsda.bin": "5e79995a1e731d4d846ea9bc8cc4d19a55fe787014b8ab8640dc41ac0f010733",
     "research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/entries.tsv": "88a4279f108eeae8132314466f39af58e9471f3fa96494117705d1804b1e8836",
-    "research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/hdr.bin": "9aa0d0cd67e24af81a7e758eaa7632a8e4ff1d8dd25567dbe4fc87ed2a7ae9c3"
+    "research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/hdr.bin": "9aa0d0cd67e24af81a7e758eaa7632a8e4ff1d8dd25567dbe4fc87ed2a7ae9c3",
+    "research/work-items/RE-003-node115-elf-data-core-dec24-w1/records.tsv": "a6969e82349a97b037eef0f335d7451fd0db8f8f3589e48b6c5c49674e0b6439",
+    "research/work-items/RE-003-node115-elf-data-core-dec24-w1/data.bin": "3456cd32e1c39058985b099a8ca0ba6fc8d33f6b9d32f2fcec27529c25ed0dc3",
+    "research/work-items/RE-003-node115-elf-data-core-dec24-w1/links.json": "1359477d134a8537aaef46a9ee6716a234988153256d2e049e63edf9af5f118b",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave2/compiled.bin": "7d5e3a83c2737db816cecb213f8e60ae4da2ad36521dc521f3ec689cf32a2679",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave2/records.json": "0f7ec52164dc354b351e9f2dc40574d2a4124d23e15f16ae3b78bc1c5b98f715",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave3/compiled.bin": "763e47e8c2ee5dc49f344f5b357d4aa025599d0f8dedb398e94ec214ee542b36",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave3/records.json": "b6f223d301b3373fdf972000b19a551bb89628ea35b3340df5f87fdf1d74247f",
+    "research/work-items/RE-009-node115-storage-4of4-dec24-data-wave2/compiled.bin": "a6d23afbc65e38a3b99968898794b7fd5747bbfb50ad821bc1ada727e7746424",
+    "research/work-items/RE-009-node115-storage-4of4-dec24-data-wave2/records.json": "ff72e968d916a36a472408ebb8262d7d98f857fddfc84a7f7ec933a9c496524c",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/compiled.bin": "457ec7cdf63b4dfdc3b47506b0f47ca22e1c1e757f41cccc80283bd71730e8a3",
+    "research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json": "7ffe0e2c97da0cd6af885461235ad3638a5aeb3a2b8e82348b07e5224e3f2755"
   },
   "data_windows": [
     {
@@ -1696,6 +1711,7 @@
     "research/data-windows/fp-action-wire-serde-name-arrays.json",
     "research/work-items/RE-012-node115-i3921-snapshot-unwind/candidates.json",
     "research/data-windows/fp-transport-literal.json",
+    "research/data-windows/fp-transport-4of4-dec24-data-wave1.json",
     "research/data-windows/evm-rpc-unwind-eh-frame.json",
     "research/data-windows/storage-routing-data.json",
     "research/data-windows/storage-checkpoint-property-data.json",
@@ -1718,6 +1734,7 @@
     "research/data-windows/fp-action-wire-vaults-literal2.json",
     "research/data-windows/fp-vaults-vaults-literal2.json",
     "research/data-windows/fp-storage-jump-tables.json",
+    "research/data-windows/fp-storage-4of4-dec24-data-wave1.json",
     "research/data-windows/fp-action-wire-expected-strs.json",
     "research/data-windows/dep-native-libraries-zstd-merged-pools.json",
     "research/data-windows/dep-rust-alloc-foundation-evm-rpc-relro.json",
@@ -1727,6 +1744,11 @@
     "research/data-windows/dep-vendored-crates-foundation-evm-rpc-relro.json",
     "research/data-windows/fp-evm-rpc-evm-rpc-relro.json",
     "research/data-windows/elf-layout-data-w1.json",
-    "research/data-windows/elf-layout-data-w2.json"
+    "research/data-windows/elf-layout-data-w2.json",
+    "research/data-windows/elf-data-core-dec24-w1.json",
+    "research/data-windows/fp-transport-4of4-dec24-data-wave2.json",
+    "research/data-windows/fp-transport-4of4-dec24-data-wave3.json",
+    "research/data-windows/fp-storage-4of4-dec24-data-wave2.json",
+    "research/data-windows/fp-transport-4of4-dec24-data-wave4.json"
   ]
 }

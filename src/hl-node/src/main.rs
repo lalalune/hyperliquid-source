@@ -313,13 +313,44 @@ fn main() -> ExitCode {
                     print!("{}", approve_agent::publisher_lines(time, program, &outcome.secret, outcome.agent));
                     ExitCode::from(3)
                 }
-                other => {
-                    eprintln!(
-                        "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",
-                        other.as_str(),
-                        health.chain,
-                    );
-                    ExitCode::from(3)
+                Subcommand::ChangeValidatorProfile => {
+                    use hl_node::change_validator_profile;
+                    let change = change_validator_profile::from_values(&cmd.values, &cmd.flags)
+                        .expect("validated change-validator-profile arguments");
+                    let chain = hl_node::send_signed::selector(cmd.chain);
+                    match change_validator_profile::run(cmd.key.as_deref(), &change, chain) {
+                        Ok(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(3)
+                        }
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
+                Subcommand::SendSlackAlert => {
+                    use hl_node::send_slack_alert;
+                    let msg = cmd.values.get("msg").expect("required msg");
+                    match send_slack_alert::run(
+                        cmd.chain,
+                        &global_constants::STATIC_CONFIG.cham_dir,
+                        msg,
+                        send_slack_alert::read_regular,
+                        |path, bytes| {
+                            // 0x15024a0 stages below the configured base.
+                            use node115_db::db_home::publish::{Staging, execute};
+                            Staging::new(global_constants::STATIC_CONFIG.cham_dir.as_str())
+                                .write_bytes_to_file(bytes, std::path::Path::new(path), &mut execute)
+                        },
+                        std::thread::sleep,
+                    ) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
                 }
             }
         }

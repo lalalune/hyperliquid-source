@@ -27,6 +27,13 @@ def _is_null_qword(value):
                              and value & _MASK64 == 0)
 
 
+def _i32(value):
+    # Comparator virtual calls return a 32-bit int in %eax, tested via
+    # `test %eax,%eax` with signed branches (js/jle/jg).
+    v = value & 0xFFFFFFFF
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
 # --- comparators -------------------------------------------------------
 
 def memcmp(a, b):
@@ -124,7 +131,7 @@ class FragmentList:
         for f in self.fragments:
             assert 0 <= f.seq_begin <= f.seq_end <= len(self.seqnums)
             for i in range(f.seq_begin, f.seq_end - 1):
-                assert self.seqnums[i] >= self.seqnums[i + 1], (
+                assert (self.seqnums[i] & _MASK64) >= (self.seqnums[i + 1] & _MASK64), (
                     "seqnums must descend within a fragment range")
 
     def __len__(self):
@@ -231,6 +238,7 @@ class FragmentedRangeTombstoneIterator:
         self.shadow_frag = self.frag
         self.shadow_seq_idx = self.seq_idx
         self.cached_key = b""
+        self._key_cache_heap = False  # +0xa8 still the inline buffer +0xb8
         self.destroyed = False
 
     # -- position helpers ------------------------------------------------
@@ -247,12 +255,15 @@ class FragmentedRangeTombstoneIterator:
         [begin, end) with seqnums[i] <= read_seq, or end. Mirrors the
         binary's loop (go left when read_seq >= *mid, else right)."""
         seqs = self.frag_list.seqnums
+        read_seq = self.read_seq & _MASK64
         lo = begin
         n = end - begin
         while n > 0:
             half = n // 2
             mid = lo + half
-            if self.read_seq >= seqs[mid]:
+            # 0x5f317d2 / 0x5f31a9a / 0x5f31d2a / 0x5f31f22 / 0x5f32192 /
+            # 0x5f325b2: unsigned 64-bit `cmp %reg, 0x70(%reg); jae`.
+            if read_seq >= (seqs[mid] & _MASK64):
                 n = half
             else:
                 lo = mid + 1
@@ -269,7 +280,8 @@ class FragmentedRangeTombstoneIterator:
         while n > 0:
             half = n // 2
             mid = lo + half
-            if cmp(key, frags[mid].end) < 0:
+            # 0x5f31763: `test %eax,%eax; js` tests signed 32-bit return < 0.
+            if _i32(cmp(key, frags[mid].end)) < 0:
                 n = half
             else:
                 lo = mid + 1
@@ -286,7 +298,8 @@ class FragmentedRangeTombstoneIterator:
         while n > 0:
             half = n // 2
             mid = lo + half
-            if cmp(key, frags[mid].start) < 0:
+            # 0x5f31a22: `test %eax,%eax; js` tests signed 32-bit return < 0.
+            if _i32(cmp(key, frags[mid].start)) < 0:
                 n = half
             else:
                 lo = mid + 1
@@ -320,7 +333,9 @@ class FragmentedRangeTombstoneIterator:
         while n > 0:
             half = n // 2
             mid = lo + half
-            if cmp(keys[mid], self.upper_bound) <= 0:
+            # 0x5f31946 / 0x5f31c54 / 0x5f31e56 / 0x5f3206b / 0x5f322b4 /
+            # 0x5f326eb: `test %eax,%eax; jle` tests signed 32-bit return <= 0.
+            if _i32(cmp(keys[mid], self.upper_bound)) <= 0:
                 n = half
             else:
                 lo = mid + 1
@@ -374,8 +389,10 @@ class FragmentedRangeTombstoneIterator:
         if len(frags) == 0:
             self._set_end(len(self.frag_list.seqnums))
             return
+        # 0x5f2ee78..0x5f2ee8a: movdqu 0x18(%rax),%xmm0; movlpd 0x8(%rax),%xmm0;
+        # paddq [-0x30, -0x08],%xmm0 sets (frag_end - 1, seq_end - 1).
         self.frag = len(frags) - 1
-        self.seq_idx = frags[-1].seq_end - 1
+        self.seq_idx = len(self.frag_list.seqnums) - 1
 
     def seek_to_covering_tombstone(self, key):
         frags = self.frag_list.fragments
@@ -406,6 +423,7 @@ class FragmentedRangeTombstoneIterator:
         self._search_and_clamp(j - 1)
 
     def scan_forward_to_visible_tombstone(self):
+        lower = self.arg6 & _MASK64
         while True:
             if self.frag is None:
                 return
@@ -414,12 +432,14 @@ class FragmentedRangeTombstoneIterator:
                 if not self._advance_forward():
                     return
                 continue
-            if self.frag_list.seqnums[self.seq_idx] >= self.arg6:
+            # 0x5f31ccd: unsigned 64-bit `cmp %rcx,(%rsi); jae`.
+            if (self.frag_list.seqnums[self.seq_idx] & _MASK64) >= lower:
                 return
             if not self._advance_forward():
                 return
 
     def scan_backward_to_visible_tombstone(self):
+        lower = self.arg6 & _MASK64
         while True:
             if self.frag is None:
                 return
@@ -428,7 +448,8 @@ class FragmentedRangeTombstoneIterator:
                 if not self._step_back():
                     return
                 continue
-            if self.frag_list.seqnums[self.seq_idx] >= self.arg6:
+            # 0x5f3213d: unsigned 64-bit `cmp %r15,(%rsi); jae`.
+            if (self.frag_list.seqnums[self.seq_idx] & _MASK64) >= lower:
                 return
             if not self._step_back():
                 return
@@ -522,6 +543,10 @@ class FragmentedRangeTombstoneIterator:
         frag = self.frag_list.fragments[self.frag]
         seq = self.frag_list.seqnums[self.seq_idx]
         self.cached_key = frag.start + pack_sequence_and_type(seq, TYPE_RANGE_DELETION)
+        # 0x5eba9e0 / 0x5eba9f4 clear only the size and the first byte, so
+        # the append reuses the +0xa8 buffer: once heap, it stays heap.
+        if len(self.cached_key) > 15:
+            self._key_cache_heap = True
         self.shadow_frag = self.frag
         self.shadow_seq_idx = self.seq_idx
         return self.cached_key
@@ -557,16 +582,21 @@ class FragmentedRangeTombstoneIterator:
         frag = self.frag_list.fragments[self.frag]
         if self.seq_idx == frag.seq_end:
             return 0
-        if self.comparator.compare_without_timestamp(key, frag.start) < 0:
+        # 0x5f32992..0x5f329a0 / 0x5f329f0..0x5f32a03: calls
+        # CompareWithoutTimestamp(frag.start, key) and returns 0 on signed
+        # 32-bit `test %eax,%eax; jg` (> 0).
+        if _i32(self.comparator.compare_without_timestamp(frag.start, key)) > 0:
             return 0
-        return self.frag_list.seqnums[self.seq_idx]
+        return self.frag_list.seqnums[self.seq_idx] & _MASK64
 
     # -- destructor ---------------------------------------------------------
 
     def key_cache_is_heap(self):
         """The cached-key string is heap-allocated once it outgrows
-        the 15-byte inline buffer (libstdc++ SSO)."""
-        return len(self.cached_key) > 15
+        the 15-byte inline buffer (libstdc++ SSO). D1/D0 compare the
+        +0xa8 data pointer with the inline buffer (0x5f32a39), not the
+        current size, so a later shorter key does not undo it."""
+        return self._key_cache_heap
 
     def destroy(self, delete_self=False):
         """D1 (delete_self=False) / D0 (delete_self=True). Returns the

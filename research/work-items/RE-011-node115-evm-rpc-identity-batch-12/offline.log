@@ -1,0 +1,5 @@
+WROTE bodies.bin (3706 B) and records.json
+PASS (REBUILD): rebuilt bodies.bin matches committed bytes identically
+CONTROL weight=1200: 3706 B, non-reloc diffs 413: rejected
+CONTROL weight=1300: 3711 B, non-reloc diffs None: rejected
+PASS (SELF-TEST): 1/1 window relocation-qualified (3706 B, 3385 B raw-equal, 85 relocs, 33/33 LSDA call sites, 0 non-reloc diffs), controls=4/4 rejected

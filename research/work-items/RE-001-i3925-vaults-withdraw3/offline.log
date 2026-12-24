@@ -1,0 +1,31 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-001-i3925-vaults-withdraw3/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+registry packages in Cargo.lock: 0
+    Finished `release` profile [optimized] target(s) in 6.46s
+_ZN7i3925ww8withdraw17hd554440f16efa828E target 1498 B/312 mine 1498 B/312 ratio 1.000
+_ZN7i3925wv8withdraw17h98ea4d78a479a4a0E target 1498 B/312 mine 1498 B/312 ratio 1.000
+verified 2 windows 2996 bytes 2866 raw-equal; 2852 one-bit changes rejected
+rebuild gives the same 2 bodies
+
+# control 1: amount passed by value to execute
+_ZN7i3925ww8withdraw17hd554440f16efa828E target 1498 B/312 mine 1498 B/312 ratio 0.981
+_ZN7i3925wv8withdraw17h98ea4d78a479a4a0E target 1498 B/312 mine 1498 B/312 ratio 0.981
+
+# control 2: map_err and ? instead of let-else for the destination
+_ZN7i3925ww8withdraw17hd554440f16efa828E target 1498 B/312 mine 1309 B/270 ratio 0.474
+_ZN7i3925wv8withdraw17h98ea4d78a479a4a0E target 1498 B/312 mine 1309 B/270 ratio 0.474
+
+# control 3: saturating_mul instead of checked_mul for the nonce
+_ZN7i3925ww8withdraw17hd554440f16efa828E target 1498 B/312 mine 1499 B/312 ratio 0.994
+_ZN7i3925wv8withdraw17h98ea4d78a479a4a0E target 1498 B/312 mine 1499 B/312 ratio 0.994
+
+# control 4: nonce by reference too (no effect: which value is by reference is not established)
+_ZN7i3925ww8withdraw17hd554440f16efa828E target 1498 B/312 mine 1498 B/312 ratio 1.000
+_ZN7i3925wv8withdraw17h98ea4d78a479a4a0E target 1498 B/312 mine 1498 B/312 ratio 1.000
+
+# control 5: zero address as a const instead of a function
+_ZN7i3925ww8withdraw17hd554440f16efa828E target 1498 B/312 mine 1482 B/307 ratio 0.973
+_ZN7i3925wv8withdraw17h98ea4d78a479a4a0E target 1498 B/312 mine 1482 B/307 ratio 0.973

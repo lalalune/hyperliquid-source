@@ -318,34 +318,48 @@ def _elem_match(entry, pos, query, mode, elem):
     return found + len(text)
 
 
-def _str_match(entry, pattern, query):
-    """0x61f8430: match pattern (a string) against the query.
+def _str_match(entry, pattern, query, plen=None):
+    """0x61f8430: match pattern (a string) with caller-supplied length
+    plen (%rdx) against the query.
 
-    Empty sub-pattern vector: exact match only, no flag check.
-    Equal lengths with a non-empty vector: exact match, and the
-    entry's +0x48 flag must be set. Otherwise the query must start
-    with the pattern (query_len >= entry.offset + pattern_len,
-    where entry.offset is the +0x50 field, 0 for fresh entries),
-    then every sub-pattern element must match in sequence, and
-    the tail decides by the last element's mode: mode 2 requires
-    the position to reach the end of the query; modes 3/4 require
-    the remainder (after an optional '-') to be digits / dotted
-    digits with at least one digit; any other mode accepts."""
+    Empty sub-pattern vector (0x61f8580): plen == len(query) and exact
+    match on pattern == query, no flag check.
+    Equal lengths plen == len(query) with a non-empty vector (0x61f8550):
+    the entry's +0x48 flag must be set and pattern == query.
+    Otherwise (0x61f8465..0x61f84d6): len(query) >= (entry.offset + plen)
+    (64-bit unsigned add), prefix comparison compares r12 = min(qlen, plen)
+    bytes against pattern and requires r12 == len(pattern) (0x61f84b4..0x61f84d1),
+    then every sub-pattern element must match in sequence starting at
+    pos = plen (0x61f8444), and the tail decides by the last element's
+    mode: mode 2 requires pos == len(query); modes 3/4 require the
+    remainder (after an optional '-') to be digits / dotted digits with
+    at least one digit; any other mode accepts."""
     vec = entry.elements
-    plen = len(pattern)
+    pat_len = len(pattern)
+    plen = pat_len if plen is None else (plen & MASK64)
     qlen = len(query)
     if not vec:
-        return plen == qlen and pattern == query
+        # str-match-61f8430.objdump.txt 0x61f8580..0x61f858f: cmp %r8,%rdx
+        # then cmp 0x8(%rbp),0x8(%rsi) then memcmp.
+        return plen == qlen and pat_len == qlen and pattern == query
     if plen == qlen:
-        # str-match-61f8430.objdump.txt 0x61f8550: cmpb $0x0,0x48(%rdi); je
+        # str-match-61f8430.objdump.txt 0x61f8550..0x61f8576: cmpb $0x0,0x48(%rdi)
+        # then cmp 0x8(%rbp),0x8(%rsi) then memcmp.
         if (int(entry.flag) & 0xFF) == 0:
             return False
-        return pattern == query
+        return pat_len == qlen and pattern == query
     # str-match-61f8430.objdump.txt 0x61f8465..0x61f846f: 64-bit add + unsigned jb
     if qlen < (((entry.offset & MASK64) + plen) & MASK64):
         return False
-    if query[:plen] != pattern:
+    # str-match-61f8430.objdump.txt 0x61f8475..0x61f84d1:
+    # r12 = min(qlen, plen); memcmp min(r12, pat_len); require r12 == pat_len.
+    r12 = qlen if qlen < plen else plen
+    cmp_len = r12 if r12 < pat_len else pat_len
+    if cmp_len and query[:cmp_len] != pattern[:cmp_len]:
         return False
+    if r12 != pat_len:
+        return False
+    # str-match-61f8430.objdump.txt 0x61f8444: mov %rdx,%rbx (pos starts at plen).
     pos = plen
     mode = 2
     for elem in vec:
@@ -393,12 +407,14 @@ class PatternEntry:
         self.destroyed = False
 
     def matches(self, query):
-        """0x61f8670 (vtable slot 2): the pattern itself, then each
-        string in the +0x30 vector, through _str_match."""
-        if _str_match(self, self.pattern, query):
+        """0x61f8670 (vtable slot 2): the pattern itself (with the
+        stored +0x28 pattern_len, 0x61f868f), then each string in the
+        +0x30 vector (with its own string size, 0x61f86c1), through
+        _str_match."""
+        if _str_match(self, self.pattern, query, self.pattern_len):
             return True
         for sub in self.subpatterns:
-            if _str_match(self, sub, query):
+            if _str_match(self, sub, query, len(sub)):
                 return True
         return False
 
