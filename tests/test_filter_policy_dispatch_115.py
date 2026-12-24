@@ -409,5 +409,54 @@ class TestReleaseControl0x5d350c0(unittest.TestCase):
         self.assertTrue(cb.disposed and cb.destroyed)
 
 
+
+
+import unittest as _unittest_1945
+def _pinned_constants_refused_1945():
+    # K_NOT_SUPPORTED rebound to 0 turned the unresolvable-name error
+    # into an OK status; K_OK deleted was never read on that arm.
+    import filter_policy_dispatch_115 as mod
+    names = ('K_OK', 'K_NOT_SUPPORTED', 'K_INVALID_ARGUMENT',
+             'TYPE_FILTER_POLICY',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.dispatch(mod.ObjectRegistry(), 'AES', mod.SharedSlot(), {})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.K_NOT_SUPPORTED = 0
+        try:
+            refused()
+        finally:
+            mod.K_NOT_SUPPORTED = saved['K_NOT_SUPPORTED']
+        del mod.K_OK
+        try:
+            refused()
+        finally:
+            mod.K_OK = saved['K_OK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    status, _slot = mod.dispatch(mod.ObjectRegistry(), 'AES',
+                                 mod.SharedSlot(), {})
+    assert status.code == 3, status
+    assert status.message == 'Could not load FilterPolicy: AES'
+    assert list(mod.policy_library().entries) == ['FilterPolicy']
+
+
+
+class PinnedConstantsRefused1945(_unittest_1945.TestCase):
+    def test_pinned_constants_refused_1945(self):
+        _pinned_constants_refused_1945()
+
 if __name__ == "__main__":
     unittest.main()
