@@ -9,7 +9,9 @@
     "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json": "d52b69d4ed31c89cdbfc1719ed0c90aeb56144d745475637263aad2c9c694578",
     "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex": "03e9d6a6e6d1ea3937dbc9506a99392593d7bd0c6ada2619f515f72d834d6205",
     "research/work-items/RE-008-node115-c3926-execution-publisher/records.json": "e10ec3d3a98bb9d184638e7c2f2bea8c5c5bca4c0c1b232ada09bae1563b0824",
-    "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex": "6d1467bd6574c49f94863a01500c9246270b46f7bcbf1c8f42eaf3a787357e6e"
+    "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex": "6d1467bd6574c49f94863a01500c9246270b46f7bcbf1c8f42eaf3a787357e6e",
+    "research/work-items/RE-008-node115-c3926-home-validator-read/records.json": "be25a2995de3e41d9cf3fedfbf471ffa7205ec86fa217ee9827f13e3b1b3d9ca",
+    "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex": "42690ff55d32e19a09a8e1d20fd01f273d1422cf2955fca987fdc80bf8e8e789"
   },
   "schema_version": 1,
   "windows": [
@@ -166,6 +168,32 @@
       "start": 45052240,
       "target": "node115",
       "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 44368671,
+      "evidence": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+      "id": "node115-c3926-home-validator-read-2a4fc50",
+      "label": "Consensus server: read the home validator index (0x2a4fc50)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "02c1ae58d50d24d102cc235332f2f2da321c572ed3d6a77b85afaaea3de40dd2",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 44366928,
+      "target": "node115",
+      "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346"
     }
   ]
 }
