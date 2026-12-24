@@ -415,7 +415,8 @@ def set_parameter(ctx, param, value):
     if type(ctx) is not dict:
         raise ValueError('ctx must be an exact dict')
     param, value = _s32(param), _s32(value)
-    if _exact_word(ctx.get(0xE18, 0), 'ctx +0xe18 flag') != 0:
+    # 0x6212014 mov 0xe18(%rdi),%eax; test %eax,%eax: a dword flag.
+    if _exact_word(ctx.get(0xE18, 0), 'ctx +0xe18 flag') & 0xFFFFFFFF:
         if param not in _FLAGGED_ACCEPT:
             return ERR_PARAM_UNSUPPORTED
         ctx[0x04] = 1
@@ -498,7 +499,9 @@ def add_compression_type_record(owner, emit, create, set_param):
     kind_dword = _byte(owner["kind"])
     status = emit(RECORD_TYPE_COMPRESSION,
                   kind_dword.to_bytes(4, "little"))
-    _exact_word(status, 'emit status')
+    # 0x5f04299 movzbl (%rsp),%edx; test %dl,%dl: only the code byte
+    # is tested, and 0x5f0433c returns that byte as the code.
+    status = _exact_word(status, 'emit status') & 0xFF
     if status != 0:
         owner["kind"] = 0
         return status
