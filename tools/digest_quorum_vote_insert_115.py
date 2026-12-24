@@ -159,7 +159,105 @@ SLOT_CALLS = ((0x58625c1, 0x64e0ad8), (0x5afa84f, 0x64e6470), (0x5afa8b9, 0x64e4
               (0x5afa9e8, 0x64e6478), (0x38d2a23, 0x64df510), (0x38d2a31, 0x64df518))
 
 
+
+def _pinned(name, expected):
+    # HANDLER_A/B and HANDLER2_A/B are the two digest-store handler
+    # pairs, UPDATE/UPDATE2 their vote updates, VOTE_INSERT the signer
+    # insert, MSG_HASH the message hash spelled in the evidence,
+    # RELATIVE the target the evidence names, and
+    # FIXED/CALLS/SLOTS/SLOT_CALLS the pinned bytes, direct calls, slot
+    # relocations and slot calls bind() checks (the tables are read-
+    # only, their names were not): rebound or deleted, checks were
+    # skipped or another routine was censused or spelled in the
+    # evidence.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('HANDLER_A', 0x5862560)
+    _pinned('HANDLER_B', 0x5862770)
+    _pinned('HANDLER2_A', 0x5869400)
+    _pinned('HANDLER2_B', 0x5869610)
+    _pinned('UPDATE', 0x5afa7f0)
+    _pinned('UPDATE2', 0x5afadd0)
+    _pinned('VOTE_INSERT', 0x537b870)
+    _pinned('MSG_HASH', 0x38d2920)
+    _pinned('FIXED', MappingProxyType({92677553: 'e86a0307fe',
+ 92677569: 'ff1511e5c700',
+ 92677575: '807c242001',
+ 92677587: '66b97e00',
+ 92677645: 'f3410f6f0f',
+ 92677660: '66410f6e5710',
+ 92677678: '3dffff0000',
+ 92677683: '7424',
+ 92677685: '66b92e01',
+ 92677721: '48b8cccccccccccccc0c',
+ 92677731: '4939c6',
+ 92677734: '0f8399000000',
+ 92677745: '488db2983d0000',
+ 92677752: '4c89b424b8000000',
+ 92677760: '410f104500',
+ 92677771: '0f118424c0000000',
+ 92677788: '4c89a424b0000000',
+ 92677796: 'f3410f6f07',
+ 92677801: 'f30f7f8424e0000000',
+ 92677821: '4c8d82083f0000',
+ 92677828: '4c8d8a880d0000',
+ 92677835: '0fb68a9a0b0000',
+ 92678273: '488db208490000',
+ 92678349: '4c8d82784a0000',
+ 92678356: '4c8d8af8180000',
+ 92678363: '0fb68a0a170000',
+ 92706065: '488db2503e0000',
+ 92706593: '488db2c0490000',
+ 59583011: 'ff15e7cac002',
+ 59583025: 'ff15e1cac002',
+ 95397906: '4c8b6208',
+ 95397955: '4983c530',
+ 95397959: '4c89cf',
+ 95397962: '89ce',
+ 95397967: 'ff151bbc9e00',
+ 95397975: '4180be9000000000',
+ 95397993: '4c3b6010',
+ 95398004: '41c6869100000001',
+ 95398026: 'f3410f7f8692000000',
+ 95398053: '4c8d7330',
+ 95398073: 'ff1559a69e00',
+ 95398213: '4c8d7e14',
+ 95398217: 'ba14000000',
+ 95398364: '488b4e58',
+ 95398376: 'ff158aba9e00',
+ 95398382: '66817c2460a201',
+ 95399173: '0f954502',
+ 95399177: '66b8a201',
+ 95399206: '66b89500',
+ 87537817: '4989f5',
+ 87538028: '498d4518'}))
+    _pinned('CALLS', ((92677553, 59582752),
+ (92677859, 95397872),
+ (92678387, 95397872),
+ (92706179, 95399376),
+ (92706707, 95399376),
+ (95398495, 92050480),
+ (95398799, 87537776)))
+    _pinned('SLOTS', MappingProxyType({105777880: 22243984,
+ 105800816: 63153136,
+ 105795352: 63164992,
+ 105800824: 57451952,
+ 105772304: 23114656,
+ 105772312: 23117008}))
+    _pinned('SLOT_CALLS', ((92677569, 105777880),
+ (95397967, 105800816),
+ (95398073, 105795352),
+ (95398376, 105800824),
+ (59583011, 105772304),
+ (59583025, 105772312)))
+
+
 def bind(data, fdes):
+    _pinned_constants()
     # The image is the captured binary and the FDEs its frame extents:
     # a mutable image could change under the checks, and a torn FDE
     # record would crash inside the frame lookup instead of being
