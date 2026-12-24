@@ -1,0 +1,111 @@
+Trials 2026-12-24, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+
++ python3 research/work-items/RE-012-node115-rate-charge/trials/micro.py <scratch>
+v0   cmovbq cmoveq                true                                          row.amount.saturating_add(amount)
+v1   cmovbq cmoveq                true                                          { let s = row.amount.wrapping_add(amount); if s < row.amount { u64::MAX } else { s } }
+v3   cmovneq                      true                                          row.amount.checked_add(amount).map_or(u64::MAX, |v| v)
+v4   cmovbq cmoveq                true                                          { let s = row.amount.wrapping_add(amount); if s < amount { u64::MAX } else { s } }
+v6   cmovbq cmoveq                true                                          row.amount.checked_add(amount).unwrap_or(u64::MAX).max(row.amount)
+v7   sbbl sbbq cmovneq            true                                          u64::try_from(row.amount as u128 + amount as u128).unwrap_or(u64::MAX)
+v8   cmovbq cmoveq                true                                          (std::num::Saturating(row.amount) + std::num::Saturating(amount)).0
+v9   cmovbq cmoveq                true                                          { let (s, o) = row.amount.overflowing_add(amount); if o || s < amount { u64::MAX } else { s } }
+v10  cmovbq cmoveq                true                                          { let s = row.amount.saturating_add(amount); if s == u64::MAX { u64::MAX } else { s } }
+v11  cmovbq cmoveq                true                                          row.amount.saturating_add(amount).max(amount)
+v12  cmovbq cmoveq                true                                          row.amount.checked_add(amount).unwrap_or(u64::MAX).max(amount)
+a1   cmovbq cmoveq                amount >= 1                                   row.amount.saturating_add(amount)
+a2   cmovbq cmoveq                limit >= 1 && limit <= 10000                  row.amount.saturating_add(amount)
+a3   cmovbq cmoveq                amount >= 1 && limit >= 1 && limit <= 10000   row.amount.saturating_add(amount)
+target 0x59db3a0 has: cmovb (to a copy of the sum), cmovae (back from the sum), and a separate cmove for requests
+
++ python3 research/work-items/RE-012-node115-rate-charge/trials/variants.py <scratch>
+== committed source
+rebuilt 845 bytes 203 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 200
+-cmovb r12,rbp
+-mov QWORD PTR [r13-0x10],r12
++mov rax,r12
++cmovb rax,rbp
++cmovae rax,r12
++mov QWORD PTR [r13-0x10],rax
+-movq xmm0,r12
++movq xmm0,rax
+== amount: let old = row.amount; row.amount = old.saturating_add(amount)
+rebuilt 845 bytes 203 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 200
+-cmovb r12,rbp
+-mov QWORD PTR [r13-0x10],r12
++mov rax,r12
++cmovb rax,rbp
++cmovae rax,r12
++mov QWORD PTR [r13-0x10],rax
+-movq xmm0,r12
++movq xmm0,rax
+== amount: overflowing_add, if o { MAX } else { s }
+rebuilt 845 bytes 203 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 200
+-cmovb r12,rbp
+-mov QWORD PTR [r13-0x10],r12
++mov rax,r12
++cmovb rax,rbp
++cmovae rax,r12
++mov QWORD PTR [r13-0x10],rax
+-movq xmm0,r12
++movq xmm0,rax
+== amount: wrapping_add(..).max(row.amount).max(amount)
+rebuilt 857 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 187
++push rbp
+-sub rsp,0x70
++sub rsp,0x78
+-mov rcx,QWORD PTR [r13-0x10]
+-lea rax,[rcx+r12*1]
+-cmp rcx,rax
+-cmova rax,rcx
+-cmp r12,rax
+== amount: if amount > MAX - row.amount { MAX } else { sum }
+rebuilt 870 bytes 206 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 189
++push rbp
+-sub rsp,0x70
++sub rsp,0x78
+-mov rax,X
+-jb X
++mov rbp,X
+-jb X
++cmovb rax,rbp
+== amount: match MAX.checked_sub(amount) guard
+rebuilt 870 bytes 206 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 189
++push rbp
+-sub rsp,0x70
++sub rsp,0x78
+-mov rax,X
+-jb X
++mov rbp,X
+-jb X
++cmovb rax,rbp
+== RateBuckets generic over the key K, instantiated for IpAddr
+rebuilt 845 bytes 203 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 200
+-cmovb r12,rbp
+-mov QWORD PTR [r13-0x10],r12
++mov rax,r12
++cmovb rax,rbp
++cmovae rax,r12
++mov QWORD PTR [r13-0x10],rax
+-movq xmm0,r12
++movq xmm0,rax
+== charge internal: three direct callers passing (end - start + 1, 10000), (1, 1000), (1, 1)
+rebuilt 820 bytes 197 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 188
+-cmovb r12,rbp
+-mov QWORD PTR [r13-0x10],r12
++mov rax,r12
++cmovb rax,rbp
++cmovae rax,r12
++mov QWORD PTR [r13-0x10],rax
+-movq xmm0,r12
+-punpckldq xmm0,XMMWORD PTR [rip+X]
+exit 0
