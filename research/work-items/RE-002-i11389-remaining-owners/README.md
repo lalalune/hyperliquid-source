@@ -41,7 +41,18 @@ Observed classes (offline.log has the command and the full output):
 - No type was recovered here; the owner of a serde monomorphization needs its type.
 - caller_owners depends on the registry at the time of the run; --check compares every other column.
 
+## Review of registered dependency windows (owner check)
+
+review_registered.py scans every registered node115 window with dependency vendored-crates (58,954 distinct extents
+of 16 bytes or more at main f100f1d419) for first-party Locations. Observed: 4 windows have one (review.tsv), and all 4
+also carry a crate Location: tokio raw::poll of base/src/shell.rs and base/src/fu.rs tasks (0x2b1d460, 0x2b27960,
+0x2b2b3f0) and a futures-util Unfold stream over base/src/lu.rs (0x2cf08b0). All 4 are already registered under
+component foundation with the dependency tag, which fits generic crate code with an inlined first-party future.
+No registered vendored-crates window has only first-party Locations, so this check finds no wrong owner. Windows with
+no Location at all are not checked by this method.
+
 ## Reproduce
 
     python3 -B owners.py --check
+    python3 -B review_registered.py   (registry-dependent; output at f100f1d419 is in offline.log)
     sha256sum -c MANIFEST.sha256
