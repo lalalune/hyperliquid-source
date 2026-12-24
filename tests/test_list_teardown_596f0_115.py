@@ -162,3 +162,55 @@ def test_bad_count_refused_before_node_walk():
         except ValueError:
             continue
         raise AssertionError("accepted %r" % (holder,))
+
+
+import unittest as _unittest_2015
+def _pinned_constants_refused_2015():
+    # NODE_SIZE rebound to 0x20 silently changed the sized-delete size;
+    # NODE_SIZE deleted was never read on the empty-list arm.
+    import list_teardown_596f0_115 as mod
+    names = ('NODE_SIZE', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.list_teardown({'nodes': 1, 'count': 2, 'buffer_inline': False})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.NODE_SIZE = 0x20
+        try:
+            refused()
+        finally:
+            mod.NODE_SIZE = saved['NODE_SIZE']
+        del mod.NODE_SIZE
+        try:
+            refused()
+        finally:
+            mod.NODE_SIZE = saved['NODE_SIZE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.list_teardown(
+        {'nodes': 2, 'count': 2,
+         'buffer_inline': False}) == [
+        ('free_node', 0x18), ('free_node', 0x18),
+        ('memset_buffer', 16), ('clear_list_slots',),
+        ('free_buffer', 16)]
+    assert mod.list_teardown(
+        {'nodes': 0, 'count': 0,
+         'buffer_inline': True}) == [
+        ('memset_buffer', 0), ('clear_list_slots',)]
+
+
+
+class PinnedConstantsRefused2015(_unittest_2015.TestCase):
+    def test_pinned_constants_refused_2015(self):
+        _pinned_constants_refused_2015()
