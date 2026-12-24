@@ -238,6 +238,105 @@ def _checked_bytes(value, name):
     raise ValueError(f"{name} must be a contiguous byte buffer")
 
 
+def _pinned(name, expected):
+    # FUNCTIONS are the recorded comparator bodies (extents and body
+    # hashes) compare/reverse_compare/equal_without_timestamp/find_short
+    # _successor/find_shortest_separator/is_same_length_immediate_succes
+    # sor transliterate, RELOCATION_OFFSETS/SOURCE_BODY_SHA256 their
+    # relocation sites and source hashes, VTABLE_SLOTS the comparator
+    # vtable slots, CENSUS_PATH the vendor census they are checked
+    # against and ARTIFACT_SHA256 the node #115 identity: rebound or
+    # deleted, another body census or slot table passed as the recorded
+    # bytewise comparator.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ARTIFACT_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('CENSUS_PATH', 'research/work-items/RE-002-node115-vendor-census/census.json')
+    _pinned('FUNCTIONS', [('IsSameLengthImmediateSuccessor',
+  102487856,
+  102488004,
+  '2757a60275388f067b40f554cea32bd25bc407ea5dbd81110b1adae59266a882'),
+ ('EqualWithoutTimestamp',
+  102488400,
+  102488455,
+  '9419fa9d0ab15621494c07331be842578ae15c96907c58b04fc600cdff78ebdf'),
+ ('FindShortSuccessor',
+  102488464,
+  102488537,
+  'dbe2ab0a413c4982af82f8345b175772cec98b36229518b1544cbc24b3f4600e'),
+ ('FindShortestSeparator',
+  102488544,
+  102488737,
+  'a4cddab163b3924a356e27df93818112d66496aca5098b2e6e9fba30e6113d2d'),
+ ('ReverseFindShortestSeparator',
+  102488752,
+  102488859,
+  'ed6328a3e880a6181ae0734d2d1d601ea7522da35892935867585f51f46530ba'),
+ ('Compare',
+  102489072,
+  102489151,
+  'e79ff2fe89678f0f4a52dda7710306bccacad523e30e94a0b0370766493bfddc'),
+ ('CompareWithoutTimestamp',
+  102489152,
+  102489231,
+  'a18e80bc42d77ac613b6cb61332896ae374339ae1a618c15fd6d452a88b3437a'),
+ ('ReverseCompareWithoutTimestamp',
+  102489232,
+  102489327,
+  '6df1c4b397f1342196512a21927ecf2df14ec37e9790e12ca594b397222f1435'),
+ ('ReverseCompare',
+  102489328,
+  102489423,
+  'f88be433f9e6d233b79590228902419c2ca6485a69b112fe8fd87c00a14a7d1a'),
+ ('Compare2',
+  102489424,
+  102489503,
+  '5f5ff97289b87f12af55d50c1861796bc1d804c7cc30c1a44b0f6fc55af85e6b'),
+ ('ReverseCompare2',
+  102489504,
+  102489599,
+  '89bd89228ffef8d530b06fd640528391ee21afa2c7d207f35ef5ddeeb43a4e7f')])
+    _pinned('RELOCATION_OFFSETS', {102487856: (),
+ 102488400: (41,),
+ 102488464: (64,),
+ 102488544: (157, 186),
+ 102488752: (103,),
+ 102489072: (41,),
+ 102489152: (38,),
+ 102489232: (38,),
+ 102489328: (41,),
+ 102489424: (41,),
+ 102489504: (41,)})
+    _pinned('SOURCE_BODY_SHA256', {102487856: '2757a60275388f067b40f554cea32bd25bc407ea5dbd81110b1adae59266a882',
+ 102488400: '5b818f053139e778f76f736384f6fa67afdbc298e55f1e9386a01311df26247a',
+ 102488464: '3b76df501dbdd6e448525950d4306f8eac351735aecf09931705fb2380b8f280',
+ 102488544: '1d91d26286a0e0ba638b2542839a648ede63ad52eb61b0ec8d190bbdc7734bea',
+ 102488752: '3c9958346a883cb962fda0ee4c3fd618eebd1996f997dd9f900a55ee3881f0d9',
+ 102489072: 'e59acdba386024c6f940fe69bed4f1fae454f9bdd9499c38f15b98b081b9b0de',
+ 102489152: '02d56c883b772d6ebf60c07b55be1ffd3194ad17213dbf2c9b2fd5f9a48ec88f',
+ 102489232: '76378513e90ecbe953b13bc5dbf790f038095282f42fb0f636fef52c581336d1',
+ 102489328: 'f57200432d7360e73542b44f73db8645368eba45cd3fd0278113b628107407fb',
+ 102489424: 'e59acdba386024c6f940fe69bed4f1fae454f9bdd9499c38f15b98b081b9b0de',
+ 102489504: 'f57200432d7360e73542b44f73db8645368eba45cd3fd0278113b628107407fb'})
+    _pinned('VTABLE_SLOTS', {102487856: [('bytewise_comparator', 105738296, 176)],
+ 102488400: [('bytewise_comparator', 105738296, 152),
+             ('bytewise_comparator', 105738296, 216),
+             ('reverse_bytewise_comparator', 105738584, 152),
+             ('reverse_bytewise_comparator', 105738584, 216)],
+ 102488464: [('bytewise_comparator', 105738296, 168)],
+ 102488544: [('bytewise_comparator', 105738296, 160)],
+ 102488752: [('reverse_bytewise_comparator', 105738584, 160)],
+ 102489072: [('bytewise_comparator', 105738296, 224)],
+ 102489152: [('bytewise_comparator', 105738296, 208)],
+ 102489232: [('reverse_bytewise_comparator', 105738584, 208)],
+ 102489328: [('reverse_bytewise_comparator', 105738584, 224)],
+ 102489424: [('bytewise_secondary_vtable', 105738544, 16)],
+ 102489504: [('reverse_secondary_vtable', 105738832, 16)]})
+
 def compare(a, b):
     """Transliteration of `BytewiseComparatorImpl::Compare` (0x61bdbf0,
     and its second copy 0x61bdd50).
@@ -246,6 +345,7 @@ def compare(a, b):
     (first differing byte's difference, not normalised); equal
     prefixes fall through to the -1/0/+1 length tiebreak.
     """
+    _pinned_constants()
     a = _checked_bytes(a, "a")
     b = _checked_bytes(b, "b")
     n = min(len(a), len(b))
@@ -274,6 +374,7 @@ def reverse_compare(a, b):
     (0x61bdcf0, and its second copy 0x61bdda0): exact negation of
     `compare` (negated memcmp value, inverted length tiebreak).
     """
+    _pinned_constants()
     a = _checked_bytes(a, "a")
     b = _checked_bytes(b, "b")
     n = min(len(a), len(b))
@@ -322,6 +423,7 @@ def equal_without_timestamp(a, b):
     """Transliteration of `EqualWithoutTimestamp` (0x61bd950):
     false when the lengths differ, else memcmp == 0.
     """
+    _pinned_constants()
     a = _checked_bytes(a, "a")
     b = _checked_bytes(b, "b")
     if len(a) != len(b):
@@ -340,6 +442,7 @@ def find_short_successor(key):
     First byte != 0xff is incremented and the string is truncated
     to that position + 1; unchanged when empty or all 0xff.
     """
+    _pinned_constants()
     buf = bytearray(_checked_bytes(key, "key"))
     for i, byte in enumerate(buf):
         if byte != 0xFF:
@@ -360,6 +463,7 @@ def find_short_successor_model(key):
 
 def find_shortest_separator(start, limit):
     """Transliteration of `FindShortestSeparator` (0x61bd9e0)."""
+    _pinned_constants()
     start = _checked_bytes(start, "start")
     limit = _checked_bytes(limit, "limit")
     buf = bytearray(start)
@@ -444,6 +548,7 @@ def is_same_length_immediate_successor(a, b):
     (0x61bd730): same nonzero length, first differing byte has
     b[i] == a[i]+1, and every later byte is 0xff in a and 0x00 in b.
     """
+    _pinned_constants()
     a = _checked_bytes(a, "a")
     b = _checked_bytes(b, "b")
     if len(a) == 0 or len(a) != len(b):
