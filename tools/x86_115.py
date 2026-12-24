@@ -1056,7 +1056,17 @@ class Machine:
                 value = (high >> count | low << (bits - count)) if count else high
             self.put(row.a, width, value)
             if count:
-                self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+                result = value & MASK[width]
+                self.cf = bool(high >> (bits - count) & 1) if op == "shld" else bool(high >> (count - 1) & 1)
+                self.sf = bool(result & SIGN[width])
+                self.zf = result == 0
+                self.pf = bin(result & 0xFF).count("1") % 2 == 0
+                self.unsupported_flags.difference_update(("cf", "sf", "zf", "pf"))
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(result & SIGN[width])
+                    self.unsupported_flags.discard("of")
+                else:
+                    self.unsupported_flags.add("of")  # OF is undefined above a count of 1
         elif op == "div":
             if width not in (4, 8):
                 raise Halt("unmodeled unsigned division width")
