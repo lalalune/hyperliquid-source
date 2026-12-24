@@ -644,3 +644,49 @@ pub fn write_spot_book(v: &obook::SpotBook) -> String {
 pub fn write_book_company(v: &obook::BookCompany) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod refo {
+    //! Reference-oracle state pretty JSON writer (node 115 0x3670400, keys ktm +0, utl +0x20 (both L1Map-shaped: their entries inline an L1Map writer),
+    //! roc +0x40, pxdg +0x78; pxdg skipped when the word at +0x90 is zero). ktm and utl go through
+    //! out-of-line entries (0x46683d0, 0x4665020), roc and pxdg through an inline key and their
+    //! out-of-line Serialize (0x4207c20, 0x3c6e510). Only the keys, offsets and callee kinds are
+    //! observed: every field type here is a layout stand-in, and RefoCompany is a harness companion
+    //! that gives the roc and pxdg Serialize impls a second caller.
+    use serde::Serialize;
+    use std::collections::BTreeMap;
+    #[derive(Serialize)]
+    pub struct KtmRow { pub a: u64, pub b: String, pub c: bool }
+    #[derive(Serialize)]
+    pub struct UtlRow { pub x: String, pub y: u64, pub z: Vec<u64> }
+    #[derive(Serialize)]
+    #[repr(C)]
+    pub struct Roc { pub a: Vec<u64>, pub b: Vec<String>, pub c: u64 }
+    #[derive(Serialize)]
+    #[repr(C)]
+    pub struct Pxdg { pub v: Vec<String>, pub n: u64 }
+    impl Pxdg {
+        pub fn is_empty(&self) -> bool { self.n == 0 }
+    }
+    #[derive(Serialize)]
+    #[repr(C)]
+    pub struct ReferenceOracle {
+        pub ktm: seqmap::L1Map<u64, KtmRow>,
+        pub utl: seqmap::L1Map<String, UtlRow>,
+        pub roc: Roc,
+        #[serde(skip_serializing_if = "Pxdg::is_empty")]
+        pub pxdg: Pxdg,
+    }
+    #[derive(Serialize)]
+    pub struct RefoCompany { pub r: Roc, pub p: Pxdg }
+    const _: () = assert!(std::mem::offset_of!(ReferenceOracle, utl) == 0x20);
+    const _: () = assert!(std::mem::offset_of!(ReferenceOracle, roc) == 0x40);
+    const _: () = assert!(std::mem::offset_of!(ReferenceOracle, pxdg) == 0x78);
+}
+#[inline(never)]
+pub fn write_refo(v: &refo::ReferenceOracle) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_refo_company(v: &refo::RefoCompany) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}

@@ -1,0 +1,40 @@
+$ git rev-parse --short=10 HEAD
+fbbe72839b
+$ sha256sum (table.json, crates-io.json)
+3f467844f1039f3e282f83bdbc72440feb3d83ad2f64b0820ab7a094f0b5c22c  ../RE-002-i11387-crate-version-table/table.json
+7e7c16a2fc3112ba197346625a19d07d184c9403a47645928812ce59c146f4e1  crates-io.json
+$ python3 -B check.py --local
+directories 131 releases 328
+class mixed:permissive+review 2
+class permissive 129
+note httpdate	httpdate	range	1.0.2 1.0.3 1.0.4	MIT OR Apache-2.0 | MIT/Apache-2.0	permissive	no
+note icu_collections	icu_collections	range	1.4.0 1.5.0	Unicode-3.0 | non-standard	mixed:permissive+review	no
+note icu_normalizer	icu_normalizer	range	1.4.3 1.5.0	Unicode-3.0 | non-standard	mixed:permissive+review	no
+local Cargo.toml agree 136 differ 0
+$ curl -L static.crates.io/crates/<name>/<name>-<ver>.crate; sha256sum; tar xzf; grep license Cargo.toml; head -1 LICENSE; sha256sum LICENSE
+137d96353afc8544d437e8a99eceb10ab291352699573b0de5b08bda38c78c60  icu_collections-1.4.0.crate
+license-file = "LICENSE"
+UNICODE LICENSE V3
+853f87c96f3d249f200fec6db1114427bc8bdf4afddc93c576956d78152ce978
+accb85c5b2e76f8dade22978b3795ae1e550198c6cfc7e915144e17cd6e2ab56  icu_normalizer-1.4.3.crate
+license-file = "LICENSE"
+UNICODE LICENSE V3
+853f87c96f3d249f200fec6db1114427bc8bdf4afddc93c576956d78152ce978
+$ crates-io.json checksum of those two releases
+137d96353afc8544d437e8a99eceb10ab291352699573b0de5b08bda38c78c60
+accb85c5b2e76f8dade22978b3795ae1e550198c6cfc7e915144e17cd6e2ab56
+$ cut -f5 licences.tsv | split on | | sort | uniq -c   (distinct expressions per directory)
+     66 MIT OR Apache-2.0
+     34 MIT
+      7 CC0-1.0
+      6 MIT/Apache-2.0
+      5 Apache-2.0 OR MIT
+      4 Apache-2.0
+      3 BSD-3-Clause
+      2 Unicode-3.0
+      2 non-standard
+      1 Zlib
+      1 Unlicense OR MIT
+      1 MIT AND BSD-3-Clause
+      1 CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception
+      1 Apache-2.0/MIT
