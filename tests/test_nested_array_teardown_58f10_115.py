@@ -209,3 +209,56 @@ def test_exact_element_and_holder_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+import unittest as _unittest_2045
+def _pinned_constants_refused_2045():
+    # ELEMENT_SIZE rebound to 0x28 silently changed the element sized-
+    # delete size; ELEMENT_SIZE deleted was never read on the empty arm.
+    import nested_array_teardown_58f10_115 as mod
+    names = ('ELEMENT_SIZE', 'INNER_SIZE', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.nested_array_teardown({'elements': [{'string_alloc': True, 'capacity': 15}], 'begin_nonnull': True, 'buffer_bytes': 32})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.ELEMENT_SIZE = 0x28
+        try:
+            refused()
+        finally:
+            mod.ELEMENT_SIZE = saved['ELEMENT_SIZE']
+        del mod.ELEMENT_SIZE
+        try:
+            refused()
+        finally:
+            mod.ELEMENT_SIZE = saved['ELEMENT_SIZE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.nested_array_teardown(
+        {'elements': [{'string_alloc': True,
+                       'capacity': 15}],
+         'begin_nonnull': True,
+         'buffer_bytes': 32}) == [
+        ('free_string', 16), ('free_element', 0x20),
+        ('free_buffer', 32), ('free_inner', 0x18)]
+    assert mod.nested_array_teardown(
+        {'elements': [], 'begin_nonnull': False}) == [
+        ('free_inner', 0x18)]
+    assert mod.nested_array_teardown(None) == []
+
+
+
+class PinnedConstantsRefused2045(_unittest_2045.TestCase):
+    def test_pinned_constants_refused_2045(self):
+        _pinned_constants_refused_2045()
