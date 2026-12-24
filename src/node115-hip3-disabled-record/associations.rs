@@ -362,3 +362,53 @@ fn emit_field<'a>(
     }
     (left == 0).then_some(())
 }
+
+/// Emit asset_to_oi_cap from either a ring or a tree. Resolve opaque tree
+/// IDs to immutable images. Discard partial output on invalid tree input.
+/// Only the ordinary direct tuple path with a u32 count is supported.
+pub fn write_resolved_asset_caps<'a>(
+    schema: &[u8],
+    storage: &[u8],
+    mode: Mode,
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    mut emit: impl FnMut(&[u8]),
+) -> Option<()> {
+    let header = schema.get(0x30..0x50)?;
+    if word(header, 0)? != 1 << 63 {
+        return write_asset_caps(schema, storage, mode, emit);
+    }
+    let root = word(header, 8)?;
+    let mut left = if root == 0 {
+        0
+    } else {
+        u32::try_from(word(header, 24)?).ok()?
+    };
+    let mut buf = Encoded {
+        bytes: [0; 192],
+        len: 0,
+    };
+    if mode == Mode::Map {
+        buf.string(b"asset_to_oi_cap");
+    }
+    array(&mut buf, left);
+    emit(buf.as_bytes());
+    if left != 0 {
+        walk(
+            root,
+            word(header, 16)?,
+            (0, 0),
+            (0xb8, 0xc0),
+            &resolve,
+            &mut |node, i| {
+                left = left.checked_sub(1)?;
+                buf.len = 0;
+                buf.append(&[0x92]);
+                buf.unsigned(word(node, 8 + 8 * i)?);
+                buf.unsigned(word(node, 0x60 + 8 * i)?);
+                emit(buf.as_bytes());
+                Some(())
+            },
+        )?;
+    }
+    (left == 0).then_some(())
+}
