@@ -241,3 +241,62 @@ def test_substitution_table_read_only_0845():
             raise AssertionError("substitution table mutated")
     footer = build_footer(0, 0, BLOCK_CURRENT, (0, 0), (0, 0))
     assert int.from_bytes(footer[40:48], "little") == BLOCK_LEGACY
+
+
+import unittest as _unittest_1415
+def _pinned_constants_refused_1415():
+    # SUBSTITUTIONS rebound rewrote which magic the legacy footer
+    # carries, the BLOCK/PAIR2 magics rebound moved the stored .rodata
+    # values, CUCKOO_CANDIDATE rebound moved the immediate,
+    # MASK32/MASK64 rebound moved the widths; any name deleted passed
+    # unchecked.
+    from tools import footer_magic_115 as mod
+    names = ('BLOCK_LEGACY', 'BLOCK_CURRENT', 'PAIR2_WRITTEN',
+             'PAIR2_CURRENT', 'CUCKOO_CANDIDATE', 'SUBSTITUTIONS',
+             'MASK32', 'MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.build_footer(0, 0, 0x88E241B785F4CFF7, (0, 0), (0, 0))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SUBSTITUTIONS = {}
+        try:
+            refused()
+        finally:
+            mod.SUBSTITUTIONS = saved['SUBSTITUTIONS']
+        del mod.BLOCK_LEGACY
+        try:
+            refused()
+        finally:
+            mod.BLOCK_LEGACY = saved['BLOCK_LEGACY']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    footer = mod.build_footer(0, 0, mod.BLOCK_CURRENT,
+                              (0, 0), (0, 0))
+    assert len(footer) == 48
+    assert int.from_bytes(footer[40:48], 'little') == \
+        mod.BLOCK_LEGACY
+    assert mod.decode_gate(mod.BLOCK_LEGACY, 0) == (
+        True, mod.BLOCK_CURRENT, 5, 'decode48')
+    assert mod.encode_block_handle(300, 47) == b'\xac\x02\x2f'
+    versioned = mod.build_footer(1, 0, mod.CUCKOO_CANDIDATE,
+                                 (0, 0), (0, 0))
+    assert len(versioned) == 53
+    assert versioned[45:53] == \
+        mod.CUCKOO_CANDIDATE.to_bytes(8, 'little')
+
+
+class PinnedConstantsRefused1415(_unittest_1415.TestCase):
+    def test_pinned_constants_refused_1415(self):
+        _pinned_constants_refused_1415()
