@@ -346,3 +346,51 @@ class ExactDynamicStringTest(unittest.TestCase):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 bp.dynamic_string(b'\0abc\0', offset, 'test')
         self.assertEqual(bp.dynamic_string(b'\0abc\0', 1, 'test'), 'abc')
+
+
+class WriteTargetTests(unittest.TestCase):
+    """A linked provenance record name must not redirect regeneration."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.saved = (build_provenance.ROOT, build_provenance.OUT,
+                      build_provenance.record, sys.argv)
+        build_provenance.ROOT = self.root
+        build_provenance.OUT = self.root / 'out'
+        build_provenance.OUT.mkdir()
+        build_provenance.record = lambda release: {'target': 'x', 'facts': []}
+        self.path = build_provenance.OUT / 'provenance-115.json'
+
+    def tearDown(self):
+        (build_provenance.ROOT, build_provenance.OUT,
+         build_provenance.record, sys.argv) = self.saved
+
+    def run_main(self, *argv):
+        sys.argv = ['build_provenance.py', *argv]
+        build_provenance.main()
+
+    def test_symlinked_and_hardlinked_records_are_refused(self):
+        import os
+        with tempfile.TemporaryDirectory() as elsewhere:
+            outside = Path(elsewhere)
+            linked = outside / 'linked.txt'
+            linked.write_text('pinned\n')
+            self.path.symlink_to(linked)
+            for argv in (('115',), ('--check', '115')):
+                with self.subTest(argv=argv), \
+                        self.assertRaisesRegex(ValueError, 'not a plain file'):
+                    self.run_main(*argv)
+            self.assertEqual(linked.read_text(), 'pinned\n')
+            self.path.unlink()
+            hard = outside / 'hard.txt'
+            hard.write_text('hard-pinned\n')
+            os.link(hard, self.path)
+            with self.assertRaisesRegex(ValueError, 'not a plain file'):
+                self.run_main('115')
+            self.assertEqual(hard.read_text(), 'hard-pinned\n')
+
+    def test_plain_record_still_writes_and_checks(self):
+        self.run_main('115')
+        self.run_main('--check', '115')
