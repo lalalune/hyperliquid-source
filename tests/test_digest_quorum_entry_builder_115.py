@@ -137,5 +137,56 @@ class DigestQuorumEntryBuilderSurrogateRender1845Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+class PinnedConstants0715Test(unittest.TestCase):
+    def test_pinned_constants_refused_0715(self):
+        # FIXED rebound to an empty table skipped every
+        # fixed-byte check, SLOT_CALLS/OK_TAG_CHECKS
+        # rebound to () skipped the delay slot-call and
+        # 0x1a2 tag checks, and BUILDER/EXTRACT/INSERT/
+        # PRUNE/DELAY_SLOT/DELAY_FN rebound censused,
+        # framed or spelled another routine. The names
+        # could be rebound or deleted unchecked (the
+        # FIXED table itself is read-only, its name was
+        # not).
+        from types import MappingProxyType
+        names = ('BUILDER', 'EXTRACT', 'INSERT', 'PRUNE',
+                 'DELAY_SLOT', 'DELAY_FN', 'FIXED', 'SLOT_CALLS',
+                 'OK_TAG_CHECKS')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+            for field, bad in (('FIXED', MappingProxyType({})),
+                               ('SLOT_CALLS', ()),
+                               ('OK_TAG_CHECKS', ())):
+                setattr(packet, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+            del packet.BUILDER
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.BUILDER = saved['BUILDER']
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.BUILDER, 0x53779c0)
+        self.assertEqual(packet.FIXED[0x53779e9], '488b5e18')
+        self.assertEqual(packet.OK_TAG_CHECKS,
+                         (0x5390247, 0x539b067, 0x28d0cca))
+
 if __name__ == '__main__':
     unittest.main()
