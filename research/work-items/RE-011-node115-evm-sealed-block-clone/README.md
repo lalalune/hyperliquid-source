@@ -11,12 +11,15 @@ and optional withdrawals.
 | --- | ---: | ---: | ---: | ---: |
 | `0x2384b20..0x2384cfa` | 474 | 426 | 12 | 0 |
 
+This is dependency code: the window is registered under `evm` with dependency `vendored-crates`, like
+`0x5ba73c0`, and adds nothing to first-party coverage.
+
 ## Observed in the target
 
 - The value is 0x378 bytes. The header is at +0, the hash cell at +0x300 (2 means set, hash at
   +0x309), transactions at +0x330, ommers at +0x348 and optional withdrawals at +0x360.
 - Withdrawals are 48-byte rows copied with one `memcpy`.
-- The header clone `0x232a940` is a separate call. It is not matched here.
+- The header clone `0x232a940` is a separate call, matched in `RE-011-node115-alloy-header-clone`.
 - The two direct calls come from the block serializers `0x22eb000` and `0x22eb100`.
 
 ## Inferred
