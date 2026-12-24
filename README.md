@@ -58,7 +58,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 23.4 of 26.9 MB | **87%** |
+| Node code matched | 23.5 of 26.9 MB | **87%** |
 | All code matched, including libraries | 76.1 of 83.7 MB | 91% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
@@ -83,7 +83,7 @@ masking linked addresses. Another 4.1 MB is not yet assigned to a module or a ma
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 976 of 1,011 | 1,114 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 230 of 237 | 384 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **87%** | 581 of 604 | 973 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 699 of 713 | 1,139 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 701 of 715 | 1,140 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 708 of 744 | 832 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **84%** | 2,372 of 2,412 | 1,249 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 605 of 640 | 1,222 KB |
@@ -94,7 +94,7 @@ masking linked addresses. Another 4.1 MB is not yet assigned to a module or a ma
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 576 of 669 | 927 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,136 of 1,380 | 3,195 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **53%** | 738 of 792 | 643 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **42%** | 792 of 952 | 1,279 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **42%** | 793 of 952 | 1,279 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
