@@ -804,3 +804,7 @@ class ShiftRotateCarry115(unittest.TestCase):
         self.assertEqual((m.regs[0], m.cf), (1, True))
         m = self.run_insn(bytes.fromhex("66c1c014"), {0: 0x8001})  # rol ax, 20 == rol ax, 4
         self.assertEqual((m.regs[0] & 0xFFFF, m.cf), (0x0018, False))
+        m = self.run_insn(bytes.fromhex("66c1c010"), {0: 0x8001}, cf=False)  # rol ax, 16: full turn
+        self.assertEqual((m.regs[0] & 0xFFFF, m.cf), (0x8001, True))  # value unchanged, CF = LSB
+        m = self.run_insn(bytes.fromhex("c0c008"), {0: 0x81}, cf=False)  # rol al, 8: full turn
+        self.assertEqual((m.regs[0] & 0xFF, m.cf), (0x81, True))
