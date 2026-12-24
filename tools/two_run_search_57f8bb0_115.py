@@ -120,10 +120,24 @@ def _search_from_base(keys, base, length, key):
     return (1, lo)
 
 
+def _pinned(name, expected):
+    # MASK is the qword width every descriptor word, record key and
+    # search key is read at in the 0x57f8bb0 two-run search, and the
+    # width the start/skip/index arithmetic wraps at: rebound or
+    # deleted, another word width passed as the recorded search.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 0xffffffffffffffff)
+
 def two_run_search(f0, f2, f3, keys, key):
     """Return (flag, index) for the descriptor words f0/f2/f3,
     the physical record keys (first qword of each 40-byte
     record, by physical index) and the search key."""
+    _pinned_constants()
     f0 = _word("f0", f0)
     f2 = _word("f2", f2)
     f3 = _word("f3", f3)
