@@ -26,7 +26,7 @@ global registry 0x5bbc210 -> 0x5c87d50 -> 0x5bbd570 -> 0x5bbc310 ->
 
   python3 -B research/work-items/RE-008-node115-begin-block-settlement/settle.py --probe
 """
-import collections,hashlib,sys
+import collections,hashlib,random,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"RE-008-node115-begin-block-distribute-funding"))
@@ -67,7 +67,7 @@ class Settle(d.Distribute):
                 for k in range(j,n-1):
                     self.memory.put_bytes(self.SLOTS+16*k,self.memory.bytes_at(self.SLOTS+16*(k+1),16))
                 self.words(self.QUEUE+0x108,n-1)
-                self.regs[x.RAX],self.regs[x.RDX]=job; self.pops.append(j)
+                self.regs[x.RAX],self.regs[x.RDX]=job; self.pops.append((j,n))
             return self.pop()
         if va==d.SETTLE:
             self.settled.append(("settle",self.regs[x.RSI],self.regs[x.RDX]&255,self.regs[x.R8]))
@@ -75,8 +75,11 @@ class Settle(d.Distribute):
         return super().step(row)
 
 
-def world(image,users,threads=1,order="lifo",select_all=False):
-    class W(Settle): pass
+def world(image,users,threads=1,order="lifo",select_all=False,patches=None):
+    class W(Settle):
+        if patches is not None:
+            def __init__(s,image,stops):
+                g.copy_replay.Copy.__init__(s,image,patches); s.stops=stops; s.slots[g.CLOCK_SLOT]=s.clock_gettime
     W.threads=threads; W.order=order
     w=W(image,{}); w.inserts=[]; w.stub_settlement(); w.setup_rayon()
     w.build([g.r.USERS[c] for c in users])
@@ -101,6 +104,150 @@ def probe(image,users,threads,select_all=True):
     raise AssertionError("phase end not reached")
 
 
+MIN=1<<63
+VECTORS=d.ROOT/"src/exchange/tests/data/begin_block_settlement_115.tsv"
+
+
+def signed(v): return v-(1<<64) if v>>63 else v
+
+
+def ring_words(w,at): return [w.q(at+8*i) for i in range(4)]
+
+
+def put_ring(w,at,rows,stride):
+    """Replace the ring at `at` with contiguous rows (bytes, in key order)."""
+    buf=w.new(stride*max(1,len(rows)),b"".join(rows) or bytes(stride))
+    w.words(at,max(1,len(rows)),buf,0,len(rows))
+
+
+def accounts(w):
+    return {w.b(a+0x80,20):a for a in w.index_rows(w.CH+0x60,0x98)}
+
+
+def snapshot(w):
+    """Every field the settlement may change or read, in a fixed text form."""
+    CH=w.CH; out=[]
+    for user,a in sorted(accounts(w).items()):
+        rows=[]
+        for p in w.ring_rows(a,72):
+            rows.append("/".join(str(v) for v in (w.q(p),w.u(p+8,4),w.u(p+12,4),signed(w.q(p+16)),signed(w.q(p+24)),
+                                                     signed(w.q(p+32)),signed(w.q(p+40)),signed(w.q(p+48)))))
+        out.append(f"{user.hex()}:{signed(w.q(a+0x48))}:{w.q(a+0x20)}:"+(";".join(rows) or "-"))
+    accts=",".join(out)
+    totals=",".join(f"{w.q(r)}:{signed(w.q(r+8))}" for r in w.ring_rows(CH+0xf0,16)) or "-"
+    touched=",".join(u.hex() for u in w.address_set(CH+0x128)) or "-"
+    return accts,totals,touched
+
+
+def scenario(image,spec,threads=1,order="lifo",patches=None):
+    """spec: name, users, fill ops (RE-006 vector format), extra rows
+    {user: [(asset, mode, isolated, size)]}, mode changes {user: (asset,
+    isolated)}, prices per asset, samples per asset, select_all."""
+    name,users,ops,extra,iso,prices,samples,select_all=spec
+    w=world(image,users,threads,order,select_all,patches)
+    for op in ops: w.transact(op)
+    CH=w.CH; S=w.S; count=len(prices); acc=accounts(w)
+    for c,(asset,balance) in iso.items():
+        for p in w.ring_rows(acc[g.r.USERS[c]],72):
+            if w.q(p)==asset: w.memory.write(p+8,4,1); w.words(p+16,balance&(2**64-1))
+    template=None
+    for a in acc.values():
+        for p in w.ring_rows(a,72): template=w.b(p,72)
+    require(template is not None,f"{name}: no fill-written position")
+    for c,rows in extra.items():
+        a=acc[g.r.USERS[c]]; have={w.q(p):w.b(p,72) for p in w.ring_rows(a,72)}
+        for asset,mode,isolated,size in rows:
+            row=bytearray(template); row[0:8]=asset.to_bytes(8,"little"); row[8:12]=mode.to_bytes(4,"little")
+            row[16:24]=(isolated&(2**64-1)).to_bytes(8,"little"); row[24:32]=(size&(2**64-1)).to_bytes(8,"little")
+            row[32:56]=bytes(24); have[asset]=bytes(row)
+        put_ring(w,a,[have[k] for k in sorted(have)],72)
+        w.words(a+0x20,sum(1 for r in have.values() if int.from_bytes(r[24:32],"little")))
+    # Absolute size totals per asset (the fill-written asset 0 entry kept).
+    totals={w.q(r):w.q(r+8) for r in w.ring_rows(CH+0xf0,16)}
+    for c,rows in extra.items():
+        for asset,_,_,size in rows:
+            if asset: totals[asset]=totals.get(asset,0)+abs(size)
+    put_ring(w,CH+0xf0,[k.to_bytes(8,"little")+v.to_bytes(8,"little") for k,v in sorted(totals.items())],16)
+    # Oracle rows of 96 bytes: price at +0 and +0x20, as built for asset 0.
+    first=w.b(w.q(CH+0x150),96)
+    rows=[]
+    for px in prices:
+        row=bytearray(first); row[0:8]=px.to_bytes(8,"little"); row[32:40]=px.to_bytes(8,"little"); rows.append(bytes(row))
+    buf=w.new(96*count,b"".join(rows)); w.words(CH+0x148,count,buf,count)
+    w.words(S+0x60,d.DATE|(d.SEC<<32)); w.memory.write(S+0x68,4,0)
+    for f,_,_,_ in g.PHASES.values(): w.words(S+f,g.NEVER,0)
+    w.words(S+0x4cc8,1000,0); w.words(CH+0x10,count); w.words(CH+0x50,0)
+    ROW=w.zero(0x200); w.words(S+0x4630,1,ROW,1); o=ROW+0x18
+    for off in (0x48,0x90,0xd8): w.words(o+off,0,8,0); w.words(o+off+0x38,1,2)
+    cap=max(1,len(samples)); RING=w.zero(32*cap)
+    for i,(k,vals) in enumerate(sorted(samples.items())):
+        V=w.new(8*max(1,len(vals)),b"".join(d.struct.pack("<d",v) for v in vals) or bytes(8))
+        w.words(RING+32*i,k,max(1,len(vals)),V,len(vals))
+    w.words(o+0x120,cap,RING,0,len(samples)); w.words(o+0x140,d.bits(0.0005))
+    before=snapshot(w)
+    active="*" if select_all else (",".join(u.hex() for u in w.address_set(CH+0x110)) or "-")
+    time=w.b(S+0x60,12)
+    ctx=w.zero(8); w.words(ctx,S)
+    try: w.call(g.BEGIN,(ctx,))
+    except d.Stop: pass
+    else: raise AssertionError("phase end not reached")
+    after=snapshot(w)
+    ev=[c for c in w.settled if c[0]=="after"]; require(len(ev)==1,"one event call")
+    vec=ev[0][2]; ptr,n=w.q(vec+8),w.q(vec+16); recs=[]
+    for i in range(n):
+        r=ptr+72*i
+        require(w.b(r+60,12)==time,"record time")
+        recs.append(f"{w.q(r)}:{signed(w.q(r+8))}:{signed(w.q(r+16))}:{w.q(r+24):016x}:{signed(w.q(r+32))}:{w.b(r+40,20).hex()}")
+    rates=",".join(f"{k}:{v:016x}" for k,v in w.inserts) or "-"
+    head=" ".join([name,rates,",".join(map(str,prices)),time.hex(),active,*before])
+    tail=" ".join([",".join(recs) or "-",*after])
+    return head,tail,collections.Counter(w.path),w.pops
+
+
+U={c:f"{c}" for c in "ABCDEF"}
+def p(u,side,px,lots): return f"place {u} {side} {px} {lots} 2 0 - 0"
+BASIC=[p("A",1,50000,1000),p("B",0,50000,600),p("C",0,50001,400)]
+
+
+def specs():
+    yield ("cross_positive","ABCD",BASIC,{},{},[50000],{0:[0.001]},False)
+    yield ("cross_negative","ABCD",BASIC,{},{},[50000],{0:[-0.0007,-0.0011]},False)
+    yield ("no_rate","ABCD",BASIC,{},{},[50000],{},False)
+    yield ("select_all","ABCD",BASIC,{},{},[50000],{0:[0.0003]},True)
+    yield ("isolated","ABCD",BASIC,{},{"A":(0,5_000_000),"C":(0,-7)},[50000],{0:[0.0009]},False)
+    yield ("three_assets","ABCD",BASIC,{"A":[(1,0,0,-333),(2,0,0,7)],"B":[(1,1,1_000_000,333)],"C":[(2,0,0,-7)]},
+           {},[50000,12345,987654],{0:[0.0004],1:[-0.0013],2:[0.0021,0.0002]},False)
+    yield ("three_assets_all","ABCD",BASIC,{"A":[(1,0,0,-333),(2,1,77,7)],"B":[(1,1,1_000_000,333)],"D":[(2,0,0,-7)]},
+           {"B":(0,3)},[50000,12345,987654],{0:[-0.0004],1:[0.0013],2:[-0.0021]},True)
+    yield ("six_users","ABCDEF",[p("A",1,50000,500),p("B",1,50001,500),p("C",0,50001,700),p("D",0,50002,250),
+           p("E",1,49990,40),p("F",0,50005,40)],{"E":[(1,0,0,11)],"F":[(1,0,0,-11)]},{"D":(0,123456)},
+           [50000,3],{0:[0.00051],1:[-0.0009]},False)
+    rng=random.Random(0x44770f0)
+    for i in range(10):
+        users="ABCDEF"[:rng.randrange(3,7)]
+        maker,taker=rng.sample(users,2)
+        ops=[p(maker,1,50000,rng.randrange(200,1200)),p(taker,0,50000,rng.randrange(200,1200))]
+        for _ in range(rng.randrange(0,5)):
+            ops.append(p(rng.choice(users),rng.randrange(2),50000+rng.randrange(-3,4),rng.randrange(200,1200)))
+        count=rng.randrange(1,4); prices=[50000]+[rng.choice((7,1234,99991,250000)) for _ in range(count-1)]
+        extra={}
+        for c in rng.sample(users,rng.randrange(0,len(users))):
+            rows=[(k,rng.choice((0,0,1)),rng.randrange(-10**6,10**6),rng.choice((-1,1))*rng.randrange(1,5000))
+                  for k in range(1,count) if rng.random()<0.6]
+            if rows: extra[c]=rows
+        samples={k:[rng.choice((-1,1))*rng.random()*rng.choice((1e-4,1e-3,3e-3)) for _ in range(rng.randrange(0,3))]
+                 for k in range(count) if rng.random()<0.85}
+        yield (f"random_{i}",users,ops,extra,{},prices,samples,rng.random()<0.4)
+
+
+CONFIGS=((1,"lifo"),(2,"lifo"),(4,"lifo"),(4,"fifo"))
+CONTROLS=((0x3ebf5df,"bridge: jae split while half the length is at least the minimum"),
+          (0x3ebf673,"bridge: je no splits left (sequential)"),
+          (0x3ebf756,"reduce: je left list empty"),
+          (0x3ebf763,"reduce: je right list empty"))
+CONTROL_CASES=("cross_positive","three_assets","six_users")
+
+
 def main():
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==DIGEST,"node #115")
@@ -109,7 +256,40 @@ def main():
             w=probe(image,users,threads)
             c=collections.Counter(w.path)
             print(f"probe users {len(users)} threads {threads}: phase end 0x54aa9df reached; "
-                  +" ".join(f"{n}:{c[n]}" for n in NAMES.values())+f" pops {w.pops}")
+                  +" ".join(f"{n}:{c[n]}" for n in NAMES.values())+f" pops {[pp[0] if pp else pp for pp in w.pops]}")
+        return
+    if "--controls" in sys.argv:
+        sys.path.insert(0,str(HERE.parent/"RE-006-node115-whole-match-call"))
+        from verify import inverted
+        want={l.split(" ")[0]:l for l in VECTORS.read_text().splitlines()}
+        picked=[sp for sp in specs() if sp[0] in CONTROL_CASES]
+        base=sum(scenario(image,sp,4,"lifo")[2]["join"] for sp in picked)
+        for at,what in CONTROLS:
+            changed=0;joins=0
+            for sp in picked:
+                try:
+                    h,t,c,_=scenario(image,sp,4,"lifo",inverted(image,at)); got=h+" => "+t; joins+=c["join"]
+                except Exception as e: got=type(e).__name__
+                changed+=got!=want[sp[0]]
+            print(f"control {at:#x} {what}: {changed}/{len(picked)} cases change (4 threads); joins {joins} (unpatched {base})")
+        return
+    lines=[];same=0;records=0;joins=collections.Counter();reordered=0
+    for spec in specs():
+        print("scenario",spec[0],file=sys.stderr,flush=True)
+        outs=[scenario(image,spec,t,o) for t,o in CONFIGS]
+        head,tail=outs[0][:2]
+        for (t,o),out in zip(CONFIGS,outs):
+            require(out[:2]==(head,tail),f"{spec[0]}: threads {t} {o} differ")
+            joins[(t,o)]+=out[2]["join"]
+            if o=="fifo": reordered+=sum(1 for pp in out[3] if pp and pp[0]!=pp[1]-1)
+        same+=1; records+=0 if tail.split()[0]=="-" else len(tail.split()[0].split(","))
+        lines.append(head+" => "+tail)
+    text="\n".join(lines)+"\n"
+    if "--save" in sys.argv: VECTORS.write_text(text)
+    elif "--check" in sys.argv: require(VECTORS.read_text()==text,"settlement vectors drift")
+    print(f"scenarios {len(lines)} records {records} equal across "+" ".join(f"{t}/{o}" for t,o in CONFIGS)+f" in {same}/{len(lines)}")
+    print("joins "+" ".join(f"{t}/{o}:{joins[(t,o)]}" for t,o in CONFIGS)+f"; fifo pops that took an older job than lifo would: {reordered}")
+    print("vectors sha256",hashlib.sha256(text.encode()).hexdigest())
 
 
 if __name__=="__main__":

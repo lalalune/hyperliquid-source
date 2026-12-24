@@ -54,6 +54,7 @@ pub mod http_client;
 pub mod tls_client;
 pub mod trades;
 pub mod user_fees;
+pub mod user_signed_cli;
 mod usd;
 pub mod user_vaults;
 mod user_rate_limit;

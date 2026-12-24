@@ -1,0 +1,154 @@
+RE-009-i11359-pair23-A-perp-trees
+Target Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Base Rust source snapshot
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+Rechecked unchanged pre-patch source at
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Pre-patch and locked inputs
+78a218265d60a373938810cd3198f01dd1520140545123f9221a8f3ee4dc0b61  src/hl-node/src/checkpoint_root/perp_dexs.rs
+ab7b54abd3a98246bac8bb7da45b4f3064316b49ec4d190d7fb76b0d5a03f217  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+adba33c334034bee9ecf7cf29e7f3a245a9769f30d8d3b06eac3362cc31c670d  src/hl-node/tests/checkpoint_root.rs
+9bb24ec99fe314075522c4345eb0a1f5595607be11a3e9d8e85032cb256739bc  src/hl-node/tests/checkpoint_compact_roots.rs
+208aa18b0a9e4b5239583a83c81a2092995afcfccd7eb094c529e634be2fa6f0  src/node115-locus-scalar-root/Cargo.lock
+fdd244e2b9e2d75ee06f471a81f0eb3fc89057f6315529ac52c76fbbe48f2971  src/node115-rmp-ring-slices/Cargo.lock
+73decb11d11663e59a985b63eb6dec82edacd34277d84c88c898140f8c96fdf0  src/node115-token-id/Cargo.lock
+Patched sources and fixture
+f6cb5e8896f086e5205e885a97519818c88464f3f6cd997e0ca2a91838d4c0aa  src/hl-node/src/checkpoint_root/perp_dexs.rs
+7872ca0245f34cf2bf8d3485ca00a696e09c9b4e8d1460c265a594894fb23d32  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+ffa33d0a9eba9f3750c7040924a87d6685b514c00e916da955bbc1bd9877aca6  src/hl-node/tests/checkpoint_perp_trees.rs
+e5babc05732cd8008c820cdb8b95c5d6ce838a96f48f7e0fa6a4dbbd89083e1a  research/work-items/RE-009-i11359-pair23-B-compact/slot1.tsv
+ecbe6271f3aefd0810ddb5e18ee89d3323cfb023b4a76f65afeb4ee6fb761494  research/work-items/RE-009-i11359-pair23-B-compact/sealed-root.txt
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47.20260726
+Darwin 25.6.0 arm64
+Source and patch checks
+git apply --check change.patch, cmp against compiled inputs, rustfmt +1.95.0 --edition=2024 --check: passed
+Full baseline cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_root dexes_reduce stopped during dependency compilation to avoid repeating the shared build. No result.
+Focused build and tests, commands in README.md
+warning: patch `zerocopy v0.8.66 (./src/net-utils/vendor/zerocopy-0.8.66)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `dev` profile [unoptimized] target(s) in 5.62s
+warning: field `sse42` is never read
+  --> ./src/node115-db/vendor/snap-1.1.1/src/crc32.rs:13:5
+   |
+12 | pub struct CheckSummer {
+   |            ----------- field in this struct
+13 |     sse42: bool,
+   |     ^^^^^
+   |
+   = note: `CheckSummer` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `snap` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 3.14s
+    Finished `dev` profile [unoptimized] target(s) in 0.07s
+    Finished `dev` profile [unoptimized] target(s) in 0.55s
+Running before
+
+running 1 test
+test every_mixture_of_trees_and_wrapping_rings_matches_the_visitor ... FAILED
+
+failures:
+
+---- every_mixture_of_trees_and_wrapping_rings_matches_the_visitor stdout ----
+
+thread 'every_mixture_of_trees_and_wrapping_rings_matches_the_visitor' (144768443) panicked at src/hl-node/tests/checkpoint_perp_trees.rs:163:13:
+missing slot 1 at tree mask 63
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_mixture_of_trees_and_wrapping_rings_matches_the_visitor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.12s
+
+Running after
+
+running 3 tests
+test empty_trees_do_not_read_the_inactive_pointer_or_height ... ok
+test every_mixture_of_trees_and_wrapping_rings_matches_the_visitor ... ok
+test invalid_materialized_maps_withhold_only_slot_one_and_the_root ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.99s
+
+
+running 3 tests
+test all_inputs_match_with_a_cached_header_and_two_absent_headers ... ok
+test all_inputs_match_with_uninitialized_header_caches ... ok
+test all_slots_match_with_92_actions_in_a_wrapping_schedule_or_tree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+
+running 56 tests
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... ok
+test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... ok
+test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test vtg_fixture::action_child_twenty_matches_all_119_preserved_p_cases ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.52s
+

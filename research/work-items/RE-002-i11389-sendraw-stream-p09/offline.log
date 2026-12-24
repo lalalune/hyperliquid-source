@@ -1,0 +1,49 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ cd work/i11389-srs-harness && rustc -V && cargo -V; cd - >/dev/null
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ sha256sum research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.bin research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.json
+299a6e4ab6d4f17a4513a153592a7916f1a19044ef6f2eaddc7f23dbe6538d80  research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.bin
+26315dbdce899c372acc91ca6594c436a607172f1b1e82606a1a60fc65e5ada0  research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.json
+
+$ rm -rf work/i11389-srs-target
+
+$ python3 research/work-items/RE-002-i11389-sendraw-stream-p09/build.py --build 2>&1 | grep -v '^ *Compiling\|^ *Locking\|^ *Adding'
+    Finished `release` profile [optimized] target(s) in 46.74s
+objects 2 bodies 72 bytes 35614 roles {('other', 56): 1, ('other', 270): 1, ('other', 108): 1, ('other', 320): 1, ('other', 666): 1, ('stream_next', 500): 1, ('other', 58): 2, ('other', 100): 1, ('other', 4511): 1, ('other', 207): 3, ('other', 834): 1, ('other', 391): 1, ('other', 586): 1, ('other', 648): 1, ('other', 775): 1, ('other', 179): 1, ('other', 256): 1, ('other', 54): 1, ('other', 262): 1, ('other', 2221): 1, ('other', 85): 2, ('other', 1399): 1, ('other', 74): 1, ('other', 171): 1, ('other', 5399): 1, ('other', 260): 1, ('other', 1504): 1, ('other', 321): 1, ('other', 146): 1, ('other', 3084): 1, ('other', 323): 1, ('other', 314): 1, ('other', 140): 2, ('other', 135): 1, ('other', 379): 1, ('other', 187): 2, ('other', 242): 1, ('other', 334): 1, ('other', 160): 2, ('other', 99): 1, ('other', 143): 1, ('other', 170): 1, ('other', 258): 1, ('other', 103): 1, ('other', 394): 1, ('other', 75): 1, ('other', 63): 1, ('other', 218): 1, ('other', 126): 1, ('other', 165): 1, ('other', 147): 1, ('other', 310): 1, ('other', 922): 1, ('other', 233): 1, ('other', 254): 1, ('other', 180): 1, ('other', 142): 1, ('other', 150): 1, ('other', 134): 1, ('other', 212): 1, ('other', 718): 1, ('other', 303): 1, ('other', 1148): 1, ('other', 148): 1, ('other', 96): 1}
+
+$ sha256sum research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.bin research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.json
+299a6e4ab6d4f17a4513a153592a7916f1a19044ef6f2eaddc7f23dbe6538d80  research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.bin
+26315dbdce899c372acc91ca6594c436a607172f1b1e82606a1a60fc65e5ada0  research/work-items/RE-002-i11389-sendraw-stream-p09/bodies.json
+
+$ python3 research/work-items/RE-002-i11389-sendraw-stream-p09/build.py --controls
+control evm_rpc codegen-units=1 objects=1 stream_next (length, qualifies vs 0x16fd060 500 B): []
+control evm_rpc codegen-units=2 objects=2 stream_next (length, qualifies vs 0x16fd060 500 B): [(500, True)]
+control evm_rpc codegen-units=4 objects=4 stream_next (length, qualifies vs 0x16fd060 500 B): [(496, False)]
+control evm_rpc codegen-units=8 objects=8 stream_next (length, qualifies vs 0x16fd060 500 B): [(496, False)]
+control evm_rpc codegen-units=16 objects=16 stream_next (length, qualifies vs 0x16fd060 500 B): [(496, False)]
+
+$ python3 research/work-items/RE-002-i11389-sendraw-stream-p09/build.py --register
+replaced 0 new 1
+{
+ "windows": 1,
+ "replaced": 0,
+ "new": 1,
+ "bytes": 500,
+ "raw_equal_bytes": 468,
+ "replaced_non_relocation_differences": 0,
+ "by_role_length": {
+  "stream_next/500": 1
+ },
+ "compiled_bodies": 72,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 9
+}
+
+$ python3 research/work-items/RE-002-i11389-sendraw-stream-p09/verify.py
+{"records_verified": 1, "raw_equal_bytes": 468, "relocation_fields": 9, "other_body_rejections": 0, "mutation_rejections": 3, "replaced_candidates_still_partial": 0, "data_checks": 0, "confirmed_other_packet_windows": 0, "caller_checks": 1, "bytes": 500}
+

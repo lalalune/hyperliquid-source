@@ -649,7 +649,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":12,"method":"eth_getLogs","params":[{}]}"#,
     )
     .expect("eth_getLogs");
-    assert!(logs.body.contains("\"result\":[]"));
+    assert_eq!(
+        logs.body,
+        r#"{"jsonrpc":"2.0","id":12,"error":{"code":-32602,"message":"invalid block range"}}"#
+    );
 
     let tx_unsent = http_post(
         addr,

@@ -1,0 +1,1125 @@
+     Running unittests src/lib.rs (work/target/release/deps/hl_node-7a501bdcf0c10430)
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test agents::tests::only_a_named_agent_is_refused_on_the_local_chain ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test block_actions::tests::a_multi_sig_user_has_no_vault_or_sub_account_among_its_members ... ok
+test block_actions::tests::a_published_snapshot_opens_the_bridge_round_of_its_epoch ... ok
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::a_key_acts_for_a_sub_account_of_its_account_from_the_next_block ... ok
+test block_actions::tests::a_multi_sig_action_is_rejected_before_its_account ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::disable_trader::a_finalized_peer_can_restrict_the_trader_in_the_same_block ... ok
+test block_actions::tests::claim_rewards::fill_pays_a_claim_in_the_same_block_then_the_credit_is_spent ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... ok
+test block_actions::tests::claim_rewards::claim_suffix_refuses_duplicate_and_empty_claim_history ... ok
+test block_actions::tests::claim_rewards::signed_claim_requires_a_known_account_and_refuses_a_named_account_before_replay ... ok
+test block_actions::tests::claim_rewards::claim_by_an_agent_pays_the_owner_but_charges_only_the_agent_nonce ... ok
+test block_actions::tests::disable_trader::lookup_checks_the_source_and_at_most_two_leaders_before_sub_account_fallback ... ok
+test block_actions::tests::disable_trader::restriction_uses_the_account_but_the_nonce_belongs_to_the_agent ... ok
+test block_actions::tests::link_staking::restore_refuses_corrupt_link_rows ... ok
+test block_actions::tests::claim_rewards::claims_match_all_six_paths_down_to_the_event_quantity_bits ... ok
+test block_actions::tests::register_referrer::an_agent_registers_its_owner_and_a_refusal_consumes_its_nonce ... ok
+test block_actions::tests::a_vault_address_reaches_the_lookup ... ok
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... ok
+test block_actions::tests::funding_is_paid_from_the_samples_of_the_books ... ok
+test block_actions::tests::link_staking::only_the_next_fee_selection_reassigns_the_stake ... ok
+test block_actions::tests::disable_trader::restrictions_must_be_complete_sorted_and_unique_on_restore ... ok
+test block_actions::tests::register_referrer::same_block_fill_credits_only_the_charged_side ... ok
+test block_actions::tests::register_referrer::wire_admission_and_replay_precede_registration ... ok
+test block_actions::tests::register_referrer::legacy_checkpoints_have_no_implicit_credit_and_duplicate_rows_are_refused ... ok
+test block_actions::tests::set_referrer::assigned_in_this_block_the_user_pays_a_discounted_fee_and_credits_the_owner ... ok
+test block_actions::tests::disable_trader::disable_and_repeat_match_six_entries_in_both_link_layouts ... ok
+test block_actions::tests::set_referrer::registration_only_checkpoint_accepts_new_links_and_refuses_corrupt_payment_rows ... ok
+test block_actions::tests::set_referrer::signed_assignment_checks_the_caller_and_the_payload_before_code_lookup ... ok
+test block_actions::tests::set_referrer::exhausted_quota_leaves_an_unlinked_user_who_can_retry_in_the_next_bucket ... ok
+test block_actions::tests::sub_accounts2_lists_the_dexes_that_each_sub_account_uses ... ok
+test block_actions::tests::the_block_clock_packs_the_calendar_flags ... ok
+test block_actions::tests::sub_accounts_info_nests_the_replies_of_each_sub_account ... ok
+test block_actions::tests::link_staking::a_competing_request_does_not_replace_a_completed_link ... ok
+test block_actions::tests::the_fields_of_vault_actions_reach_their_handlers ... ok
+test block_actions::tests::the_owner_moves_a_token_between_its_spot_balance_and_a_sub_account ... ok
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... ok
+test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test block_actions::tests::the_fields_of_a_sub_account_spot_transfer_reach_its_handler ... ok
+test block_actions::tests::the_leader_acts_for_its_vault_on_the_first_dex ... ok
+test block_actions::tests::the_fields_of_sub_account_actions_reach_their_handlers ... ok
+test block_actions::tests::volume_allows_more_named_agents ... ok
+test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... ok
+test block_actions::tests::set_referrer::assignment_matches_interpreted_results_and_partial_writes ... ok
+test block_actions::tests::register_referrer::block_results_and_both_indexes_follow_the_three_wrappers ... ok
+test checkpoint_root::locus_cls::tests::corrupt_outer_vector ... ok
+test block_actions::tests::the_assets_of_an_action_for_a_vault_are_those_of_its_rows ... ok
+test checkpoint_root::locus_cls::tests::empty_vector_is_only_the_count ... ok
+test checkpoint_root::hyper_evm::tests::sealed_empty_field_produces_fifteen_children ... ok
+test checkpoint_root::hyper_evm::tests::tx_hash_admits_ready_and_uninit_and_rejects_bad_tag_or_corrupt_state ... ok
+test checkpoint_root::hyper_evm::tests::sealed_header_rejects_non_quiescent_oncelock_states ... ok
+test checkpoint_root::locus::tests::slot_zero_needs_every_child_and_keeps_native_order ... ok
+test checkpoint_root::locus_ctr::tests::clock_pair_matches_explicit_unix_encoding ... ok
+test block_actions::tests::disable_trader::reducing_and_length_decisions_match_the_outer_entries ... ok
+test checkpoint_root::hyper_evm::tests::raw_zero_field_computes_unsealed_header_hash_slow ... ok
+test checkpoint_root::locus_cls::tests::rows_share_columns_in_row_order ... ok
+test checkpoint_root::root_completion_tests::every_single_missing_slot_prevents_reduction ... ok
+test checkpoint_root::locus_scl::tests::invalid_option_tags_and_bools_return_none ... ok
+test checkpoint_root::root_completion_tests::explicit_empty_and_omitted_slots_are_not_missing ... ok
+test block_actions::tests::link_staking::request_and_finalize_match_the_six_entries ... ok
+test checkpoint_dir::tests::interrupted_replacement_finds_newest_complete_replaced_dir ... ok
+test checkpoint_root::locus_ctr::tests::zero_field_emits_dense_thirty_leaf_tree ... ok
+test checkpoint_root::locus_scl::tests::unread_padding_bytes_and_clock_flags_do_not_change_digest ... ok
+test checkpoint_root::locus_scl::tests::zero_scl_produces_all_fourteen_children ... ok
+test checkpoint_root::locus_cls::tests::maps_write_keys_values_and_counts_across_rows ... ok
+test checkpoint_dir::tests::recover_restores_replaced_dir_and_drops_orphaned_staging ... ok
+test checkpoint_root::locus_ctr::tests::pair_tail_padding_and_clock_flag_nibbles_are_ignored ... ok
+test checkpoint_root::root_completion_tests::present_empty_children_keep_their_original_indices ... ok
+test checkpoint_root::locus_cls::tests::universe_assets_and_margin_mode ... ok
+test clearinghouse_state::tests::an_account_without_positions_has_its_cash ... ok
+test clearinghouse_state::tests::positions_are_answered_in_the_json_of_node_115 ... ok
+test clearinghouse_state::tests::what_the_target_stops_at_is_an_error ... ok
+test client_block_sync::tests::signature_wire_conversion_round_trips_all_65_bytes ... ok
+test client_block_sync::tests::qc_normalization_keeps_last_row_per_signer_and_selects_ring_or_tree_at_64 ... ok
+test client_block_sync::tests::timestamp_millis_round_trips_and_rejects_corrupt_packed_date ... ok
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... ok
+test engine::referrer_states::tests::the_date_word_gives_its_day_from_the_first_to_the_last_year ... ok
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... ok
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... ok
+test client_block_sync::tests::exact_reply_decoder_decodes_peer_errors_and_rejects_trailing_bytes ... ok
+test delegation::tests::validators_can_be_unknown_or_closed ... ok
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... ok
+test epochs::tests::a_row_is_due_after_each_period ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test epochs::tests::rows_are_stored_in_order ... ok
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... ok
+test evm_blocks::tests::canonical_encode_decode_roundtrip_and_tamper_controls ... ok
+test checkpoint_dir::tests::failed_staging_write_cleans_up_temp_dir_and_preserves_prior_checkpoint ... ok
+test evm_blocks::tests::insert_block_enforces_uniqueness_and_keeps_store_restorable ... ok
+test fee_tiers::tests::rates_that_no_longer_apply_go_back_to_the_schedule ... ok
+test fee_tiers::tests::the_interpreted_target_has_the_same_stake_levels ... ok
+test fee_tiers::tests::the_interpreted_target_selects_at_the_same_times ... ok
+test fee_tiers::tests::the_user_fees_reply_is_that_of_the_interpreted_reader ... ok
+test fee_tiers::tests::the_window_is_the_fourteen_days_before_this_one ... ok
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
+test http_server::active_asset_data::tests::custom_tier_cap_clamps_max_trade_sz_but_keeps_available_to_trade ... ok
+test http_server::active_asset_data::tests::default_leverage_clamps_builtin_table_at_20x ... ok
+test http_server::active_asset_data::tests::open_position_and_underwater_closing_floor ... ok
+test http_server::active_asset_data::tests::rejects_invalid_market_or_coin_inputs ... ok
+test http_server::active_asset_data::tests::zero_and_sentinel_addresses_mask_stored_balances_and_leverage ... ok
+test http_server::evm_call::tests::halts_answer_as_115_does ... ok
+test http_server::evm_call::tests::insufficient_funds_gives_both_amounts ... ok
+test http_server::evm_call::tests::reverts_answer_as_115_does ... ok
+test http_server::evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views ... ok
+test http_server::evm_rpc_views::restored_transaction_prices_use_caps_and_block_context ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test engine::read_precompiles::tests::a_read_without_state_is_reported ... ok
+test http_server::gas_search::tests::a_limit_under_the_intrinsic_gas_raises_the_lower_bound ... ok
+test http_server::gas_search::tests::tried_limits_and_results_match_115 ... ok
+test engine::evm_kv_atomicity_tests::apply_block_and_evm_kvs_batch_write_failure_preserve_all_state ... ok
+test engine::evm_kv_atomicity_tests::upsert_evm_kv_write_failure_preserves_storage_hash_and_state_root ... ok
+test http_server::refused_writers::dex_replies_match_the_node_115_handler ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test http_server::rpc_params::tests::log_bounds_follow_the_interpreted_poll ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::connection_tracker_releases_slots_on_drop_and_worker_panic ... ok
+test engine::evm_kv_atomicity_tests::disable_trader_and_the_next_signed_action_commit_together ... ok
+test engine::evm_kv_atomicity_tests::claim_rewards_rolls_back_with_storage_and_only_committed_events_are_visible ... ok
+test http_server::perp_dex_limits_tests::perp_dex_limits_distinguishes_main_from_a_failed_lookup ... ok
+test http_server::perp_dexs_tests::perp_dexs_matches_the_configured_exchange_and_never_counts_markets ... ok
+test http_server::state_overrides::tests::applies_as_115_does ... ok
+test http_server::state_overrides::tests::reads_as_115_does ... ok
+test engine::evm_kv_atomicity_tests::link_staking_user_commits_both_sides_and_their_fee_replies_together ... ok
+test engine::vault_summaries_cache_tests::vault_summaries_follow_the_startup_cache_the_count_rule_and_the_wall_clock ... ok
+test http_server::spot_meta_tests::file_snapshot_l4_snapshots_enforces_localhost_before_path_limit ... ok
+test engine::referrer_states::tests::a_failed_write_answers_null_and_a_missing_token_is_refused ... ok
+test evm_blocks::tests::from_execution_checked_deduplicates_intra_and_cross_block_tx_hashes ... ok
+test l1_validators::begin_block_round::begin_block_returns_the_newest_epoch_only_when_it_publishes ... ok
+test l1_validators::begin_block_round::newest_epoch_replays_the_interpreted_0x36c8780 ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test engine::leading_vaults_tests::restored_leading_vaults_filter_by_leader_and_closed_flag_in_key_order ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test live_stream::tests::only_loopback_addresses_are_dialed ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test multi_sig_users::tests::rows_survive_encoding_and_refused_ones_do_not_decode ... ok
+test multi_sig_users::tests::the_checks_come_in_the_order_of_the_target ... ok
+test multi_sig_users::tests::the_text_is_json_of_the_signers_or_null ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test http_server::spot_meta_tests::info_route_enforces_user_ip_and_handle_request_rate_limiter ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test quote_tokens::tests::enable_arm_checks_as_0x2c52d30 ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test register_asset_fee::tests::a_failed_reservation_keeps_the_entry_it_created ... ok
+test register_asset_fee::tests::dispatcher_returns_the_transfer_failure_with_the_record_kept ... ok
+test register_asset_fee::tests::handler_with_the_real_transfer_matches_node115 ... ok
+test register_asset_fee::tests::registration_fee_transfer_matches_node115 ... ok
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test quote_tokens::tests::post_enable_runs_as_0x2c5315d ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test http_server::tests::eth_call_and_estimate_gas_parse_before_permit_and_release_on_all_outcomes ... ok
+test http_server::tests::eth_get_logs_enforces_filter_permit_on_long_spans_and_releases_on_all_outcomes ... ok
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+test signers::tests::a_local_chain_has_no_list ... ok
+test signers::tests::actions_decode_with_one_text_for_each_time ... ok
+test signers::tests::the_extra_mainnet_owner_can_be_voted_on_and_has_to_wait ... ok
+test signers::tests::a_signer_leaves_the_jail_once_in_five_minutes ... ok
+test signers::tests::the_row_of_the_epoch_says_who_is_a_signer ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test signers::tests::validators_of_the_chain_cannot_be_voted_into_jail ... ok
+test signers::tests::three_validators_of_the_chain_send_a_signer_to_jail ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test http_server::spot_meta_tests::single_packet_oversized_header_returns_431 ... ok
+test spot_send::tests::spot_send_fee_is_paid_as_0x2bfc4e0_and_0x2bfbe20 ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... ok
+test spot_state::tests::a_value_that_rounds_to_zero_has_no_sign ... ok
+test sub_accounts::tests::a_stored_owner_has_sub_accounts_of_its_own ... ok
+test sub_accounts::tests::an_isolated_balance_without_size_still_uses_the_dex ... ok
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... ok
+test spot_send::tests::spot_send_settles_as_0x2bfd360 ... ok
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... ok
+test trades::tests::a_maker_that_cannot_trade_is_removed ... ok
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... ok
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... ok
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... ok
+test trades::tests::a_stored_position_is_not_empty ... ok
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... ok
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... ok
+test trades::tests::an_isolated_position_holds_no_cash ... ok
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... ok
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... ok
+test trades::tests::margins_follow_the_mark_price_and_the_price_gate_the_oracle_price ... ok
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... ok
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... ok
+test trades::tests::state_that_no_trade_touches_stays ... ok
+test trades::tests::the_leverage_of_open_cross_positions_needs_their_margin ... ok
+test trades::tests::trades_keep_the_cash_of_all_accounts ... ok
+test trades::tests::what_is_left_of_an_order_rests_or_not ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test user_fees::tests::dates_follow_the_proleptic_calendar ... ok
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... ok
+test user_rate_limit::tests::the_budget_follows_the_volume_and_both_row_words ... ok
+test user_fees::tests::the_writer_matches_node_115 ... ok
+test user_rate_limit::tests::the_writer_matches_node_115 ... ok
+test user_vaults::tests::out_of_range_block_time_preserves_vaults_and_spot_state ... ok
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+test validator_config::tests::only_mainnet_outside_the_five_keys_is_checked ... ok
+test validator_config::tests::key_is_required_and_sentry_ips_default_to_empty ... ok
+test validator_config::tests::the_assertion_table_has_one_passing_case ... ok
+test validator_config::tests::the_assertion_text_is_the_target_literal ... ok
+test validator_config::tests::the_key_follows_the_fixed_hash_visitor ... ok
+test validator_set_votes::tests::actions_decode_to_the_set_they_name ... ok
+test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... ok
+test validator_config::tests::duplicates_and_a_third_sentry_are_rejected ... ok
+test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... ok
+test validators::tests::a_local_chain_has_no_lists ... ok
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... ok
+test validators::tests::a_registration_stands_when_its_stake_is_refused ... ok
+test validators::tests::only_addresses_of_the_chain_may_have_a_private_ip ... ok
+test validators::tests::one_address_of_the_chain_waits_for_the_jail_of_another ... ok
+test validators::tests::registrations_are_refused_with_the_tags_of_node_115 ... ok
+test vault_address::tests::the_checks_come_in_the_order_of_the_target ... ok
+test vault_address::tests::a_vault_takes_actions_of_its_leader_on_the_first_dex ... ok
+test vault_address::tests::the_classes_cover_the_92_actions ... ok
+test wallet::tests::a_missing_key_panics - should panic ... ok
+test wallet::tests::a_zero_key_panics - should panic ... ok
+test wallet::tests::lengths_and_characters_are_rejected_as_in_the_target ... ok
+test wallet::tests::the_line_matches_the_target_template ... ok
+test wallet::tests::the_prefix_case_and_whitespace_follow_rustc_hex ... ok
+test wallet::tests::zero_and_the_group_order_are_invalid_keys ... ok
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read ... ok
+test spot_pairs::tests::pairs_register_as_0x2c53850 ... ok
+test wallet::tests::a_short_key_panics - should panic ... ok
+test wallet::tests::known_keys_give_their_addresses ... ok
+test withdrawal_votes::tests::a_finalized_withdrawal_needs_no_signatures ... ok
+test withdrawal_votes::tests::signatures_for_the_contract_are_checked ... ok
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... ok
+test withdrawal_votes::tests::signers_equal_the_independent_vectors ... ok
+test engine::user_vault_equities_tests::restored_user_vault_equities_apply_follower_weight_and_lockup ... ok
+test http_server::tests::evm_rpc_json_replies_match_evm_rpc_server_byte_for_byte ... ok
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... ok
+test l4_snapshot::tests::unknown_coin_and_discard_write_nothing_and_succeed ... ok
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test engine::vault_summaries_tests::restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test http_server::spot_meta_tests::shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client ... ok
+test engine::read_precompiles::tests::reads_find_what_they_find_in_115 ... ok
+test trades::perp_dex_status_tests::restored_perp_dex_status_reads_the_signed_aggregate ... ok
+test engine::referrer_states::tests::files_equal_the_bytes_of_node115 ... ok
+test result: ok. 298 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+     Running unittests src/main.rs (work/target/release/deps/hl_node-662829822ffadcc9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/abci_state_file.rs (work/target/release/deps/abci_state_file-b2a937e65e4190d4)
+test writer_fixture_is_framed_and_then_refused ... ok
+test chain_is_read_from_locus ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test address_keyed_maps_are_read_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test locus_ust_rows_are_read_as_115_does ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test trackers_are_read_as_115_does ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/account_settings.rs (work/target/release/deps/account_settings-9a0a8bf4ba5de6f2)
+test settings_are_per_user_and_survive_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/action_json.rs (work/target/release/deps/action_json-b1640b517760fc57)
+test altered_json_is_refused ... ok
+test orders_keep_their_fields ... ok
+test margin_requests_keep_their_sign_and_omitted_flags_are_false ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/action_signing.rs (work/target/release/deps/action_signing-fa285f7d0db105b7)
+test recovery_uses_the_action_digest_and_native_scalar_order ... ok
+test public_recovery_vectors_cover_every_v_and_curve_failure_stage ... ok
+test signer_entries_match_direct_inner_and_outer_recovery ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/activation_fee.rs (work/target/release/deps/activation_fee-f9254884068713f1)
+test validators_share_the_fee_by_stake_first ... ok
+test a_fee_without_a_rest_skips_the_routes ... ok
+test without_validators_the_fee_goes_to_the_routes ... ok
+test refused_withdrawals_change_nothing ... ok
+test the_fee_clears_the_mark_of_a_deposit ... ok
+test a_withdrawal_goes_to_the_bridge_without_its_fee ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/active_asset_data_unknown_coin_115.rs (work/target/release/deps/active_asset_data_unknown_coin_115-df836e80b56d6e11)
+test unknown_coin_is_refused_with_null_not_an_error_object ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/address_options.rs (work/target/release/deps/address_options-58bc5f65267953d3)
+test address_callbacks_check_the_full_input_and_keep_the_original_value ... ok
+test signer_keeps_reader_precedence_and_decoder_relative_positions ... ok
+test validator_replaces_reader_details_with_the_same_variant ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agents.rs (work/target/release/deps/agents-95676826483bf2fb)
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/block_actions.rs (work/target/release/deps/block_actions-d9dc5b567583a4b8)
+test disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce ... ok
+test the_multi_sig_signers_writer_matches_node_115 ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test the_sub_accounts2_row_writer_matches_node_115 ... ok
+test the_sub_accounts_row_writer_matches_node_115 ... ok
+test a_multi_sig_user_no_longer_signs_with_its_own_key ... ok
+test sub_accounts2_has_no_dex_to_refuse ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test an_altered_signature_does_not_reach_the_order ... ok
+test approvals_are_refused_with_the_tags_of_node_115 ... ok
+test a_multi_sig_action_is_rejected ... ok
+test sub_accounts_select_the_dex_before_the_rows ... ok
+test an_approval_without_a_perpetual_dex_refuses_the_block ... ok
+test a_user_with_more_than_ten_approvals_can_only_remove ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection ... ok
+test a_signed_approval_sets_the_fee_that_info_reports ... ok
+test user_rate_limit_counts_the_weight_of_each_admitted_action_after_a_restart ... ok
+test user_to_multi_sig_signers_reads_the_tracker_after_a_restart ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/bridge_restart.rs (work/target/release/deps/bridge_restart-4f80418c685eeedc)
+test open_votes_continue ... ok
+test member_votes_continue ... ok
+test finished_bridge_events_stay_finished ... ok
+test altered_bridge_state_is_refused ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/checkpoint_book_records.rs (work/target/release/deps/checkpoint_book_records-4f06f961287ae589)
+test book_records_match_the_native_visitor ... ok
+test incomplete_or_invalid_records_leave_the_slot_missing ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/checkpoint_commit_watermark.rs (work/target/release/deps/checkpoint_commit_watermark-114728ed3ef667f5)
+test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/checkpoint_compact_map_branches.rs (work/target/release/deps/checkpoint_compact_map_branches-b4bc90ad6749025d)
+test sixty_five_rows_per_map_with_populated_member_sets ... ok
+test mixed_map_representations_preserve_every_leaf_and_complete_root ... ok
+test absent_or_inconsistent_storage_preserves_only_the_unaffected_slots ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/checkpoint_compact_roots.rs (work/target/release/deps/checkpoint_compact_roots-3592a7147c18e555)
+test all_inputs_match_with_a_cached_header_and_two_absent_headers ... ok
+test all_inputs_match_with_uninitialized_header_caches ... ok
+test all_slots_match_with_92_actions_in_a_wrapping_schedule_or_tree ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_hyper_evm.rs (work/target/release/deps/checkpoint_hyper_evm-cab3f08af93cb91d)
+test populated_hyper_evm_ring_arms_cover_all_fifteen_children ... ok
+test tree_backed_maps_match_equivalent_ring_maps ... ok
+test local_admission_rejects_corrupt_states_and_containers ... ok
+test raw_zero_and_sealed_empty_images_complete_all_59_exchange_slots ... ok
+test unsealed_header_and_five_arm_tx_hash_slow_match_node_115_end_to_end ... ok
+test unsealed_hash_slow_rejects_corrupt_discriminants_and_missing_buffers ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_inspect_interrupted.rs (work/target/release/deps/checkpoint_inspect_interrupted-ff4b41bfcdc931d5)
+test inspect_reads_sole_checkpoint_left_as_replaced ... ok
+test inspect_prefers_replaced_newer_height_over_older_live ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/checkpoint_kill.rs (work/target/release/deps/checkpoint_kill-75d91042a05d31ec)
+test child_writer ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+     Running tests/checkpoint_locus.rs (work/target/release/deps/checkpoint_locus-37166d2bcd69f442)
+test zero_image_supplies_all_sixteen_children_and_publishes_slot_zero ... ok
+test tx_index_tests_only_the_low_tag_dword_and_keeps_zero_distinct_from_absent ... ok
+test invalid_context_values_leave_only_the_context_child_unknown ... ok
+test hardfork_version_precedes_round ... ok
+test locus_children_follow_the_pinned_group_order ... ok
+test qus_streams_members_in_tree_order_and_hashes_the_count_separately ... ok
+test context_hashes_each_input_at_its_pinned_offset ... ok
+test locus_scalars_use_their_own_widths ... ok
+test local_engine_reports_every_locus_child_missing ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_locus_blp.rs (work/target/release/deps/checkpoint_locus_blp-78db1b0dc2fbf331)
+test zero_image_reads_the_empty_pool ... ok
+test option_payloads_appear_only_once_some_record_has_one ... ok
+test populated_pool_streams_every_column_in_visit_order ... ok
+test tree_and_ring_forms_agree ... ok
+test inconsistent_records_leave_only_blp_unknown ... ok
+test unread_bytes_do_not_change_the_tree_and_read_bytes_do ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_locus_cls.rs (work/target/release/deps/checkpoint_locus_cls-758b006cf38f6fff)
+test unread_gap_invariance_preserves_cls_and_state_root ... ok
+test captures_row_and_empty_cls_match_node115_blake3_root ... ok
+test populated_three_row_ring_and_tree_match_node115_blake3_root ... ok
+test local_admission_rejects_corrupt_nested_fields_and_isolates_only_cls ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_locus_ctr.rs (work/target/release/deps/checkpoint_locus_ctr-67c67ab475238550)
+test zero_field_is_known_with_all_thirty_leaves ... ok
+test unread_padding_flag_nibbles_and_adjacent_fields_do_not_affect_ctr ... ok
+test populated_ctr_hashes_every_leaf_at_its_pinned_offset ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_locus_ftr.rs (work/target/release/deps/checkpoint_locus_ftr-9941e868c7338e6c)
+test option_payloads_appear_only_once_some_record_has_one ... ok
+test date_leaves_are_the_executed_day_numbers ... ok
+test tree_and_ring_forms_agree ... ok
+test populated_tracker_streams_every_column_in_visit_order ... ok
+test zero_image_reads_the_empty_tracker ... ok
+test corruptions_leave_only_ftr_unknown ... ok
+test unread_bytes_are_ignored_and_read_bytes_are_not ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_locus_msc.rs (work/target/release/deps/checkpoint_locus_msc-b25ccdd28fdbd7c8)
+test uts_tree_form_reads_separate_value_and_key_arrays ... ok
+test zero_field_is_known_with_a_count_only_map ... ok
+test uts_ring_streams_keys_and_values_in_visit_order ... ok
+test invalid_bools_leave_only_msc_unknown ... ok
+test scalars_use_their_own_offsets_and_keep_signed_zero ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_locus_scl.rs (work/target/release/deps/checkpoint_locus_scl-033252625ff9ae91)
+test populated_ring_scl_matches_independent_oracle_across_all_14_children_and_ignores_unread_gaps ... ok
+test zero_and_sealed_images_complete_all_16_locus_children_and_all_59_exchange_slots ... ok
+test tree_backed_maps_across_all_19_iterators_match_ring_fixture_exactly ... ok
+test local_admission_rejects_malformed_scl_inputs_without_affecting_other_children_or_slots ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_locus_uac.rs (work/target/release/deps/checkpoint_locus_uac-838238e301d1d386)
+test count_word_is_hashed_independently_of_the_dense_length ... ok
+test empty_table_hashes_only_the_count_word ... ok
+test rows_stream_each_of_the_23_leaves_in_dense_order ... ok
+test inconsistent_tables_leave_only_uac_unknown ... ok
+test unread_bytes_do_not_change_the_tree ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_locus_uar.rs (work/target/release/deps/checkpoint_locus_uar-3ea46170c6d0ce7d)
+test empty_map_hashes_only_the_user_count ... ok
+test users_without_records_leave_the_enum_branch_absent ... ok
+test set_records_follow_in_order_traversal_across_users ... ok
+test tree_backed_map_uses_separate_key_and_value_arrays ... ok
+test ring_rows_stream_addresses_records_and_counts_in_visit_order ... ok
+test inconsistent_sets_leave_only_uar_unknown ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_locus_ust.rs (work/target/release/deps/checkpoint_locus_ust-61a46e249f1da8b5)
+test empty_table_hashes_only_the_count_word ... ok
+test option_payload_appears_only_once_some_row_has_a_value ... ok
+test rows_stream_each_column_in_dense_order ... ok
+test inconsistent_tables_leave_only_ust_unknown ... ok
+test count_word_and_unread_bytes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_locus_vlt.rs (work/target/release/deps/checkpoint_locus_vlt-91a2523608e9ea1b)
+test empty_map_hashes_only_the_vault_count ... ok
+test followers_and_parent_sets_share_one_destination_across_vaults ... ok
+test tree_forms_of_the_vault_and_follower_maps ... ok
+test vaults_without_followers_or_parents_omit_those_branches ... ok
+test wrapped_ring_of_two_vaults_streams_each_column ... ok
+test corruptions_leave_only_vlt_unknown ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_payload_decode.rs (work/target/release/deps/checkpoint_payload_decode-322f019610b5fe08)
+test selected_corrupt_payload_is_an_error_not_older_state ... ok
+test selected_truncated_payload_is_an_error_not_older_state ... ok
+test selected_unsupported_hardfork_is_an_error_not_older_state ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checkpoint_payload_type.rs (work/target/release/deps/checkpoint_payload_type-5d524944917f4fc9)
+test latest_local_restore_rejects_directory_named_like_checkpoint_payload ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/checkpoint_perp_dex_maps.rs (work/target/release/deps/checkpoint_perp_dex_maps-ba7ef77e778a80c4)
+test dex_tree_maps_match_slot_one_and_reject_inconsistent_nodes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_root.rs (work/target/release/deps/checkpoint_root-a4f50a4c10864cc3)
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... ok
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test vtg_fixture::low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::action_child_twenty_matches_all_119_preserved_p_cases ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/checkpoint_spot_books_orders.rs (work/target/release/deps/checkpoint_spot_books_orders-29a4a71b6117a594)
+test spot_books_orders_and_multi_height_set_match_pinned_node115_root ... ok
+test spot_books_orders_negative_controls_isolate_slot2 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_vote_keys.rs (work/target/release/deps/checkpoint_vote_keys-1cf411b56ceacf85)
+test duplicates_ignore_padding_and_allocation_ids_but_repeated_tags_keep_their_streams ... ok
+test nonempty_ten_and_eleven_visit_records_and_each_map_length ... ok
+test set_and_byte_map_have_distinct_leaf_layouts ... ok
+test invalid_niches_lengths_members_and_allocation_cycles_leave_slot_missing ... ok
+test every_tree_allocation_must_be_present_distinct_and_complete ... ok
+test text_map_tree_visits_left_parent_right_and_matches_wrapped_ring ... ok
+test all_five_tree_layouts_mix_with_ring_arms ... ok
+test wrapped_ring_reaches_all_thirteen_arms_and_the_existing_outer_text_arm ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_vtg.rs (work/target/release/deps/checkpoint_vtg-0cf417bf763e8b7c)
+test all_92_logical_actions_share_one_collector_in_both_orders ... ok
+test delayed_set_rejects_invalid_counts_ownership_and_parent_links ... ok
+test delayed_record_sets_and_signature_fields_match_the_visitor ... ok
+test delayed_optional_fields_require_all_selected_storage ... ok
+test delayed_sparse_records_require_valid_tags_and_complete_allocations ... ok
+test delayed_three_way_and_eleven_list_actions_match_the_native_visitors ... ok
+test delayed_units_and_shared_payloads_match_the_action_visitor ... ok
+test delayed_optional_pairs_and_nested_buffers_follow_the_visitor ... ok
+test damaged_inner_buffers_and_unknown_ordinals_drop_the_entire_slot ... ok
+test delayed_indirect_actions_reject_missing_short_and_repeated_allocations ... ok
+test all_p_indices_have_positive_collector_oracles ... ok
+test delayed_indirect_actions_match_the_collector_and_accept_bounded_chains ... ok
+test delayed_records_reuse_the_same_projection_in_the_three_outer_visitors ... ok
+test delayed_sparse_records_keep_each_payload_column_and_order ... ok
+test delayed_vector_set_and_map_columns_match_single_and_interleaved_visits ... ok
+test delayed_record_columns_require_a_valid_arm_and_backing_storage ... ok
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... ok
+test invalid_action_ordinals_and_option_discriminants_discard_the_slot ... ok
+test fifteen_fixed_action_layouts_follow_the_native_column_order ... ok
+test invalid_record_tags_reject_both_projection_paths ... ok
+test malformed_owned_fields_invalidate_the_delayed_action ... ok
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+test inner_choice_refuses_unknown_ordinals_missing_buffers_and_the_spare_tag ... ok
+test sequence_lengths_allocations_and_tree_links_are_checked ... ok
+test action_68_rejects_invalid_selectors_and_truncated_buffers ... ok
+test inline_delayed_actions_reject_unknown_tags_and_missing_text ... ok
+test full_delayed_slot_matches_the_target_across_all_eight_storage_combinations ... ok
+test action_68_routes_every_arm_and_its_two_deeper_tables ... ok
+test nested_map_values_and_six_way_choice_match_the_collector ... ok
+test short_nested_action_allocations_discard_the_capture ... ok
+test malformed_nested_records_trees_and_choice_tags_leave_no_capture ... ok
+test name_pairs_vectors_and_native_sets_match_the_collector ... ok
+test malformed_map_fields_invalidate_the_tracker ... ok
+test delayed_owned_buffers_and_inline_options_match_all_visitor_lists ... ok
+test three_way_alt_rejects_missing_and_invalid_nested_fields ... ok
+test nested_optional_words_match_the_collector ... ok
+test tagged_delayed_actions_emit_only_the_selected_payloads ... ok
+test delayed_actions_enter_the_same_nested_vote_table_at_distinct_offsets ... ok
+test vote_inputs_reject_unavailable_buffers_and_reserved_arms ... ok
+test three_way_payload_and_following_address_match_the_collector ... ok
+test inner_votes_and_optional_outer_votes_accumulate_before_hashing ... ok
+test nested_descriptors_preserve_the_list_runner_order ... ok
+test ten_map_arms_match_the_collector_for_ring_and_tree_inputs ... ok
+test delayed_votes_reject_incomplete_storage_and_invalid_choices ... ok
+test delayed_shared_values_reproduce_the_vtg_collectors ... ok
+test twenty_low_words_project_eighteen_inner_cases ... ok
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/checkpoint_write_bound.rs (work/target/release/deps/checkpoint_write_bound-88a72df963844034)
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/child_switches.rs (work/target/release/deps/child_switches-91551b468d0a3b30)
+test repeated_child_arguments_are_checked_after_their_values ... ok
+test snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/class_transfer.rs (work/target/release/deps/class_transfer-a0c480fd37d833d1)
+test a_block_with_a_send_to_a_new_account_is_refused ... ok
+test transfers_are_refused_with_the_tags_of_node_115 ... ok
+test a_send_is_in_the_checkpoint_with_its_time ... ok
+test a_token_moves_between_spot_balances_and_survives_a_restart ... ok
+test a_spot_send_to_a_new_account_pays_its_fee_from_a_known_quote_token ... ok
+test usdc_moves_both_ways_and_survives_a_restart ... ok
+test a_state_without_a_market_takes_no_transfer ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/cli_and_workspace.rs (work/target/release/deps/cli_and_workspace-f7b37c8350ab2bef)
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/client_blocks_qc_sync.rs (work/target/release/deps/client_blocks_qc_sync-14bc61f2b1338c33)
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/client_records_processes.rs (work/target/release/deps/client_records_processes-cb597afe362dd88d)
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+test a_record_changed_on_the_way_is_refused ... ok
+test more_blocks_than_one_request_holds_pass_between_processes ... ok
+test records_pass_between_processes_and_reach_a_live_stream ... ok
+test each_limit_gives_the_answer_of_node_115 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.36s
+     Running tests/command_help.rs (work/target/release/deps/command_help-8511c8e0b1ba8577)
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test missing_subcommand_reports_root_help_as_a_failure ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test unknown_help_target_names_the_first_unmatched_command_and_shows_help_usage ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/command_version.rs (work/target/release/deps/command_version-757b029d0b7286fc)
+test root_version_reports_target_build_stamp ... ok
+test child_version_reports_qualified_command_name_and_child_version ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/consensus_batch_height_overflow.rs (work/target/release/deps/consensus_batch_height_overflow-21a084a5dad8c108)
+test verify_client_block_batch_rejects_height_overflow_without_panicking ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delegations.rs (work/target/release/deps/delegations-4af7edb9aa7ffa6d)
+test scale_25_rounds_above_the_half_step_for_the_list_and_total ... ok
+test testnet_delegation_expires_across_midnight_and_disappears_on_withdrawal ... ok
+test per_user_rows_follow_validator_bytes_and_survive_a_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/deposit_votes.rs (work/target/release/deps/deposit_votes-3af7dc43691dd09d)
+test a_later_snapshot_does_not_vote ... ok
+test members_vote_with_their_accounts ... ok
+test contract_signatures_are_checked_in_blocks ... ok
+test votes_are_refused_with_the_tags_of_node_115 ... ok
+test small_deposits_stay_and_known_users_are_not_marked ... ok
+test a_deposited_account_owes_the_fee ... ok
+test a_quorum_of_validators_finishes_a_withdrawal ... ok
+test a_quorum_of_validators_credits_a_deposit ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/dry_run_data_dir_readonly.rs (work/target/release/deps/dry_run_data_dir_readonly-cf4e0d2fd6683f35)
+test dry_run_with_data_dir_creates_nothing ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/e2e_node_runtime.rs (work/target/release/deps/e2e_node_runtime-0d29e2ce7108ab8f)
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/end_options.rs (work/target/release/deps/end_options-34a7d074bd1a64bd)
+test root_marker_preserves_eof_and_does_not_cross_command_boundaries ... ok
+test root_trailing_values_cannot_select_a_command_or_display_action ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/epochs.rs (work/target/release/deps/epochs-d1c32f3ce30c74d3)
+test epochs_go_on_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/evm_blocks_and_rpc.rs (work/target/release/deps/evm_blocks_and_rpc-8b92327a6505872c)
+test eth_get_logs_filtering_limits_and_oversized_response_budget ... ok
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test negative_controls_ignored_block_argument_missing_heights_and_strict_param_validation ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+     Running tests/evm_call_and_estimate_gas.rs (work/target/release/deps/evm_call_and_estimate_gas-8a73a3a7ca3f18f4)
+test hl_node_osaka_p256verify_0x0100_active_and_prague_inactive ... ok
+test eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance ... ok
+test eth_call_executes_bytecode_storage_kv_overlay_and_is_strictly_read_only ... ok
+test eth_call_env_opcodes_precompiles_deploy_and_whype_state ... ok
+test eth_call_prague_bls12_381_and_cancun_kzg_precompiles ... ok
+test eth_call_reports_reverts_halts_and_enforces_30m_gas_cap ... ok
+test eth_estimate_gas_searches_as_115_does_and_rejects_failures ... ok
+test eth_call_and_estimate_gas_validate_params_and_ignore_the_block ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+     Running tests/evm_executor.rs (work/target/release/deps/evm_executor-8906039896dd8933)
+test node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/evm_restart.rs (work/target/release/deps/evm_restart-5cd1f4b4d6bdd1e5)
+test served_code_and_storage_survive_a_restart ... ok
+test altered_adapter_state_is_refused ... ok
+test history_and_block_numbers_continue_after_a_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/evm_rpc_batch_duplicate_keys.rs (work/target/release/deps/evm_rpc_batch_duplicate_keys-f36c544fb18bf4a9)
+test batch_evm_rpc_preserves_raw_object_bytes_and_rejects_duplicate_bytes_param ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/evm_rpc_earliest_tag.rs (work/target/release/deps/evm_rpc_earliest_tag-0f6b19b237ca8ac2)
+test earliest_tag_resolves_to_block_zero_not_chain_tip ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/evm_rpc_malformed_json.rs (work/target/release/deps/evm_rpc_malformed_json-13242275abcac3db)
+test single_evm_rpc_rejects_malformed_and_non_object_json ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/evm_rpc_synchronized_ops_w2.rs (work/target/release/deps/evm_rpc_synchronized_ops_w2-b7a758706da995fb)
+test full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging ... ok
+test synchronized_node_records_bounded_memory_and_disk_growth_over_120_blocks ... ok
+test all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/evm_simulation_context.rs (work/target/release/deps/evm_simulation_context-f7f0926c63bc2b49)
+test next_big_block_rules_of_115 ... ok
+test simulations_run_in_the_next_big_block ... ok
+test simulations_read_the_core_state ... ok
+test state_overrides_change_only_the_simulation ... ok
+test block_hashes_that_were_not_kept_match_115 ... ok
+test block_overrides_match_115 ... ok
+test every_block_argument_reads_the_current_state ... ok
+test refused_precompile_inputs_match_115 ... ok
+test out_of_gas_kinds_match_115 ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.02s
+     Running tests/exchange_status_checkpoint.rs (work/target/release/deps/exchange_status_checkpoint-8983de91765996b0)
+test missing_duplicate_and_negative_context_inputs_are_rejected ... ok
+test chain_and_height_must_match_before_any_update ... ok
+test positional_clock_errors_leave_the_last_response_intact ... ok
+test sequence_may_end_after_next_lid_without_losing_the_deadline ... ok
+test exchange_and_locus_layouts_keep_the_status_clock_pair ... ok
+test wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply ... ok
+test named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond ... ok
+test map_omissions_follow_the_context_completion_guards ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/force_epoch.rs (work/target/release/deps/force_epoch-a2c4cf2ff843a7ab)
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... ok
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/freeze_height.rs (work/target/release/deps/freeze_height-025a9e406acb4684)
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+test validators_schedule_the_last_height ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.19s
+     Running tests/gossip_batch.rs (work/target/release/deps/gossip_batch-70f160b1c4c83dfe)
+test batch_schedule_uses_execution_history_in_lookup_order ... ok
+test batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam ... ok
+test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
+test proof_bearing_rpc_batch_fails_before_first_publication ... ok
+test worker::failed_greeting_then_rejected_signer_then_local_closure ... ok
+test worker::mempool_recovers_the_broadcaster_before_decoding_actions ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_checkpoint.rs (work/target/release/deps/gossip_checkpoint-e2713f34488cd102)
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/gossip_execution.rs (work/target/release/deps/gossip_execution-e22a1b9ec13c6b47)
+test missing_jailed_stops_before_the_second_warning ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_override.rs (work/target/release/deps/gossip_override-bb19248ee2aff68d)
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/gossip_ring_validation.rs (work/target/release/deps/gossip_ring_validation-400f81ae40343c21)
+test execution_proposers_rejects_malformed_ring_snapshots ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/http_client.rs (work/target/release/deps/http_client-908d76c98fb94fa4)
+test request_bytes_match_node115 ... ok
+test the_override_does_not_replace_a_failed_lookup ... ok
+test the_second_address_family_is_tried_when_the_first_fails ... ok
+test only_loopback_addresses_are_dialled ... ok
+test two_matching_patterns_panic_and_the_path_is_not_matched ... ok
+test certificates_are_checked_against_name_and_root ... ok
+test an_override_sends_a_public_url_to_the_loopback_tls_server ... ok
+test replies_are_read_by_length_chunks_or_close_and_the_status_is_ignored ... ok
+test head_and_body_have_separate_time_limits ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s
+     Running tests/http_info_endpoints.rs (work/target/release/deps/http_info_endpoints-fc5a1fd0fad795a7)
+test active_asset_data_initial_capped_on_flat_isolated_and_other_market_overflow_guard ... ok
+test upgraded_info_api_serializers_reflect_live_engine_transitions ... ok
+test active_asset_data_tracks_leverage_resting_orders_trades_and_isolated_margin ... ok
+test active_asset_data_masking_escaping_and_error_contracts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/http_load.rs (work/target/release/deps/http_load-0ca4f881530be810)
+test incomplete_and_oversized_requests_never_reach_a_handler ... ok
+test idle_connections_do_not_delay_health ... ok
+test concurrent_readers_see_one_coherent_block_at_a_time ... ok
+test connections_beyond_the_cap_are_refused_and_capacity_returns ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+     Running tests/info_address_115.rs (work/target/release/deps/info_address_115-b2ad92965399628b)
+test absent_and_null_preserve_the_two_optional_fields ... ok
+test address_spellings_select_the_same_account_for_every_field ... ok
+test bad_values_are_rejected_before_charging_any_variant ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/info_dex_defaults_115.rs (work/target/release/deps/info_dex_defaults_115-9989c98aac6ed86c)
+test null_dex_never_selects_the_main_dex ... ok
+test omitting_dex_defaults_only_seven_request_types ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/info_flags_115.rs (work/target/release/deps/info_flags_115-9ad79994aac8c47a)
+test absent_flags_default_false_but_null_is_refused ... ok
+test file_snapshot_checks_required_flags_before_the_peer_gate ... ok
+test repeated_l4_members_fail_even_when_the_first_value_is_null ... ok
+test l4_details_default_false_and_coin_is_nullable ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/info_request.rs (work/target/release/deps/info_request-4244eeb4d406f4b8)
+test a_refused_body_is_data_or_syntax ... ok
+test the_members_of_a_snapshot_request_are_read_too ... ok
+test each_type_needs_the_members_that_node_115_needs ... ok
+test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/info_state.rs (work/target/release/deps/info_state-ff496259ee6ff71f)
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... ok
+test delegations_are_answered_as_by_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/interrupted_child.rs (work/target/release/deps/interrupted_child-e6f8393f8e265bb6)
+test same_child_key_can_have_more_occurrences_than_values ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/l4_snapshot_files.rs (work/target/release/deps/l4_snapshot_files-b43d5ba5b0ff4f01)
+test a_dropped_failure_answers_null_and_leaves_no_file ... ok
+test files_equal_the_bytes_of_node115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/ledger_restart.rs (work/target/release/deps/ledger_restart-84beacf5122444e3)
+test every_ledger_change_moves_the_root ... ok
+test account_state_continues_after_a_restart ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test altered_missing_or_foreign_ledgers_are_refused ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/leverage.rs (work/target/release/deps/leverage-a671f494d5f2af4c)
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... ok
+test the_choice_of_an_account_survives_a_restart ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/live_stream_exit.rs (work/target/release/deps/live_stream_exit-fd1f9ff6ff151611)
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.13s
+     Running tests/live_stream_processes.rs (work/target/release/deps/live_stream_processes-c0da9762b4921e4b)
+test a_node_that_does_not_listen_opens_no_stream ... ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... ok
+test two_nodes_follow_each_other ... ok
+test a_failed_peer_is_dialed_again_and_then_another_one ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.79s
+     Running tests/local_run_option_values.rs (work/target/release/deps/local_run_option_values-6a9158acf298abd2)
+test attached_and_plain_local_run_values_still_parse ... ok
+test repeated_local_run_values_are_not_last_wins ... ok
+test local_run_values_do_not_consume_the_next_switch ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/loopback_processes.rs (work/target/release/deps/loopback_processes-41395f2d82c12f12)
+test gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks ... ok
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
+test nodes_relay_blocks_and_recover_from_kills ... ok
+test hostile_replies_leave_the_state_unchanged ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.55s
+     Running tests/margin_table.rs (work/target/release/deps/margin_table-f73ff748ff90d7a9)
+test main_dex_builtin_tables_and_unsupported_scopes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/market_restart.rs (work/target/release/deps/market_restart-6597e7bcd927ce29)
+test each_market_change_moves_the_root_and_undoing_it_moves_it_back ... ok
+test a_restarted_node_trades_like_one_that_kept_running ... ok
+test altered_markets_are_refused ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/meta.rs (work/target/release/deps/meta-25939648ab267c50)
+test main_builtin_meta_and_unsupported_scopes ... ok
+test all_perp_metas_projects_only_the_loaded_main_ledger ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/missing_state_input.rs (work/target/release/deps/missing_state_input-394b224ef683fb11)
+test missing_or_file_state_inputs_are_refused_not_genesis ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/modify.rs (work/target/release/deps/modify-ce5886baff7e833e)
+test replaced_orders_survive_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/native_rocksdb_store.rs (work/target/release/deps/native_rocksdb_store-2ea839679fb1ac59)
+test invalid_checkpoint_does_not_create_a_fresh_native_store ... ok
+test uncheckpointed_native_writes_roll_back_on_restart ... ok
+test native_shard_open_checks_the_group_before_creating_files ... ok
+test native_layout_and_exact_checkpoint_repair_are_observable ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/net_utils_async.rs (work/target/release/deps/net_utils_async-53ab6c89af372f0a)
+test net_utils_async_features_are_linked_and_functional ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonvalidator_output.rs (work/target/release/deps/nonvalidator_output-6d820d4040cf82af)
+test policy_failure_prevents_writes_but_missing_roots_follow_writes ... ok
+test mode_two_opens_output_between_alerter_and_root_selection ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonvalidator_startup.rs (work/target/release/deps/nonvalidator_startup-d7da75294bd9c17c)
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/offline_run.rs (work/target/release/deps/offline_run-bf7cbeaf97b13f55)
+test live_and_incomplete_invocations_are_refused ... ok
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test running_node_follows_the_gossip_override ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.05s
+     Running tests/offline_server_and_state_api.rs (work/target/release/deps/offline_server_and_state_api-16b6f118a12bb5b4)
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/ops_resilience.rs (work/target/release/deps/ops_resilience-b477f053da56a718)
+test node115_peer_connection_limits_and_client_blocks_server_recover_cleanly ... ok
+test corrupt_checkpoint_evm_blocks_ledgers_and_sidecars_fail_closed_without_panicking ... ok
+test write_errors_and_interrupted_staging_preserve_prior_valid_checkpoint ... ok
+test connection_cap_saturation_503_and_permit_recovery_across_all_exit_paths ... ok
+test slow_clients_keepalive_and_adversarial_framing_do_not_starve_healthy_traffic ... ok
+test corrupt_native_rocksdb_fails_closed_and_stale_kvs_repair_cleanly ... ok
+test sustained_multi_block_sync_checkpoint_pruning_evm_blocks_and_restart_convergence ... ok
+test default_persist_checkpoint_enforces_node115_count_retention_cap ... ok
+test slow_byte_trickle_hits_request_deadline_408_and_releases_slot ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.20s
+     Running tests/orderbook_and_spot_api.rs (work/target/release/deps/orderbook_and_spot_api-071b08ef68754073)
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/pending_child.rs (work/target/release/deps/pending_child-4238c160ae0b9cdb)
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test required_values_are_positional_not_options ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_root.rs (work/target/release/deps/pending_root-f469344708f3e5b8)
+test root_display_beats_a_pending_string ... ok
+test inline_root_values_and_lone_dash_are_data ... ok
+test unknown_shorts_cannot_fill_root_values ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_run_values.rs (work/target/release/deps/pending_run_values-84f9ba56bbdddb48)
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_short.rs (work/target/release/deps/pending_short-dc7c9cf4f068350d)
+test separate_dash_and_attached_suffix_stay_values ... ok
+test pending_child_short_lookup_precedes_validation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_orders.rs (work/target/release/deps/perp_orders-8706d85924e3ae95)
+test each_order_is_checked_on_its_own_and_an_invalid_batch_as_a_whole ... ok
+test orders_rest_until_the_margin_is_used_up ... ok
+test a_block_that_would_trade_changes_nothing ... ok
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... ok
+test open_orders_are_answered_in_the_json_of_node_115 ... ok
+test restarts_between_blocks_do_not_change_the_results ... ok
+test a_snapshot_that_would_be_wrong_is_not_written ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/print_address.rs (work/target/release/deps/print_address-3ad6811315e713c3)
+test bad_keys_panic_with_the_target_messages ... ok
+test generated_keys_print_their_addresses ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/refused_writer_replies.rs (work/target/release/deps/refused_writer_replies-0ac314d14c50bab1)
+test every_writer_of_the_unserved_stores_is_refused ... ok
+test a_custom_margin_table_is_not_reported_as_absent ... ok
+test replies_match_the_node_115_records_of_untouched_state ... ok
+test borrow_lend_replies_match_the_node_115_records_without_reserves ... ok
+test perp_annotation_refuses_the_coins_that_node_115_refuses ... ok
+test unknown_dexs_and_absent_margin_tables_take_the_error_reply ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/root_chain.rs (work/target/release/deps/root_chain-b8107a0a85bdb5fd)
+test attached_display_text_is_still_a_chain_value ... ok
+test long_display_flags_use_the_name_before_the_first_equals ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test only_separate_long_names_reenter_the_root_option_scan ... ok
+test pending_chain_counts_the_next_chain_as_an_option ... ok
+test pending_chain_leaves_display_flags_at_the_root ... ok
+test pending_style_leaves_short_display_flags_with_the_child ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test repeated_pending_chain_defers_to_child_and_display_actions ... ok
+test repeated_pending_chain_validates_only_supplied_values ... ok
+test unknown_long_name_after_pending_chain_stops_at_root ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_chain_scope.rs (work/target/release/deps/root_chain_scope-fbc50c6470625224)
+test a_child_cannot_set_or_replace_the_root_chain ... ok
+test both_root_spellings_still_select_the_chain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/s7_bridge_evm_rpc_integration.rs (work/target/release/deps/s7_bridge_evm_rpc_integration-236174690b79b6ae)
+test newly_linked_mit_crates ... ok
+test bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine ... ok
+test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/send_signed_action.rs (work/target/release/deps/send_signed_action-8aa8e1bfd077c55f)
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+     Running tests/short_display.rs (work/target/release/deps/short_display-1de0367c2ee032d5)
+test short_display_returns_before_the_next_character ... ok
+test later_display_letters_do_not_override_an_unknown_first_name ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/signer_actions.rs (work/target/release/deps/signer_actions-6f530f908a0dbbf8)
+test votes_jail_a_signer_or_run_out ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/staking_actions.rs (work/target/release/deps/staking_actions-c65902a69060bd75)
+test payouts_come_before_the_actions_of_the_block ... ok
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... ok
+test a_deposit_can_be_withdrawn_and_paid_out ... ok
+test a_withdrawal_counts_delegated_stake_before_the_rows ... ok
+test withdrawals_are_refused_with_the_tags_of_node_115 ... ok
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... ok
+test a_deposit_moves_the_native_token_into_staking ... ok
+test delegated_stake_survives_a_restart ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/tls_client.rs (work/target/release/deps/tls_client-2308259ad9cb9cbc)
+test parse_https_url_accepts_valid_endpoints_and_rejects_invalid ... ok
+test parse_https_url_query_without_path_and_fragment ... ok
+test linux_tls_tests::corrupt_pem_and_der_certificates_fail_closed ... ok
+test linux_tls_tests::loopback_non_tls_peer_fails_handshake_cleanly_via_openssl ... ok
+test linux_tls_tests::default_openssl_native_tls_connector_initializes_offline ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/top_level_key.rs (work/target/release/deps/top_level_key-c5ca0703a04a55fb)
+test key_is_an_optional_top_level_value ... ok
+test key_errors_follow_the_option_rules ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trades.rs (work/target/release/deps/trades-de2c39300e3f5a02)
+test set_referrer_refuses_just_the_missing_code_and_charges_the_nonce ... ok
+test a_block_that_needs_missing_state_changes_nothing ... ok
+test a_closed_position_with_trigger_orders_refuses_the_block ... ok
+test register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart ... ok
+test claim_rewards_rejects_an_empty_ledger_and_consumes_the_nonce ... ok
+test set_referrer_connects_a_new_code_to_the_fee_reader_after_restart ... ok
+test a_scheduled_cancel_is_the_same_after_a_restart ... ok
+test a_position_is_answered_over_http_after_a_restart ... ok
+test trades_are_the_same_with_restarts_between_blocks ... ok
+test funding_is_the_same_with_restarts_between_blocks ... ok
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/validator_actions.rs (work/target/release/deps/validator_actions-5ab9bacc28ed6bd2)
+test a_registered_validator_takes_stake_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/validator_node_config.rs (work/target/release/deps/validator_node_config-0b3b04e248367ec7)
+test the_config_key_is_the_validator_wallet ... ok
+test a_missing_or_bad_node_config_stops_run_validator_only ... ok
+test mainnet_validators_outside_the_exemption_set_write_nothing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/web_data_address_115.rs (work/target/release/deps/web_data_address_115-97eab9cf7d4e2a8e)
+test only_web_data_2_accepts_a_null_user ... ok
+test web_data_prefix_and_width ... ok
+test web_data_rejects_bad_bytes_and_non_hex_digits ... ok
+test web_data_width_counts_spaces_before_the_digit_scan ... ok
+test web_data_checks_every_ascii_byte_even_without_a_complete_pair ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wired_info_routes.rs (work/target/release/deps/wired_info_routes-874a33c2a60cef4c)
+test cap_lookup_refuses_missing_dex_before_market_state ... ok
+test empty_vault_summaries_returns_empty_array_and_rejects_bad_leader ... ok
+test file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards ... ok
+test ungrounded_info_routes_remain_http_500 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/wired_node115_modules.rs (work/target/release/deps/wired_node115_modules-aba58d592aa2f107)
+test newly_linked_class1_mit_crates_execute_natively ... ok
+test wired_node115_recovered_modules_pass_positive_and_negative_controls ... ok
+test newly_linked_phase5_mit_crates_execute_natively ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/writer_switch_suffix.rs (work/target/release/deps/writer_switch_suffix-d0a451677309f192)
+test suffix_handling_does_not_consume_a_separate_argument_or_a_value_option ... ok
+test writer_switches_record_presence_even_with_an_attached_suffix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0

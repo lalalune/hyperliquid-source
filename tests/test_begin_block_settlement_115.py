@@ -26,6 +26,19 @@ class SettlementTest(unittest.TestCase):
         self.assertEqual(w.path[-1], "event")
         self.assertIn("probe users 3 threads 4: phase end 0x54aa9df reached", (PKT / "probe.log").read_text())
 
+    def test_scenario_rerun(self):
+        sys.path.insert(0, str(PKT))
+        import settle
+
+        image = settle.x.load_image()
+        want = {l.split(" ")[0]: l for l in settle.VECTORS.read_text().splitlines()}
+        spec = next(s for s in settle.specs() if s[0] == "cross_negative")
+        head, tail, path, _ = settle.scenario(image, spec, 2, "fifo")
+        self.assertEqual(head + " => " + tail, want["cross_negative"])
+        self.assertEqual(path["user"], 3)
+        log = (PKT / "settle.log").read_text()
+        self.assertIn("vectors sha256 " + hashlib.sha256(settle.VECTORS.read_bytes()).hexdigest(), log)
+
 
 if __name__ == "__main__":
     unittest.main()

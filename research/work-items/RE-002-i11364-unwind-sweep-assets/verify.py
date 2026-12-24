@@ -135,7 +135,11 @@ def ingest_objects(ledger, name, folders):
     if name in {h['name'] for h in ledger.harnesses}:
         print(f'ingest: {name} already in the ledger', flush=True)
         return
-    objects = [p.read_bytes() for d in folders for p in sorted(Path(d).rglob('*.o'))]
+    blobs = [p.read_bytes() for d in folders for p in sorted(Path(d).rglob('*.o'))]
+    # Only ELF64 little-endian x86-64 relocatable objects (e_type 1, e_machine 62); skip bitcode and others.
+    objects = [b for b in blobs if b[:6] == b'\x7fELF\x02\x01' and b[16:20] == b'\x01\x00\x3e\x00']
+    if len(objects) != len(blobs):
+        print(f'ingest: skipped {len(blobs) - len(objects)} files that are not x86-64 relocatable objects', flush=True)
     same, compare.SAME = compare.SAME, ('equal',)
     try:
         row = ledger.add_objects(name, objects, '' if objects else 'no objects')

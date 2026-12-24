@@ -46,6 +46,7 @@ use node115_consensus::{RecoveryContext, verification_primitives};
 use node115_daycount_date::node115_date_from_ce_days;
 use node115_orderbook::matching::CancelError;
 use node115_orderbook::Books;
+use node115_orderbook::trigger::TriggerBook;
 use node115_staking::{STATUS_UNKNOWN_USER, SignerClass, StakingChain, action_class};
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::{JailingAction, JailingTime};
@@ -570,18 +571,10 @@ pub(crate) fn plan(
             }
             _ => return Err(refuse(&format!("{name} is not implemented"))),
         };
-        // Trigger orders are kept without their asset, so the check that #115
-        // makes first cannot be made.
-        let is_trigger = |id: &OrderId| match id {
-            OrderId::Numeric(oid) => ledgers.triggers.get(*oid).is_some(),
-            OrderId::Client(id) => ledgers.triggers.iter().any(|order| order.cloid == Some(*id)),
-        };
-        if matches!(&step, Step::Cancel(rows) if rows.iter().any(|(_, id)| is_trigger(id))) {
-            return Err(refuse("cancelling a trigger order is not implemented"));
-        }
-        if matches!(&step, Step::Modify(request) if request.ids().any(is_trigger)) {
-            return Err(refuse("modifying a trigger order is not implemented"));
-        }
+        // Cancelling or modifying a trigger order is refused in `Planned::run`,
+        // where the account is known: a client ID names an order of one
+        // account, so another account's trigger order with the same client ID
+        // must not refuse this account's resting order.
         let signer = match record.recover_named_signer(selector(chain), &*CURVE) {
             Ok(signer) => Ok(signer),
             Err(SignedActionError::Signing(error)) => Err(error.tag()),
@@ -715,6 +708,7 @@ impl Plan {
                 perps,
                 venue,
                 scheduled_cancels,
+                triggers,
                 claims,
                 staking_links,
                 restricted,
@@ -814,6 +808,7 @@ struct State<'a> {
     perps: &'a PerpLedger,
     venue: &'a mut Venue,
     scheduled_cancels: &'a mut Tracker,
+    triggers: &'a TriggerBook,
     claims: &'a mut Claims,
     staking_links: &'a mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
     restricted: &'a mut BTreeSet<Address>,
@@ -1036,6 +1031,21 @@ impl Planned {
             Ok(who) => who,
             Err(tag) => return Ok(ActionResult::Rejected(tag)),
         };
+        // Trigger orders are kept without their asset, so the check that #115
+        // makes first cannot be made. Only this account's own trigger orders
+        // refuse the block, as cancelling or modifying them is not implemented.
+        let own_trigger = |id: &OrderId| match id {
+            OrderId::Numeric(oid) => state.triggers.get(*oid).is_some_and(|order| order.user == signer),
+            OrderId::Client(id) => {
+                state.triggers.iter().any(|order| order.user == signer && order.cloid == Some(*id))
+            }
+        };
+        if matches!(&self.step, Step::Cancel(rows) if rows.iter().any(|(_, id)| own_trigger(id))) {
+            return Err("cancelling a trigger order is not implemented".into());
+        }
+        if matches!(&self.step, Step::Modify(request) if request.ids().any(own_trigger)) {
+            return Err("modifying a trigger order is not implemented".into());
+        }
         let weight = match &self.step {
             Step::Noop
             | Step::ApproveBuilder { .. }
@@ -2712,6 +2722,48 @@ mod tests {
             link_peers(ledgers.books.get_mut(&asset).unwrap(), &OWNER, 50, 51);
             assert!(try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err().contains(reason));
         }
+    }
+
+    #[test]
+    fn another_accounts_trigger_client_id_does_not_refuse_a_cancel() {
+        let mut ledgers = traded();
+        let cloid = [7; 16];
+        // `USER` has a stored trigger order and `OWNER` a resting order, both
+        // under the same client ID, which each account chooses for itself.
+        ledgers.triggers.insert(TriggerOrder {
+            oid: 7,
+            user: USER,
+            side: Side::Ask,
+            limit_px: Px(9_000),
+            sz: Sz(100),
+            reduce_only: true,
+            is_position_tpsl: false,
+            trigger: TriggerCondition { is_market: true, trigger_px: Px(9_500), tpsl: Tpsl::Sl },
+            timestamp: START,
+            cloid: Some(cloid),
+            peer_oid: None,
+        });
+        let resting = Order {
+            asset: 0,
+            is_buy: true,
+            price: Quantity::from_atoms(80_000_000).unwrap(),
+            size: Quantity::from_atoms(2_000_000_000).unwrap(),
+            reduce_only: false,
+            order_type: OrderType::Limit(TimeInForce::Gtc),
+            cloid: Some(cloid),
+        };
+        let placed = Step::Order(perp_ledger::batch(&[resting], Grouping::Na, false).unwrap());
+        let results = at(&mut ledgers, START + 1_000, vec![(OWNER, START + 1_000, placed)]);
+        let [ActionResult::Placed(rows)] = &results[..] else { panic!("{results:?}") };
+        let oid = rows[0].unwrap();
+        let cancel = Step::Cancel(vec![(0, OrderId::Client(cloid))]);
+        let results = at(&mut ledgers, START + 2_000, vec![(OWNER, START + 2_000, cancel)]);
+        assert!(matches!(&results[..], [ActionResult::Cancelled(rows)] if rows.len() == 1 && rows[0] == Ok(oid)), "{results:?}");
+        assert_eq!(ledgers.triggers.len(), 1);
+        // The owner's own trigger order still refuses the block.
+        let cancel = Step::Cancel(vec![(0, OrderId::Client(cloid))]);
+        let refused = try_at(&mut ledgers, START + 3_000, vec![(USER, START + 3_000, cancel)]);
+        assert!(refused.unwrap_err().contains("trigger order"));
     }
 
     /// Samples run every second and payments every 20 here, but both wait for

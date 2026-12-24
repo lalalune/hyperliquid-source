@@ -1,0 +1,171 @@
+RE-008-i3926-pair23-A-mempool Linux node #115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source reference 235301406f18926c24928a38a6b54c74c360257e
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.14
+capstone 5.0.7 pyelftools 0.33
+python3 -B research/work-items/RE-008-i3926-pair23-A-mempool/compare.py
+rustc +1.95.0 --edition=2021 --target x86_64-unknown-linux-gnu --crate-type=lib -C relocation-model=pie -C opt-level=3 -C overflow-checks=true -C codegen-units=1 --emit=obj -o <temporary>.o admission.rs
+{"bound_equal_bytes": 636, "builds": 2, "caller_slot": 105809544, "callers": [{"end": 48346527, "pc": 48344454, "raw": "ff15fcd86c03", "start": 48341280}, {"end": 48269125, "pc": 48267769, "raw": "ff1589046e03", "start": 48265728}, {"end": 48055597, "pc": 48055420, "raw": "ff1506427103", "start": 48055056}], "command": ["rustc", "+1.95.0", "--edition=2021", "--target", "x86_64-unknown-linux-gnu", "--crate-type=lib", "-C", "relocation-model=pie", "-C", "opt-level=3", "-C", "overflow-checks=true", "-C", "codegen-units=1", "--emit=obj"], "comparison": {"bytes": 636, "equal_non_relocation_bytes": 628, "non_relocation_bytes": 628, "non_relocation_difference_offsets": [], "raw_difference_offsets": [132, 133, 134, 322, 323, 324], "raw_equal": false, "raw_equal_bytes": 630, "relocation_bytes": 8, "relocation_qualified": true}, "end": 91996748, "incorrect_import_slot_detected": true, "memcmp_slot": 105773904, "object_sha256": "46fd38906f4636f23a780c4accbe75294cf8b35d583f286f0fb5185af14e71e5", "relocations": [{"addend": -4, "offset": 132, "symbol": "memcmp", "type": 9, "width": 4}, {"addend": -4, "offset": 322, "symbol": "memcmp", "type": 9, "width": 4}], "source_body_sha256": "a6093759fb8013456312aa57c18d6acf29bc39b044b5eedd1c4d4c1d30611bf2", "source_sha256": "7a01f2303d3774dfe5100867d3b428caebfb33a930afdc273ac69b9a67164420", "start": 91996112, "symbol": "_ZN9admission5check17h7e030e504bbbfb71E", "target_body_sha256": "a61f66e9c84dd5d08a8a8711a6a325b083411f7ea8ac619921da19d8671a2a85", "target_mutations_detected": 636, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+python3 -B research/work-items/RE-008-i3926-pair23-A-mempool/trace.py
+RE-008-i3926-pair23-A-mempool Linux node #115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reached 0x57bbfd0..0x57bc24c 636 B sha256=a61f66e9c84dd5d08a8a8711a6a325b083411f7ea8ac619921da19d8671a2a85
+reached 0x2e1a120..0x2e1b59f 5247 B sha256=40282b49798c2fd0485e4bd4b0ff9a4603bb0efc433733e94c510f3974d8bcdf
+reached 0x2e07a00..0x2e08745 3397 B sha256=2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0
+reached 0x2e157c0..0x2e197f5 16437 B sha256=26757d38d8d0319a9610b9e1e62127e46ef3dfc526e2f582981db05275626c90
+reached 0x2e1f9b0..0x2e1fe27 1143 B sha256=192fadf44b83501ab47ec95b38d262b199fd9f42bb8025438e7a51a2874dfb2e
+reached 0x23669d0..0x2366e17 1095 B sha256=60e14d84e71fbfe1bbd7310b0e6436be8da53d3cee682a46fe1c5264a864711a
+reached 0x2dd4310..0x2dd452d 541 B sha256=7646594d469c9b952635e26839e887bda62c0d28c906f3aa4dbee73a06390f4a
+reached 0x2dcc970..0x2dccdf0 1152 B sha256=13e49d91ae61dbfd6ce309b35fdbedea88a1233a4fddc7503deb7fd506f3f61d
+reached 0x2db2090..0x2db23e4 852 B sha256=56356648515c8c5e9da7824db745001b9df33d1d5b2b0e0367c9f6e9b5954016
+reached 0x2424a20..0x2424c2f 527 B sha256=dfeb98cfdb9dfb43cb682c91ce57423941636357fad08dbf57ac027a79dc9728
+reached 0x24bb6e0..0x24bb824 324 B sha256=42476d57cbb6e0c125e1456629123c07537c9a97ef7ca031496605ba3112cfb3
+reached 0x2e210f0..0x2e215e6 1270 B sha256=2e4ecf2be9053d5e637946df11df3bf150b10111868e74bd453605fa853c16ed
+admission.tsv 594 rows sha256=a6a805ecda1d118d20d089db14cdba734cfc12f6d1a2e0be808455ef1749e1a4
+trace.tsv 23 rows sha256=711f38316a46984c95bfb4ec7648c5016f94b2cc82cbc21e647b94f7dd76fd83
+detected 0x2dd4437 0x75->0xeb at R03: first:t9/1,t5/1|second:t8/1|committed:v2,t3,t1,t2|nonces:p/1=t1,p/2=t2,p/5=t3,q/4=v2
+detected 0x2dd4489 0x2e->0x26 at R03: first:t9/1,t8/1,t7/1|second:t5/1|committed:v2,t3,t1,t2|nonces:p/1=t1,p/2=t2,p/5=t3,q/4=v2
+detected 0x57bc00c 0xdc->0xdd in 4 rows
+detected 0x57bc1f3 0x2->0x1 in 7 rows
+detected 0x57bc200 0x2->0x1 in 11 rows
+Cargo ran in an isolated source copy with one build job. Vendored C and cfg warnings and compilation progress omitted.
+cargo +1.95.0 test --manifest-path src/node115-consensus/Cargo.toml --offline --locked --test multistep_trace --test broadcaster_policy --test size_stats --test register_batches --test vote_batches --test commit_batches
+     Running tests/broadcaster_policy.rs (<target>/debug/deps/broadcaster_policy-fc69d5ba4e922b27)
+
+running 1 test
+test compare_both_broadcaster_sets_with_node_115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/commit_batches.rs (<target>/debug/deps/commit_batches-a7d5071dc342964c)
+
+running 6 tests
+test only_higher_summary_redirects_commit ... ok
+test proposal_commit_sees_the_new_row_for_a_previously_retained_qc ... ok
+test proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc ... ok
+test retry_ignores_certified_and_boundary_payloads ... ok
+test commit_reads_retained_certificate_after_conflict ... ok
+test first_unavailable_block_stops_the_walk ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/multistep_trace.rs (<target>/debug/deps/multistep_trace-e2606b3c25bf08f1)
+
+running 2 tests
+test restricted_admission_and_commit_reclassification ... ok
+test multistep_traces_match_node115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/register_batches.rs (<target>/debug/deps/register_batches-134d27d07a0a343e)
+
+running 3 tests
+test empty_replacement_changes_the_next_lookup ... ok
+test replacement_filters_against_the_final_pending_blocks ... ok
+test ordinary_registrations_and_refusals_leave_fallback_batches_alone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/size_stats.rs (<target>/debug/deps/size_stats-a214a47b75e2e429)
+
+running 5 tests
+test prior_day_and_leap_second_are_handled_by_the_existing_clock ... ok
+test partial_state_has_no_fabricated_arrival ... ok
+test six_counts_precede_independent_request_cleanup ... ok
+test empty_first_step_and_strict_boundary ... ok
+test order_is_stable_across_both_sort_paths ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vote_batches.rs (<target>/debug/deps/vote_batches-6acf65866340780d)
+
+running 16 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test availability_precedes_time_on_the_same_header_only ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count ... ok
+test fallback_supplies_ancestor_and_current_batch ... ok
+test proposal_and_vote_share_pending_entry_but_accumulate_distinct_reasons ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test primary_shadows_fallback_even_for_zero_and_over_budget_sizes ... ok
+test request_uses_current_cursor_payload_and_preserves_existing_actions ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... ok
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... ok
+test completed_proposal_allows_vote_retry_at_next_year_boundary ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test physical_batch_lookup_drives_both_vote_passes ... ok
+test parent_miss_requests_exact_nonzero_key_at_each_uncommitted_depth ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo +1.95.0 test --manifest-path src/node115-consensus/Cargo.toml --offline --locked --lib voting::add_tx
+     Running unittests src/lib.rs (<target>/debug/deps/node115_consensus-49a6411061af572b)
+
+running 2 tests
+test voting::add_tx::tests::weights_and_fast_path ... ok
+test voting::add_tx::tests::keccak256_known_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.01s
+
+Rust mutation controls in isolated copies. Each deletion starts afresh from the candidate. Both failures below are expected.
+cargo +1.95.0 test --manifest-path src/node115-consensus/Cargo.toml --offline --locked --test multistep_trace restricted_admission_and_commit_reclassification
+1. Removed the restricted_broadcasters disjunction in broadcaster_admitted
+     Running tests/multistep_trace.rs (<target>/debug/deps/multistep_trace-e2606b3c25bf08f1)
+
+running 1 test
+test restricted_admission_and_commit_reclassification ... FAILED
+
+failures:
+
+---- restricted_admission_and_commit_reclassification stdout ----
+
+thread 'restricted_admission_and_commit_reclassification' (149898694) panicked at tests/multistep_trace.rs:944:9:
+assertion `left == right` failed: I08: effects
+  left: ["decode:v2:ok", "send_tx:v2", "liner:add_tx_ok", "add_tx:ok:v2", "request:0:g0", "proposer:1:1000", "inserted:v2:0xfd55ea:100:0:4:q:1"]
+ right: ["decode:v2:ok", "drop_batch:v2", "liner:add_tx_err", "add_tx:err:38:v2:q", "request:0:g0", "proposer:1:1000"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    restricted_admission_and_commit_reclassification
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test multistep_trace`
+2. Removed self.reclassify_batches() before the first retain_carried_second_map
+     Running tests/multistep_trace.rs (<target>/debug/deps/multistep_trace-e2606b3c25bf08f1)
+
+running 1 test
+test restricted_admission_and_commit_reclassification ... FAILED
+
+failures:
+
+---- restricted_admission_and_commit_reclassification stdout ----
+
+thread 'restricted_admission_and_commit_reclassification' (149920322) panicked at tests/multistep_trace.rs:944:9:
+assertion `left == right` failed: R03: effects
+  left: ["hash:0", "gauge:0:2", "gauge:1:4", "gauge:2:730", "liner:committed", "liner:committed_block_sizes", "hist:21:0.05", "hist:21:0.05", "hist:21:0.05", "hist:21:0.05", "drop_batch:t7", "drop_batch:t0", "drop_set", "drop_set", "drop_justification", "liner:dropping_blocks", "drop_set", "jailed:0", "jailed:2", "stake:0", "stake:2", "hist:19:0.0", "hist:20:0.0", "hist:19:0.15", "hist:20:0.0", "proposer:4:1003"]
+ right: ["hash:0", "gauge:0:2", "gauge:1:4", "gauge:2:730", "liner:committed", "liner:committed_block_sizes", "hist:21:0.05", "hist:21:0.05", "hist:21:0.05", "hist:21:0.05", "drop_batch:t0", "drop_set", "drop_set", "drop_justification", "liner:dropping_blocks", "jailed:0", "jailed:2", "stake:0", "stake:2", "hist:19:0.0", "hist:20:0.0", "hist:19:0.15", "hist:20:0.0", "proposer:4:1003"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    restricted_admission_and_commit_reclassification
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test multistep_trace`
+Restored candidate
+     Running tests/multistep_trace.rs (<target>/debug/deps/multistep_trace-e2606b3c25bf08f1)
+
+running 1 test
+test restricted_admission_and_commit_reclassification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
