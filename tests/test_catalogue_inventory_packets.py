@@ -152,15 +152,27 @@ class InventoryPacketTests(unittest.TestCase):
                              {0x100: (10, False), 0x10a: (10, False)})
 
     def test_unknown_component_packet_is_refused_not_dropped(self):
-        # A mapped/owned packet for an unregistered component used to
-        # be skipped silently: its rows left every module denominator.
-        self.refused(packet='RE-011-node115-evm2-mapped-inventory')
-        self.refused(packet='RE-011-node115-evm2-owned-inventory')
+        components = [{'id': 'evm'}, {'id': 'risk'}]
+        for kind in ('mapped', 'owned'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                root = self.stage(folder)
+                catalogue.check_inventory_components(root, components)
+                self.stage(folder, packet=f'RE-011-node115-evm2-{kind}-inventory')
+                with self.assertRaisesRegex(ValueError, 'unknown component evm2'):
+                    catalogue.check_inventory_components(root, components)
+
+    def test_module_code_accepts_a_subset_of_the_modules(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder)
+            self.stage(folder, packet='RE-007-node115-risk-mapped-inventory')
+            code = catalogue.module_code(root, [{'id': 'evm'}], {'windows': []})
+            self.assertEqual(code, {'evm': {0x100: (10, False)}})
 
     def test_non_module_inventory_packet_is_still_ignored(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.stage(
                 folder, packet='RE-015-node115-literal-inventory')
+            catalogue.check_inventory_components(root, [{'id': 'evm'}, {'id': 'risk'}])
             self.assertEqual(self.code(root), {'evm': {}, 'risk': {}})
 
     def test_symlinked_packet_file_is_refused(self):
