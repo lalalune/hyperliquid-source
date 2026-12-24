@@ -432,6 +432,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-exchange-pt-state-pretty-3bf00b0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 62849200,
+   "end": 62849824,
+   "label": "Pretty JSON writer of the Exchange state field pt (keys gpa, gpc, pgp, prp, mdb); the type name GpState is a stand-in (0x3bf00b0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "e534360f5087360d906cb24167377cf9474a259b11fe1df6c5a1c99841b825b9",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 17200,
+    "length": 624,
+    "body_sha256": "68863f3cf3d30421de41e25552cbc2271b96a34a46aa8c011c6a8e15d1f2e983"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     23,
+     "relocations"
+    ]
+   }
   }
  ]
 }
