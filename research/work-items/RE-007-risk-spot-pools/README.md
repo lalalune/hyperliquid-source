@@ -54,51 +54,48 @@ uses the approach in src/node115-first-party-byte-census/src/assets_wave3.rs
 equal to the target outside two real RELA fields at 130 and 136.
 This is an existing assets window and receives no new registration.
 
-Two builds give the same complete accumulate STT_FUNC, 921 bytes.
-The 927-byte target remains unmatched. No alignment mask, byte score
-or gate credit. records.json preserves all 39 object relocations and
-the corresponding observed target field offsets and destinations.
-The target destinations are measured, not independently predicted.
-offline.log preserves both hex strings and the residual comparison.
+Two builds give the same complete accumulate STT_FUNC, 927 bytes, the
+FDE extent. All 771 bytes outside the 39 compiler relocations equal the
+target. The remaining 156 bytes are relocated operands. records.json
+lists each with the target address observed there. Those addresses are
+measured, not independently predicted, so this is a relocation-qualified
+match and not a raw-equal one.
 
-The target has 210 instructions to the candidate's 208. In the target
-the token index spills at +0x70 and reloads at +0xc8 around the first
-conversion. The build keeps it in rbp. The target zeroes ebp at
-+0x8c before division, the build zeroes eax at +0xa6 after checking
-the quotient. After setting those explicit operations aside the
-checker pairs 207 opcodes, checks all 29 branch destinations and
-reports 23 remaining operand differences. From target +0x16b and
-build +0x165 it finds no further differences in non-branch,
-non-relocated instructions. This is a structural comparison only.
+An earlier version had 921 bytes and an extent mismatch. It put the
+narrowing to u64 and its unwrap in one closure. LLVM optimizes that
+closure first and sinks the truncation past the overflow test, so the
+inlined copy keeps an edge block and the pool offset is zeroed there.
+The target zeroes ebp at +0x8c, in the division block. Returning
+Option<u64> from quotient, with the unwrap in an inline(always) caller,
+gives the direct edge and the target's spills. The helper split is
+inferred from that code. The single Location for both quotient unwraps
+(0x6479cc8, line 940) and for both token unwraps (0x64768d8) agrees
+with shared helpers. Their names are inventions.
+
+check.py rejects all 6,168 single-bit flips outside the relocations,
+a one-bit change in each of the 156 operand bytes, truncation and extension.
+
 ## Exception paths
 
 The FDE at 0x125b858 points to LSDA 0x305378. unwind.py uses
-tools/unwind_compare_115.py to resolve the LSDA, the CIE personality
-pointer and the type table. CIE contents after pointer resolution,
-rust_eh_personality, types and action filters agree. The call frame
-program changes one DW_CFA_advance_loc2 from 520 to 526 and has four
-fewer trailing DW_CFA_nop bytes than the build. The first LSDA range
-grows from 568 to 574 bytes. Each later range starts six bytes later
-with unchanged length and action. All ten nonzero landing pads move
-by six, covering five unwind cleanups and five nested panic paths.
-All 13 rows pass this comparison. All 52 one-field changes fail.
-Raw FDE and LSDA identity remain open.
+tools/unwind_compare_115.py. CIE, rust_eh_personality, types, action
+filters, the 13 call sites and the whole LSDA are equal. The call frame
+programs are equal after removing four trailing DW_CFA_nop bytes, which
+pad the last FDE of an object. 1,224 single-bit changes are rejected.
 
-Open questions include the spill choice, actual error formatting,
-drop and division bodies, whole record layouts
-and full component ownership. Next compare a caller-specialized
-token index borrow to the standalone function ABI.
+Open questions include actual error formatting, drop and division
+bodies, whole record layouts, independent operand placement and full
+component ownership. Next place the 39 operands without reading them
+from the target.
 
 ## Reproduce
 
 From the repository root on Linux x86-64 with rustc 1.95.0, Python
-3.12 and Capstone 5.0.7. No Cargo dependencies. build.sh uses
+3.12. No Cargo dependencies. build.sh uses
 edition 2021, opt-level 3, overflow checks on, one codegen unit.
 Only the independently authored tests execute. They cover both
 directions, zero and sub-unit results, invalid metadata, overflow
-and the five carry exits in both directions. check.py rejects
-truncation, extension and all 20 conditional branch inversions per
-body. Pass --write to run.sh only when regenerating the records.
+and the five carry exits in both directions. Pass --write to run.sh only when regenerating the records.
 
 ```sh
 p=research/work-items/RE-007-risk-spot-pools
