@@ -1,0 +1,10 @@
+$ python3 -B research/work-items/RE-010-i3924-validator-stream-inner/verify.py
+two offline rebuilds identical: sha256 ee61ce2898848a68b91f18935a08066c07fffeee1d6cc5df3ad03b2495a4b1d6
+0x2befe20 node 712 B, rebuilt 693 B (d6b40dd95248ea9d), node-only ['mov rsi, qword ptr [rsp]', 'test rsi, rsi', 'je L', 'mov rdi, r12'], rebuilt-only []
+0x54ccc20 node 712 B, rebuilt 693 B (0e5c8e73b64b9d96), node-only ['mov rsi, qword ptr [rsp]', 'test rsi, rsi', 'je L', 'mov rdi, r12'], rebuilt-only []
+0x54cc950 node 712 B, rebuilt 693 B (8e24f39dc4080e6d), node-only ['mov rsi, qword ptr [rsp]', 'test rsi, rsi', 'je L', 'mov rdi, r12'], rebuilt-only []
+OK: 3 FDEs at the documented 693/712 B residual; 447 single-bit corruptions rejected
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ grep -c registry+ research/work-items/RE-010-i3924-validator-stream-inner/crate/Cargo.lock
+0

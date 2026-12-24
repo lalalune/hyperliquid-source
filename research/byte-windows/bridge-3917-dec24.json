@@ -2,6 +2,60 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3917-bridge-remove-staking-votes-3689390",
+   "component": "bridge",
+   "target": "node115",
+   "start": 57185168,
+   "end": 57186475,
+   "target_body_sha256": "2e177133cd9edbe3ec5480666944361fd3ca84a89e461a3e32ccb0ab472bc34e",
+   "label": "remove_entry for the staking vote tracker: 20-byte key, unit value, 12-byte votes (0x3689390)",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-remove-staking-votes/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1307,
+    "body_sha256": "234715dc3651e87370a3cf76059bc6fb041115e6b34f415f04d9242197a37321"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 15 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-remove-staking-votes/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-remove-staking-votes/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-prune-epoch-votes-368a570",
+   "component": "bridge",
+   "target": "node115",
+   "start": 57189744,
+   "end": 57191628,
+   "target_body_sha256": "c6781cc565e4cbe29949b0ca59fb6f9ae137345e46632ec866e6de5922cee141",
+   "label": "Epoch pruning of a signature tracker: split, finish and list old entries (0x368a570)",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-prune-epoch-votes/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1884,
+    "body_sha256": "28d73f9f0ff72454ff2b232efde70d771d6f70a83df4add55863e8953f5a0eaa"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 27 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-prune-epoch-votes/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-prune-epoch-votes/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-i3917-bridge-deposit-step-44d6400",
    "component": "bridge",
    "target": "node115",
