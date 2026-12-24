@@ -1,0 +1,26 @@
+OK 0x22b6070 421 B, 381 non-relocation bytes equal, 386 raw-equal, 10 relocations
+    offset=112 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=134 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=282 destination=0x2702d20 registered=node115-re005-storage-snapshot-fold-2702d20
+    offset=339 destination=0x231e050 registered=node115-coll-w12-231e050
+    offset=367 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=375 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=388 destination=0x22fd4f0 registered=node115-storage-a-snapshot-vectors-22fd4f0
+    offset=403 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=411 destination=0x63f0a50 registered=None
+    offset=417 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 421, "relocations": 10}
+NEGATIVE bit 0 at +0x0 rejected: FAIL: 0x22b6070: non-relocation differences at [0]
+NEGATIVE bit 3 at +0xd rejected: FAIL: 0x22b6070: non-relocation differences at [13]
+NEGATIVE bit 1 at +0x29 rejected: FAIL: 0x22b6070: non-relocation differences at [41]
+NEGATIVE bit 5 at +0x60 rejected: FAIL: 0x22b6070: non-relocation differences at [96]
+NEGATIVE bit 7 at +0xc0 rejected: FAIL: 0x22b6070: non-relocation differences at [192]
+NEGATIVE bit 2 at +0x120 rejected: FAIL: 0x22b6070: non-relocation differences at [288]
+NEGATIVE bit 4 at +0x160 rejected: FAIL: 0x22b6070: non-relocation differences at [352]
+NEGATIVE bit 6 at +0x18b rejected: FAIL: 0x22b6070: non-relocation differences at [395]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x22b6070: non-relocation differences at [112]
+SELF-TEST OK: 8 bit controls, 6 E8/E9 destinations at FDE starts
+NEGATIVE source control (no unit fillers, 706 B) rejected: FAIL: 0x22b6070: compiled 706 B, FDE 421 B
+NEGATIVE source control (callers in another unit, 94 B) rejected: FAIL: 0x22b6070: compiled 94 B, FDE 421 B
+NEGATIVE source control (six codegen units, 86 B) rejected: FAIL: 0x22b6070: compiled 86 B, FDE 421 B
+REBUILD OK: two identical builds, 0 registry crates
