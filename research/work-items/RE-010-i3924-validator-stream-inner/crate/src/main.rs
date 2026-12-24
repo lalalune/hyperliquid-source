@@ -115,9 +115,14 @@ macro_rules! copy {
                 let rate = action.risk_free_rate;
                 let time = ex.time;
                 if rate.len() <= 100 {
-                    record_rate(&mut ex.tracker, &time, user, parse_rate(&rate))
                 } else {
-                    Err(Error::E344(&rate))
+                    return Err(Error::E344(&rate));
+                }
+                let r = parse_rate(&rate);
+                if let Ok(f) = r {
+                    $vote(&mut ex.tracker, &time, user, f)
+                } else {
+                    return record_rate(&mut ex.tracker, &time, user, r);
                 }
             }
         }
