@@ -94,6 +94,20 @@ class ShareObject:
         self.entries = entries
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width total/hi/lo and every entry difference
+    # wrap at, and TWO63 the 2**63 threshold the double-to-u64
+    # conversion subtracts and flips: rebound or deleted, another width
+    # or threshold passed as the recorded share.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('TWO63', 0x8000000000000000)
+
 def proportional_share(obj):
     """Return the proportional share for ``obj`` (see module docstring).
 
@@ -108,6 +122,7 @@ def proportional_share(obj):
     # total/hi/lo/count/entries through properties, and a deleted
     # field crashed raw with AttributeError. Fields on an
     # early-return arm stay unread, as before.
+    _pinned_constants()
     if type(obj) is not ShareObject:
         raise ValueError("obj is not an exact ShareObject")
     for field in ("total", "hi", "lo", "count", "entries"):
