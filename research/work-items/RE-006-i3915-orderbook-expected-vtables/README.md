@@ -191,6 +191,12 @@ orderbook. ours.elf rebuilt as 6cb2ed1c..., the same sha256 as a fresh copy ([re
 assets lane: the 199-byte windows 0x57d13a0 and 0x57d1470, labelled `Spot Px Debug` / `Perp Px Debug`, pair as the
 `&Px<M>` reference form here.
 
+Run 17 also regenerated the data inventory from the refreshed ownership inventory. Four `Expected` vtables left its
+`data.tsv`: 0x6424690 and 0x64264f0 (`struct Half`, slot 0x24205f0) and 0x6425e10 and 0x6426cf0 (`struct TwapTracker`,
+slot 0x2d4a300), because the serde_json readers that load them (0x1e53e00, 0x1f47e20, 0x1f14f70, 0x1f7ae10) are now
+registered `foundation` / `vendored-crates`. Their slots are still orderbook windows, so vtables.py keeps them in
+`EXTRA` and they stay registered as before.
+
 Tried and not kept: the 14 `Option<Sz<M>>` Debug vtables. The node's 344-byte `<Option<Sz<M>> as Debug>::fmt`
 calls the 199-byte `&Sz` body out of line at two sites; trial builds with the same `Sz` source (in the main crate or
 a separate path crate) inlined it into a larger Option body, and attribute changes on `Sz::fmt` did not give 344
