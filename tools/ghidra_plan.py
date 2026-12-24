@@ -59,7 +59,11 @@ def main():
     check(ROOT / relative, item)
     project_dir = ROOT / 'work/ghidra'
     name = f"hl-node-{args.release}-{item['sha256'][:12]}"
-    if os.path.lexists(project_dir / (name + '.gpr')):
+    # A project is the .gpr file plus its .rep repository directory:
+    # checking only the .gpr let the plan reimport into an existing
+    # .rep repository whose .gpr was moved or deleted.
+    if (os.path.lexists(project_dir / (name + '.gpr'))
+            or os.path.lexists(project_dir / (name + '.rep'))):
         raise SystemExit('Existing Ghidra project found. Reuse it explicitly; do not reimport or overwrite it.')
     print(render_import_plan(ghidra, project_dir, name, ROOT / relative,
                              ROOT / 'work' / f'{name}.ghidra.log', windows=os.name == 'nt'))
