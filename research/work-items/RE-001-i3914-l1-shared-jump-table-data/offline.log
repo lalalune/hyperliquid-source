@@ -1,18 +1,26 @@
 $ git rev-parse HEAD
-6f4dc286cbb12dd7ed6408217eb3a98a3dca8a9e
+ce87ef44491edbb921b9f35a1db58102e9a28d11
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
-Objects: the build recipe of each consumers.json entry; agent-seq, hyperliquidity and json-agent were built from a tree whose top-level entries link to this checkout (work/ under $TMPDIR).
+Objects: the build recipe of each consumers.json entry; agent-seq, hyperliquidity and json-agent were built from a tree whose top-level entries link to this checkout (work/ under $TMPDIR). json-agent-trialselc (0x40b9cd0, added 2026-12-24) was built in this checkout as work/jt40b.
+$ sha256sum of the object each consumer was read from (records.json object field)
 2556f24d045caa65a1caf5a5006dae61f6337fd707780c87d6bf6c68a6511bc5  OBJDIR/agent-seq/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.0.rcgu.o.rcgu.o
 b6def29e4b3eb84d86a46aa96f8ee684cd4edd7a7e342c1439b2a0540b2a0731  OBJDIR/hyperliquidity/hyp_bin.libhyp.hyp.50286411bec988a0-cgu.00.rcgu.o.rcgu.o
 a4ed41cc881b0f077c414837a1592f0fa2f38d0ec62832169aa0b4de23ae6a2c  OBJDIR/json-agent/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.1.rcgu.o.rcgu.o
+3607127755cd44474887c3e6f249405542270d6b0cc62e1526bc9a4f2c709586  OBJDIR/json-agent-trialselc/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.1.rcgu.o.rcgu.o
 805ed1265e512c7f3c8667966bd76aaf5f7a264e7dc550d2194392ea9d02304c  OBJDIR/p02/alt_state_decode_bin-786c639c66f2c79e.alt_state_decode-d72606f740645f89.alt_state_decode.8a90843415935fcc-cgu.00.rcgu.o.rcgu.o
 ce31e8d6c736467ef89aee5e3d87ac4c995f9af1150dfcdee886a74915f4455a  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.00.rcgu.o.rcgu.o
-987d3d1e71b881fe80a670f4175e4a037fb58e1c51661de26ec14a97bfff7601  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.02.rcgu.o.rcgu.o
-3d4d334afa14975ededd2c236c23ac98458b0c5f986e69cb8be796cf98619bef  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.13.rcgu.o.rcgu.o
 be93db0ca59feae54eb6387d9415f9dfb5b15ac68cb2d9939db29866712f3bf2  OBJDIR/std-logic/std_logic.action_logic_std.5e690b67c3c10109-cgu.0.rcgu.o
 b8b87869494dbd7ca72459e122c9fda9a7a1d41015048678d53a194da91ad4f4  OBJDIR/stream-e2/e2.o
 caa5c26f2ce14c32c8257be8c693b88a8bb549699c4ff86b9d8bc6437429e1a3  OBJDIR/vote/search.round.dd4953e604b3bb6c-cgu.1.rcgu.o
+
+Replay names (0x40b9cd0): inline.txt of RE-001-json-agent-1ed1180 names crates by the hashes of the tree it was built in. Without renaming, -cgscc-inline-replay applies nothing here:
+$ bash research/work-items/RE-001-json-agent-1ed1180/build.sh jt40b; size of the AgentTracker StrRead deserialize_struct in work/jt40b/trialselc
+11707
+(#115 0x40b9cd0 is 11895 B: no table pairing possible from this object)
+$ bash research/work-items/RE-001-i3914-l1-shared-jump-table-data/trialsel_local.sh jt40b
+tokens 21 mapped 21 bad 0
+11895 seq_bin.libseq.seq.9e20c91a94c6815f-cgu.1.rcgu.o.rcgu.o
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDIR
 0x1a59020 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x534534 cells 492 equal True consumer non-reloc diffs 0
 0x1a5d780 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x53547c cells 468 equal True consumer non-reloc diffs 0
@@ -30,7 +38,8 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDI
 0x3fe4f20 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7bfd64 cells 5 equal True consumer non-reloc diffs 0
 0x40f88e0 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7c153c cells 5 equal True consumer non-reloc diffs 0
 0x1ed1180 _RINvXs5_NtCs53vzif9jNTm_10serde_json2deQINtB6_12Deserialize lea 302 table 0x5d0e1c cells 18 equal True consumer non-reloc diffs 2
-tables 16 equal 16 bytes 12000
+0x40b9cd0 _RINvXs5_NtCskk5LeFTjg9r_10serde_json2deQINtB6_12Deserialize lea 302 table 0x7c0e9c cells 18 equal True consumer non-reloc diffs 10
+tables 17 equal 17 bytes 12072
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x534534 cells 492 placed from case offsets equals #115 True
 0x53547c cells 468 placed from case offsets equals #115 True
@@ -48,4 +57,5 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x7bfd64 cells 5 placed from case offsets equals #115 True
 0x7c153c cells 5 placed from case offsets equals #115 True
 0x5d0e1c cells 18 placed from case offsets equals #115 True
-tables 16 bytes 12000
+0x7c0e9c cells 18 placed from case offsets equals #115 True
+tables 17 bytes 12072
