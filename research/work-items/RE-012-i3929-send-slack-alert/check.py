@@ -64,6 +64,50 @@ CODE = {
     0x150C046: ("e8", 0x1549E20, "bug_alert_ack tracker"),
     0x150C05F: ("0f1005", 0x465B7C, "default label"),
     0x150C0FC: ("66c783900100000000", None, "flags +0x190/+0x191 cleared"),
+    # Tracker constructors: a non-regular path calls the default writer (rsi/rdx path, rcx Location).
+    0x1549EC0: ("ff15", 0x64E0950, "bug_alert_ack regular-file test"),
+    0x1549F3D: ("e8", 0x1504330, "bug_alert_ack default writer"),
+    0x1549F42: ("4885c0", None, "bug_alert_ack writer error tested"),
+    0x154A400: ("ff15", 0x64E0950, "crit_msg_ignore regular-file test"),
+    0x154A47D: ("e8", 0x1504C10, "crit_msg_ignore default writer"),
+    # Writer 0x1504330 (BugAlertAcks).
+    0x150435D: ("4883fa09", None, "path length 9"),
+    0x1504367: ("48b82f6465762f6e756c", None, "/dev/nul"),
+    0x1504379: ("4883f16c", None, "l"),
+    0x150441C: ("31c0", None, "/dev/null: Ok, nothing written"),
+    0x15043B0: ("ff15", 0x64E0938, "file name component"),
+    0x15044A8: ("488d15", 0x4659E5, "extension rmp"),
+    0x15044AF: ("b903000000", None, "rmp length 3"),
+    0x15044B4: ("e8", 0x159FCA0, "case-insensitive compare"),
+    0x15044FC: ("488d15", 0x4659CB, "name BugAlertAcks"),
+    0x1504503: ("4889e7", None, "rmp result"),
+    0x150450E: ("b90c000000", None, "name length 12"),
+    0x1504516: ("e8", 0x159A170, "MessagePack serializer"),
+    0x1504545: ("bf80000000", None, "JSON buffer 0x80"),
+    0x1504579: ("488d05", 0x465863, "pretty indent"),
+    0x1504585: ("48c744241002000000", None, "indent length 2"),
+    0x15045A2: ("e8", 0x159B130, "pretty JSON serializer"),
+    0x1504660: ("c7442440ff010000", None, "mkdir mode 0o777"),
+    0x1504668: ("c644244401", None, "recursive"),
+    0x1504678: ("ff15", 0x64E0940, "create_dir_all"),
+    0x1504689: ("e8", 0x1500B90, "ensure_dirs error"),
+    0x15046A6: ("ff15", 0x64E09E8, "write_bytes_to_file"),
+    0x1504708: ("e8", 0x1505980, "JSON error"),
+    0x1504749: ("e8", 0x15058C0, "MessagePack error"),
+    # Writer 0x1504c10 (CritMsgIgnores): the same body with its own name and serializers.
+    0x1504C3D: ("4883fa09", None, "path length 9"),
+    0x1504C47: ("48b82f6465762f6e756c", None, "/dev/nul"),
+    0x1504C59: ("4883f16c", None, "l"),
+    0x1504D88: ("488d15", 0x4659E5, "extension rmp"),
+    0x1504D94: ("e8", 0x159FCA0, "case-insensitive compare"),
+    0x1504DDC: ("488d15", 0x4659D7, "name CritMsgIgnores"),
+    0x1504DF6: ("e8", 0x1599DC0, "MessagePack serializer"),
+    0x1504E25: ("bf80000000", None, "JSON buffer 0x80"),
+    0x1504E59: ("488d05", 0x465863, "pretty indent"),
+    0x1504E82: ("e8", 0x159ACD0, "pretty JSON serializer"),
+    0x1504F40: ("c7442440ff010000", None, "mkdir mode 0o777"),
+    0x1504F69: ("e8", 0x1500B90, "ensure_dirs error"),
+    0x1504F86: ("ff15", 0x64E09E8, "write_bytes_to_file"),
 }
 
 DATA = {
@@ -78,6 +122,8 @@ DATA = {
     0x43EC01: b"\xc0\xc0\x17/file_mod_time_tracker/\xc0\x05.json\x00",
     0x465B7C: b"N/A (non-production)",
     0x436A23: b"node/src/hl_node.rs",
+    0x4659CB: b"BugAlertAcksCritMsgIgnoresrmp",
+    0x465863: b"  ",
 }
 
 # Location records: (line, column) after the 8-byte path pointer and its 8-byte length.
@@ -88,11 +134,15 @@ SLOTS = {
     0x64E0B18: 0x150B310,  # critical-message sink
     0x64E0AE8: 0x5C9B830,  # std::io::_print
     0x6447D40: 0x436A23,  # location path
+    0x64E0950: 0x1500D20,  # regular-file test
+    0x64E0938: 0x5CAB560,  # path components
+    0x64E0940: 0x5C8F4C0,  # DirBuilder create
+    0x64E09E8: 0x15024A0,  # write_bytes_to_file
 }
 
 TABLES = {}
 
-FDES = [0x2AE41E0, 0x150B310, 0x1509B70, 0x150C020, 0x150AD00, 0x154BEC0]
+FDES = [0x2AE41E0, 0x150B310, 0x1509B70, 0x150C020, 0x150AD00, 0x154BEC0, 0x1549E20, 0x154A360, 0x1504330, 0x1504C10]
 
 
 def check(data, at, slots) -> list[str]:

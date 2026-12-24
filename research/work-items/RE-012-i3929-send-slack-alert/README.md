@@ -53,6 +53,32 @@ tracker (`0x154a360`) and then the `bug_alert_ack` tracker (`0x1549e20`). Each
 path is `{cham_dir}/file_mod_time_tracker/{name}.json` (`0x43ec01`). The label is
 `N/A (non-production)` (`0x465b7c`), and `+0x190`/`+0x191` are cleared (`0x150c0fc`).
 
+**The default writers** `0x1504c10` (`CritMsgIgnores`) and `0x1504330`
+(`BugAlertAcks`). Each tracker constructor tests the path with the
+regular-file test (slot `0x64e0950 -> 0x1500d20`; `0x154a400`, `0x1549ec0`).
+When the path is not a regular file it calls its writer with the empty default
+(`0x154a47d`, `0x1549f3d`; `rsi`/`rdx` path, `rcx` the caller Location). A
+nonzero result goes to the unwrap at `0x154a252`/`0x1549f45`. The two writer
+FDEs are the same code with different names and serializers:
+
+| Step | `0x1504330` | `0x1504c10` |
+| --- | --- | --- |
+| 9-byte `/dev/null` (`movabs 0x6c756e2f7665642f`, `xor 0x6c`) returns 0 without writing | `0x150435d` | `0x1504c3d` |
+| `Path::extension` (slot `0x64e0938 -> 0x5cab560` with the inlined `..` test and last-dot split), compared with `rmp` (`0x4659e5`, length 3) by `0x159fca0` | `0x15044b4` | `0x1504d94` |
+| `rmp`: MessagePack serializer with the newtype name (`0x4659cb`, 12 / `0x4659d7`, 14) | `0x159a170` | `0x1599dc0` |
+| otherwise: 0x80-byte buffer and pretty JSON with the 2-byte indent `0x465863` | `0x159b130` | `0x159acd0` |
+| serializer errors | `0x1505980` (JSON), `0x15058c0` (MessagePack) | same |
+| inlined `ensure_dirs` (mode `0x1ff`, recursive, slot `0x64e0940`; error `0x1500b90`) | `0x1504660` | `0x1504f40` |
+| `write_bytes_to_file(bytes, path, Location)` (slot `0x64e09e8 -> 0x15024a0`) | `0x15046a6` | `0x1504f86` |
+
+For the empty default, the pretty JSON output is `[]` with no newline and the
+MessagePack output is `0x90`, whatever the value type. The tracker paths end in
+`.json`, so the CLI always writes `[]`. `0x15024a0` is reconstructed in
+`node115-db::db_home::publish::Staging` (RE-009-atomic-write-115 and the
+restore-publication packets). It stages the file below
+`{cham_dir}/tmp/fu_write_string_to_file_tmp/` and publishes it with `mv`.
+The loader does not reread the file, so the tracker holds the default.
+
 ## Implementation
 
 [`send_slack_alert.rs`](../../../src/hl-node/src/send_slack_alert.rs) decides one of two outcomes:
@@ -61,7 +87,8 @@ path is `{cham_dir}/file_mod_time_tracker/{name}.json` (`0x43ec01`). The label i
 | --- | --- | --- |
 | `--chain Local`, both tracker files regular and `[]` | unconfigured exit `0x150a8f1`, sink return | no output, sleep 5 s, exit 0 |
 | `--chain Sandbox/Testnet/Mainnet` | public address lookup in configure, Slack fields | refused before any read, exit 4 |
-| a tracker file missing | default written by `0x1504c10` / `0x1504330` (not reconstructed) | refused, nothing written, exit 4 |
+| `--chain Local`, a tracker path not a regular file (missing, or a directory) | default written by `0x1504c10` / `0x1504330` through `0x15024a0`, then as above | `[]` published in initializer order through `Staging`, then silent, exit 0 |
+| writing a default fails | unwrap panic at `crit_msg.rs:766/767` | refused, exit 4 |
 | ignore rules, undecodable trackers | `0x15550f0` path or a report while the state lock is held (not mapped) | refused, exit 4 |
 
 Only an empty JSON array is accepted. That is the default value of both
@@ -75,18 +102,26 @@ unit-tested, even though the Local path never prints them.
 python3 research/work-items/RE-012-i3929-send-slack-alert/check.py
 CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib send_slack_alert
 CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+bash research/work-items/RE-012-i3929-send-slack-alert/cli.sh work/target/release/hl-node
 ```
 
-`check.py` authenticates the target and checks 6 FDE starts, the dispatch entry,
-41 instruction anchors, 11 strings, the Location and 4 RELATIVE slots. It then
-flips one byte at each of 81 positions and moves each slot. Each change must be
+`check.py` authenticates the target and checks 10 FDE starts, the dispatch entry,
+82 instruction anchors, 13 strings, the Location and 8 RELATIVE slots. It then
+flips one byte at each of 148 positions and moves each slot. Each change must be
 reported exactly once. [offline.log](offline.log) holds the actual output, the
-release build, both test runs and three CLI runs.
+release build, the test runs and the [cli.sh](cli.sh) runs: default trackers,
+Mainnet, a fresh HOME (both files become `[]`, then a second silent run) and an
+unwritable `cham_dir`. In the last run the staged file is kept at the `/tmp`
+fallback of `0x1502f90`, and `cli.sh` removes it.
 
 ## Not claimed
 
-The address lookup, Slack delivery thread, tracker writers, ignore-rule
-evaluation and the lock-held report path are not reconstructed. No byte
-equivalence is claimed, and no progress gate changes. The full `hl-node` test
-suite passed before the integration test was added. The new unit and
-integration tests pass on their own (see the log).
+The address lookup, the Slack delivery thread, ignore-rule evaluation, the
+lock-held report path and the unwrap panic after a failed default write are not
+reconstructed. The writers are reconstructed for the empty default only. Their
+serializers for non-empty values (`0x1599dc0`, `0x159a170`, `0x159acd0`,
+`0x159b130`) are not mapped. The node runs `mv` through `/bin/sh -c`, and the
+reconstruction runs it directly. No byte
+equivalence is claimed, and no progress gate changes. All 343 `hl-node` lib tests
+and the 5 integration tests in `tests/send_slack_alert.rs` pass. The other
+integration test targets were not rerun for this change.
