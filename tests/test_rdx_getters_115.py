@@ -291,6 +291,59 @@ TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
 
+
+
+import unittest as _unittest_1515
+def _pinned_constants_refused_1515():
+    # MASK64 rebound moved the qword field loads and the empty-list
+    # result, MASK32 rebound moved the dword sign reads; either name
+    # deleted crashed raw on its own arm.
+    import rdx_getters_115 as mod
+    names = ('MASK64', 'MASK32')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.leaf550({'slot68': {'field_e0': 42}})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.leaf550({'slot68': {'field_e0': 42}}) == 42
+    assert mod.leaf560({'head_first': None},
+                       lambda obj: None) == (1 << 64) - 1
+    assert mod.leaf610_raw(0x12345678) == 0x12345601
+    out = [None]
+    assert mod.getter_e('ignored', out,
+                        {'count': 5, 'ptr': 1234}) == 1
+    assert out[0] == 1234
+    assert mod.getter_f('ignored', out, 0x12345678) == 1
+    assert out[0] == 1
+
+
+class PinnedConstantsRefused1515(_unittest_1515.TestCase):
+    def test_pinned_constants_refused_1515(self):
+        _pinned_constants_refused_1515()
+
 if __name__ == "__main__":
     for test in TESTS:
         test()
