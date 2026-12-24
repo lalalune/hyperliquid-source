@@ -132,5 +132,51 @@ class ExactShapeTest(unittest.TestCase):
         self.assertEqual(m.extend_bitwise(0, b'123456789'), 0xE3069283)
 
 
+
+
+import unittest as _unittest_1945
+def _pinned_constants_refused_1945():
+    # POLY rebound to 0 silently changed the checksum; MAX_SIZE deleted
+    # was never read by extend_bitwise.
+    from tools import file_checksum_finalize115 as mod
+    names = ('POLY', 'MAX_SIZE',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.extend_bitwise(0, b'123456789')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.POLY = 0
+        try:
+            refused()
+        finally:
+            mod.POLY = saved['POLY']
+        del mod.MAX_SIZE
+        try:
+            refused()
+        finally:
+            mod.MAX_SIZE = saved['MAX_SIZE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.extend_bitwise(0, b'123456789') == 0xe3069283
+    assert mod.finalize(0, b'abc') == b'abc\x00\x00\x00\x00'
+    assert mod.guard_allows(0) is True
+
+
+
+class PinnedConstantsRefused1945(_unittest_1945.TestCase):
+    def test_pinned_constants_refused_1945(self):
+        _pinned_constants_refused_1945()
+
 if __name__ == '__main__':
     unittest.main()
