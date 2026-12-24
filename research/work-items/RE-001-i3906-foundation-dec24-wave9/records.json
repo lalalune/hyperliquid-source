@@ -1,0 +1,1066 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "enable_log",
+   "start": 22046784,
+   "end": 22047218,
+   "symbol": "_ZN4base3log5state10enable_log",
+   "source_offset": 0,
+   "source_body_sha256": "f7b4861e716e0f094e5be4e4fa339a0e15343d89c6f29e258ba5d38b59dab984",
+   "target_body_sha256": "34189b04fb9454d33dbe002156516ed83a2d63ae8e98c63b88a6d87119287c71",
+   "raw_equal_bytes": 362,
+   "relocation_bytes": 72,
+   "relocations": [
+    {
+     "offset": 32,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log5state4MODE+8",
+     "target": "0x64f01b8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 2,
+     "addend": -5,
+     "symbol": "static:_ZN4base3log5state4MODE+0",
+     "target": "0x64f01b0",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:00000100000000000000000000000000",
+     "target": "0x454950",
+     "check": "the node has the same constant b'\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00' there"
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base3log5state9LOG_STATE",
+     "target": "0x64efd00",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base10lazy_mutex9LazyMutex3run",
+     "target": "0x14c2a40",
+     "check": "NOT PROVEN: compiled callee has [125] bytes, destination 268 (base/src/lazy_mutex.rs:46:17 LazyLockId::run (3-Option<String> closure))"
+    },
+    {
+     "offset": 225,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:626173652f7372632f6c6f672f73746174652e7273",
+     "target": "0x44b81d",
+     "check": "the node has the same constant b'base/src/log/state.rs' there"
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now",
+     "target": "0x5c842e0",
+     "check": "compiled callee equals the 201-byte destination outside its operands"
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base11occurrences10occurrence",
+     "target": "0x1563d10",
+     "check": "NOT PROVEN: compiled callee has [49] bytes, destination 677 (foundation diagnostic occurrence (0x1563d10))"
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:656e61626c655f6c6f67206e6f74206170706c696564",
+     "target": "0x465a54",
+     "check": "the node has the same constant b'enable_log not applied' there"
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 337,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt",
+     "target": "0x1689420",
+     "check": "compiled callee equals the 266-byte destination outside its operands"
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:085b6572726f725d20c00f206e5f6f6363757272656e6365733dc0010a00",
+     "target": "0x448b05",
+     "check": "the node has the same constant b'\\x08[error] \\xc0\\x0f n_occurrences=\\xc0\\x01\\n\\x00' there"
+    },
+    {
+     "offset": 360,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint",
+     "target": "0x5c9b900",
+     "check": "compiled callee equals the 188-byte destination outside its operands"
+    },
+    {
+     "offset": 376,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log5state4MODE+0",
+     "target": "0x64f01b0",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log5state4MODE+8",
+     "target": "0x64f01b8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 402,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fe2b8",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 409,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fe278",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 425,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    }
+   ]
+  },
+  {
+   "case": "gossip",
+   "start": 44913280,
+   "end": 44914170,
+   "symbol": "_ZN4conn8Listener13listen_gossip",
+   "source_offset": 434,
+   "source_body_sha256": "f67526891014690d56b53066b513efb8c93149355d765f5930774ace39078913",
+   "target_body_sha256": "dca2d69be6e5238284ba989c9a87794e563eb841a5a2ba39f1c42a2ff0f2f362",
+   "raw_equal_bytes": 774,
+   "relocation_bytes": 116,
+   "relocations": [
+    {
+     "offset": 180,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN53_$LT$conn..NodeKind$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x5b56320",
+     "check": "compiled callee equals the 50-byte destination outside its operands"
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c01420636f6e6e656374696f6e206c697374656e657200",
+     "target": "0x44c92b",
+     "check": "the node has the same constant b'\\xc0\\x14 connection listener\\x00' there"
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 503,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 533,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 539,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base2lu30TOKIO_SCHEDULED_OBSERVERS_INIT+0",
+     "target": "0x64f03d8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr145drop_in_place$LT$conn..Listener..listen$LT$std..sync..poison..mutex..Mutex$LT$conn..Load$LT$20_usize$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$ 832 8 &_ZN4conn8Listener6listen28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x64478b8",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 581,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2lu6launch",
+     "target": "0x15d6730",
+     "check": "NOT PROVEN: compiled callee has [166] bytes, destination 1733 (foundation launch named worker and exit watcher (0x15d6730))"
+    },
+    {
+     "offset": 600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 634,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "target": "0x141e251",
+     "check": "compiled callee equals the 19-byte destination outside its operands"
+    },
+    {
+     "offset": 658,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base2lu30TOKIO_SCHEDULED_OBSERVERS_INIT+0",
+     "target": "0x64f03d8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 665,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x6401200",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 672,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:base/src/lu.rs:215:36",
+     "target": "0x6401480",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 685,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 700,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr145drop_in_place$LT$conn..Listener..listen$LT$std..sync..poison..mutex..Mutex$LT$conn..Load$LT$20_usize$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$ 832 8 &_ZN4conn8Listener6listen28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x64478b8",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 708,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr161drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$",
+     "target": "0x15dacd0",
+     "check": "NOT PROVEN: compiled callee has [130] bytes, destination 99 (core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equival)"
+    },
+    {
+     "offset": 726,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 751,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "target": "0x5a8c110",
+     "check": "NOT PROVEN: compiled callee has [186] bytes, destination 100 (Arc::drop_slow of the locked rejection log (0x5a8c110))"
+    },
+    {
+     "offset": 761,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr35drop_in_place$LT$conn..Listener$GT$",
+     "target": "0x2a96c30",
+     "check": "compiled callee equals the 193-byte destination outside its operands"
+    },
+    {
+     "offset": 769,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr34drop_in_place$LT$conn..Request$GT$",
+     "target": "0x2ab1370",
+     "check": "NOT PROVEN: compiled callee has [240] bytes, destination 156 (Disable worker signer request drop (0x2ab1370))"
+    },
+    {
+     "offset": 779,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr238drop_in_place$LT$core..option..Option$LT$$LP$alloc..sync..Arc$LT$std..sync..poison..mutex..Mutex$LT$conn..Load$LT$12_usize$GT$$GT$$GT$$C$alloc..sync..Arc$LT$std..sync..poison..mutex..Mutex$LT$conn..Load$LT$13_usize$GT$$GT$$GT$$RP$$GT$$GT$",
+     "target": "0x2a9fc30",
+     "check": "compiled callee equals the 108-byte destination outside its operands"
+    },
+    {
+     "offset": 801,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "target": "0x5a8ec60",
+     "check": "NOT PROVEN: compiled callee has [194] bytes, destination 430 (unregistered)"
+    },
+    {
+     "offset": 811,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$conn..Stream$GT$",
+     "target": "0x2abac90",
+     "check": "NOT PROVEN: compiled callee has [177] bytes, destination 80 (rustc 1.95.0 _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$)"
+    },
+    {
+     "offset": 819,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 835,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr145drop_in_place$LT$conn..Listener..listen$LT$std..sync..poison..mutex..Mutex$LT$conn..Load$LT$20_usize$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "target": "0x2a9fca0",
+     "check": "NOT PROVEN: compiled callee has [727] bytes, destination 570 (unregistered)"
+    },
+    {
+     "offset": 858,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 872,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 880,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 886,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    }
+   ]
+  },
+  {
+   "case": "validator",
+   "start": 44914176,
+   "end": 44915059,
+   "symbol": "_ZN8conn_one8Listener16listen_validator",
+   "source_offset": 1324,
+   "source_body_sha256": "5d1e55b9067ca07a4656cf4039b09e6ac434c9cafd9f8c0ed33c8212f283d040",
+   "target_body_sha256": "84515f0d3d2d933de3b7f818a685549aab5f605dacfbc656b9a96dd8d4a839ba",
+   "raw_equal_bytes": 767,
+   "relocation_bytes": 116,
+   "relocations": [
+    {
+     "offset": 180,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN57_$LT$conn_one..NodeKind$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x5b56320",
+     "check": "compiled callee equals the 50-byte destination outside its operands"
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c01420636f6e6e656374696f6e206c697374656e657200",
+     "target": "0x44c92b",
+     "check": "the node has the same constant b'\\xc0\\x14 connection listener\\x00' there"
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 528,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 534,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base2lu30TOKIO_SCHEDULED_OBSERVERS_INIT+0",
+     "target": "0x64f03d8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 555,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr153drop_in_place$LT$conn_one..Listener..listen$LT$std..sync..poison..mutex..Mutex$LT$conn_one..Load$LT$21_usize$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$ 832 8 &_ZN8conn_one8Listener6listen28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x64478d8",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2lu6launch",
+     "target": "0x15d6730",
+     "check": "NOT PROVEN: compiled callee has [166] bytes, destination 1733 (foundation launch named worker and exit watcher (0x15d6730))"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 629,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "target": "0x141e251",
+     "check": "compiled callee equals the 19-byte destination outside its operands"
+    },
+    {
+     "offset": 653,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base2lu30TOKIO_SCHEDULED_OBSERVERS_INIT+0",
+     "target": "0x64f03d8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 660,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x6401200",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 667,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:base/src/lu.rs:215:36",
+     "target": "0x6401480",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 680,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 695,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:&_ZN4core3ptr153drop_in_place$LT$conn_one..Listener..listen$LT$std..sync..poison..mutex..Mutex$LT$conn_one..Load$LT$21_usize$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$ 832 8 &_ZN8conn_one8Listener6listen28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x64478d8",
+     "check": "NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 703,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr161drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$",
+     "target": "0x15dacd0",
+     "check": "NOT PROVEN: compiled callee has [130] bytes, destination 99 (core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equival)"
+    },
+    {
+     "offset": 721,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 746,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "target": "0x5a8c110",
+     "check": "NOT PROVEN: compiled callee has [179] bytes, destination 100 (Arc::drop_slow of the locked rejection log (0x5a8c110))"
+    },
+    {
+     "offset": 756,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$conn_one..Listener$GT$",
+     "target": "0x2a96c30",
+     "check": "compiled callee equals the 193-byte destination outside its operands"
+    },
+    {
+     "offset": 764,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr38drop_in_place$LT$conn_one..Request$GT$",
+     "target": "0x2ab1370",
+     "check": "NOT PROVEN: compiled callee has [240] bytes, destination 156 (Disable worker signer request drop (0x2ab1370))"
+    },
+    {
+     "offset": 774,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr246drop_in_place$LT$core..option..Option$LT$$LP$alloc..sync..Arc$LT$std..sync..poison..mutex..Mutex$LT$conn_one..Load$LT$12_usize$GT$$GT$$GT$$C$alloc..sync..Arc$LT$std..sync..poison..mutex..Mutex$LT$conn_one..Load$LT$13_usize$GT$$GT$$GT$$RP$$GT$$GT$",
+     "target": "0x2a9fc30",
+     "check": "compiled callee equals the 108-byte destination outside its operands"
+    },
+    {
+     "offset": 796,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "target": "0x5a8c9f0",
+     "check": "NOT PROVEN: compiled callee has [185] bytes, destination 100 (Arc slow release (Arc payload +16 allocation 2944))"
+    },
+    {
+     "offset": 804,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$conn_one..Stream$GT$",
+     "target": "0x2abac90",
+     "check": "NOT PROVEN: compiled callee has [177] bytes, destination 80 (rustc 1.95.0 _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$)"
+    },
+    {
+     "offset": 812,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 828,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr153drop_in_place$LT$conn_one..Listener..listen$LT$std..sync..poison..mutex..Mutex$LT$conn_one..Load$LT$21_usize$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "target": "0x2a9e0f0",
+     "check": "NOT PROVEN: compiled callee has [727] bytes, destination 570 (unregistered)"
+    },
+    {
+     "offset": 851,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 865,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 873,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 879,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    }
+   ]
+  },
+  {
+   "case": "crasher",
+   "start": 22986656,
+   "end": 22987602,
+   "symbol": "_ZN4base2lu7crasher28_$u7b$$u7b$closure$u7d$$u7d$",
+   "source_offset": 2207,
+   "source_body_sha256": "45cb5115e3029dc2feea900247dbb37c5bc723dd1818bccf375f4e97af040ac9",
+   "target_body_sha256": "c3adc9f9a5f38fcdcb8acee743cec81a7156130bdbb63c585a96266312e1ad04",
+   "raw_equal_bytes": 810,
+   "relocation_bytes": 144,
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "table:43,764,766,51,622",
+     "target": "0x46a020",
+     "check": "the node has a jump table with the same 5 cases there"
+    },
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN88_$LT$tokio..sync..oneshot..Receiver$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll",
+     "target": "0x1607270",
+     "check": "NOT PROVEN: compiled callee has [597] bytes, destination 627 (tokio relocation-qualified match: _ZN88_$LT$tokio..sync..oneshot..Receiver$LT$T$GT$$u20$as)"
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "target": "0x15c2d00",
+     "check": "compiled callee equals the 176-byte destination outside its operands"
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "target": "0x1629690",
+     "check": "NOT PROVEN: compiled callee has [264] bytes, destination 261 (chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E)"
+    },
+    {
+     "offset": 329,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:25592d256d2d25645425483a254d3a2553252e33665a",
+     "target": "0x46a3c9",
+     "check": "the node has the same constant b'%Y-%m-%dT%H:%M:%S%.3fZ' there"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log7PROGRAM+24",
+     "target": "0x64f01a8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 398,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log7PROGRAM+8",
+     "target": "0x64f0198",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 422,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x15ebba0",
+     "check": "compiled callee equals the 19-byte destination outside its operands"
+    },
+    {
+     "offset": 439,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+     "target": "0x15e9480",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 456,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN70_$LT$core..result..Result$LT$T$C$E$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt",
+     "target": "0x1603cb0",
+     "check": "compiled callee equals the 511-byte destination outside its operands"
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c017206372617368696e672070726f63657373206e616d653dc0023a0ac000",
+     "target": "0x440f9b",
+     "check": "the node has the same constant b'\\xc0\\x17 crashing process name=\\xc0\\x02:\\n\\xc0\\x00' there"
+    },
+    {
+     "offset": 502,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN89_$LT$chrono..format..formatting..DelayedFormat$LT$I$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x150e1d0",
+     "check": "NOT PROVEN: compiled callee has [13543] bytes, destination 14641 (foundation Chrono DelayedFormat display (0x150e1d0))"
+    },
+    {
+     "offset": 542,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c00a205741524e203e3e3e20c00420404020c0020a0a00",
+     "target": "0x43460d",
+     "check": "the node has the same constant b'\\xc0\\n WARN >>> \\xc0\\x04 @@ \\xc0\\x02\\n\\n\\x00' there"
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print",
+     "target": "0x5c9b830",
+     "check": "compiled callee equals the 205-byte destination outside its operands"
+    },
+    {
+     "offset": 597,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 633,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2lu13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15ebbe0",
+     "check": "compiled callee equals the 955-byte destination outside its operands"
+    },
+    {
+     "offset": 668,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 692,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log7PROGRAM+0",
+     "target": "0x64f0190",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 713,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base3log7PROGRAM+24",
+     "target": "0x64f01a8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 720,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fe250",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 727,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fe278",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 741,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 754,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr73drop_in_place$LT$base..lu..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "target": "0x15f5b80",
+     "check": "compiled callee equals the 126-byte destination outside its operands"
+    },
+    {
+     "offset": 760,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2lu4stop",
+     "target": "0x15d6070",
+     "check": "NOT PROVEN: compiled callee has [30] bytes, destination 55 (base/src/lu.rs crash flush and exit(1) (0x15d6070))"
+    },
+    {
+     "offset": 769,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:base/src/lu.rs:260:46",
+     "target": "0x6401d50",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 775,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+     "target": "0x1681e80",
+     "check": "compiled callee equals the 25-byte destination outside its operands"
+    },
+    {
+     "offset": 808,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "target": "0x15c2d00",
+     "check": "compiled callee equals the 176-byte destination outside its operands"
+    },
+    {
+     "offset": 816,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 852,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 870,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr73drop_in_place$LT$base..lu..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "target": "0x15f5b80",
+     "check": "compiled callee equals the 126-byte destination outside its operands"
+    },
+    {
+     "offset": 891,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 904,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr80drop_in_place$LT$tokio..sync..oneshot..Receiver$LT$alloc..string..String$GT$$GT$",
+     "target": "0x15f6910",
+     "check": "compiled callee equals the 236-byte destination outside its operands"
+    },
+    {
+     "offset": 924,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 936,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 942,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    }
+   ]
+  }
+ ]
+}

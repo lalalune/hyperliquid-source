@@ -1,0 +1,111 @@
+two builds agree with bodies.bin and records.json
+0x1508f20..0x1509140 544 bytes, 510 raw-equal, 0 differences outside 36 operand bytes
+  +185 kind 4 _ZN10serde_core3ser10Serializer11collect_str -> 0x159b470: compiled callee equals the 305-byte destination outside its operands
+  +250 kind 2 const:72657175697265645f6d617463686573 -> 0x451ee0: the node has the same constant b'required_matches' there
+  +278 kind 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$ -> 0x1599750: compiled callee equals the 797-byte destination outside its operands
+  +348 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +381 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +414 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +454 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +491 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +527 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+0x15095d0..0x1509820 592 bytes, 558 raw-equal, 0 differences outside 36 operand bytes
+  +184 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f9c0: compiled callee equals the 650-byte destination outside its operands
+  +252 kind 2 const:6c6173745f7365656e5f6265666f7265 -> 0x456640: the node has the same constant b'last_seen_before' there
+  +297 kind 4 _ZN10serde_core3ser10Serializer11collect_str -> 0x159b470: compiled callee equals the 305-byte destination outside its operands
+  +384 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +417 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +453 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +499 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +539 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +575 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+0x1599750..0x1599a6d 797 bytes, 745 raw-equal, 0 differences outside 64 operand bytes
+  +123 kind 4 _ZN3rmp6encode15write_array_len -> 0x159f400: compiled callee equals the 288-byte destination outside its operands
+  +185 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f9c0: compiled callee equals the 650-byte destination outside its operands
+  +220 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f9c0: compiled callee equals the 650-byte destination outside its operands
+  +303 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +406 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f9c0: compiled callee equals the 650-byte destination outside its operands
+  +443 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f9c0: compiled callee equals the 650-byte destination outside its operands
+  +513 kind 4 _ZN3rmp6encode15write_array_len -> 0x159f400: compiled callee equals the 288-byte destination outside its operands
+  +568 kind 9 memcpy -> memcpy: same import
+  +594 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +667 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +697 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +713 kind 2 location:rmp-serde/src/encode.rs:525:17 -> 0x63ff6c0: the node has the same panic location there
+  +719 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_co -> 0x1681da0: compiled callee equals the 25-byte destination outside its operands
+  +737 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +785 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +793 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x1599a70..0x1599db7 839 bytes, 811 raw-equal, 0 differences outside 32 operand bytes
+  +96 kind 4 _ZN3rmp6marker6Marker5to_u8 -> 0x159fc50: compiled callee equals the 78-byte destination outside its operands
+  +257 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow -> 0x14cab60: compiled callee equals the 233-byte destination outside its operands
+  +347 kind 4 _ZN3rmp6encode15write_array_len -> 0x159f130: compiled callee equals the 718-byte destination outside its operands
+  +526 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow -> 0x14cab60: compiled callee equals the 233-byte destination outside its operands
+  +623 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow -> 0x14cab60: compiled callee equals the 233-byte destination outside its operands
+  +757 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +791 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+  +825 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: NOT PROVEN: compiled callee has [127] bytes, destination 142 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_a)
+0x1599dc0..0x159a163 931 bytes, 880 raw-equal, 0 differences outside 56 operand bytes
+  +168 kind 4 _ZN3rmp6encode15write_array_len -> 0x159f130: compiled callee equals the 718-byte destination outside its operands
+  +234 kind 4 _ZN4base8crit_msg1_79_$LT$impl$u20$serde_core..ser..Serializ -> 0x1508e00: compiled callee equals the 285-byte destination outside its operands
+  +298 kind 4 _ZN4base8crit_msg1_79_$LT$impl$u20$serde_core..ser..Serializ -> 0x1508e00: compiled callee equals the 285-byte destination outside its operands
+  +371 kind 4 _ZN108_$LT$rmp_serde..encode..MaybeUnknownLengthCompound$LT$ -> 0x159a520: compiled callee equals the 447-byte destination outside its operands
+  +438 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +558 kind 4 _ZN4base8crit_msg1_79_$LT$impl$u20$serde_core..ser..Serializ -> 0x1508e00: compiled callee equals the 285-byte destination outside its operands
+  +604 kind 4 _ZN4base8crit_msg1_79_$LT$impl$u20$serde_core..ser..Serializ -> 0x1508f20: compiled callee equals the 544-byte destination outside its operands
+  +759 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +789 kind 2 const:6578706563746564207475706c65 -> 0x468805: the node has the same constant b'expected tuple' there
+  +865 kind 2 location:rmp-serde/src/encode.rs:525:17 -> 0x63ff6c0: the node has the same panic location there
+  +871 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_co -> 0x1681da0: compiled callee equals the 25-byte destination outside its operands
+  +889 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +919 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +927 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x159a170..0x159a513 931 bytes, 880 raw-equal, 0 differences outside 56 operand bytes
+  +168 kind 4 _ZN3rmp6encode15write_array_len -> 0x159f130: compiled callee equals the 718-byte destination outside its operands
+  +234 kind 4 _ZN4base8crit_msg1_84_$LT$impl$u20$serde_core..ser..Serializ -> 0x1509490: compiled callee equals the 316-byte destination outside its operands
+  +298 kind 4 _ZN4base8crit_msg1_84_$LT$impl$u20$serde_core..ser..Serializ -> 0x1509490: compiled callee equals the 316-byte destination outside its operands
+  +371 kind 4 _ZN108_$LT$rmp_serde..encode..MaybeUnknownLengthCompound$LT$ -> 0x159a520: compiled callee equals the 447-byte destination outside its operands
+  +438 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +558 kind 4 _ZN4base8crit_msg1_84_$LT$impl$u20$serde_core..ser..Serializ -> 0x1509490: compiled callee equals the 316-byte destination outside its operands
+  +604 kind 4 _ZN4base8crit_msg1_84_$LT$impl$u20$serde_core..ser..Serializ -> 0x15095d0: compiled callee equals the 592-byte destination outside its operands
+  +759 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +789 kind 2 const:6578706563746564207475706c65 -> 0x468805: the node has the same constant b'expected tuple' there
+  +865 kind 2 location:rmp-serde/src/encode.rs:525:17 -> 0x63ff6c0: the node has the same panic location there
+  +871 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_co -> 0x1681da0: compiled callee equals the 25-byte destination outside its operands
+  +889 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +919 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +927 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x15064f0..0x1506703 531 bytes, 439 raw-equal, 0 differences outside 92 operand bytes
+  +9 kind 2 static:_ZN4base5stamp4LAST+8 -> 0x64efcf8: the static variable named in plan.json, at the same offset
+  +31 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +40 kind 9 _ZN6chrono6offset3utc3Utc3now -> 0x1629690: NOT PROVEN: compiled callee has [264] bytes, destination 261 (chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E)
+  +254 kind 2 static:_ZN4base5stamp4LAST+8 -> 0x64efcf8: the static variable named in plan.json, at the same offset
+  +269 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +303 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +311 kind 2 static:_ZN4base5stamp4LAST+8 -> 0x64efcf8: the static variable named in plan.json, at the same offset
+  +333 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +351 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +372 kind 2 static:_ZN4base5stamp4LAST+8 -> 0x64efcf8: the static variable named in plan.json, at the same offset
+  +379 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc020: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +386 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +400 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +412 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +433 kind 2 static:_ZN4base5stamp4LAST+8 -> 0x64efcf8: the static variable named in plan.json, at the same offset
+  +440 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc020: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +447 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +461 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +473 kind 2 static:_ZN4base5stamp4LAST+0 -> 0x64efcf0: the static variable named in plan.json, at the same offset
+  +494 kind 2 static:_ZN4base5stamp4LAST+8 -> 0x64efcf8: the static variable named in plan.json, at the same offset
+  +501 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc020: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +508 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +522 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (72)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (93)
+rejected: one-bit code changes (4793)
+rejected: starts inside an FDE (7)
+rejected: truncated bodies (7)

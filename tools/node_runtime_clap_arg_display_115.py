@@ -552,7 +552,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -917,13 +917,19 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "imul1":
-            left, right = self.regs[RAX], self.get(row.a, 8)
-            left -= (left >> 63) << 64
-            right -= (right >> 63) << 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
             product = left * right
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = (product >> 64) & MASK[8]
-            self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
@@ -987,6 +993,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (bits - 1)

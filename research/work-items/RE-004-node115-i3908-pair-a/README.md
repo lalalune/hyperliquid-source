@@ -13,7 +13,8 @@ listed both open, and the [literal check](../RE-001-i11355-w13n1-spotinfo-litera
 left this pair unresolved. The baseline progress row already had 900 assets
 windows and 859,945 bytes. The two wire conversion extent mismatches remain.
 Exploratory singleton variants for 0x46aa570 gave 465 or 484 bytes versus 483.
-No changes to that evidence, registry, denominator or gates are requested.
+No changes to that evidence, denominator or gates are requested. Both starts were registered on 2026-12-24 in
+research/byte-windows/assets-3908-dec24.json; tests/test_assets_side_map_pair_115.py checks the rows.
 
 ## Reproduce
 
@@ -28,7 +29,7 @@ python3 -B "$p/replay.py"
 ```
 
 The verifier reads the index and checks relevant registry shards one at a time.
-It expects both starts to be absent. It builds two objects sequentially with
+Both starts were absent when the packet was made; a registry row for either must now name this body. It builds two objects sequentially with
 `rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 research/work-items/RE-004-node115-i3908-pair-a/side.rs --crate-type=lib --emit=obj=-`.
 No Cargo graph, dependencies to download or link step for the compared object.
 Only the Rust tests run, using the system allocator. The object build includes

@@ -5,6 +5,8 @@
 - Source commit built: `cb67a97b623df277f9126af5a05d02b759f52aa9`.
   - `src/hl-node/Dockerfile`: SHA-256 `fef5232d6aded603edd721907496455c181b17d385a3ba8b715fdd6760fb58eb` (unchanged).
   - `src/hl-node/Cargo.lock`: SHA-256 `eea78785b57983f86e1531244f0245951e31f4f890f261228b0bf8f78a4e05b9`, 442 packages, 0 `registry+`/`git+` sources.
+    A later lock (one added `shlex 1.3.0` edge) was rebuilt and accepted by the same script in
+    [RE-012-i3929-send-slack-alert-shlex-quoting](../RE-012-i3929-send-slack-alert-shlex-quoting/container.md), which now pins the live lock.
   - `src/hl-node/collect-notices.sh`: SHA-256 `e0686a8a3bd830e1b54451847269646dba88be3b891f0369a17eb491bc1fd787`.
 - Bounded question: the last container evidence
   ([RE-012-i11358-native-rocksdb](../RE-012-i11358-native-rocksdb/README.md),

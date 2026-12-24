@@ -5,8 +5,9 @@
   direct caller is the dex-registry dispatcher 0x5397b50.
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301,
   FDE 0x55c86c0..0x55c8c5f (1439 B, frame 0xa8).
-- Result: **partial**. The rebuilt body is 1517 B (frame 0xb8); 217 of 312 target instructions are equal with registers
-  masked, 230 with registers and stack slots masked, 187 with operands exact, 179 raw-equal bytes. Not reproduced.
+- Result: **partial** (updated 2026-12-24). The rebuilt body is 1450 B (frame 0x98); 231 of 312 target instructions are equal
+  with registers masked, 245 with registers and stack slots masked, 227 with operands exact, 193 raw-equal bytes. Not
+  reproduced. Before: 1517 B (frame 0xb8), 217 / 230 / 187 and 179.
 - Window: node115-fp-orderbook-p03-usdc-evm-contract-55c86c0 (extent-mismatch, assets).
 
 ## Reproduce
@@ -15,9 +16,9 @@
     python3 -B research/work-items/RE-004-node115-usdc-evm-contract-55c86c0/record.py --out "$TMPDIR/evrec" --variants
     python3 tools/run_tests.py --only tests/test_assets_usdc_evm_contract_55c86c0_115.py
 
-The build is offline (cargo +1.95.0 build --release --offline --locked); it needs the cargo registry cache for
-indexmap 2.7.1, chrono 0.4.38 and tikv-jemallocator 0.6.0, and the vendored hashbrown 0.15.4 and equivalent 1.0.2 under
-src/node115-risk-spot-hold-release/vendor. offline.log holds both record.py commands and their output.
+The build is offline (cargo +1.95.0 build --release --offline --locked) and works with an empty CARGO_HOME: every crate is a
+vendored copy under src/*/vendor ([patch] paths in harness/Cargo.toml). Two clean builds in the same directory gave
+identical bodies.bin and compiled.json. offline.log holds both record.py commands and their output.
 
 ## Observations (from the #115 bytes)
 
@@ -55,23 +56,27 @@ function for the direct call, a public one for the GOT call); their bodies are n
 
 ## What differs
 
+- Resolved: with an #[inline] Hash impl on the address, #115 and the build both hash the original system-address slot; the
+  balance lookup takes the address by value, which gives the copy #115 passes to IndexMap::get 0x4716cc0. Both are
+  inferences from the generated code.
 - Block placement: #115 places the zero-address path (hold check, hash, find) between the empty-token panic and the
   token scan; the build places the scan and its two errors first. Most unequal instructions are that moved block.
-- The build makes one more copy of the system address around the two entry() calls and passes a copy, not the original,
-  to the last apply_delta; #115 hashes the original slot. The extra 0x10-byte slot accounts for the frame difference.
-- The token scan tests the flag with cmp byte, 1 where #115 uses test byte, 1.
+- #115 keeps state +0x80 in r15 throughout and spills the address argument to +0x70; the build recomputes state +0x80 and
+  keeps the argument in r12. This and the slot of the token key account for the frame difference.
+- The build copies the zero address of the second apply_delta from the stack local; #115 writes zeros.
+- The token scan tests the flag with cmp byte, 0 where #115 uses test byte, 1.
 - The :119 and :125 locations are not reproduced (the harness file is not padded to those lines); they are relocation
   data and do not change the compared code bytes.
 
 ## Negative results (offline.log)
 
-l1 codegen units 1, 4 and 16 (154, 153 and 217 of 312); the scan written as any(matches!(..)), filter_map(..).any(..),
-map(|c| c.address) == Some(addr) and is_some() && unwrap() (202, 202, 207, 216); comparing with a zero literal instead
-of a zero local (210). Tried but not in the log (scratch builds only, numbers not evidence): indexmap 2.10.0 instead of
+l1 codegen units 1, 4 and 16 (156, 149 and 231 of 312); the balance lookup by reference (222); the scan written as
+any(matches!(..)) or filter_map(..).any(..) (202, but frame 0xa8 and 248 with stack slots masked: no 21-byte copy, unlike
+#115), map(|c| c.address) == Some(addr) (235, 1482 B) and is_some() && unwrap() (230); comparing with a zero literal instead
+of a zero local (227, 1396 B). Tried but not in the log (scratch builds only, numbers not evidence): indexmap 2.10.0 instead of
 2.7.1, a repr(u16) outcome enum instead of Result, and the unset branch written first.
 
 ## Next
 
-Use the codegen-unit simulator (RE-012-node115-tcp-write-polls/cgusim.py) to find which unit holds 0x4ef4560 and
-0x4eff000 next to this caller; hashing the original slot needs the callee attributes (readonly, nocapture) at the call
-site. Then pad spot_meta.rs so the two locations land on lines 119 and 125.
+Find what places the zero-address path before the token scan. std::hint::cold_path on the set path (scratch builds) gives
+873 to 951 B, so a cold set path is not the reason. Then pad spot_meta.rs so the two locations land on lines 119 and 125.

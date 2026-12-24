@@ -1,0 +1,9 @@
+[package]
+name = "base"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+chrono = { version = "=0.4.38", default-features = false, features = ["std", "now"] }
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "parking_lot"] }

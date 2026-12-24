@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """records.tsv, data.bin, links.json, summary.json and the data-window shard, from the results of rebuild.py.
 
-  register.py                   take work/elf-data-core-dec24-w1/INDEX.json of every harness
+  register.py --all             take the results of every harness, work/elf-data-core-dec24-w1/INDEX.json
+  register.py --add             keep the committed records and add those of the harnesses that builds.tsv does not
+                                list yet
   register.py --refresh-owners  no builds: take the owners again from the registered .text windows, and drop records
                                 whose bytes another shard covers by now
+
+Records that are already published keep their order, so their data.bin offsets do not move; new ones follow by address.
 """
+import bisect
 from collections import Counter
 import json
 import sys
@@ -27,9 +32,14 @@ BASIS = {'lsda': 'Complete exception table named by the FDE of a registered func
          'section': 'Complete input section, reached from a registered function'}
 
 
+def frozen(value):
+    """JSON lists as tuples."""
+    return tuple(map(frozen, value)) if isinstance(value, list) else value
+
+
 def detail_text(kind, extra):
     if kind == 'jump':
-        return ','.join(f'{c:x}' for c in extra)
+        return ';'.join(f'{start:x}:' + ','.join(f'{c:x}' for c in cases) for start, cases in extra)
     return ','.join(f'{at:x}:{to:x}' for at, to in extra) or '-'
 
 
@@ -37,7 +47,8 @@ def detail_value(kind, text):
     if text == '-':
         return ()
     if kind == 'jump':
-        return tuple(int(c, 16) for c in text.split(','))
+        parts = [part.split(':') for part in text.split(';')]
+        return tuple((int(start, 16), tuple(int(c, 16) for c in cases.split(','))) for start, cases in parts)
     return tuple(tuple(int(v, 16) for v in pair.split(':')) for pair in text.split(','))
 
 
@@ -73,7 +84,9 @@ def check_record(node, row):
         code, to = node.code(function), node.reference(function, field)
         unwind.require(code[field - 3] in (0x48, 0x4c) and code[field - 2] == 0x8d and code[field - 1] & 0xc7 == 5
                        and address <= to < address + len(blob), f'{what}: the lea of {function:#x} does not reach it')
-        unwind.require(all(c < size for c in detail) and place(address, function, detail) == blob, f'{what}: case offsets')
+        unwind.require([s for s, _ in detail] == node.table_starts(function, address, len(blob)), f'{what}: table starts')
+        unwind.require(all(c < size for _, cases in detail for c in cases) and place(address, function, detail) == blob,
+                       f'{what}: case offsets')
     elif kind == 'section':
         slots = {at: node.slots[address + at] for at in range(len(blob)) if address + at in node.slots}
         unwind.require(slots == {at: (8, to) for at, to in detail}, f'{what}: pointer slots')
@@ -158,32 +171,55 @@ def write(node, rows):
     print(files['summary.json'])
 
 
-def collect(node):
-    """Disjoint records over all harnesses; the first harness and the longest range win."""
-    rows, lines = [], ['harness\tcrate\tunits\tobjects\tobjects_sha256\tbound_functions\tcall_fields\tdata_ranges']
+def published():
+    """Position of each range in the present records.tsv."""
+    lines = (HERE / 'records.tsv').read_text().splitlines()[1:]
+    return {(int(line.split('\t')[1], 16), int(line.split('\t')[2])): n for n, line in enumerate(lines)}
+
+
+def current(node):
+    """Committed records with the present owners, without those whose bytes another shard covers by now."""
+    return [(*r[:6], node.windows[r[3]][1:], r[7]) for r in records()
+            if r[3] in node.windows and node.free(r[0], r[0] + len(r[2]))]
+
+
+def add(node, rows, lines):
+    """The given records plus the results of the harnesses that the builds.tsv lines lack.
+
+    Records stay disjoint. The given ones win, then the longer range, then the first harness.
+    """
+    used = sorted((r[0], r[0] + len(r[2])) for r in rows)
+    begins, fresh = [u[0] for u in used], []
     for index, (crate, units) in enumerate(rebuild.harnesses()):
+        if index < len(lines) - 1:
+            unwind.require(lines[index + 1].split('\t')[1:3] == [crate, units], 'harnesses.tsv and builds.tsv differ')
+            continue
         doc = json.loads((rebuild.WORK / f'{index}.json').read_text())
         unwind.require([doc['crate'], doc['units']] == [crate, units], 'stale build record')
-        lines.append(f'{index}\t{crate}\t{units}\t{doc["objects"]}\t{doc["objects_sha256"]}\t{doc["bound"]}\t{doc["call_fields"]}'
-                     f'\t{len(doc["found"])}')
+        lines.append(f'{index}\t{crate}\t{units}\t{doc["objects"]}\t{doc["objects_sha256"]}\t{doc["bound"]}'
+                     f'\t{doc["call_fields"]}\t{len(doc["found"])}')
         for address, kind, blob, function, field, extra in doc['found']:
             blob = bytes.fromhex(blob)
-            if function in node.windows and node.free(address, address + len(blob)):
-                rows.append((address, kind, blob, function, field, index, node.windows[function][1:],
-                             tuple(tuple(x) if isinstance(x, list) else x for x in extra)))
-    (HERE / 'builds.tsv').write_text('\n'.join(lines) + '\n')
-    out = []
-    for row in sorted(rows, key=lambda r: (r[0], -len(r[2]), r[5])):
-        if not out or out[-1][0] + len(out[-1][2]) <= row[0]:
+            if node.windows.get(function, ())[1:] == ('storage', None):
+                continue  # data of first-party storage functions has its own packets
+            i = bisect.bisect_right(begins, address + len(blob) - 1) - 1
+            if (i < 0 or used[i][1] <= address) and function in node.windows and node.free(address, address + len(blob)):
+                fresh.append((address, kind, blob, function, field, index, node.windows[function][1:], frozen(extra)))
+    end = 0
+    for row in sorted(fresh, key=lambda r: (r[0], -len(r[2]), r[5])):
+        if end <= row[0]:
             check_record(node, row)
-            out.append(row)
-    return out
+            rows.append(row)
+            end = row[0] + len(row[2])
+    (HERE / 'builds.tsv').write_text('\n'.join(lines) + '\n')
+    order = published()
+    return sorted(rows, key=lambda r: (order.get((r[0], len(r[2])), len(order)), r[0]))
 
 
 if __name__ == '__main__':
-    NODE = Node()
-    if '--refresh-owners' in sys.argv:
-        write(NODE, [(*r[:6], NODE.windows[r[3]][1:], r[7]) for r in records()
-                     if NODE.free(r[0], r[0] + len(r[2]))])
+    unwind.require(sys.argv[1:] in (['--all'], ['--add'], ['--refresh-owners']), __doc__)
+    NODE, BUILDS = Node(), (HERE / 'builds.tsv').read_text().splitlines()
+    if sys.argv[1] == '--all':
+        write(NODE, add(NODE, [], BUILDS[:1]))
     else:
-        write(NODE, collect(NODE))
+        write(NODE, add(NODE, current(NODE), BUILDS) if sys.argv[1] == '--add' else current(NODE))
