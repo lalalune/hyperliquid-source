@@ -1,0 +1,31 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-001-i3925-vaults-mode-order/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+registry packages in Cargo.lock: 0
+    Finished `release` profile [optimized] target(s) in 16.33s
+_ZN7i3925mv5place17hf93db91e5f0e222bE target 1272 B/257 mine 1272 B/257 ratio 1.000
+_ZN7i3925mw5place17h57304e025a857693E target 1272 B/257 mine 1272 B/257 ratio 1.000
+_ZN7i3925mv5place17hf93db91e5f0e222bE target 1272 B/257 mine 1272 B/257 ratio 1.000
+verified 3 windows 3816 bytes 3724 raw-equal; 3708 one-bit changes rejected
+rebuild gives the same 3 bodies
+
+# control 1: #[inline] on the map lookup
+_ZN7i3925mv5place17hf93db91e5f0e222bE target 1272 B/257 mine 1288 B/257 ratio 0.642
+_ZN7i3925mw5place17h57304e025a857693E target 1272 B/257 mine 1288 B/257 ratio 0.642
+
+# control 2: price as a plain (u64, u64) without a tag
+_ZN7i3925mv5place17hf93db91e5f0e222bE target 1272 B/257 mine 1272 B/257 ratio 0.981
+_ZN7i3925mw5place17h57304e025a857693E target 1272 B/257 mine 1272 B/257 ratio 0.981
+
+# control 3: map_err on the settle result instead of is_err and a new error
+_ZN7i3925mv5place17hf93db91e5f0e222bE target 1272 B/257 mine 1256 B/256 ratio 0.975
+_ZN7i3925mw5place17h57304e025a857693E target 1272 B/257 mine 1256 B/256 ratio 0.975
+
+# control 4: one codegen unit
+_ZN7i3925mv5place17h9aee9e9977bcbdf8E target 1272 B/257 mine 1432 B/276 ratio 0.540
+_ZN7i3925mw5place17hfbd9a9622e36d5b8E target 1272 B/257 mine 1432 B/276 ratio 0.540
+
+# control 5: B-tree arm first in the lookup (no effect: the order of the arms is not established)
+_ZN7i3925mv5place17hf93db91e5f0e222bE target 1272 B/257 mine 1272 B/257 ratio 1.000
+_ZN7i3925mw5place17h57304e025a857693E target 1272 B/257 mine 1272 B/257 ratio 1.000

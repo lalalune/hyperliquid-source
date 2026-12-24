@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-012-i3921-user-reply-drop-29f09e0/verify.py --rebuild --self-test   # 2026-12-24; cargo and lint output omitted
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x29f09e0..0x29f0b41 353 B, 303 raw-equal, 52 relocation bytes, _ZN4core3ptr29drop_in_place$LT$m..Reply$GT$17hc1c4c0640141a6e3E
+symbol 0x22fe8a0 _ZN4core3ptr25drop_in_place$LT$m..A$GT$17hd5d555cbdcdb73e3E.llvm.1738906749791113822
+symbol 0x230ebb0 _ZN4core3ptr25drop_in_place$LT$m..C$GT$17h3ba9d2baf23ee608E.llvm.1738906749791113822
+symbol 0x2329980 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc80828aac18376a2E
+symbol 0x29f09e0 _ZN4core3ptr29drop_in_place$LT$m..Reply$GT$17hc1c4c0640141a6e3E
+symbol 0x29f36d0 .text._ZN4core3ptr48drop_in_place$LT$alloc..vec..Vec$LT$m..C$GT$$GT$17h1b949f402703edd9E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+constants compared: 0
+PASS: 1 FDEs, 353 B compared, 303 raw-equal, 52 relocation bytes, 0 other differences

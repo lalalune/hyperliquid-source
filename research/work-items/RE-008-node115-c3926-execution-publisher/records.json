@@ -1,0 +1,668 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vendors": [
+  "src/net-utils/vendor",
+  "src/node-runtime/vendor"
+ ],
+ "manifest": "[workspace]\n[package]\nname = \"tk\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[dependencies]\nparking_lot = \"=0.12.3\"\ntokio = { version = \"=1.53.1\", features = [\"sync\", \"rt\", \"macros\", \"parking_lot\", \"time\", \"net\", \"rt-multi-thread\"] }\n[profile.release]\noverflow-checks = true\nlto = \"thin\"\n[patch.crates-io]\n",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Lcrate=DEPS",
+    "--extern=parking_lot",
+    "--out-dir=out",
+    "-Cembed-bitcode=yes",
+    "-Ccodegen-units=16",
+    "--crate-type=rlib",
+    "--crate-name=server",
+    "server.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Lcrate=DEPS",
+    "--extern=parking_lot",
+    "--out-dir=out",
+    "-Ccodegen-units=1",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "--extern=server=out/libserver.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "a968d145f982688c0979592f654adec305e04e818ca445e4359f3de90020912e",
+  "server.rs": "e7f8d8b5363ef8c549c474868ff658df645ef49f05274b0b97ce8987adcde22c"
+ },
+ "got": {
+  "0x64df480": "0x6355830",
+  "0x64df498": "0x141e264",
+  "0x64df4c0": "0x1680cab",
+  "0x64e0990": "0x1629690",
+  "0x64e0008": "0x154ce40",
+  "0x64e5bf0": "0x5b2aa70",
+  "0x64e7408": "0x5b2b150",
+  "0x64e1010": "0x1547530"
+ },
+ "imports": {
+  "0x64df508": "memcpy"
+ },
+ "locations": {
+  "0x6448148": "node/src/consensus/execution_state.rs:128:34",
+  "0x6448160": "node/src/consensus/execution_state.rs:138:29",
+  "0x6448178": "node/src/consensus/execution_state.rs:139:30",
+  "0x6448190": "node/src/consensus/execution_state.rs:153:30",
+  "0x64481a8": "node/src/consensus/execution_state.rs:154:21",
+  "0x64481c0": "node/src/consensus/execution_state.rs:155:30"
+ },
+ "constants": {
+  "0x451210": "00003043000030450000000000000000",
+  "0x450170": "00000000000030430000000000003045",
+  "0x458d50": "0000000065cdcd41",
+  "0x459010": "000000000000f07f"
+ },
+ "texts": {
+  "0x6060ba": "firewall_ips_maybe_update",
+  "0x6060d3": "check_computed_ips",
+  "0x6060e5": "update_computed_ips"
+ },
+ "controls": {
+  "address borrowed in place": {
+   "edit": [
+    "since(state, (self.first, self.second), me)",
+    "updates(state, Some((self.first, self.second)), &me)"
+   ],
+   "size": 1694
+  },
+  "infinity test only": {
+   "edit": [
+    "elapsed.is_finite()",
+    "elapsed != f64::INFINITY"
+   ],
+   "size": 1693
+  },
+  "four-byte metric count": {
+   "edit": [
+    "count: usize",
+    "count: u32"
+   ],
+   "size": 1694
+  },
+  "row address one byte earlier": {
+   "edit": [
+    "pad: [u8; 5], place: (Ipv4Addr, u8), tail: [u8; 6]",
+    "pad: [u8; 4], place: (Ipv4Addr, u8), tail: [u8; 7]"
+   ],
+   "size": 1694
+  },
+  "state without interior mutability": {
+   "edit": [
+    "reads: std::cell::Cell<u64>",
+    "reads: u64"
+   ],
+   "size": 1710
+  }
+ },
+ "records": [
+  {
+   "start": 45052240,
+   "end": 45053934,
+   "role": "publish the execution state",
+   "symbol": "_ZN6server9Publisher7publish",
+   "source_body_sha256": "d4c3fa7da98955d8437a3da3a1dfd33d63d238f6325ecc44b6fabb0f57336bc3",
+   "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7",
+   "prediction_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7",
+   "comparison": {
+    "bytes": 1694,
+    "raw_equal_bytes": 1547,
+    "relocation_bytes": 148,
+    "non_relocation_bytes": 1546,
+    "equal_non_relocation_bytes": 1546,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     29,
+     30,
+     31,
+     32,
+     108,
+     109,
+     110,
+     111,
+     120,
+     121,
+     122,
+     123,
+     146,
+     147,
+     148,
+     149,
+     193,
+     194,
+     195,
+     196,
+     208,
+     209,
+     210,
+     211,
+     292,
+     293,
+     294,
+     295,
+     318,
+     319,
+     320,
+     321,
+     337,
+     338,
+     339,
+     340,
+     403,
+     404,
+     405,
+     406,
+     421,
+     422,
+     423,
+     424,
+     554,
+     555,
+     556,
+     557,
+     600,
+     601,
+     602,
+     603,
+     618,
+     619,
+     620,
+     621,
+     679,
+     680,
+     681,
+     682,
+     742,
+     743,
+     744,
+     745,
+     887,
+     888,
+     889,
+     890,
+     983,
+     984,
+     985,
+     986,
+     1081,
+     1082,
+     1083,
+     1084,
+     1363,
+     1364,
+     1365,
+     1366,
+     1376,
+     1377,
+     1378,
+     1379,
+     1413,
+     1414,
+     1415,
+     1416,
+     1420,
+     1421,
+     1422,
+     1423,
+     1431,
+     1432,
+     1433,
+     1441,
+     1442,
+     1443,
+     1444,
+     1491,
+     1492,
+     1493,
+     1494,
+     1537,
+     1538,
+     1539,
+     1540,
+     1545,
+     1546,
+     1547,
+     1548,
+     1565,
+     1566,
+     1567,
+     1568,
+     1577,
+     1578,
+     1579,
+     1580,
+     1590,
+     1591,
+     1592,
+     1593,
+     1604,
+     1605,
+     1606,
+     1607,
+     1636,
+     1637,
+     1638,
+     1639,
+     1654,
+     1655,
+     1656,
+     1657,
+     1676,
+     1677,
+     1678,
+     1679,
+     1684,
+     1685,
+     1686,
+     1687,
+     1690,
+     1691,
+     1692,
+     1693
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 108,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 120,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 146,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 193,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 318,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 337,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 403,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 421,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 554,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 600,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 618,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 679,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 742,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 887,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 983,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1081,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1363,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1376,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1413,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1420,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1431,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1441,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1491,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1537,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1545,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1565,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1577,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1590,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1604,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1636,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1654,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1676,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1684,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1690,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "Timespec3now",
+     "destination": 97010400
+    },
+    {
+     "role": "server5clock3now",
+     "destination": 105777552
+    },
+    {
+     "role": "clock6Ticker3due",
+     "destination": 105775112
+    },
+    {
+     "role": "anon.",
+     "destination": 6316218
+    },
+    {
+     "role": "anon.",
+     "destination": 105152840
+    },
+    {
+     "role": "server5scope",
+     "destination": 43752080
+    },
+    {
+     "role": "server3ips5peers",
+     "destination": 105798640
+    },
+    {
+     "role": "server3ips7compute",
+     "destination": 105804808
+    },
+    {
+     "role": "anon.",
+     "destination": 6316243
+    },
+    {
+     "role": "anon.",
+     "destination": 105152864
+    },
+    {
+     "role": "server5scope",
+     "destination": 43771392
+    },
+    {
+     "role": "anon.",
+     "destination": 6316261
+    },
+    {
+     "role": "anon.",
+     "destination": 105152888
+    },
+    {
+     "role": "server5scope",
+     "destination": 43800672
+    },
+    {
+     "role": "drop_in_place$LT$server..ips..Computed",
+     "destination": 44794896
+    },
+    {
+     "role": "server7updates",
+     "destination": 45049216
+    },
+    {
+     "role": "FnOnce$LT$A$GT$$u20$for$u20$$RF$mut",
+     "destination": 40532096
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "BTreeSet$LT$T$C$A$GT$$u20$as$u20$core..cmp..Ord$GT$3cmp",
+     "destination": 36902592
+    },
+    {
+     "role": "anon.",
+     "destination": 105152912
+    },
+    {
+     "role": "Watch$LT$T$GT$4send",
+     "destination": 38806384
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "anon.",
+     "destination": 105152936
+    },
+    {
+     "role": "Sender$LT$T$GT$4send",
+     "destination": 47111248
+    },
+    {
+     "role": "Timespec3now",
+     "destination": 97010400
+    },
+    {
+     "role": "Timespec12sub_timespec",
+     "destination": 97010192
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4526608
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4522352
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558160
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558864
+    },
+    {
+     "role": "anon.",
+     "destination": 105152960
+    },
+    {
+     "role": "metric9Histogram7observe",
+     "destination": 105779216
+    },
+    {
+     "role": "raw_vec12handle_error",
+     "destination": 105772184
+    },
+    {
+     "role": "drop_in_place$LT$server..ips..Computed",
+     "destination": 44794896
+    },
+    {
+     "role": "drop_in_place$LT$server..Update",
+     "destination": 44811248
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

@@ -9,7 +9,7 @@ fn server() -> EvmRpcServer {
 }
 
 fn send(server: &mut EvmRpcServer, params: &str) -> String {
-    let request = format!(r#"{{"id":7,"method":"eth_sendRawTransaction","params":{params}}}"#);
+    let request = format!(r#"{{"jsonrpc":"2.0","id":7,"method":"eth_sendRawTransaction","params":{params}}}"#);
     server.handle_http_body(request.as_bytes()).1
 }
 
@@ -66,10 +66,10 @@ fn missing_data_tracks_only_the_outer_request_in_a_batch() {
     let (_, out) = rpc.handle_http_body(
         br#"[
         0,
-        {"id":1,"method":"eth_sendRawTransaction","params":[ ]},
-        {"id":2,"method":"eth_sendRawTransaction","params":[]},
-        {"id":3,"method":"eth_sendRawTransaction"},
-        {"id":4,"method":"eth_sendRawTransaction","params":{"params":[],"bytes":[]}}
+        {"jsonrpc":"2.0","id":1,"method":"eth_sendRawTransaction","params":[ ]},
+        {"jsonrpc":"2.0","id":2,"method":"eth_sendRawTransaction","params":[]},
+        {"jsonrpc":"2.0","id":3,"method":"eth_sendRawTransaction"},
+        {"jsonrpc":"2.0","id":4,"method":"eth_sendRawTransaction","params":{"params":[],"bytes":[]}}
     ]"#,
     );
     assert_eq!(out.matches("No more params").count(), 2);
@@ -104,9 +104,9 @@ fn duplicate_position_stops_before_colon_only_after_a_valid_first_value() {
     assert!(bad_first.contains("-32602"));
     assert!(!bad_first.contains("duplicate field"));
     let (_, batch) = rpc.handle_http_body(br#"[
-        {"id":1,"method":"eth_sendRawTransaction","params":{"bytes":[],"byt\u0065s"
+        {"jsonrpc":"2.0","id":1,"method":"eth_sendRawTransaction","params":{"bytes":[],"byt\u0065s"
   :null,"bytes":1}},
-        {"id":2,"method":"eth_sendRawTransaction","params":{"other":{"bytes":0,"bytes":1},"bytes":[7]}}
+        {"jsonrpc":"2.0","id":2,"method":"eth_sendRawTransaction","params":{"other":{"bytes":0,"bytes":1},"bytes":[7]}}
     ]"#);
     assert!(batch.contains("duplicate field `bytes` at line 2 column 2"));
     assert!(batch.contains(r#""id":2,"error":{"code":-32000,"message":"peer"}"#));

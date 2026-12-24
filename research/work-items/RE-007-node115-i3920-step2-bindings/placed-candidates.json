@@ -75,48 +75,6 @@
         ]
       },
       "dependency": "rust-alloc"
-    },
-    {
-      "id": "node115-i3920-sub-deployers-changed-469e2e0",
-      "component": "dex-registry",
-      "target": "node115",
-      "start": 74048224,
-      "end": 74050420,
-      "label": "HIP-3 sub-deployer change loop (0x469e2e0, unequal extents)",
-      "source_kind": "first-party clean-room rebuild",
-      "comparison_mode": "extent-mismatch",
-      "target_body_sha256": "4d1738424c6bc6ebe918fe239931276c6de8a17cbd4a42a8f724da306c1bd0d5",
-      "relocations": null,
-      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
-      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC in the verified apply to retain chain",
-      "source": {
-        "path": "research/work-items/RE-007-node115-i3920-step2-bindings/unmatched.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 2241,
-        "body_sha256": "1353df35cb227cdbaa29e558eede619b0475a734a7040f1152478e5998a72514"
-      }
-    },
-    {
-      "id": "node115-i3920-sub-deployers-retain-3ce9710",
-      "component": "foundation",
-      "target": "node115",
-      "start": 63870736,
-      "end": 63872117,
-      "label": "L1Map::retain over sub-deployer sets (0x3ce9710, unequal extents)",
-      "source_kind": "first-party clean-room rebuild",
-      "comparison_mode": "extent-mismatch",
-      "target_body_sha256": "4f9335274846956d905a7ad333aafa6982efe7b82bf332d2699481ee70b2ccab",
-      "relocations": null,
-      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
-      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC in the verified apply to retain chain",
-      "source": {
-        "path": "research/work-items/RE-007-node115-i3920-step2-bindings/unmatched.bin",
-        "encoding": "binary",
-        "offset": 2241,
-        "length": 1076,
-        "body_sha256": "70910fd9c482733e9c003912e28570b25e11d91da39ad721e10337a59a5db96e"
-      }
     }
   ]
 }

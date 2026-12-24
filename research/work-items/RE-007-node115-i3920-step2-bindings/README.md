@@ -73,6 +73,8 @@ These allocations and the role assignments are inferences.
 
 [Placed candidates](placed-candidates.json) retain the [unplaced
 comparison](candidates.json) of apply under prior_candidate. Select only
-one of the two lists. The other three rows are identical. There is no
+one of the two lists. The ring row is identical. The two unequal rows stay only
+in candidates.json: the [later rebuild](../RE-007-node115-dex-registry-sub-deployers-changed/)
+matches both functions and registers them. There is no
 claim of a new collector, transitive helper identity, original link layout,
 runtime behavior or complete registry equivalence.

@@ -342,7 +342,13 @@ class Registry:
 
 
 def trim_invoke(obj, entry, name, dump_string, factories):
-    """0x5eee9f0: trim the name, then tail-jump to the factory.
+    """0x5eee9f0: split off the digit suffix, tail-jump to the factory.
+
+    The factory receives the trailing-digit suffix, not the trimmed
+    name: 0x5eeea2f (lea (%r10,%r8,1),%rdx) passes the address just
+    past the trimmed name and %rcx still holds the trailing-digit
+    count at the 0x5eeea46 jump. The suffix is empty when the name
+    has no trailing digits and the whole name when it is all digits.
 
     The factory is selected from the registry entry (its +0x08
     slot, or the double-dereferenced slot when the entry's flag bit
@@ -353,12 +359,13 @@ def trim_invoke(obj, entry, name, dump_string, factories):
     """
     if entry is None:
         return None
-    trimmed, _count = trim_trailing_digits(
-        name if isinstance(name, bytes) else name.encode("utf-8"))
+    raw = name if isinstance(name, bytes) else name.encode("utf-8")
+    trimmed, count = trim_trailing_digits(raw)
+    suffix = raw[len(trimmed):len(trimmed) + count]
     factory = factories.get(entry)
     if factory is None:
         return None
-    return factory(obj, trimmed, dump_string)
+    return factory(obj, suffix, dump_string)
 
 
 class HashTable:

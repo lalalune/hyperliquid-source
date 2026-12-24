@@ -1,0 +1,33 @@
+[workspace]
+
+[package]
+name = "lz4-error-and-limited-display-115"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+lz4_flex = { version = "=0.11.6", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
+node115-base = { path = "../../../../../src/node115-base" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 2
+
+[[bin]]
+name = "triple"
+path = "triple.rs"
+
+[patch.crates-io]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+tikv-jemalloc-sys = { path = "../../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+lz4_flex = { path = "../vendor/lz4_flex-0.11.6" }

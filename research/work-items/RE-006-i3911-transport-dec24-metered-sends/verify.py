@@ -185,6 +185,12 @@ def load():
     return data, out
 
 
+def unwind_record(*args):
+    """Checked unwind data. The offset to the shared CIE depends on function order in the object, so it is blanked."""
+    row = unwind["check_unwind"](*args)
+    return row | {"fde_hex": row["fde_hex"][:8] + "0" * 8 + row["fde_hex"][16:]}
+
+
 def report(nat, found, control):
     records, code = [], b""
     for role, start, size, rows in CASES:
@@ -196,7 +202,7 @@ def report(nat, found, control):
         records.append(dict(
             role=role, start=start, end=start + size, source_offset=len(code), source_size=size,
             source_body_sha256=sha(body), target_body_sha256=sha(native), relocations=refs, comparison=result,
-            unwind=unwind["check_unwind"](nat.im.blob, nat.elf, nat.frames[start], uw)))
+            unwind=unwind_record(nat.im.blob, nat.elf, nat.frames[start], uw)))
         code += body
     source = {str(p.relative_to(HERE / "source")): sha(p.read_bytes())
               for p in sorted((HERE / "source").rglob("*")) if p.is_file()}

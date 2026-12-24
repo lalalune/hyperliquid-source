@@ -1,0 +1,28 @@
+# 2026-12-24T13:06:47Z base 1e3168e9743, Linux x86-64, python 3.12.3
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py  # import run 1
+8f430891de0b52221ecffdee7866f38143392d1c69fd9f5c112e2ace5f533cb2  research/data-windows/elf-layout-data-w2.json
+9aa0d0cd67e24af81a7e758eaa7632a8e4ff1d8dd25567dbe4fc87ed2a7ae9c3  research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/hdr.bin
+88a4279f108eeae8132314466f39af58e9471f3fa96494117705d1804b1e8836  research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/entries.tsv
+0e3e65cd8d6f083fbfb422480f9278f75e50ff9272a2028aefcf4fe3d4f27fb4  research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py  # import run 2
+8f430891de0b52221ecffdee7866f38143392d1c69fd9f5c112e2ace5f533cb2  research/data-windows/elf-layout-data-w2.json
+9aa0d0cd67e24af81a7e758eaa7632a8e4ff1d8dd25567dbe4fc87ed2a7ae9c3  research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/hdr.bin
+88a4279f108eeae8132314466f39af58e9471f3fa96494117705d1804b1e8836  research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/entries.tsv
+0e3e65cd8d6f083fbfb422480f9278f75e50ff9272a2028aefcf4fe3d4f27fb4  research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py --check
+102639 committed entries verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w2_eh_frame_hdr
+Ran 2 tests in 12.501s
+
+OK

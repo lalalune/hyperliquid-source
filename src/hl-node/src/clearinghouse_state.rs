@@ -288,7 +288,13 @@ pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Res
 
     let mut tables = MarginTableStore::new();
     for (&id, tiers) in &ledger.margin_tables {
-        let table = MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin));
+        // A table without tiers only matters to an account that needs its
+        // maintenance margin, where #115 stops (`0x38b55e4`).
+        let table = if tiers.is_empty() {
+            Ok(MarginTable::default())
+        } else {
+            MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin))
+        };
         tables.insert_custom(id, table.map_err(|e| format!("{e:?}"))?);
     }
     let cross = || rows.iter().filter(|row| row.choice.is_cross);
@@ -421,6 +427,23 @@ mod tests {
         assert!(reply.contains(r#""crossMaintenanceMarginUsed":"0.0525""#), "{reply}");
         assert!(reply.contains(r#""coin":"A\"B","szi":"1.0","leverage":{"type":"cross","value":5}"#), "{reply}");
         assert!(reply.contains(r#""maxLeverage":10"#), "{reply}");
+    }
+
+    #[test]
+    fn a_position_on_a_table_without_tiers_is_an_error() {
+        // #115 stops at `margin_table.rs:145:105` for the maintenance margin
+        // of a table without tiers: a custom one, or the built-in 0.
+        for id in [52, 0] {
+            let mut perps = ledger();
+            perps.markets[1].margin_table = id;
+            perps.margin_tables.insert(52, vec![]);
+            perps.balances.insert(A, 10_000_000);
+            let held = Held { size: 4, entry_value: 9_000_000, ..Held::default() };
+            hold(&mut perps, A, 1, true, 3, held);
+            assert!(json(&perps, &A, "", TIME).is_err(), "{id}");
+            // Other accounts do not need that table.
+            assert!(json(&perps, &B, "", TIME).is_ok(), "{id}");
+        }
     }
 
     #[test]

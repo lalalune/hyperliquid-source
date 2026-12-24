@@ -1,0 +1,30 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x4481380, window 0x448144e..0x44816d9
+function 0x4152580..0x4152834
+function 0x37c5980..0x37c5b96
+function 0x4199740..0x41997b0
+function 0x3c6e260..0x3c6e33a
+function 0x418c070..0x418c38f
+function 0x41c02e0..0x41c04f8
+function 0x37c3750..0x37c3960
+function 0x44f84f0..0x44f85ad
+70 states (2 with resting orders in the tracker), without and with names: the struct's bytes equal the model
+mutation 0x44814ba map header of six fields 0x86 -> 0x85: changed
+mutation 0x44814d1 list header of six fields 0x96 -> 0x95: changed
+mutation 0x44814f7 length byte of the name `user_to_state` 0xad -> 0xac: changed
+mutation 0x4481558 mov edx,20 -> 19: length of the name `users_with_positions`: changed
+mutation 0x4481571 lea rdx,[r15+0x110] -> +0x128: which set is written second: changed
+mutation 0x4481591 movzx ebp,byte [r15+0x140] -> +0x141: the flag: changed
+mutation 0x44815a4 mov edx,33 -> 32: length of the name `check_all_users_for_liquidatables`: changed
+mutation 0x44815e5 mov edx,15 -> 14: length of the name `asset_to_oi_szi`: changed
+mutation 0x44815fe lea rsi,[r15+0xf0] -> +0xa8: which field is written as the open-interest map: stopped: read outside every mapping: 0x8
+mutation 0x44816bd lea rdx,[r15+0x128] -> +0x110: which set is written last: changed
+mutation 0x41525af 0x4152580: je -> jne: the test for a set without a root: stopped: unmodelled indirect call at 0x37c5b7f
+mutation 0x44f8513 0x44f84f0: length byte of the name `ar` 0xa2 -> 0xa3: changed
+mutation 0x44f8529 0x44f84f0: name `ar` -> `br`: changed
+mutation 0x418c08d 0x418c070: jne -> je: the test of the walk's first word: changed
+mutation 0x419975b 0x4199740: or edi,0xc2 -> 0xc0: the byte a flag is written as: changed
+mutation 0x3c6e271 0x3c6e260: jno -> jo: the test that tells a tree from a ring: stopped: read outside every mapping: 0xc1
+mutation 0x41c031f 0x41c02e0: pair header 0x92 -> 0x93: changed
+rust derived Serialize, rmp-serde 1.3.0: 68 states, bytes equal without and with names; 2 with resting orders not compared here
+ok

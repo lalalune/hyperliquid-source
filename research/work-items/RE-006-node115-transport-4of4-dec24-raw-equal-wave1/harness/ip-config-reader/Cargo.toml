@@ -1,0 +1,46 @@
+[workspace]
+
+[package]
+name = "ip-config-reader"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+model = { path = "../../../RE-012-node115-ip-config-reader/model" }
+reload = { path = "../../../RE-012-node115-ip-config-reader/reload" }
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+tikv-jemallocator = "=0.6.0"
+
+[[bin]]
+name = "ip-config-reader"
+path = "../../../RE-012-node115-ip-config-reader/src/main.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.model]
+codegen-units = 5
+
+[patch.crates-io]
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+itoa = { path = "../../../../../src/node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "../../../../../src/node-runtime/vendor/memchr-2.8.3" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "../../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../../src/node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../../../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+syn = { path = "../../../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../../../../../src/node-runtime/vendor/zmij-1.0.23" }
+byteorder = { path = "../../../../../src/node-runtime/vendor/byteorder-1.5.0" }
+rmp = { path = "../../../../../src/node-runtime/vendor/rmp-0.8.15" }
+rmp-serde = { path = "../../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+cc = { path = "../../../../../src/node115-db/vendor/cc-1.13.0" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../RE-012-node115-tcp-write-polls/sys" }

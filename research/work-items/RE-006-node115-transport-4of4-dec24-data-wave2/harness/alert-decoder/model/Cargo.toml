@@ -1,0 +1,13 @@
+[package]
+name = "model"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[lib]
+path = "../../../../RE-012-i3911-alert-decoder/model.rs"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

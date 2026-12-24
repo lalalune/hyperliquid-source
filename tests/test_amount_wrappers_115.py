@@ -154,6 +154,23 @@ def test_deleted_module_fields_refused():
             setattr(subject, field, saved)
 
 
+def test_model_assetrec_wrapper_kind():
+    # w5 (0x3c42660) is registered in WRAPPERS with kind assetrec and
+    # every other path accepts that kind, so model() must model it with
+    # the asset rule instead of refusing the kind outright. Without
+    # this, run() raises on w5 before comparing model against bytes.
+    from amount_wrappers_115 import model
+    base = {"dec": (0, 5, 0, 0), "asset": 30001, "sizes": [1] * 40}
+    assert model("assetrec", base) == (418, 500000)
+    assert model("assetrec", dict(base, dec=(0, 0, 0, 0))) == (173, None)
+    assert model("assetrec", dict(base, asset=20001)) == "panic"
+    assert model("assetrec", dict(base, sizes=[7] * 40)) == "panic"
+    assert model("assetrec", base, "div_1000") == "panic"
+    for name, entry, kind in subject.WRAPPERS:
+        case = subject.battery(kind, 1)[0]
+        assert model(kind, case) == model(kind, case)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

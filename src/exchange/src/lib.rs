@@ -8,6 +8,7 @@
 pub mod annotation;
 pub mod aqav2;
 pub mod backstop_order;
+pub mod backstop_repayment;
 pub mod backstop_trading;
 pub mod backstop_withdrawal;
 pub mod begin_block;

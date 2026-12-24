@@ -1,0 +1,25 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+function 0x416a630..0x416a949
+function 0x41c1fc0..0x41c2297
+function 0x3bea4b0..0x3beabf5
+0x4481380 calls 0x416a630 once, at 0x4481537, with clearinghouse +0x60 (0x44814d9) after the name `user_to_state`
+148 states, without and with names: list bytes and each value's bytes equal the model
+22 groups of different states with the same bytes without names
+same bytes, for one: S.r=1 | S.s=1 | p.n=1
+same bytes, for one: S.r=127 | S.s=127 | p.n=127
+same bytes, for one: r=9223372036854775807 | u=9223372036854775807
+mutation 0x3bea54a mov edx,0xf6401a -> 0xf6401b: the date `l` is compared with: changed
+mutation 0x3bea5dc je -> jne: the test that leaves out `u`: changed
+mutation 0x3bea610 name byte `u` -> `v`: changed
+mutation 0x3bea6b2 name byte `p` -> `q`: changed
+mutation 0x3bea894 name byte `l` -> `m`: changed
+mutation 0x3bea8c3 je -> jne: the test that leaves out `S`: changed
+mutation 0x3bea8fb name byte `S` -> `T`: changed
+mutation 0x3bea956 name byte `r` -> `s`: changed
+mutation 0x3bea59e je -> jne: map or list header of the value: changed
+mutation 0x3bea67e jne -> je: the test that leaves out `p`: changed
+mutation 0x3bea6ff jne -> je: the test that leaves out `D`: stopped: call of a function outside the listed ones
+mutation 0x3bea85b jne -> je: the test that leaves out `l`: changed
+mutation 0x3bea922 je -> jne: the test that leaves out `r`: changed
+rust derived Serialize, rmp-serde 1.3.0: 148 states, 195 rows, bytes equal without and with names
+ok

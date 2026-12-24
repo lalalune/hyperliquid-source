@@ -1,0 +1,24 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x4481380..0x4481b3a, field window 0x448161a..0x44816ba
+136 states: field == head + bytes of 0x4158510, plain and named
+without users: 9190 / b26f70656e5f6f726465725f747261636b657281ac757365725f746f5f6461746190
+user_states struct 0x448144e..0x44816d9: 8 observations
+mutation 0x448161f je -> jne: the test that skips the name `open_order_tracker`: changed
+mutation 0x4481629 mov edx,18 -> 17: length of the name `open_order_tracker`: changed
+mutation 0x4481650 mov r8d,1 -> 2: field count of the struct: changed
+mutation 0x4481672 jne -> je: the test that skips the name `user_to_data`: changed
+mutation 0x448167c mov edx,12 -> 11: length of the name `user_to_data`: changed
+mutation 0x448169e lea rdx,[r15+0xa8] -> +0xf0: which Clearinghouse field is written: changed
+mutation 0x448164a mov ecx,16 -> 15: length of the type name `OpenOrderTracker`: same
+perp_rest_index_bytes_115 test key_order_writes_other_bytes ... ok
+perp_rest_index_bytes_115 test result: ok. 4 passed
+perp_rest_index_bytes_115 test rows_lie_where_115_keeps_them ... ok
+perp_rest_index_bytes_115 test tracker_field_is_the_115_field ... ok
+perp_rest_index_bytes_115 test written_bytes_are_the_115_bytes ... ok
+node115-leverage-aggregate test a_panicking_value_leaves_the_map_as_it_was ... ok
+node115-leverage-aggregate test equality_ignores_row_order_and_rows_does_not ... ok
+node115-leverage-aggregate test field_bytes_of_small_states ... ok
+node115-leverage-aggregate test new_keys_go_last_and_a_removal_moves_the_last_row_in ... ok
+node115-leverage-aggregate test result: ok. 5 passed
+node115-leverage-aggregate test tracker_field_without_users ... ok
+ok

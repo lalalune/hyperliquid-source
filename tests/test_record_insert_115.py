@@ -410,7 +410,8 @@ def main():
     check("resolve" in events and "direct:0x8" in events,
           "end-to-end ran resolve and the direct arm")
     check("min_install" in events, "end-to-end ran min-install")
-    check("once_resolver" in events, "end-to-end ran the tail")
+    check(events[-2:] == ["once", "resolver"],
+          "end-to-end ran the tail")
     counters = args["counters"]
     check(counters["count"] == 0,
           "flag 0 never touches the caller counters")
@@ -519,7 +520,7 @@ def main():
     owner["products"][0xA58] = canonical_product()
     events = model.record_insert(
         owner, bytearray(16), **insert_args(typ=0x10F))[2]
-    check("shared_install" in events and "once_resolver" not in events,
+    check("shared_install" in events,
           "type 0x10f picks +0xa58 and the table tail")
     owner = model.fresh_owner()
     owner["products"][0xA50] = canonical_product()
@@ -527,6 +528,24 @@ def main():
         owner, bytearray(16), **insert_args(flag=0x100))[2]
     check("direct:0x8" in events and owner["a70"] == 1,
           "flag 0x100 takes the flag==0 path")
+
+    # The tail calls per (type, flag). The once helper call at
+    # 0x5f0ef46 is on the flag==0 path only, ahead of the type
+    # test at 0x5f0ef4b; the type-0xf install rejoins at
+    # 0x5f0ef58 (jmp at 0x5f0f201), so 0x5f074e0 always runs.
+    for typ, flag, want in (
+            (0x01, 0, ["once", "resolver"]),
+            (0x01, 1, ["resolver"]),
+            (0x0F, 0, ["once", "shared_install", "resolver"]),
+            (0x0F, 1, ["mutex_lock", "shared_install", "resolver"])):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        owner["products"][0xA58] = canonical_product()
+        events = model.record_insert(
+            owner, bytearray(16),
+            **insert_args(typ=typ, flag=flag, context=object()))[2]
+        check(events[events.index("min_install") + 1:] == want,
+              "tail calls for type %#x flag %d" % (typ, flag))
 
     # End to end, type 0xf installs the shared_ptr table.
     owner = model.fresh_owner(table_bits=1)

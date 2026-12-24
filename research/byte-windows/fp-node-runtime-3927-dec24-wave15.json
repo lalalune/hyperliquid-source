@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec24-w15-2b149d0",
+   "label": "tokio 1.53.1 future::block_on for UnboundedReceiver::blocking_recv of an optional 16-byte item (0x2b149d0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 45173200,
+   "end": 45173991,
+   "target_body_sha256": "01cf9da2922a9bc6b9eaff03aa4a942a8de7e7ac18a1a82a60a5393bc782f5c9",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave15/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 791,
+    "body_sha256": "f1d87a5669f0d1f51ec7364792a67fea369d851b89d50f12d7f7df7b231255df"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave15/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave15/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-nr-dec24-w15-2cdc7e0",
+   "label": "core PollFn::poll with tokio 1.53.1 unbounded channel receive inlined, optional 16-byte item (0x2cdc7e0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 47040480,
+   "end": 47041043,
+   "target_body_sha256": "1f92511399ac29fbb1afd7f1a2e8cf65a5121e324a40e564c63850f9d8c01e18",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave15/bodies.bin",
+    "encoding": "binary",
+    "offset": 791,
+    "length": 563,
+    "body_sha256": "5eda1c5fbd1355db9ae09d3c8c0f6bfc9d3834daeb5b72d1823298f023f6b0de"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO build of the vendored crate",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave15/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave15/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}
