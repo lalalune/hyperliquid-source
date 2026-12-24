@@ -471,5 +471,60 @@ class MachineLoadStoreWidthTests(unittest.TestCase):
                 call()
 
 
+
+def _pinned_constants_refused_1015():
+    # MASK rebound truncated u64 words and capacity bounds, NAMES
+    # rebound renumbered variant tags, envelope/visitor/pool/offset
+    # constants rebound changed dispatch and field reads,
+    # marks/value/result words rebound changed appended bytes and
+    # returned records; any name deleted crashed raw. The names could be
+    # rebound or deleted unchecked.
+    import evm_call_outcome_codec_115 as mod
+    names = ('MASK', 'NAMES', 'VARIANT_POOLS', 'ENVELOPES', 'GAS_OFFSET',
+             'BYTES_OFFSET', 'VISITORS', 'GAS_MARK', 'BYTES_MARK',
+             'GAS_VALUE', 'GAS_ERR', 'GAS_ERR_TAG', 'BYTES_ERR', 'OK_WORD',
+             'BORROWED')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.u64(0x100000001)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.NAMES = ()
+        try:
+            refused()
+        finally:
+            mod.NAMES = saved['NAMES']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.u64(0x100000001) == 0x100000001
+    assert mod.recon_classify(b'OutOfGas') == 1
+    assert mod.recon_classify(b'Error') == 2
+    assert mod.recon_visitor('str', 'tagged', b'Error') == (
+        'ok', 0x09 | (2 << 8), None, False)
+    assert mod.recon_envelope(1, 0, 64, 0, None) == (
+        b'\xa8OutOfGas', [], 9, (0x8000000000000004,), [])
+    assert mod.grown(8, 8, 1) == 16
+
+
+class PinnedConstantsRefused1015(unittest.TestCase):
+    def test_pinned_constants_refused_1015(self):
+        _pinned_constants_refused_1015()
+
 if __name__ == '__main__':
     unittest.main()
