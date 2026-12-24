@@ -1,4 +1,4 @@
-"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0, 0x4fc3dc0, 0x4fc92c0."""
+"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0, 0x4fc3dc0, 0x4fc92c0, 0x4fc4770."""
 import hashlib
 import importlib.util
 import json
@@ -61,6 +61,12 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
         self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (51, 51, 68))
         self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
         self.assertEqual([b[0] for b in r["insn_blocks"]], ["delete", "insert", "delete", "insert"])
+        r = self.stored[6]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (1766, 1765, 348, 350))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (38, 38, 491))
+        self.assertTrue(r["augmentation_equal"])
+        self.assertFalse(r["cfi_equal"] or r["lsda_equal"])
+        self.assertEqual([b[0] for b in r["insn_blocks"]], ["delete", "insert"])
 
     def test_changed_model_rejected(self):
         for m, c, want in zip(self.models, COMPARE.CASES["cases"], self.stored):
@@ -69,7 +75,11 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
 
     def test_registered_as_candidate(self):
         shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
-        w, v, x, y, z, q = shard["windows"]
+        w, v, x, y, z, q, k = shard["windows"]
+        self.assertIn("unmatched extent-mismatch candidate", k["label"])
+        self.assertEqual(k["comparison_mode"], "extent-mismatch")
+        self.assertEqual((k["start"], k["end"], k["source"]["offset"], k["source"]["length"]),
+                         (0x4fc4770, 0x4fc4e56, 1283 + 2335 + 2017 + 1985 + 2470 + 1759, 1765))
         self.assertIn("unmatched same-extent candidate", q["label"])
         self.assertEqual((q["start"], q["end"], q["source"]["offset"]), (0x4fc92c0, 0x4fc999f, 1283 + 2335 + 2017 + 1985 + 2470))
         self.assertNotIn("unmatched", z["label"])
