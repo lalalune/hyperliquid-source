@@ -173,7 +173,137 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def _pinned(name, expected):
+    # SAT_LIMIT/CLAMP_TOP/U64/NICHE are the bounds
+    # saturate_u64/signed_ok clamp to, ROUND_BIAS/POW10 the rounding
+    # bias and decimal scales round_ref uses, HYPE/PURR the token words
+    # scale_factor exempts, MARKET_SIZE/KEY_STRIDE/ROW_SIZE/LEAF_KEYS/KE
+    # YS_AT/VALUES_AT/LEN_AT/CHILDREN_AT/LEAF_SIZE/NODE_SIZE the
+    # market/row/tree geometry tree_capacity walks, ROOT_FN/BTREE_SEARCH
+    # /RING_SEARCH/KERNEL/ROUND_FN/INSERT/NEXT_STAGE/DROP_A/DROP_B/DROP_
+    # C/DROP_VEC/DYING_NEXT/DIRECT_STUBS the subject and stub bodies, SL
+    # OT_FREE/SLOT_PRICE/SLOT_ROUND/SLOT_MUL/SLOT_ADD/SLOT_ASSERT/SLOT_I
+    # NDEX/SLOT_UNWRAP/SLOTS/PANIC_KIND/SITE_* the panic slots and
+    # sites, MASK/SIGN/QUIET_BIT/INDEFINITE the word bounds, H/CTX/OUT/A
+    # RG/TAIL/MARKETS/ROWS/NAMES/ARG_BUF/RING/NODES/USED/OVERLAY_LOW/MAR
+    # K_BASE the harness layout, NAME_POOL/DEC_POOL the case plan, STACK
+    # _MARK/STACK_TOP/STACK_SIZE/HEAP_BASE/HEAP_SIZE/RETURN_SENTINEL/POI
+    # SON/STEP_LIMIT/MUTANT_STEP_LIMIT/GROUP1/SHIFTS the evaluator model
+    # and SHA256 the node #115 identity: rebound or deleted, another
+    # bound, bias or slot passed as the recorded quantities price map.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_MARK', 0xa5)
+    _pinned('STACK_TOP', 0x7ff000000)
+    _pinned('STACK_SIZE', 0x10000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x400000)
+    _pinned('RETURN_SENTINEL', 0xdead0000)
+    _pinned('POISON', 0xa5a5a5a5a5a5a5a5)
+    _pinned('STEP_LIMIT', 0x30d40)
+    _pinned('MUTANT_STEP_LIMIT', 0x1d4c0)
+    _pinned('OVERLAY_LOW', 0x64efc80)
+    _pinned('MARK_BASE', 0x7700000000)
+    _pinned('QUIET_BIT', 0x8000000000000)
+    _pinned('INDEFINITE', 0xfff8000000000000)
+    _pinned('GROUP1', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('SHIFTS', {0: 'rol', 1: 'ror', 4: 'shl', 5: 'shr', 7: 'sar'})
+    _pinned('ROOT_FN', 0x55be0d0)
+    _pinned('BTREE_SEARCH', 0x35bd660)
+    _pinned('RING_SEARCH', 0x45547e0)
+    _pinned('KERNEL', 0x5c43c60)
+    _pinned('ROUND_FN', 0x63efe40)
+    _pinned('INSERT', 0x4dd6150)
+    _pinned('NEXT_STAGE', 0x55c0010)
+    _pinned('DROP_A', 0x44e0810)
+    _pinned('DROP_B', 0x5630000)
+    _pinned('DROP_C', 0x42320d0)
+    _pinned('DROP_VEC', 0x5620510)
+    _pinned('DYING_NEXT', 0x51da3a0)
+    _pinned('DIRECT_STUBS', (72222736, 90374144, 69411024, 90309904, 85828512, 81617232, 89915408))
+    _pinned('SLOT_FREE', 0x64df4a0)
+    _pinned('SLOT_PRICE', 0x64e78b0)
+    _pinned('SLOT_ROUND', 0x64e1890)
+    _pinned('SLOT_MUL', 0x64df870)
+    _pinned('SLOT_ADD', 0x64df520)
+    _pinned('SLOT_ASSERT', 0x64df830)
+    _pinned('SLOT_INDEX', 0x64df848)
+    _pinned('SLOT_UNWRAP', 0x64df6a0)
+    _pinned('SLOTS', (105772192,
+ 105806000,
+ 105781392,
+ 105773168,
+ 105772320,
+ 105773104,
+ 105773128,
+ 105772704))
+    _pinned('PANIC_KIND', {105773168: 'mul',
+ 105772320: 'add',
+ 105773104: 'assert',
+ 105773128: 'index',
+ 105772704: 'unwrap'})
+    _pinned('SITE_ENTRY_A', 0x55be119)
+    _pinned('SITE_ENTRY_B', 0x55be13f)
+    _pinned('SITE_FREE', 0x55be22b)
+    _pinned('SITE_NEXT', 0x55be86b)
+    _pinned('SITE_PRICE', 0x55be453)
+    _pinned('SITE_DROP_OK', 0x55be75d)
+    _pinned('SITE_INSERT', 0x55be7a2)
+    _pinned('SITE_DROP_ERR', 0x55be338)
+    _pinned('SITE_FINAL', 0x55be831)
+    _pinned('NICHE', 0x8000000000000000)
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('MARKET_SIZE', 0x510)
+    _pinned('KEY_STRIDE', 0x2710)
+    _pinned('ROW_SIZE', 0x20)
+    _pinned('HYPE', 0x45505948)
+    _pinned('PURR', 0x52525550)
+    _pinned('POW10', (1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0))
+    _pinned('ROUND_BIAS', 0.49999999999999994)
+    _pinned('SAT_LIMIT', 1.844674407370955e+19)
+    _pinned('CLAMP_TOP', 1.8446744073709552e+19)
+    _pinned('H', 0x600000000)
+    _pinned('CTX', 0x600001000)
+    _pinned('OUT', 0x600001800)
+    _pinned('ARG', 0x600001840)
+    _pinned('TAIL', 0x600001880)
+    _pinned('MARKETS', 0x600002000)
+    _pinned('ROWS', 0x600003000)
+    _pinned('NAMES', 0x600003400)
+    _pinned('ARG_BUF', 0x600003600)
+    _pinned('RING', 0x600004000)
+    _pinned('NODES', 0x600008000)
+    _pinned('USED', 0x12000)
+    _pinned('LEAF_KEYS', 0xb)
+    _pinned('KEYS_AT', 0x8)
+    _pinned('VALUES_AT', 0x60)
+    _pinned('LEN_AT', 0xba)
+    _pinned('CHILDREN_AT', 0xc0)
+    _pinned('LEAF_SIZE', 0xc0)
+    _pinned('NODE_SIZE', 0x120)
+    _pinned('NAME_POOL', (b'HYPE',
+ b'PURR',
+ b'USDC',
+ b'HYPD',
+ b'ABCD',
+ b'BTC',
+ b'',
+ b'HYPEX',
+ b'purr',
+ b'PURS',
+ b'HYPE',
+ b'PURR'))
+    _pinned('DEC_POOL', (0, 1, 2, 3, 4, 5, 6, 6, 5, 3, 0, 7, 9))
+
 def to_float(bits):
+    _pinned_constants()
     if type(bits) is not int:
         raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
@@ -1225,6 +1355,7 @@ LEAF_KEYS, KEYS_AT, VALUES_AT, LEN_AT, CHILDREN_AT, LEAF_SIZE, NODE_SIZE = 11, 8
 
 
 def signed_ok(value):
+    _pinned_constants()
     return value & U64
 
 
@@ -1238,6 +1369,7 @@ def pack_decimal(flags, high, low_mid):
 
 
 def tree_capacity(height):
+    _pinned_constants()
     if type(height) is not int:
         raise ValueError('tree_capacity requires exact int height')
     capacity = LEAF_KEYS
@@ -1338,6 +1470,7 @@ def lookup(spec, key):
 
 
 def round_ref(value):
+    _pinned_constants()
     if type(value) not in (int, float):
         raise ValueError('round_ref requires exact numeric value')
     """x + copysign(0.49999999999999994, x), then truncate toward zero; non-finite values pass through."""
@@ -1350,6 +1483,7 @@ def round_ref(value):
 
 
 def saturate_u64(value):
+    _pinned_constants()
     if type(value) not in (int, float):
         raise ValueError('saturate_u64 requires exact numeric value')
     if value < 0:
@@ -1369,6 +1503,7 @@ def decimal_of(value):
 
 
 def scale_factor(case, asset, first):
+    _pinned_constants()
     base = (case["factor"] - 1.0) + 1.0
     if first["mult"] == 0:
         rows = case["rows"]
