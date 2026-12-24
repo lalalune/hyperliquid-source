@@ -29,3 +29,20 @@ pub fn mk2() -> It<u64, Big, 18> { It([7; 18], PhantomData) }
 /// this stand-in closure only gives the same collect, whose fold stays out of line.
 #[inline(never)]
 pub fn addr_map(s: &BTreeSet<[u8; 20]>) -> BTreeSet<[u8; 20]> { s.iter().map(|a| *a).collect() }
+/// Account deficits: an L1Map<User, Vec<Deficit>> flattened into a BTreeSet<Deficit> (#115 0x451e9b0).
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub struct Deficit { pub user: [u8; 20], pub asset: Option<u64>, pub amount: i64 }
+pub enum Rows { Small(std::collections::VecDeque<([u8; 20], Vec<Deficit>)>), Large(std::collections::BTreeMap<[u8; 20], Vec<Deficit>>) }
+pub enum RowsIter { Small(std::collections::vec_deque::IntoIter<([u8; 20], Vec<Deficit>)>), Large(std::collections::btree_map::IntoIter<[u8; 20], Vec<Deficit>>) }
+impl Iterator for RowsIter {
+    type Item = ([u8; 20], Vec<Deficit>);
+    fn next(&mut self) -> Option<Self::Item> { match self { Self::Small(i) => i.next(), Self::Large(i) => i.next() } }
+    fn size_hint(&self) -> (usize, Option<usize>) { match self { Self::Small(i) => i.size_hint(), Self::Large(i) => i.size_hint() } }
+}
+impl IntoIterator for Rows {
+    type Item = ([u8; 20], Vec<Deficit>);
+    type IntoIter = RowsIter;
+    fn into_iter(self) -> RowsIter { match self { Self::Small(v) => RowsIter::Small(v.into_iter()), Self::Large(m) => RowsIter::Large(m.into_iter()) } }
+}
+#[inline(never)]
+pub fn deficit_set(m: Rows) -> BTreeSet<Deficit> { m.into_iter().flat_map(|(_, v)| v).collect() }

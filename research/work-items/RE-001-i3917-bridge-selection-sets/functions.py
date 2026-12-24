@@ -40,12 +40,20 @@ MAPPED_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handl
 COPY = {"9bulk_push": (0x3595C90,), "25insertion_sort_shift_left": (0x436EBB0,), "_Unwind_Resume": (0x63F0A50,)}
 COPY_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
               "12handle_error": 0x141E264, "13unwrap_failed": 0x1680C10, "14driftsort_main": 0x36F6870}
+DEFICIT = {"14spec_from_iter": (0x3DAD900,), "27bulk_build_from_sorted_iter": (0x38FFFF0,),
+           "11insert_tail": (0x4363500,), "_Unwind_Resume": (0x63F0A50,)}
+DEFICIT_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x3701FD0, "memcpy": "memcpy"}
+FLAT = {"4next": (0x3D66A60,), "13drop_in_place": (0x3D8D720,), "21do_reserve_and_handle": (0x43BD910,),
+        "_Unwind_Resume": (0x63F0A50,)}
+FLAT_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "12handle_error": 0x141E264,
+              "memcpy": "memcpy", "16panic_in_cleanup": 0x1680CAB}
 DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core", "ref_from_iter": "rust-alloc",
                 "quad_from_iter": "rust-alloc", "nref_from_iter": "rust-alloc",
                 "oid_from_iter": "rust-alloc", "big_from_iter": "rust-alloc", "row_from_iter": "rust-alloc",
                 "adr_from_iter": "rust-alloc", "pair_from_iter": "rust-alloc",
                 "wide_from_iter": "rust-alloc", "mapped_from_iter": "rust-alloc",
-                "copy_from_iter": "rust-alloc"}
+                "copy_from_iter": "rust-alloc", "deficit_from_iter": "rust-alloc",
+                "deficit_vec": "rust-alloc"}
 FUNCTIONS = (
     ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
@@ -93,4 +101,10 @@ FUNCTIONS = (
     ("copy_from_iter", "acopy", "exchange",
      "BTreeSet<[u8; 20]>::from_iter over iter().copied() of a BTreeSet<[u8; 20]>: exact-size collect with the fold "
      "inlined, sort, inlined bulk build", (0x451E1A0,), COPY_SLOTS, COPY),
+    ("deficit_from_iter", "pairb", "assets",
+     "BTreeSet<Deficit {user: [u8; 20], Option<u64>, i64}>::from_iter over an L1Map<User, Vec<Deficit>> flat_map: "
+     "collect, inlined insertion sort calling insert_tail, bulk build", (0x451E9B0,), DEFICIT_SLOTS, DEFICIT),
+    ("deficit_vec", "pairb", "assets",
+     "Vec<Deficit>::from_iter (SpecFromIterNested) over the L1Map<User, Vec<Deficit>> flat_map, next and drop out of "
+     "line", (0x3DAD900,), FLAT_SLOTS, FLAT),
 )
