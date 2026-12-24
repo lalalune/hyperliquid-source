@@ -35,3 +35,26 @@ fn signed_and_fractional_payloads() {
         assert_eq!(n, s.len());
     }
 }
+
+#[test]
+fn exponent_errors_and_tail_consumption() {
+    use node115_hip3_disabled_state_codec::{read_unit_numeric_payload, UnitNumber as N};
+    for (s, expected, end) in [
+        ("1E+", N::Eof, 3),
+        ("1e-é", N::Invalid, 4),
+        ("1.25e+2}", N::Float(125f64.to_bits()), 7),
+        ("2e308", N::OutOfRange, 5),
+        ("1e214748364899}", N::OutOfRange, 12),
+        ("1e-214748364899}", N::Float(0), 15),
+        ("-0e214748364899}", N::Float(1 << 63), 15),
+        ("-0.01e-2147483647", N::Float(1 << 63), 17),
+    ] {
+        let neg = s.starts_with('-');
+        let mut n = usize::from(neg);
+        assert_eq!(
+            (read_unit_numeric_payload(s, &mut n, neg), n),
+            (expected, end),
+            "{s}"
+        );
+    }
+}
