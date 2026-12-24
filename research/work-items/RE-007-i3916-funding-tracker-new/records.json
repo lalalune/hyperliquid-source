@@ -1,0 +1,411 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "funding_tracker_new",
+      "component": "risk",
+      "start": 72193296,
+      "end": 72194249,
+      "symbol": "<risk_funding_tracker_new::FundingTracker>::new",
+      "source_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a",
+      "target_body_sha256": "3367ab38dc4150bb857562e585fbe9b137bae6c2522b45bde316ca29a2b41b90",
+      "raw_equal": 879,
+      "non_relocation_equal": 870,
+      "differing_offsets": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        125,
+        126,
+        127,
+        128,
+        137,
+        138,
+        139,
+        140,
+        724,
+        725,
+        726,
+        727,
+        745,
+        746,
+        747,
+        748,
+        767,
+        768,
+        769,
+        770,
+        774,
+        775,
+        776,
+        777,
+        789,
+        790,
+        791,
+        792,
+        811,
+        812,
+        813,
+        814,
+        818,
+        819,
+        820,
+        821,
+        833,
+        834,
+        835,
+        836,
+        849,
+        850,
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        877,
+        878,
+        895,
+        896,
+        910,
+        911,
+        912,
+        913,
+        920,
+        921,
+        935,
+        936,
+        943,
+        944,
+        945,
+        946,
+        949,
+        950,
+        952
+      ],
+      "relaxed_offsets": [
+        42,
+        43,
+        44
+      ],
+      "got_callers": [
+        71739108
+      ],
+      "caller_fdes": [
+        [
+          71736800,
+          71739481
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 22,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a",
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 137,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 724,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 767,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 774,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 789,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 811,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 833,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 849,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 856,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 877,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 895,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 910,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 920,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 935,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 943,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        },
+        {
+          "offset": 949,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 72193296,
+          "end": 72194249,
+          "source_offset": 0,
+          "source_body_sha256": "cf7c4ba3926181617f000523f6e3c5e5f216423abe8a0dde9dd310c9c02da50a"
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 45,
+          "source": "<std::hash::random::RandomState>::new::KEYS::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL",
+          "target": "TLS tp-1104 (std RandomState KEYS; local-exec after gottpoff-ie-le)"
+        },
+        {
+          "offset": 125,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+0 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 137,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+16 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 724,
+          "source": "<std::sys::thread_local::native::lazy::Storage<core::cell::Cell<(u64, u64)>, !>>::get_or_init_slow::<<std::hash::random::RandomState>::new::KEYS::__rust_std_internal_init_fn>",
+          "target": "direct call to FDE 3f11000..3f11053"
+        },
+        {
+          "offset": 745,
+          "source": "<std::sys::thread_local::native::lazy::Storage<core::cell::Cell<(u64, u64)>, !>>::get_or_init_slow::<<std::hash::random::RandomState>::new::KEYS::__rust_std_internal_init_fn>",
+          "target": "direct call to FDE 3f11000..3f11053"
+        },
+        {
+          "offset": 767,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+0 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 774,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+16 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 789,
+          "source": "<std::sys::thread_local::native::lazy::Storage<core::cell::Cell<(u64, u64)>, !>>::get_or_init_slow::<<std::hash::random::RandomState>::new::KEYS::__rust_std_internal_init_fn>",
+          "target": "direct call to FDE 3f11000..3f11053"
+        },
+        {
+          "offset": 811,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+0 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 818,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+16 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 833,
+          "source": "<std::sys::thread_local::native::lazy::Storage<core::cell::Cell<(u64, u64)>, !>>::get_or_init_slow::<<std::hash::random::RandomState>::new::KEYS::__rust_std_internal_init_fn>",
+          "target": "direct call to FDE 3f11000..3f11053"
+        },
+        {
+          "offset": 849,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+0 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 856,
+          "source": "data:.data.rel.ro",
+          "target": "empty RawTable 64887a0+16 (ctrl RELATIVE -> 450150, 16 x 0xff)"
+        },
+        {
+          "offset": 877,
+          "source": "core::ptr::drop_in_place::<risk_funding_tracker_new::SeqMap<risk_funding_tracker_new::Perp, risk_funding_tracker_new::Ntl>>",
+          "target": "direct call to FDE 44dec40..44decf4"
+        },
+        {
+          "offset": 895,
+          "source": "core::ptr::drop_in_place::<risk_funding_tracker_new::SeqMap<risk_funding_tracker_new::Perp, risk_funding_tracker_new::Ntl>>",
+          "target": "direct call to FDE 44dec40..44decf4"
+        },
+        {
+          "offset": 910,
+          "source": "<alloc::collections::btree::map::BTreeMap<risk_funding_tracker_new::Perp, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop",
+          "target": "direct call to FDE 392e0b0..392e13b"
+        },
+        {
+          "offset": 920,
+          "source": "core::ptr::drop_in_place::<risk_funding_tracker_new::SeqMap<risk_funding_tracker_new::Perp, risk_funding_tracker_new::Ntl>>",
+          "target": "direct call to FDE 44dec40..44decf4"
+        },
+        {
+          "offset": 935,
+          "source": "core::ptr::drop_in_place::<risk_funding_tracker_new::L1Map<risk_funding_tracker_new::Perp, alloc::vec::Vec<f64>>>",
+          "target": "direct call to FDE 44dd6e0..44dd8d8"
+        },
+        {
+          "offset": 943,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        },
+        {
+          "offset": 949,
+          "source": "core::panicking::panic_in_cleanup",
+          "target": "GOT 64df4c0 -> RELATIVE 1680cab (FDE start)"
+        }
+      ]
+    }
+  ]
+}
