@@ -65,8 +65,23 @@ def _require(mapping, key):
     return mapping[key]
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width every string pointer/capacity, vector
+    # begin/cap, node address and delete size is read at: rebound or
+    # deleted, pointers truncated (an inline string could alias its
+    # capacity slot or a heap string read as inline), and cap + 1 / cap
+    # - begin delete sizes wrapped at the wrong width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def destroy_string(string):
     """Apply the string rule; return a delete tuple or None."""
+    _pinned_constants()
     _exact_keys("string", string, {"ptr", "cap", "cap_addr"})
     ptr = _qword("ptr", _require(string, "ptr"))
     cap_addr = _qword("cap_addr", _require(string, "cap_addr"))
@@ -78,6 +93,7 @@ def destroy_string(string):
 
 def destroy_plain_vector(vector):
     """Apply the plain-vector rule; return a delete tuple or None."""
+    _pinned_constants()
     _exact_keys("plain vector", vector, {"begin", "cap"})
     begin = _qword("begin", _require(vector, "begin"))
     if begin == 0:
@@ -100,6 +116,7 @@ def destroy_loop_vector(vector, step, element_strings):
     # offsets: a repeated key would delete the same string
     # twice, and a str-subclass key spells an offset field
     # without being it.
+    _pinned_constants()
     if type(step) is not int or step <= 0:
         raise ValueError("loop vector step is not a positive stride")
     if type(element_strings) not in (list, tuple) or any(
@@ -134,6 +151,7 @@ def destroy_loop_vector(vector, step, element_strings):
 
 def destroy_list(linked):
     """Destroy the linked list; return (deletes, external_calls)."""
+    _pinned_constants()
     _exact_keys("linked list", linked, {"head", "nodes"})
     head = _qword("head", _require(linked, "head"))
     raw_nodes = _exact(_require(linked, "nodes"), dict, "nodes")
@@ -173,6 +191,7 @@ def element_teardown(obj):
     delete. ``external_calls`` holds the +0x18 qwords passed to
     the 0x5d4c8d0 callee, in chain order.
     """
+    _pinned_constants()
     _exact_keys("object", obj, {
         "string_0x160", "string_0x138", "vector_0x110", "vector_0xf8",
         "vector_0xe0", "vector_0xc8", "list_0xa8", "vector_0x80",
