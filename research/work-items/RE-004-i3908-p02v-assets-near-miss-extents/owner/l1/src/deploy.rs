@@ -462,23 +462,30 @@ pub enum Action {
     A8(At60), A9(At20), A10, A11(At8), A12(At8), A13(At8), A14(At8), A15(At8),
 }
 
+impl Exchange {
+    #[inline]
+    fn valid(&self, token: u64) -> Result<u64, Error> {
+        if token as usize >= self.token_infos.len() { Err(Error::NoToken) } else { Ok(token) }
+    }
+}
 #[inline(never)]
 pub fn check_owner(ex: &Exchange, user: &[u8; 20], action: &Action) -> Result<(), Error> {
     let tokens: Vec<u64> = match action {
         Action::A0 | Action::A1 | Action::A4 => return Ok(()),
         Action::A10 => {
-            if (0..ex.token_infos.len()).any(|i| token(&ex.token_infos, i).deployer == Some(*user)) {
+            if !ex.token_infos.is_empty() && ex.token_infos.iter().enumerate().any(|(i, _)| token(&ex.token_infos, i).deployer == Some(*user)) {
                 return Ok(());
             }
             return Err(Error::NoDeployedToken(NO_DEPLOYED_TOKEN));
         }
         Action::A5(a) => {
             let p = a.pair;
-            if p >= u64::MAX / 20 {
+            if p < u64::MAX / 20 {
+                if p > 9999 || p as usize >= ex.spot_infos.len() {
+                    return Err(Error::NoPair(p));
+                }
+            } else {
                 return Err(Error::PairRange(p));
-            }
-            if p > 9999 || p as usize >= ex.spot_infos.len() {
-                return Err(Error::NoPair(p));
             }
             vec![spot(&ex.spot_infos, p as usize).tokens[0]]
         }
@@ -492,12 +499,9 @@ pub fn check_owner(ex: &Exchange, user: &[u8; 20], action: &Action) -> Result<()
         | Action::A12(At8 { token })
         | Action::A13(At8 { token })
         | Action::A14(At8 { token })
-        | Action::A15(At8 { token }) => Vec::from([*token]),
+        | Action::A15(At8 { token }) => { let t = *token; vec![ex.valid(t)?] }
     };
     for t in tokens {
-        if t as usize >= ex.token_infos.len() {
-            return Err(Error::NoToken);
-        }
         let me = if is_signer(&ex.signers, user) || *user == <[u8; 20]>::default() { None } else { Some(*user) };
         if token(&ex.token_infos, t as usize).deployer != me {
             return Err(Error::NotDeployer);
@@ -506,8 +510,33 @@ pub fn check_owner(ex: &Exchange, user: &[u8; 20], action: &Action) -> Result<()
     Ok(())
 }
 
+// Build device, not recovered code: a second rarely reached vec! with other layouts keeps
+// alloc::boxed::box_new_uninit out of line with its two layout arguments, as in the node.
+#[inline(never)]
+pub fn other_rows<T: Copy>(rows: &Vec<[T; 4]>, action: &Action, z: T) -> Result<Vec<T>, Error> {
+    Ok(match action {
+        Action::A0 | Action::A1 | Action::A4 => return Err(Error::E0),
+        Action::A10 => return Err(Error::E1),
+        Action::A5(a) => {
+            let p = a.pair;
+            if p < u64::MAX / 20 {
+                if p > 9999 || p as usize >= rows.len() { return Err(Error::NoPair(p)); }
+            } else {
+                return Err(Error::PairRange(p));
+            }
+            vec![spot(rows, p as usize)[0]]
+        }
+        Action::A2(_) => return Err(Error::E2),
+        Action::A3(_) => return Err(Error::E3),
+        Action::A6(_) => return Err(Error::E5),
+        Action::A7(_) => return Err(Error::E6),
+        _ => Vec::from([z]),
+    })
+}
 #[inline(never)]
 pub fn anchor() {
+    std::hint::black_box(other_rows::<u32> as fn(&Vec<[u32; 4]>, &Action, u32) -> Result<Vec<u32>, Error>);
+    std::hint::black_box(other_rows::<[u64; 2]> as fn(&Vec<[[u64; 2]; 4]>, &Action, [u64; 2]) -> Result<Vec<[u64; 2]>, Error>);
     let ex: &Exchange = std::hint::black_box(None::<&Exchange>).unwrap();
     let user: &[u8; 20] = std::hint::black_box(&[1; 20]);
     let a: &Action = std::hint::black_box(&Action::A0);
