@@ -1,0 +1,19 @@
+[workspace]
+[package]
+name = "vote-key-search"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[lib]
+name = "vote_ordering"
+[[bin]]
+name = "key_search"
+path = "src/main.rs"
+[dependencies]
+base-types = { path = "../RE-001-node115-alt-vote-ordering/base-types" }
+[profile.release]
+lto = "thin"
+overflow-checks = true
+[features]
+control = []
