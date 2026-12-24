@@ -36,6 +36,10 @@ at level 1.
   through the #4239 std::map registries `0x6507260` / `0x6507220` /
   `0x65071e0`; a miss prints `unknown_<n>` from a cold block.
 - **Bool bytes** print `true` when non-zero, else `false`.
+- **Table-properties collectors** (line 62): each name is followed by
+  one `;` (`movb $0x3b` at `0x60b5e06`, or `ostream::put(0x3b)` at
+  `0x60b6450`), the last one included. `0x60b5e69..0x60b5ec2` copies
+  the whole stream buffer, so two collectors `A` and `B` print `A;B;`.
 - **Branches**: the scalar `Options.compression` line is logged only
   when `compression_per_level` is empty, otherwise one
   `compression[i]` line per element; `bottommost_compression` 0xff
