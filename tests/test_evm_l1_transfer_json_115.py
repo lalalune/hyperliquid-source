@@ -548,5 +548,60 @@ class Surrogate1315Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             t.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+def _pinned_constants_refused_1045():
+    # HEXDIG rebound spelled substituted escape digits, FIELD_AT/FIELDS
+    # rebound read other fields, BODY/ENTRY/CODE/NAME rebound dispatched
+    # substituted bodies, ERR_TAG_WORD rebound spelled a substituted
+    # failing word, sizes/addresses/group plan rebound changed buffers
+    # and cases; any name deleted crashed raw. The names could be
+    # rebound or deleted unchecked.
+    import evm_l1_transfer_json_115 as mod
+    names = ('M64', 'RECORD', 'NREC', 'BODY', 'ENTRY', 'CODE', 'NAME',
+             'FIELDS', 'FIELD_AT', 'HEXDIG', 'ERR_TAG_WORD', 'ITB_AT',
+             'SER_AT', 'BUF_SIZE', 'JSER_SIZE', 'ST_SIZE', 'GROUPS',
+             'CASES', 'MODEL_MUTANTS', 'NAME_POOL', 'U64_EDGES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.itoa_text(123)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIELD_AT = {}
+        try:
+            refused()
+        finally:
+            mod.FIELD_AT = saved['FIELD_AT']
+        del mod.HEXDIG
+        try:
+            refused()
+        finally:
+            mod.HEXDIG = saved['HEXDIG']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.itoa_text(0) == b'0'
+    assert mod.itoa_text((1 << 64) - 1) == b'18446744073709551615'
+    assert mod.who(mod.SER_AT) == 'ser'
+    assert mod.escape_table()[0x0a] == ord('n')
+    assert mod.HEXDIG == b'0123456789abcdef'
+    assert mod.FIELD_AT == {'u64f': 32, 'addrf': 168,
+                            'guard': 40, 'optf': 40}
+    assert mod.BODY == 36612144 and mod.RECORD == 192
+
+
+class PinnedConstantsRefused1045(unittest.TestCase):
+    def test_pinned_constants_refused_1045(self):
+        _pinned_constants_refused_1045()
+
 if __name__ == "__main__":
     unittest.main()
