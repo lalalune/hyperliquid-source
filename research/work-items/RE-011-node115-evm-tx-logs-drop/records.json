@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-tx-logs-drop",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".rodata._ZN4core3ptr45drop_in_place$LT$evm_tx_logs_drop..TxLogs$GT$E#1": "0x7c9ca8",
+    ".text._ZN4core3ptr98drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$$GT$E#1": "0x4354570",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$E#1": "0x3d8e8d0",
+    "_rjem_sdallocx#1": "0x64df4a0"
+  },
+  "callee_facts": {
+    ".rodata.": "0x7c9ca8",
+    "Option$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log": "0x4354570",
+    "drop_in_place$LT$alloy_primitives..log..Log$GT$": "0x3d8e8d0",
+    "panic_in_cleanup": "0x1680cab",
+    "_Unwind_Resume": "0x63f0a50",
+    "_rjem_sdallocx": "0x635de30"
+  },
+  "caller": {
+    "function": "0x434bda0",
+    "call_sites": [
+      "0x434ce85",
+      "0x434cecb",
+      "0x434cf3f"
+    ]
+  },
+  "jump_table_arms": [
+    43,
+    312,
+    71,
+    158
+  ],
+  "records": [
+    {
+      "id": "node115-evm-tx-logs-drop-43566c0",
+      "label": "drop glue of a wire transaction with optional logs (0x43566c0)",
+      "component": "evm",
+      "start": 70608576,
+      "end": 70609479,
+      "source_offset": 0,
+      "target_body_sha256": "073f5db0a79dea0444d45458b73435ae8bb74d193a8ec3bf635ff3179d954fd7",
+      "source_body_sha256": "9bc811ea20ae29a5527cbcfaa1aa19e541ecd2c4bd804cbbe03f9a362be354de",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN4core3ptr45drop_in_place$LT$evm_tx_logs_drop..TxLogs$GT$E#1"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 595,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 655,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 772,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 805,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr98drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$$GT$E#1"
+        },
+        {
+          "offset": 813,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$E#1"
+        },
+        {
+          "offset": 885,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 893,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 899,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 903,
+        "raw_equal_bytes": 839,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 839,
+        "equal_non_relocation_bytes": 839,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          97,
+          98,
+          99,
+          100,
+          184,
+          185,
+          186,
+          187,
+          253,
+          254,
+          255,
+          256,
+          338,
+          339,
+          340,
+          341,
+          464,
+          465,
+          466,
+          467,
+          541,
+          542,
+          543,
+          544,
+          595,
+          596,
+          597,
+          598,
+          655,
+          656,
+          657,
+          658,
+          772,
+          773,
+          774,
+          775,
+          805,
+          806,
+          807,
+          808,
+          813,
+          814,
+          815,
+          816,
+          845,
+          846,
+          847,
+          848,
+          885,
+          886,
+          887,
+          888,
+          893,
+          894,
+          895,
+          896,
+          899,
+          900,
+          901,
+          902
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

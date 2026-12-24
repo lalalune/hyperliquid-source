@@ -27,6 +27,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-evm-address-decoder-4e36d20",
+   "label": "ABI decode of one address argument, panics caught (0x4e36d20)",
+   "component": "evm",
+   "target": "node115",
+   "start": 82013472,
+   "end": 82014125,
+   "target_body_sha256": "98483d45f34e23fba7461eead4bf81c8904ab3c4db3b23725804674313b71f18",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-address-decoder/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 653,
+    "body_sha256": "2d8a20fcbc70cea3e526563be95a557346c6212d9b9ea2a680130294f0bdefd7"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; vendored alloy-sol-types 1.6.1 decode rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-address-decoder/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-address-decoder/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-tx-logs-drop-43566c0",
+   "label": "Drop glue of a wire transaction with optional logs (0x43566c0)",
+   "component": "evm",
+   "target": "node115",
+   "start": 70608576,
+   "end": 70609479,
+   "target_body_sha256": "073f5db0a79dea0444d45458b73435ae8bb74d193a8ec3bf635ff3179d954fd7",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-tx-logs-drop/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 903,
+    "body_sha256": "9bc811ea20ae29a5527cbcfaa1aa19e541ecd2c4bd804cbbe03f9a362be354de"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; first-party wire types rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-tx-logs-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-tx-logs-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
