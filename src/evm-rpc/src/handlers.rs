@@ -482,6 +482,14 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
+        // An explicit null block is the absent/default selector, as the
+        // named eth_getStorageAt form already treats it (handle_storage_named
+        // filters JsonVal::Null before resolving) and as Option<BlockId>
+        // clients encode "latest". Positional account-state reads and
+        // eth_call must not reject it with -32602 while the named form works.
+        if matches!(param, JsonVal::Null) {
+            return Ok(self.latest_block_number());
+        }
         let Some(text) = param.as_str() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
