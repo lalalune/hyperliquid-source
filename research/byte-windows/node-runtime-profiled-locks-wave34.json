@@ -135,6 +135,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fc92c0",
+   "label": "unmatched same-extent candidate: profiled RwLock read in a scope closure: message encoded by the net_utils write.rs wrapper 0x58610b0, wrapped in an Arc and handed with a 20-byte peer key to 0x57e77f0 under the read lock (0x4fc92c0; 1759 = 1759 bytes, 367/369 instructions equal; the guarded-value lea is scheduled before instead of after the Arc stores, twice)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83661504,
+   "end": 83663263,
+   "target_body_sha256": "b14775808fb9458b30864657b4750d7086f8b418e916c92abb685f10c2927794",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 10090,
+    "length": 1759,
+    "body_sha256": "1510ec6e29531181323fd88c64d7c7f372b40b53351199bf9c9e352859ff70bd"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   }
   }
  ]
 }

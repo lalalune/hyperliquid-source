@@ -1,5 +1,5 @@
-RE-012 node #115: five profiled RwLock users (three relocation-qualified, two unmatched same-extent candidates)
-===============================================================================================================
+RE-012 node #115: six profiled RwLock users (three relocation-qualified, three unmatched same-extent candidates)
+================================================================================================================
 
 | Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -8,6 +8,7 @@ RE-012 node #115: five profiled RwLock users (three relocation-qualified, two un
 | 0x4fc62e0..0x4fc6ac1 | 2017 = 2017 | 432 / 432 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 | 0x4fc6ad0..0x4fc7291 | 1985 = 1985 | 427 / 428 | 12 bytes differ | equal | equal | unmatched same-extent candidate |
 | 0x4fc3dc0..0x4fc4766 | 2470 = 2470 | 494 / 494 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
+| 0x4fc92c0..0x4fc999f | 1759 = 1759 | 367 / 369 | 68 bytes differ | equal | equal | unmatched same-extent candidate |
 
 All numbers come from result.json, written and replayed by compare.py (offline.log).
 
@@ -65,9 +66,31 @@ All numbers come from result.json, written and replayed by compare.py (offline.l
 - With chainreads.rs in the harness the four L1Map/chain readers share one codegen unit whose anonymous constant for
   the REPORT Once closure data is numbered .3 instead of .0, so the shared binding for anon .3 now names 0x6411220
   (the old .3 binding 0x64b0c18 bound no stored field). Bodies, CFI and LSDA of the earlier cases are unchanged;
-  only these codegen-unit-local symbol names in their relocation records moved.
+  only these codegen-unit-local symbol names in their relocation records moved. Adding r_4fc92c0 renumbered the .LCPI constant labels
+  in the records of 0x4fc4e60 and 0x4fc3dc0 in the same way (same constants, same bound data).
 - Adding chainreads.rs and the sampler chain_config left the four earlier model bodies unchanged (compare.py
   --rebuild reproduces them; result.json entries 0-3 are unchanged).
+
+0x4fc92c0: encoded message handed to a peer entry under the read lock (partial)
+-------------------------------------------------------------------------------
+- Same Lock<S> with a 0x38-byte protected value (enabled flag at +0x6e8). Closure environment: &lock, &key, &message,
+  &description, &site. Only caller: the foundation lock scope 0x4f1f550, called from consensus 0x5a7c4d0
+  (node/src/consensus/server.rs:459), which passes the lock inside an Arc (+0x10), a 20-byte peer key (skipped when
+  equal to its own key at +0x160), a 0x178-byte message (dropped afterwards by 0x5a4bfb0) and a formatted String.
+- Observed operation: the key is copied to the stack, then the net_utils tcp/write.rs outlined encode wrapper
+  0x58610b0 is called as (sret Vec<u8>, &message, blocking = false, description ptr, len), the Vec is moved into a
+  0x28-byte ArcInner (strong 1, weak 1) and 0x57e77f0 is called with (&protected value, &key copy, Arc). 0x57e77f0
+  searches an L1Map keyed by 20-byte keys and reads the clock: the protected value is used through a shared reference
+  under the read lock, so it has interior mutability or the callee only reads. The closure returns ().
+- Model (harness/src/chainreads.rs): lock.timed(allow, &site, move |g| deliver(g, *key, frame(msg, description))),
+  frame = Arc::new(encode(msg, false, description)); encode and deliver are inline(never) stand-ins for 0x58610b0 and
+  0x57e77f0. 1759 = 1759 bytes; 367 of 369 instructions aligned equal; 68 bytes differ outside relocation fields,
+  all from one move repeated in the two timing branches: the model computes lea rdi, [rbx + 0x6b0] (the guarded value)
+  before the four Arc stores, and the node computes it after them, just before the call. CFI, LSDA and augmentation
+  equal; 51 of 51 relocation fields bound.
+- Variants with the same result (not committed): key copied into a local before frame, Arc::new written inline, an
+  inline Peers::relay method, a protected value of AtomicU64 words. Building frame before copying the key gives
+  1734 bytes. Registered as an unmatched same-extent candidate.
 
 0x4fcac10: profiled RwLock writer with call counter
 ---------------------------------------------------
