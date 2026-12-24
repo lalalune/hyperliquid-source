@@ -447,6 +447,26 @@ pub(crate) fn execute(
     }))
 }
 
+/// Is this an owned resting order with a parent, peer, or children?
+/// `cancel_perp_rest` unlinks one slot only, so cancelling such an order
+/// here would leave the relations of the survivors dangling, as a
+/// `scheduleCancel` or a `modify` of a linked order already refuses.
+pub(crate) fn linked_cancel(ex: &Exchange, user: &Address, asset: u32, id: OrderId) -> bool {
+    let book = ex.perp_books.get(&PerpAsset(asset.into()));
+    let oid = match id {
+        OrderId::Numeric(oid) => oid,
+        OrderId::Client(cloid) => match book.and_then(|book| book.get_order_by_cloid(user, cloid)) {
+            Some(order) => order.oid,
+            None => return false,
+        },
+    };
+    book.and_then(|book| book.get_order(oid))
+        .filter(|order| &order.user == user)
+        .is_some_and(|order| {
+            order.parent_oid.is_some() || order.peer_oid.is_some() || !order.child_oids.is_empty()
+        })
+}
+
 /// Cancel one order and release its margin. The outer error refuses the block.
 pub(crate) fn cancel(
     ex: &mut Exchange,
@@ -454,6 +474,9 @@ pub(crate) fn cancel(
     asset: u32,
     id: OrderId,
 ) -> Result<Result<u64, CancelError>, String> {
+    if linked_cancel(ex, user, asset, id) {
+        return Err("cancelling a linked order is not implemented".into());
+    }
     let asset = PerpAsset(asset.into());
     let oid = match id {
         OrderId::Numeric(oid) => oid,
