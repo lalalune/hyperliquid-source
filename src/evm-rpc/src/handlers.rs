@@ -493,7 +493,18 @@ impl InMemoryEvmRpcBackend {
                 .get(&h)
                 .copied()
                 .ok_or_else(|| RpcError::invalid_params("unknown block hash")),
-            BlockIdText::Number(sel) => Ok(self.resolve_number_selector(sel)),
+            BlockIdText::Number(sel) => {
+                let height = self.resolve_number_selector(sel);
+                // A numeric selector past the head names a block that does not
+                // exist yet; answering with current state would silently report
+                // latest balance/nonce/code for that future height. Named
+                // selectors resolve to head/0 above, so only explicit numbers
+                // can trip this (EthApi HeaderNotFound, -32001).
+                if sel.raw_mode == 5 && height > self.latest_block_number() {
+                    return Err(block_not_found(&height.to_string()));
+                }
+                Ok(height)
+            }
         }
     }
 
