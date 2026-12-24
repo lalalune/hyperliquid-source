@@ -211,6 +211,22 @@ class ProcessIsolationTests(unittest.TestCase):
         self.assertIn('generated method ran', result.stdout)
         self.assertIn('Generated.test_added', result.stderr)
 
+    def test_match_suite_definitions_are_classified(self):
+        # A match statement is an import-time suite like if/try/with/for:
+        # a function test defined in a case body is in the module
+        # namespace, so it must route to pytest instead of a unittest
+        # discovery run that finds nothing.
+        self.write('test_match.py', """
+            match 1:
+                case 1:
+                    def test_match_defined():
+                        assert False, 'match-defined test ran'
+        """)
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('match-defined test ran', result.stdout)
+        self.assertIn('1 files attempted; 1 failed', result.stderr)
+
     def test_same_interpreter_optimization_and_bytecode_flags(self):
         self.write('test_flags.py', '''
             import sys, unittest

@@ -120,7 +120,7 @@ def _main_guard(test):
 def _module_nodes(body):
     """Module-namespace statements, through import-time suites.
 
-    Definitions under a module-level if/try/with/for are still module
+    Definitions under a module-level if/try/with/for/match are still module
     namespace when the file is imported, so classification must see them;
     definitions under the __main__ guard or TYPE_CHECKING are not, so only
     their else branch is import-time.
@@ -151,6 +151,9 @@ def _module_nodes(body):
         elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
             yield from _module_nodes(node.body)
             yield from _module_nodes(node.orelse)
+        elif isinstance(node, ast.Match):
+            for case in node.cases:
+                yield from _module_nodes(case.body)
 
 
 def _assigned_names(node):
