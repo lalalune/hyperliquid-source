@@ -41,13 +41,14 @@ def _version_pattern(name):
 
 # A JVM launched with JAVA_TOOL_OPTIONS, _JAVA_OPTIONS or
 # JDK_JAVA_OPTIONS set announces it on stderr ("Picked up
-# JAVA_TOOL_OPTIONS: ...") before the version line, so a working
+# JAVA_TOOL_OPTIONS: ...", or "NOTE: Picked up JDK_JAVA_OPTIONS:
+# ..." from the launcher) before the version line, so a working
 # java in such an environment (common in CI) read as unavailable
 # and the announcement was reported as its version. Only those
 # exact launcher lines are skipped, and only for java: the version
 # must still be the first line that remains.
 _JAVA_PICKED_UP = re.compile(
-    r'Picked up (?:JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS):')
+    r'(?:NOTE: )?Picked up (?:JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS):')
 
 
 def _identity_lines(name, text):

@@ -126,7 +126,7 @@ class ProbeIdentityTests(unittest.TestCase):
                 '#!/bin/sh\n'
                 'echo \'Picked up JAVA_TOOL_OPTIONS: -Xmx512m\' >&2\n'
                 'echo \'Picked up _JAVA_OPTIONS: -Xms256m\' >&2\n'
-                'echo \'Picked up JDK_JAVA_OPTIONS: --add-opens=x\' >&2\n'
+                'echo \'NOTE: Picked up JDK_JAVA_OPTIONS: --add-opens=x\' >&2\n'
                 'echo \'openjdk version "21.0.3" 2024-04-16\' >&2\n')
             result = probe('java', [str(java), '-version'])
             self.assertTrue(result['available'])
