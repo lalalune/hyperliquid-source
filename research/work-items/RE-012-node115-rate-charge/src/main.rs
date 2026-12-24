@@ -91,7 +91,12 @@ impl RateBuckets {
             return false;
         }
         let row = self.usage.entry(key).or_default();
-        row.amount = row.amount.saturating_add(amount);
+        // The node keeps both the plain sum and the saturated value and selects on the
+        // overflow flag (cmovb then cmovae at 0x59db4d1). A bare saturating_add folds to
+        // one cmovb. `if sum < row.amount` in place of the flag gives the same instructions.
+        let (sum, overflow) = row.amount.overflowing_add(amount);
+        let saturated = row.amount.saturating_add(amount);
+        row.amount = if overflow { saturated } else { sum };
         if let Some(config) = self.alert
             && row.amount as f64 > limit as f64 * config.bucket_limit_mult_threshold
         {
