@@ -140,8 +140,28 @@ def _destroy_chain(head_id, nodes, ops, seen):
             stack.append(("chain", child, depth + 1, "chain head"))
 
 
+def _pinned(name, expected):
+    # MEMBER_CALL is the 0x5d35c30 call routine 0x5d573f0 makes on
+    # node+0x40, NODE_SIZE the 0x58 sized-delete size,
+    # FRAME_LEVELS/MANUAL_LEVELS the 9-level frame whose first 5 levels
+    # use the manual string idiom, and MASK64 the qword width pointers
+    # and capacities wrap at: rebound or deleted, another call, size or
+    # idiom boundary passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MEMBER_CALL', 0x5d35c30)
+    _pinned('NODE_SIZE', 0x58)
+    _pinned('FRAME_LEVELS', 0x9)
+    _pinned('MANUAL_LEVELS', 0x5)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def teardown(root_id, nodes):
     """Destroy the tree rooted at `root_id`; return the operation list."""
+    _pinned_constants()
     ops = []
     nodes = _masked_map(nodes)
     if _ptr(root_id, "chain head") is None:
