@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "links"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+pin-project-lite = "=0.2.19"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+pin-project-lite = { path = "../../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+tikv-jemalloc-sys = { path = "../../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
