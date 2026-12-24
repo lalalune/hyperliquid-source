@@ -42,6 +42,11 @@ pub fn resize_index(
     table: &mut Vec<u8>,
     base: usize,
 ) -> Option<usize> {
+    *table = resized(ledger, rows, table, base)?;
+    Some(table.len())
+}
+
+fn resized(ledger: &mut [u8], rows: &[u8], table: &[u8], base: usize) -> Option<Vec<u8>> {
     ledger.get(..0x98)?;
     let n = word(ledger, 0x90);
     let size = word(ledger, 0x80).checked_add(1)?;
@@ -89,8 +94,7 @@ pub fn resize_index(
     ledger[0x78..0x80].copy_from_slice(&(base + buckets * 8).to_le_bytes());
     ledger[0x80..0x88].copy_from_slice(&(buckets - 1).to_le_bytes());
     ledger[0x88..0x90].copy_from_slice(&(capacity(buckets) - n).to_le_bytes());
-    *table = next;
-    Some(bytes)
+    Some(next)
 }
 
 #[test]
@@ -109,4 +113,86 @@ fn rejects_invalid_row_and_nonallocating_path_without_writes() {
         );
         assert_eq!((ledger, &table), (before.0, &before.1));
     }
+}
+
+impl super::Movement {
+    /// Debit or credit with optional index relocation and row growth.
+    /// Supply valid detached allocations as for apply_indexed_growing.
+    /// index_base is the synthetic result of allocation, used only if the
+    /// chosen bucket requires resize. A deleted slot consumes no growth.
+    /// In-place rehash is unsupported. None leaves detached storage intact
+    /// even if a row allocation callback was consumed.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_resizing(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        table: &mut Vec<u8>,
+        nodes: &mut std::collections::BTreeMap<u64, Vec<u8>>,
+        spare: &[u64],
+        index_base: usize,
+        allocate_row: impl FnMut(usize) -> Option<u64>,
+        overflow: impl FnOnce(i64, u64),
+    ) -> Option<bool> {
+        let (Self::Credit(key, _) | Self::Debit(key, _)) = self;
+        ledger.get(..320)?;
+        if word(ledger, 0x88) == 0 {
+            let hash = super::amount::address_hash(
+                [word(ledger, 0x98) as u64, word(ledger, 0xa0) as u64],
+                &key,
+            );
+            if self.lookup_bucket(ledger, rows, table, hash)?.is_none() {
+                // lookup_bucket validated mask and control extension.
+                let size = word(ledger, 0x80) + 1;
+                let ctrl = &table[size * 8..];
+                let slot = vacant(ctrl, size, hash as usize)?;
+                if ctrl[slot] & 1 != 0 {
+                    let mut staged = [0; 320];
+                    staged.copy_from_slice(&ledger[..320]);
+                    let mut next = resized(&mut staged, rows, table, index_base)?;
+                    let inserted = self.apply_indexed_growing(
+                        &mut staged,
+                        rows,
+                        &mut next,
+                        nodes,
+                        spare,
+                        allocate_row,
+                        overflow,
+                    )?;
+                    ledger[..320].copy_from_slice(&staged);
+                    *table = next;
+                    return Some(inserted);
+                }
+            }
+        }
+        self.apply_indexed_growing(ledger, rows, table, nodes, spare, allocate_row, overflow)
+    }
+}
+
+#[test]
+fn failed_row_allocation_does_not_publish_staged_index() {
+    let mut ledger = [0; 320];
+    let mut table = vec![255; 25];
+    let mut rows = [19; 152];
+    let mut nodes = std::collections::BTreeMap::new();
+    let before = (ledger, table.clone(), rows);
+    let mut requests = vec![];
+    assert_eq!(
+        super::Movement::Debit([2; 20], 1).apply_resizing(
+            &mut ledger,
+            &mut rows,
+            &mut table,
+            &mut nodes,
+            &[],
+            4096,
+            |size| {
+                requests.push(size);
+                None
+            },
+            |_, _| unreachable!()
+        ),
+        None
+    );
+    assert_eq!(requests, [152]);
+    assert_eq!((ledger, table, rows), before);
 }
