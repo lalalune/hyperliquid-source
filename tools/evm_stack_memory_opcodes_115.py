@@ -188,18 +188,148 @@ def _check_bytes(value, label, size):
     return value
 
 
+def _pinned(name, expected):
+    # TABLES are the B1/B2/C handler table addresses,
+    # EXPAND_TARGET/PANIC_A/PANIC_B/EXPAND_LIMIT/EXPAND_FAIL the memory-
+    # expansion body, panic sites and limit, STACK_BYTES/BUFSZ the stack
+    # and buffer sizes, INTERP/HOST/STK/CODE/ANA/BITMAP/MEMOBJ/MEMBUF
+    # the model object bases, ENV the environment opcode
+    # name/source/offset/encoding rows, STATUS_ONLY/MSG/MSG_C the status
+    # and panic message witnesses, COUNTS the mem/jump/push/other case
+    # counts count_for returns and CORRUPT_OPS/SWAPS/MUTANTS the control
+    # plan: rebound or deleted, substituted tables, rows or counts
+    # passed as the recorded handlers.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('TABLES', (('B1', 105406200), ('B2', 105409632), ('C', 105508512)))
+    _pinned('EXPAND_TARGET', 0x45244c0)
+    _pinned('PANIC_A', 0x1681da0)
+    _pinned('PANIC_B', 0x1681e40)
+    _pinned('EXPAND_LIMIT', 0x12c)
+    _pinned('EXPAND_FAIL', 0x30)
+    _pinned('STACK_BYTES', 0x8000)
+    _pinned('BUFSZ', 0x4000)
+    _pinned('INTERP', 0x10000000)
+    _pinned('HOST', 0x11000000)
+    _pinned('STK', 0x12000000)
+    _pinned('CODE', 0x13000000)
+    _pinned('ANA', 0x14000000)
+    _pinned('BITMAP', 0x15000000)
+    _pinned('MEMOBJ', 0x16000000)
+    _pinned('MEMBUF', 0x17000000)
+    _pinned('ENV', {48: ('ADDRESS', None, 'interp', 120, 'addr'),
+ 50: ('ORIGIN', None, 'host', 456, 'addr'),
+ 51: ('CALLER', None, 'interp', 140, 'addr'),
+ 52: ('CALLVALUE', None, 'interp', 88, 'raw'),
+ 56: ('CODESIZE', None, 'ana', 80, 'u64'),
+ 61: ('RETURNDATASIZE', 4, 'interp', 352, 'u64'),
+ 65: ('COINBASE', None, 'host', 168, 'addr'),
+ 66: ('TIMESTAMP', None, 'host', 80, 'raw'),
+ 67: ('NUMBER', None, 'host', 48, 'raw'),
+ 69: ('GASLIMIT', None, 'host', 144, 'u64'),
+ 70: ('CHAINID', 6, 'host', 600, 'u64'),
+ 72: ('BASEFEE', 8, 'host', 152, 'u64'),
+ 75: ('OP4B', 14, 'host', 160, 'u64'),
+ 90: ('GAS', None, 'interp', 392, 'u64')})
+    _pinned('STATUS_ONLY', {0: 1, 254: 41, 76: 38})
+    _pinned('MSG', {'mload_range': 105443816,
+ 'mload_base': 105643112,
+ 'mload_end': 105643136,
+ 'msize': 105643088,
+ 'mstore_base': 105643280,
+ 'mstore_end': 105643304,
+ 'pc': 105409224})
+    _pinned('MSG_C', {'pc': 105553192, 'mload_range': 105575296})
+    _pinned('COUNTS', {'mem': 250, 'jump': 180, 'push': 50, 'other': 50})
+    _pinned('CORRUPT_OPS', (80,
+ 81,
+ 82,
+ 83,
+ 86,
+ 87,
+ 88,
+ 89,
+ 95,
+ 96,
+ 97,
+ 127,
+ 128,
+ 129,
+ 143,
+ 144,
+ 145,
+ 159,
+ 48,
+ 52,
+ 70,
+ 74,
+ 54,
+ 90,
+ 56,
+ 51,
+ 66,
+ 69))
+    _pinned('SWAPS', ((96, 97),
+ (128, 129),
+ (144, 145),
+ (81, 82),
+ (80, 91),
+ (86, 87),
+ (48, 51),
+ (66, 67),
+ (69, 72),
+ (90, 69)))
+    _pinned('MUTANTS', (('push_limit', 96),
+ ('push_little', 97),
+ ('push_pc_stay', 96),
+ ('push0_gate', 95),
+ ('push0_nonzero', 95),
+ ('dup_off_by_one', 129),
+ ('dup_underflow_ok', 132),
+ ('swap_err_2d', 144),
+ ('swap_wrong_index', 147),
+ ('pop_err', 80),
+ ('jumpdest_one', 91),
+ ('pc_off_by_one', 88),
+ ('msize_no_base', 89),
+ ('msize_no_panic', 89),
+ ('jump_ignore_high', 86),
+ ('jump_len_inclusive', 86),
+ ('jump_no_bitmap', 86),
+ ('jumpi_inverted', 87),
+ ('jumpi_low_limb', 87),
+ ('jumpi_pop_one', 87),
+ ('mload_words_floor', 81),
+ ('mload_no_high', 81),
+ ('mload_little', 81),
+ ('mload_base_ignored', 81),
+ ('expand_skipped', 82),
+ ('mstore_len_keep', 82),
+ ('mstore_borrow_left', 82),
+ ('mstore8_end_off', 83),
+ ('mstore8_high', 83),
+ ('env_gate_low', 70),
+ ('addr_little', 48)))
+
 def words_for(end_bytes):
+    _pinned_constants()
     _check_int(end_bytes, "words_for end_bytes")
     return (end_bytes >> 5) + (1 if end_bytes & 31 else 0)
 
 
 def limbs_ok(word):
+    _pinned_constants()
     _check_int(word, "limbs_ok word", 0, (1 << 256) - 1)
     return word >> 64 == 0
 
 
 def jump_target(c, word):
     """Destination checks shared by JUMP and JUMPI: the valid offset, or None."""
+    _pinned_constants()
     _check_int(word, "jump_target word", 0, (1 << 256) - 1)
     dest = word & M64 if (word >> 64 == 0 or "jump_ignore_high" in c["mut"]) else M64
     if dest >= c["ana_len"] + (1 if "jump_len_inclusive" in c["mut"] else 0):
@@ -710,6 +840,7 @@ COUNTS = {"mem": 250, "jump": 180, "push": 50, "other": 50}
 
 
 def count_for(op):
+    _pinned_constants()
     _check_int(op, "count_for op", 0, 255)
     if op not in OPS:
         raise ValueError("count_for op must be a modelled opcode")
