@@ -25,6 +25,7 @@ fn meta(nonce: u64) -> BatchMeta {
         arrival: Some(PACKED_UNIX_EPOCH),
         weight: 4,
         fast_path: None,
+        secondary_eligible: false,
     }
 }
 

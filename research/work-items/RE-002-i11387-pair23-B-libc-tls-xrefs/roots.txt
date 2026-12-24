@@ -1,0 +1,32 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 lock ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48
+rustc 1.95.0 (59807616e 2026-04-14)
+LLD 22.1.2 (https://github.com/rust-lang/llvm-project.git 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+archive libtokio-1f7c59003745d994.rlib 0985194a4b4344746279c89a681ec9575de378561c298ee11698ceb458815257
+archive libmio-72820e7438cccd6b.rlib 69cc9b21f46410df6ff5442db7280cc9bc8cc12a8826732f3736849c4e31be47
+archive libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+root listener _ZN3mio3net3tcp8listener11TcpListener4bind17h5791663abdbfeb00E
+ fields 0 symbols 0
+root driver _ZN5tokio7runtime2io6driver6Driver3new17h7da54949eea49859E
+ field .rela.text._ZN3mio4poll4Poll3new17h16c5d8e2a4edfb20E 0xb epoll_create1 STB_GLOBAL 9 -4
+ field .rela.text._ZN3mio5waker5Waker3new17hb10f42766b9da34eE 0x1c eventfd STB_GLOBAL 9 -4
+ fields 2 symbols 2
+root spawn _RNvMsk_NtCsjrHSEGnQ3l9_3std7processNtB5_7Command5spawn
+ field .rela.text._RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn 0x18e pidfd_spawnp STB_WEAK 9 -5
+ field .rela.text._RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn 0x724 posix_spawn_file_actions_addchdir_np STB_WEAK 9 -4
+ field .rela.text._RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn 0xae9 pidfd_spawnp STB_WEAK 9 -5
+ field .rela.text._RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn 0xb16 pidfd_spawnp STB_WEAK 9 -4
+ field .rela.text._RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn 0xb91 posix_spawnp STB_GLOBAL 9 -4
+ field .rela.text._RNvMNtNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix5linux5pidfdNtB2_5PidFd3pid 0x7c pidfd_getpid STB_WEAK 9 -5
+ field .rela.text._RNvMNtNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix5linux5pidfdNtB2_5PidFd3pid 0x8b pidfd_getpid STB_WEAK 9 -4
+ field .rela.text._RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6commonNtB5_5Stdio14to_child_stdio 0x76 pipe2 STB_GLOBAL 9 -4
+ fields 8 symbols 5
+root copy _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs4copy
+ field .rela.text._RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys2io11kernel_copy5linux15sendfile_splice 0x4b splice STB_GLOBAL 9 -4
+ field .rela.text._RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys2io11kernel_copy5linux18copy_regular_files 0x4a copy_file_range STB_WEAK 9 -5
+ field .rela.text._RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys2io11kernel_copy5linux18copy_regular_files 0x78 copy_file_range STB_WEAK 9 -4
+ field .rela.text._RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys2io11kernel_copy5linux18copy_regular_files 0xd5 copy_file_range STB_WEAK 9 -4
+ field .rela.text._RNvNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys2io11kernel_copy5linux18copy_regular_files29probe_copy_file_range_support 0xc copy_file_range STB_WEAK 9 -5
+ field .rela.text._RNvNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys2io11kernel_copy5linux18copy_regular_files29probe_copy_file_range_support 0x2c copy_file_range STB_WEAK 9 -4
+ fields 6 symbols 2
+matched 16 of 38 source field signatures 9 of 11 symbols
+unexplained by three archives [(('__sched_cpucount', 'STB_GLOBAL', 4, -4), 2), (('sched_getcpu', 'STB_GLOBAL', 4, -4), 20)]

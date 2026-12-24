@@ -1,0 +1,154 @@
+RE-012-i11358-pair23-A-named-inputs
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 7f21f18d2f99514a8d8d5c84635931ecb883bada plus the proposed source
+Darwin 25.6.0 arm64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14
+Static checks (see README for commands)
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 16 ordered Locus capture pairs, 13 ordered Context children and both constructors
+PASS: checkpoint keys; Context height, hardfork height and round use distinct paths
+PASS: native qword leaf width, scalar thunk bindings and normal child-loop guard
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: native named Context joins, hardfork pair and distinct 12-byte clock destinations
+named.rmp 2503 a610ac6b657df465e5d3c9df46257b4632d834df5b3ed38d56d190c150ed19af
+oracle.tsv 14435 84cc99e8f50216f8b343186ae74ac5e93d1a877d679a0291172221390a1934fe
+Synthetic oracle verified 32 Exchange slots 6 Locus children
+Host tests and Linux cross check
+warning: field `sse42` is never read
+  --> src/node115-db/vendor/snap-1.1.1/src/crc32.rs:13:5
+   |
+12 | pub struct CheckSummer {
+   |            ----------- field in this struct
+13 |     sse42: bool,
+   |     ^^^^^
+   |
+   = note: `CheckSummer` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `snap` (lib) generated 1 warning
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `test` profile [unoptimized] target(s) in 50.76s
+     Running tests/state_file.rs (TARGET/debug/deps/state_file-6fc08dd3268749b7)
+
+running 13 tests
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test array_records_and_their_lengths ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/state_file_forms.rs (TARGET/debug/deps/state_file_forms-82b8f1f3175af101)
+
+running 3 tests
+test mutated_rows_are_refused ... ok
+test bin_records_are_byte_sequences ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_file_inputs.rs (TARGET/debug/deps/state_file_inputs-24472a15f8eba271)
+
+running 5 tests
+test projection_requires_one_object_and_map_records ... ok
+test signed_zero_address_order_and_nested_context_keys_matter ... ok
+test unknown_is_not_nil_and_nil_is_not_zero ... ok
+test named_subtrees_match_the_independent_serialized_oracle ... ok
+test corrupt_values_stop_projection ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/state_gas_auctions.rs (TARGET/debug/deps/state_gas_auctions-5ee2f61c92b70bc2)
+
+running 4 tests
+test a_whole_state_file_yields_its_gas_auctions ... ok
+test focused_cases ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/state_guards.rs (TARGET/debug/deps/state_guards-1bc1e2ff32ca6c8d)
+
+running 4 tests
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/state_scalars.rs (TARGET/debug/deps/state_scalars-dc4502e16999c618)
+
+running 4 tests
+test codecs_differ_where_the_records_say ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_times.rs (TARGET/debug/deps/state_times-60b95489712b836b)
+
+running 5 tests
+test a_whole_state_file_yields_its_times ... ok
+test range_checks_happen_while_scanning ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-startup-admission v0.1.0 (src/node115-startup-admission)
+    Checking node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+    Checking node115-staking-weight-comparison v0.1.0 (src/node115-staking-weight-comparison)
+    Checking node115-digest-support-gate v0.1.0 (src/node115-digest-support-gate)
+   Compiling snap v1.1.1 (src/node115-db/vendor/snap-1.1.1)
+    Checking node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+    Checking node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+    Checking node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+    Checking node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+    Checking node115-block-handle-codec v0.1.0 (src/node115-block-handle-codec)
+    Checking node115-time-producer v0.1.0 (src/node115-time-producer)
+    Checking node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+    Checking node115-raw-history-retention v0.1.0 (src/node115-raw-history-retention)
+    Checking node115-db-hub-byte-key v0.1.0 (src/node115-db-hub-byte-key)
+    Checking node115-date-time-display v0.1.0 (src/node115-date-time-display)
+    Checking node115-checkpoint-plan v0.1.0 (src/node115-owned-db-open/checkpoint-plan)
+    Checking node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+    Checking node115-storage-value-decode v0.1.0 (src/node115-storage-value-decode)
+    Checking twox-hash v2.1.5 (src/node115-db/vendor/twox-hash-2.1.5)
+    Checking node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+    Checking node115-db v0.1.0 (src/node115-db)
+    Checking node115-checkpoint-clock-text v0.1.0 (src/node115-checkpoint-clock-text)
+    Checking node115-abci-checkpoint-replay-fixture v0.1.0 (src/node115-abci-checkpoint-replay-fixture)
+    Checking node115-quorum-line v0.1.0 (src/node115-digest-reference-handoff/quorum-line)
+    Checking node115-json-string-scanner v0.1.0 (src/node115-json-string-scanner)
+    Checking node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+    Checking node115-storage-key-builder v0.1.0 (src/node115-storage-key-builder)
+    Checking node115-abci-blake3 v0.1.0 (src/node115-abci-blake3)
+    Checking node115-abci v0.1.0 (src/node115-abci)
+    Finished `dev` profile [unoptimized] target(s) in 41.02s
+Before frame check, expected exit 101
+#115 state framed: bytes=2503 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 defaulted=none chain=Mainnet trailing=0 scalars=12/12 times=3/3 guards=7/7 auctions=3/3
+
+thread 'main' (144530027) panicked at research/work-items/RE-012-i11358-pair23-A-named-inputs/frame.rs:8:5:
+assertion failed: text.contains("root_inputs=32/59 locus_inputs=6/16 checkpoint_height=30")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+After frame check, exit 0
+#115 state framed: bytes=2503 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 defaulted=none chain=Mainnet trailing=0 scalars=12/12 times=3/3 guards=7/7 auctions=3/3 root_inputs=32/59 locus_inputs=6/16 checkpoint_height=30
