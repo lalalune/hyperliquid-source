@@ -125,3 +125,28 @@ fn admitted_blocks_have_an_empty_uncle_array_in_both_transaction_views() {
         }
     }
 }
+
+#[test]
+fn block_object_carries_empty_ommers_sha3_uncles_in_both_transaction_views() {
+    let mut server = server_with_missing_first_tx();
+    let hash = format!("0x{}", "b1".repeat(32));
+    for (method, selector) in [
+        ("eth_getBlockByNumber", "0x1"),
+        ("eth_getBlockByHash", hash.as_str()),
+    ] {
+        for full in [false, true] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{selector}",{full}]}}"#
+            );
+            let (status, body) = server.handle_http_body(request.as_bytes());
+            assert_eq!(status, 200);
+            let reply = parse_json(&body).unwrap();
+            let result = reply.get_field("result").unwrap();
+            assert_eq!(
+                result.get_field("sha3Uncles").unwrap().as_str(),
+                Some("0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347")
+            );
+            assert_eq!(body.matches(r#""sha3Uncles":"#).count(), 1);
+        }
+    }
+}
