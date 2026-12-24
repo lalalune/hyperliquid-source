@@ -9,6 +9,7 @@ P=research/work-items/RE-004-node115-fees-unwind
 W=research/work-items
 O=${W4:-work/fees-unwind4}
 mkdir -p $O
+O=$(cd "$O" && pwd)
 feed() { python3 -B $P/unwind.py --new --objects "$1" "$2" | tail -n 1; }
 for x in "state 6" "state 16" "exchange 6"; do
     set -- $x
@@ -30,3 +31,11 @@ for x in "fees-update-triplets triplets update" "fees-schedule-acceptance schedu
 done
 bash $W/RE-004-node115-agy-fees-day-parent/build.sh > $O/day-parent.log 2>&1; echo "day-parent rc=$?"
 for r in a b; do mkdir -p $O/dp-$r; cp work/agy-fees-day-parent/$r/out/*.o $O/dp-$r/; feed day-parent-$r $O/dp-$r; done
+H=$PWD/$W/RE-002-node115-trading-state-encoders/harness
+(cd $H && CARGO_TARGET_DIR=$O/tse RUSTFLAGS="-C save-temps" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+    cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu) > $O/tse.log 2>&1
+echo "trading-state rc=$?"; feed trading-state-16 $O/tse/x86_64-unknown-linux-gnu/release
+B=$W/RE-004-node115-open-order-row; D=$O/debit; mkdir -p $D/src $D/o
+cp $B/Cargo.toml $B/Cargo.lock $D/; { cat $B/src/lib.rs; echo; cat $W/RE-009-node115-abci-signer-debit/debit.rs; } > $D/src/lib.rs
+(cd $D && CARGO_TARGET_DIR=$PWD/target cargo +1.95.0 build --release --locked --lib --offline -j 3 && cd o && ar x ../target/release/libopen_order_row.rlib) > $O/debit.log 2>&1
+echo "signer-debit rc=$?"; feed signer-debit $D/o

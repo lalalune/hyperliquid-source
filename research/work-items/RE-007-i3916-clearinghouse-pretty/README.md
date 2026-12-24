@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) the order-book PriorityKey pretty JSON writer (0x4494d10) the open-order tracker PerpData pretty JSON writer (0x4484470, 0x517d8b0) a staking row pretty JSON writer (0x4222950) the order-book Book pretty JSON writer (0x38ccce0, 0x38cd8c0) the reference-oracle state pretty JSON writer (0x3670400) and the staking epoch tracker and EpochState pretty JSON writers (0x36c6290, 0x36c6dc0)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) the order-book PriorityKey pretty JSON writer (0x4494d10) the open-order tracker PerpData pretty JSON writer (0x4484470, 0x517d8b0) a staking row pretty JSON writer (0x4222950) the order-book Book pretty JSON writer (0x38ccce0, 0x38cd8c0) the reference-oracle state pretty JSON writer (0x3670400), the staking epoch tracker and EpochState pretty JSON writers (0x36c6290, 0x36c6dc0) and the Exchange pt field pretty JSON writer (0x3bf00b0)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -28,10 +28,11 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 3670400..3670658 reference-oracle state writer (field types are stand-ins) | 600 | 528 | all equal | relocation-qualified |
 | 36c6290..36c6544 staking epoch tracker writer (staking) | 692 | 609 | all equal | relocation-qualified |
 | 36c6dc0..36c7075 staking EpochState writer (staking; registered first by RE-002-i3929-p12-trading-state-rematch, not registered here) | 693 | 624 | all equal | relocation-qualified |
+| 3bf00b0..3bf0320 Exchange pt field writer (exchange; type name a stand-in) | 624 | 548 | all equal | relocation-qualified |
 
 The two outcome spec rows are compared here but NOT registered: RE-002-node115-state-sequence-writers
 registered both extents from compiled source first (see [withdrawn.json](withdrawn.json)). This packet
-registers the other sixteen windows (the two deque element writers are also
+registers the other seventeen windows (the two deque element writers are also
 already registered, by RE-001-node115-pretty-deque-numbers, and are listed in withdrawn.json); the three outcome deployer windows are registered under
 exchange, which owns the deployer row (its MessagePack writer 0x3c0ad30 is exchange
 RE-010-i3919-outcome-deployer-serialize), and so is the ReserveAccumulator window (its
@@ -43,10 +44,10 @@ book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
 2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the six compiled functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10, the PerpData body against 0x4484470 and 0x517d8b0, the staking row body against 0x4222950, the two Book bodies against 0x38ccce0 and 0x38cd8c0, the ReferenceOracle body against 0x3670400, the EpochTracker and EpochState bodies against 0x36c6290 and 0x36c6dc0).
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10, the PerpData body against 0x4484470 and 0x517d8b0, the staking row body against 0x4222950, the two Book bodies against 0x38ccce0 and 0x38cd8c0, the ReferenceOracle body against 0x3670400, the EpochTracker and EpochState bodies against 0x36c6290 and 0x36c6dc0, the GpState body against 0x3bf00b0).
 Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
-Locations hold the same bytes in node 115 (140 data fields over the twenty-three windows), each symbol
-selects a single target address, and 69 corrupted inputs are rejected. The raw
+Locations hold the same bytes in node 115 (146 data fields over the twenty-four windows), each symbol
+selects a single target address, and 72 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -186,6 +187,13 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   0x36c6dc0 (693 bytes) writes validator_states (+0, entry 0x4661eb0) and start_time (+0x20, collect_str
   0x4592eb0). The build reproduces both bodies outside relocation fields.
 
+* 0x3bf00b0 (624 bytes, only caller 0x3d2d77a in the serialize_field wrapper 0x3d2d720 for key pt, called
+  from the exchange ExchangeState writer 0x3c2f460) writes gpa (+0x88, entry 0x4663510), gpc (+0xa0, writer
+  0x3bf0420), pgp (+0x40, entry 0x46626a0), prp (+0, writer 0x3bef4a0) and mdb (+0xa8, shared entry
+  0x46505b0). The callee bodies show gpa is null when its first word is i64::MIN (an Option of a Vec),
+  gpc has one key gm (u64 entry 0x4648c20), and prp has d, D, r (f64 entry 0x4643ed0), b, A (Option<f64>
+  entry 0x46676a0) and a (bool entry 0x4649840). The build reproduces the 624 bytes and the five keys.
+
 ## Inferences
 
 * The writers are the derived Serialize impls of Clearinghouse and UserStates, the types that the
@@ -313,6 +321,10 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   serialize_field wrapper then inlines its entry; and the NonZeroU64 entry needs a second user in another
   module (nz_company::NzCompany), else the wrapper is inlined into the writer.
 
+* GpState model: mdb must be a plain u64 newtype (a Px field has a niche and is laid out before gpc);
+  the companion GpxCompany needs a Vec<GpaRow> so that the gpa entry calls the sequence writer out of line,
+  without it a recheck of the Compound state appears after the gpc call (634 bytes).
+
 ## Unknowns
 
 * The real types behind the PerpMeta field types (universe, margin tables), Oracle, MainOrHip3, DailyScaledVlms, Time and MaxLeverage, and
@@ -334,3 +346,5 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   repr(C) is unknown; the stand-ins use it only to reach the observed offsets.
 * EpochTracker (0x36c6290): the L1Map key type, ValidatorState and the element type of allowed_validators
   are stand-ins; the type names EpochTracker and Validator are inferred from the keys.
+* Exchange pt field (0x3bf00b0): the real type names and the element types of gpa and pgp are not
+  recovered; GpState, Gpc, Prp, GpaRow and PgpRow are stand-in names.

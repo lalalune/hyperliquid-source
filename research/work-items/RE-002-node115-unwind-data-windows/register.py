@@ -33,6 +33,7 @@ extent, filled fields or link-byte accounting, and when a function's .text windo
 another extent.
 """
 import argparse
+import bisect
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -63,15 +64,41 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def read(path):
+    """A registry file; one missing from a sparse checkout is read from Git."""
+    if (ROOT / path).is_file():
+        return (ROOT / path).read_bytes()
+    return subprocess.run(['git', '-C', str(ROOT), 'show', f'HEAD:{path}'], capture_output=True, check=True).stdout
+
+
+def other_data_windows():
+    """Sorted [start, end) of the node115 data windows that other packets registered."""
+    out = []
+    for name in ('research/byte-windows.json', 'research/data-windows.json'):
+        index = json.loads(read(name))
+        docs = [index] + [json.loads(read(shard)) for shard in index.get('shards', []) if shard not in SHARDS.values()]
+        out += [(w['address'], w['address'] + w['size']) for d in docs for w in d.get('data_windows') or []
+                if w.get('target') == 'node115']
+    out.sort()
+    starts, reach, top = [a for a, _ in out], [], 0
+    for _, b in out:
+        top = max(top, b)
+        reach.append(top)
+    return starts, reach
+
+
+def overlaps(intervals, start, end):
+    """Whether [start, end) meets a window: the furthest end of those starting before end lies past start."""
+    starts, reach = intervals
+    i = bisect.bisect_left(starts, end)
+    return i > 0 and reach[i - 1] > start
+
+
 def text_windows():
     """Registered .text windows of node115: start -> (end, component, dependency).
 
     Shards missing from a sparse checkout are read from Git; load_registry() reads the same files.
     """
-    def read(path):
-        if (ROOT / path).is_file():
-            return (ROOT / path).read_bytes()
-        return subprocess.run(['git', '-C', str(ROOT), 'show', f'HEAD:{path}'], capture_output=True, check=True).stdout
     index = json.loads(read('research/byte-windows.json'))
     rows = list(index.get('windows', []))
     for shard in index.get('shards', []):
@@ -184,6 +211,7 @@ def lines_for(start, made, owner, layout):
 def collect(layout, windows):
     """Records of every usable extracted function, and the reasons for the others."""
     rows, skipped, seen = [], Counter(), set()
+    others = other_data_windows()
     for path in sorted(EXTRACT.glob('*.json')):
         for row in json.loads(path.read_text())['records']:
             start = row['start']
@@ -198,6 +226,9 @@ def collect(layout, windows):
             made = made if isinstance(made, str) else lines_for(start, made, text[1:], layout)
             if isinstance(made, str):
                 skipped[made] += 1
+                continue
+            if any(overlaps(others, va, va + len(blob)) for _, va, blob, *_ in made):
+                skipped['another packet registered these bytes'] += 1
                 continue
             rows += made
     return sorted(rows, key=lambda r: (r[0], r[1])), skipped
