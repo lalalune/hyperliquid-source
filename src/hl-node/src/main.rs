@@ -304,6 +304,15 @@ fn main() -> ExitCode {
                     eprintln!("{}", user_signed_cli::run(cmd.key.as_deref(), command, chain));
                     ExitCode::from(3)
                 }
+                Subcommand::ApproveNonExpiringAgent => {
+                    use hl_node::approve_agent;
+                    let outcome = approve_agent::run(cmd.key.as_deref(), hl_node::send_signed::selector(cmd.chain));
+                    eprintln!("{}", outcome.stop_line);
+                    let time = chrono::Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S%.3fZ");
+                    let program = hl_node::wallet::program_label();
+                    print!("{}", approve_agent::publisher_lines(time, program, &outcome.secret, outcome.agent));
+                    ExitCode::from(3)
+                }
                 other => {
                     eprintln!(
                         "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",

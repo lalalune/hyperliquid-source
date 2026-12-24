@@ -32,7 +32,7 @@ account words are opaque. The tests cover empty input, repeated users,
 missing keys, exact exhaustion, zero, maximum, insufficient funds,
 preserved account tails, output ordering and allocation reuse in both maps.
 
-The complete paid symbol is **595 bytes vs 584**. candidate.json is an
+The complete paid symbol is **595 bytes vs 584**. original-mismatch.json is an
 extent-mismatch proposal only. Zero aligned credit. The compiler copies
 the row twice before lookup, the target copies it again after success.
 Capacity loads, registers, return and cleanup differ, including two
@@ -61,7 +61,7 @@ python3 -B "$p/replay.py"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
-Use --emit to regenerate body.bin, comparison.json and candidate.json.
+Use --emit to regenerate body.bin, comparison.json and original-mismatch.json.
 The compiler command is in comparison.json. The build uses the MIT
 vote-lock packet's object extractor, pending-step allocator declarations
 and src/node115-base/src/l1_map.rs. Only the independent Rust test runs
@@ -69,3 +69,10 @@ with the system allocator. The inline threshold and import limit are
 probe choices. No captured executable runs. make doctor ran. make verify
 passed signatures and imports then stopped on the pre-existing
 tools/elf_index.py packet digest mismatch. Central catalogue work remains.
+
+## Later result
+
+[RE-008-node115-staking-lock-and-debit-identity](../RE-008-node115-staking-lock-and-debit-identity/)
+matches all 584 bytes. The registry reads this packet's candidate.json, so that file now
+holds the matching window. original-mismatch.json is this packet's own 595-byte record,
+unchanged, and is what replay.py checks.
