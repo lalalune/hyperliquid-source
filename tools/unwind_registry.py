@@ -26,7 +26,10 @@ import unwind_compare_115 as uc  # noqa: E402
 
 VALID_RESULTS = ("equal", "padding", "call-site-ranges", "cfa-and-table")
 RANK = {name: i for i, name in enumerate(VALID_RESULTS)}
-HEX16 = re.compile(r"^[0-9a-f]{16}$")
+# fullmatch, not match with $ anchors: $ also matches just before a
+# trailing newline, so "0123456789abcdef\n" used to pass as a 16-hex
+# digest in validate_unwind_record and the staking ledger reader.
+HEX16 = re.compile(r"[0-9a-f]{16}")
 
 BULK_RESULTS = "research/work-items/RE-002-node115-unwind-comparison/results.tsv"
 BV_RESULTS = "research/work-items/RE-002-i11364-build-variants/results.tsv"
@@ -71,7 +74,7 @@ def validate_unwind_record(record, start, target):
     evidence = record["evidence"]
 
     require(type(result) is str and result in VALID_RESULTS, f"invalid unwind result: {result!r}")
-    require(type(ident) is str and bool(HEX16.match(ident)), f"invalid 16-hex unwind record digest: {ident!r}")
+    require(type(ident) is str and bool(HEX16.fullmatch(ident)), f"invalid 16-hex unwind record digest: {ident!r}")
     require(type(fde_bytes) is int and fde_bytes > 0, "fde_bytes must be a positive int")
     require(type(lsda_bytes) is int and lsda_bytes >= 0, "lsda_bytes must be a non-negative int")
     require(type(evidence) is str and len(evidence) > 0, "evidence must be a non-empty path string")
@@ -156,7 +159,7 @@ def import_ledgers(target, root=ROOT):
                 if len(parts) <= i_crec:
                     continue
                 res, crec = parts[i_res], parts[i_crec]
-                if res in VALID_RESULTS and HEX16.match(crec):
+                if res in VALID_RESULTS and HEX16.fullmatch(crec):
                     va = int(parts[i_st], 16)
                     if va in target.fdes:
                         fde_b, lsda_b = frame_sizes(target.frame(va))
