@@ -1,0 +1,88 @@
+RE-007 #3916 linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 research/work-items/RE-007-node115-nested-risk-076-proof/verify.py
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+FDE 121dc84 38b5300..38b54a9 425B
+FDE 121dcc0 38b54b0..38b55f3 323B
+FDE e4ef18 3beb700..3beb972 626B
+FDE e4ef68 3beb980..3bebd62 994B
+FDE e5393c 3c43150..3c432f4 420B
+FDE ebc2fc 4472010..4472b92 2946B
+FDE ebd1a4 448b800..448b967 359B
+FDE ed1130 455cb20..455cc3c 284B
+prior compiler.hex raw unequal 55 of 626 offsets 209 210 211 212 269 270 271 272 281 282 283 284 307 308 309 515 516 517 518 551 552 553 554 558 559 560 561 565 566 567 568 581 582 583 584 588 589 590 591 595 596 597 598 606 607 608 609 613 614 615 616 622 623 624 625
+44722a7 488b1d02690702 RELATIVE 64e8bb0->3beb700
+44722c6 ffd3 call rbx
+44722f9 ffd3 call rbx
+4472782 ff1528640702 RELATIVE 64e8bb0->3beb700
+44727df ff15cb630702 RELATIVE 64e8bb0->3beb700
+44722b7 b902000000 mov ecx, 2
+44727d7 b902000000 mov ecx, 2
+44722c8 31c9 xor ecx, ecx
+44722ca 4889842400010000 mov qword ptr [rsp + 0x100], rax
+44722d2 4885c0 test rax, rax
+44722d5 0f9ec1 setle cl
+44722dc 48894c2420 mov qword ptr [rsp + 0x20], rcx
+44722e1 8d4c0901 lea ecx, [rcx + rcx + 1]
+447230d 4889842408010000 mov qword ptr [rsp + 0x108], rax
+447259e 4c8b4c2420 mov r9, qword ptr [rsp + 0x20]
+44725c7 4500c9 add r9b, r9b
+44725e0 4c894c2420 mov qword ptr [rsp + 0x20], r9
+4472616 4c8b4c2420 mov r9, qword ptr [rsp + 0x20]
+4472628 41fec1 inc r9b
+447276d 410fb6c9 movzx ecx, r9b
+4472788 4889c1 mov rcx, rax
+447278b 4883c164 add rcx, 0x64
+447278f 0f8051020000 jo 0x44729e6
+4472795 483b8c2408010000 cmp rcx, qword ptr [rsp + 0x108]
+447279d 7d5d jge 0x44727fc
+44727b5 4883bc240001000000 cmp qword ptr [rsp + 0x100], 0
+44727be 7e3c jle 0x44727fc
+44727c0 4885db test rbx, rbx
+44727c3 7937 jns 0x44727fc
+dominance 44722c6 > 44722f9 > 44725c7 > 4472628 > 4472782 > 447279d > 44727be > 44727c3 > 44727df
+3beb832 e8e9129700 call 0x455cb20
+3beb7cf ff154bb58f02 RELATIVE 64e6d20->3beb980
+3beb901 ff15d1dc8f02 RELATIVE 64e95d8->448b800
+3bebbaf ff1523da8f02 RELATIVE 64e95d8->448b800
+3beb830 89cd mov ebp, ecx
+3beb84c 89e9 mov ecx, ebp
+3beb7be 0fb6c9 movzx ecx, cl
+3beb8ed 0fb6c9 movzx ecx, cl
+3beba6d 0fb6c9 movzx ecx, cl
+3beba70 894c241c mov dword ptr [rsp + 0x1c], ecx
+3bebb9e 8b4c241c mov ecx, dword ptr [rsp + 0x1c]
+3beb82d 4489c3 mov ebx, r8d
+3beb84e 4189d8 mov r8d, ebx
+3beb7c1 450fb6c0 movzx r8d, r8b
+3beb8f0 450fb6c0 movzx r8d, r8b
+3beba74 410fb6c8 movzx ecx, r8b
+3beba78 894c2418 mov dword ptr [rsp + 0x18], ecx
+3bebba2 448b442418 mov r8d, dword ptr [rsp + 0x18]
+448b834 0fb6c1 movzx eax, cl
+448b837 488d0d8e3c34fc lea rcx, [rip - 0x3cbc372]
+448b83e 48631481 movsxd rdx, dword ptr [rcx + rax*4]
+448b842 4801ca add rdx, rcx
+448b86d 410fb6c0 movzx eax, r8b
+448b873 0f42c8 cmovb ecx, eax
+448b89e ff151cb50502 RELATIVE 64e6dc0->3c43150
+448b8ed ff15cdb40502 RELATIVE 64e6dc0->3c43150
+448b8aa ff15f8d20502 RELATIVE 64e8ba8->38b54b0
+448b8f9 ff1509dc0502 RELATIVE 64e9508->38b5300
+448b85a f7f1 div ecx
+448b884 48f7f1 div rcx
+mode=0 dst=448b8b0 explicit_cap_read=False
+mode=1 dst=448b847 explicit_cap_read=False
+mode=2 dst=448b890 explicit_cap_read=False
+mode=3 dst=448b8df explicit_cap_read=False
+mode=4 dst=448b868 explicit_cap_read=True
+first=-9223372036854775808 prior=3 post=3 passes_first_result_retry_guard=False
+first=-1 prior=3 post=3 passes_first_result_retry_guard=False
+first=0 prior=3 post=3 passes_first_result_retry_guard=False
+first=1 prior=1 post=1 passes_first_result_retry_guard=True
+first=9223372036854775807 prior=1 post=1 passes_first_result_retry_guard=True
+REJECT signed-zero 44722d6 xor 02 instruction 44722d5
+REJECT saved-selector 44725e4 xor 08 def 4472616 32: {71770844}
+REJECT ring-restore 3beb850 xor 01 instruction 3beb84e
+REJECT aggregate-slot 3bebba6 xor 04 instruction 3bebba2
+REJECT cap-source 448b870 xor 01 instruction 448b86d
+PASS

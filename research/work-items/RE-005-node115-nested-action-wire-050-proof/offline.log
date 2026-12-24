@@ -1,0 +1,52 @@
+node115-twap-cancel-permutation-adapter ../../node115-sponge-permutation/lib.rs 5.0.7
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE ca719c 141e080..141e0db f4c7ae45a1ea8d7a9bbcf7ee9fc52de04e21a65b6574bd82455416dabd1a5559
+FDE ca71c4 141e0e0..141e162 60fdcd463a8bf08751d885ddb6c150caeb569ba71178058a6f51e5e6df55fa8f
+FDE 11efa84 36aa9a0..36aade6 18c066ea3b97c2de167b8e7557d1e3e3cdbbd2f757dd83a00eafc827718eca9d
+FDE ea513c 43bd550..43bd639 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd
+FDE ea5250 43bd910..43bd99e 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503
+FDE fe5558 5cda380..5cda902 15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8
+FDE fe55a4 5cda910..5cdad3a e24dbc47639c217bb45897e746eb069fe9e323e4098cd53fda92d4b95afb390f
+FDE fe55f0 5cdad40..5cdb03d 94b1e9200106a1fc11ecd749e7eb693d22687fe87059406140f79c6bfdd53596
+corpus length cross-check [(23, 40), (24, 24), (25, 185), (26, 18), (27, 78), (28, 12), (29, 49), (31, 93), (32, 13), (33, 51), (35, 102)]
+two moves 23 0 1 0 [(0, 23, 46), (9, 46, 92)]
+two moves 23 0 1 1 [(0, 23, 46), (9, 46, 92)]
+prefixes [23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35] cases 1716 moves {0: 682, 1: 966, 2: 68}
+growth offsets [((), 682), ((0,), 284), ((0, 9), 24), ((0, 29), 4), ((0, 30), 40), ((8,), 44), ((9,), 451), ((10,), 88), ((29,), 11), ((30,), 88)]
+visited 443
+141e0ae e82d000000 0x141e0e0
+141e106 ff157c140c05 0x635a7a0
+36aa9f6 e8056c0000 0x36b1600
+36aaa62 ff15204ce302 0x141e080
+36aaabf ff15c34be302 0x141e080
+36aaae8 ff159a4be302 0x141e080
+36aabbd ff158555e302 0x5cda910
+36aabd8 ff152a49e302 memcpy
+36aabeb ff155f55e302 0x5cdad40
+36aaca7 e8642cd100 0x43bd910
+36aacd0 e83b2cd100 0x43bd910
+36aacf5 e8162cd100 0x43bd910
+43bd5cb ff15b71f1202 0x635a7a0
+43bd96f e8dcfbffff 0x43bd550
+5cdad65 ff159d478000 memcpy
+5cdae14 ff15561d8100 0x5cda380
+5cdaf2b ff15d7458000 memcpy
+rejected second move last byte at lane input [(0, 23, 46), (9, 46, 92)]
+rejected truncated vault tail at lane input [(0, 23, 46), (9, 46, 92)]
+36aaa38 0f8653020000 jbe 0x36aac91
+36aaa68 488b4c2408 mov rcx, qword ptr [rsp + 8]
+36aaa87 0f862d020000 jbe 0x36aacba
+36aaac5 488b4c2408 mov rcx, qword ptr [rsp + 8]
+36aaaee 488b442408 mov rax, qword ptr [rsp + 8]
+36aab0f 0f86ca010000 jbe 0x36aacdf
+36aab2e 4c8b642408 mov r12, qword ptr [rsp + 8]
+36aabb7 4c89e6 mov rsi, r12
+36aabba 4c89f2 mov rdx, r14
+141e091 488d0436 lea rax, [rsi + rsi]
+141e0bd 48894308 mov qword ptr [rbx + 8], rax
+43bd932 488d0436 lea rax, [rsi + rsi]
+43bd939 480f47c2 cmova rax, rdx
+43bd97f 49894608 mov qword ptr [r14 + 8], rax
+5cdade7 304c0408 xor byte ptr [rsp + rax + 8], cl
+5cdae0a 80743c0880 xor byte ptr [rsp + rdi + 8], 0x80
+5cdae0f 488d7c2408 lea rdi, [rsp + 8]

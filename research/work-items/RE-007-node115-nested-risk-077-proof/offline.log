@@ -1,0 +1,26 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x12a5080 [0x4473d10,0x44770e5) 13269 B 31333cd99fd618320ec49b1d8ade330be707c538f05f7f2bc8e63752896ac6fc
+FDE 0xebc8ac [0x44831a0,0x44834f3) 851 B 31a93f5f461ecf4bc4ebbaf6b3f0df33635cc12af9d36f2cb82f7b1a6cee8b91
+raw object differences 46 offsets 25 26 27 102 103 104 118 119 120 121 584 585 587 592 593 594 595 653 654 656 661 662 663 664 684 685 687 711 712 713 714 763 764 766 790 791 792 793 832 833 834 835 847 848 849 850
+FDE 0xebc8f8 [0x4483500,0x4483860) 864 B 05dd272c8967e444e4b2e6308f7fdbd20a29cb47847e9d73132a59f39db9d9b2
+raw object differences 46 offsets 26 27 28 101 102 103 117 118 119 120 623 624 626 634 635 636 637 680 681 683 694 695 696 697 725 726 728 743 744 745 746 782 783 785 803 804 805 806 845 846 847 848 860 861 862 863
+direct helpers 0x4717860 0x47172c0 0x3ed2d10
+direct helpers 0x4717860 0x47172c0 0x3ed2d10
+syntactic lookup paths by dispatch entry [('0x447635a', 6), ('0x4476370', 12), ('0x4476383', 18)]
+abstract dispatch cases (includes forced overflow edges) [('-', 37), ('L', 36), ('LS', 108), ('S', 108)]
+0x4476180 e87bd30000 call 0x4483500
+0x44761b5 4889442420 mov qword ptr [rsp + 0x20], rax
+0x44763db 0f8495000000 je 0x4476476
+0x4476429 0f80c1000000 jo 0x44764f0
+0x4476432 418b4c2404 mov ecx, dword ptr [r12 + 4]
+0x447643f 743a je 0x447647b
+0x4476471 e82acd0000 call 0x44831a0
+0x447648c 0f84f3fcffff je 0x4476185
+0x44764ac 0f84d3fcffff je 0x4476185
+0x44764f9 ff15a9e90602 call qword ptr [rip + 0x206e9a9]
+0x447651a 418b4c2404 mov ecx, dword ptr [r12 + 4]
+0x4476522 0f8514ffffff jne 0x447643c
+rejected invert-equal-leverage 0x447643f ((1, 0), (1, 0), False, False, [(71840160, 1)], [])
+rejected wrong-asset-slot 0x4476470 ('0x447646c', 'mov rdx, qword ptr [rsp + 0x20]', 'rdx, qword ptr [rsp + 0x21]')
+rejected overflow-field 0x447651e ('0x447651a', 'mov ecx, dword ptr [r12 + 5]')
+rejected invert-size-equality 0x447648d (None, (1, 0), False, False, [(71840160, 1), (71841024, 0)], [(71840160, 1)])

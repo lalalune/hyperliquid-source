@@ -1,0 +1,47 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+RELATIVE 64e6d20 -> 3beb980
+RELATIVE 64e95d8 -> 448b800
+RELATIVE 64e4ea8 -> 4524e40
+RELATIVE 64e00c0 -> 1681de0
+FDE 118b794 2c32960..2c3323d 2269
+FDE e4ef68 3beb980..3bebd62 994
+FDE ebc3ec 4479470..4479585 277
+FDE ebd1a4 448b800..448b967 359
+FDE 12aa518 4524e40..4524fb1 369
+FDE ef9d64 4716be0..4716cb6 214
+FDE 1359f7c 5575680..5575f5d 2269
+FDE 1359fd0 5575f60..557683d 2269
+FDE 13bb164 5b36980..5b36e48 1224
+FDE 13bb1b8 5b36e50..5b37318 1224
+overflow Location 64aa3b0 -> l1/src/qtys/mod.rs:834:1
+dispatch 2c32960 table=60a778 ctx=7c8/7d0 summary=2c32a12 tag0 instructions=139 bytes=666
+2c3298b 498bafd0070000 mov rbp, qword ptr [r15 + 0x7d0]
+2c3299b 4d8bbfc8070000 mov r15, qword ptr [r15 + 0x7c8]
+2c32a12 ff1508438b03 call qword ptr [rip + 0x38b4308]
+2c32a1b f2480f2a442420 cvtsi2sd xmm0, qword ptr [rsp + 0x20]
+2c32a22 f2410f5987e0040000 mulsd xmm0, qword ptr [r15 + 0x4e0]
+2c32bc5 ff15dd228b03 call qword ptr [rip + 0x38b22dd]
+selector 5b36e50 tags0..4 5b36f05 5b36f1e 5b36f33 5b36f48 5b36f5d nonzero -> 5b36fa0
+dispatch 5575680 table=926ba8 ctx=7c8/7d0 summary=5575732 tag0 instructions=139 bytes=666
+55756ab 498bafd0070000 mov rbp, qword ptr [r15 + 0x7d0]
+55756bb 4d8bbfc8070000 mov r15, qword ptr [r15 + 0x7c8]
+5575732 ff15e815f700 call qword ptr [rip + 0xf715e8]
+557573b f2480f2a442420 cvtsi2sd xmm0, qword ptr [rsp + 0x20]
+5575742 f2410f5987e0040000 mulsd xmm0, qword ptr [r15 + 0x4e0]
+55758e5 ff15bdf5f600 call qword ptr [rip + 0xf6f5bd]
+peer 5575680 vs 2c32960 raw differences 272/2269, tag0 80 {'rip': 76, 'direct': 4}
+selector 5b36980 tags0..4 5b36a35 5b36a4e 5b36a63 5b36a78 5b36a8d nonzero -> 5b36ad0
+dispatch 5575f60 table=926bbc ctx=1338/1340 summary=5576012 tag0 instructions=139 bytes=666
+5575f8b 498baf40130000 mov rbp, qword ptr [r15 + 0x1340]
+5575f9b 4d8bbf38130000 mov r15, qword ptr [r15 + 0x1338]
+5576012 ff15080df700 call qword ptr [rip + 0xf70d08]
+557601b f2480f2a442420 cvtsi2sd xmm0, qword ptr [rsp + 0x20]
+5576022 f2410f5987e0040000 mulsd xmm0, qword ptr [r15 + 0x4e0]
+55761c5 ff15ddecf600 call qword ptr [rip + 0xf6ecdd]
+peer 5575f60 vs 2c32960 raw differences 249/2269, tag0 66 {'rip': 59, 'context': 4, 'direct': 3}
+4479470 raw differences 59 of 277 within 60 relocation bytes; GOTPCREL +82 _ZN6opaque12user_summary17h31156c95fe41fbdeE ff1500000000 ff155ad80602
+3bebbaf -> 448b800 mode=1 arm=448b847 R8 uses=[]
+3bebbaf -> 448b800 mode=4 arm=448b868 R8 uses=['0x448b86d']
+rejected slot at 5576014 summary slot
+rejected array at 5575f9e ('0x5575f9b', 'mov', 'r15, qword ptr [r15 + 0x1330]', 'mov r15, qword ptr [r15 + 0x1338]')
+rejected word at 5576021 ('0x557601b', 'cvtsi2sd', 'xmm0, qword ptr [rsp + 0x28]', 'cvtsi2sd xmm0, qword ptr [rsp + 0x20]')

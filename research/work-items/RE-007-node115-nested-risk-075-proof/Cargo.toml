@@ -1,0 +1,28 @@
+[package]
+name = "risk_split"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[workspace]
+[dependencies]
+indexmap = "=2.7.1"
+rustc-hash = "=2.1.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 32
+
+[patch.crates-io]
+equivalent = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+rustc-hash = { path = "../../../src/node115-base/vendor/rustc-hash-2.1.0" }
+
+[lib]
+path = "lib.rs"
+
+[[bin]]
+name = "probe"
+path = "probe.rs"
