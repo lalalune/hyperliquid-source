@@ -145,12 +145,12 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
         elif op == 0x0fef and f["rm"][0] == "m":
             self.xmm[f["reg"]] ^= self.xmm_operand(f, va)
-        elif op in (0x0fad, 0x0fac, 0x0fa4):
+        elif op in (0x0fad, 0x0fac, 0x0fa4, 0x0fa5):
             if size != 64:
                 fail("shrd/shld width")
-            count = (self.regs[1] if op == 0x0fad else f["imm"]) & 63
+            count = (self.regs[1] if op in (0x0fad, 0x0fa5) else f["imm"]) & 63
             a, c = self.get(f["rm"], 64, f, va), self.reg(f["reg"], 64, f)
-            if op == 0x0fa4:
+            if op in (0x0fa4, 0x0fa5):
                 res = ((a << count) | (c >> (64 - count))) & M64 if count else a
             else:
                 res = ((a >> count) | (c << (64 - count))) & M64 if count else a
