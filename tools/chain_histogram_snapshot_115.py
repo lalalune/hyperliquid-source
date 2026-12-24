@@ -260,7 +260,13 @@ class Histogram:
         for i, c in enumerate(self.buckets):
             prev = seen
             seen = (seen + c) & _MASK64
-            if seen >= rank:
+            # 0x606b260: the running u64 total converts to double
+            # (cvtsi2sd 0x606b2a4, >=2**63 fixup 0x606b2da..0x606b2f3)
+            # before comisd against the threshold (0x606b2a9 /
+            # 0x606b2f7). Comparing the exact int against the double
+            # rank stops one bucket late once the cumulative total
+            # exceeds 2**53 and rounds up across the threshold.
+            if float(seen) >= rank:
                 lo = 0 if i == 0 else BOUNDARIES[i - 1]
                 hi = BOUNDARIES[i]
                 if c == 0:
