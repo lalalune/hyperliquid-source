@@ -401,5 +401,61 @@ def main():
     return 0
 
 
+
+
+import unittest as _unittest_1515
+def _pinned_constants_refused_1515():
+    # MASK64 rebound moved the qword width of the group total, counts,
+    # results and address arguments; the name deleted crashed raw.
+    import group_sum_getter_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.group_sum({'addr': 4096, 'field10': {'addr': 8192, 'field8c0': 1}, 'vec_begin': 12288, 'vec_end': 12288, 'field70': 1, 'inline_descs': [(1, [{'field28': 7}])], 'vec_descs': []}, lambda *a: 10)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    obj = {'addr': 4096,
+           'field10': {'addr': 8192, 'field8c0': 1},
+           'vec_begin': 12288, 'vec_end': 12288,
+           'field70': 1,
+           'inline_descs': [(1, [{'field28': 7}])],
+           'vec_descs': []}
+    assert mod.group_sum(obj, lambda *a: 10) == 10
+    out = [None]
+    assert mod.getter('ignored', out, None,
+                      lambda *a: 10) == 1
+    assert out[0] == 0
+    assert mod.getter('ignored', out, obj,
+                      lambda *a: 10) == 1
+    assert out[0] == 10
+
+
+class PinnedConstantsRefused1515(_unittest_1515.TestCase):
+    def test_pinned_constants_refused_1515(self):
+        _pinned_constants_refused_1515()
+
 if __name__ == "__main__":
     raise SystemExit(main())
