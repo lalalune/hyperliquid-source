@@ -327,5 +327,51 @@ def test_native_width_exactness_2300():
           == (163, 0xFFFFFFFF))
 
 
+
+
+import unittest as _unittest_2215
+def _pinned_constants_refused_2215():
+    # DIV_MAGIC rebound to 0 decomposed 12345 as (0, 12345); ROUTINE
+    # deleted was never read by the division.
+    import pow10_scale_01110_115 as mod
+    names = ('ROUTINE', 'DIVISOR', 'DIV_MAGIC', 'DIV_SHIFT', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.divmod_10000(12345)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.DIV_MAGIC = 0
+        try:
+            refused()
+        finally:
+            mod.DIV_MAGIC = saved['DIV_MAGIC']
+        del mod.ROUTINE
+        try:
+            refused()
+        finally:
+            mod.ROUTINE = saved['ROUTINE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.divmod_10000(12345) == (1, 2345)
+    assert mod.pow10_scale(0) == 1
+    assert mod.pow10_scale(123456) == 10
+
+
+
+class PinnedConstantsRefused2215(_unittest_2215.TestCase):
+    def test_pinned_constants_refused_2215(self):
+        _pinned_constants_refused_2215()
+
 if __name__ == "__main__":
     main()
