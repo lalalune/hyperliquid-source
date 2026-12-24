@@ -1,0 +1,40 @@
+case	text	outcome	message	id or data
+complete	{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}	accepted		
+no params	{"jsonrpc":"2.0","id":1,"method":"eth_chainId"}	accepted		
+null params	{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":null}	accepted		
+other order	{"method":"m","params":{},"id":"a","jsonrpc":"2.0"}	accepted		
+unknown field	{"jsonrpc":"2.0","id":1,"method":"m","extra":[1,{"id":2}]}	accepted		
+null id	{"jsonrpc":"2.0","id":null,"method":"m"}	accepted		
+largest id	{"jsonrpc":"2.0","id":18446744073709551615,"method":"m"}	accepted		
+string id	{"jsonrpc":"2.0","id":"x","method":"m"}	accepted		
+no id	{"jsonrpc":"2.0","method":"m","params":[]}	InvalidRequest	Invalid request	null
+no jsonrpc	{"id":7,"method":"m","params":[]}	InvalidRequest	Invalid request	7
+no jsonrpc, string id	{"id":"x","method":"m"}	InvalidRequest	Invalid request	"x"
+no jsonrpc or id	{"method":"m"}	InvalidRequest	Invalid request	null
+no method	{"jsonrpc":"2.0","id":7}	InvalidRequest	Invalid request	7
+no method, null id	{"jsonrpc":"2.0","id":null}	InvalidRequest	Invalid request	null
+old version	{"jsonrpc":"1.0","id":"a","method":"m"}	InvalidRequest	Invalid request	"a"
+null version	{"jsonrpc":null,"id":3,"method":"m"}	InvalidRequest	Invalid request	3
+number method	{"jsonrpc":"2.0","id":3,"method":4}	InvalidRequest	Invalid request	3
+null method	{"jsonrpc":"2.0","id":3,"method":null}	InvalidRequest	Invalid request	3
+negative id	{"jsonrpc":"2.0","id":-1,"method":"m"}	InvalidRequest	Invalid request	null
+fraction id	{"jsonrpc":"2.0","id":1.5,"method":"m"}	InvalidRequest	Invalid request	null
+id past u64	{"jsonrpc":"2.0","id":18446744073709551616,"method":"m"}	InvalidRequest	Invalid request	null
+bool id	{"jsonrpc":"2.0","id":true,"method":"m"}	InvalidRequest	Invalid request	null
+array id	{"jsonrpc":"2.0","id":[1],"method":"m"}	InvalidRequest	Invalid request	null
+object id	{"jsonrpc":"2.0","id":{},"method":"m"}	InvalidRequest	Invalid request	null
+id twice	{"jsonrpc":"2.0","id":1,"id":2,"method":"m"}	InvalidRequest	Invalid request	null
+method twice	{"jsonrpc":"2.0","id":5,"method":"m","method":"m"}	InvalidRequest	Invalid request	5
+version twice	{"jsonrpc":"2.0","jsonrpc":"2.0","id":5,"method":"m"}	InvalidRequest	Invalid request	5
+params twice	{"jsonrpc":"2.0","id":5,"method":"m","params":[],"params":[]}	InvalidRequest	Invalid request	5
+number	123	InvalidRequest	Invalid request	null
+string	"m"	InvalidRequest	Invalid request	null
+null	null	InvalidRequest	Invalid request	null
+empty object	{}	InvalidRequest	Invalid request	null
+only id	{"id":9}	InvalidRequest	Invalid request	9
+array of members	["2.0",7,"m",[]]	accepted		
+array of an id	[7]	InvalidRequest	Invalid request	7
+scalar params	{"jsonrpc":"2.0","id":5,"method":"m","params":5}	accepted		
+broken	{"jsonrpc":"2.0","id":1,"method":"m"	Parse	Parse error	null
+trailing	{"jsonrpc":"2.0","id":1,"method":"m"}x	Parse	Parse error	null
+batch of 21		-32010	The batch request was too large	Exceeded max limit of 20
