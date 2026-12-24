@@ -5,9 +5,11 @@
   likewise (owner table: unknown; the caller chain 0x2ca902c in 0x2ca8ff0 is node-runtime, all-first-party callers); 0x2abfeb0
   likewise (owner table: unknown; four of its six calls are in 0x2ae27c0, which the owner table proves is node/src/evm_kvs.rs); 0x2aa2510, 0x2c8e280, 0x2aa5eb0 and 0x2c90c60
   likewise (each has one caller, in the node startup futures 0x2af0660 and 0x2cbbbe0, whose strings include
-  node_startup_validator_config and consensus_rpc)
+  node_startup_validator_config and consensus_rpc); 0x2a95520 and 0x2dd8f00 under `consensus` and their copy 0x2c83b40 under
+  `node-runtime`, without a dependency tag (owner table: 0x2dd8f00 consensus lead, 0x2c83b40 node-runtime lead, 0x2a95520 unknown;
+  the glue is of one struct whose drop callers include node/src/consensus/state.rs 0x2af77f0 and 0x2e1b6b0, proved consensus)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 15 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
+- Claim status: 18 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -29,7 +31,10 @@
 | 0x2c8e280 | 373 | 312 | the same with the copies 0x2c820f0 and 0x2c9a120 of the two field glues |
 | 0x2aa5eb0 | 345 | 288 | the lock-registration Drop (GOT 0x64e1088), 0x2a931a0 and 0x2ab4880 are stand-ins |
 | 0x2c90c60 | 345 | 288 | the same with 0x2c820f0 and 0x2c9a120 |
-| **15** | **5,208** | **4,505** | |
+| 0x2a95520 | 1,604 | 1,404 | nine stand-in field glues (0x2a96f10, 0x2aac880, 0x2abb930, 0x2ab8580, 0x2abc3f0, 0x2ab4880, 0x2abdc20, 0x2a93fd0 and the row glue 0x230bc90), the handle release 0x2ac76f0, four Arc::drop_slow (GOT 0x64e6f40, 0x64e7210, 0x64e7218, 0x64e7220), two dying_next (0x2448aa0, 0x2445350; 938 vs 922 bytes), BTreeMap::drop 0x247d7d0 and the row slice glue 0x24ae4a0 are not reproduced; sdallocx and the other references are equal (packet.py --list in offline.log) |
+| 0x2c83b40 | 1,604 | 1,406 | the same with the copies of the field glues |
+| 0x2dd8f00 | 1,604 | 1,404 | the same with the copies of the field glues |
+| **18** | **10,020** | **8,719** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
@@ -76,6 +81,27 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   pads drop the remaining tables through 0x2ac5080. State 3 drops, in order: the awaitee (+0x1b8), an Arc<()> (+0x1b0,
   GOT call) and clears its flag (+0xfd4), a Vec of 16-byte elements (+0x198), a u32-tagged value at +0xf8 (tag 3 = no
   drop, otherwise drop_in_place::<axum::routing::RouterInner<()>> 0x2ab04c0), then clears three flags (+0xfd5..+0xfd7).
+
+- 0x2a95520, 0x2c83b40 and 0x2dd8f00 (one shape) drop a 0xb70-byte struct (harness/src/bin/a95.rs). Read from the target, in
+  drop order: an L1Map of 0x60-byte rows without glue @0x720 (tree variant when the word is i64::MIN, dying_next out of
+  line), out-of-line fields @0xb8 and @0x0, a Vec of 0x178-byte rows @0x3c0 (row glue per element), out-of-line @0x788,
+  two pointer handles @0xa98/@0xab8 released by one function that takes the pointer, out-of-line @0x818, an Option @0x8d8
+  (None = i64::MIN), a k256 SigningKey zeroize @0xaf8 (zero, then Scalar::ONE), three Arcs @0xac8/@0xad0/@0xad8, two values
+  of one type @0x3d8/@0x488 (glue 0x2ab4880), an Option of an Arc record @0x78 (u32 tag 2 = None, Arc @0xa8), L1Maps @0x988
+  (rows [u8; 32]) and @0x9a8 (0x38-byte rows of 24 plain bytes and an L1Map of [u8; 32]; slice glue 0x24ae4a0), out-of-line
+  @0x538 and @0x6d0, and an Option of the 0x2ab4880 type @0x9c8. Direct callers: 0x2af77f0 (node/src/consensus/state.rs:210),
+  0x2a9f4a0 (a vtable drop slot) and the node startup future 0x2af0660 for 0x2a95520; 0x2cbbbe0 for 0x2c83b40; 0x2e1b6b0
+  (node/src/consensus/state.rs:123) for 0x2dd8f00.
+- Layout reasoning (rustc 1.95, start-biased univariant layout, checked with -Zprint-type-sizes on a small probe): fields of
+  8 or more bytes sort by niche size, largest first, then by declaration order, so the Option-of-Arc record @0x78 (a small
+  u32 niche) can only sit before the Vec @0x3c0 if every field before it carries a larger niche. The stand-in heads set
+  exact niche sizes: repr(u64) enums of one, two and three variants (2^64-1, -2, -3) for @0x0, @0x78 and @0xb8; a repr(u64)
+  enum with the discriminants 0 and i64::MAX (2^63, the niche of a Vec capacity, so an Option of it is None at i64::MIN)
+  and its Option (2^63-1, the niche of an L1Map); a 32-byte repr(C) {three-variant enum, [u8; 31]} filler (253) @0xa78; the
+  handles and Arcs (1); the SigningKey and a [u64; 3] gap (none). This is a layout-equivalent reconstruction, not the
+  original type definitions. A Vec head instead of the Copy head lets LLVM inline the stand-in glue; a release function
+  that cannot unwind loses the two landing pads #115 has; the @0x8d8 glue needs a second user (dpv) or LLVM folds the
+  Option test into it; other users of the two no-glue maps keep dying_next out of line.
 
 ## Method
 
