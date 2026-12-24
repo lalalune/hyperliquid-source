@@ -278,5 +278,69 @@ class HashOfOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+def _pinned_constants_refused_1145():
+    # MASK rebound truncated f64 bit patterns, MAPS/map offsets rebound
+    # read other rate maps, SIGN64/QUIET/INDEFINITE/MAX_FINITE_ABS
+    # rebound reclassified NaN/inf/finite words,
+    # RATE/BSEARCH/HASH/FIND/CONSTANTS rebound attested other bodies and
+    # rodata, SHA256 rebound left the identity inconsistent; any name
+    # deleted crashed raw or passed unchecked.
+    import funding_rate115 as mod
+    names = ('SHA256', 'MASK', 'SIGN', 'STACK_MARK', 'STACK_TOP',
+             'STACK_SIZE', 'HEAP_BASE', 'HEAP_SIZE', 'RETURN_SENTINEL',
+             'POISON', 'STEP_LIMIT', 'MUTANT_STEP_LIMIT', 'GROUP1',
+             'SHIFTS', 'RATE', 'BSEARCH', 'HASH', 'FIND', 'SLOT_BOUNDS',
+             'SLOT_ASSERT', 'MARK_BASE', 'SELF', 'SELF_SIZE', 'RING',
+             'ARENA', 'USED', 'FILL', 'F_MULT', 'F_INTEREST', 'F_CLAMP',
+             'F_STORE', 'F_DEFAULT_CLAMP', 'TREE_NICHE', 'MAPS',
+             'MAP_NAME', 'SIGN64', 'QUIET', 'INDEFINITE', 'MAX_FINITE_ABS',
+             'CONSTANTS', 'SPECIALS', 'VARIANTS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.to_float(0x3FF0000000000000)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MAPS = ()
+        try:
+            refused()
+        finally:
+            mod.MAPS = saved['MAPS']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.to_float(0x3FF0000000000000) == 1.0
+    assert mod.to_bits(1.0) == 0x3FF0000000000000
+    assert mod.to_float(0) == 0.0
+    assert mod.is_finite(0x7FEFFFFFFFFFFFFF) is True
+    assert mod.is_finite(0x7FF0000000000000) is False
+    assert mod.is_nan(0x7FF8000000000000) is True
+    assert mod.is_nan(0x3FF0000000000000) is False
+    assert mod.arith('add', mod.to_bits(1.5), mod.to_bits(2.25)) == mod.to_bits(3.75)
+    assert mod.arith('div', 0, 0) == mod.INDEFINITE
+    assert mod.MAPS == (('interest', 144), ('clamp', 216), ('multiplier', 72))
+    assert mod.RATE == 0x44D8590
+    assert mod.CONSTANTS[1][1] == 'default_interest'
+
+
+class PinnedConstantsRefused1145(unittest.TestCase):
+    def test_pinned_constants_refused_1145(self):
+        _pinned_constants_refused_1145()
+
 if __name__ == "__main__":
     unittest.main()
