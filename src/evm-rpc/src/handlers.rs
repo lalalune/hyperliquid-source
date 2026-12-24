@@ -650,6 +650,27 @@ impl EvmRpcServer {
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                // Zero-argument methods take the empty named-params object as
+                // the named form of `[]`; omitted/`null` params already
+                // dispatch with no arguments, and sibling single-argument
+                // reads accept named params below. A non-empty object still
+                // names an argument these methods do not have.
+                Some(JsonVal::Object(fields))
+                    if fields.is_empty()
+                        && matches!(
+                            canonical_method,
+                            "eth_blockNumber"
+                                | "eth_chainId"
+                                | "net_version"
+                                | "web3_clientVersion"
+                                | "eth_syncing"
+                                | "eth_gasPrice"
+                                | "eth_bigBlockGasPrice"
+                                | "eth_maxPriorityFeePerGas"
+                        ) =>
+                {
+                    &[]
+                }
                 Some(JsonVal::Object(fields))
                     if matches!(
                         canonical_method,
@@ -2556,6 +2577,50 @@ mod unknown_method_tests {
         assert_eq!(
             body,
             error_envelope("2", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
+        );
+    }
+}
+
+#[cfg(test)]
+mod zero_arg_named_params_tests {
+    use super::*;
+
+    #[test]
+    fn zero_arg_methods_accept_empty_named_params_object() {
+        let mut server = EvmRpcServer::new(
+            InMemoryEvmRpcBackend::new(ChainName::Mainnet),
+            ExpensiveCallLimiter::new(2, 2, 5.0, 5.0),
+        );
+        for (id, method, result) in [
+            (1, "eth_blockNumber", r#""0x0""#),
+            (2, "eth_chainId", r#""0x3e7""#),
+            (3, "net_version", r#""999""#),
+            (4, "web3_clientVersion", r#""hyperliquid evm Mainnet""#),
+            (5, "eth_syncing", "false"),
+            (6, "eth_gasPrice", r#""0x5f5e100""#),
+            (7, "eth_bigBlockGasPrice", r#""0x5f5e100""#),
+            (8, "eth_maxPriorityFeePerGas", r#""0x0""#),
+        ] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":{id},"method":"{method}","params":{{}}}}"#
+            );
+            let (status, body) = server.handle_http_body(request.as_bytes());
+            assert_eq!(status, 200, "{method}");
+            assert_eq!(
+                body,
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":{result}}}"#),
+                "{method}"
+            );
+        }
+
+        // A named argument these methods do not take is still invalid params.
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":9,"method":"eth_blockNumber","params":{"number":"0x1"}}"#,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            error_envelope("9", JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS)
         );
     }
 }
