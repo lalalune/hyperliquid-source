@@ -35,8 +35,23 @@ NODE_SIZE = 0x10
 MASK64 = (1 << 64) - 1
 
 
+def _pinned(name, expected):
+    # NODE_SIZE is the 0x10 sized-delete size routine 0x5d5aff0 frees
+    # every list node with, and MASK64 the qword width the slot count,
+    # begin pointer and buffer span wrap at: rebound or deleted, another
+    # free size or width passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('NODE_SIZE', 0x10)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def destroy(holder, events=None):
     """Return the ordered teardown events for ``holder``."""
+    _pinned_constants()
     if events is None:
         events = []
     elif type(events) is not list:
