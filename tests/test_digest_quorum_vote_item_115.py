@@ -119,5 +119,53 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
 
+class PinnedConstants0745Test(unittest.TestCase):
+    def test_pinned_constants_refused_0745(self):
+        # FIXED rebound to an empty table skipped every fixed-byte
+        # check, so a patched tag-compare byte bound clean; empty
+        # LOCATIONS skipped the source-location checks; SHA256/RELATIVE
+        # rebound spelled another digest and target in the returned
+        # evidence while every check still passed; the
+        # update/insert/quorum constants rebound censused or diffed
+        # another routine. The names could be rebound or deleted
+        # unchecked (the tables themselves are read-only, their names
+        # were not).
+        from types import MappingProxyType
+        names = ('RELATIVE', 'SHA256', 'UPDATE_A', 'UPDATE_B', 'INSERT_A',
+                 'INSERT_B', 'QUORUM_CHECK', 'TWIN_CALLEES', 'LOCATIONS',
+                 'LOCATION_FILE', 'FIXED')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.FIXED = MappingProxyType({})
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.FIXED = saved['FIXED']
+            del packet.UPDATE_A
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.UPDATE_A = saved['UPDATE_A']
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.UPDATE_A, 0x5afa7f0)
+        self.assertEqual(packet.FIXED[0x5afa9ee],
+                         '66817c2460a201')
+        self.assertEqual(packet.QUORUM_CHECK, 0x5373810)
+
+
 if __name__ == '__main__':
     unittest.main()
