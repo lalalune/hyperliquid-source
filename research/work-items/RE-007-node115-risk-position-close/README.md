@@ -1,7 +1,7 @@
-## RE-007 (risk): node #115 position close 0x4201dd0 and debit 0x42020f0, rebuilt from source
+## RE-007 (risk): node #115 position close 0x4201dd0, debit 0x42020f0 and set_table 0x4202c80, rebuilt from source
 
-- **Component**: `risk`. Both were found on the dex-registry part list of issue #3920 (address proximity only). The only direct caller of close is at 0x4476ae3 inside 0x4473d10; debit is called from 0x446e43f and 0x446e9a4 (inside 0x446c200) and 0x4486085. 0x4473d10 is the caller that RE-007-node115-iter-settle-pass attributes to risk. Both are siblings of the risk netting writeback 0x42040f0 (RE-007-risk-netting-115) and share its callees.
-- **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The bounds are the complete `.eh_frame` FDEs `0x4201dd0..0x42020ec` (796 B) and `0x42020f0..0x4202455` (869 B).
+- **Component**: `risk`. All three were found on the dex-registry part list of issue #3920 (address proximity only). The only direct caller of close is at 0x4476ae3 inside 0x4473d10; debit is called from 0x446e43f and 0x446e9a4 (inside 0x446c200) and 0x4486085; set_table is called from 0x44783a0. 0x4473d10 is the caller that RE-007-node115-iter-settle-pass attributes to risk. Both are siblings of the risk netting writeback 0x42040f0 (RE-007-risk-netting-115) and share its callees.
+- **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The bounds are the complete `.eh_frame` FDEs `0x4201dd0..0x42020ec` (796 B) `0x42020f0..0x4202455` (869 B) and `0x4202c80..0x4202ffc` (892 B).
 - **Claim status**: the byte comparison is an observation (`offline.log`). Names, field meanings and the stand-in types are inferences. No gate is flipped.
 
 ## Result
@@ -12,8 +12,11 @@ The rebuilt `close` is 796 B, the length of the target FDE. 746 bytes are raw-eq
 | --- | ---: | ---: | ---: | ---: | --- |
 | `0x4201dd0..0x42020ec` | 796 | 746 | 14 | 0 | `close.rs` |
 | `0x42020f0..0x4202455` | 869 | 823 | 13 | 0 | `debit.rs` |
+| `0x4202c80..0x4202ffc` | 892 | 846 | 13 | 0 | `table.rs` |
 
 The same build also gives debit: 869 B, 823 raw-equal, 0 non-relocation diffs; its 13 fields bind to the same six callees, the GOT slot `0x64e4ea8` of the quantity alert (`leverage_update_sink::quantity_alert`, a stand-in in another crate), the panic and string data. Control: reading `*amount` after the old value gives 5 differing bytes (the two loads swap).
+
+set_table (added 2026-12-23): 892 B, 846 raw-equal, 0 non-relocation diffs; its 13 fields bind to the six shared callees plus a second `L1Map::entry` instance `0x3cc7880` (the per-table cache) and `0x3f17df0`, the out-of-line `Entry::or_insert_with` instance that runs the cache closure. In `table.rs` that call is the stand-in `cached` (a private `inline(never)` wrapper; a `pub` wrapper is called through the GOT and is 1 B longer) and the closure body is the stand-in `compare_tables`; neither callee is rebuilt or claimed. Keys: the closure must capture `a`, `&row.table` and `b` as three roots (destructure `args` first) so the closure record is {a, table, b} and the two loads follow the entry call; the cached value is tested as `== 1` (a plain bool test gives `cmp byte [rax],0; je`). Control: capturing `args.a`/`args.b` through `args` gives 876 B and 713 differing bytes.
 
 Negative control (in `verify.py`, logged): writing the tag test as one `match` (Isolated arm sets raw_usd, Cross arm is `unreachable`) gives the same length but 3 differing bytes (`cmp dword [rax],1; jne` instead of `cmp byte [rax],0; je`).
 
@@ -28,9 +31,10 @@ Debit (0x42020f0), arguments as close plus `cash: &mut i64` (r9) and `amount: &i
 
 ## Modelling assumptions and limits
 
-- The crate is the generated netting writeback crate (`create()` of RE-007-risk-netting-115, which assembles MIT sources of RE-007-risk-netting-update and the RE-004 qty and perp-meta models). `verify.py` only appends `close.rs`, and copies `l1/src/perp_meta.rs` of RE-004-i3908-perp-and-spot-meta-wave2 into the generated crate when `create()` leaves it out (the generated `assets.rs` refers to it by a relative path).
+- The crate is the generated netting writeback crate (`create()` of RE-007-risk-netting-115, which assembles MIT sources of RE-007-risk-netting-update and the RE-004 qty and perp-meta models). `verify.py` only appends `close.rs`, `debit.rs` and `table.rs`, and copies `l1/src/perp_meta.rs` of RE-004-i3908-perp-and-spot-meta-wave2 into the generated crate when `create()` leaves it out (the generated `assets.rs` refers to it by a relative path).
 - Build flags are those of the netting packet, including `-Cllvm-args=-enable-gvn-hoist -gvn-hoist-max-depth=4`; without them the same source gives 804 B. The original build options are unknown.
-- Only these two bodies are claimed. Callees, the caller 0x4473d10 and the data are not.
+- Only these three bodies are claimed. Callees, the caller 0x4473d10 and the data are not.
+- set_table: the cache value type (u8 here) is inferred only from the `== 1` test; it may be a two-variant enum. The argument record {&u8 max, &mut cache, &a, &b, &u32 new_table} (r9) is observed, its meaning is inferred.
 - The sibling 0x4203000 (798 B, set leverage: table id, Cross/Isolated switch from a bool, raw_usd kept when staying isolated) is not matched: 13 source forms give 770 to 799 B and the switch block differs. Not registered.
 - Nothing from the captured binary was executed.
 

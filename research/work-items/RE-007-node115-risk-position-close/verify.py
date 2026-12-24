@@ -1,7 +1,7 @@
-"""RE-007 (risk): rebuild node #115 position close 0x4201dd0 and debit 0x42020f0, compare full FDEs.
+"""RE-007 (risk): rebuild node #115 position close 0x4201dd0, debit 0x42020f0 and set_table 0x4202c80, compare full FDEs.
 
 Repo-relative, offline. Reuses create() of RE-007-risk-netting-115 for the crate and
-appends close.rs and debit.rs. Usage: python3 -B verify.py [--write | --check].
+appends close.rs, debit.rs and table.rs. Usage: python3 -B verify.py [--write | --check].
 Runs no captured binary.
 """
 import hashlib, json, os, shutil, struct, subprocess, sys, tempfile
@@ -40,6 +40,11 @@ SPECS = [
          control=("    let amount = *amount;\n    let v = *slot;\n",
                   "    let v = *slot;\n    let amount = *amount;\n"),
          label="amount read after the old value"),
+    dict(name="set_table", file="table.rs", start=0x4202c80, end=0x4202ffc,
+         expect=dict(COMMON, **{"5entry17h": (0x3cd25c0, 0x3cc7880), "6cached17h": 0x3f17df0}),
+         control=("    let TableArgs { cache, a, b, .. } = args;\n    let changed = *cached(cache.entry(row.table), || compare_tables(a, &row.table, b)) == 1;\n",
+                  "    let changed = *cached(args.cache.entry(row.table), || compare_tables(args.a, &row.table, args.b)) == 1;\n"),
+         label="closure captures the fields of args through one root"),
 ]
 
 
@@ -149,10 +154,10 @@ def main():
                 need(dest.setdefault(r["symbol"], d) == d, "one symbol, two destinations: " + r["symbol"])
                 for k, a in spec["expect"].items():
                     if k in r["symbol"]:
-                        need(d == a, f"{k} -> {d:#x}, expected {a:#x}")
+                        need(d in (a if isinstance(a, tuple) else (a,)), f"{k} -> {d:#x}, expected {a}")
             for k in spec["expect"]:
                 need(any(k in s for s in dest), "missing callee " + k)
-            print("  named callees bound:", ", ".join(f"{k}={a:#x}" for k, a in spec["expect"].items()))
+            print("  named callees bound:", ", ".join(f"{k}=" + "/".join("%#x" % x for x in (a if isinstance(a, tuple) else (a,))) for k, a in spec["expect"].items()))
             old, new = spec["control"]
             need(text.count(old) == 1, "control anchor " + spec["name"])
             ccode, crel = build(crate, deps, root / ("control-" + spec["name"]), text.replace(old, new))[spec["name"]]
