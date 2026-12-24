@@ -1,6 +1,6 @@
 FROM --platform=linux/amd64 ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl git git-lfs python3 ripgrep gnupg llvm binutils \
+    ca-certificates curl git git-lfs python3 python3-venv ripgrep gnupg llvm binutils \
     build-essential pkg-config libssl-dev xz-utils && rm -rf /var/lib/apt/lists/*
 # Pinned REA runtime: keep in sync with .nvmrc, config/rea.json
 # preferred_node and the package.json engines range. Installing under

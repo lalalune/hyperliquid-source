@@ -220,6 +220,11 @@ check(cfg0.file_readahead_size == 0x80000,
       "Persist keeps the 0x80000 default when log_readahead_size is 0")
 check(cfg0.delimiter == "\n  ", "Persist sets delimiter")
 check(cfg0.invoke_prepare_options is False, "Persist clears +0x03")
+check(cfg0.flag3 == 0, "Persist clears +0x03 byte (flag3 synced with invoke_prepare_options)")
+cfg0.flag3 = 256
+check(cfg0.invoke_prepare_options is False, "low byte 0x00 at +0x03 reads False")
+cfg0.flag3 = 1
+check(cfg0.invoke_prepare_options is True, "setting flag3=1 sets invoke_prepare_options")
 
 for value in (1, 0x80000, 0x100000, 2 ** 40, 2 ** 64 - 1):
     d = m.DBOptions()

@@ -552,6 +552,14 @@ class Machine:
 
     def i_mul(self, ops):
         size = self.size(ops[0])
+        if size == 1:
+            # mul r/m8: AX = AL * src, so AH takes the high byte and RDX
+            # is untouched, unlike the DX:AX / EDX:EAX / RDX:RAX forms.
+            raw = self.rd(('r', RAX, 1)) * self.rd(ops[0])
+            self.wr(('r', RAX, 2), raw)
+            self.cf = self.of = raw >> 8 != 0
+            self.zf = self.sf = None
+            return
         bits = size * 8
         lo_op, hi_op = ('r', RAX, size), ('r', RDX, size)
         raw = self.rd(lo_op) * self.rd(ops[0])
@@ -577,6 +585,16 @@ class Machine:
 
     def i_div(self, ops):
         size = self.size(ops[0])
+        if size == 1:
+            # div r/m8: AL = AX / src and AH = AX % src; RDX is untouched,
+            # unlike the DX:AX / EDX:EAX / RDX:RAX forms.
+            num = self.rd(('r', RAX, 2))
+            den = self.rd(ops[0])
+            if den == 0 or num // den >> 8:
+                raise Unmodelled(f'divide fault at {self.pc:#x}')
+            self.wr(('r', RAX, 2), ((num % den) << 8) | (num // den))
+            self.cf = self.of = self.zf = self.sf = None
+            return
         bits = size * 8
         lo_op, hi_op = ('r', RAX, size), ('r', RDX, size)
         num = (self.rd(hi_op) << bits) | self.rd(lo_op)

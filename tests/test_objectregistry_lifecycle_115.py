@@ -125,8 +125,14 @@ def test_weak_release_destroys_block_at_zero():
     assert cb.destroyed
     # 32-bit dword wrap on weak=0 does NOT destroy.
     cb0 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=0, weak=0)
+    m.selector = 0x100
     cb0.release_weak()
     assert cb0.weak == 0xFFFFFFFF and not cb0.destroyed
+    assert cb0.events[-1] == "lock xadd"
+    m.selector = 1
+    cb0.release_weak()
+    assert cb0.events[-1] == "plain addl"
+    m.selector = 0
 
 
 def test_add_library_happy_path():

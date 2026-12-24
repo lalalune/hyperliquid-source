@@ -182,13 +182,6 @@ def test_packet_checks():
         assert (packet / name).exists()
 
 
-if __name__ == "__main__":
-    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
-    for test in tests:
-        test()
-    print(f"{len(tests)} tests passed")
-
-
 def test_native_width_exactness_2300():
     # Count/index are signed dwords and size_field a qword: bool and
     # float spellings refuse instead of aliasing 1 / truncating.
@@ -212,11 +205,21 @@ def test_native_width_exactness_2300():
     assert leaf_sum(group([(1 << 64) + 5])) == 5
 
 
+def test_leaf_sum_is_unsigned():
+    # 0x5da4e04 adds qwords and 0x5da4e16 returns them; 0x5eecd09
+    # (test/jns) then converts a sum with bit 63 set as unsigned.
+    assert leaf_sum(group([1 << 63])) == 1 << 63
+    assert group_sum(group([(1 << 64) - 1])) == (1 << 64) - 1
+    assert leaf_sum(group([1 << 63, 1 << 62])) == 3 << 62
+    assert leaf_sum(group([1 << 63, 1 << 63, 7])) == 7
+    assert level_line(0, group([1 << 63])) == "%3d %8d %8.0f\n" % (0, 1, 1 << 43)
+
+
 def test_append_into_out_and_max_string_size_guard():
     # 0x5eecbb6 / 0x5eecc35..0x5eecc4b / 0x5eeccc4..0x5eecce1 / 0x5eecd5a..0x5eecd74:
     # appends header and lines into caller's *out, throwing length_error when
     # 0x3fffffffffffffff - out.size() < chunk_len.
-    from tools.level_stats_formatter_115 import MAX_STRING_SIZE
+    from level_stats_formatter_115 import MAX_STRING_SIZE
     assert MAX_STRING_SIZE == 0x3FFFFFFFFFFFFFFF
     assert format_levels(0, [], out="prefix:") == "prefix:" + HEADER_TEXT
     one = group([1048576])
@@ -253,3 +256,10 @@ def test_append_into_out_and_max_string_size_guard():
             pass
         else:
             raise AssertionError(f"accepted bad out_len {bad_len!r}")
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for test in tests:
+        test()
+    print(f"{len(tests)} tests passed")

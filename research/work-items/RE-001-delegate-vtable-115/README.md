@@ -117,9 +117,10 @@ target), while most shared slot functions have 0 direct calls.
 * **0x18 ConfigureOption** (shared 0x609dc40): return 1 when the
   value's +0x2c byte is <= 1 or out == delegate; return 0 when the
   delegate is null. Otherwise compare the delegate's name with this
-  object's name through slot 0x78; on a mismatch rewrite the option
-  name to "id" (0x441b15), then forward to Configurable's slot 0x18
-  (0x60996a0) when +0x2c > 2, else return 1.
+  object's name through slot 0x78; on a mismatch write "id"
+  (0x441b15) to the mismatch string and return 0; on a match forward
+  to Configurable's slot 0x18 (0x60996a0) when +0x2c > 2, else
+  return 1.
 * **0x20 init** (0x5d32560): initialize a std::string at rdi
   (pointer rdi+0x10, length 0, NUL at +0x10).
 * **0x28 parse/apply records** (shared 0x6095e70, 1964 B): walk

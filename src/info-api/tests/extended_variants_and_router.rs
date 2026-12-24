@@ -259,6 +259,7 @@ fn populated_extended_server() -> InfoApiServer {
         },
     );
 
+    snap.perp_dexs = vec![String::new(), "hip3".into()];
     snap.perp_dex_limits.insert(
         "hip3".into(),
         PerpDexLimitsSnapshot {
@@ -705,7 +706,8 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
         post(r#"{"type":"perpDexLimits","dex":"hip3"}"#),
         r#"{"totalOiCap":"50000000.0","oiSzCapPerPerp":"10000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[["hip3:ABC","2000000.0"]]}"#
     );
-    assert_eq!(post(r#"{"type":"perpDexLimits","dex":"missing"}"#), "null");
+    // The main DEX has no stored limits: absent limits serialize as `null`.
+    assert_eq!(post(r#"{"type":"perpDexLimits","dex":""}"#), "null");
 
     // 16. validatorL1Votes
     assert_eq!(

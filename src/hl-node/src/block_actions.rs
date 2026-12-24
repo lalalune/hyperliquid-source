@@ -1240,10 +1240,15 @@ impl Planned {
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = |user: &Address| state.l1_validators.unpaid.contains(user);
                 let tables = (state.token_ids, &*state.vaults, &*state.sub_accounts);
-                // `sub_account_send` does not say whose mark a paid fee clears, so a fee for a
-                // new account still refuses the block here.
-                spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, None), unpaid, signer, &request)?
-                    .map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
+                // As for `spotSend`: a sender with the unpaid mark pays the fee for a
+                // new account from a quote token, and paying it clears the sender's mark.
+                let quote = state.quote_tokens.as_ref().map(|q| &q.status);
+                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, quote), unpaid, signer, &request)?;
+                if paid == Ok(true) {
+                    let from = if request.is_deposit { signer } else { request.account };
+                    state.l1_validators.unpaid.remove(&from);
+                }
+                paid.map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             // `0x2c1d590`
             Step::BigBlocks(on) => {
@@ -2252,6 +2257,32 @@ mod tests {
         let expected = [&expected[..], &[APPLIED, APPLIED, rejected(0x106), APPLIED]].concat();
         assert_eq!(stored(&mut ledgers, OWNER, START + 20, steps), expected);
         assert_eq!(totals(&ledgers), [Some(950_000_000), Some(50_000_000)]);
+    }
+
+    #[test]
+    fn an_unpaid_owner_pays_the_activation_fee_on_a_sub_account_spot_deposit() {
+        use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+        let mut ledgers = traded();
+        ledgers.spot.tokens = vec![SpotTokenSpec { name: "USDC".into(), sz_decimals: 2, wei_decimals: 8 }];
+        let balance = SpotBalance { total: 1_000_000_000, hold: 0, entry_ntl: 0 };
+        ledgers.spot.user_states.entry(OWNER).or_default().insert(0, balance);
+        let first = sub_account(0, START);
+        assert_eq!(stored(&mut ledgers, OWNER, START, [create("a")]), [ActionResult::SubAccountCreated(first)]);
+        // The owner was made by a deposit and has not paid for its first send yet.
+        ledgers.l1_validators.unpaid.insert(OWNER);
+        ledgers.quote_tokens = Some(QuoteTokenState { status: [(0, 0)].into(), ..Default::default() });
+        let send = Step::SubAccountSpotSend(spot_send::SubAccountSend {
+            account: first,
+            is_deposit: true,
+            token: "USDC".into(),
+            amount: "1".into(),
+        });
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, [send]), [APPLIED]);
+        // 1 USDC moves to the sub-account and 1 USDC pays the fee.
+        let totals = [OWNER, first].map(|who| ledgers.spot.user_states[&who].get(&0).map(|b| b.total));
+        assert_eq!(totals, [Some(800_000_000), Some(100_000_000)]);
+        assert_eq!(ledgers.spot.token_fees_collected.get(&0), Some(&100_000_000));
+        assert!(!ledgers.l1_validators.unpaid.contains(&OWNER));
     }
 
     /// `subAccounts` lists the rows of the owner, each with the clearinghouseState and
