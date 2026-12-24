@@ -190,6 +190,55 @@ class ReverseWord256DirectScanExtentTests(unittest.TestCase):
         self.assertEqual(bind.direct_scan(b'', {'address': 0, 'offset': 0, 'size': 0}), [])
 
 
+
+def _pinned_constants_refused_1345():
+    # OPS rebound substituted the instruction forms, START/END rebound
+    # moved the leaf extent, FDE/CIE rebound moved the unwind records,
+    # SHA/BODY_SHA rebound moved the identities; any name deleted passed
+    # unchecked.
+    import node115_reverse_word256 as mod
+    names = ('SHA', 'START', 'END', 'BODY_SHA', 'FDE', 'CIE', 'OPS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(0, bytes(range(32)))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.OPS = []
+        try:
+            refused()
+        finally:
+            mod.OPS = saved['OPS']
+        del mod.SHA
+        try:
+            refused()
+        finally:
+            mod.SHA = saved['SHA']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(0, bytes(range(32))) == {
+        'count': 1, 'cursor_delta': 32,
+        'slot': bytes(range(31, -1, -1)), 'rax': 0}
+    assert mod.model(1024, bytes(32)) == {
+        'count': 1024, 'cursor_delta': 0, 'slot': None,
+        'rax': 0x42D}
+    assert len(mod.OPS) > 0
+
+
+class PinnedConstantsRefused1345(unittest.TestCase):
+    def test_pinned_constants_refused_1345(self):
+        _pinned_constants_refused_1345()
+
 if __name__ == '__main__':
     unittest.main()
 
