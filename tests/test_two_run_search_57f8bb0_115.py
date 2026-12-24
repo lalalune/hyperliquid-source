@@ -224,5 +224,50 @@ def run_tests():
     print("%d checks pass" % len(CHECKS))
 
 
+
+
+import unittest as _unittest_1445
+def _pinned_constants_refused_1445():
+    # MASK rebound moved the qword width of every descriptor word,
+    # record key and the search key; the name deleted crashed raw.
+    import two_run_search_57f8bb0_115 as mod
+    names = ('MASK')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.two_run_search(3, 0, 3, [10, 20, 30], 20)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK = 0
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.two_run_search(3, 0, 3, [10, 20, 30], 20) == (0, 1)
+    assert mod.two_run_search(3, 0, 3, [10, 20, 30], 25) == (1, 2)
+    assert mod.two_run_search(0, 0, 0, [], 5) == (1, 0)
+
+
+class PinnedConstantsRefused1445(_unittest_1445.TestCase):
+    def test_pinned_constants_refused_1445(self):
+        _pinned_constants_refused_1445()
+
 if __name__ == "__main__":
     run_tests()
