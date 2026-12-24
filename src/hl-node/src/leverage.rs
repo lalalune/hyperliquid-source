@@ -37,7 +37,7 @@ const TAG_CROSS_MARGIN: u16 = 0x49;
 const TAG_ISOLATED_MARGIN: u16 = 0x4a;
 const TAG_TABLE_MARGIN: u16 = 0x52;
 const TAG_POSITION_TOO_LARGE: u16 = 0x53;
-/// The largest leverage of a margin table without tiers.
+/// The largest leverage to choose with a margin table without tiers.
 pub(crate) const MAX_WITHOUT_TIERS: u8 = 3;
 
 /// The fields of an `updateLeverage`.
@@ -221,10 +221,10 @@ pub(crate) fn available(
         let terms = if key == asset.0 { new } else { *terms.ok_or("a position without a leverage")? };
         let mut tables = MarginTableStore::new();
         if let Some(tiers) = house.margin.trade_tiers.get(&terms.table_id) {
-            // A table without tiers is the simple table of `MAX_WITHOUT_TIERS`,
-            // as in `update`; without it a custom table does not resolve.
+            // #115 stops where it needs the maintenance margin of a table
+            // without tiers (`0x38b55e4`), so that refuses the block.
             let table = if tiers.is_empty() {
-                MarginTable::simple(MAX_WITHOUT_TIERS)
+                Ok(MarginTable::default())
             } else {
                 MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin))
             };

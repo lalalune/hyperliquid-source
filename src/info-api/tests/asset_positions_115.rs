@@ -143,6 +143,8 @@ fn handler_reply(reply: &ClearinghouseStateReply, dex: &str) -> String {
     );
     snap.asset_positions
         .insert(OWNER, reply.asset_positions.clone());
+    snap.dex_clearinghouse_states
+        .insert("xyz".into(), [(OWNER, reply.clone())].into());
     let mut server = InfoApiServer::new(snap);
     let request = format!(
         r#"{{"type":"clearinghouseState","user":"0x{}","dex":"{dex}"}}"#,
