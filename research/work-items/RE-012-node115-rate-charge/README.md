@@ -66,6 +66,24 @@ second register. offline.log lists seventeen source and codegen-unit trials, and
 none of them reproduces it. After masking, every other instruction, the call order
 and the frame size (0x78) are equal.
 
+## Trials 2026-12-24 (negative)
+
+[trials/micro.py](trials/micro.py) compiles fourteen stand-alone forms of the update with rustc 1.95.0
+(--emit asm, opt-level 3, overflow checks). Every form that keeps the saturation gives one cmovb for
+the amount and one cmove for the request count; map_or and a u128 try_from give cmovne. Range
+facts on amount and limit (assert_unchecked) change nothing. No form gives the target's
+mov rax,r12; cmovb rax,rbp; cmovae rax,r12.
+
+[trials/variants.py](trials/variants.py) rebuilds this probe with one change at a time. Two new rows
+beside the earlier source forms:
+
+- RateBuckets generic over the key and instantiated for IpAddr: 845 bytes, same ten differing lines.
+- charge internal with three direct callers that pass the target's arguments ((end - start + 1, 10000),
+  (1, 1000), (1, 1)): 820 bytes. Interprocedural constants shorten the limit conversion to f64, which the
+  node keeps in full, so the node's callers did not propagate these constants into charge.
+
+Raw output: [trials/offline.log](trials/offline.log). The double cmov is still unexplained.
+
 ## Unknowns and next step
 
 - The source form or build setting behind the double cmov. The next things to try
