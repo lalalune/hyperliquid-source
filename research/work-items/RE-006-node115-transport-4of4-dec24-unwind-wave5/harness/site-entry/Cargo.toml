@@ -1,0 +1,32 @@
+# The root of RE-012-i3911-rwlock-delay-entry with every registry package replaced by a crate of this repository.
+# verify.py copies this folder, sets @ROOT@ and writes lib.rs.
+[workspace]
+
+[package]
+name = "rwlock-delay-entry-115"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+parking_lot = "=0.12.3"
+rustc-hash = "=2.1.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+
+[patch.crates-io]
+cfg-if = { path = "@ROOT@/src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "@ROOT@/src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "@ROOT@/src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "@ROOT@/src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "@ROOT@/src/net-utils/vendor/parking_lot_core-0.9.12" }
+rustc-hash = { path = "@ROOT@/src/node115-base/vendor/rustc-hash-2.1.0" }
+scopeguard = { path = "@ROOT@/src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "@ROOT@/src/net-utils/vendor/smallvec-1.16.6" }

@@ -1,0 +1,79 @@
+# The root of RE-012-node115-registry-keys with every registry package replaced by a crate of this repository.
+# verify.py copies this folder with src/net-utils/src and sets @ROOT@.
+[workspace]
+
+[package]
+name = "getters"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "getters"
+path = "main.rs"
+
+[features]
+default = ["tcp-reports"]
+tcp-reports = []
+
+[dependencies]
+node115-packed-word-step = { path = "@ROOT@/src/node115-packed-word-step" }
+global-constants = { path = "@ROOT@/src/global-constants" }
+anyhow = "=1.0.86"
+serde = "=1.0.228"
+serde_json = "=1.0.152"
+rand = "=0.8.5"
+chrono = { path = "@ROOT@/src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now", "serde"] }
+node115-base = { path = "@ROOT@/src/node115-base" }
+node115-tcp-frame-plan = { path = "@ROOT@/src/node115-tcp-frame-plan" }
+parking_lot = "=0.12.3"
+net-utils = { path = "@ROOT@/src/net-utils", features = ["async-tcp"] }
+tokio = { version = "=1.52.3", features = ["time", "net", "io-util", "rt-multi-thread"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+anyhow = { path = "@ROOT@/src/node115-base/vendor/anyhow-1.0.86" }
+bitflags = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+bytes = { path = "@ROOT@/src/net-utils/vendor/bytes-1.12.2" }
+cc = { path = "@ROOT@/src/node115-db/vendor/cc-1.13.0" }
+cfg-if = { path = "@ROOT@/src/net-utils/vendor/cfg-if-1.0.5" }
+find-msvc-tools = { path = "@ROOT@/src/node115-db/vendor/find-msvc-tools-0.1.17" }
+getrandom = { path = "@ROOT@/src/net-utils/vendor/getrandom-0.2.17" }
+itoa = { path = "@ROOT@/src/node-runtime/vendor/itoa-1.0.19" }
+libc = { path = "@ROOT@/src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "@ROOT@/src/net-utils/vendor/lock_api-0.4.14" }
+memchr = { path = "@ROOT@/src/node115-db/vendor/memchr-2.8.4" }
+mio = { path = "@ROOT@/src/net-utils/vendor/mio-1.2.5" }
+parking_lot = { path = "@ROOT@/src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "@ROOT@/src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "@ROOT@/src/net-utils/vendor/pin-project-lite-0.2.19" }
+ppv-lite86 = { path = "@ROOT@/src/net-utils/vendor/ppv-lite86-0.2.21" }
+proc-macro2 = { path = "@ROOT@/src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "@ROOT@/src/node-runtime/vendor/quote-1.0.47" }
+rand = { path = "@ROOT@/src/net-utils/vendor/rand-0.8.5" }
+rand_chacha = { path = "@ROOT@/src/net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "@ROOT@/src/net-utils/vendor/rand_core-0.6.4" }
+scopeguard = { path = "@ROOT@/src/net-utils/vendor/scopeguard-1.2.0" }
+serde = { path = "@ROOT@/src/node115-db/vendor/serde-1.0.228" }
+serde_core = { path = "@ROOT@/src/node115-db/vendor/serde_core-1.0.228" }
+serde_derive = { path = "@ROOT@/src/node115-db/vendor/serde_derive-1.0.228" }
+serde_json = { path = "@ROOT@/src/global-constants/vendor/serde_json-1.0.152" }
+shlex = { path = "@ROOT@/src/node115-consensus/vendor/shlex-2.0.1" }
+smallvec = { path = "@ROOT@/src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "@ROOT@/src/net-utils/vendor/socket2-0.6.5" }
+syn = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+tikv-jemalloc-sys = { path = "@ROOT@/research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "@ROOT@/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "@ROOT@/src/node115-db/vendor/tokio-1.52.3" }
+unicode-ident = { path = "@ROOT@/src/node-runtime/vendor/unicode-ident-1.0.27" }
+windows-link = { path = "@ROOT@/research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-link" }
+windows-sys = { path = "@ROOT@/research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-sys" }
+zerocopy = { path = "@ROOT@/src/net-utils/vendor/zerocopy-0.8.66" }
+zmij = { path = "@ROOT@/src/node-runtime/vendor/zmij-1.0.23" }
+autocfg = { path = "@ROOT@/src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "@ROOT@/src/node-runtime/vendor/num-traits-0.2.19" }
