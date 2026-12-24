@@ -8,17 +8,17 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,726,820 | 6,424 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,728,054 | 6,425 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 103,072 | 131 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 141,904 | 245 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 330,501 | 730 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 526,527 | 781 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 331,103 | 731 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 527,140 | 782 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,050,210 | 2,372 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,690,337 | 4,600 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 704,412 | 707 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,942,302 | 1,144 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,033,324 | 1,620 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,040,654 | 1,624 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 736,424 | 952 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,017,676 | 983 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 435,432 | 416 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15571 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15579 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,990,296/83,719,936 | 90.76726% |
-| Target .text bytes raw-equal | 72,684,192/83,719,936 | 86.81826% |
-| Target .text bytes relocation-qualified | 75,905,793/83,719,936 | 90.66633% |
-| Non-.text file-backed bytes compared | 15,433,056/22,176,096 | 69.59321% |
-| Non-.text file-backed bytes raw-equal | 15,433,056/22,176,096 | 69.59321% |
-| Whole-ELF bytes compared | 91,423,352/105,896,032 | 86.33312% |
-| Whole-ELF bytes raw-equal | 88,117,248/105,896,032 | 83.21110% |
-| First-party .text bytes compared | 23,305,688/83,719,936 | 27.83768% |
-| Indexed unwind starts with a comparison window at the same address | 132,820/135,313 | 98.15760% |
+| Target .text bytes compared | 76,000,075/83,719,936 | 90.77895% |
+| Target .text bytes raw-equal | 72,693,508/83,719,936 | 86.82939% |
+| Target .text bytes relocation-qualified | 75,915,572/83,719,936 | 90.67801% |
+| Non-.text file-backed bytes compared | 15,437,122/22,176,096 | 69.61154% |
+| Non-.text file-backed bytes raw-equal | 15,437,122/22,176,096 | 69.61154% |
+| Whole-ELF bytes compared | 91,437,197/105,896,032 | 86.34620% |
+| Whole-ELF bytes raw-equal | 88,130,630/105,896,032 | 83.22373% |
+| First-party .text bytes compared | 23,315,467/83,719,936 | 27.84936% |
+| Indexed unwind starts with a comparison window at the same address | 132,827/135,313 | 98.16278% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,443/15,571 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,451/15,579 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -117,7 +117,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: FeeTracker register or modify a referral code | fees | 3,707 | 3,697 | Unmatched; no aligned-byte comparison |
 | node115: FeeTracker perpetual quote including trial, builder and referral | fees | 2,773 | 2,757 | Unmatched; no aligned-byte comparison |
 | node115: FeeTracker spot quote and prior-rate branch | fees | 3,344 | 3,346 | Unmatched; no aligned-byte comparison |
-| node115: L1Map CValidator to ValidatorState MessagePack map visitor (0x2789b10) | foundation | 1,234 | 1,218 | Unmatched; no aligned-byte comparison |
 | node115: Startup file line count using the command output wrapper | foundation | 1,083 | 1,093 | Unmatched; no aligned-byte comparison |
 | node115: base build_mode argument summary (LazyLock initializer, base/src/build_mode.rs), unmatched extent-mismatch candidate (0x1568de0) | foundation | 2,364 | 2,399 | Unmatched; no aligned-byte comparison |
 | node115: base latency observer record (Sample and Stats JSON line writers, daily rotation), unmatched extent-mismatch candidate (0x1547530) | foundation | 5,747 | 4,887 | Unmatched; no aligned-byte comparison |
@@ -179,11 +178,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,990,296/83,719,936 bytes (90.76726%). Raw-equal positions: 72,684,192/83,719,936 (86.81826%). Whole ELF reproduced: no.
+Compared .text: 76,000,075/83,719,936 bytes (90.77895%). Raw-equal positions: 72,693,508/83,719,936 (86.82939%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 15,433,056/22,176,096 bytes (69.59321%). Raw-equal positions: 15,433,056/22,176,096 (69.59321%).
+Compared non-.text file-backed data: 15,437,122/22,176,096 bytes (69.61154%). Raw-equal positions: 15,437,122/22,176,096 (69.61154%).
 
-Of 135,313 node #115 unwind-index entries, 132,820 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,827 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127806,6 +127805,13 @@ Of 135,313 node #115 unwind-index entries, 132,820 start at the address of a com
 | [rayon 1.10.0 bridge_producer_consumer::helper<vec::DrainProducer<u64>, FilterMapConsumer<ListVecConsumer, F>>, funding mark closure inlined](../research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect/records.json) | `0x5b39440..0x5b399e6` | vendored-crate rebuild | 1,377/1,446 (95.23%) |
 | [rayon 1.10.0 bridge_producer_consumer::helper over IndexMap keys (0x60-byte rows): filter of 20-byte account keys, predicate inlined](../research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json) | `0x5b36980..0x5b36e48` | vendored-crate rebuild | 1,146/1,224 (93.63%) |
 | [rayon 1.10.0 bridge_producer_consumer::helper over IndexMap keys (0x60-byte rows): filter of 20-byte account keys, predicate inlined](../research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json) | `0x5b36e50..0x5b37318` | vendored-crate rebuild | 1,146/1,224 (93.63%) |
+| [L1Map<CValidator, ValidatorState> MessagePack map visitor (0x2789b10)](../research/work-items/RE-001-i3906-foundation-dec24-wave2/records.json) | `0x2789b10..0x2789fe2` | first-party clean-room rebuild | 1,151/1,234 (93.27%) |
+| [TWAP market sweep, user looked up in place (0x2d31e50)](../research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json) | `0x2d31e50..0x2d32498` | first-party clean-room rebuild | 1,560/1,608 (97.01%) |
+| [TWAP market sweep, user looked up in place (0x2d324a0)](../research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json) | `0x2d324a0..0x2d32ae8` | first-party clean-room rebuild | 1,560/1,608 (97.01%) |
+| [Consensus bounded insertion-order set of 32-byte keys, insert over L1Map (0x2cad330)](../research/work-items/RE-001-i3906-foundation-dec24-wave4/records.json) | `0x2cad330..0x2cad58a` | first-party clean-room rebuild | 569/602 (94.52%) |
+| [load hyperliquid_data/node_config.json into a file watcher without a fallback (0x2c7ee90)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave11/records.json) | `0x2c7ee90..0x2c7f0f5` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 533/613 (86.95%) |
+| [TWAP tracker, start of a perpetual TWAP: event, due queue, running orders (0x2d2d960)](../research/work-items/RE-001-i3906-foundation-dec24-wave5/records.json) | `0x2d2d960..0x2d2e169` | first-party clean-room rebuild | 1,972/2,057 (95.87%) |
+| [TWAP tracker, start of a spot TWAP: event, due queue, running orders (0x2d2e170)](../research/work-items/RE-001-i3906-foundation-dec24-wave5/records.json) | `0x2d2e170..0x2d2e979` | first-party clean-room rebuild | 1,971/2,057 (95.82%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -203628,6 +203634,70 @@ Of 135,313 node #115 unwind-index entries, 132,820 start at the address of a com
 | [net_utils literal for 0x59f73d0 0x5ab2e60](../research/work-items/RE-012-node115-transport-literal-rodata/records.json) | `.rodata` | `0x93c582..0x93c599` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
 | [net_utils literal for 0x5a5e290 0x5ab3b90](../research/work-items/RE-012-node115-transport-literal-rodata/records.json) | `.rodata` | `0x93c599..0x93c5a2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
 | [net_utils literal for 0x5ab5be0](../research/work-items/RE-012-node115-transport-literal-rodata/records.json) | `.rodata` | `0x93c5ec..0x93c5f5` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [bytes named by 0x4774c50+0x163: '\x08[error] \xc0\x0b @@ [self: \xc0\x0c] @ [stack: \xc0\x10] n_occurrences=\xc0\x01\n'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x432670..0x4326aa` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 58/58 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x143c: '\x0clu::timeout \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4326d0..0x4326e3` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 19/19 (100.00%) | 0 |
+| [bytes named by 0x15041b0+0x33: '\x16serde_json::from_str: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x434554..0x434571` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 29/29 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x765: '\xc0\x10 @@ [n_retries: \xc0\x01]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x434a4e..0x434a64` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 22/22 (100.00%) | 0 |
+| [bytes named by 0x47721f0+0x63: '\x11profiled_rw_lock/\xc0\t/acquire_\xc0\x04_all'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x434d59..0x434d7d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 36/36 (100.00%) | 0 |
+| [bytes named by 0x1504280+0x2f: '\x10rmp_from_slice: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x438861..0x438878` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x47710e0+0x1c0: '\x0fprofiled_mutex/\xc0\x0c/acquire_all'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x438af2..0x438b11` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 31/31 (100.00%) | 0 |
+| [bytes named by 0x26a4140+0x34: '\x10read_to_string: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43aa89..0x43aaa0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x5ab25f0+0x1e: '-TcpClient::read_bincode_response decode err: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43b14b..0x43b17b` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 0 |
+| [bytes named by 0x47710e0+0xc3: '\xc0\r_ip_semaphore'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43be6f..0x43be7f` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x26a40c0+0x34: '\x06read: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43dbe3..0x43dbf0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 13/13 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0xf8d: '\rrequest err: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x44045c..0x44046c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x418: '\x0crpc connect \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4422f7..0x442306` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 15/15 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0xc4a: '\x1dAsyncSleepRetry::retry desc=[\xc0\n] n_tries=\xc0\t failed: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4423df..0x442416` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 55/55 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x6f9: '%async_sleep_retry retries exhausted: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x444d45..0x444d6d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 40/40 (100.00%) | 0 |
+| [bytes named by 0x2b7a0b0+0x1e: '\x16TcpRead::bincode err: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x444d6d..0x444d86` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 25/25 (100.00%) | 0 |
+| [bytes named by 0x47735e0+0x5d: '\x0emissing file: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x446b15..0x446b26` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 17/17 (100.00%) | 0 |
+| [bytes named by 0x4771dc0+0x5b: ' blocked_writer/profiled_rw_lock/\xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4491ed..0x449210` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 35/35 (100.00%) | 0 |
+| [bytes named by 0x16eee50+0x2f: '\x0fprofiled_mutex/\xc0\t/compute/\xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x44c834..0x44c851` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 29/29 (100.00%) | 0 |
+| [bytes named by 0x4761d30+0x4f1: 'bucket_limit_mul'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x451970..0x451980` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x4770c90+0x1f6: '{\x14\xaeG\xe1z\x84?\x9a\x99\x99\x99\x99\x99\xa9?'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x453530..0x453540` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x4761d30+0x4fe: 't_mult_threshold'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4558d0..0x4558e0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x5ab3b90+0x134: 'could not resolve to any address'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x457be0..0x457c00` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 0 |
+| [bytes named by 0x47849c0+0xbc: '\x00\x00\x00\x00e\xcd\xcdA'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x458d50..0x458d58` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x47721f0+0xa1: '\x9a\x99\x99\x99\x99\x99\x99?'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x459818..0x459820` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x4770c30+0x11: 'read'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x459f8c..0x459f90` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 4/4 (100.00%) | 0 |
+| [jump table named by 0x1504280+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4656c0..0x4656dc` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x2600090+0x67: '[...]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x5f2605..0x5f260a` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 5/5 (100.00%) | 0 |
+| [jump table named by 0x26a4020+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x5f2efc..0x5f2f18` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [jump table named by 0x2b69d20+0x7b: 92 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604b48..0x604ba4` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 92/92 (100.00%) | 0 |
+| [jump table named by 0x2b780d0+0x1b: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604bf0..0x604c10` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 0 |
+| [jump table named by 0x2b782e0+0x26: 52 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604c10..0x604c44` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 52/52 (100.00%) | 0 |
+| [jump table named by 0x2b79e30+0x1e: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604c9c..0x604cac` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [jump table named by 0x2b7a140+0x12: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604cac..0x604cbc` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x2b69d20+0xeed: 'called `Result::unwrap()` on an `Err` value'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x605542..0x60556d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 43/43 (100.00%) | 0 |
+| [bytes named by 0x2b69d20+0x8f9: 'send gossip rpc request'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x605abe..0x605ad5` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x2b782e0+0x197: '`Ready` polled after completion'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x606cdc..0x606cfb` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 31/31 (100.00%) | 0 |
+| [jump table named by 0x422eac0+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7c780c..0x7c7828` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [jump table named by 0x4761d30+0x89: 1872 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e0af0..0x7e1240` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 1,872/1,872 (100.00%) | 0 |
+| [bytes named by 0x4770c30+0xa: 'write'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e1442..0x7e1447` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 5/5 (100.00%) | 0 |
+| [jump table named by 0x4773910+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e146c..0x7e1488` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x47735e0+0x143: 'rmp'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e15be..0x7e15c1` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 3/3 (100.00%) | 0 |
+| [bytes named by 0x4774c50+0xdb: 'unexpected rayon thread index'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e15c1..0x7e15de` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 29/29 (100.00%) | 0 |
+| [jump table named by 0x50dd570+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x91a3c8..0x91a3e4` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x50dd140+0x143: 'rmp'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x91c30a..0x91c30d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 3/3 (100.00%) | 0 |
+| [bytes named by 0x5829720+0x67: '[...]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x9365e2..0x9365e7` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 5/5 (100.00%) | 0 |
+| [jump table named by 0x5a6a640+0x32: 140 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x939680..0x93970c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 140/140 (100.00%) | 0 |
+| [jump table named by 0x5ab3a50+0x15: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x939fd8..0x939fe8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [jump table named by 0x5ab3b90+0x28: 68 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x939fe8..0x93a02c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 68/68 (100.00%) | 0 |
+| [jump table named by 0x5ab6ce0+0x15: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93a0f8..0x93a108` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x1698: 'called `Result::unwrap()` on an `Err` value'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93a9f7..0x93aa22` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 43/43 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x67: 'gossip_rpc_request'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93af2a..0x93af3c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 18/18 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0xe28: 'send gossip rpc request'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93af3c..0x93af53` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x5ab6df0+0x3dd: 'Cannot block the current thread from within a runtime. This '](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93bcc0..0x93bd78` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 184/184 (100.00%) | 0 |
+| [bytes named by 0x5ab3b90+0x1b7: '`Ready` polled after completion'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93c522..0x93c541` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 31/31 (100.00%) | 0 |
+| [pointers named by 0x2600090+0x26: 48 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6433888..0x64338b8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 24 |
+| [pointers named by 0x2b69d20+0xef4: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6447368..0x6447388` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 16 |
+| [pointers named by 0x47710e0+0x3c6: 48 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6496578..0x64965a8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 32 |
+| [pointers named by 0x47710e0+0x2a4: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64965a8..0x64965c8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
+| [pointers named by 0x4781450+0x269: 40 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6497340..0x6497368` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 40/40 (100.00%) | 16 |
+| [pointers named by 0x4781450+0x2c8: 40 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6497368..0x6497390` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 40/40 (100.00%) | 16 |
+| [pointers named by 0x5829720+0x26: 48 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b0ec0..0x64b0ef0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 24 |
+| [pointers named by 0x5ab6df0+0x423: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b8378..0x64b8398` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
+| [pointers named by 0x5a6a640+0x169f: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b83b8..0x64b83d8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 16 |
 | [1 FDEs from function 0x14528e0](../research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv) | `.eh_frame` | `0xcaa66c..0xcaa6b8` | Rebuilt unwind records, link fields computed | 76/76 (100.00%) | 0 |
 | [1 FDEs from function 0x16b9760](../research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv) | `.eh_frame` | `0xcc600c..0xcc6020` | Rebuilt unwind records, link fields computed | 20/20 (100.00%) | 0 |
 | [1 FDEs from function 0x16c1740](../research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv) | `.eh_frame` | `0xcc699c..0xcc69d0` | Rebuilt unwind records, link fields computed | 52/52 (100.00%) | 0 |
@@ -203994,6 +204064,15 @@ Of 135,313 node #115 unwind-index entries, 132,820 start at the address of a com
 | [jump table of 0x16940b0 (node115-fp-w6-storage-16940b0, 5 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x47b390..0x47b3a4` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 20/20 (100.00%) | 0 |
 | [jump table of 0x2f96fe0 (node115-storage-account-visitor-2f96fe0, 9 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x654650..0x654674` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 36/36 (100.00%) | 0 |
 | [jump table of 0x1fba100 (alt-state-type-1fba100, 47 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x5d9214..0x5d92d0` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 188/188 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0x106: 'tttttttttttttttt'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x452340..0x452350` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0xfe: 'cccccccccccccccc'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4566b0..0x4566c0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x1696db0+0x27: 'Exchange'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4595c0..0x4595c8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x1696db0+0x3c: 'EvmState'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x459a58..0x459a60` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0xcb: 'checkpoint'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x47b3d8..0x47b3e2` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 10/10 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0x1a9: 'OwnedDbDir'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x47b3e2..0x47b3ec` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 10/10 (100.00%) | 0 |
+| [bytes named by 0x1696db0+0x12: 'Rpc'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x47b428..0x47b42b` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 3/3 (100.00%) | 0 |
+| [bytes named by 0x57c42d0+0xd4: 'a Display implementation returned an error unexpectedly'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x936246..0x93627d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 55/55 (100.00%) | 0 |
+| [pointers named by 0x57c42d0+0xdb: 32 bytes](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b0c30..0x64b0c50` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
 | [&str "struct DelayedAction with 6 elements", serde invalid-length message (0x641d3c0)](../research/work-items/RE-011-i3912-action-wire-expected-strs/records.json) | `.data.rel.ro` | `0x641d3c0..0x641d3d0` | Rust 1.95.0 probe: the promoted constant of a &"text" expression; text addend from #115 .rela.dyn | 16/16 (100.00%) | 8 |
 | [&str "struct GasAuctionChangeParams with 4 elements", serde invalid-length message (0x641efa0)](../research/work-items/RE-011-i3912-action-wire-expected-strs/records.json) | `.data.rel.ro` | `0x641efa0..0x641efb0` | Rust 1.95.0 probe: the promoted constant of a &"text" expression; text addend from #115 .rela.dyn | 16/16 (100.00%) | 8 |
 | [&str "struct SettleOutcomeArgs with 5 elements", serde invalid-length message (0x641efb0)](../research/work-items/RE-011-i3912-action-wire-expected-strs/records.json) | `.data.rel.ro` | `0x641efb0..0x641efc0` | Rust 1.95.0 probe: the promoted constant of a &"text" expression; text addend from #115 .rela.dyn | 16/16 (100.00%) | 8 |
