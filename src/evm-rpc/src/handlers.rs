@@ -2162,9 +2162,25 @@ pub fn admit_log_filter(
     head: u64,
     block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
 ) -> Result<LogAdmission, RpcError> {
-    let JsonVal::Object(_) = filter else {
+    let JsonVal::Object(fields) = filter else {
         return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
     };
+    // The #115 filter visitor is a struct visitor: a repeated known field is a
+    // duplicate-field decode error, like the named-parameter, fee-history and
+    // storage readers in this file. Without this check `get_field` silently
+    // keeps the last value, so a filter carrying two `address`/`fromBlock`
+    // members returns logs for the second one instead of -32602. Unknown
+    // members stay ignored, as the struct visitor skips them.
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for (name, _) in fields {
+        if matches!(
+            name.as_str(),
+            "fromBlock" | "toBlock" | "address" | "topics" | "blockHash"
+        ) && !seen.insert(name.as_str())
+        {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
+    }
     // Each position is a hash set in #115, so the limits count distinct values.
     let mut addrs: BTreeSet<[u8; 20]> = BTreeSet::new();
     if let Some(addr_v) = filter.get_field("address") {
