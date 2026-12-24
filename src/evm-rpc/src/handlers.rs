@@ -640,6 +640,15 @@ impl EvmRpcServer {
             && matches!(supplied, Some(JsonVal::Object(_)))
         {
             self.handle_storage_named(supplied.unwrap())
+        } else if let (
+            Ok(name @ ("eth_getBlockByNumber"
+                | "eth_getBlockByHash"
+                | "eth_getTransactionByBlockNumberAndIndex"
+                | "eth_getTransactionByBlockHashAndIndex")),
+            Some(JsonVal::Object(fields)),
+        ) = (&method, supplied)
+        {
+            self.handle_block_pair_named(name, fields)
         } else {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
@@ -707,15 +716,17 @@ impl EvmRpcServer {
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
-                    let key = match canonical_method {
-                        "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
+                    let keys: &[&str] = match canonical_method {
+                        "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => &["number"],
                         // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
                         "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
-                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
-                        "eth_getLogs" => "filter",
+                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => &["hash"],
+                        "eth_getLogs" => &["filter"],
+                        // 0x1e64540: both spellings are one field.
+                        "eth_getBlockReceipts" => &["block_id", "blockId"],
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
                     };
-                    let mut values = fields.iter().filter(|(name, _)| name == key);
+                    let mut values = fields.iter().filter(|(name, _)| keys.contains(&name.as_str()));
                     match (values.next(), values.next()) {
                         (Some((_, value)), None) => std::slice::from_ref(value),
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
@@ -980,7 +991,10 @@ impl EvmRpcServer {
                 })
             }
             "eth_getTransactionByBlockHashAndIndex" => {
-                let hash = parse_hash32_param(params.first())?;
+                // The outer poll decodes this hash through 0x2d0fc60, the same
+                // entry as the single-hash methods, so a 32-byte array hash is
+                // accepted here too, not only the hex-string form.
+                let hash = parse_single_hash_param(params.first())?;
                 let idx = params
                     .get(1)
                     .and_then(JsonVal::as_u64_strict)
@@ -1134,6 +1148,36 @@ impl EvmRpcServer {
         }
         let value = self.backend.state.storage_peek(&address, &slot);
         Ok(json_quote(&encode_0x_bytes(&value)))
+    }
+
+    /// Named parameters of the reads with two fields. The #115 readers are `0x1f8bba0`
+    /// (`number`, `full`), `0x1f4cb80` (`hash`, `full`), `0x1ebbd40` (`number`, `index`) and
+    /// `0x1f1ee60` (`hash`, `index`). Both fields are required and may not repeat, and other
+    /// keys are skipped. The typed positional read checks the values.
+    fn handle_block_pair_named(
+        &mut self,
+        method: &str,
+        fields: &[(String, JsonVal)],
+    ) -> Result<String, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let keys = match method {
+            "eth_getBlockByNumber" => ["number", "full"],
+            "eth_getBlockByHash" => ["hash", "full"],
+            "eth_getTransactionByBlockNumberAndIndex" => ["number", "index"],
+            _ => ["hash", "index"],
+        };
+        let mut values = [None, None];
+        for (name, value) in fields {
+            if let Some(slot) = keys.iter().position(|key| key == name) {
+                if values[slot].replace(value).is_some() {
+                    return Err(invalid());
+                }
+            }
+        }
+        let [Some(selector), Some(second)] = values else {
+            return Err(invalid());
+        };
+        self.dispatch_method(method, &[selector.clone(), second.clone()])
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
