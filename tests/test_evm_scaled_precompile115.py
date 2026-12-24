@@ -489,5 +489,55 @@ class ModelScaled09ExactPayloadTests(_ut.TestCase):
         self.assertEqual(model(0, bytes(212), 10), ("length", None))
 
 
+
+def _pinned_constants_refused_1115():
+    # U64_MAX rebound saturated scaled costs at another cap, ADDR09
+    # rebound bound another selector record, FUNCTIONS/RIP/RELA_SLOTS
+    # rebound attested other driver and relocation sites, TARGET_SHA256
+    # rebound moved the identity gate; any name deleted crashed raw. The
+    # names could be rebound or deleted unchecked.
+    import evm_scaled_precompile115 as mod
+    names = ('TARGET_SHA256', 'ADDR09', 'U64_MAX', 'FUNCTIONS', 'RIP',
+             'RELA_SLOTS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.saturating_scale(3, 10)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FUNCTIONS = {}
+        try:
+            refused()
+        finally:
+            mod.FUNCTIONS = saved['FUNCTIONS']
+        del mod.U64_MAX
+        try:
+            refused()
+        finally:
+            mod.U64_MAX = saved['U64_MAX']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.saturating_scale(3, 10) == 30
+    assert mod.saturating_scale(100, 10) == 1000
+    assert mod.saturating_scale(mod.U64_MAX, 2) == mod.U64_MAX
+    assert mod.model_scaled_09(100, bytes(213), 10) == ('success', 0)
+    assert mod.ADDR09 == bytes(19) + b'\x09'
+    assert mod.RELA_SLOTS[0] == 0x64e6e10
+
+
+class PinnedConstantsRefused1115(unittest.TestCase):
+    def test_pinned_constants_refused_1115(self):
+        _pinned_constants_refused_1115()
+
 if __name__ == '__main__':
     unittest.main()
