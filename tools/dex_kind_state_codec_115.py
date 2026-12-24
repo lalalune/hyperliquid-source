@@ -89,12 +89,55 @@ PATTERN = 0x1111_1111_1111_1111
 ERR = (0x0e10_0000_0000_00a1, 0x0e20_0000_0000_00a2, 0x0e30_0000_0000_00a3)
 ERR_KEY = (0x0e40_0000_0000_00b1, 0x0e50_0000_0000_00b2)
 
+def _pinned(name, expected):
+    # MASK is the u64 mask, NAMES the Main/Hip3
+    # variant names in tag order, MAIN_KEYS/
+    # HIP3_KEYS the field keys the serializers
+    # write, PREFIX_KEY the b'moh' prefix key,
+    # NICHE_MAIN the first word selecting Main,
+    # NONE_90 the absent +0x90 word, OK_WORD/
+    # PATTERN the success result words and
+    # ERR/ERR_KEY the failure result words:
+    # rebound, deleted or mutated, a word
+    # wrapped at another width, the variant tag
+    # or a written key spelled another way, the
+    # other variant was selected, an absent
+    # field read present (or the reverse), or
+    # the result words spelled another outcome.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 18446744073709551615)
+    _pinned('NAMES', (b'Main', b'Hip3'))
+    _pinned('MAIN_KEYS', {'f1': b'asset_to_recent_oi',
+ 'f2': b'override_max_oi_per_second',
+ 'f3': b'reset_recent_oi_bucket_guard',
+ 'f4': b'assets_at_open_interest_cap'})
+    _pinned('HIP3_KEYS', {'limits': b'limits',
+ 'schema': b'schema',
+ 'state': b'state',
+ 'o30': b'hip3_backstop_liquidator_state',
+ 'o90': b'ss',
+ 'o78': b'df'})
+    _pinned('PREFIX_KEY', b'moh')
+    _pinned('NICHE_MAIN', 9223372036854775808)
+    _pinned('NONE_90', 9223372036854775809)
+    _pinned('OK_WORD', 9223372036854775812)
+    _pinned('PATTERN', 1229782938247303441)
+    _pinned('ERR', (1013309916158361761, 1017813515785732258, 1022317115413102755))
+    _pinned('ERR_KEY', (1026820715040473265, 1031324314667843762))
+
+
+
 
 class Reject(Exception):
     pass
 
 
 def u64(x):
+    _pinned_constants()
     if type(x) is not int:
         raise ValueError('u64 requires exact int operand')
     return x & MASK
@@ -630,6 +673,7 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
     (appended bytes, call log, final length, three result words).
     `variant` overrides the decision rules for negative controls.
     """
+    _pinned_constants()
     if type(copy) is not dict or type(flag) is not int or type(value) is not dict \
             or type(cap) is not int or type(length) is not int \
             or (fail_at is not None and type(fail_at) is not int) \
@@ -715,6 +759,7 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
 
 
 def recon_classify(text):
+    _pinned_constants()
     if type(text) is not bytes:
         raise ValueError('recon_classify requires exact bytes text')
     return NAMES.index(text) if text in NAMES else None
