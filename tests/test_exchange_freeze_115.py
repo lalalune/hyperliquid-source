@@ -191,5 +191,52 @@ class MemoryOperandTests(unittest.TestCase):
         self.assertEqual(machine.mem, {})
 
 
+
+def _pinned_constants_refused_1245():
+    # CASES rebound moved lane extents, tag/extra offsets and
+    # cold/sentinel/prepare/skip sites, SHA rebound moved the identity;
+    # either name deleted passed unchecked.
+    import exchange_freeze_115 as mod
+    names = ('SHA', 'CASES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(0, 2, None, 10000, None, 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.CASES = ()
+        try:
+            refused()
+        finally:
+            mod.CASES = saved['CASES']
+        del mod.SHA
+        try:
+            refused()
+        finally:
+            mod.SHA = saved['SHA']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(0, 2, None, 10000, None, 0) == 'R'
+    assert mod.model(0, 0, 1, 10001, 10001, 0) == 'P\t1\t1'
+    assert mod.model(0, 0, 0, 1000, (1 << 64) - 1, 0) == 'K'
+    assert len(mod.CASES) == 3
+    assert mod.CASES[0]['tag'] == 0x10e8
+    assert mod.CASES[2]['extra'] == 0x4538
+
+
+class PinnedConstantsRefused1245(unittest.TestCase):
+    def test_pinned_constants_refused_1245(self):
+        _pinned_constants_refused_1245()
+
 if __name__ == '__main__':
     unittest.main()
