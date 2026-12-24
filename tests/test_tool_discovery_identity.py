@@ -130,6 +130,30 @@ class ProbeIdentityTests(unittest.TestCase):
                     probe('llvm-objdump', [str(impostor), '--version'])['available'],
                     banner)
 
+    def test_java_picked_up_options_lines_do_not_hide_the_version(self):
+        # A JVM with JAVA_TOOL_OPTIONS/_JAVA_OPTIONS/JDK_JAVA_OPTIONS
+        # set prints "Picked up ..._OPTIONS: ..." on stderr before
+        # its version; that working java must still be available,
+        # with the version line (not the announcement) reported.
+        with tempfile.TemporaryDirectory() as directory:
+            java = stage_tool(
+                directory, 'java',
+                '#!/bin/sh\n'
+                'echo \'Picked up JAVA_TOOL_OPTIONS: -Xmx512m\' >&2\n'
+                'echo \'Picked up _JAVA_OPTIONS: -Xms256m\' >&2\n'
+                'echo \'NOTE: Picked up JDK_JAVA_OPTIONS: --add-opens=x\' >&2\n'
+                'echo \'openjdk version "21.0.3" 2024-04-16\' >&2\n')
+            result = probe('java', [str(java), '-version'])
+            self.assertTrue(result['available'])
+            self.assertEqual(result['version'],
+                             'openjdk version "21.0.3" 2024-04-16')
+            impostor = stage_tool(
+                directory, 'java2',
+                '#!/bin/sh\n'
+                'echo \'Picked up JAVA_TOOL_OPTIONS: -Xmx512m\' >&2\n'
+                'echo \'banana\' >&2\n')
+            self.assertFalse(probe('java', [str(impostor), '-version'])['available'])
+
     def test_rustup_must_answer_as_the_requested_rustc(self):
         with tempfile.TemporaryDirectory() as directory:
             tool = echo_tool(directory, 'rustc', 'rustc 1.95.0 (59807616e 2025-04-14)')
