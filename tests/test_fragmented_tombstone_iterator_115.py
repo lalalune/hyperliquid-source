@@ -500,6 +500,24 @@ def main():
     check(it13c.key_cache_is_heap(), "a 20-byte start key makes the cache heap-allocated")
     trace_c = it13c.destroy()
     check("free_key_cache_heap" in trace_c, "D1 frees the heap key cache")
+    # key() clears only the size (0x5eba9e0) and first byte (0x5eba9f4), so a
+    # short key rebuilt after a long one still lives in the heap buffer, and
+    # the destructor frees on data pointer != inline buffer (0x5f32a39).
+    mixed_fl = make_list([(b"a" * 20, b"b", 0, 1), (b"c", b"d", 1, 2)], [30, 20])
+    for delete_self in (False, True):
+        it13d = m.FragmentedRangeTombstoneIterator(mixed_fl, bw, 100)
+        it13d.seek_to_first()
+        it13d.key()
+        it13d.next()
+        check(len(it13d.key()) == 9, "the second cached key fits the inline buffer")
+        check(it13d.key_cache_is_heap(), "a shorter key keeps the heap buffer")
+        check("free_key_cache_heap" in it13d.destroy(delete_self=delete_self),
+              "the destructor frees the retained heap buffer")
+    it13e = m.FragmentedRangeTombstoneIterator(mixed_fl, bw, 100)
+    it13e.seek_to_last()
+    it13e.key()
+    check("free_key_cache_heap" not in it13e.destroy(),
+          "a cache that only held a short key is never freed")
 
     # -- null-qword pointer spellings ----------------------------------------------
     for cache in (False, True):
