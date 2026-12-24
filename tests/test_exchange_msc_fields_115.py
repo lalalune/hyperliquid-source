@@ -155,5 +155,59 @@ class ExchangeMscFieldsRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+def _pinned_constants_refused_1115():
+    # FIXED rebound checked substituted instruction bytes or none,
+    # FIELDS/JUMP_TABLE rebound attested other field cases,
+    # visitor/decoder/deserializer addresses rebound reported other
+    # sites, EXPECTING_STR/REFERENCES rebound compared substituted
+    # witnesses, SHA256/RELATIVE rebound moved the identity gate; any
+    # name deleted crashed raw. The names could be rebound or deleted
+    # unchecked.
+    import exchange_msc_fields_115 as mod
+    names = ('RELATIVE', 'SHA256', 'EXCHANGE_VISITOR', 'ELEMENT_DECODE',
+             'MSC_DESER', 'FIELD_DECODER_I', 'EXPECTING_RECORD',
+             'EXPECTING_STR', 'IDENT_SLOT', 'JUMP_TABLE', 'MSC_BOX_A',
+             'FIELDS', 'FIXED', 'REFERENCES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.bind(b'', [])
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIXED = {}
+        try:
+            refused()
+        finally:
+            mod.FIXED = saved['FIXED']
+        del mod.SHA256
+        try:
+            refused()
+        finally:
+            mod.SHA256 = saved['SHA256']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert len(mod.FIELDS) == 12
+    assert mod.FIELDS[6][0] == 6 and mod.FIELDS[6][6] == 1
+    assert mod.EXPECTING_STR[1] == b'struct ExchangeMisc with 12 elements'
+    assert mod.JUMP_TABLE == 0x825408
+    assert mod.MSC_BOX_A == 0x3908
+    assert mod.EXCHANGE_VISITOR == 0x49da420
+
+
+class PinnedConstantsRefused1115(unittest.TestCase):
+    def test_pinned_constants_refused_1115(self):
+        _pinned_constants_refused_1115()
+
 if __name__ == '__main__':
     unittest.main()
