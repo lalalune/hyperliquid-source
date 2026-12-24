@@ -750,6 +750,7 @@ va	kind	owner	size	callers	sites	rule
 0x1cdcdb0	registered-start	rust-alloc	2121	8	8	
 0x1cdd600	registered-start	rust-alloc	2229	1	1	
 0x1cddec0	registered-start	rust-alloc	2854	2	2	
+0x1cde9f0	registered-start	rust-alloc	3308	1	1	
 0x1cdf6e0	registered-start	rust-alloc	2822	1	1	
 0x1ce01f0	registered-start	rust-alloc	2212	1	1	
 0x1ce0aa0	registered-start	rust-alloc	3182	1	1	
@@ -1105,6 +1106,7 @@ va	kind	owner	size	callers	sites	rule
 0x22c8e20	registered-start	rust-alloc	312	1	1	
 0x22c8f60	registered-start	rust-alloc	417	3	3	
 0x22c9110	registered-start	rust-alloc	380	1	1	
+0x22c9290	registered-start	rust-alloc	377	1	1	
 0x22c9410	registered-start	rust-alloc	363	1	1	
 0x22c9580	registered-start	rust-alloc	373	1	1	
 0x22c9700	registered-start	rust-alloc	373	1	1	
@@ -1179,7 +1181,7 @@ va	kind	owner	size	callers	sites	rule
 0x22f9b80	registered-start	rust-alloc	195	1	2	
 0x22f9cb0	registered-start	rust-core	99	1	1	
 0x22f9d20	registered-start	rust-core	124	4	4	
-0x22f9da0	registered-start	rust-core	95	2	2	
+0x22f9da0	registered-start	rust-core	95	3	3	
 0x22f9e00	registered-start	rust-core	235	1	1	
 0x22f9f70	registered-start	rust-core	148	1	2	
 0x22fa010	registered-start	rust-core	266	1	2	
@@ -1282,6 +1284,7 @@ va	kind	owner	size	callers	sites	rule
 0x2304990	registered-start	rust-core	192	1	1	
 0x2304a50	registered-start	rust-core	219	1	1	
 0x2304b30	registered-start	rust-core	96	1	1	
+0x2304b90	registered-start	rust-core	190	1	1	
 0x2304c50	registered-start	foundation	58	1	1	
 0x2304d10	registered-start	rust-core	266	1	2	
 0x2304e20	registered-start	rust-core	140	1	1	
@@ -1340,7 +1343,7 @@ va	kind	owner	size	callers	sites	rule
 0x2309610	registered-start	rust-core	273	1	2	
 0x23097b0	registered-start	rust-core	637	2	3	
 0x2309a30	registered-start	vendored-crates	57	1	1	
-0x2309b80	unregistered-fde	unknown	4242	14	30	none
+0x2309b80	registered-start	action-wire	4242	14	30	
 0x230af10	registered-start	storage	297	5	10	
 0x230bfe0	registered-start	vendored-crates	66	2	2	
 0x230c250	registered-start	rust-core	93	1	1	
@@ -1350,6 +1353,7 @@ va	kind	owner	size	callers	sites	rule
 0x230d220	registered-start	rust-core	99	1	1	
 0x230d310	registered-start	rust-core	644	1	2	
 0x230d620	registered-start	action-wire	779	1	1	
+0x230ddf0	registered-start	rust-core	161	1	2	
 0x230e3c0	registered-start	rust-core	103	1	1	
 0x230e430	registered-start	rust-core	390	2	4	
 0x230e910	registered-start	rust-core	124	1	1	
@@ -1372,6 +1376,7 @@ va	kind	owner	size	callers	sites	rule
 0x2312100	registered-start	rust-core	209	1	1	
 0x23121e0	registered-start	rust-core	194	5	9	
 0x23123f0	registered-start	rust-core	225	1	1	
+0x2312690	registered-start	rust-core	172	1	1	
 0x2312820	registered-start	rust-core	172	1	1	
 0x2312a10	registered-start	rust-core	102	1	1	
 0x2312b50	registered-start	rust-core	96	1	1	
@@ -1393,10 +1398,10 @@ va	kind	owner	size	callers	sites	rule
 0x2314a60	registered-start	rust-core	194	2	2	
 0x2314c40	registered-start	vendored-crates	289	1	1	
 0x2315540	registered-start	rust-core	1078	1	2	
-0x2315b70	unregistered-fde	unknown	379	1	1	none
+0x2315b70	registered-start	rust-core	379	2	2	
 0x2317db0	registered-start	rust-alloc	775	1	2	
 0x231dc90	registered-start	rust-alloc	233	4	4	
-0x231e050	registered-start	rust-alloc	142	360	361	
+0x231e050	registered-start	rust-alloc	142	362	363	
 0x23211e0	unregistered-fde	unknown	892	1	1	none
 0x2324580	registered-start	rust-alloc	404	2	2	
 0x2324770	registered-start	rust-alloc	292	1	1	
@@ -1513,7 +1518,7 @@ va	kind	owner	size	callers	sites	rule
 0x237dab0	registered-start	rust-alloc	797	1	1	
 0x237e3b0	unregistered-fde	component:consensus	1295	1	1	callers-first-party
 0x237e8c0	registered-start	rust-alloc	711	1	1	
-0x237f8f0	unregistered-fde	sysroot:alloc	987	1	1	callers-dependency
+0x237f8f0	registered-start	foundation	987	1	1	
 0x237fcd0	registered-start	rust-alloc	987	1	1	
 0x2381ef0	unregistered-fde	sysroot:alloc	1029	1	1	callers-dependency
 0x2382300	registered-start	rust-alloc	1313	1	1	
@@ -1552,6 +1557,7 @@ va	kind	owner	size	callers	sites	rule
 0x24290b0	registered-start	rust-core	86	1	2	
 0x2429110	registered-start	rust-alloc	139	1	2	
 0x24297a0	registered-start	rust-core	94	1	2	
+0x2429a00	registered-start	vendored-crates	100	1	2	
 0x2429c10	registered-start	rust-alloc	139	1	2	
 0x2429ca0	registered-start	rust-alloc	139	1	2	
 0x2429d30	registered-start	rust-alloc	139	1	2	
@@ -1656,6 +1662,7 @@ va	kind	owner	size	callers	sites	rule
 0x2432590	registered-start	rust-alloc	253	1	2	
 0x2432690	registered-start	rust-core	124	1	1	
 0x2432710	registered-start	rust-core	97	1	1	
+0x2432780	registered-start	rust-core	90	1	2	
 0x24327e0	registered-start	rust-core	156	1	1	
 0x2432ba0	registered-start	rust-core	86	2	4	
 0x2432c00	registered-start	rust-core	97	1	1	
@@ -1730,7 +1737,7 @@ va	kind	owner	size	callers	sites	rule
 0x2436c90	registered-start	rust-core	260	2	2	
 0x2436f10	registered-start	rust-core	303	1	1	
 0x2437110	registered-start	rust-core	1277	1	1	
-0x2437680	registered-start	rust-core	189	1	1	
+0x2437680	registered-start	rust-core	189	2	3	
 0x2437900	registered-start	foundation	360	2	2	
 0x2437a70	registered-start	rust-core	362	1	1	
 0x2437be0	registered-start	rust-core	358	3	4	
@@ -1830,7 +1837,7 @@ va	kind	owner	size	callers	sites	rule
 0x244fcf0	registered-start	rust-alloc	938	2	4	
 0x24500a0	registered-start	rust-alloc	938	3	7	
 0x2450450	registered-start	rust-alloc	938	1	2	
-0x2450800	registered-start	rust-alloc	938	1	2	
+0x2450800	registered-start	rust-alloc	938	2	7	
 0x2450bb0	registered-start	rust-alloc	938	4	8	
 0x2450f60	registered-start	rust-alloc	938	1	2	
 0x2451310	registered-start	rust-alloc	938	1	2	
@@ -1921,6 +1928,7 @@ va	kind	owner	size	callers	sites	rule
 0x2481f00	registered-start	rust-core	925	2	5	
 0x24822a0	registered-start	rust-core	1871	5	8	
 0x24829f0	registered-start	rust-core	1920	13	19	
+0x2483170	registered-start	rust-core	90	1	2	
 0x2483250	registered-start	rust-alloc	137	2	4	
 0x24832e0	registered-start	storage	194	1	4	
 0x2483810	registered-start	rust-alloc	379	1	1	
@@ -2338,7 +2346,7 @@ va	kind	owner	size	callers	sites	rule
 0x2500990	registered-start	rust-alloc	344	1	2	
 0x2501550	registered-start	rust-alloc	281	1	2	
 0x2501670	registered-start	rust-alloc	281	2	3	
-0x2506ac0	unregistered-fde	component:consensus	144	1	1	callers-first-party
+0x2506ac0	registered-start	rust-core	144	1	1	
 0x2514d30	registered-start	rust-alloc	591	1	2	
 0x2514f80	registered-start	rust-alloc	304	2	4	
 0x25150b0	registered-start	rust-alloc	532	1	2	
@@ -2614,6 +2622,7 @@ va	kind	owner	size	callers	sites	rule
 0x26cf430	registered-start	rust-core	300	1	1	
 0x26cf560	registered-start	rust-core	178	1	1	
 0x26cf620	registered-start	rust-core	596	2	2	
+0x26cf880	registered-start	rust-core	379	1	1	
 0x26cfa00	registered-start	rust-core	304	1	1	
 0x26cfd10	registered-start	rust-core	223	1	1	
 0x26cfdf0	registered-start	rust-core	178	3	3	
@@ -2749,7 +2758,7 @@ va	kind	owner	size	callers	sites	rule
 0x2780d80	unregistered-fde	sysroot:alloc	903	1	2	callers-dependency
 0x27811a0	registered-start	action-wire	793	1	1	
 0x27816e0	registered-start	rust-core	103	1	1	
-0x2781840	registered-start	rust-core	696	1	2	
+0x2781840	registered-start	rust-core	696	2	4	
 0x2781c40	registered-start	rust-core	342	1	2	
 0x2781f30	registered-start	rust-core	359	3	5	
 0x27823b0	registered-start	exchange	204	1	2	
@@ -2812,6 +2821,7 @@ va	kind	owner	size	callers	sites	rule
 0x2825fd0	registered-start	rust-alloc	268	1	2	
 0x28260e0	registered-start	rust-alloc	260	1	1	
 0x28261f0	registered-start	rust-alloc	161	1	1	
+0x28262a0	registered-start	rust-alloc	194	1	2	
 0x2826370	registered-start	rust-core	188	1	1	
 0x2826430	registered-start	rust-alloc	426	2	3	
 0x28265e0	registered-start	rust-alloc	274	1	2	
@@ -2923,7 +2933,7 @@ va	kind	owner	size	callers	sites	rule
 0x29edce0	registered-start	rust-core	97	1	1	
 0x29ee570	registered-start	rust-core	1320	2	2	
 0x29f0d70	registered-start	vendored-crates	239	1	1	
-0x29f12b0	unregistered-fde	sysroot:core	300	1	1	drop-slot
+0x29f12b0	registered-start	vendored-crates	300	1	1	
 0x29f5860	unregistered-fde	sysroot:alloc	1222	4	8	callers-dependency
 0x2a03670	registered-start	vendored-crates	263	1	1	
 0x2a91740	registered-start	assets	423	1	2	
@@ -3076,6 +3086,7 @@ va	kind	owner	size	callers	sites	rule
 0x302eba0	registered-start	action-wire	82	1	1	
 0x302f5e0	registered-start	rust-core	213	1	1	
 0x302f6c0	registered-start	rust-core	222	1	1	
+0x34a3550	registered-start	action-wire	94	1	1	
 0x34a35e0	registered-start	rust-alloc	195	2	2	
 0x34a3810	registered-start	rust-core	194	3	9	
 0x34a3950	registered-start	rust-core	155	3	9	
@@ -3106,6 +3117,7 @@ va	kind	owner	size	callers	sites	rule
 0x34a56e0	registered-start	rust-core	171	2	2	
 0x34a5790	registered-start	rust-core	362	6	22	
 0x34a5900	registered-start	rust-core	108	3	9	
+0x34a5a30	registered-start	rust-core	276	2	4	
 0x34a5b50	registered-start	rust-core	200	2	7	
 0x34a5c20	registered-start	rust-core	202	3	9	
 0x34a5d80	registered-start	foundation	39	1	2	
@@ -3144,6 +3156,7 @@ va	kind	owner	size	callers	sites	rule
 0x34a7a00	registered-start	rust-alloc	256	1	1	
 0x34a7b00	registered-start	rust-core	288	1	2	
 0x34a7c20	registered-start	rust-alloc	189	1	1	
+0x34a8090	registered-start	rust-core	94	1	1	
 0x34a80f0	registered-start	rust-core	86	1	1	
 0x34a82b0	registered-start	rust-core	168	1	1	
 0x34a8360	registered-start	rust-core	94	1	1	
@@ -3213,6 +3226,7 @@ va	kind	owner	size	callers	sites	rule
 0x34ab550	registered-start	rust-core	189	1	1	
 0x34ab610	registered-start	rust-core	120	1	1	
 0x34ab690	registered-start	rust-core	259	1	2	
+0x34ab7a0	registered-start	rust-core	91	1	1	
 0x34ab800	registered-start	rust-core	124	1	1	
 0x34ab880	registered-start	rust-core	91	1	1	
 0x34ab8e0	registered-start	rust-core	155	4	11	
@@ -3228,6 +3242,7 @@ va	kind	owner	size	callers	sites	rule
 0x34ac000	registered-start	rust-core	124	1	1	
 0x34ac080	registered-start	rust-core	259	1	2	
 0x34ac190	registered-start	rust-core	128	1	1	
+0x34ac210	registered-start	rust-core	91	1	1	
 0x34ac270	registered-start	rust-core	228	1	2	
 0x34ac360	registered-start	rust-core	171	3	9	
 0x34ac5c0	registered-start	rust-core	171	1	2	
@@ -3236,7 +3251,7 @@ va	kind	owner	size	callers	sites	rule
 0x34ac830	registered-start	rust-core	219	4	11	
 0x34ac910	registered-start	rust-core	182	1	2	
 0x34ac9d0	registered-start	rust-core	144	2	7	
-0x34acbc0	registered-start	rust-core	362	2	8	
+0x34acbc0	registered-start	rust-core	362	3	10	
 0x34acdc0	registered-start	action-wire	793	1	3	
 0x34ad0e0	registered-start	rust-core	171	3	9	
 0x34ad270	registered-start	rust-core	194	3	9	
@@ -3259,6 +3274,7 @@ va	kind	owner	size	callers	sites	rule
 0x34aecb0	registered-start	rust-core	155	1	1	
 0x34aed50	registered-start	rust-core	155	3	9	
 0x34aee80	registered-start	rust-core	155	3	9	
+0x34aef20	registered-start	rust-core	181	1	1	
 0x34aefe0	registered-start	rust-alloc	1368	1	1	
 0x34af540	registered-start	rust-alloc	1397	2	2	
 0x34afac0	registered-start	rust-alloc	1304	2	2	
@@ -3549,7 +3565,7 @@ va	kind	owner	size	callers	sites	rule
 0x355d660	registered-start	rust-alloc	2699	1	1	
 0x355e0f0	registered-start	rust-alloc	2572	4	4	
 0x355eb00	registered-start	rust-alloc	2169	1	1	
-0x355f380	unregistered-fde	sysroot:alloc	3402	1	1	library-location
+0x355f380	registered-start	rust-alloc	3402	1	1	
 0x35600d0	registered-start	rust-alloc	1619	2	2	
 0x3560730	registered-start	rust-alloc	2734	1	1	
 0x35611e0	registered-start	rust-alloc	1537	1	1	
@@ -3563,7 +3579,7 @@ va	kind	owner	size	callers	sites	rule
 0x3565200	registered-start	rust-alloc	2352	2	2	
 0x3565b30	registered-start	rust-alloc	1632	2	2	
 0x3566190	registered-start	rust-alloc	3475	2	2	
-0x3566f30	unregistered-fde	sysroot:alloc	3402	1	1	library-location
+0x3566f30	registered-start	rust-alloc	3402	1	1	
 0x3567c80	registered-start	rust-alloc	1635	1	1	
 0x35682f0	registered-start	rust-alloc	2876	2	2	
 0x3568e30	registered-start	rust-alloc	2150	1	1	
@@ -3575,7 +3591,7 @@ va	kind	owner	size	callers	sites	rule
 0x356bdf0	registered-start	rust-alloc	2045	1	1	
 0x356c5f0	registered-start	rust-alloc	2362	1	1	
 0x356cf30	registered-start	rust-alloc	2699	1	1	
-0x356d9c0	unregistered-fde	sysroot:alloc	4063	1	1	library-location
+0x356d9c0	registered-start	rust-alloc	4063	1	1	
 0x356e9a0	registered-start	rust-alloc	2074	2	2	
 0x356f1c0	registered-start	rust-alloc	2596	1	1	
 0x356fbf0	registered-start	rust-alloc	2150	2	2	
@@ -3738,7 +3754,9 @@ va	kind	owner	size	callers	sites	rule
 0x35bf190	registered-start	rust-alloc	552	1	1	
 0x35bf930	registered-start	rust-alloc	338	1	1	
 0x35c1da0	registered-start	rust-alloc	202	1	1	
-0x35c1e70	registered-start	action-wire	381	1	1	
+0x35c1e70	registered-start	action-wire	381	2	2	
+0x35c1ff0	registered-start	action-wire	458	1	3	
+0x35c21c0	registered-start	action-wire	265	1	1	
 0x364d420	registered-start	rust-alloc	527	1	1	
 0x364d630	registered-start	rust-alloc	560	2	2	
 0x364d860	registered-start	rust-alloc	373	1	1	
@@ -3804,6 +3822,7 @@ va	kind	owner	size	callers	sites	rule
 0x36cf4a0	registered-start	rust-core	43	1	1	
 0x36cf740	registered-start	rust-core	171	1	1	
 0x36cfec0	registered-start	rust-core	194	1	1	
+0x36d0250	registered-start	foundation	43	2	2	
 0x36d02e0	registered-start	rust-core	155	1	1	
 0x36d05d0	registered-start	rust-core	66	1	1	
 0x36d0ed0	registered-start	rust-core	171	1	1	
@@ -3835,6 +3854,7 @@ va	kind	owner	size	callers	sites	rule
 0x36dc620	registered-start	rust-core	187	1	1	
 0x36dc730	registered-start	rust-core	219	2	2	
 0x36dc870	registered-start	rust-core	144	1	1	
+0x36dcc80	registered-start	rust-core	171	1	1	
 0x36dd020	registered-start	rust-core	362	1	1	
 0x36ddf40	registered-start	rust-core	788	1	1	
 0x36de3b0	registered-start	rust-core	171	1	1	
@@ -4102,6 +4122,7 @@ va	kind	owner	size	callers	sites	rule
 0x38feba0	registered-start	rust-core	124	1	1	
 0x38fee50	registered-start	rust-core	194	1	2	
 0x38ff3f0	registered-start	rust-core	144	1	1	
+0x38ff720	registered-start	rust-core	1914	1	1	
 0x38fff00	registered-start	rust-alloc	235	1	1	
 0x3900110	registered-start	rust-alloc	231	1	1	
 0x3900200	registered-start	rust-alloc	228	1	1	
@@ -4132,7 +4153,7 @@ va	kind	owner	size	callers	sites	rule
 0x3908d80	registered-start	rust-alloc	938	7	19	
 0x3909130	registered-start	rust-alloc	938	4	8	
 0x39094e0	registered-start	rust-alloc	938	33	45	
-0x3909890	registered-start	rust-alloc	938	11	19	
+0x3909890	registered-start	rust-alloc	938	13	21	
 0x3909c40	registered-start	rust-alloc	938	2	3	
 0x3909ff0	registered-start	rust-alloc	834	3	3	
 0x390a340	registered-start	rust-alloc	938	2	4	
@@ -4152,10 +4173,10 @@ va	kind	owner	size	callers	sites	rule
 0x390d680	registered-start	rust-alloc	938	1	1	
 0x390da30	registered-start	rust-alloc	938	1	2	
 0x390dde0	registered-start	rust-alloc	938	2	4	
-0x390e190	registered-start	rust-alloc	938	4	12	
+0x390e190	registered-start	rust-alloc	938	5	13	
 0x390e540	registered-start	rust-alloc	938	2	6	
 0x390e8f0	registered-start	rust-alloc	938	3	7	
-0x390eca0	registered-start	rust-alloc	938	3	7	
+0x390eca0	registered-start	rust-alloc	938	4	8	
 0x390f050	registered-start	rust-alloc	834	2	6	
 0x390f3a0	registered-start	rust-alloc	938	2	3	
 0x390f750	registered-start	rust-alloc	938	2	6	
@@ -4180,7 +4201,7 @@ va	kind	owner	size	callers	sites	rule
 0x3917960	registered-start	action-wire	849	1	2	
 0x3917e70	registered-start	exchange	867	1	2	
 0x391c040	registered-start	rust-alloc	1619	3	3	
-0x391c6a0	registered-start	rust-alloc	968	6	12	
+0x391c6a0	registered-start	rust-alloc	968	7	14	
 0x391db10	registered-start	rust-alloc	978	1	2	
 0x3921880	registered-start	rust-alloc	1289	1	1	
 0x3924e00	registered-start	rust-alloc	1220	1	2	
@@ -4207,7 +4228,7 @@ va	kind	owner	size	callers	sites	rule
 0x3931e80	registered-start	rust-core	845	2	3	
 0x3932310	registered-start	rust-core	849	1	1	
 0x3932b60	registered-start	rust-alloc	196	1	2	
-0x3932fd0	registered-start	rust-core	845	2	2	
+0x3932fd0	registered-start	rust-core	845	4	4	
 0x3933320	registered-start	rust-alloc	247	2	2	
 0x39336f0	registered-start	rust-alloc	196	3	6	
 0x39337c0	registered-start	rust-core	273	2	2	
@@ -4217,7 +4238,7 @@ va	kind	owner	size	callers	sites	rule
 0x3934c80	registered-start	rust-core	1065	3	3	
 0x39354e0	registered-start	rust-alloc	196	1	2	
 0x3935670	registered-start	rust-core	845	3	4	
-0x3935f50	registered-start	rust-alloc	139	35	73	
+0x3935f50	registered-start	rust-alloc	139	36	75	
 0x3936780	registered-start	rust-alloc	201	6	6	
 0x3936850	registered-start	rust-core	849	2	2	
 0x3937600	registered-start	rust-core	849	3	4	
@@ -4280,6 +4301,7 @@ va	kind	owner	size	callers	sites	rule
 0x39403e0	registered-start	rust-core	430	1	4	
 0x3940590	registered-start	rust-alloc	328	2	5	
 0x3d0a840	registered-start	rust-core	458	1	1	
+0x3d1af20	registered-start	foundation	439	1	2	
 0x3d3a360	registered-start	rust-alloc	404	1	1	
 0x3d3a500	unregistered-fde	sysroot:alloc	595	1	1	callers-dependency
 0x3d3b560	registered-start	rust-core	342	1	1	
@@ -4357,7 +4379,7 @@ va	kind	owner	size	callers	sites	rule
 0x3d60dd0	registered-start	rust-alloc	307	4	6	
 0x3d60f10	registered-start	rust-alloc	161	1	1	
 0x3d60fc0	registered-start	rust-alloc	192	2	3	
-0x3d61080	registered-start	rust-alloc	192	2	4	
+0x3d61080	registered-start	rust-alloc	192	4	6	
 0x3d61340	registered-start	rust-alloc	151	1	1	
 0x3d613e0	registered-start	rust-alloc	123	3	3	
 0x3d61460	registered-start	rust-alloc	193	2	2	
@@ -4396,6 +4418,7 @@ va	kind	owner	size	callers	sites	rule
 0x3d63810	registered-start	rust-alloc	226	3	5	
 0x3d63900	registered-start	rust-alloc	446	2	2	
 0x3d63ac0	registered-start	rust-alloc	195	2	3	
+0x3d63b90	registered-start	rust-alloc	195	1	1	
 0x3d63c60	registered-start	rust-alloc	236	2	3	
 0x3d63d50	registered-start	rust-alloc	192	2	3	
 0x3d63e10	registered-start	rust-core	194	2	3	
@@ -4762,7 +4785,7 @@ va	kind	owner	size	callers	sites	rule
 0x3d8e1f0	registered-start	rust-core	458	1	2	
 0x3d8e650	registered-start	rust-core	637	3	5	
 0x3d8e8d0	registered-start	vendored-crates	57	1	1	
-0x3d8e910	unregistered-fde	unknown	4365	12	28	none
+0x3d8e910	registered-start	action-wire	4365	12	28	
 0x3d903a0	registered-start	vendored-crates	66	2	2	
 0x3d90a50	registered-start	rust-core	381	2	4	
 0x3d91100	registered-start	vendored-crates	445	1	3	
@@ -4771,7 +4794,9 @@ va	kind	owner	size	callers	sites	rule
 0x3d919d0	registered-start	rust-core	817	1	1	
 0x3d92480	registered-start	rust-core	161	1	2	
 0x3d92a50	registered-start	rust-core	390	2	4	
+0x3d92cc0	registered-start	rust-core	124	1	1	
 0x3d92d40	registered-start	rust-core	520	1	2	
+0x3d92f80	registered-start	rust-core	194	1	1	
 0x3d93110	registered-start	rust-core	982	2	4	
 0x3d93810	registered-start	rust-core	644	2	4	
 0x3d93aa0	registered-start	rust-core	200	2	2	
@@ -4821,7 +4846,7 @@ va	kind	owner	size	callers	sites	rule
 0x3da5ec0	registered-start	rust-alloc	308	2	2	
 0x3da6000	registered-start	rust-alloc	324	1	1	
 0x3da61b0	registered-start	rust-alloc	235	1	1	
-0x3da66a0	registered-start	rust-alloc	308	4	4	
+0x3da66a0	registered-start	rust-alloc	308	3	3	
 0x3da68b0	registered-start	rust-alloc	292	2	2	
 0x3da69e0	registered-start	rust-alloc	356	2	2	
 0x3da6b50	registered-start	rust-alloc	372	2	2	
@@ -5105,7 +5130,7 @@ va	kind	owner	size	callers	sites	rule
 0x4376c40	registered-start	rust-core	354	1	1	
 0x4376f90	registered-start	rust-core	178	1	1	
 0x43bd550	registered-start	rust-alloc	233	63	63	
-0x43bd910	registered-start	rust-alloc	142	357	358	
+0x43bd910	registered-start	rust-alloc	142	358	359	
 0x43be0a0	registered-start	vendored-crates	1052	1	1	
 0x43c7ce0	registered-start	rust-core	28	1	1	
 0x43c7d00	registered-start	rust-core	28	1	1	
@@ -5397,7 +5422,7 @@ va	kind	owner	size	callers	sites	rule
 0x4533780	registered-start	rust-core	314	1	1	
 0x45338c0	registered-start	rust-core	100	1	1	
 0x4533930	registered-start	rust-core	100	1	1	
-0x45339a0	registered-start	rust-alloc	180	1	1	
+0x45339a0	registered-start	rust-core	180	1	1	
 0x4533a60	registered-start	rust-core	100	1	1	
 0x4533ad0	registered-start	rust-core	116	1	1	
 0x4533b50	registered-start	rust-core	100	1	1	
@@ -5873,6 +5898,7 @@ va	kind	owner	size	callers	sites	rule
 0x4c5c0a0	registered-start	rust-alloc	2886	1	1	
 0x4c5cbf0	registered-start	rust-alloc	1940	1	1	
 0x4c5d390	registered-start	rust-alloc	4181	1	1	
+0x4c5e3f0	registered-start	rust-alloc	3511	1	1	
 0x4c5f1b0	registered-start	rust-alloc	3062	2	2	
 0x4c5fdb0	registered-start	rust-alloc	3187	1	1	
 0x4c60a30	registered-start	rust-alloc	4403	2	2	
@@ -6276,6 +6302,7 @@ va	kind	owner	size	callers	sites	rule
 0x4d31070	registered-start	rust-alloc	957	1	1	
 0x4d31430	registered-start	rust-alloc	933	2	2	
 0x4d317e0	registered-start	rust-alloc	651	5	5	
+0x4d31a70	registered-start	rust-alloc	485	1	1	
 0x4d31ef0	registered-start	rust-alloc	669	2	2	
 0x4d32190	registered-start	rust-alloc	783	1	1	
 0x4d324a0	registered-start	rust-alloc	592	1	1	
@@ -6297,6 +6324,7 @@ va	kind	owner	size	callers	sites	rule
 0x4d36420	registered-start	rust-alloc	670	1	1	
 0x4d366c0	registered-start	rust-alloc	644	1	1	
 0x4d36950	registered-start	rust-alloc	957	1	1	
+0x4d370d0	registered-start	rust-alloc	803	1	1	
 0x4d37400	registered-start	rust-alloc	783	1	1	
 0x4d379f0	registered-start	rust-alloc	484	1	1	
 0x4d3ab20	registered-start	rust-alloc	202	1	1	
@@ -6374,7 +6402,7 @@ va	kind	owner	size	callers	sites	rule
 0x4df0a30	registered-start	rust-core	66	1	1	
 0x4df6090	registered-start	foundation	360	5	11	
 0x4df7f70	registered-start	rust-core	659	1	1	
-0x4df9000	unregistered-fde	sysroot:core	850	1	1	drop-slot
+0x4df9000	registered-start	rust-core	850	1	1	
 0x4df9790	registered-start	rust-core	343	1	2	
 0x4dfa790	registered-start	rust-core	628	1	1	
 0x4dfaa10	registered-start	rust-core	82	1	1	
@@ -6904,7 +6932,7 @@ va	kind	owner	size	callers	sites	rule
 0x51c5470	registered-start	rust-core	129	1	2	
 0x51c5500	registered-start	rust-core	135	5	6	
 0x51c5ee0	registered-start	rust-core	181	1	1	
-0x51c68d0	registered-start	consensus	314	4	4	
+0x51c68d0	registered-start	consensus	314	5	5	
 0x51c6ae0	registered-start	rust-core	216	3	4	
 0x51c6c00	registered-start	rust-core	628	2	3	
 0x51c6e80	registered-start	rust-core	82	2	2	
@@ -7024,7 +7052,7 @@ va	kind	owner	size	callers	sites	rule
 0x52188e0	registered-start	rust-alloc	980	1	1	
 0x5218cc0	registered-start	rust-alloc	773	1	2	
 0x521a4f0	registered-start	rust-alloc	1302	1	2	
-0x521b4d0	registered-start	rust-alloc	968	6	10	
+0x521b4d0	registered-start	rust-alloc	968	7	12	
 0x521b8a0	registered-start	rust-alloc	1302	2	3	
 0x521dc40	registered-start	rust-alloc	979	1	2	
 0x521f930	registered-start	rust-alloc	1125	1	2	
@@ -7051,7 +7079,7 @@ va	kind	owner	size	callers	sites	rule
 0x5241d70	registered-start	rust-core	1065	3	3	
 0x5242230	registered-start	rust-alloc	240	1	2	
 0x5242320	registered-start	rust-alloc	139	19	40	
-0x5242510	registered-start	rust-alloc	139	33	55	
+0x5242510	registered-start	rust-alloc	139	34	57	
 0x5242730	registered-start	rust-core	845	1	2	
 0x5242a80	registered-start	rust-core	849	12	15	
 0x5242f10	registered-start	rust-core	730	7	16	
@@ -7910,7 +7938,9 @@ va	kind	owner	size	callers	sites	rule
 0x5867d20	registered-start	rust-alloc	775	1	1	
 0x5868030	registered-start	abci	881	1	1	
 0x58683b0	registered-start	rust-alloc	775	1	1	
+0x58686c0	registered-start	rust-alloc	498	1	2	
 0x58688c0	registered-start	rust-alloc	525	1	1	
+0x5868ad0	registered-start	rust-alloc	498	1	2	
 0x5944c30	unregistered-fde	unknown	808	2	4	none
 0x59450b0	registered-start	rust-core	171	1	1	
 0x5945290	registered-start	rust-alloc	327	2	3	
@@ -8001,7 +8031,7 @@ va	kind	owner	size	callers	sites	rule
 0x5959460	registered-start	rust-core	171	1	1	
 0x59597c0	registered-start	rust-core	40	1	1	
 0x5963650	registered-start	rust-alloc	233	52	52	
-0x5963a10	registered-start	rust-alloc	142	512	512	
+0x5963a10	registered-start	rust-alloc	142	514	514	
 0x5967cf0	registered-start	rust-alloc	28	1	1	
 0x5967d10	registered-start	rust-alloc	28	1	1	
 0x59ce040	registered-start	rust-alloc	123	1	1	
@@ -8511,7 +8541,7 @@ va	kind	owner	size	callers	sites	rule
 0x5b1ca90	registered-start	rust-core	417	1	2	
 0x5b1ccc0	registered-start	rust-core	637	2	3	
 0x5b1cfa0	registered-start	vendored-crates	57	2	2	
-0x5b1d0f0	unregistered-fde	unknown	4460	10	24	none
+0x5b1d0f0	registered-start	action-wire	4460	10	24	
 0x5b1f110	registered-start	rust-core	172	2	5	
 0x5b1f330	registered-start	vendored-crates	66	2	2	
 0x5b1f430	registered-start	node-runtime	94	1	1	
@@ -8535,6 +8565,7 @@ va	kind	owner	size	callers	sites	rule
 0x5b227e0	registered-start	rust-core	342	1	2	
 0x5b231b0	registered-start	rust-core	240	1	2	
 0x5b232a0	registered-start	rust-core	410	10	18	
+0x5b235d0	registered-start	rust-core	194	1	1	
 0x5b236a0	registered-start	rust-core	192	2	2	
 0x5b23760	registered-start	rust-core	155	1	1	
 0x5b23800	registered-start	exchange	881	2	4	
@@ -8572,15 +8603,17 @@ va	kind	owner	size	callers	sites	rule
 0x5b28040	registered-start	rust-core	194	1	1	
 0x5b281e0	registered-start	rust-core	138	1	2	
 0x5b28270	registered-start	rust-core	194	3	3	
+0x5b28340	registered-start	rust-core	270	1	1	
 0x5b28480	registered-start	rust-core	449	2	2	
 0x5b28650	registered-start	rust-core	192	1	2	
 0x5b28a00	registered-start	rust-core	554	1	2	
 0x5b28e10	registered-start	vendored-crates	205	1	1	
 0x5b29190	registered-start	rust-core	171	1	1	
-0x5b302c0	registered-start	rust-core	515	1	1	
-0x5b30620	registered-start	rust-core	515	1	1	
-0x5b3fd50	unregistered-fde	unknown	971	1	1	none
+0x5b302c0	registered-start	rust-alloc	515	1	1	
+0x5b30620	registered-start	rust-alloc	515	1	1	
+0x5b3fd50	registered-start	l1-shared	971	1	1	
 0x5b43ab0	unregistered-fde	unknown	659	1	2	none
+0x5b48650	registered-start	rust-alloc	366	1	1	
 0x5b491c0	registered-start	rust-alloc	710	1	1	
 0x5b49aa0	registered-start	rust-alloc	303	1	2	
 0x5b49e20	unregistered-fde	sysroot:alloc	755	1	2	library-location
@@ -8897,4 +8930,4 @@ va	kind	owner	size	callers	sites	rule
 0x5d0d600	registered-start	rust-core	765	1	2	
 0x5d0d900	registered-start	rust-alloc	85	1	1	
 0x5d0d960	registered-start	rust-alloc	1258	1	1	
-0x63f0a50	plt	import	0	6084	7002	
+0x63f0a50	plt	import	0	6098	7018	
