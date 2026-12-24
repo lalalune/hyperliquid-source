@@ -432,3 +432,26 @@ $ verify.py   (B set now empty: the shift control falls back to the first A row)
  }
 }
 exit 0
+
+=== run 23 (2026-12-24) main: 4db30b8bc9
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+ },
+ "total_function_windows": {
+  "functions": 420,
+  "bytes": 446576,
+  "compared": 416,
+  "raw_equal": 77,
+  "normalized_only": 339,
+  "compared_bytes": 435432
+ }
+}
+diff against the run 22 inventory.tsv: 0x24a5b60 (node115-xcopy-24a5b60, 227 B) is now component info-api (exact copy of node115-info-amount-chain-2edf980) and left set A
+$ verify.py
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}
+exit 0

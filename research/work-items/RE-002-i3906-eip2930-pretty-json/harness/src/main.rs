@@ -1,4 +1,4 @@
-//! Pretty JSON of Alloy access lists, node #115 probe. MIT.
+//! Pretty and bounded compact JSON of Alloy access lists, node #115 probe. MIT.
 #[global_allocator]
 static ALLOC: jem_abi::Jemalloc = jem_abi::Jemalloc;
 
@@ -28,6 +28,12 @@ pub mod device {
         serde_json::to_vec_pretty(v).unwrap()
     }
 
+    /// Build device, not a node type: boxes an io::Error as a trait object, so its drop glue has its address taken.
+    #[inline(never)]
+    pub fn boxed(e: std::io::Error) -> Box<dyn std::error::Error + Send + Sync> {
+        Box::new(e)
+    }
+
     /// Build device, not a node type: grows vectors of other element sizes, so the shared
     /// reserve helper keeps its layout arguments.
     #[inline(never)]
@@ -36,7 +42,34 @@ pub mod device {
 #[used]
 static KEEP: fn(&mut Vec<u16>, &mut Vec<u64>) = device::grow;
 
+#[inline(never)]
+pub fn bounded_w(v: &[alloy_eips::eip4895::Withdrawal]) -> Vec<u8> {
+    let mut w = bw::BoundedWriter::new(black_box(1 << 20));
+    let _ = serde_json::to_writer(&mut w, v);
+    w.into_bytes()
+}
+
+#[inline(never)]
+pub fn bounded_a(v: &[alloy_eips::eip7702::SignedAuthorization]) -> Vec<u8> {
+    let mut w = bw::BoundedWriter::new(black_box(1 << 20));
+    let _ = serde_json::to_writer(&mut w, v);
+    w.into_bytes()
+}
+
+#[inline(never)]
+pub fn bounded(v: &AccessList) -> Vec<u8> {
+    let mut w = bw::BoundedWriter::new(black_box(1 << 20));
+    let _ = serde_json::to_writer(&mut w, v);
+    w.into_bytes()
+}
+
 fn main() {
+    if let Some(v) = black_box(None::<AccessList>) {
+        black_box(bounded(&v));
+    }
+    black_box(device::boxed as fn(_) -> _);
+    black_box(bounded_w(black_box(&[])));
+    black_box(bounded_a(black_box(&[])));
     black_box(device::ev(black_box(&[])));
     if let Some(v) = black_box(None::<AccessList>) {
         black_box(access_list(&v));

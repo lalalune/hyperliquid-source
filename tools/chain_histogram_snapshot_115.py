@@ -232,7 +232,11 @@ class Histogram:
         self.sum_sq = (self.sum_sq + value * value) & _MASK64
 
     def average(self):
-        return self.sum / self.count if self.count else 0.0
+        # 0x606b540: sum (+0x18) and count (+0x10) convert to double
+        # separately (0x606b55e/0x606b56c) before the divsd at
+        # 0x606b571; exact int/int division rounds the rational
+        # instead and can land 1 ulp away for large qwords.
+        return float(self.sum) / float(self.count) if self.count else 0.0
 
     def stddev(self):
         if not self.count:
@@ -386,15 +390,18 @@ class Index38:
         while pos < len(chain) and comparator(chain[pos], key) < 0:
             pos += 1
         chain.insert(pos, key)
-        if len(chain) > self.capacity:
-            # Rehash: advance the thread seed, grow the arrays.
-            seed = self.thread_seed.pointer()
-            seed, new_size = advance_seed(seed, self.step, self.count)
-            self.thread_seed.store(seed)
-            if self.capacity < new_size:
-                self.capacity = new_size
-            # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
-            self.size_marker = new_size
+        # Every path of 0x605f340 reaches the seed call at 0x605f4bc: the
+        # scan exit (0x605f425), the +0x30 <= 1 exit (0x605f456) and both
+        # tail-fill exits (0x605f4b1/0x605f4b8, 0x605f6d0). No chain length
+        # is tested, so each insert advances the seed and draws a height.
+        seed = self.thread_seed.pointer()
+        seed, new_size = advance_seed(seed, self.step, self.count)
+        self.thread_seed.store(seed)
+        # 0x605f530..0x605f533: cmp %r12d,%eax; jl grows +0x20 only.
+        if self.capacity < new_size:
+            self.capacity = new_size
+        # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
+        self.size_marker = new_size
         return bucket
 
 

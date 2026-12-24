@@ -277,6 +277,7 @@ impl Exchange {
         &self,
         rows: &[SpotOrder],
         bid: u32,
+        accounts: &AccountState,
     ) -> Result<u64, OrderError> {
         let mut costs = Vec::with_capacity(rows.len());
         for row in rows {
@@ -286,7 +287,7 @@ impl Exchange {
             let Some((Some(b), Some(a))) = self.spot_orders.books.get(&row.asset).map(Book::bbo)
             else {
                 return Err(OrderError::MissingMidpoint {
-                    external: u32::try_from(row.asset.0.saturating_add(10_000)).unwrap_or(u32::MAX),
+                    external: self.external_spot(row.asset, accounts)?,
                 });
             };
             let cost = row
@@ -363,7 +364,7 @@ impl Exchange {
                 Some(id) => id,
                 None => accounts.owner(context.user)?,
             };
-            let required = self.spot_priority_requirement(&orders, bid)?;
+            let required = self.spot_priority_requirement(&orders, bid, state)?;
             if required > state.staking.available_to_delegate(&key) {
                 return Err(OrderError::Status(0xb8));
             }

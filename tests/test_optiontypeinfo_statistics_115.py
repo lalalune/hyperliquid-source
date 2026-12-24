@@ -108,6 +108,11 @@ def test_invoker_id_fast_path():
     check("id path empties status", out.is_empty())
     check("id path zeroes slot", slot.obj is None and slot.control is None)
     check("id path disposed control", cb.disposed and cb.destroyed)
+    # A null control block still has its slot zeroed: 0x6078111 stores
+    # before the 0x6078114 test.
+    bare = m.SharedPtr(obj="StatisticsImpl", control=None)
+    m.invoker(m.Status(code=9), None, b"id", b"", [bare], host)
+    check("id path zeroes slot without control", bare.is_null())
     # Non-empty name with id-string "id": forwards, no release.
     slot2 = m.SharedPtr(obj="StatisticsImpl", control=m.CountedBase())
     dest2 = [slot2]

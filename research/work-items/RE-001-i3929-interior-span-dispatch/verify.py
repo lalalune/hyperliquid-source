@@ -100,7 +100,7 @@ def register(s, name, key, expected, context):
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
     if not others:
-        selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-alloc",
+        selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-core",
                              label=f"Interior span: {key}",
                              source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
                              start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),

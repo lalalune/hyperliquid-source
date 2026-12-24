@@ -1,0 +1,65 @@
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+docker_version=29.7.0
+image=sha256:c26b72265a952a6cc9d66ed7e770cafbaa52b1b2710daf671a2608684e60d778 binary_sha256=0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b
+image=sha256:d959613ba0fa96ea267bf9c4936341141b2ee0b9e32cc3b18d78fbcb27af4218 binary_sha256=0d0ad337dab799dfa1c774144e833b26f79806b4e329023a66340edfcc020a8b
+REPRODUCIBLE_BINARY_MATCH
+=== identity and linkage ===
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+	linux-vdso.so.1
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6
+	/lib64/ld-linux-x86-64.so.2
+ldd_unresolved=0
+=== notices ===
+notices_root_license=OK
+rust_stdlib_notices=6
+vendored_packages=63 missing=0
+notice rocksdb-0.21.0=OK
+notice librocksdb-sys-0.11.0+8.1.1=OK
+notice bzip2-sys-0.1.13+1.0.8=OK
+notice libz-sys-1.1.33=OK
+notice lz4-sys-1.11.1+lz4-1.10.0=OK
+notice zstd-sys-2.2.0+zstd.1.6.0=OK
+notice openssl-0.10.73=OK
+notice openssl-sys-0.9.109=OK
+notice native-tls-0.2.12=OK
+notice tokio-native-tls-0.3.1=OK
+=== boot 1: clean volume ===
+HTTP/1.1 200 OK
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":6}
+HTTP/1.1 200 OK
+{"specialStatuses":null,"time":0}
+HTTP/1.1 200 OK
+{"universe":[],"tokens":[]}
+HTTP/1.1 200 OK
+{"jsonrpc":"2.0","id":1,"result":"0x3e6"}
+HTTP/1.1 200 OK
+[{"jsonrpc":"2.0","id":1,"result":"0x3e6"},{"jsonrpc":"2.0","id":2,"result":"0x0"}]
+HTTP/1.1 200 OK
+{"status":"shutting_down"}
+exit=0
+=== boot 2: clean restart, native RocksDB layout ===
+./EvmState/CURRENT
+./EvmState/OPTIONS-000007
+HTTP/1.1 200 OK
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":6}
+HTTP/1.1 200 OK
+{"status":"shutting_down"}
+exit=0
+=== boot 3: SIGKILL and recovery ===
+sigkill_exit=137
+HTTP/1.1 200 OK
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":6}
+HTTP/1.1 200 OK
+{"status":"shutting_down"}
+exit=0
+=== negative control: corrupt checkpoint ===
+corrupted=checkpoint/0/lt_hashes.json
+gossip built-in roots=2
+error: checkpoint restore failed: lt_hashes.json verification failed at /home/hluser/hl/data/checkpoint/0/lt_hashes.json: key must be a string at line 1 column 2
+corrupt_checkpoint_exit=4
+CONTAINER_ACCEPTANCE_PASSED

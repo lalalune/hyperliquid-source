@@ -269,7 +269,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x22e73a0	0x22e7589	489	A	registered	node115-i3912-ser-rmp0814-22e73a0	component:action-wire	lead	registered-claim
 0x22ebeb0	0x22ec0a9	505	A	registered	node115-xcopy-22ebeb0	component:abci	lead	inventory
 0x22ec540	0x22ec62a	234	A	registered	node115-broadcaster-widths-22ec540	crate:rmp_serde	lead	callers-dependency
-0x22ec630	0x22ec9a7	887	library	only-action-wire-callers;call	serde_json	component:abci	lead	inventory
 0x22f5800	0x22f5819	25	A	registered	node115-fp-dbg-w1-action-wire-22f5800	component:action-wire	proved	own-type
 0x22f8a80	0x22f8c69	489	A	registered	node115-i3912-ser-rmp0814-22f8a80	component:action-wire	lead	registered-claim
 0x22f8fd0	0x22f8fe1	17	A	registered	node115-xcopy-22f8fd0	component:action-wire	lead	registered-claim
@@ -613,18 +612,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x25eb7a0	0x25eb7b9	25	A	registered	node115-fp-dbg-w1-risk-25eb7a0	component:action-wire	proved	own-type
 0x25ebaf0	0x25ebb09	25	A	registered	node115-fp-w3-exp-150-struct-updateisolatedmarginaction-25ebaf0	component:action-wire	proved	own-type
 0x25f77a0	0x25f79ea	586	A	registered	node115-xcopy-25f77a0	component:action-wire	lead	registered-claim
-0x2614af0	0x2614dd7	743	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x2615ef0	0x261630b	1051	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x2617530	0x2617817	743	library	only-action-wire-callers;call	serde_json	crate:serde_json	lead	library-location
-0x2618460	0x261886b	1035	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x26196b0	0x2619abb	1035	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x261d540	0x261d95b	1051	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x261eef0	0x261f1dc	748	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x2622cb0	0x26230bb	1035	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x26230c0	0x26234cb	1035	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x2627ad0	0x2627db7	743	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x2628110	0x2628405	757	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
-0x2629e30	0x262a117	743	library	only-action-wire-callers;call	serde_json	component:action-wire	lead	inventory
 0x262a280	0x262a530	688	A	registered	node115-vote-msgpack-262a280	component:action-wire	lead	inventory
 0x262de40	0x262de9e	94	A	registered	node115-xcopy-262de40	component:l1-shared	lead	registered-claim
 0x262f140	0x262f1eb	171	A	registered	node115-fp-i3912-l1map-into-iter-next-262f140	component:action-wire	lead	registered-claim
@@ -701,6 +688,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2755010	0x27551ba	426	A	registered	node115-fp-ser3-action-dispatch-2755010	component:action-wire	lead	registered-claim
 0x2755630	0x27558f8	712	A	registered	node115-action-wire-delayed-action-json-2755630	crate:serde_json	lead	library-location
 0x2756230	0x275646d	573	A	registered	node115-fp-ser2-abci-2756230	component:abci	lead	registered-claim
+0x2762a10	0x2762b7a	362	A	registered	node115-json-trigger-2762a10	crate:serde_json	lead	callers-dependency
 0x2762b80	0x2762e3a	698	A	registered	node115-alt-action-serialize-2762b80	component:action-wire	lead	registered-claim
 0x2762e40	0x27631b9	889	A	registered	node115-xcopy-2762e40	component:action-wire	lead	inventory
 0x27631c0	0x276349a	730	A	registered	node115-alt-action-serialize-27631c0	component:action-wire	lead	registered-claim
@@ -1098,7 +1086,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x290d9c0	0x290de35	1141	A	registered	node115-alt-action-serialize-290d9c0	component:action-wire	proved	registered-component
 0x290de40	0x290e050	528	A	registered	node115-alt-action-serialize-290de40	component:action-wire	proved	registered-component
 0x290e050	0x290e58a	1338	A	registered	node115-alt-action-serialize-290e050	component:action-wire	proved	registered-component
-0x290e590	0x290f3c2	3634	M	owner-inventory	type-fields-ValidatorL1VoteAction::E	component:action-wire	lead	inventory
+0x290e590	0x290f3c2	3634	A	registered	node115-l1-vote-compact-290e590	component:action-wire	lead	inventory
 0x290f3d0	0x290fc3d	2157	A	registered	node115-alt-action-serialize-290f3d0	component:action-wire	lead	inventory
 0x290fc40	0x2910dec	4524	M	owner-inventory	type-fields-ValidatorL1VoteAction::E	component:action-wire	lead	inventory
 0x2910df0	0x2911723	2355	A	registered	node115-alt-action-serialize-2910df0	component:action-wire	lead	registered-claim
@@ -1428,6 +1416,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c677d0	0x2c678d1	257	A	registered	node115-fp-i3912-preset-votes-a-2c677d0	component:action-wire	lead	registered-claim
 0x2c7d470	0x2c7d489	25	A	registered	node115-fp-w4-2c7d470	component:action-wire	proved	own-type
 0x2c97a00	0x2c98a60	4192	A	registered	node115-aw-action-drop-units2-2c97a00		unknown	none
+0x2c9de10	0x2c9e11b	779	A	registered	node115-dcopy-2c9de10	component:exchange	lead	registered-claim
 0x2c9e7f0	0x2c9e87d	141	A	registered	node115-xcopy-2c9e7f0	component:action-wire	lead	registered-claim
 0x2ca2460	0x2ca2542	226	A	registered	node115-fde-comptwin-2ca2460	component:action-wire	lead	registered-claim
 0x2ce1160	0x2ce158e	1070	A	registered	node115-alt-vote-clones-2ce1160	component:action-wire	lead	registered-claim
@@ -1783,6 +1772,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x36c2050	0x36c2f99	3913	A	registered	node115-fp-action-wire-standalone-36c2050	component:action-wire	lead	registered-claim
 0x36c2fa0	0x36c2ff1	81	A	registered	node115-fp-w8-action-wire-36c2fa0	component:action-wire	lead	registered-claim
 0x36c3000	0x36c3028	40	A	registered	node115-fp-w8-action-wire-36c3000	component:action-wire	lead	registered-claim
+0x36c5350	0x36c5676	806	A	registered	node115-i3912-action-user-sign-36c5350	component:action-wire	lead	inventory
 0x36c5680	0x36c5711	145	A	registered	node115-fp-w8-action-wire-36c5680	component:action-wire	lead	registered-claim
 0x36c5a80	0x36c5af8	120	A	registered	node115-fp-action-wire-weight-36c5a80	component:action-wire	lead	registered-claim
 0x36c5b00	0x36c5b50	80	A	registered	node115-fp-action-wire-timing-36c5b00	component:action-wire	lead	registered-claim
@@ -1868,6 +1858,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3b54060	0x3b54105	165	A	registered	node115-alt-action-deserialize-3b54060	component:action-wire	proved	registered-component
 0x3b54110	0x3b5427a	362	A	registered	node115-alt-action-deserialize-3b54110	component:action-wire	lead	registered-claim
 0x3b54280	0x3b54429	425	A	registered	node115-alt-action-deserialize-3b54280	component:action-wire	lead	registered-claim
+0x3b54430	0x3b54b10	1760	A	registered	node115-i3912-evm-bytes-content-3b54430	crate:serde	lead	library-location
+0x3b54b10	0x3b550b4	1444	A	registered	node115-i3912-evm-bytes-content-3b54b10	crate:serde	lead	library-location
 0x3b550c0	0x3b55215	341	A	registered	node115-harness-rematch-01-3b550c0	component:action-wire	lead	registered-claim
 0x3b55420	0x3b554fa	218	A	registered	node115-alt-action-deserialize-3b55420	component:action-wire	proved	registered-component
 0x3b55500	0x3b555ae	174	A	registered	node115-i3912-direct-de-w2-3b55500	component:action-wire	lead	registered-claim
@@ -3567,6 +3559,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x50ca9d0	0x50cac9a	714	A	registered	node115-aw-owned-50c01d0-50ca9d0		unknown	none
 0x50cad30	0x50cb07a	842	A	registered	node115-aw-owned-50c01d0-50cad30	component:action-wire	lead	callers-first-party
 0x50cb080	0x50cb354	724	A	registered	node115-aw-fallible-50c0580-50cb080	crate:rmp_serde	lead	callers-dependency
+0x50cb360	0x50cb536	470	A	registered	node115-aw-fallible-ti-50cb360	crate:rmp_serde	lead	callers-dependency
 0x50cb540	0x50cb96d	1069	A	registered	node115-aw-json-payloads-50cb540	crate:serde_json	lead	library-location
 0x50cb970	0x50cbd37	967	A	registered	node115-aw-template-instance-50cb970		unknown	none
 0x50cbfe0	0x50cc487	1191	A	registered	node115-aw-rmp-validator-vote-50cbfe0		unknown	none

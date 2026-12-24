@@ -384,6 +384,18 @@ def test_matcher():
                    m.Value(has_value=1), "n", object(), out)
     check("matcher 0x16 resolver result keeps equals",
           (st.is_ok(), out[0]), (True, "{k=v}"))
+    # The 0xb1 flag is bit 0x100 of the +0xd8 dword (0x60bbcf9,
+    # 0x60bbc85): flags alone skip the '=' requirement and keep the
+    # default name on an exhausted chain.
+    out = [""]
+    obj = m.NodeObj(name_object=m.NameObject(slot_0x60="plain"))
+    m.matcher(_node(kind=0x16, flags=0x100, obj=obj),
+              m.Value(has_value=1), "n", object(), out)
+    check("matcher 0x16 flags 0x100 keeps plain", out[0], "plain")
+    out = ["stale"]
+    m.matcher(_node(kind=0x16, flags=0x900, obj=obj),
+              m.Value(has_value=1), "n", object(), out)
+    check("matcher 0x16 flags 0x900 null link", out[0], m.DEFAULT_NAME)
     # With has_value clear the same path assigns the result.
     obj = m.NodeObj(name_object=m.NameObject("k=v"))
     out = [""]

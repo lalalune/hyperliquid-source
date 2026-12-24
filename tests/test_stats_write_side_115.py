@@ -469,4 +469,32 @@ check(_st_wide.ok() is True, "Status.ok masks code to byte width")
 _st_wide.code = 0x101
 check(_st_wide.ok() is False, "Status.ok nonzero low byte is False")
 
+# get_and_reset_ticker (0x6070c9c..0x6070cb5) and reset (0x6070bb7..0x6070bd0)
+# loop over 1 << (shard_bits & 63) shards rather than all allocated shards.
+_s_gr = m.StatisticsImpl(shard_bits=2)
+_s_gr.shards[0].tickers[0] = 5
+_s_gr.shards[1].tickers[0] = 9
+_s_gr.shard_bits = 0
+check(_s_gr.get_and_reset_ticker(0) == 5,
+      "get_and_reset_ticker sums only 1<<(shard_bits&63) shards (0x6070caf)")
+check(_s_gr.shards[0].tickers[0] == 0 and _s_gr.shards[1].tickers[0] == 9,
+      "get_and_reset_ticker leaves shards past 1<<(shard_bits&63) untouched")
+
+_s_rst = m.StatisticsImpl(shard_bits=2)
+_s_rst.shards[0].histograms[0].record(10)
+_s_rst.shards[1].histograms[0].record(20)
+_s_rst.shard_bits = 64  # shl %cl,%rax masks cl & 63 == 0 -> 1 shard
+_s_rst.reset()
+check(_s_rst.shards[0].histograms[0].count == 0
+      and _s_rst.shards[1].histograms[0].count == 1,
+      "reset re-inits only 1<<(shard_bits&63) histogram shards (0x6070bca)")
+
+_seed_bad = m.ThreadSeed(1)
+_seed_bad.state = True
+try:
+    _seed_bad.next_state()
+    check(False, "ThreadSeed.next_state rejects bool state")
+except ValueError:
+    check(True, "ThreadSeed.next_state rejects bool state")
+
 print("%d checks passed" % CHECKS)

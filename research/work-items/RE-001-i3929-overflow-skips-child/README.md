@@ -20,3 +20,5 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two. LLVM common-destination branch folding threshold is set to zero to retain the separate tag and length exits. This is a local compiler setting, not a claim about the node build.
 [Records](records.json) show 102/113 raw, 101/101 fixed, 3 placements
 and 113 mutations. No captured code runs.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-6): the registered windows of this packet are core::ptr::drop_in_place glue (of probe stand-in types), so verify.py now writes dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core, RE-002-node115-alloc-owner-corrections-4). verify.py --emit was rerun: only the shard tag changed; records, bodies and offline.log are byte-identical.

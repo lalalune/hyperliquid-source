@@ -78,6 +78,52 @@ def native(data, secs, entries, ws):
 
 
 LABEL_CRATE = {"BLST": "blst", "libbzip2": "bzip2-sys", "Zstandard": "zstd-sys"}
+FILE_DATA = (".rodata", ".data.rel.ro", ".data", ".tdata")
+
+
+def data_windows():
+    out = []
+    files = [ROOT / "research/data-windows.json"] + sorted((ROOT / "research/data-windows").glob("*.json"))
+    for f in files:
+        for w in json.loads(f.read_text()).get("data_windows", []):
+            out.append((w["address"], w["address"] + w["size"], w["id"]))
+    return sorted(out)
+
+
+def data_refs(data, secs, rows):
+    """RIP-relative operands of the given function rows that land in file-backed data sections, and their data-window coverage."""
+    import re
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    text = [x for x in secs if x["name"] == ".text"][0]
+    sec = [(x["name"], x["address"], x["address"] + x["size"]) for x in secs if x["name"] in FILE_DATA + (".bss", ".tbss", ".got", ".got.plt", ".text")]
+    rip = re.compile(r"\[rip ([+-]) (0x[0-9a-f]+)\]")
+    targets = dict()
+    for r in rows:
+        a, b = int(r["start"], 16), int(r["end"], 16)
+        code = data[a - text["address"] + text["offset"]:b - text["address"] + text["offset"]]
+        for addr, size, mnem, ops in md.disasm_lite(code, a):
+            m = rip.search(ops)
+            if m:
+                d = int(m.group(2), 16)
+                t = addr + size + (d if m.group(1) == "+" else -d)
+                name = [n for n, lo, hi in sec if lo <= t < hi]
+                targets.setdefault(t, name[0] if name else "other")
+    dws = data_windows()
+    starts = [w[0] for w in dws]
+    out = dict()
+    uncovered = []
+    for t, name in sorted(targets.items()):
+        o = out.setdefault(name, dict(targets=0, covered=0))
+        o["targets"] = o["targets"] + 1
+        if name not in FILE_DATA:
+            continue
+        i = bisect.bisect_right(starts, t) - 1
+        hit = any(dws[j][0] <= t < dws[j][1] for j in range(max(0, i - 64), i + 1))
+        o["covered"] = o["covered"] + int(hit)
+        if not hit:
+            uncovered.append(hex(t))
+    return dict(by_section=dict(sorted(out.items())), file_backed_uncovered=uncovered)
 
 
 def windows():
@@ -177,7 +223,8 @@ def compute():
                           windows_in_block=len(inb), padding_gaps=len(gaps), padding_bytes=sum(b - a for a, b in gaps),
                           non_padding_gaps=nonpad,
                           neighbour_before=dict(id=zb[2], dependency=zb[3], end=hex(zb[1])),
-                          neighbour_after=dict(id=za[2], dependency=za[3], start=hex(za[0]))),
+                          neighbour_after=dict(id=za[2], dependency=za[3], start=hex(za[0])),
+                          data_refs=data_refs(data, secs, zrows)),
                 native_block=native(data, secs, entries, ws))
 
 
@@ -190,6 +237,7 @@ def verify():
     assert s2["registered"] == s2["count"] == 2
     z = inv["zstd"]
     assert z["registered"] == z["count"] == z["windows_in_block"] and not z["non_padding_gaps"]
+    assert not z["data_refs"]["file_backed_uncovered"]
     n = inv["native_block"]
     assert not n["fde_starts_without_window_start"] and set(n["dependencies"]) == {"native-libraries"}
     assert all(r["explained_by"] for r in n["non_padding_gaps"])
@@ -217,6 +265,7 @@ def main():
         z["neighbour_after"]["id"], z["neighbour_after"]["dependency"]))
     for r in z["functions"]:
         print(" ", r["start"], r["end"], r["bytes"], r["kind"], ",".join(w["id"] for w in r["windows"]))
+    print("zstd data refs (rip-relative, by target section):", ", ".join("%s %d targets %d in data windows" % (k, v["targets"], v["covered"]) for k, v in z["data_refs"]["by_section"].items()), "; file-backed uncovered:", len(z["data_refs"]["file_backed_uncovered"]))
     n = inv["native_block"]
     print("native block %s..%s: %d fde starts, %d without a window starting there; %d windows, %d B, dependencies %s, components %s" % (
         n["block"][0], n["block"][1], n["fde_starts"], len(n["fde_starts_without_window_start"]), n["windows"], n["bytes"],

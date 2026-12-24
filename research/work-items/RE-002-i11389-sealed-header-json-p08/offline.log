@@ -1,0 +1,19 @@
+$ bash research/work-items/RE-002-i11389-sealed-header-json-p08/build.sh $TMPDIR/r1 3 4 5   (cargo Compiling lines and rustc warnings omitted)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 1m 40s
+    Finished `release` profile [optimized] target(s) in 1m 16s
+    Finished `release` profile [optimized] target(s) in 1m 26s
+$ bash research/work-items/RE-002-i11389-sealed-header-json-p08/build.sh $TMPDIR/r2 3   (cargo Compiling lines and rustc warnings omitted)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 2m 09s
+$ python3 research/work-items/RE-002-i11389-sealed-header-json-p08/census.py --write $TMPDIR/r1 $TMPDIR/r2
+2 identical builds
+verified 0x2336090 470 raw_equal 414 fields 15
+{"bytes": 470, "relocation_qualified": true, "raw_equal_bytes": 414, "fields": 15, "one_destination_per_symbol": true, "distinct_symbols_distinct_destinations": true, "calls": {"serialize_key": ["0x26077c0", true], "alloy_primitives4bits5serde": ["0x298c400", true], "alloy_consensus5block6header": ["0x22db3b0", true], "end_object": ["0x232b070", true], "do_reserve_and_handle": ["0x231e050", true]}, "literals": [{"symbol": "anon.1baf950fc232756f84829122f06e3449.299.llvm.2233097652403430908", "bytes": 4, "equal": true}, {"symbol": "anon.1baf950fc232756f84829122f06e3449.263.llvm.2233097652403430908", "bytes": 6, "equal": true}, {"symbol": "anon.1baf950fc232756f84829122f06e3449.388.llvm.2233097652403430908", "bytes": 24, "location": true, "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs", "equal": true}]}
+$ python3 research/work-items/RE-002-i11389-sealed-header-json-p08/census.py --control $TMPDIR/r1 4
+ValueError: expected one SealedHeader$GT$9serialize body, found 0
+$ python3 research/work-items/RE-002-i11389-sealed-header-json-p08/census.py --control $TMPDIR/r1 5
+control all5: 754 bytes (target 470 bytes)
+$ python3 research/work-items/RE-002-i11389-sealed-header-json-p08/census.py
+verified 0x2336090 470 raw_equal 414 fields 15
+{"bytes": 470, "relocation_qualified": true, "raw_equal_bytes": 414, "fields": 15, "one_destination_per_symbol": true, "distinct_symbols_distinct_destinations": true, "calls": {"serialize_key": ["0x26077c0", true], "alloy_primitives4bits5serde": ["0x298c400", true], "alloy_consensus5block6header": ["0x22db3b0", true], "end_object": ["0x232b070", true], "do_reserve_and_handle": ["0x231e050", true]}, "literals": [{"symbol": "anon.1baf950fc232756f84829122f06e3449.299.llvm.2233097652403430908", "bytes": 4, "equal": true}, {"symbol": "anon.1baf950fc232756f84829122f06e3449.263.llvm.2233097652403430908", "bytes": 6, "equal": true}, {"symbol": "anon.1baf950fc232756f84829122f06e3449.388.llvm.2233097652403430908", "bytes": 24, "location": true, "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs", "equal": true}]}

@@ -1,0 +1,16 @@
+$ python3 research/work-items/RE-001-node115-function-owners/node_runtime_moves.py   (node-runtime-lead 2026-12-24)
+0x2ae0100 node115-fp-transport-exchange-2ae0100 transport->node-runtime
+    location base/src/lu.rs:16:16 [foundation]
+    location base/src/lu.rs:33:16 [foundation]
+    location base/src/lu.rs:35:15 [foundation]
+    location node/src/gossip_rpc_client.rs:73:96 [node-runtime]
+    caller 0x2ad7140 location components ['None', 'foundation', 'node-runtime', 'transport']
+    caller 0x2adce40 location components ['None', 'exchange', 'node-runtime', 'transport']
+    caller 0x2ae0920 location components ['foundation', 'node-runtime']
+0x2cb1eb0 node115-fp-transport-exchange-2cb1eb0 transport->node-runtime
+    location base/src/lu.rs:16:16 [foundation]
+    location base/src/lu.rs:33:16 [foundation]
+    location base/src/lu.rs:35:15 [foundation]
+    location node/src/gossip_rpc_client.rs:73:96 [node-runtime]
+    caller 0x2cc1120 location components ['None', 'exchange', 'foundation', 'node-runtime', 'transport']
+OK 2 moves

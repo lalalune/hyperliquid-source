@@ -36,6 +36,19 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
 # --- vtable geometry ---------------------------------------------------
 
+MASK64 = (1 << 64) - 1
+SIGN64 = 1 << 63
+
+
+def _u64(value):
+    return value & MASK64
+
+
+def _i64(value):
+    v = value & MASK64
+    return v - (1 << 64) if v >= SIGN64 else v
+
+
 WRAPPER_VTABLE = 0x64CDD88
 EMULATED_VTABLE = 0x64D1650
 POSIX_VTABLE = 0x64CE930
@@ -296,7 +309,10 @@ class SystemClockWrapper(Clock):
         ids with flag > 2 tail-jump to the deeper check 0x60996a0
         (the hook); different ids write "id" into the out string
         and return 0."""
-        if self.config_flag <= 1 or self is other:
+        # areequivalent-609dc40.objdump.txt 0x609dc62 (cmpb $0x1,0x2c(%rsi); jbe)
+        # and 0x609dd0a (cmpb $0x2,0x2c(%r12)): compare only the unsigned low byte.
+        flag = self.config_flag & 0xFF
+        if flag <= 1 or self is other:
             return 1, ""
         if other is None:
             return 0, ""
@@ -304,7 +320,7 @@ class SystemClockWrapper(Clock):
         theirs = other.call_slot(15)
         if mine != theirs:
             return 0, "id"
-        if self.config_flag <= 2:
+        if flag <= 2:
             return 1, ""
         if self.deeper_check is not None:
             return self.deeper_check(self, other), ""
@@ -443,16 +459,18 @@ class EmulatedSystemClock(SystemClockWrapper):
 
     def _emu_now_micros(self):
         """Slot 19 (0x60259e0): flag +0x48 set -> return *(node+0x40);
-        else the wrapped slot 19 plus *(node+0x40)."""
-        if self.frozen:
-            return self.emulated_offset
-        return self.target.call_slot(19) + self.emulated_offset
+        else the wrapped slot 19 plus *(node+0x40) (64-bit wrap)."""
+        # emu-nowmicros-60259e0.objdump.txt 0x60259ea (movzbl 0x48(%rdi),%edx; test %dl,%dl)
+        # and 0x6025a03 (add %rdx,%rax, 64-bit).
+        base = 0 if (int(self.frozen) & 0xFF) else self.target.call_slot(19)
+        return _u64(base + self.emulated_offset)
 
     def _emu_now_nanos(self):
-        """Slot 20 (0x60259a0): same, but the offset is scaled by 1000."""
-        if self.frozen:
-            return self.emulated_offset * 1000
-        return self.target.call_slot(20) + self.emulated_offset * 1000
+        """Slot 20 (0x60259a0): same, with offset scaled by 1000 (64-bit wrap)."""
+        # emu-nownanos-60259a0.objdump.txt 0x60259aa (movzbl 0x48(%rdi),%eax; test %al,%al)
+        # and 0x60259c6..0x60259cd (imul $0x3e8,%rax,%rax; add %rdx,%rax).
+        base = 0 if (int(self.frozen) & 0xFF) else self.target.call_slot(20)
+        return _u64(base + _u64(self.emulated_offset * 1000))
 
     def _emu_cpu_micros(self):
         """Slot 21 (0x6025a30): lock addl $1, +0x3c (32-bit), then
@@ -470,15 +488,18 @@ class EmulatedSystemClock(SystemClockWrapper):
         """Slot 23 (0x6025b40): lock addl $1, +0x38 (32-bit).
         When flag +0x49 (sleep_advances) or +0x48 (frozen) is nonzero,
         sign-extend 32-bit micros (movslq %esi,%rax at 0x6025b70) and
-        lock add %rax, +0x40. Then check +0x49 again (0x6025b78): if
-        +0x49 is nonzero, return without calling wrapped slot 23;
-        otherwise tail-call wrapped slot 23."""
+        lock add %rax, +0x40 (64-bit signed wrap). Then check +0x49
+        again (0x6025b78): if +0x49 is nonzero, return without calling
+        wrapped slot 23; otherwise tail-call wrapped slot 23."""
         self.sleep_count = (self.sleep_count + 1) & 0xFFFFFFFF
-        if self.sleep_advances or self.frozen:
-            # movslq %esi,%rax sign-extends 32-bit int micros to 64-bit.
+        advances = (int(self.sleep_advances) & 0xFF) != 0
+        frozen = (int(self.frozen) & 0xFF) != 0
+        if advances or frozen:
+            # movslq %esi,%rax sign-extends 32-bit int micros to 64-bit;
+            # lock add %rax,0x40(%rdi) wraps at 64 bits.
             s32 = ((micros + 0x80000000) & 0xFFFFFFFF) - 0x80000000
-            self.emulated_offset += s32
-        if self.sleep_advances:
+            self.emulated_offset = _i64(self.emulated_offset + s32)
+        if advances:
             return None
         return self.target.call_slot(23, micros)
 
@@ -488,13 +509,13 @@ class EmulatedSystemClock(SystemClockWrapper):
         call wrapped slot 24. On OK status (0x6025f92..0x6025fae),
         add signed truncating quotient *(this+0x40) / 1_000_000
         (magic multiplier 0x431bde82d7b634db, sar $0x12) to the
-        seconds value."""
-        if self.frozen:
-            base = self.base_epoch_seconds
+        seconds value (64-bit signed wrap)."""
+        if (int(self.frozen) & 0xFF) != 0:
+            base = _i64(self.base_epoch_seconds)
         else:
-            base = self.target.call_slot(24)
+            base = _i64(self.target.call_slot(24))
         # Signed trunc-toward-zero division by 1_000_000 matching
-        # 0x6025f92..0x6025fab (imul 0x431bde82d7b634db; sar $18; sub sign).
-        off = self.emulated_offset
+        # 0x6025f92..0x6025fae (imul 0x431bde82d7b634db; sar $18; sub sign; add %rdx,(%r12)).
+        off = _i64(self.emulated_offset)
         delta_sec = (off // 1_000_000) if off >= 0 else -((-off) // 1_000_000)
-        return base + delta_sec
+        return _i64(base + delta_sec)
