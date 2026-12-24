@@ -75,15 +75,15 @@ start	bytes	result	harness
 36e1b10	113	equal	dobj2-locations
 3c154d0	818	equal	stake-delta
 3c15810	899	equal	stake-delta
-3c15ba0	2773	not-bound	
-3c16680	3344	not-bound	
+3c15ba0	2773	equal	perp-quote-exact
+3c16680	3344	padding	spot-quote-exact
 3c17390	512	equal	stake-delta
 3c17590	2601	equal	research/work-items/RE-004-node115-set-referrer
 3c17fc0	658	not-bound	
 3c18260	297	equal	cached-fee-state
 3c18390	1774	equal	research/work-items/RE-004-node115-start-fee-trial
 3c18a80	2373	equal	research/work-items/RE-004-node115-set-fee-schedule
-3c193d0	3707	not-bound	
+3c193d0	3707	padding	register-referrer-exact
 3c1a250	411	equal	indexed-fee-credit
 3c1a3f0	283	equal	indexed-fee-credit
 3c1a510	2353	padding	research/work-items/RE-004-node115-approve-builder-fee
