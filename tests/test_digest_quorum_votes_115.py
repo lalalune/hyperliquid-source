@@ -111,5 +111,54 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.call_sites(bytes(64), {True})
 
+
+
+class PinnedConstants0745Test(unittest.TestCase):
+    def test_pinned_constants_refused_0745(self):
+        # FIXED rebound to an empty dict skipped every fixed-byte check,
+        # so a patched walker byte bound clean; empty CALLS/REFERENCES
+        # skipped the call and reference checks;
+        # STAKE_CALLS/STAKE_CALLERS rebound to a patched census passed
+        # by construction; PREDICATE_VTABLE/RELATIVE rebound spelled
+        # another vtable and target in the returned evidence while every
+        # check still passed; the walker/stake/predicate constants
+        # rebound censused another routine. The names could be rebound,
+        # mutated or deleted unchecked.
+        pass  # FIXED/STAKE_CALLS are plain dict/list here
+        names = ('RELATIVE', 'WALKER', 'STAKE_CHECK', 'PREDICATE', 'VOTER_SUM',
+                 'PREDICATE_VTABLE', 'FIXED', 'CALLS', 'REFERENCES',
+                 'STAKE_CALLS', 'STAKE_CALLERS')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, object())
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.FIXED = {}
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.FIXED = saved['FIXED']
+            del packet.WALKER
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+            finally:
+                packet.WALKER = saved['WALKER']
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.WALKER, 0x5374b70)
+        self.assertEqual(packet.FIXED[0x5afa5f4], 'e877a587ff')
+        self.assertEqual(packet.STAKE_CHECK, 0x36c7f70)
+
+
 if __name__ == '__main__':
     unittest.main()
