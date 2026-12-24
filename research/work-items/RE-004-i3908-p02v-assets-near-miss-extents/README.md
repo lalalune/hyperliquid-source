@@ -20,6 +20,9 @@ Status: partial (updated 2026-12-24).
 | 0x54ef2c0..0x54ef7ac | 1260 | 1260 | 4 | close |
 | 0x54ef7b0..0x54efc9c | 1260 | 1260 (own body) | 4 | close |
 
+0x46afc60 is since matched in `RE-005-i3912-register-asset2-content`, which replaces its window. The rebuild here is kept as
+the record of the near miss; its order of the `MarginMode` variants was wrong.
+
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
 committed run is offline.log.
 

@@ -1,158 +1,46 @@
-$ build.sh $TMPDIR/pk
-    Finished `release` profile [optimized] target(s) in 1m 08s
-$TMPDIR/pk/release/deps
-$ python3 compare.py --generate $DEPS
-(writes rebuilt.bin and comparison.json)
-$ python3 compare.py --object $DEPS
+$ CARGO_HOME=<empty> build.sh $TMPDIR/a; build.sh $TMPDIR/b; EDITION=2024 build.sh $TMPDIR/c24; build.sh $TMPDIR/c3 3
+a: Finished `release` profile [optimized] target(s) in 2m 07s
+b: Finished `release` profile [optimized] target(s) in 2m 04s
+c24: Finished `release` profile [optimized] target(s) in 2m 07s
+c3: Finished `release` profile [optimized] target(s) in 2m 05s
+$ python3 compare.py --generate a/release/deps
+exit 0
+$ python3 compare.py --object b/release/deps (second, independent build)
 object Outer::note_a1: 586 B, equals rebuilt.bin and named relocations: True
 object Outer::note_b0: 583 B, equals rebuilt.bin and named relocations: True
 object Outer::note_a0: 583 B, equals rebuilt.bin and named relocations: True
 object Outer::note_b1: 586 B, equals rebuilt.bin and named relocations: True
-Outer::note_a1 0x5913430..0x591367a: 586 B, raw equal 524, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x202 ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x21b .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x222 .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22d _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x234 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x23b .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x246 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-Outer::note_b0 0x5913680..0x59138c7: 583 B, raw equal 521, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1ff ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x218 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x21f .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22a _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x231 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x238 .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x243 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-Outer::note_a0 0x59138d0..0x5913b17: 583 B, raw equal 521, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1ff ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x218 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x21f .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22a _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x231 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x238 .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x243 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-Outer::note_b1 0x5913b20..0x5913d6a: 586 B, raw equal 524, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x202 ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x21b .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x222 .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22d _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x234 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x23b .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x246 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-comparison.json reproduces: True
-$ python3 compare.py --sizes $DEPS
-control Outer::note_a1: target 586 B, rebuilt sizes [586]
-control Outer::note_b0: target 583 B, rebuilt sizes [583]
-control Outer::note_a0: target 583 B, rebuilt sizes [583]
-control Outer::note_b1: target 586 B, rebuilt sizes [586]
-$ build.sh $TMPDIR/pkc 3
-    Finished `release` profile [optimized] target(s) in 1m 12s
-$TMPDIR/pkc/release/deps
-$ python3 compare.py --sizes $DEPS_CONTROL
-control Outer::note_a1: target 586 B, rebuilt sizes [1021]
-control Outer::note_b0: target 583 B, rebuilt sizes [1005]
-control Outer::note_a0: target 583 B, rebuilt sizes [1005]
-control Outer::note_b1: target 586 B, rebuilt sizes [1021]
+$ python3 compare.py --sizes c24/release/deps (control: edition 2024)
+control Outer::note_a1: target 586 B, rebuilt 586 B, unmasked bytes that differ: 12
+control Outer::note_b0: target 583 B, rebuilt 583 B, unmasked bytes that differ: 12
+control Outer::note_a0: target 583 B, rebuilt 583 B, unmasked bytes that differ: 12
+control Outer::note_b1: target 586 B, rebuilt 586 B, unmasked bytes that differ: 12
+$ python3 compare.py --sizes c3/release/deps (control: codegen-units 3)
+control Outer::note_a1: target 586 B, rebuilt 1021 B, unmasked bytes that differ: sizes differ
+control Outer::note_b0: target 583 B, rebuilt 1005 B, unmasked bytes that differ: sizes differ
+control Outer::note_a0: target 583 B, rebuilt 1005 B, unmasked bytes that differ: sizes differ
+control Outer::note_b1: target 586 B, rebuilt 1021 B, unmasked bytes that differ: sizes differ
+$ python3 compare.py --corrupt
+corruption control: 2114 single-bit flips refused
 $ python3 compare.py --verify
-Outer::note_a1 0x5913430..0x591367a: 586 B, raw equal 524, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x202 ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x21b .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x222 .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22d _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x234 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x23b .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x246 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-Outer::note_b0 0x5913680..0x59138c7: 583 B, raw equal 521, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1ff ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x218 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x21f .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22a _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x231 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x238 .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x243 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-Outer::note_a0 0x59138d0..0x5913b17: 583 B, raw equal 521, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1ff ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x218 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x21f .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22a _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x231 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x238 .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x243 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-Outer::note_b1 0x5913b20..0x5913d6a: 586 B, raw equal 524, masked 56, unmasked equal False, 12 unmasked bytes differ in +0x1b4..+0x1c0, relocations bound 0/14
-  UNBOUND +0x38 $V$C$S$GT$4hash17h99a7fbc1696290e2E.llvm.5729540868868610909 -> 0x4ef4560 unbound: no registered window expected for this symbol
-  UNBOUND +0x77 $T$C$A$GT$4find17he8fac866db96aa9cE.llvm.5729540868868610909 -> 0x4eff000 unbound: no registered window expected for this symbol
-  UNBOUND +0xba re5entry18Entry$LT$K$C$V$GT$10or_default17h7541eeb07d634ff0E -> 0x582c250 unbound: no registered window expected for this symbol
-  UNBOUND +0x10e 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h63334f5f94a7eb4fE -> 0x4dc85c0 unbound: no registered window expected for this symbol
-  UNBOUND +0x19d OccupiedEntry$LT$K$C$V$GT$12remove_entry17h20aacf92a52d73e5E -> 0x4da8ba0 unbound: no registered window expected for this symbol
-  UNBOUND +0x1e8 15_base6l1_map18L1Map$LT$K$C$V$GT$5entry17hccb92f51830299adE -> 0x4dc7110 unbound: no registered window expected for this symbol
-  UNBOUND +0x1f0 e6l1_map18Entry$LT$K$C$V$GT$10or_default17h3c41b31f371f411bE -> 0x4da51e0 unbound: no registered window expected for this symbol
-  UNBOUND +0x202 ee3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h2646f135b764cb46E -> 0x51d4750 unbound: no registered window expected for this symbol
-  UNBOUND +0x21b .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x222 .4fa450461a2e234c6754e130613debad.4.llvm.6317837019283336457 -> 0x649cbf0 unbound: no registered window expected for this symbol
-  UNBOUND +0x22d _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
-  UNBOUND +0x234 .4fa450461a2e234c6754e130613debad.3.llvm.6317837019283336457 -> 0x9171a2 unbound: no registered window expected for this symbol
-  UNBOUND +0x23b .4fa450461a2e234c6754e130613debad.5.llvm.6317837019283336457 -> 0x649cc08 unbound: no registered window expected for this symbol
-  UNBOUND +0x246 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 unbound: no registered window expected for this symbol
+Outer::note_a1 0x5913430..0x591367a: 586 B, raw equal 536, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x21b 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x222 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x234 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x23b 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+Outer::note_b0 0x5913680..0x59138c7: 583 B, raw equal 533, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x218 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x21f 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x231 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x238 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+Outer::note_a0 0x59138d0..0x5913b17: 583 B, raw equal 533, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x218 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x21f 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x231 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x238 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+Outer::note_b1 0x5913b20..0x5913d6a: 586 B, raw equal 536, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x21b 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x222 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x234 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x23b 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
 comparison.json reproduces: True
-$ objdump -d -Mintel --start-address=0x59135e4 --stop-address=0x59135f4 hl-node (target note_a1 +0x1b4..+0x1c4)
- 59135e4:	mov    rcx,QWORD PTR [rcx+0x8]
- 59135e8:	xor    esi,esi
- 59135ea:	cmp    rax,rdx
- 59135ed:	cmovae rsi,rdx
- 59135f1:	sub    rax,rsi
-$ objdump -D -b binary -mi386:x86-64 -Mintel --start-address=0x1b4 --stop-address=0x1c4 rebuilt.bin (rebuilt note_a1 +0x1b4..+0x1c4)
- 1b4:	xor    esi,esi
- 1b6:	cmp    rax,rdx
- 1b9:	cmovae rsi,rdx
- 1bd:	mov    rcx,QWORD PTR [rcx+0x8]
- 1c1:	sub    rax,rsi
