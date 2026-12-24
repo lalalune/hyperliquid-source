@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-storage-3910-dec24-22b6220",
+   "label": "Storage snapshot rows (key, body) converted in place to keyed or plain nodes by a flag and callback (0x22b6220)",
+   "component": "storage",
+   "target": "node115",
+   "start": 36397600,
+   "end": 36398209,
+   "target_body_sha256": "7cc090661776dbdb9e89660eff4629e708aefb0fbd41aeb2aa45dda6a59ee737",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-snapshot-inplace/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 609,
+    "body_sha256": "5222ae3efd33303857f49cd2385f67c68ec8eb90ff89cea5d5e85d76db0888a1"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-009-i3910-storage-dec24-snapshot-inplace/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-snapshot-inplace/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
