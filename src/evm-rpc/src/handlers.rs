@@ -2462,19 +2462,16 @@ pub fn admit_log_filter(
     let JsonVal::Object(fields) = filter else {
         return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
     };
-    // The #115 filter visitor is a struct visitor: a repeated known field is a
-    // duplicate-field decode error, like the named-parameter, fee-history and
-    // storage readers in this file. Without this check `get_field` silently
-    // keeps the last value, so a filter carrying two `address`/`fromBlock`
-    // members returns logs for the second one instead of -32602. Unknown
-    // members stay ignored, as the struct visitor skips them.
+    // The #115 filter visitor `0x26e6df0` knows five members. A repeated one is a
+    // `duplicate field` error (`0x26e9319`, `0x26e93b9`, `0x26e9426`, `0x26e952a`,
+    // `0x26e9597`) and any other name is an `unknown field` error (`0x26e7d4e`).
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     for (name, _) in fields {
-        if matches!(
+        let known = matches!(
             name.as_str(),
             "fromBlock" | "toBlock" | "address" | "topics" | "blockHash"
-        ) && !seen.insert(name.as_str())
-        {
+        );
+        if !known || !seen.insert(name.as_str()) {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         }
     }

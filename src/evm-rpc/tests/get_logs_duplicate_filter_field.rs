@@ -71,3 +71,20 @@ fn duplicate_known_filter_field_is_invalid_params() {
     assert!(dup_bound.contains(r#""code":-32602"#), "got {dup_bound}");
     assert!(!dup_bound.contains("0xdead"), "got {dup_bound}");
 }
+
+/// #115 `0x26e7d4e`: a member that is none of the five names is an `unknown field` error.
+#[test]
+fn unknown_filter_field_is_invalid_params() {
+    let mut srv = server();
+    for member in [r#""limit":1"#, r#""from_block":"0x1""#, r#""Address":null"#, r#""":null"#] {
+        let reply = call(&mut srv, &format!(r#"{{"fromBlock":"0x1","toBlock":"0x1",{member}}}"#));
+        assert!(reply.contains(r#""code":-32602"#), "{member}: got {reply}");
+        assert!(!reply.contains("0xdead"), "{member}: got {reply}");
+    }
+    // Every known member may appear once, in any order, and a null one is absent.
+    let reply = call(
+        &mut srv,
+        r#"{"blockHash":null,"topics":null,"address":null,"toBlock":"0x1","fromBlock":"0x1"}"#,
+    );
+    assert!(reply.contains("0xdead"), "got {reply}");
+}
