@@ -1003,9 +1003,25 @@ class Machine:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 self.set_logic(result, width)
-                self.unsupported_flags.update(("cf", "of"))
-                if op == "sar" and count == 1:
-                    self.unsupported_flags.discard("of")  # the defined value is already zero
+                bits = 8 * width
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif op == "shr":
+                    self.cf = bool(value >> (count - 1) & 1) if count <= bits else False
+                else:
+                    self.cf = bool(value >> (count - 1) & 1) if count < bits else bool(value & SIGN[width])
+                self.pf = bin(result & 0xFF).count("1") % 2 == 0
+                self.unsupported_flags.difference_update(("cf", "pf"))
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
+                    self.unsupported_flags.discard("of")
+                else:
+                    self.unsupported_flags.add("of")  # OF is undefined above a count of 1
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
