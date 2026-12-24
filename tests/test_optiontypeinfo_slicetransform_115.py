@@ -250,6 +250,55 @@ def test_host_empty_translated_name_releases():
     check("empty name disposes old", old_cb.disposed)
     check("empty name empties status", out.is_empty())
 
+    # 0x61ca900 -> 0x61ca7c4 / 0x61caa58: when both translated and
+    # options_map are empty, the host moves trans_status (0x60(%rsp))
+    # into out, preserving subcode and state even when code == 0.
+    old_cb2 = m.CountedBase(use=1, weak=1)
+    dest2 = m.SharedPtr(obj="old2", control=old_cb2)
+    out2 = m.Status(code=9)
+    ts = m.Status(code=0, subcode=5, state=b"ok-note")
+    m.create_host(out2, {"byte_1": False}, b"prefix_extractor", dest2,
+                  lambda cfg, nm, cur: (ts, b"", {}), m.Registry(),
+                  _noop_second())
+    check("empty release moves trans_status subcode", out2.code == 0 and out2.subcode == 5)
+    check("empty release moves trans_status state", out2.state == b"ok-note")
+    check("empty release disposes old2", dest2.obj is None and old_cb2.disposed)
+
+    # 0x61ca54d..0x61ca55d: or options_map._M_element_count (0xc8(%rsp))
+    # with translated.size() (0xf8(%rsp)); empty translated name with
+    # non-empty options_map must NOT release dest and must fall through
+    # to find_registry(registry, b"").
+    keep_cb = m.CountedBase(use=1, weak=1)
+    dest3 = m.SharedPtr(obj="keep", control=keep_cb)
+    out3 = m.Status()
+    m.create_host(out3, {"byte_1": False}, b"prefix_extractor", dest3,
+                  lambda cfg, nm, cur: (m.Status(), b"", {b"k": b"v"}),
+                  m.Registry(), _noop_second())
+    check("empty name with non-empty options misses registry with code 3",
+          out3.code == 3 and out3.state == b"Could not load SliceTransform")
+    check("empty name with non-empty options preserves dest on miss",
+          dest3.obj == "keep" and not keep_cb.disposed)
+
+    # Empty translated name with non-empty options_map invokes matching
+    # factory and installs the newly created object.
+    old_cb4 = m.CountedBase(use=1, weak=1)
+    dest4 = m.SharedPtr(obj="old4", control=old_cb4)
+    out4 = m.Status()
+    seen_key = []
+
+    def match_empty(key):
+        seen_key.append(key)
+        return key == b""
+
+    m.create_host(out4, {"byte_1": False}, b"prefix_extractor", dest4,
+                  lambda cfg, nm, cur: (m.Status(), b"", 1),
+                  _registry_with(_factory_success("from-options"),
+                                 predicate=match_empty),
+                  _noop_second())
+    check("empty name with non-empty options queries b''", seen_key == [b""])
+    check("empty name with non-empty options installs created object",
+          out4.is_empty() and dest4.obj == "from-options" and old_cb4.disposed)
+
 
 def test_host_find_miss_code_3():
     dest = m.SharedPtr()
