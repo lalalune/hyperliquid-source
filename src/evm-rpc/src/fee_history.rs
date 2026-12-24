@@ -31,21 +31,19 @@ pub struct FeeHistoryRange {
     pub count: u64,
 }
 
-/// Validate optional reward percentiles: every value must lie in `0..=100`
-/// (the `eth_feeHistory` execution-API range) and the sequence must be
-/// non-decreasing. The native pair loop at `0x2a20053..0x2a200b2` bounds only
-/// the left member of each pair, so a final percentile above 100 (or any
-/// negative percentile) was accepted and silently clamped to the extreme
-/// reward row instead of returning `invalid reward percentiles`.
+/// Validate optional reward percentiles matching `0x2a20053..0x2a200b2`.
+///
+/// Only the left member of each pair is bounded: 0x2a20090 leaves the loop with
+/// one value remaining, so the final percentile has no upper bound. Both UCOMISD branches
+/// allow unordered comparisons for decoded doubles (NaN is outside JSON).
 pub fn validate_reward_percentiles(percentiles: &[f64]) -> Result<(), FeeHistoryError> {
     if percentiles.len() > MAX_REWARD_PERCENTILES {
         return Err(FeeHistoryError::InvalidRewardPercentiles);
     }
-    if percentiles.iter().any(|p| !(0.0..=100.0).contains(p)) {
-        return Err(FeeHistoryError::InvalidRewardPercentiles);
-    }
     for win in percentiles.windows(2) {
-        if win[0] > win[1] {
+        let prev = win[0];
+        let next = win[1];
+        if prev > 100.0 || prev > next {
             return Err(FeeHistoryError::InvalidRewardPercentiles);
         }
     }

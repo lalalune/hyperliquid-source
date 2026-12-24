@@ -250,8 +250,8 @@ fn next_base_fee_overflow_is_not_a_result() {
 
 #[test]
 fn percentile_pairs_gate_weighted_rewards() {
-    // Every percentile must lie in 0..=100: a final 101 (or a negative value)
-    // is invalid, not clamped to the extreme reward row.
+    // At 0x2a20090 fewer than two remaining elements end validation. A final
+    // 101 reaches the last row at 0x2a21075 even though its threshold exceeds total gas.
     let request = |values: &str| {
         let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
         let hashes = [[1; 32], [2; 32]];
@@ -264,10 +264,8 @@ fn percentile_pairs_gate_weighted_rewards() {
     };
     for (values, expected) in [
         ("[]", r#""reward":[[]]"#),
-        ("[100]", r#""reward":[["0x2"]]"#),
-        ("[101]", r#""code":-32602"#),
-        ("[50,101]", r#""code":-32602"#),
-        ("[-1]", r#""code":-32602"#),
+        ("[101]", r#""reward":[["0x2"]]"#),
+        ("[50,101]", r#""reward":[["0x1","0x2"]]"#),
         ("[50,101,102]", r#""code":-32602"#),
         ("[50,100,99]", r#""code":-32602"#),
     ] {
