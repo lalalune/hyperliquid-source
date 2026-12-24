@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -160,6 +161,33 @@ class ShardByteWindows(unittest.TestCase):
         with self.assertRaises(ValueError):
             sbw.shard_registry(self.root)
         self.assertEqual(outside.read_text(), "ORIGINAL")
+
+    def test_hardlinked_shard_target_refused_unchanged(self):
+        # A hardlink is a second name for the same inode: writing the
+        # shard payload through it, then the index, leaves one planned
+        # file holding another's payload and loses its windows; a
+        # hardlink to a file outside the repository overwrites that file.
+        for label in ("index", "sibling", "outside"):
+            with self.subTest(label=label):
+                root = self.base / label
+                self.write_registry(
+                    [window("a"), window("b", "net")], root=root)
+                shard_dir = root / "research/byte-windows"
+                shard_dir.mkdir(parents=True)
+                victim = self.base / f"victim-{label}.json"
+                if label == "index":
+                    os.link(root / "research/byte-windows.json",
+                            shard_dir / "fp-core.json")
+                elif label == "sibling":
+                    (shard_dir / "fp-core.json").write_text("{}")
+                    os.link(shard_dir / "fp-core.json",
+                            shard_dir / "fp-net.json")
+                else:
+                    victim.write_text("ORIGINAL")
+                    os.link(victim, shard_dir / "fp-core.json")
+                self.assert_refused_unchanged(root=root)
+                if label == "outside":
+                    self.assertEqual(victim.read_text(), "ORIGINAL")
 
     def test_directory_shard_target_refused_unchanged(self):
         self.write_registry([window("a")])
