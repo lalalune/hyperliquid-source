@@ -351,5 +351,53 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(m, field, saved)
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # ZSTD_SUPPORTED_MIN rebound to 0 reported ZSTD supported at version
+    # 0; COMPRESSION_NAMES deleted was never read by the supported arm.
+    import check_compression_supported115 as mod
+    names = ('COMPRESSION_NAMES', 'ZSTD_SUPPORTED_MIN',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.compression_type_supported(7, 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.ZSTD_SUPPORTED_MIN = 0
+        try:
+            refused()
+        finally:
+            mod.ZSTD_SUPPORTED_MIN = saved['ZSTD_SUPPORTED_MIN']
+        del mod.COMPRESSION_NAMES
+        try:
+            refused()
+        finally:
+            mod.COMPRESSION_NAMES = saved['COMPRESSION_NAMES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.compression_type_to_string(7) == 'ZSTD'
+    assert mod.compression_type_supported(7, 799) is False
+    assert mod.compression_type_supported(7, 800) is True
+    assert mod.compression_type_supported(6, 99999) is False
+    assert mod.compression_type_supported(0x40, 0) is True
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == "__main__":
     unittest.main()
