@@ -3,10 +3,13 @@
 //! state unconfigured. With default tracker files the process prints nothing,
 //! waits five seconds and succeeds. A fresh HOME first gets both default
 //! tracker files (`[]`, writers 0x1504c10/0x1504330 through 0x15024a0).
-//! A decodable ignore list is silent too, whether or not a rule matches.
+//! A decodable ignore list is silent too, whether or not a rule matches,
+//! and so is any decodable acknowledgement list (state +0x90 is not read).
+//! A tracker that does not decode is reported through the re-entrant sink
+//! branch on stderr, and the process still succeeds.
 //! Other chains would look up the public address and are refused before
 //! anything is written.
-//! See RE-012-i3929-send-slack-alert.
+//! See RE-012-i3929-send-slack-alert and RE-012-i3929-send-slack-alert-reentrant.
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -129,17 +132,66 @@ fn a_matching_ignore_rule_is_as_silent_as_a_miss() {
 }
 
 #[test]
-fn undecodable_or_non_default_trackers_are_refused() {
-    let home = home("nondefault");
-    trackers(&home, r#"[{"until":"2030-02-30T00:00:00","required_matches":["disk"]}]"#, "[]");
-    let (out, elapsed) = run(&home, "Local");
-    assert_eq!(out.status.code(), Some(4), "{out:?}");
-    assert!(String::from_utf8_lossy(&out.stderr).contains("crit_msg_ignore.json does not decode as CritMsgIgnores"));
-    assert!(elapsed < Duration::from_secs(5), "{elapsed:?}");
-
+fn undecodable_trackers_print_the_reentrant_reports_and_still_succeed() {
+    // Each failed load reaches the sink 0x150b310 while crit_msg_state is
+    // held: "lazy mutex: {}" (0x448a8e), then the counted drop line
+    // (0x448b05/0x448b64) for counts 1 and 2. No delivery, exit 0.
+    let home = home("undecodable");
+    let dir = home.join("hl/file_mod_time_tracker");
+    let ignore = dir.join("crit_msg_ignore.json");
+    let ack = dir.join("bug_alert_ack.json");
     trackers(&home, "[]", "not json");
+    let (out, elapsed) = run(&home, "Local");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(out.stdout.is_empty(), "{out:?}");
+    assert!(elapsed >= Duration::from_secs(5), "{elapsed:?}");
+    assert_eq!(
+        String::from_utf8(out.stderr).unwrap(),
+        format!(
+            "lazy mutex: crit_msg_state\n[error] dropping alert: could not load file, using default value. \
+             Error: serde_json::from_str: {}: expected ident at line 1 column 2 n_occurrences=1\n",
+            ack.display()
+        )
+    );
+    assert_eq!(fs::read(&ack).unwrap(), b"not json");
+
+    trackers(&home, r#"[{"until":"2030-02-30T00:00:00","required_matches":["disk"]}]"#, "[]");
     let (out, _) = run(&home, "Local");
-    assert_eq!(out.status.code(), Some(4), "{out:?}");
-    assert!(String::from_utf8_lossy(&out.stderr).contains("bug_alert_ack.json is not an empty list"));
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let error = format!("serde_json::from_str: {}: input is out of range at line 1 column 31", ignore.display());
+    assert_eq!(
+        String::from_utf8(out.stderr).unwrap(),
+        format!(
+            "lazy mutex: crit_msg_state\n[error] dropping alert: could not load file, using default value. \
+             Error: {error} n_occurrences=1\nlazy mutex: crit_msg_state\n[error] dropping alert: Last load \
+             of FileModTimeTracker failed: {error} n_occurrences=2\n"
+        )
+    );
+
+    // Three reports: the third count is not a power of two.
+    fs::write(&ignore, b"[\xff]").unwrap();
+    fs::write(&ack, "{}").unwrap();
+    let (out, _) = run(&home, "Local");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let err = String::from_utf8(out.stderr).unwrap();
+    let lines: Vec<_> = err.lines().collect();
+    assert_eq!(lines.len(), 5, "{err}");
+    assert_eq!([lines[0], lines[2], lines[4]], ["lazy mutex: crit_msg_state"; 3]);
+    assert!(lines[1].ends_with(": stream did not contain valid UTF-8 n_occurrences=1"), "{err}");
+    assert!(lines[3].ends_with(" n_occurrences=2"), "{err}");
+    fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn local_with_decodable_acknowledgements_is_silent() {
+    let home = home("acks");
+    let acks = r#"[{"code_location":"crit_msg.rs:1:1","last_seen_before":"9999-12-31T23:59:59"},["b.rs:2:3","2001-01-01T00:00:00"]]"#;
+    trackers(&home, "[]", acks);
+    let (out, elapsed) = run(&home, "Local");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(out.stdout.is_empty() && out.stderr.is_empty(), "{out:?}");
+    assert!(elapsed >= Duration::from_secs(5), "{elapsed:?}");
+    let dir = home.join("hl/file_mod_time_tracker");
+    assert_eq!(fs::read_to_string(dir.join("bug_alert_ack.json")).unwrap(), acks);
     fs::remove_dir_all(home).unwrap();
 }
