@@ -80,12 +80,12 @@ start	bytes	result	harness
 3c17390	512	equal	stake-delta
 3c17590	2601	equal	research/work-items/RE-004-node115-set-referrer
 3c17fc0	658	not-bound	
-3c18260	297	not-bound	
+3c18260	297	equal	cached-fee-state
 3c18390	1774	equal	research/work-items/RE-004-node115-start-fee-trial
 3c18a80	2373	equal	research/work-items/RE-004-node115-set-fee-schedule
 3c193d0	3707	not-bound	
-3c1a250	411	not-bound	
-3c1a3f0	283	not-bound	
+3c1a250	411	equal	indexed-fee-credit
+3c1a3f0	283	equal	indexed-fee-credit
 3c1a510	2353	padding	research/work-items/RE-004-node115-approve-builder-fee
 3c1ae50	1320	not-bound	
 3c1bd60	1381	equal	row-prelink
@@ -110,7 +110,7 @@ start	bytes	result	harness
 4027ad0	2082	equal	RE-002-node115-elf-json-struct-readers/build.sh:second
 413d530	1445	equal	referral-sequence
 44e8ae0	456	equal	l1map
-4506370	592	not-bound	
+4506370	592	padding	reward-rows
 46a6860	367	not-bound	
 4704a00	957	equal	user-insertion
 470bc90	1405	equal	user-insertion
