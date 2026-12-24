@@ -26,9 +26,19 @@ for i in range(shnum):
     name, typ, flags, addr, off, size, link, info, align, entsize = struct.unpack_from(
         "<IIQQQQIIQQ", data, shoff + i * shentsize)
     secs.append(dict(name=name, type=typ, addr=addr, off=off, size=size, link=link))
-stroff = secs[shstrndx]["off"]
-for s in secs:
-    s["name"] = data[stroff + s["name"]:data.index(b"\0", stroff + s["name"])].decode()
+# No section header table (e_shoff == 0, e.g. strip
+# --strip-section-headers) or no section-name string table
+# (e_shstrndx == SHN_UNDEF) is valid ELF, not an error: section
+# names are simply unknown, and the basics/stamps/crates below
+# must still be reported instead of crashing or decoding names
+# out of the ELF header.
+if secs and shstrndx:
+    stroff = secs[shstrndx]["off"]
+    for s in secs:
+        s["name"] = data[stroff + s["name"]:data.index(b"\0", stroff + s["name"])].decode()
+else:
+    for s in secs:
+        s["name"] = ""
 sec = {s["name"]: s for s in secs}
 
 
