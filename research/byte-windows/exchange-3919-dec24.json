@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-exchange-backstop-order-2c75420",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: borrow-lend backstop liquidator spot order (central copy; amount/pair-quote early returns, IndexMap<u64,_> min_px/max_px bound by !sell, 5e13 / pair price lot cap, order 0x276e8c0); unmatched same-extent candidate: 501 B, 87 non-relocation bytes differ (interval spill/reload placement and the setcc/cmov polarity of the bound select) at +0xe..+0x19c (0x2c75420)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 46617632,
+   "end": 46618133,
+   "target_body_sha256": "b40b2f9675676be216437aceffbaf2f9d44cb36ab7de41975ea553e7bf25d758",
+   "evidence": "research/work-items/RE-006-node115-backstop-order-2c75420/records.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE body vs whole rustc 1.95.0 STT_FUNC from a thin-LTO bin object, equal lengths",
+   "source": {
+    "path": "research/work-items/RE-006-node115-backstop-order-2c75420/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 501,
+    "body_sha256": "709d48adb02ef77247b8f6ff3e55e96c9765f8e94a93941bcc9fef94ca869ccd"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-backstop-order-2c75420/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-exchange-backstop-order-560b5f0",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: borrow-lend backstop liquidator spot order (aux state +0x3ad8; amount/pair-quote early returns, IndexMap<u64,_> min_px/max_px bound by !sell, 5e13 / pair price lot cap, order 0x276e8c0); unmatched same-extent candidate: 501 B, 87 non-relocation bytes differ (interval spill/reload placement and the setcc/cmov polarity of the bound select) at +0xe..+0x19c (0x560b5f0)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 90224112,
+   "end": 90224613,
+   "target_body_sha256": "6bc523e7abe6d9871a6f497c531fe602b4c8bd140ff062de5f310589f3a7fa02",
+   "evidence": "research/work-items/RE-006-node115-backstop-order-2c75420/records.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE body vs whole rustc 1.95.0 STT_FUNC from a thin-LTO bin object, equal lengths",
+   "source": {
+    "path": "research/work-items/RE-006-node115-backstop-order-2c75420/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 501,
+    "body_sha256": "709d48adb02ef77247b8f6ff3e55e96c9765f8e94a93941bcc9fef94ca869ccd"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-backstop-order-2c75420/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-exchange-backstop-order-560b7f0",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: borrow-lend backstop liquidator spot order (aux state +0x4648; amount/pair-quote early returns, IndexMap<u64,_> min_px/max_px bound by !sell, 5e13 / pair price lot cap, order 0x276e8c0); unmatched same-extent candidate: 501 B, 87 non-relocation bytes differ (interval spill/reload placement and the setcc/cmov polarity of the bound select) at +0xe..+0x19c (0x560b7f0)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 90224624,
+   "end": 90225125,
+   "target_body_sha256": "f77f4199b56269bf15800add05d2ac9ff3a2fa4f7b8f5faaeda89c608afed8d5",
+   "evidence": "research/work-items/RE-006-node115-backstop-order-2c75420/records.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE body vs whole rustc 1.95.0 STT_FUNC from a thin-LTO bin object, equal lengths",
+   "source": {
+    "path": "research/work-items/RE-006-node115-backstop-order-2c75420/bodies.bin",
+    "encoding": "binary",
+    "offset": 501,
+    "length": 501,
+    "body_sha256": "a20e11f7fd69a745482c4599aa3045d4fa5a4c205a50b609259222e59f2cfeb7"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-backstop-order-2c75420/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-exchange-timed-perp-place-2c6a640",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: timed perp order placement (ExM layout twin of 0x55f7e00; one_in(50) sampled timing, dex index asset/10000 with NoDex unwrap, place_perp returning a 16-byte header + Result, 24-byte kind and a dead stack parameter, observer placed/rejected slots); unmatched same-extent candidate: 1834 B, frame 0x268, 337/342 instructions in place, 116 non-relocation bytes differ in two scheduled load/store pairs at +0x10f..+0x27b (0x2c6a640)",
+   "start": 46573120,
+   "end": 46574954,
+   "target_body_sha256": "4b19345a84a76a05c934ef9ae3b0d7b1d8185b5b6e3d150ec9f3ef0bd27e7e1d",
+   "boundary_basis": "Complete #115 .eh_frame FDE body vs whole rustc 1.95.0 STT_FUNC from a thin-LTO bin object, equal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/records.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1834,
+    "body_sha256": "e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-exchange-timed-perp-place-55f7090",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: timed perp order placement (ExM layout twin of 0x55f7e00; one_in(50) sampled timing, dex index asset/10000 with NoDex unwrap, place_perp returning a 16-byte header + Result, 24-byte kind and a dead stack parameter, observer placed/rejected slots); unmatched same-extent candidate: 1834 B, frame 0x268, 337/342 instructions in place, 116 non-relocation bytes differ in two scheduled load/store pairs at +0x10f..+0x27b (0x55f7090)",
+   "start": 90140816,
+   "end": 90142650,
+   "target_body_sha256": "28cfff5bffbab5e6f4010a891b966f7215bee520ec2261348a375ff1a8e02dbf",
+   "boundary_basis": "Complete #115 .eh_frame FDE body vs whole rustc 1.95.0 STT_FUNC from a thin-LTO bin object, equal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/records.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1834,
+    "body_sha256": "e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

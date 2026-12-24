@@ -9,7 +9,13 @@
     "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json": "d52b69d4ed31c89cdbfc1719ed0c90aeb56144d745475637263aad2c9c694578",
     "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex": "03e9d6a6e6d1ea3937dbc9506a99392593d7bd0c6ada2619f515f72d834d6205",
     "research/work-items/RE-008-node115-c3926-execution-publisher/records.json": "e10ec3d3a98bb9d184638e7c2f2bea8c5c5bca4c0c1b232ada09bae1563b0824",
-    "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex": "6d1467bd6574c49f94863a01500c9246270b46f7bcbf1c8f42eaf3a787357e6e"
+    "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex": "6d1467bd6574c49f94863a01500c9246270b46f7bcbf1c8f42eaf3a787357e6e",
+    "research/work-items/RE-008-node115-c3926-home-validator-read/records.json": "be25a2995de3e41d9cf3fedfbf471ffa7205ec86fa217ee9827f13e3b1b3d9ca",
+    "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex": "42690ff55d32e19a09a8e1d20fd01f273d1422cf2955fca987fdc80bf8e8e789",
+    "research/work-items/RE-008-node115-c3926-round-advance/records.json": "5598f243a91603fdec336ae33257919b8b879990af51fc4f27fc1cbdcb0faa66",
+    "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex": "d26492497d2b51862cc0f5bc22d6a1baa971f1e67f2a5c55f990ae25b19b7f72",
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json": "2f5e89cf814a6a07bb4d6c8191856907c8a145e83c29fc97ec7de6bb6cd08e5c",
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex": "4dcb75989a8d7c3d8e2dbed535ac37fb9feb9b44520284e8ebc9423343fd0b2f"
   },
   "schema_version": 1,
   "windows": [
@@ -166,6 +172,84 @@
       "start": 45052240,
       "target": "node115",
       "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 44368671,
+      "evidence": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+      "id": "node115-c3926-home-validator-read-2a4fc50",
+      "label": "Consensus server: read the home validator index (0x2a4fc50)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "02c1ae58d50d24d102cc235332f2f2da321c572ed3d6a77b85afaaea3de40dd2",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 44366928,
+      "target": "node115",
+      "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 48341272,
+      "evidence": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
+      "id": "node115-c3926-round-advance-2e19920",
+      "label": "Consensus: advance the HotStuff round (0x2e19920)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "de867782f0f316b9646e2a79a83afad3dbfe461d7587a765037d676db233fd3a",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48339232,
+      "target": "node115",
+      "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 48306939,
+      "evidence": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+      "id": "node115-c3926-timeout-quorum-2e112f0",
+      "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "5243fd4a597b632e2e8d72f006309d4db513d150e29d10b5812b50ef7efb8745",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48304880,
+      "target": "node115",
+      "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
     }
   ]
 }
