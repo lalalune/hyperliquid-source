@@ -25,12 +25,24 @@
 //! the empty default, written by 0x1504c10 (`CritMsgIgnores`) or 0x1504330
 //! (`BugAlertAcks`): see [`default_tracker_bytes`]. The bytes go to
 //! `write_bytes_to_file` 0x15024a0, and a failure there is unwrapped at the
-//! caller Location (`0x1680c30`). A non-empty ignore list (0x1507f10 ->
-//! 0x15550f0), a load failure reported while the state lock is held and that
-//! panic are not reconstructed. Those cases are refused, not approximated.
-//! See research/work-items/RE-012-i3929-send-slack-alert.
+//! caller Location (`0x1680c30`). That panic is not reconstructed.
+//!
+//! A decodable `crit_msg_ignore` list leaves the tracker error word +0x78
+//! zero, so the handler skips the nested "Last load of FileModTimeTracker
+//! failed" report (0x1509eb0) and calls the matcher 0x1507f10 (0x1509f76).
+//! A match (`dl != 0`) goes 0x150a1b8 -> 0x150a399 -> entry 0x15550f0. Both the
+//! occupied (0x150a3e2/0x150a8d5) and the inserted (0x150a7a0) records end at
+//! 0x150a8f1 with `i64::MIN`, the same silent result as a miss. An
+//! undecodable list sets +0x78 and takes that report while the state lock
+//! is held. The report is not reconstructed and is refused, but only after
+//! both trackers are loaded, because a failed read stores its fallback
+//! (8, 0) and the initializer goes on. See
+//! research/work-items/RE-012-i3929-send-slack-alert and
+//! RE-012-i3929-send-slack-alert-ignores.
 use global_constants::ChainName;
 use node115_base::limited_display::LimitedDisplay;
+use chrono::NaiveDateTime;
+use serde::{Deserialize, Deserializer, de::Error as _};
 use std::{fmt, io, path::Path, time::Duration};
 
 /// `movabs rax, 0x4014000000000000` (5.0) at 0x2ae5d67.
@@ -114,6 +126,7 @@ pub fn plan(
              lookup 0x1562670 and enables Slack delivery; live networking is disabled offline"
         ));
     }
+    let mut refused = None;
     for name in TRACKERS {
         let path = tracker_path(cham_dir, name);
         let Some(bytes) = read(&path) else {
@@ -127,18 +140,73 @@ pub fn plan(
             }
             continue;
         };
-        if !is_empty_json_list(&bytes) {
-            return Plan::Refused(format!(
-                "send-slack-alert: {path} is not an empty list; non-empty or undecodable tracker \
-                 values take unreconstructed paths"
-            ));
-        }
+        let reason = if name == TRACKERS[0] {
+            decode_ignores(&bytes).err().map(|error| {
+                format!(
+                    "send-slack-alert: {path} does not decode as CritMsgIgnores ({error}); #115 keeps \
+                     the fallback and reports the load failure while the state lock is held \
+                     (0x1509eb0), which is not reconstructed"
+                )
+            })
+        } else {
+            (!is_empty_json_list(&bytes)).then(|| {
+                format!(
+                    "send-slack-alert: {path} is not an empty list; non-empty or undecodable \
+                     acknowledgement trackers take unreconstructed paths"
+                )
+            })
+        };
+        refused = refused.or(reason);
     }
-    Plan::Silent
+    match refused {
+        Some(reason) => Plan::Refused(reason),
+        None => Plan::Silent,
+    }
 }
 
-/// Only an empty JSON array is accepted. That is the default value of both
-/// trackers, and with no ignore rule the handler cannot match.
+/// One rule of the `crit_msg_ignore` tracker: the `Ignore` record (name
+/// 0x465af8, fields `until` 0x465afe and `required_matches` 0x451ee0 through
+/// the table 0x63fc178). The derive accepts the map and the two-element
+/// sequence forms, skips unknown keys, and rejects missing or duplicate
+/// fields, as the visitors 0x151af40/0x1597f10 do.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Ignore {
+    #[serde(deserialize_with = "until")]
+    pub until: NaiveDateTime,
+    pub required_matches: Vec<String>,
+}
+
+/// `CritMsgIgnores(Vec<Ignore>)`, the name passed by read_typed 0x15039e0.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct CritMsgIgnores(pub Vec<Ignore>);
+
+/// 0x15961f0 requires a JSON string, and 0x15711c0 parses it with the 18
+/// chrono 0.4.38 `NaiveDateTime::from_str` items at 0x6405668.
+fn until<'de, D: Deserializer<'de>>(reader: D) -> Result<NaiveDateTime, D::Error> {
+    let text = String::deserialize(reader)?;
+    text.parse().map_err(D::Error::custom)
+}
+
+/// The text branch of read_typed 0x15039e0 (tracker paths end in `.json`):
+/// UTF-8 first, then serde_json `from_str` with its trailing-input check.
+pub fn decode_ignores(bytes: &[u8]) -> Result<CritMsgIgnores, String> {
+    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    serde_json::from_str(text).map_err(|error| error.to_string())
+}
+
+impl CritMsgIgnores {
+    /// The matcher 0x1507f10: a rule applies while `now < until` (packed
+    /// date signed, then seconds and fraction unsigned) and every required
+    /// fragment is contained in `text`. An empty fragment always matches.
+    pub fn matches(&self, now: &NaiveDateTime, text: &str) -> bool {
+        self.0
+            .iter()
+            .any(|rule| *now < rule.until && rule.required_matches.iter().all(|part| text.contains(part.as_str())))
+    }
+}
+
+/// Only an empty JSON array is accepted for `bug_alert_ack`. That is its
+/// default value. Non-empty acknowledgement lists are not followed here.
 fn is_empty_json_list(bytes: &[u8]) -> bool {
     serde_json::from_slice::<Vec<serde_json::Value>>(bytes).is_ok_and(|list| list.is_empty())
 }
@@ -222,6 +290,86 @@ mod tests {
             assert!(result.is_err(), "{entries:?}");
             assert!(!slept.get());
         }
+    }
+
+    #[test]
+    fn decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches() {
+        for rules in [
+            r#"[{"until":"9999-12-31T23:59:59","required_matches":["testing alert:"]}]"#,
+            r#"[{"required_matches":["never"],"extra":[{}],"unt\u0069l":"2024-02-29T00:00:00.000000001"}]"#,
+            r#"[["2024-02-28T00:00:00",[]],["+12024-03-01T00:00:00",["label="]]]"#,
+            " [ ] ",
+        ] {
+            let map = files(&[("crit_msg_ignore", rules), ("bug_alert_ack", "[]")]);
+            let slept = Cell::new(false);
+            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| slept.set(true));
+            assert_eq!(result, Ok(()), "{rules}");
+            assert!(slept.get(), "{rules}");
+        }
+    }
+
+    #[test]
+    fn ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields() {
+        let map = r#"[{"required_matches":["b","a","a",""],"extra":[{}],"unt\u0069l":"2024-02-29T00:00:00.000000001"}]"#;
+        let seq = r#"[["2024-02-29T00:00:00.000000001",["b","a","a",""]]]"#;
+        assert_eq!(decode_ignores(map.as_bytes()).unwrap(), decode_ignores(seq.as_bytes()).unwrap());
+        for bad in [
+            r#"[{}]"#,
+            r#"[{"until":"2024-01-01T00:00:00","required_Matches":[]}]"#,
+            r#"[{"until":"2024-01-01T00:00:00","until":"2024-01-01T00:00:00","required_matches":[]}]"#,
+            r#"[{"until":"2024-01-01T00:00:00","required_matches":[],"required_matches":[]}]"#,
+            r#"[["2024-01-01T00:00:00",[],0]]"#,
+            r#"[["2024-01-01T00:00:00"]]"#,
+            r#"[["2024-01-01T00:00:00",[1]]]"#,
+            r#"[["2024-02-30T00:00:00",[]]]"#,
+            r#"[["2024-01-01 00:00:00",[]]]"#,
+            r#"[[0,[]]]"#,
+            r#"[] x"#,
+            "{}",
+        ] {
+            assert!(decode_ignores(bad.as_bytes()).is_err(), "{bad}");
+        }
+        assert!(decode_ignores(b"[[\"2024-01-01T00:00:00\",[\"\xff\"]]]").is_err());
+    }
+
+    #[test]
+    fn the_matcher_needs_a_strictly_later_cutoff_and_every_fragment() {
+        let at = |text: &str| text.parse::<NaiveDateTime>().unwrap();
+        let rules = decode_ignores(br#"[["2024-02-29T00:00:00.000000001",["b","a","a",""]]]"#).unwrap();
+        let now = at("2024-02-29T00:00:00");
+        assert!(rules.matches(&now, "ab"));
+        assert!(!rules.matches(&now, "aB"));
+        assert!(!rules.matches(&at("2024-02-29T00:00:00.000000001"), "ab"));
+        assert!(!rules.matches(&at("2024-02-29T00:00:01"), "ab"));
+        assert!(!decode_ignores(b"[]").unwrap().matches(&now, ""));
+        let any = decode_ignores(br#"[["2024-02-28T00:00:00",[]],["2024-03-01T00:00:00",[]]]"#).unwrap();
+        assert!(any.matches(&now, ""));
+        // The searched text is the second handler string, so a prefix fragment counts.
+        let (_, full) = handler_text("2024-02-28 00:00:00", DEFAULT_LABEL, &alert_message("x"));
+        let label = decode_ignores(br#"[["2024-03-01T00:00:00",["label=N/A","testing alert: x"]]]"#).unwrap();
+        assert!(label.matches(&now, &full));
+    }
+
+    #[test]
+    fn an_undecodable_ignore_list_is_refused_after_the_ack_default_is_written() {
+        let map = files(&[("crit_msg_ignore", r#"[{"until":"x","required_matches":[]}]"#)]);
+        let written = std::cell::RefCell::new(Vec::new());
+        let slept = Cell::new(false);
+        let result = run(
+            ChainName::Local,
+            "/c",
+            "x",
+            |p| map.get(p).cloned(),
+            |p, b| {
+                written.borrow_mut().push((p.to_string(), b.to_vec()));
+                Ok(())
+            },
+            |_| slept.set(true),
+        );
+        let err = result.unwrap_err();
+        assert!(err.contains("crit_msg_ignore.json") && err.contains("0x1509eb0"), "{err}");
+        assert_eq!(*written.borrow(), [(tracker_path("/c", "bug_alert_ack"), b"[]".to_vec())]);
+        assert!(!slept.get());
     }
 
     #[test]
