@@ -559,11 +559,15 @@ pub(super) fn parse_block_by_hash(raw: Option<&[u8]>) -> Result<([u8; 32], bool)
 }
 
 /// Parse `[hash]` or `{"hash": ...}` for `eth_getBlockTransactionCountByHash`,
-/// `eth_getTransactionByHash`, and `eth_getTransactionReceipt`.
+/// `eth_getTransactionByHash`, `eth_getTransactionReceipt`, and
+/// `eth_getSystemTxsByBlockHash`. Like `evm_rpc::handlers::parse_single_hash_param`
+/// (the four single-hash methods reach #115 `0x298e150` through both the named
+/// visitor and the positional path), the hash may be a hex string or an array
+/// of 32 integer bytes.
 pub(super) fn parse_single_hash(raw: Option<&[u8]>) -> Result<[u8; 32], RpcError> {
     enum Parsed {
         Missing,
-        Present(String),
+        Present(Value),
     }
     struct Seed;
     impl<'de> de::DeserializeSeed<'de> for Seed {
@@ -576,7 +580,7 @@ pub(super) fn parse_single_hash(raw: Option<&[u8]>) -> Result<[u8; 32], RpcError
                     f.write_str("positional array or named parameter object")
                 }
                 fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
-                    let Some(first) = seq.next_element::<Option<String>>()? else {
+                    let Some(first) = seq.next_element::<Option<Value>>()? else {
                         return Ok(Parsed::Missing);
                     };
                     let hash = first.ok_or_else(|| de::Error::custom("null hash"))?;
@@ -586,7 +590,7 @@ pub(super) fn parse_single_hash(raw: Option<&[u8]>) -> Result<[u8; 32], RpcError
                     Ok(Parsed::Present(hash))
                 }
                 fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-                    let mut hash: Option<String> = None;
+                    let mut hash: Option<Value> = None;
                     while let Some(key) = map.next_key::<String>()? {
                         match key.as_str() {
                             "hash" => {
@@ -610,8 +614,48 @@ pub(super) fn parse_single_hash(raw: Option<&[u8]>) -> Result<[u8; 32], RpcError
 
     match deserialize_strict(raw, Seed)? {
         Parsed::Missing => Err(RpcError::MissingParams),
-        Parsed::Present(hash_text) => parse_hash32_str(&hash_text),
+        Parsed::Present(hash) => parse_single_hash_value(&hash),
     }
+}
+
+/// One single-hash value: a hex string, or the fixed 32-byte array the #115
+/// reader at `0x26944d0` accepts (integer payloads below 256; JSON decimals,
+/// exponents, and `-0` fail, as in `evm_rpc::handlers::hash_byte`). A 33rd
+/// scalar element that is not a byte is the dropped length probe at
+/// `0x2694568`; a 33rd byte or container is a length error.
+fn parse_single_hash_value(value: &Value) -> Result<[u8; 32], RpcError> {
+    match value {
+        Value::String(text) => parse_hash32_str(text),
+        Value::Array(items) => {
+            let bytes = match items.as_slice() {
+                [prefix @ .., last]
+                    if prefix.len() == 32
+                        && !matches!(last, Value::Array(_) | Value::Object(_))
+                        && hash_byte_value(last).is_none() =>
+                {
+                    prefix
+                }
+                _ => items,
+            };
+            if bytes.len() != 32 {
+                return Err(RpcError::InvalidParams);
+            }
+            let mut hash = [0u8; 32];
+            for (out, item) in hash.iter_mut().zip(bytes) {
+                *out = hash_byte_value(item).ok_or(RpcError::InvalidParams)?;
+            }
+            Ok(hash)
+        }
+        _ => Err(RpcError::InvalidParams),
+    }
+}
+
+fn hash_byte_value(value: &Value) -> Option<u8> {
+    let number = value.as_number()?;
+    if number.to_string() == "-0" {
+        return None;
+    }
+    u8::try_from(number.as_u64()?).ok()
 }
 
 /// Parse `[number]` or `{"number": ...}` for `eth_getBlockTransactionCountByNumber`.
@@ -1079,4 +1123,22 @@ fn restored_transaction_prices_use_caps_and_block_context() {
     assert!(system.contains(r#""maxFeePerGas":"0x1000000000000000f","maxPriorityFeePerGas":"0x0""#));
     assert!(system.contains(r#""gasPrice":"0x1000000000000000f""#));
     assert!(system.contains(r#""transactionIndex":"0x0""#));
+}
+
+#[test]
+fn single_hash_accepts_byte_array_like_evm_rpc() {
+    let bytes: Vec<String> = (0..32).map(|i| i.to_string()).collect();
+    let positional = format!("[[{}]]", bytes.join(","));
+    let expected: [u8; 32] = core::array::from_fn(|i| i as u8);
+    assert_eq!(parse_single_hash(Some(positional.as_bytes())), Ok(expected));
+    let named = format!("{{\"hash\":[{}]}}", bytes.join(","));
+    assert_eq!(parse_single_hash(Some(named.as_bytes())), Ok(expected));
+    // Hex-string form is unchanged, and a short array still fails.
+    let hex = format!("[\"0x{}\" ]", "00".repeat(32)).replace(' ', "");
+    assert_eq!(parse_single_hash(Some(hex.as_bytes())), Ok([0u8; 32]));
+    assert!(parse_single_hash(Some(b"[[1,2,3]]")).is_err());
+    let mut bad = bytes.clone();
+    bad[0] = "256".to_string();
+    let positional = format!("[[{}]]", bad.join(","));
+    assert!(parse_single_hash(Some(positional.as_bytes())).is_err());
 }
