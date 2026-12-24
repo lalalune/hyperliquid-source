@@ -34,7 +34,7 @@ start	size	kind	equal	owners	alloc_users
 0x456d84	86	text, referenced	86	rust-alloc	1
 0x457860	32	text, referenced	32	(uncompared function)+node-runtime+rust-alloc	3
 0x457ee0	32	text, referenced	32	5 owners	9
-0x4585c0	32	text, referenced	32	5 owners	1655
+0x4585c0	32	text, referenced	32	5 owners	1659
 0x458860	16	constant loaded by code	0	(uncompared function)+info-api+rust-alloc+vendored-crates	1
 0x458870	16	constant loaded by code	0	(uncompared function)+info-api+rust-alloc+vendored-crates	1
 0x458cd8	8	constant loaded by code	0	(uncompared function)+transport	2
@@ -279,6 +279,8 @@ start	size	kind	equal	owners	alloc_users
 0x659a10	28	jump table	0	(uncompared function)	1
 0x659a2c	28	jump table	0	(uncompared function)	1
 0x797be8	20	jump table	0	rust-alloc	1
+0x797bfc	28	jump table	0	(uncompared function)	1
+0x797c18	52	jump table	0	(uncompared function)	1
 0x797c4c	16	jump table	0	bridge	1
 0x797c5c	16	jump table	0	(uncompared function)	1
 0x797c6c	16	jump table	0	(uncompared function)	1
@@ -290,7 +292,7 @@ start	size	kind	equal	owners	alloc_users
 0x797ccc	16	jump table	0	rust-alloc	1
 0x797cdc	16	jump table	0	rust-alloc	1
 0x797cec	16	jump table	0	(uncompared function)	1
-0x797cfc	25	text, referenced	25	(uncompared function)+rust-alloc	182
+0x797cfc	25	text, referenced	25	(uncompared function)+rust-alloc	185
 0x797d67	48	text, referenced	48	(uncompared function)+bridge+rust-alloc	182
 0x797d97	61	text, referenced	0	(uncompared function)+bridge+rust-alloc	44
 0x797dd4	33	text, referenced	0	(uncompared function)+bridge+rust-alloc	51
@@ -299,7 +301,7 @@ start	size	kind	equal	owners	alloc_users
 0x797e52	40	text, referenced	0	rust-alloc	66
 0x797e7a	39	text, referenced	0	(uncompared function)+rust-alloc	4
 0x797ea1	51	text, referenced	0	rust-alloc	34
-0x797ed4	39	text, referenced	39	(uncompared function)+rust-alloc	165
+0x797ed4	39	text, referenced	39	(uncompared function)+rust-alloc	168
 0x797efb	50	text, referenced	0	rust-alloc	32
 0x797f2d	40	text, referenced	0	rust-alloc	32
 0x797f55	142	text, referenced	0	(uncompared function)+bridge+rust-alloc	39
@@ -370,7 +372,7 @@ start	size	kind	equal	owners	alloc_users
 0x913338	25	text, referenced	25	(uncompared function)+rust-alloc	205
 0x9133ab	48	text, referenced	48	(uncompared function)+rust-alloc	253
 0x9133db	61	text, referenced	0	(uncompared function)+bridge+rust-alloc	51
-0x913418	33	text, referenced	0	(uncompared function)+foundation+rust-alloc	55
+0x913418	33	text, referenced	0	(uncompared function)+foundation+rust-alloc	56
 0x913439	40	text, referenced	40	(uncompared function)+bridge+rust-alloc	206
 0x913461	53	text, referenced	53	(uncompared function)+rust-alloc	104
 0x913496	40	text, referenced	40	rust-alloc	71
@@ -689,13 +691,13 @@ start	size	kind	equal	owners	alloc_users
 0x6461738	24	panic location	0	rust-alloc	4
 0x6461750	24	panic location	0	(uncompared function)+rust-alloc	3
 0x6465020	24	panic location	0	(uncompared function)+rust-alloc	4
-0x6465038	24	panic location	24	(uncompared function)+rust-alloc	182
+0x6465038	24	panic location	24	(uncompared function)+rust-alloc	185
 0x6465050	24	panic location	0	(uncompared function)+bridge+rust-alloc	11
 0x6465068	24	panic location	24	(uncompared function)+bridge+rust-alloc	130
 0x6465080	24	panic location	24	(uncompared function)+rust-alloc	200
 0x6465098	24	panic location	24	(uncompared function)+bridge+rust-alloc	182
-0x64650b0	24	panic location	24	(uncompared function)+bridge+rust-alloc	360
-0x64650c8	24	panic location	24	(uncompared function)+bridge+l1-shared+rust-alloc	363
+0x64650b0	24	panic location	24	(uncompared function)+bridge+rust-alloc	363
+0x64650c8	24	panic location	24	(uncompared function)+bridge+l1-shared+rust-alloc	366
 0x64650e0	24	panic location	0	(uncompared function)+bridge+rust-alloc	44
 0x64650f8	24	panic location	0	(uncompared function)+bridge+rust-alloc	51
 0x6465110	24	panic location	24	(uncompared function)+bridge+rust-alloc	226
@@ -704,7 +706,7 @@ start	size	kind	equal	owners	alloc_users
 0x6465158	24	panic location	24	(uncompared function)+bridge+rust-alloc	130
 0x6465170	24	panic location	0	(uncompared function)+rust-alloc	4
 0x6465188	24	panic location	0	rust-alloc	34
-0x64651a0	24	panic location	24	(uncompared function)+rust-alloc	165
+0x64651a0	24	panic location	24	(uncompared function)+rust-alloc	168
 0x64651b8	24	panic location	0	rust-alloc	34
 0x64651d0	24	panic location	0	rust-alloc	32
 0x64651e8	24	panic location	0	rust-alloc	32
@@ -726,7 +728,7 @@ start	size	kind	equal	owners	alloc_users
 0x646ec38	24	panic location	24	(uncompared function)+rust-alloc	68
 0x646edc0	24	panic location	0	(uncompared function)+rust-alloc	1
 0x646f260	24	panic location	0	(uncompared function)+l1-shared+rust-alloc	55
-0x646f278	24	panic location	24	8 owners	16
+0x646f278	24	panic location	24	8 owners	17
 0x6479f08	24	panic location	0	rust-alloc	1
 0x647a650	24	panic location	0	rust-alloc	1
 0x647a668	24	panic location	0	rust-alloc	1
@@ -791,12 +793,12 @@ start	size	kind	equal	owners	alloc_users
 0x649a468	24	panic location	24	(uncompared function)+rust-alloc	205
 0x649a480	24	panic location	0	(uncompared function)+rust-alloc	11
 0x649a498	24	panic location	24	(uncompared function)+rust-alloc	104
-0x649a4b0	24	panic location	24	(uncompared function)+rust-alloc	272
+0x649a4b0	24	panic location	24	(uncompared function)+rust-alloc	273
 0x649a4c8	24	panic location	24	(uncompared function)+rust-alloc	253
 0x649a4e0	24	panic location	24	(uncompared function)+rust-alloc	455
 0x649a4f8	24	panic location	24	(uncompared function)+rust-alloc	458
 0x649a510	24	panic location	0	(uncompared function)+bridge+rust-alloc	51
-0x649a528	24	panic location	0	(uncompared function)+foundation+rust-alloc	55
+0x649a528	24	panic location	0	(uncompared function)+foundation+rust-alloc	56
 0x649a540	24	panic location	24	(uncompared function)+bridge+rust-alloc	206
 0x649a558	24	panic location	24	(uncompared function)+rust-alloc	104
 0x649a570	24	panic location	24	(uncompared function)+rust-alloc	104
@@ -827,7 +829,7 @@ start	size	kind	equal	owners	alloc_users
 0x64a1970	32	Rust vtable	0	rust-alloc	1
 0x64a2068	24	panic location	24	6 owners	106
 0x64a2b10	24	panic location	0	(uncompared function)+rust-alloc	5
-0x64a36d0	24	panic location	0	(uncompared function)+foundation+rust-alloc	44
+0x64a36d0	24	panic location	0	(uncompared function)+foundation+rust-alloc	45
 0x64a36e8	24	panic location	24	(uncompared function)+rust-alloc+rust-core	76
 0x64a3700	24	panic location	0	rust-alloc	1
 0x64a3718	24	panic location	24	7 owners	107
@@ -837,7 +839,7 @@ start	size	kind	equal	owners	alloc_users
 0x64a37a8	24	panic location	24	(uncompared function)+rust-alloc	72
 0x64a37c0	24	panic location	0	rust-alloc	1
 0x64a3ea0	24	panic location	0	(uncompared function)+rust-alloc	152
-0x64a3eb8	24	panic location	24	8 owners	43
+0x64a3eb8	24	panic location	24	8 owners	44
 0x64a46c8	24	panic location	24	(uncompared function)+vendored-crates	5
 0x64a61c0	24	panic location	0	rust-alloc	1
 0x64a9878	24	panic location	0	(uncompared function)+rust-alloc+rust-core	21

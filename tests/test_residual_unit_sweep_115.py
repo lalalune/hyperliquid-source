@@ -81,5 +81,9 @@ class PairPrefix(Shared.Packet, unittest.TestCase):
     name = "RE-002-node115-btree-bulk-push-pair-prefix"
 
 
+class ServePoll(Shared.Packet, unittest.TestCase):
+    name = "RE-012-node115-info-server-serve-poll"
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -43,11 +43,16 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 732 | 703,975 |
+| Unwind record equal | 735 | 705,817 |
 | Equal except end-of-object padding | 42 | 29,703 |
 | Other differences | 0 | 0 |
 | No compared unwind record | 1 | 1,329 |
-| **All registered action-dispatch windows including dependencies** | **775** | **735,007** |
+| **All registered action-dispatch windows including dependencies** | **778** | **736,849** |
+
+2026-12-24 extension (last section of offline.log): three windows registered since the last refresh are equal, from
+objects of their own packets (packets.txt): 0x25e3c50 net child groups (RE-010-node115-net-child-vault-groups census.py),
+0x36c3030 delay selector (RE-010-node115-dispatch-delay-selector check.py) and 0x421e240 maxFeeRate reader
+(RE-001-node115-foundation-p07-decimal-pct build.sh).
 
 Second 2026-12-23 extension (last section of offline.log): two wrapper scripts here,
 [pdi-refresh.sh](pdi-refresh.sh) and [action-drop.sh](action-drop.sh), build the source packets of the three dcopies with

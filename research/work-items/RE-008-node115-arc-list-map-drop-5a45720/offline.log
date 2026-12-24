@@ -1,0 +1,44 @@
+$ python3 research/work-items/RE-008-node115-arc-list-map-drop-5a45720/verify.py
+0x5a45720 drop_in_place of Option<{Arc at +0, enum at +8: Vec<16-byte rows> (cap +8, ptr +0x10) or a map at +0x10 (niche 0x8000000000000000)}> (None: 0x8000000000000001 at +8) 106 bytes, 96 raw, 3 edges
+PASS #115 Arc + Vec-or-map drop 0x5a45720, 1 FDEs, 106 bytes, 106 corruption controls, two fresh builds, source control differs
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5a45720 --stop-address=0x5a4578a artifacts/node/115/hl-node
+ 5a45720:	push   r14
+ 5a45722:	push   rbx
+ 5a45723:	push   rax
+ 5a45724:	movabs r14,0x8000000000000000
+ 5a4572e:	lea    rax,[r14+0x1]
+ 5a45732:	cmp    QWORD PTR [rdi+0x8],rax
+ 5a45736:	jne    5a45740 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302cf0>
+ 5a45738:	add    rsp,0x8
+ 5a4573c:	pop    rbx
+ 5a4573d:	pop    r14
+ 5a4573f:	ret
+ 5a45740:	mov    rax,QWORD PTR [rdi]
+ 5a45743:	lock dec QWORD PTR [rax]
+ 5a45747:	jne    5a45755 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302cdb>
+ 5a45749:	mov    rbx,rdi
+ 5a4574c:	call   QWORD PTR [rip+0xaa082e]        # 64e5f80 <__register_atfork@plt+0xf43f0>
+ 5a45752:	mov    rdi,rbx
+ 5a45755:	mov    rsi,QWORD PTR [rdi+0x8]
+ 5a45759:	cmp    rsi,r14
+ 5a4575c:	jne    5a4576e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302cc2>
+ 5a4575e:	add    rdi,0x10
+ 5a45762:	add    rsp,0x8
+ 5a45766:	pop    rbx
+ 5a45767:	pop    r14
+ 5a45769:	jmp    52489e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xaffa50>
+ 5a4576e:	test   rsi,rsi
+ 5a45771:	je     5a45738 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302cf8>
+ 5a45773:	mov    rdi,QWORD PTR [rdi+0x10]
+ 5a45777:	shl    rsi,0x4
+ 5a4577b:	xor    edx,edx
+ 5a4577d:	add    rsp,0x8
+ 5a45781:	pop    rbx
+ 5a45782:	pop    r14
+ 5a45784:	jmp    QWORD PTR [rip+0xa99d16]        # 64df4a0 <__register_atfork@plt+0xed910>
+$ direct callers of 0x5a45720 (rel32 scan of .text) and their owner rows (owners.tsv.gz)
+0x5a45720 0x5a642d5 call
+0x5a45720 0x5a7057f call
+0x5a45720	0x5a4578a	106	0	lead	component:node-runtime	callers-first-party	all 2 callers		
+0x5a63100	0x5a6434f	4687	0	proved	component:node-runtime	own-location	node/src/connections.rs:164		node-runtime
+0x5a6e1e0	0x5a70656	9334	0	proved	component:node-runtime	own-location	node/src/abci_latency_sampler.rs:60		node-runtime
