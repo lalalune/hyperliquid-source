@@ -83,7 +83,7 @@ pub(crate) fn update(ex: &mut Exchange, user: Address, request: Request) -> Resu
     let Some(position) = account.positions.get(&asset.0) else {
         // The writer makes a position of size 0 before it looks at the size.
         let margin_table = *house.margin.table_ids.get(market).ok_or("a market without a margin table")?;
-        let tiers = house.margin.trade_tiers.get(&margin_table).ok_or("a margin table is not stored")?;
+        let tiers = leverage::tiers(house, margin_table)?;
         let largest = tiers.first().map_or(MAX_WITHOUT_TIERS, |tier| tier.margin.max_leverage);
         let leverage = largest.min(MAX_DEFAULT_LEVERAGE).into();
         let (position, terms) = Choice { is_cross: true, leverage, margin_table }.position();
