@@ -16,6 +16,7 @@ pub mod daily_lanes;
 pub mod lifecycle;
 pub mod open_order_cap;
 pub mod owned_scaling;
+pub mod perp_fill;
 pub mod perp_summary;
 mod rate_error;
 pub mod rate_map;

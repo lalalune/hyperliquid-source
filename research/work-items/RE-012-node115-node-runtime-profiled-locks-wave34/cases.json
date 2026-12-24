@@ -42,7 +42,8 @@
   "chainreads11collect_set": "out-of-line BTreeSet<[u8; 20]>::from_iter instance 0x451d7f0",
   "chainreads6encode": "net_utils tcp/write.rs outlined encode wrapper 0x58610b0 (sret Vec<u8>, value, blocking, description)",
   "chainreads7deliver": "delivery 0x57e77f0 (protected value, [u8; 20] key by value, Arc<Vec<u8>>)",
-  "drop_in_placeNCNvNtCs[A-Za-z0-9]+_14profiled_locks7counted": "drop of the Job closure 0x4f34390"
+  "drop_in_placeNCNvNtCs[A-Za-z0-9]+_14profiled_locks7counted": "drop of the Job closure 0x4f34390",
+  "installs4sign": "operation inlined into 0x59ed8f0 (not compared; it runs inside the install stand-in)"
  },
  "cases": [
   {
@@ -119,6 +120,17 @@
     "8LocalKey": "0x4f09eb0",
     "Registry15in_worker_cross": "0x59e8b20",
     "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x64b7070"
+   }
+  },
+  {
+   "address": "0x4fc99a0",
+   "end": "0x4fca1bb",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks8installs9r_4fc99a0",
+   "component": "node-runtime",
+   "label": "profiled RwLock counted read: the operation runs through the out-of-line rayon Registry::in_worker instance 0x59ed8f0 (node.rs:1023) on the owner pool and returns a 0x58-byte value with two owned byte buffers (drop 0x4f2fdd0); call counter 0x4770c90",
+   "bindings": {
+    "7counted7install": "0x59ed8f0",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks8installs6Signed": "0x4f2fdd0"
    }
   }
  ]

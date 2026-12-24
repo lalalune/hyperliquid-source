@@ -33,7 +33,12 @@ Command: `python3 research/work-items/RE-002-node115-small-deps-inventory/invent
   `native-libraries`; commit 67918664ba retagged the two, so zstd counts under `native-libraries` with the other C libraries.
 - Inference: zstd-sys contributes 487 out-of-line functions to #115 and all are compared. rocksdb's own ZSTD wrappers
   (`rocksdb::ZSTDStreaming*`, near `0x5f014f0` and `0x61c1a20`) are rocksdb code and are not counted here; the Rust `zstd`/`zstd-safe`
-  crates are vendored-crates. Data objects (zstd tables in .rodata) are not inventoried here (open).
+  crates are vendored-crates.
+- Data referenced by zstd code (zstd.data_refs in inventory.json, 2026-12-24): a capstone sweep of the 487 function extents collects every
+  RIP-relative operand target and checks it against all data windows. Every target in a file-backed section is inside a data window
+  (.rodata and .data.rel.ro, counts in offline.log); the rest point to .bss (4 zstd objects, no file bytes), .got and .text.
+  The windows come from RE-001-node115-zstd-rodata, RE-002-node115-zstd-pointer-tables, RE-002-node115-zstd-merged-pools and
+  earlier shared pools. Data reached only through pointers stored in data (not by a RIP-relative operand) is not counted here.
 
 ## Native-library block (all C/C++/asm libraries linked before compiler-builtins)
 - Block `0x5d0ed60..0x63efd60` of .text: 12,328 unwind-table starts and 12,341 windows (7,134,497 B), all tagged `native-libraries`

@@ -3,6 +3,8 @@
 
 mod active_asset_data;
 mod block_overrides;
+#[cfg(test)]
+mod archive_tests;
 mod evm_call;
 mod evm_rpc_views;
 mod gas_search;
@@ -13,6 +15,8 @@ mod fee_history_rpc_tests;
 mod perp_dex_limits_tests;
 #[cfg(test)]
 mod perp_dexs_tests;
+#[cfg(test)]
+mod refusal_tests;
 mod refused_writers;
 mod rpc_params;
 mod state_overrides;
@@ -51,7 +55,6 @@ use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
     INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
 };
-use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
@@ -797,9 +800,9 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, reason),
             }
         }
-        // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
-        // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
-        // (`0x273bd20` -> `0x22b6cd0`).
+        // Localhost was verified above (`0x2976aaf`), and `refused_writers` has refused a path
+        // over 100 bytes (`0x29739f3`). #115 calls `save_l4_snapshots` next (`0x273bd20` ->
+        // `0x22b6cd0`).
         InfoRequest::FileSnapshot {
             request:
                 FileSnapshot::L4Snapshots {
@@ -811,9 +814,6 @@ fn handle_info_request(
             out_path,
             include_height_in_output,
         } => {
-            if !name_is_accepted(out_path) {
-                return unanswered(wire_name, "output path exceeds 100 bytes");
-            }
             let options = L4SnapshotOptions {
                 include_users: *include_users,
                 include_trigger_orders: *include_trigger_orders,
@@ -833,9 +833,6 @@ fn handle_info_request(
         // The other arm of `0x273bd20`, which has no options. See
         // RE-012-i11361-referrer-states-file.
         InfoRequest::FileSnapshot { request: FileSnapshot::ReferrerStates, out_path, include_height_in_output } => {
-            if !name_is_accepted(out_path) {
-                return unanswered(wire_name, "output path exceeds 100 bytes");
-            }
             match eng.save_referrer_states_http(*include_height_in_output, out_path) {
                 Ok(()) => "null".to_owned(),
                 Err(reason) => return unanswered(wire_name, &reason),

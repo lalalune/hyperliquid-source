@@ -1,0 +1,3264 @@
+{
+ "counts": {
+  "admitted": 186,
+  "conditional": 154,
+  "conditional_linux": 21,
+  "conditional_lock": 22,
+  "conditional_singletons": 111,
+  "locations": 2741,
+  "narrowed": 14,
+  "observed_lock": {
+   "conflict": 8,
+   "match": 24,
+   "missing": 99
+  },
+  "occupied_archive_checks": 63,
+  "rows": 131
+ },
+ "lock_sha256": "ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48",
+ "registry_projection_sha256": "a343abfe0920240faca1b26235c5ed98fbfb6f53f4cc273f4404cd5e1fda0e0c",
+ "rows": [
+  {
+   "conditional": [
+    "2.2.0",
+    "2.3.0"
+   ],
+   "crate": "alloy-consensus",
+   "descriptor_va": "0x63f43e8",
+   "directory": "alloy-consensus",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 33,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.2.0",
+    "2.3.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.2.3"
+   ],
+   "crate": "alloy-eip2930",
+   "descriptor_va": "0x63f4710",
+   "directory": "alloy-eip2930",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.2.3"
+   ]
+  },
+  {
+   "conditional": [
+    "0.6.3"
+   ],
+   "crate": "alloy-eip7702",
+   "descriptor_va": "0x63f52a0",
+   "directory": "alloy-eip7702",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.6.3"
+   ]
+  },
+  {
+   "conditional": [
+    "2.2.0",
+    "2.3.0",
+    "2.4.0",
+    "2.4.1",
+    "2.4.2"
+   ],
+   "crate": "alloy-eips",
+   "descriptor_va": "0x63f4358",
+   "directory": "alloy-eips",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 15,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.2.0",
+    "2.3.0",
+    "2.4.0",
+    "2.4.1",
+    "2.4.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.37.1",
+    "0.39.0"
+   ],
+   "crate": "alloy-evm",
+   "descriptor_va": "0x648f510",
+   "directory": "alloy-evm",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.37.1",
+    "0.39.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.6.1",
+    "1.7.3"
+   ],
+   "crate": "alloy-primitives",
+   "descriptor_va": "0x63f6038",
+   "directory": "alloy-primitives",
+   "excluded": {
+    "1.5.2": "no remaining alloy-consensus accepts this version"
+   },
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.5.2",
+    "1.6.1",
+    "1.7.3"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.15",
+    "0.3.16"
+   ],
+   "crate": "alloy-rlp",
+   "descriptor_va": "0x63f4788",
+   "directory": "alloy-rlp",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.15",
+    "0.3.16"
+   ]
+  },
+  {
+   "conditional": [
+    "2.1.1"
+   ],
+   "crate": "alloy-rpc-types-eth",
+   "descriptor_va": "0x640b6e0",
+   "directory": "alloy-rpc-types-eth",
+   "excluded": {
+    "1.7.3": "site operation differs from target: block_option,comment",
+    "2.5.0": "site operation differs from target: address_conversion,add_base_fee"
+   },
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.7.3",
+    "2.1.1",
+    "2.5.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.6.1"
+   ],
+   "crate": "alloy-sol-types",
+   "descriptor_va": "0x646a908",
+   "directory": "alloy-sol-types",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 7,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.6.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.4",
+    "0.9.5"
+   ],
+   "crate": "alloy-trie",
+   "descriptor_va": "0x63f3d98",
+   "directory": "alloy-trie",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 54,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.9.4",
+    "0.9.5"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.86"
+   ],
+   "crate": "anyhow",
+   "descriptor_va": "0x63f7228",
+   "directory": "anyhow",
+   "excluded": {},
+   "linux_candidates": [
+    "1.0.86"
+   ],
+   "locations": 3,
+   "lock": [
+    "1.0.86"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "anyhow 1.0.86"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.86"
+   ]
+  },
+  {
+   "conditional": [
+    "1.7.1"
+   ],
+   "crate": "arc-swap",
+   "descriptor_va": "0x63f72e8",
+   "directory": "arc-swap",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 9,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.7.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.5.0"
+   ],
+   "crate": "ark-bn254",
+   "descriptor_va": "0x63f7330",
+   "directory": "ark-bn254",
+   "excluded": {
+    "0.4.0": "ark-ec ^0.4.0 has no remaining candidate",
+    "0.6.0": "ark-ec ^0.6.0 has no remaining candidate"
+   },
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.4.0",
+    "0.5.0",
+    "0.6.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.5.0"
+   ],
+   "crate": "ark-ec",
+   "descriptor_va": "0x64c0008",
+   "directory": "ark-ec",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 7,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.5.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.5.0"
+   ],
+   "crate": "ark-ff",
+   "descriptor_va": "0x63f7360",
+   "directory": "ark-ff-0.5.0",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 6,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.5.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.7.8"
+   ],
+   "crate": "arrayvec",
+   "descriptor_va": "0x64c13c8",
+   "directory": "arrayvec",
+   "excluded": {
+    "0.7.4": "site operation differs from target: add_length",
+    "0.7.9": "published after signature time"
+   },
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [
+    "0.7.9"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "arrayvec 0.7.9"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.7.4",
+    "0.7.8",
+    "0.7.9"
+   ]
+  },
+  {
+   "conditional": [
+    "1.2.0"
+   ],
+   "crate": "aurora-engine-modexp",
+   "descriptor_va": "0x63f7378",
+   "directory": "aurora-engine-modexp",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 54,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.2.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.6.20"
+   ],
+   "crate": "axum",
+   "descriptor_va": "0x63f79f0",
+   "directory": "axum",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 14,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.6.20"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.4"
+   ],
+   "crate": "axum-core",
+   "descriptor_va": "0x6430508",
+   "directory": "axum-core",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 6,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.4"
+   ]
+  },
+  {
+   "conditional": [
+    "0.8.0"
+   ],
+   "crate": "axum-extra",
+   "descriptor_va": "0x6450470",
+   "directory": "axum-extra",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.8.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.20.0"
+   ],
+   "crate": "base64",
+   "descriptor_va": "0x6403070",
+   "directory": "base64-0.20.0",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 12,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.20.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.1"
+   ],
+   "crate": "bitvec",
+   "descriptor_va": "0x6444d38",
+   "directory": "bitvec",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 9,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.0.1"
+   ]
+  },
+  {
+   "conditional": [
+    "1.7.0"
+   ],
+   "crate": "blake3",
+   "descriptor_va": "0x64033d0",
+   "directory": "blake3",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 46,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.7.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.0"
+   ],
+   "crate": "block-buffer",
+   "descriptor_va": "0x64c28d8",
+   "directory": "block-buffer-0.9.0",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.9.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.17"
+   ],
+   "crate": "blst",
+   "descriptor_va": "0x6403cb0",
+   "directory": "blst",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 11,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.17"
+   ]
+  },
+  {
+   "conditional": [
+    "0.5.1"
+   ],
+   "crate": "bs58",
+   "descriptor_va": "0x6403f90",
+   "directory": "bs58",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.5.1"
+   ]
+  },
+  {
+   "conditional": [
+    "1.11.1"
+   ],
+   "crate": "bytes",
+   "descriptor_va": "0x63f4680",
+   "directory": "bytes",
+   "excluded": {},
+   "linux_candidates": [
+    "1.11.1"
+   ],
+   "locations": 47,
+   "lock": [
+    "1.11.1",
+    "1.12.2"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "bytes 1.11.1",
+    "bytes 1.12.2"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.11.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.11+1.0.8",
+    "0.1.12+1.0.8"
+   ],
+   "crate": "bzip2-sys",
+   "descriptor_va": "0x64043a8",
+   "directory": "bzip2-sys",
+   "excluded": {
+    "0.1.10+1.0.8": "does not expose static requested by librocksdb-sys",
+    "0.1.3": "does not expose static requested by librocksdb-sys",
+    "0.1.4": "does not expose static requested by librocksdb-sys",
+    "0.1.5": "does not expose static requested by librocksdb-sys",
+    "0.1.6": "does not expose static requested by librocksdb-sys",
+    "0.1.7": "does not expose static requested by librocksdb-sys",
+    "0.1.8+1.0.8": "does not expose static requested by librocksdb-sys",
+    "0.1.9+1.0.8": "does not expose static requested by librocksdb-sys"
+   },
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [
+    "0.1.13+1.0.8"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "bzip2-sys 0.1.13+1.0.8"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "0.1.3",
+    "0.1.4",
+    "0.1.5",
+    "0.1.6",
+    "0.1.7",
+    "0.1.8+1.0.8",
+    "0.1.9+1.0.8",
+    "0.1.10+1.0.8",
+    "0.1.11+1.0.8",
+    "0.1.12+1.0.8"
+   ]
+  },
+  {
+   "conditional": [
+    "0.4.38"
+   ],
+   "crate": "chrono",
+   "descriptor_va": "0x63fa468",
+   "directory": "chrono",
+   "excluded": {},
+   "linux_candidates": [
+    "0.4.38"
+   ],
+   "locations": 127,
+   "lock": [
+    "0.4.38"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "chrono 0.4.38"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.4.38"
+   ]
+  },
+  {
+   "conditional": [
+    "2.34.0"
+   ],
+   "crate": "clap",
+   "descriptor_va": "0x6405a00",
+   "directory": "clap",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 66,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.34.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.14.0",
+    "1.14.1"
+   ],
+   "crate": "const-hex",
+   "descriptor_va": "0x63f6020",
+   "directory": "const-hex",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [
+    "1.20.0"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "const-hex 1.20.0"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "1.14.0",
+    "1.14.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.6"
+   ],
+   "crate": "const-oid",
+   "descriptor_va": "0x6407680",
+   "directory": "const-oid",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 4,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.9.6"
+   ]
+  },
+  {
+   "conditional": [
+    "0.8.5"
+   ],
+   "crate": "crossbeam-deque",
+   "descriptor_va": "0x63fbb88",
+   "directory": "crossbeam-deque",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.8.5"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.20"
+   ],
+   "crate": "crossbeam-epoch",
+   "descriptor_va": "0x64081a8",
+   "directory": "crossbeam-epoch",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 7,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.9.20"
+   ]
+  },
+  {
+   "conditional": [
+    "4.1.1"
+   ],
+   "crate": "curve25519-dalek-ng",
+   "descriptor_va": "0x6408298",
+   "directory": "curve25519-dalek-ng",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 69,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "4.1.1"
+   ]
+  },
+  {
+   "conditional": [
+    "18.0.0"
+   ],
+   "crate": "ethabi",
+   "descriptor_va": "0x6408d70",
+   "directory": "ethabi",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 14,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "18.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "2.0.14"
+   ],
+   "crate": "ethers-core",
+   "descriptor_va": "0x6408f68",
+   "directory": "ethers-core",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.0.14"
+   ]
+  },
+  {
+   "conditional": [
+    "0.2.0"
+   ],
+   "crate": "foldhash",
+   "descriptor_va": "0x6410ac0",
+   "directory": "foldhash",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.2.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.2.1",
+    "1.2.2"
+   ],
+   "crate": "form_urlencoded",
+   "descriptor_va": "0x640c210",
+   "directory": "form_urlencoded",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.2.1",
+    "1.2.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.31"
+   ],
+   "crate": "futures-channel",
+   "descriptor_va": "0x63fc960",
+   "directory": "futures-channel",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 14,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.31"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.31",
+    "0.3.34"
+   ],
+   "crate": "futures-core",
+   "descriptor_va": "0x6410ad8",
+   "directory": "futures-core",
+   "excluded": {},
+   "linux_candidates": [
+    "0.3.34"
+   ],
+   "locations": 1,
+   "lock": [
+    "0.3.34"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "futures-core 0.3.34"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.3.31",
+    "0.3.34"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.31"
+   ],
+   "crate": "futures-util",
+   "descriptor_va": "0x63fd5d8",
+   "directory": "futures-util",
+   "excluded": {},
+   "linux_candidates": [
+    "0.3.31"
+   ],
+   "locations": 12,
+   "lock": [
+    "0.3.31"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "futures-util 0.3.31"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.3.31"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.26"
+   ],
+   "crate": "h2",
+   "descriptor_va": "0x63fa628",
+   "directory": "h2",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 475,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.26"
+   ]
+  },
+  {
+   "conditional": [
+    "0.15.2"
+   ],
+   "crate": "hashbrown",
+   "descriptor_va": "0x63fe008",
+   "directory": "hashbrown-0.15.2",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 26,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.15.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.16.1"
+   ],
+   "crate": "hashbrown",
+   "descriptor_va": "0x6431978",
+   "directory": "hashbrown-0.16.1",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 24,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.16.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.2.12"
+   ],
+   "crate": "http",
+   "descriptor_va": "0x63f7a08",
+   "directory": "http-0.2.12",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 87,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.2.12"
+   ]
+  },
+  {
+   "conditional": [
+    "1.9.4"
+   ],
+   "crate": "httparse",
+   "descriptor_va": "0x6453d10",
+   "directory": "httparse",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 10,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.9.4"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.3"
+   ],
+   "crate": "httpdate",
+   "descriptor_va": "0x6453e80",
+   "directory": "httpdate",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.0.3"
+   ]
+  },
+  {
+   "conditional": [
+    "0.14.29"
+   ],
+   "crate": "hyper",
+   "descriptor_va": "0x6445288",
+   "directory": "hyper",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 192,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.14.29"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.60",
+    "0.1.65"
+   ],
+   "crate": "iana-time-zone",
+   "descriptor_va": "0x645fe08",
+   "directory": "iana-time-zone",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 4,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.60",
+    "0.1.65"
+   ]
+  },
+  {
+   "conditional": [
+    "1.5.0"
+   ],
+   "crate": "icu_collections",
+   "descriptor_va": "0x645fe98",
+   "directory": "icu_collections",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 19,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.5.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.5.0"
+   ],
+   "crate": "icu_normalizer",
+   "descriptor_va": "0x64603e8",
+   "directory": "icu_normalizer",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 6,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.5.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.3"
+   ],
+   "crate": "idna",
+   "descriptor_va": "0x64600d0",
+   "directory": "idna",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 53,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.0.3"
+   ]
+  },
+  {
+   "conditional": [
+    "1.2.0"
+   ],
+   "crate": "idna_adapter",
+   "descriptor_va": "0x6460118",
+   "directory": "idna_adapter",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.2.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.4.0"
+   ],
+   "crate": "impl-serde",
+   "descriptor_va": "0x63fc6a8",
+   "directory": "impl-serde",
+   "excluded": {},
+   "linux_candidates": [
+    "0.4.0"
+   ],
+   "locations": 12,
+   "lock": [
+    "0.4.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "impl-serde 0.4.0"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.4.0"
+   ]
+  },
+  {
+   "conditional": [
+    "2.10.0"
+   ],
+   "crate": "indexmap",
+   "descriptor_va": "0x63fb248",
+   "directory": "indexmap",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 14,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.10.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.13.0"
+   ],
+   "crate": "itertools",
+   "descriptor_va": "0x64c0178",
+   "directory": "itertools-0.13.0",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.13.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.11"
+   ],
+   "crate": "itoa",
+   "descriptor_va": "0x63f7b28",
+   "directory": "itoa",
+   "excluded": {},
+   "linux_candidates": [
+    "1.0.11"
+   ],
+   "locations": 2,
+   "lock": [
+    "1.0.11"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "itoa 1.0.11"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.11"
+   ]
+  },
+  {
+   "conditional": [
+    "0.26.0",
+    "0.26.1"
+   ],
+   "crate": "jsonrpsee-core",
+   "descriptor_va": "0x6409170",
+   "directory": "jsonrpsee-core",
+   "excluded": {
+    "0.25.0": "jsonrpsee-types ^0.25.0 has no remaining candidate",
+    "0.25.1": "jsonrpsee-types ^0.25.1 has no remaining candidate",
+    "0.26.2": "published after signature time"
+   },
+   "linux_candidates": [],
+   "locations": 12,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.25.0",
+    "0.25.1",
+    "0.26.0",
+    "0.26.1",
+    "0.26.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.26.0",
+    "0.26.1"
+   ],
+   "crate": "jsonrpsee-types",
+   "descriptor_va": "0x640e3d0",
+   "directory": "jsonrpsee-types",
+   "excluded": {
+    "0.24.11": "no remaining jsonrpsee-core accepts this version",
+    "0.24.7": "no remaining jsonrpsee-core accepts this version"
+   },
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.24.7",
+    "0.24.11",
+    "0.26.0",
+    "0.26.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.13.3",
+    "0.13.4"
+   ],
+   "crate": "k256",
+   "descriptor_va": "0x6461bf0",
+   "directory": "k256",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 45,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.13.3",
+    "0.13.4"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.6"
+   ],
+   "crate": "keccak-asm",
+   "descriptor_va": "0x63f6008",
+   "directory": "keccak-asm",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.6"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.0"
+   ],
+   "crate": "log-mdc",
+   "descriptor_va": "0x6495178",
+   "directory": "log-mdc",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.3.0"
+   ],
+   "crate": "log4rs",
+   "descriptor_va": "0x63fec30",
+   "directory": "log4rs",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 21,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.3.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.16.3"
+   ],
+   "crate": "lru",
+   "descriptor_va": "0x6431418",
+   "directory": "lru",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.16.3"
+   ]
+  },
+  {
+   "conditional": [
+    "0.11.6"
+   ],
+   "crate": "lz4_flex",
+   "descriptor_va": "0x644ac38",
+   "directory": "lz4_flex",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 47,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.11.6"
+   ]
+  },
+  {
+   "conditional": [
+    "0.7.3"
+   ],
+   "crate": "matchit",
+   "descriptor_va": "0x63f7960",
+   "directory": "matchit",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 57,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.7.3"
+   ]
+  },
+  {
+   "conditional": [
+    "2.8.2"
+   ],
+   "crate": "memchr",
+   "descriptor_va": "0x6495a10",
+   "directory": "memchr",
+   "excluded": {},
+   "linux_candidates": [
+    "2.8.2"
+   ],
+   "locations": 9,
+   "lock": [
+    "2.8.2"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "memchr 2.8.2"
+   ],
+   "verdict": "match",
+   "versions": [
+    "2.8.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.17"
+   ],
+   "crate": "mime",
+   "descriptor_va": "0x63f7b58",
+   "directory": "mime",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 16,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.17"
+   ]
+  },
+  {
+   "conditional": [
+    "1.2.4"
+   ],
+   "crate": "mio",
+   "descriptor_va": "0x64c64e0",
+   "directory": "mio",
+   "excluded": {
+    "1.0.2": "no remaining tokio accepts this version",
+    "1.2.5": "published after signature time",
+    "1.2.6": "published after signature time"
+   },
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [
+    "1.2.5"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "mio 1.2.5"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.2",
+    "1.2.4",
+    "1.2.5",
+    "1.2.6"
+   ]
+  },
+  {
+   "conditional": [
+    "0.2.12"
+   ],
+   "crate": "native-tls",
+   "descriptor_va": "0x64960b8",
+   "directory": "native-tls",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.2.12"
+   ]
+  },
+  {
+   "conditional": [
+    "1.17.0"
+   ],
+   "crate": "num_cpus",
+   "descriptor_va": "0x64bcd08",
+   "directory": "num_cpus",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.17.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.4.8"
+   ],
+   "crate": "nybbles",
+   "descriptor_va": "0x63f4328",
+   "directory": "nybbles",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 7,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.4.8"
+   ]
+  },
+  {
+   "conditional": [
+    "1.21.4"
+   ],
+   "crate": "once_cell",
+   "descriptor_va": "0x64622c0",
+   "directory": "once_cell",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.21.4"
+   ]
+  },
+  {
+   "conditional": [
+    "0.10.73"
+   ],
+   "crate": "openssl",
+   "descriptor_va": "0x63fa4e0",
+   "directory": "openssl",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 9,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.10.73"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.109"
+   ],
+   "crate": "openssl-sys",
+   "descriptor_va": "0x64bd1b8",
+   "directory": "openssl-sys",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.9.109"
+   ]
+  },
+  {
+   "conditional": [
+    "0.12.3"
+   ],
+   "crate": "parking_lot",
+   "descriptor_va": "0x648f4e0",
+   "directory": "parking_lot",
+   "excluded": {},
+   "linux_candidates": [
+    "0.12.3"
+   ],
+   "locations": 5,
+   "lock": [
+    "0.12.3"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "parking_lot 0.12.3"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.12.3"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.10",
+    "0.9.12"
+   ],
+   "crate": "parking_lot_core",
+   "descriptor_va": "0x64bd260",
+   "directory": "parking_lot_core",
+   "excluded": {},
+   "linux_candidates": [
+    "0.9.12"
+   ],
+   "locations": 14,
+   "lock": [
+    "0.9.12"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "parking_lot_core 0.9.12"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.9.10",
+    "0.9.12"
+   ]
+  },
+  {
+   "conditional": [
+    "2.3.1"
+   ],
+   "crate": "percent-encoding",
+   "descriptor_va": "0x64bd610",
+   "directory": "percent-encoding",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 4,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.3.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.12.2"
+   ],
+   "crate": "primitive-types",
+   "descriptor_va": "0x63f8730",
+   "directory": "primitive-types",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.12.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.8.5"
+   ],
+   "crate": "rand",
+   "descriptor_va": "0x6440b78",
+   "directory": "rand-0.8.5",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 6,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.8.5"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.1"
+   ],
+   "crate": "rand_chacha",
+   "descriptor_va": "0x64bd758",
+   "directory": "rand_chacha-0.3.1",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.6.4"
+   ],
+   "crate": "rand_core",
+   "descriptor_va": "0x64bd788",
+   "directory": "rand_core-0.6.4",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.6.4"
+   ]
+  },
+  {
+   "conditional": [
+    "1.10.0"
+   ],
+   "crate": "rayon",
+   "descriptor_va": "0x642c260",
+   "directory": "rayon",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 18,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.10.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.12.1"
+   ],
+   "crate": "rayon-core",
+   "descriptor_va": "0x63fc6f0",
+   "directory": "rayon-core",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 24,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.12.1"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-bytecode",
+   "descriptor_va": "0x642cd90",
+   "directory": "revm-bytecode",
+   "excluded": {
+    "43.0.0": "no remaining revm-context accepts this version"
+   },
+   "linux_candidates": [],
+   "locations": 6,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "41.0.0",
+    "43.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-context",
+   "descriptor_va": "0x6441be8",
+   "directory": "revm-context",
+   "excluded": {
+    "18.0.3": "revm-context-interface ^19.0.3 has no remaining candidate"
+   },
+   "linux_candidates": [],
+   "locations": 13,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "18.0.3",
+    "41.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-context-interface",
+   "descriptor_va": "0x6437408",
+   "directory": "revm-context-interface",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 58,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "41.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-handler",
+   "descriptor_va": "0x6441cf0",
+   "directory": "revm-handler",
+   "excluded": {
+    "20.0.3": "revm-context ^18.0.3 has no remaining candidate"
+   },
+   "linux_candidates": [],
+   "locations": 13,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "20.0.3",
+    "41.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-inspector",
+   "descriptor_va": "0x642ce40",
+   "directory": "revm-inspector",
+   "excluded": {
+    "21.0.3": "revm-handler ^20.0.3 has no remaining candidate"
+   },
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "21.0.3",
+    "41.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-interpreter",
+   "descriptor_va": "0x642d0e8",
+   "directory": "revm-interpreter",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 29,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "41.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "41.0.0"
+   ],
+   "crate": "revm-state",
+   "descriptor_va": "0x6440eb0",
+   "directory": "revm-state",
+   "excluded": {
+    "12.0.1": "no remaining revm-context accepts this version"
+   },
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "12.0.1",
+    "41.0.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.3"
+   ],
+   "crate": "ripemd",
+   "descriptor_va": "0x64c00e8",
+   "directory": "ripemd",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.3"
+   ]
+  },
+  {
+   "conditional": [
+    "1.3.0"
+   ],
+   "crate": "rmp-serde",
+   "descriptor_va": "0x63f85b0",
+   "directory": "rmp-serde",
+   "excluded": {},
+   "linux_candidates": [
+    "1.3.0"
+   ],
+   "locations": 6,
+   "lock": [
+    "1.3.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "rmp-serde 1.3.0"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.3.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.21.0"
+   ],
+   "crate": "rocksdb",
+   "descriptor_va": "0x64301c0",
+   "directory": "rocksdb",
+   "excluded": {},
+   "linux_candidates": [
+    "0.21.0"
+   ],
+   "locations": 6,
+   "lock": [
+    "0.21.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "rocksdb 0.21.0"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.21.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.20.0"
+   ],
+   "crate": "ruint",
+   "descriptor_va": "0x63f4668",
+   "directory": "ruint",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 32,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.20.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.36.0"
+   ],
+   "crate": "rust_decimal",
+   "descriptor_va": "0x64c0f60",
+   "directory": "rust_decimal",
+   "excluded": {},
+   "linux_candidates": [
+    "1.36.0"
+   ],
+   "locations": 68,
+   "lock": [
+    "1.36.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "rust_decimal 1.36.0"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.36.0"
+   ]
+  },
+  {
+   "conditional": [
+    "2.1.0"
+   ],
+   "crate": "rustc-hex",
+   "descriptor_va": "0x64c1cc0",
+   "directory": "rustc-hex",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.1.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.7.3"
+   ],
+   "crate": "sec1",
+   "descriptor_va": "0x6408f50",
+   "directory": "sec1",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.7.3"
+   ]
+  },
+  {
+   "conditional": [
+    "0.31.1"
+   ],
+   "crate": "secp256k1",
+   "descriptor_va": "0x64c1d88",
+   "directory": "secp256k1",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 4,
+   "lock": [
+    "0.29.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "secp256k1 0.29.0"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "0.31.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.29.0"
+   ],
+   "crate": "secp256k1",
+   "descriptor_va": "0x64c1d10",
+   "directory": "secp256k1-0.29.0",
+   "excluded": {},
+   "linux_candidates": [
+    "0.29.0"
+   ],
+   "locations": 1,
+   "lock": [
+    "0.29.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "secp256k1 0.29.0"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.29.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.30.0"
+   ],
+   "crate": "secp256k1",
+   "descriptor_va": "0x64c1e48",
+   "directory": "secp256k1-0.30.0",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 4,
+   "lock": [
+    "0.29.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "secp256k1 0.29.0"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "0.30.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.11.0"
+   ],
+   "crate": "secp256k1-sys",
+   "descriptor_va": "0x64c1ef0",
+   "directory": "secp256k1-sys",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [
+    "0.10.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "secp256k1-sys 0.10.0"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "0.11.0"
+   ]
+  },
+  {
+   "conditional": [
+    "0.10.0"
+   ],
+   "crate": "secp256k1-sys",
+   "descriptor_va": "0x64c1ea8",
+   "directory": "secp256k1-sys-0.10.0",
+   "excluded": {},
+   "linux_candidates": [
+    "0.10.0"
+   ],
+   "locations": 3,
+   "lock": [
+    "0.10.0"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "secp256k1-sys 0.10.0"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.10.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.228",
+    "1.0.229"
+   ],
+   "crate": "serde",
+   "descriptor_va": "0x63ff1d8",
+   "directory": "serde",
+   "excluded": {},
+   "linux_candidates": [
+    "1.0.229"
+   ],
+   "locations": 11,
+   "lock": [
+    "1.0.229"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "serde 1.0.229"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.228",
+    "1.0.229"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.228",
+    "1.0.229"
+   ],
+   "crate": "serde_core",
+   "descriptor_va": "0x63fecb0",
+   "directory": "serde_core",
+   "excluded": {},
+   "linux_candidates": [
+    "1.0.229"
+   ],
+   "locations": 13,
+   "lock": [
+    "1.0.229"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "serde_core 1.0.229"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.228",
+    "1.0.229"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.151",
+    "1.0.152"
+   ],
+   "crate": "serde_json",
+   "descriptor_va": "0x63f9460",
+   "directory": "serde_json",
+   "excluded": {},
+   "linux_candidates": [
+    "1.0.152"
+   ],
+   "locations": 59,
+   "lock": [
+    "1.0.152"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "serde_json 1.0.152"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.151",
+    "1.0.152"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.16",
+    "0.1.17"
+   ],
+   "crate": "serde_path_to_error",
+   "descriptor_va": "0x6437850",
+   "directory": "serde_path_to_error",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.16",
+    "0.1.17"
+   ]
+  },
+  {
+   "conditional": [
+    "0.10.9"
+   ],
+   "crate": "sha2",
+   "descriptor_va": "0x64000a8",
+   "directory": "sha2",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.10.9"
+   ]
+  },
+  {
+   "conditional": [
+    "0.9.9"
+   ],
+   "crate": "sha2",
+   "descriptor_va": "0x64c2950",
+   "directory": "sha2-0.9.9",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.9.9"
+   ]
+  },
+  {
+   "conditional": [
+    "1.3.0"
+   ],
+   "crate": "shlex",
+   "descriptor_va": "0x64c2998",
+   "directory": "shlex-1.3.0",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [
+    "1.3.0",
+    "2.0.1"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "shlex 1.3.0",
+    "shlex 2.0.1"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.3.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.4.2"
+   ],
+   "crate": "signal-hook-registry",
+   "descriptor_va": "0x64c29e0",
+   "directory": "signal-hook-registry",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.4.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.4.9"
+   ],
+   "crate": "slab",
+   "descriptor_va": "0x6400610",
+   "directory": "slab",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 3,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.4.9"
+   ]
+  },
+  {
+   "conditional": [
+    "1.13.2"
+   ],
+   "crate": "smallvec",
+   "descriptor_va": "0x64603d0",
+   "directory": "smallvec",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 10,
+   "lock": [
+    "1.16.6"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "smallvec 1.16.6"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "1.13.2"
+   ]
+  },
+  {
+   "conditional": [
+    "0.6.5"
+   ],
+   "crate": "socket2",
+   "descriptor_va": "0x64c6fc0",
+   "directory": "socket2",
+   "excluded": {
+    "0.4.10": "site operation differs from target: comment",
+    "0.5.10": "site operation differs from target: read_fd",
+    "0.5.7": "site operation differs from target: read_fd",
+    "0.6.7": "published after signature time"
+   },
+   "linux_candidates": [
+    "0.6.5"
+   ],
+   "locations": 1,
+   "lock": [
+    "0.6.5"
+   ],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "socket2 0.6.5"
+   ],
+   "verdict": "match",
+   "versions": [
+    "0.4.10",
+    "0.5.7",
+    "0.5.10",
+    "0.6.5",
+    "0.6.7"
+   ]
+  },
+  {
+   "conditional": [
+    "0.4.10"
+   ],
+   "crate": "socket2",
+   "descriptor_va": "0x64c2ad0",
+   "directory": "socket2-0.4.10",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [
+    "0.6.5"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "socket2 0.6.5"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "0.4.10"
+   ]
+  },
+  {
+   "conditional": [
+    "0.5.7"
+   ],
+   "crate": "socket2",
+   "descriptor_va": "0x6458ff8",
+   "directory": "socket2-0.5.7",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [
+    "0.6.5"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "socket2 0.6.5"
+   ],
+   "verdict": "conflict",
+   "versions": [
+    "0.5.7"
+   ]
+  },
+  {
+   "conditional": [
+    "2.6.1"
+   ],
+   "crate": "subtle",
+   "descriptor_va": "0x63fc690",
+   "directory": "subtle",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.6.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.29.11"
+   ],
+   "crate": "sysinfo",
+   "descriptor_va": "0x64c45b8",
+   "directory": "sysinfo",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 28,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.29.11"
+   ]
+  },
+  {
+   "conditional": [
+    "0.11.0"
+   ],
+   "crate": "textwrap",
+   "descriptor_va": "0x6406840",
+   "directory": "textwrap",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 21,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.11.0"
+   ]
+  },
+  {
+   "conditional": [
+    "1.8.1"
+   ],
+   "crate": "threadpool",
+   "descriptor_va": "0x6403e68",
+   "directory": "threadpool",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "1.8.1"
+   ]
+  },
+  {
+   "conditional": [
+    "2.0.2"
+   ],
+   "crate": "tiny-keccak",
+   "descriptor_va": "0x64c5350",
+   "directory": "tiny-keccak",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 10,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.0.2"
+   ]
+  },
+  {
+   "conditional": [
+    "1.53.1"
+   ],
+   "crate": "tokio",
+   "descriptor_va": "0x63f8278",
+   "directory": "tokio",
+   "excluded": {},
+   "linux_candidates": [
+    "1.53.1"
+   ],
+   "locations": 247,
+   "lock": [
+    "1.53.1"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "tokio 1.53.1"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.53.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.1"
+   ],
+   "crate": "tokio-native-tls",
+   "descriptor_va": "0x6400f50",
+   "directory": "tokio-native-tls",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 6,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.1"
+   ]
+  },
+  {
+   "conditional": [
+    "0.7.11"
+   ],
+   "crate": "tokio-util",
+   "descriptor_va": "0x63fafd0",
+   "directory": "tokio-util",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 5,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.7.11"
+   ]
+  },
+  {
+   "conditional": [
+    "0.4.13"
+   ],
+   "crate": "tower",
+   "descriptor_va": "0x64531f0",
+   "directory": "tower-0.4.13",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.4.13"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.34"
+   ],
+   "crate": "tracing-core",
+   "descriptor_va": "0x64c71a0",
+   "directory": "tracing-core",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.34"
+   ]
+  },
+  {
+   "conditional": [
+    "0.1.13"
+   ],
+   "crate": "unicode-width",
+   "descriptor_va": "0x6406810",
+   "directory": "unicode-width",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 2,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.1.13"
+   ]
+  },
+  {
+   "conditional": [
+    "2.5.4"
+   ],
+   "crate": "url",
+   "descriptor_va": "0x6400090",
+   "directory": "url",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 83,
+   "lock": [],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "2.5.4"
+   ]
+  },
+  {
+   "conditional": [
+    "0.3.1",
+    "0.3.2"
+   ],
+   "crate": "want",
+   "descriptor_va": "0x64c7f28",
+   "directory": "want",
+   "excluded": {},
+   "linux_candidates": [],
+   "locations": 1,
+   "lock": [],
+   "status": "range",
+   "target_features": "unresolved",
+   "unit_keys": [],
+   "verdict": "missing",
+   "versions": [
+    "0.3.1",
+    "0.3.2"
+   ]
+  },
+  {
+   "conditional": [
+    "1.0.23"
+   ],
+   "crate": "zmij",
+   "descriptor_va": "0x64c7f58",
+   "directory": "zmij",
+   "excluded": {},
+   "linux_candidates": [
+    "1.0.23"
+   ],
+   "locations": 24,
+   "lock": [
+    "1.0.23"
+   ],
+   "status": "exact",
+   "target_features": "unresolved",
+   "unit_keys": [
+    "zmij 1.0.23"
+   ],
+   "verdict": "match",
+   "versions": [
+    "1.0.23"
+   ]
+  }
+ ],
+ "signature_time": "2026-10-25T09:01:46+00:00",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "units": {
+  "anyhow 1.0.86": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/node115-base/vendor/anyhow-1.0.86/Cargo.toml",
+   "manifest_sha256": "aa2d7538e2b3a969c60be518b72b524952d63b039811e8ab3791f1fbeb2645f5"
+  },
+  "arrayvec 0.7.9": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "4da95ec4ecb65b738d470b7d762894ad9c97da93e6cbfb18b570fc2c96f4b871"
+   },
+   "manifest": "src/hl-node/vendor/arrayvec-0.7.9/Cargo.toml",
+   "manifest_sha256": "38fb51d139118fb227a9fd2c06aa064d288dcdd0fe4f6e5d8d8e2e326962e20f"
+  },
+  "bytes 1.11.1": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE": "45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42"
+   },
+   "manifest": "src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/Cargo.toml",
+   "manifest_sha256": "ebdcb7f4b82227b25a075ca774a6021037502d6305d77fee8e01b157c84ffdaa"
+  },
+  "bytes 1.12.2": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE": "45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42"
+   },
+   "manifest": "src/net-utils/vendor/bytes-1.12.2/Cargo.toml",
+   "manifest_sha256": "a736aa968e78955bf41e5e384d0e5a773e600f6f3de395ae9102c859658bccd7"
+  },
+  "bzip2-sys 0.1.13+1.0.8": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "static"
+    ]
+   },
+   "license": "MIT/Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "c8c6324cf2f0f076e3ed5dea4a21f00bd4dd6fce44f72b110bc52e7fe06f6e1e"
+   },
+   "manifest": "src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/Cargo.toml",
+   "manifest_sha256": "a4c184b25d61fa988423fd3282c0da7637980ab92f81e8b14067f850e822ea0f"
+  },
+  "chrono 0.4.38": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "now",
+     "serde",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE.txt": "46610329ff0b38effb9cb05979ff1ef761e465fed96b2eaca39e439d00129fd7"
+   },
+   "manifest": "src/node115-base/vendor/chrono-0.4.38/Cargo.toml",
+   "manifest_sha256": "07e2702b3c79570e297d8bf2a2d9f332e99cd98ab9036a279bf7403be133135b"
+  },
+  "const-hex 1.20.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/node115-db/vendor/const-hex-1.20.0/Cargo.toml",
+   "manifest_sha256": "84135b516eaec2d0b02f4702d01b5925743f0695e22a07e43d2d09ba8f790ae7"
+  },
+  "futures-core 0.3.34": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+    "LICENSE-MIT": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+   },
+   "manifest": "src/net-utils/vendor/futures-core-0.3.34/Cargo.toml",
+   "manifest_sha256": "fa88cec6d0c527df4ff51ad034de09d3c552f6174ab8e4aa83cfaeacc36c4c7d"
+  },
+  "futures-util 0.3.31": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427",
+    "LICENSE-MIT": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+   },
+   "manifest": "src/net-utils/vendor/futures-util-0.3.31/Cargo.toml",
+   "manifest_sha256": "0d575bf9e656379691354d79459fe14d0813f1739e44cc971ccafaac2881dbd8"
+  },
+  "impl-serde 0.4.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE2": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "4fd70c448a560ab3226168373907c277e610a6cc21f8d618decee144421070ca"
+   },
+   "manifest": "src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0/Cargo.toml",
+   "manifest_sha256": "9d7bf897cb00c29a89e6eab66b14b528ad0ba96c11b31c0b0b8c39ee48eec8c4"
+  },
+  "itoa 1.0.11": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/node115-risk-question-entry/vendor/itoa-1.0.11/Cargo.toml",
+   "manifest_sha256": "4b12156f19f1d3a10516ba0177197325f072340e40de4b6a376732fcef3105b2"
+  },
+  "librocksdb-sys 0.11.0+8.1.1": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "bzip2",
+     "bzip2-sys",
+     "default",
+     "libz-sys",
+     "lz4",
+     "lz4-sys",
+     "snappy",
+     "static",
+     "zlib",
+     "zstd",
+     "zstd-sys"
+    ]
+   },
+   "license": "MIT/Apache-2.0/BSD-3-Clause",
+   "license_files": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+   },
+   "manifest": "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/Cargo.toml",
+   "manifest_sha256": "cd87715ea831828a0d0520a99cfa912dfcecbcab976c15af2303d8f7b1849b81"
+  },
+  "memchr 2.8.2": {
+   "features": {
+    "host": [
+     "alloc",
+     "std"
+    ],
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "std"
+    ]
+   },
+   "license": "Unlicense OR MIT",
+   "license_files": {
+    "COPYING": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
+    "LICENSE-MIT": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
+    "UNLICENSE": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+   },
+   "manifest": "src/global-constants/vendor/memchr-2.8.2/Cargo.toml",
+   "manifest_sha256": "0813b6eb1d993f713d55a0a71d06759969b1fbdec4575173884179e7efc4de6c"
+  },
+  "mio 1.2.5": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "net",
+     "os-ext",
+     "os-poll"
+    ]
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE": "07919255c7e04793d8ea760d6c2ce32d19f9ff02bdbdde3ce90b1e1880929a9b"
+   },
+   "manifest": "src/net-utils/vendor/mio-1.2.5/Cargo.toml",
+   "manifest_sha256": "c652616b6ed01758640c1ad3fcc538c91e72d4ed7ebb8c495c54372b49208ae3"
+  },
+  "parking_lot 0.12.3": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "default"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5"
+   },
+   "manifest": "src/net-utils/vendor/parking_lot-0.12.3/Cargo.toml",
+   "manifest_sha256": "f37e87f5f3fcc6a07892ebda9c60a00691382c6ef4739f6f259ad1a0bfca1c51"
+  },
+  "parking_lot_core 0.9.12": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5"
+   },
+   "manifest": "src/net-utils/vendor/parking_lot_core-0.9.12/Cargo.toml",
+   "manifest_sha256": "51bfaaf202ed4e0de939988262978613eb47ba2ae41a7fe08e810af29e0d554b"
+  },
+  "rmp-serde 1.3.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE": "979d35e1d157289100ba2a7eb13fffe4e7a1b93506c755c4c66890918e467c4e"
+   },
+   "manifest": "src/node-runtime/vendor/rmp-serde-1.3.0/Cargo.toml",
+   "manifest_sha256": "c4ebc9b96a7d2e55e39e3915c0ca89e4a4cab513b417aa4551c3171ee3660eee"
+  },
+  "rocksdb 0.21.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "bzip2",
+     "default",
+     "lz4",
+     "snappy",
+     "zlib",
+     "zstd"
+    ]
+   },
+   "license": "Apache-2.0",
+   "license_files": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+   },
+   "manifest": "src/node115-db/vendor/rocksdb-0.21.0/Cargo.toml",
+   "manifest_sha256": "819678cbb2e5402adf1a5a746bb3ab0ab5a352bf443fd0c1d7ea69bd0456fa76"
+  },
+  "rust_decimal 1.36.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE": "f8218253704e32441cafea1b9b3bcb2c6a3c51c5553cd8513d179290202bccb2"
+   },
+   "manifest": "src/hl-node/vendor/rust_decimal-1.36.0/Cargo.toml",
+   "manifest_sha256": "e8aed8f4855cf19e4520ca99729f2dad48f538ccb4e8a87b6c48dd5070b70333"
+  },
+  "secp256k1 0.29.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "default",
+     "recovery",
+     "std"
+    ]
+   },
+   "license": "CC0-1.0",
+   "license_files": {
+    "LICENSE": "7179683e8000e6bdc9bbc60d85edf0a4ac8e76f951857f54fcb775d5886f1309"
+   },
+   "manifest": "src/node115-consensus/vendor/secp256k1-0.29.0/Cargo.toml",
+   "manifest_sha256": "ff5cf69132730189b9e77bc21d52505aa13ebb8f10c6d9c9eca1c2a86f00ac73"
+  },
+  "secp256k1-sys 0.10.0": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "recovery",
+     "std"
+    ]
+   },
+   "license": "CC0-1.0",
+   "license_files": {
+    "LICENSE": "7179683e8000e6bdc9bbc60d85edf0a4ac8e76f951857f54fcb775d5886f1309"
+   },
+   "manifest": "src/node115-consensus/vendor/secp256k1-sys-0.10.0/Cargo.toml",
+   "manifest_sha256": "2e2ded3c2e2204c118e9766ed80fd5f2476b35926c5a28226f28081246aeec8e"
+  },
+  "serde 1.0.229": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "default",
+     "derive",
+     "serde_derive",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/node-runtime/vendor/serde-1.0.229/Cargo.toml",
+   "manifest_sha256": "6883caefd46e86eb15d22d3a6d274ad304c5e7934ab70eb58d81b7c4a29ef9db"
+  },
+  "serde_core 1.0.229": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "alloc",
+     "result",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/node-runtime/vendor/serde_core-1.0.229/Cargo.toml",
+   "manifest_sha256": "c6049e170e4f7c2b48749fefab59db583bfac4e466cde6d0c53e4f49bc5044f7"
+  },
+  "serde_json 1.0.152": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "default",
+     "raw_value",
+     "std",
+     "unbounded_depth"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/global-constants/vendor/serde_json-1.0.152/Cargo.toml",
+   "manifest_sha256": "43e5e05baccc1995a889b9126386eda1696aeeca31ac8c6387903e7e4396f4c7"
+  },
+  "shlex 1.3.0": {
+   "features": {
+    "host": [
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "553fffcd9b1cb158bc3e9edc35da85ca5c3b3d7d2e61c883ebcfa8a65814b583",
+    "LICENSE-MIT": "4455bf75a91154108304cb283e0fea9948c14f13e20d60887cf2552449dea3b1"
+   },
+   "manifest": "src/node115-db/vendor/shlex-1.3.0/Cargo.toml",
+   "manifest_sha256": "d7eb8c4bce681b4dd1dfc2c98c649754390775f38f4796d491948ddbb53aa2ef"
+  },
+  "shlex 2.0.1": {
+   "features": {
+    "host": [
+     "default",
+     "std"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "553fffcd9b1cb158bc3e9edc35da85ca5c3b3d7d2e61c883ebcfa8a65814b583",
+    "LICENSE-MIT": "4455bf75a91154108304cb283e0fea9948c14f13e20d60887cf2552449dea3b1"
+   },
+   "manifest": "src/node115-consensus/vendor/shlex-2.0.1/Cargo.toml",
+   "manifest_sha256": "b6ead6cf404555ced33f7574c6c11413e29e7bcd5eb0ceeb59452830a46675ed"
+  },
+  "smallvec 1.16.6": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9"
+   },
+   "manifest": "src/net-utils/vendor/smallvec-1.16.6/Cargo.toml",
+   "manifest_sha256": "3cf40c83931839b5d0566300b8084043064436f84c5fcfd142e13a4138bc2e7a"
+  },
+  "socket2 0.6.5": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "all"
+    ]
+   },
+   "license": "MIT OR Apache-2.0",
+   "license_files": {
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+   },
+   "manifest": "src/net-utils/vendor/socket2-0.6.5/Cargo.toml",
+   "manifest_sha256": "7f4596e646bdc941e4503767c3392cf8bd373a4d90ecdcdb7881ad52ad91261d"
+  },
+  "tokio 1.53.1": {
+   "features": {
+    "x86_64-unknown-linux-gnu": [
+     "bytes",
+     "default",
+     "io-util",
+     "libc",
+     "macros",
+     "mio",
+     "net",
+     "parking_lot",
+     "rt",
+     "rt-multi-thread",
+     "socket2",
+     "sync",
+     "time",
+     "tokio-macros"
+    ]
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE": "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552"
+   },
+   "manifest": "src/net-utils/vendor/tokio-1.53.1/Cargo.toml",
+   "manifest_sha256": "547dc64ff137acf9b4c66d8621f7f87c2cb4ef463ee69b377311dc72cb8fdb5e"
+  },
+  "zmij 1.0.23": {
+   "features": {
+    "x86_64-unknown-linux-gnu": []
+   },
+   "license": "MIT",
+   "license_files": {
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+   },
+   "manifest": "src/node-runtime/vendor/zmij-1.0.23/Cargo.toml",
+   "manifest_sha256": "b31420c7a806fae5b9ea2438dd4cbb99dcb3a22da67697fdf2776cc44a69527e"
+  }
+ }
+}
