@@ -2,6 +2,14 @@
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
+    let ro = std::hint::black_box(0usize) as *const book::refo::ReferenceOracle;
+    if !ro.is_null() {
+        println!("{}", book::write_refo(unsafe { &*ro }));
+    }
+    let rc = std::hint::black_box(0usize) as *const book::refo::RefoCompany;
+    if !rc.is_null() {
+        println!("{}", book::write_refo_company(unsafe { &*rc }));
+    }
     let sb = std::hint::black_box(0usize) as *const book::obook::SpotBook;
     if !sb.is_null() {
         println!("{}", book::write_spot_book(unsafe { &*sb }));

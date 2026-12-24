@@ -69,6 +69,18 @@ class RiskClearinghousePretty115Test(unittest.TestCase):
             for key in ("halfs", "oid_to_key", "cloid_tracker", "bod", "asset", "last_trade_px", "total_sz"):
                 self.assertIn(repr(key), texts)
 
+    def test_reference_oracle_writer_loads_its_keys(self):
+        rows = [r for r in self.doc["records"] if r["start"] == 0x3670400]
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["component"], "risk")
+        resolved = {x["resolved"] for x in row["relocations"]}
+        for callee in ("0x46683d0", "0x4665020", "0x4207c20", "0x3c6e510"):
+            self.assertIn(callee, resolved)
+        texts = " ".join(x.get("content") or "" for x in row["relocations"])
+        for key in ("ktm", "utl", "roc", "pxdg"):
+            self.assertIn(repr(key), texts)
+
     def test_outcome_deployer_writers_load_their_keys(self):
         rows = [r for r in self.doc["records"] if r["start"] in (0x3c0ab30, 0x275af60, 0x4d7b7d0)]
         self.assertEqual(len(rows), 3)
