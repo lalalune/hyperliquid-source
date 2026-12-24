@@ -287,3 +287,27 @@ fn a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink() {
     assert!(sink.is_empty());
     server.join().unwrap();
 }
+
+#[test]
+fn re_retaining_a_cached_round_does_not_clear_the_client_cache() {
+    let mut rpc = GossipRpc::default();
+    rpc.retain_client(row(7));
+    rpc.retain_client(row(8));
+    rpc.retain_client(row(9));
+    assert_eq!(rpc.retained_client_len(), 3);
+    assert_eq!(rpc.cached_rounds(), Some((7, 10)));
+
+    // Duplicate delivery of the latest row, then of an older row: both are
+    // already cached under their round with the same predecessor, so the
+    // other retained rounds must survive.
+    rpc.retain_client(row(9));
+    assert_eq!(rpc.retained_client_len(), 3);
+    assert_eq!(rpc.cached_rounds(), Some((7, 10)));
+    rpc.retain_client(row(7));
+    assert_eq!(rpc.retained_client_len(), 3);
+    assert_eq!(rpc.retained_client_rounds(), vec![8, 9, 10]);
+    assert_eq!(
+        decode_client_blocks(&rpc.respond(LOCAL, &request(8, 10)).unwrap(), LIMIT).unwrap(),
+        Ok(vec![row(7), row(8), row(9)])
+    );
+}
