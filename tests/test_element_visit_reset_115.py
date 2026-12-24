@@ -214,5 +214,51 @@ def main():
     print("%d checks passed" % len(CHECKS))
 
 
+
+def test_pinned_constants_refused_0915():
+    # STEP rebound to 0x100 accepted a range that is not a whole number
+    # of 0x180 elements and visited inside an element; MASK64 rebound
+    # truncated begin/end and both site pointers; either name deleted
+    # crashed raw. The names could be rebound or deleted unchecked.
+    import element_visit_reset_115 as mod
+    names = ('MASK64', 'STEP')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.element_visit_reset({0x00: 7, 0x08: 0x1000, 0x10: 0x1000}, lambda p: None)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.STEP = 0x100
+        try:
+            refused()
+        finally:
+            mod.STEP = saved['STEP']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.STEP == 0x180
+    _obj = {0x00: 7, 0x08: 0x1000, 0x10: 0x1180}
+    _seen = []
+    assert mod.element_visit_reset(_obj, _seen.append) == [0x1000]
+    assert _seen == [0x1000] and _obj[0x10] == 0x1000
+    assert mod.site1_call_arg(0x2000) == 0x2018
+    assert mod.site2_call_arg(0x3000) == 0x3000
+
 if __name__ == "__main__":
+    test_pinned_constants_refused_0915()
     main()
