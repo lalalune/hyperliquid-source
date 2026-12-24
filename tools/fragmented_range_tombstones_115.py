@@ -497,15 +497,15 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     trace.append("build_iterator")
     new_cache = build_cache(iterator)
     trace.append("build_cache")
+    # 0x5f0a53b..0x5f0a548 destroys the temp iterator and
+    # 0x5f0a54b..0x5f0a55d frees the scratch array before 0x5f0a562..0x5f0a569
+    # loads the old cache from owner+0xce0 and stores the new one; its
+    # teardown (0x5f0a570..0x5f0a69b) is the host's last work.
+    trace.append("destroy_iterator")
+    trace.append("free_scratch")
     old = owner.cache
     owner.cache = new_cache
     trace.append("install_cache")
-    # 0x5f0a53b..0x5f0a548 destroys the temp iterator and
-    # 0x5f0a54b..0x5f0a55d frees the scratch array before 0x5f0a562
-    # even loads the old cache; its teardown (0x5f0a570..0x5f0a69b)
-    # is the host's last work.
-    trace.append("destroy_iterator")
-    trace.append("free_scratch")
     if old is not None:
         old.teardown(fn_registry, trace)
     return trace, new_cache

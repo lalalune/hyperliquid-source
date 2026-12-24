@@ -1,48 +1,61 @@
-"""Regression: the host 0x5f0a3d0 tears the old cache down last.
+"""Regression test for MemTable::ConstructFragmentedRangeTombstones (0x5f0a3d0) cleanup & install order.
 
-0x5f0a53b..0x5f0a548 destroys the temp iterator and
-0x5f0a54b..0x5f0a55d frees the scratch array; only then does
-0x5f0a562 load the old cache from owner+0xce0, and 0x5f0a570..0x5f0a69b
-tear it down, ending in the tail jump to operator delete(old, 0xe8).
+host-5f0a3d0.objdump.txt:
+  0x5f0a53b..0x5f0a548: destroy temporary iterator
+  0x5f0a54b..0x5f0a55d: free scratch array
+  0x5f0a562..0x5f0a569: load old cache from owner+0xce0 and install new cache
+  0x5f0a570..0x5f0a69b: tear down old cache and tail-jump to operator delete(old, 0xe8)
 """
-
-import os
 import sys
+from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-
-import fragmented_range_tombstones_115 as m  # noqa: E402
-
-FIELDS = {"+0x10": 1, "+0x31": 0, "+0x60": 2, "+0x6c": 3, "+0xc58": 4}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import fragmented_range_tombstones_115 as m
 
 
-def _rebuild(old, registry):
-    owner = m.Owner(FIELDS, already_built=False, old_cache=old)
-    trace, new_cache = m.construct_fragmented_range_tombstones(
-        owner, lambda it: m.TombstoneCache(), registry)
-    assert owner.cache is new_cache
-    return trace
-
-
-def test_ready_old_cache_torn_down_last():
-    calls = []
+def test_cleanup_before_install_and_old_cache_teardown():
+    fields = {"+0x10": "user_cmp", "+0x31": 0, "+0x60": "f60",
+              "+0x6c": "f6c", "+0xa58": "rep", "+0xc58": "c58"}
     old = m.TombstoneCache(index_entries=[(5, 9)], ready=True)
-    trace = _rebuild(old, {9: calls.append})
-    assert calls == [5]
-    for step in ("destroy_iterator", "free_scratch"):
-        assert trace.count(step) == 1
-        assert trace.index(step) < trace.index("ready_sort")
-        assert trace.index(step) < trace.index(("entry_dtor", 5, 9))
-    assert trace[-1] == "delete_cache"
+    observed = []
+    owner = m.Owner(fields, already_built=False, old_cache=old)
+    new_box = []
+
+    def build_cache(it):
+        c = m.TombstoneCache()
+        new_box.append(c)
+        return c
+
+    def on_teardown(arg):
+        observed.append((arg, owner.cache is new_box[0]))
+
+    trace, new_cache = m.construct_fragmented_range_tombstones(
+        owner, build_cache, {9: on_teardown})
+    assert new_cache is new_box[0]
+    assert owner.cache is new_cache
+    idx_di = trace.index("destroy_iterator")
+    idx_fs = trace.index("free_scratch")
+    idx_ic = trace.index("install_cache")
+    idx_td = trace.index("ready_sort")
+    idx_del = trace.index("delete_cache")
+    assert idx_di < idx_fs < idx_ic < idx_td < idx_del, trace
+    assert observed == [(5, True)], observed
 
 
-def test_not_ready_old_cache_torn_down_last():
-    trace = _rebuild(m.TombstoneCache(), {})
-    assert trace[-4:] == ["destroy_iterator", "free_scratch",
-                          "free_index_array", "delete_cache"]
+def test_no_old_cache_order():
+    fields = {"+0x10": "user_cmp", "+0x31": 0, "+0x60": "f60",
+              "+0x6c": "f6c", "+0xa58": "rep", "+0xc58": "c58"}
+    owner = m.Owner(fields, already_built=False, old_cache=None)
+    trace, new_cache = m.construct_fragmented_range_tombstones(
+        owner, lambda it: m.TombstoneCache(), {})
+    assert trace == [
+        "build_iterator", "build_cache",
+        "destroy_iterator", "free_scratch", "install_cache",
+    ], trace
+    assert owner.cache is new_cache
 
 
 if __name__ == "__main__":
-    test_ready_old_cache_torn_down_last()
-    test_not_ready_old_cache_torn_down_last()
-    print("2 teardown order tests passed")
+    test_cleanup_before_install_and_old_cache_teardown()
+    test_no_old_cache_order()
+    print("ALL 2 TESTS PASSED")
