@@ -901,8 +901,6 @@ class Machine:
             self.unsupported_flags.discard("cf")
             self.unsupported_flags.update(("of", "sf", "pf"))
             self.put(row.a, width, value & ~(1 << bit))
-            self.unsupported_flags.discard("cf")
-            self.unsupported_flags.update(("of", "sf", "pf"))
         elif op == "movsx":
             if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
                 raise Halt("unmodeled high-byte sign-extension source")
