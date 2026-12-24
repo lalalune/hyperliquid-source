@@ -162,6 +162,26 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fc4770",
+   "label": "unmatched extent-mismatch candidate (1765 against 1766 bytes, no byte credit): profiled RwLock counted read in a scope closure: the operation runs on the owner rayon pool (ThreadPool::install, Registry::in_worker inlined) and returns record fields with chrono Utc::now(); call counter 0x4770c90 (0x4fc4770; 348/350 instructions equal; the record test after the unlock branches twice instead of one combined test)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83642224,
+   "end": 83643990,
+   "target_body_sha256": "edb6d56a02365d14f17212e031be8407bda7019db7000e02d61b73e2ae416651",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 11849,
+    "length": 1765,
+    "body_sha256": "08c5fc9650f4c5bba3d9876fecee5b4315c09cccd5f57233da15a49e73178830"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE; model STT_FUNC is one byte shorter",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "comparison_mode": "extent-mismatch"
   }
  ]
 }
