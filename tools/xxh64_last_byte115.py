@@ -211,8 +211,27 @@ def _exact_last_byte(last_byte):
     return last_byte
 
 
+def _pinned(name, expected):
+    # P1..P5 are the XXH64 primes the one-shot model seeds, rounds,
+    # merges and avalanches with, and MASK64 the qword width every step
+    # wraps at: rebound or deleted, another prime or width passed as the
+    # recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('P1', 0x9e3779b185ebca87)
+    _pinned('P2', 0xc2b2ae3d27d4eb4f)
+    _pinned('P3', 0x165667b19e3779f9)
+    _pinned('P4', 0x85ebca77c2b2ae63)
+    _pinned('P5', 0x27d4eb2f165667c5)
+
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
+    _pinned_constants()
     seed = _exact_seed(seed)
     n = len(data)
     i = 0
