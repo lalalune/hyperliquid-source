@@ -1,0 +1,22 @@
+--- a/lib.rs
++++ b/lib.rs
+@@ -106,9 +106,9 @@
+             _p2: [u8; 0x7b8 - 0x788],
+             pub k4: bool,
+             pub k3: u8,
+-            _p2b: [u8; 0x1330 - 0x7ba],
++            _p2b: [u8; 0x1330 - $hi - 0x7ba],
+             pub perps: Vec<PerpDex>,
+-            _p3: [u8; 0x456c - $hi - 0x1348],
++            _p3: [u8; 0x456c - 0x1348],
+             pub sel_on: bool,
+             pub twap_on: bool,
+             _p4: [u8; 0x4630 - 0x456e],
+--- a/main.rs
++++ b/main.rs
+@@ -6,4 +6,5 @@
+     std::hint::black_box(mx_l::validate(o, &[1; 20], e).is_ok());
+     std::hint::black_box(mx_m::validate(o, &[1; 20], m).is_ok());
+     std::hint::black_box(mx_l::validate_perp(o, &[1; 20], e).is_ok());
++    std::hint::black_box(mx_m::validate_perp(o, &[1; 20], m).is_ok());
+ }
