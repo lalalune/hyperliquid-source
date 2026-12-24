@@ -167,7 +167,8 @@ impl MarginTable {
 }
 
 /// Margin table registry mirroring `0x3c43150`:
-/// - `id < 50`: built-in single-tier table with `max_leverage = id as u8` (for `id >= 1`).
+/// - `id < 50`: built-in single-tier table with `max_leverage = id as u8` (for `id >= 1`);
+///   `id == 0` is the empty built-in, resolved as the simple max-leverage-3 table.
 /// - `id >= 50`: custom tiered table from the B-tree map.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MarginTableStore {
@@ -186,10 +187,13 @@ impl MarginTableStore {
     /// Resolve a `MarginTableId` (`0x3c43150`).
     pub fn resolve(&self, id: u32) -> Result<MarginTable, MarginStateError> {
         if id < BUILTIN_MARGIN_TABLE_ID_LIMIT {
-            let lev = u8::try_from(id).map_err(|_| MarginStateError::UnknownMarginTableId(id))?;
-            if lev == 0 {
-                return Err(MarginStateError::ZeroLeverage);
-            }
+            // ID 0 is the empty built-in table, not a zero-leverage one:
+            // a table without tiers is the simple table of max leverage 3,
+            // as `leverage::tiers`/`MAX_WITHOUT_TIERS` treat it in hl-node.
+            // Returning `ZeroLeverage` here made every maintenance summary
+            // of an account holding (or merely having chosen leverage on)
+            // a table-0 market fail, although `updateLeverage` accepts it.
+            let lev = if id == 0 { 3 } else { id as u8 };
             MarginTable::simple(lev)
         } else {
             self.custom
