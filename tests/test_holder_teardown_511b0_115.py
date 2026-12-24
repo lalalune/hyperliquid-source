@@ -381,3 +381,63 @@ def test_exact_documented_key_sets():
     record["inline_count"] = 1
     holder["records"] = [record]
     assert teardown_holder(holder) == []
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # PHASE2_DTOR rebound to 0x1234 called a destructor the binary never
+    # calls; NOOP_SLOT deleted was never read without records.
+    import holder_teardown_511b0_115 as mod
+    def _holder2115():
+        return {'records': [],
+                'phase2_inline': [0x1111],
+                'phase2_heap': [], 'phase2_count': 1,
+                'phase3_inline': [], 'phase3_heap': [],
+                'phase3_count': 0, 'tail_scalar': None}
+    names = ('NOOP_SLOT', 'REC_DTOR', 'PHASE2_DTOR', 'PHASE3_DTOR',
+             'TAIL_DTOR', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.teardown_holder(_holder2115())
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.PHASE2_DTOR = 0x1234
+        try:
+            refused()
+        finally:
+            mod.PHASE2_DTOR = saved['PHASE2_DTOR']
+        del mod.NOOP_SLOT
+        try:
+            refused()
+        finally:
+            mod.NOOP_SLOT = saved['NOOP_SLOT']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.teardown_holder(_holder2115()) == [
+        ('call', 0x5F10D40, 0x1111),
+        ('delete', 0x1111, 0xD20)]
+    assert mod.teardown_holder(mod.empty_holder()) == []
+    holder = _holder2115()
+    holder['phase2_inline'] = []
+    holder['phase2_count'] = 0
+    holder['tail_scalar'] = 0x2222
+    assert mod.teardown_holder(holder) == [
+        ('call', 0x5F3C850, 0x2222),
+        ('delete', 0x2222, 0x10)]
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
