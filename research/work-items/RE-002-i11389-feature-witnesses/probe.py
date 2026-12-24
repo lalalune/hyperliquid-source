@@ -5,6 +5,7 @@ Each check reads artifacts/node/115/hl-node only (no execution). It prints one T
 feature: crate, feature, state, witness. --check compares the rows with features.tsv.
 """
 import hashlib
+import json
 import struct
 import sys
 from pathlib import Path
@@ -46,6 +47,56 @@ def seq(code, want):
     return any(text[i:i + len(want)] == want for i in range(len(text) - len(want) + 1))
 
 
+def relative(data, secs_list, va):
+    """Addend of the R_X86_64_RELATIVE relocation at va, or None."""
+    for sec in secs_list:
+        if sec['name'] == '.rela.dyn':
+            blob = data[sec['offset']:sec['offset'] + sec['size']]
+            for i in range(0, len(blob), 24):
+                off, info, add = struct.unpack_from('<QQq', blob, i)
+                if off == va and info & 0xffffffff == 8:
+                    return add
+    return None
+
+
+def tokio_parking_lot(data, segs):
+    """tokio runtime/park.rs code calls parking_lot RawMutex::unlock_slow through its GOT slot."""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from elf_index import sections
+    secs_list = sections(data)
+    slot, target, caller = 0x64e0f38, 0x5bb5650, (0x5cfdb90, 0x5cfdcd1)
+    if relative(data, secs_list, slot) != target:
+        return False, 'GOT slot does not hold unlock_slow'
+    shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-01.json').read_text())
+    label = [w.get('label', '') for w in shard['windows'] if w.get('start') == target]
+    if not label or 'RawMutex11unlock_slow' not in label[0] or 'parking_lot' not in label[0]:
+        return False, 'no registered parking_lot unlock_slow window at the target'
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    lo, hi, off = [sg for sg in segs if sg[0] <= caller[0] < sg[1]][0]
+    calls, paths = 0, set()
+    for ins in md.disasm(data[off + caller[0] - lo:off + caller[1] - lo], caller[0]):
+        for op in ins.operands:
+            if op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP:
+                ea = ins.address + ins.size + op.mem.disp
+                if ea == slot and ins.mnemonic in ('call', 'jmp'):
+                    calls += 1
+                ptr = relative(data, secs_list, ea)
+                fo = [sg for sg in segs if sg[0] <= ea < sg[1]]
+                if ptr is None or not fo:
+                    continue
+                ln, = struct.unpack_from('<Q', data, fo[0][2] + ea + 8 - fo[0][0])
+                po = [sg for sg in segs if sg[0] <= ptr < sg[1]]
+                if po and 4 < ln < 300:
+                    txt = data[po[0][2] + ptr - po[0][0]:po[0][2] + ptr - po[0][0] + ln]
+                    if txt.endswith(b'tokio/src/runtime/park.rs'):
+                        paths.add('tokio/src/runtime/park.rs')
+    ok = calls >= 1 and bool(paths)
+    return ok, (f'GOT 0x64e0f38 RELATIVE -> 0x5bb5650 (registered parking_lot RawMutex::unlock_slow); '
+                f'0x5cfdb90 (Location {",".join(sorted(paths)) or "none"}) calls it x{calls}; '
+                'tokio loom/std/mod.rs takes Mutex/Condvar from parking_lot only under cfg(feature=parking_lot)')
+
+
 def main():
     data, segs = load()
     rows = []
@@ -76,6 +127,8 @@ def main():
     rst = n(b'\x1b[0m')
     rows.append(('clap 2.34.0', 'color', 'off' if rst == 0 and sib else 'unknown',
                  f'ansi_term RESET ESC[0m x{rst} (fmt.rs paints with ansi_term only under cfg(feature=color))'))
+    tp, why = tokio_parking_lot(data, segs)
+    rows.append(('tokio 1.53.1', 'parking_lot', 'on' if tp else 'unknown', why))
     out = ''.join('\t'.join(r) + '\n' for r in rows)
     if '--check' in sys.argv:
         old = (HERE / 'features.tsv').read_text().split('\n', 1)[1]
