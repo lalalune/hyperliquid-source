@@ -220,6 +220,54 @@ def test_deleted_module_fields_refused():
         finally:
             setattr(m, field, saved)
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # LEN0_RESULT rebound to 0 hashed the empty input to 0; SECRET
+    # deleted was never read on the empty arm.
+    import hash64_61c38a0_115 as mod
+    names = ('MASK', 'MASK32', 'PRIME64_1', 'PRIME64_2', 'PRIME64_3',
+             'PRIME32_1', 'LEN0_RESULT', 'SECRET',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.hash64(b'')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.LEN0_RESULT = 0
+        try:
+            refused()
+        finally:
+            mod.LEN0_RESULT = saved['LEN0_RESULT']
+        del mod.SECRET
+        try:
+            refused()
+        finally:
+            mod.SECRET = saved['SECRET']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.hash64(b'') == 0x5342C3010FE1DD04
+    assert mod.hash64(b'\x01') == 0xC913A720A2324DF4
+    assert mod.delegation_target(129) == (0x61C3230, 0)
+    assert mod.delegation_target(128) is None
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     sys.exit(_run_all())
 
