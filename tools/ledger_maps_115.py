@@ -872,7 +872,21 @@ class Machine:
                 else:
                     res = a << n if op == 'shl' else a >> n
                 res &= (1 << ins.width) - 1
-                self.nz(res, ins.width)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif n <= ins.width:
+                        self.cf = bool(a >> (n - 1) & 1)
+                    else:
+                        self.cf = op == 'sar' and bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)
