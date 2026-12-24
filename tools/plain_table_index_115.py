@@ -242,9 +242,17 @@ class Histogram:
 
     def average(self):
         _require_fields(self, "count", "sum")
-        if self.count == 0:
+        # HistogramImpl::Average 0x606b540 tests the qword count at
+        # +0x10, converts sum (+0x18) and count to double separately
+        # (0x606b55e/0x606b56c, with the >=2^63 fixup) and divides
+        # with divsd at 0x606b571, as the sibling models
+        # histogram_stats_115 and locked_ticker_read_115 already do.
+        # Exact int/int division rounds the rational instead and can
+        # land 1 ulp away for large qword pairs.
+        count = _u64(self.count)
+        if count == 0:
             return 0.0
-        return self.sum / self.count
+        return float(_u64(self.sum)) / float(count)
 
     def stddev(self):
         _require_fields(self, "count", "sum", "sum_of_squares")
