@@ -193,6 +193,13 @@ fn premium_edges() {
     assert_eq!(premium_ratio(&p(1.0, 1e-15, 1.0, 1)), 1.0 / 1e-15);
     assert_eq!(premium_ratio(&p(1.0, 9.9e-16, 1.0, 1)), 0.0);
     assert_eq!(premium_ratio(&p(f64::NAN, 1.0, 1.0, 1)), 0.0);
+    // A non-positive or non-finite window is never warmed, even with no
+    // samples: `samples >= window` alone would admit 0, negative and NaN
+    // windows and let an unwarmed premium rescale the book price.
+    for window in [0.0, -5.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(premium_ratio(&p(1.0, 4.0, window, 0)), 0.0);
+        assert_eq!(premium_ratio(&p(1.0, 4.0, window, 1_000)), 0.0);
+    }
     // r = -1/3 rounds to |q| just under 0.5 and is applied; -0.34 and 1.0 are not.
     assert!(premium_offset(-1.0 / 3.0).abs() < 0.5);
     assert_eq!(scale_book_price(1200, -1.0 / 3.0), Some(1800));
