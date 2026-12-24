@@ -91,8 +91,10 @@ def validate_unwind_record(record, start, target):
     return True
 
 
-def import_ledgers(target, root=ROOT):
-    """Import and merge all committed #11364 unwind ledgers, returning start_va -> validated unwind dict."""
+def import_ledgers(target, root=ROOT, exclude=()):
+    """Import and merge all committed #11364 unwind ledgers, returning start_va -> validated unwind dict.
+
+    exclude: repo-relative sweep results.tsv paths to leave out (a sweep computing its own prior)."""
     root = Path(root)
     merged = {}
 
@@ -166,6 +168,8 @@ def import_ledgers(target, root=ROOT):
     # 6. Any sweep supplement packets (e.g. RE-002-i11364-unwind-sweep-w1/results.tsv)
     for sweep in sorted((root / "research/work-items").glob("RE-002-i11364-unwind-sweep-*/results.tsv")):
         rel = str(sweep.relative_to(root))
+        if rel in exclude:
+            continue
         lines = sweep.read_text().splitlines()
         if len(lines) < 2:
             continue
