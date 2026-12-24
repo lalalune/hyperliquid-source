@@ -126,3 +126,52 @@ def test_pinned_map_entries_are_read_only():
             raise AssertionError("MAP_ENTRIES is mutable")
     assert entry_for(0x6509440)["key"] == "ttl"
     assert lookup(0x6509440, "ttl")
+
+
+import unittest as _unittest_2245
+def _pinned_constants_refused_2245():
+    # MAP_ENTRIES rebound to {} returned None for the user_operator map;
+    # INITIALIZER deleted was never read by the lookup.
+    import ttl_option_maps_115 as mod
+    names = ('MAP_ENTRIES', 'EMPTY_MAP', 'INITIALIZER', 'INSERT_HELPER',
+             'PACK_GOT_SLOT_TYPE22_VER1', 'PACK_GOT_SLOT_TYPE22_VER3',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.entry_for(0x6509480)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MAP_ENTRIES = {}
+        try:
+            refused()
+        finally:
+            mod.MAP_ENTRIES = saved['MAP_ENTRIES']
+        del mod.INITIALIZER
+        try:
+            refused()
+        finally:
+            mod.INITIALIZER = saved['INITIALIZER']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.entry_for(0x6509480)['key'] == 'user_operator'
+    assert mod.entry_for(0x6509480)['pack'] == 0x100000016
+    assert mod.entry_for(0x65094C0) is None
+    assert mod.lookup(0x6509440, 'ttl') is True
+    assert mod.pack_source(0x6509440) == 'immediate'
+    assert mod.ttl_has_own_pack_and_flags() is True
+
+
+
+class PinnedConstantsRefused2245(_unittest_2245.TestCase):
+    def test_pinned_constants_refused_2245(self):
+        _pinned_constants_refused_2245()
