@@ -42,30 +42,23 @@ def test_wrapped_need_summing_to_zero_does_not_trigger():
                          flag=0, count=1, scores=[])) == 0
 
 
-def test_partial_entry_span_is_refused():
-    # first/second bracket a range of 16-byte entries (>> 4 is the
-    # entry count), so a span that is not a whole number of entries
-    # is a range no entry array can spell. The shift alone would
-    # floor it onto an honest count: 8 as empty, 24 as one entry,
-    # -8 as the -16 count.
-    for first, second, base in [(8, 0, 0), (24, 0, 0), (40, 0, 0),
-                                (1, 0, 0), (15, 0, 0), (31, 0, 0),
-                                (0, 8, 1), (0, 24, 2), (16, 8, 0)]:
-        try:
-            need_sum(first, second, base)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(
-                "partial span %r accepted" % ((first, second, base),))
-    # The refusal fires through predicate() too, before the scan.
-    try:
-        predicate(obj(needs=[(8, 0, 0)] + [(0, 0, 0)] * 4,
-                      flag=0, count=3, scores=[2.0]))
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("partial span accepted by predicate")
+def test_partial_entry_span_floors_like_sar():
+    # 0x5dbd6db sub / 0x5dbd6e2 sar $0x4 / 0x5dbd6e6 add: nothing
+    # checks the low four bits, so partial spans floor.
+    for first, second, base, want in [
+            (8, 0, 0, 0), (15, 0, 0, 0), (24, 0, 0, 1), (31, 0, 0, 1),
+            (40, 0, 0, 2), (0, 8, 1, 0), (0, 24, 2, 0),
+            (0, 1, 0, (1 << 64) - 1)]:
+        assert need_sum(first, second, base) == want
+    # A floored-to-zero sum falls through to the scan; a floored
+    # nonzero sum returns 1 without reading the scores.
+    zero = [(8, 0, 0)] + [(0, 0, 0)] * 4
+    assert predicate(obj(needs=zero, flag=0, count=2,
+                         scores=[0.5])) == 0
+    assert predicate(obj(needs=zero, flag=0, count=2,
+                         scores=[2.0])) == 1
+    assert predicate(obj(needs=[(0, 8, 0)] + [(0, 0, 0)] * 4,
+                         flag=0, count=1, scores=[])) == 1
     # Whole-entry spans, including zero and negative multiples,
     # keep their pinned sums.
     assert need_sum(0, 0, 0) == 0

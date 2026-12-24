@@ -1,7 +1,7 @@
 """RE-010 #3912 (script of RE-006-i3915-orderbook-data-inventory): which data addresses of data.tsv a registered node #115 data window covers.
 
 Default mode checks that coverage.tsv lists exactly the addresses and kinds of data.tsv; the
-window column is a snapshot of research/data-windows/*.json, and changes since then are counted
+window column is a snapshot of every file research/byte-windows.json and research/data-windows.json list, and changes since then are counted
 on stderr only. --write regenerates coverage.tsv from the current registry. Only the data window
 that contains the first byte of an address counts; an item's size is not known for .rodata.
 """
@@ -21,14 +21,17 @@ COLUMNS = ["address", "section", "kind", "window", "component"]
 
 
 def registry():
+    """Data windows of every file both registries list (the registries and all their shards), as overlaps.py reads them."""
     spans = []
-    for path in sorted((ROOT / "research/data-windows").glob("*.json")):
-        doc = json.loads(path.read_text())
-        for key in ("windows", "data_windows"):
-            for w in doc.get(key, []) if isinstance(doc, dict) else []:
-                if w.get("target") == "node115" and "address" in w:
-                    spans.append((int(w["address"]), int(w["address"]) + int(w["size"]), w["id"],
-                                  ("library:" if w.get("dependency") else "") + w["component"]))
+    for reg in ("research/byte-windows.json", "research/data-windows.json"):
+        root = json.loads((ROOT / reg).read_text())
+        for rel in [reg] + list(root.get("shards", [])):
+            doc = json.loads((ROOT / rel).read_text())
+            for key in ("windows", "data_windows"):
+                for w in doc.get(key, []) if isinstance(doc, dict) else []:
+                    if w.get("target") == "node115" and "address" in w:
+                        spans.append((int(w["address"]), int(w["address"]) + int(w["size"]), w["id"],
+                                      ("library:" if w.get("dependency") else "") + w["component"]))
     spans.sort()
     starts = [s[0] for s in spans]
 

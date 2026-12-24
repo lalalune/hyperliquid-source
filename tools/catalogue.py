@@ -451,6 +451,21 @@ def _inventory_entries(root, path):
     return entries
 
 
+def check_inventory_components(root, components):
+    """Refuse a mapped/owned inventory packet that names no registered module.
+
+    module_code skips such a packet because its callers may ask about only some
+    modules. The published percentages use every module, so there a misspelled or
+    renamed component would silently drop the packet from its denominator.
+    """
+    known = {c['id'] for c in components}
+    for path in sorted((Path(root) / 'research/work-items').glob('*-inventory/inventory.tsv')):
+        packet = INVENTORY_PACKET.fullmatch(path.parent.name)
+        if packet and packet[1] not in known:
+            raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                             f'unknown component {packet[1]}')
+
+
 def module_code(root, components, coverage):
     """Map each module to {function start: (bytes, matched)} for its known first-party code.
 
@@ -628,6 +643,7 @@ def generate(root=ROOT):
     validate_progress(components, progress, root)
     if progress.get('baseline') != 'node115' or any(c['artifact'] != 'node115' for c in components):
         raise ValueError('Only node115 belongs in the active reconstruction scope')
+    check_inventory_components(root, components)
     data = authenticated_binary(root, 'artifacts/node/115/hl-node')
     from elf_index import unwind_index
     _, index = unwind_index(data)

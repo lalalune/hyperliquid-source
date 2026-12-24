@@ -1,0 +1,4 @@
+# Python edit for build experiments (s = state/l/src/book.rs text): key the level map of a book half by NonZeroI64.
+old = 'pub struct Half<M: Market> { pub levels: L1Map<M::Px, Level<M>> }'
+assert s.count(old) == 1
+s = s.replace(old, 'pub struct Half<M: Market> { pub levels: L1Map<std::num::NonZeroI64, Level<M>> }')

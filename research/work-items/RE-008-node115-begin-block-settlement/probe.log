@@ -1,0 +1,5 @@
+probe users 1 threads 1: phase end 0x54aa9df reached; settle:1 collect:1 scheduler:1 bridge:1 join:0 map:1 user:1 reduce:1 records:1 event:1 pops []
+probe users 3 threads 1: phase end 0x54aa9df reached; settle:1 collect:1 scheduler:1 bridge:3 join:1 map:2 user:3 reduce:2 records:1 event:1 pops [0]
+probe users 3 threads 4: phase end 0x54aa9df reached; settle:1 collect:1 scheduler:1 bridge:5 join:2 map:3 user:3 reduce:3 records:1 event:1 pops [0, 0]
+probe users 6 threads 4: phase end 0x54aa9df reached; settle:1 collect:1 scheduler:1 bridge:11 join:5 map:6 user:6 reduce:6 records:1 event:1 pops [1, 1, 0, 0, 0]
+probe users 5 threads 2: phase end 0x54aa9df reached; settle:1 collect:1 scheduler:1 bridge:7 join:3 map:4 user:5 reduce:4 records:1 event:1 pops [1, 0, 0]

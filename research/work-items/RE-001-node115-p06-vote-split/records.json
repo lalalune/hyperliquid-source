@@ -1,0 +1,147 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0",
+ "build": "build.sh: median-rate probe (RE-001-node115-median-rate-bucket-run build.sh, thin LTO, 16 codegen units) with split.rs and up_push.rs",
+ "records": [
+  {
+   "id": "node115-p06-vote-split-3673b80",
+   "name": "median_reference_oracle_px vote split",
+   "component": "foundation",
+   "start": 57097088,
+   "end": 57098427,
+   "symbol": "_ZN6driver5probe7split10",
+   "source_offset": 0,
+   "source_body_sha256": "e8ce98d8725841c71dcf77c1cae68192bc83da9b245c85c1e020c17d5f9a25e3",
+   "target_body_sha256": "1e767a759a49e22b17473ed3ed2e12dd79a2ba82bf731dc833b8f969b5f18ff6",
+   "relocations": [
+    {
+     "offset": 432,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN6driver5probe10large_next17hd670bb33930c2bbdE",
+     "destination": 58472800,
+     "note": "stand-in: btree_map::Iter::next instance 0x37c3960 (registered node115-rsc-37c3960)"
+    },
+    {
+     "offset": 626,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI7_0",
+     "destination": 4559848,
+     "note": "data .LCPI7_0 bytes 0000000000002440 equal to node bytes at 0x4593e8"
+    },
+    {
+     "offset": 632,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN12node115_base7cadence21duration_from_seconds17hec835bc17008bf8eE",
+     "destination": 22993248,
+     "note": "GOT slot of base cadence::duration_from_seconds 0x15ed960"
+    },
+    {
+     "offset": 709,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h1767def647308a87E",
+     "destination": 23243168,
+     "note": "GOT slot of chrono NaiveTime::overflowing_add_signed 0x162a9a0"
+    },
+    {
+     "offset": 815,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days17h2c8f2d9bf4564fcdE",
+     "destination": 23236816,
+     "note": "GOT slot of chrono NaiveDate::add_days 0x16290d0"
+    },
+    {
+     "offset": 875,
+     "width": 4,
+     "kind": 2,
+     "addend": 0,
+     "symbol": "anon.5a5c0be2efdd00e0ea8566399a239def.35.llvm.9556582873527255058",
+     "destination": 4618704,
+     "note": "data anon.5a5c0be2efdd00e0ea8566399a239def.35 bytes ded6ff7f7f510100ffc99a3b equal to node bytes at 0x4679d0"
+    },
+    {
+     "offset": 882,
+     "width": 4,
+     "kind": 2,
+     "addend": 4,
+     "symbol": "anon.5a5c0be2efdd00e0ea8566399a239def.35.llvm.9556582873527255058",
+     "destination": 4618704,
+     "note": "data anon.5a5c0be2efdd00e0ea8566399a239def.35 bytes ded6ff7f7f510100ffc99a3b equal to node bytes at 0x4679d0"
+    },
+    {
+     "offset": 889,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.5a5c0be2efdd00e0ea8566399a239def.35.llvm.9556582873527255058",
+     "destination": 4618704,
+     "note": "data anon.5a5c0be2efdd00e0ea8566399a239def.35 bytes ded6ff7f7f510100ffc99a3b equal to node bytes at 0x4679d0"
+    },
+    {
+     "offset": 995,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h4a899c8c0377dcc0E",
+     "destination": 71025616,
+     "note": "GOT slot of RawVec::grow_one 0x43bc3d0"
+    },
+    {
+     "offset": 1166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h4a899c8c0377dcc0E",
+     "destination": 71025616,
+     "note": "GOT slot of RawVec::grow_one 0x43bc3d0"
+    },
+    {
+     "offset": 1276,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "note": "_Unwind_Resume@plt 0x63f0a50"
+    },
+    {
+     "offset": 1297,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 104193584,
+     "note": "GOT slot of jemalloc sdallocx 0x635de30"
+    },
+    {
+     "offset": 1327,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 104193584,
+     "note": "GOT slot of jemalloc sdallocx 0x635de30"
+    },
+    {
+     "offset": 1335,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "note": "_Unwind_Resume@plt 0x63f0a50"
+    }
+   ]
+  }
+ ]
+}

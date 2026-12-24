@@ -336,4 +336,17 @@ check(pe3.matches("X:42"), "mode 3 tail still accepts ASCII digits")
 pe4 = PatternEntry("X"); pe4.elements = [(":", 4)]
 check(not pe4.matches("X:\uff14\uff12.5"), "mode 4 tail rejects non-ASCII digits")
 
+# Tail rules of 0x61f8430: mode 1 needs a non-empty remainder
+# (0x61f85a8..0x61f85b2); mode 4 allows one '.' anywhere and needs a
+# digit (0x61f8640..0x61f866e, 0x61f8615).
+pe1 = PatternEntry("X"); pe1.elements = [(":", 1)]
+check(not pe1.matches("X:"), "mode 1 tail rejects an exhausted query")
+check(pe1.matches("X:a"), "mode 1 tail accepts a non-empty remainder")
+pe0 = PatternEntry("X"); pe0.elements = [(":", 0)]
+check(pe0.matches("X:"), "mode 0 tail accepts an exhausted query")
+for tail, want in (("5.", True), (".5", True), ("-1.5", True), ("42", True),
+                   ("1.2.3", False), (".", False), ("-", False),
+                   ("", False), ("1.x", False)):
+    check(pe4.matches("X:" + tail) is want, "mode 4 tail %r" % tail)
+
 print("%d checks passed" % CHECKS[0])

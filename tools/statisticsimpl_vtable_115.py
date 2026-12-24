@@ -242,6 +242,9 @@ def bucket_index(value):
     At or above the ceiling goes to the last bucket; otherwise the
     first boundary >= value (lower_bound).
     """
+    # hist_bucket_index.txt 0x606afb8..0x606afdd: cmp 0x18(%rdi),%rsi / jb and
+    # cmp %rsi,(%rdi) / jae compare the input as an unsigned 64-bit integer.
+    value &= MASK64
     if value >= BOUNDARIES[-1]:
         return len(BOUNDARIES) - 1
     lo, hi = 0, len(BOUNDARIES)
@@ -348,7 +351,9 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     (CPUID unavailable); otherwise EBX[31:24] of leaf 1 (the
     APIC id, 0..255).
     """
-    if cpuid_max_leaf == 0:
+    # cpu_shard_pick.txt 0x60d5cde..0x60d5ce0: test %eax,%eax / je tests only
+    # the 32-bit EAX register returned by CPUID leaf 0.
+    if (cpuid_max_leaf & 0xFFFFFFFF) == 0:
         return -1
     return (ebx_leaf1 >> 24) & 0xFF
 
@@ -398,13 +403,21 @@ class HistogramRecord:
         """Slot 0x28 (0x606bdf0 -> 0x606b1d0): merge a shard record.
 
         Only when the other record's name equals this one's
-        (both "HistogramImpl"); min/max by comparison, count/sum/
-        sum-of-squares/buckets by wrapping u64 addition.
+        (both "HistogramImpl"); min/max by unsigned 64-bit comparison,
+        count/sum/sum-of-squares/buckets by wrapping u64 addition.
         """
-        if other.minimum < self.minimum:
-            self.minimum = other.minimum
-        if other.maximum > self.maximum:
-            self.maximum = other.maximum
+        self_min = self.minimum & MASK64
+        other_min = other.minimum & MASK64
+        self_max = self.maximum & MASK64
+        other_max = other.maximum & MASK64
+        if other_min < self_min:
+            self.minimum = other_min
+        else:
+            self.minimum = self_min
+        if other_max > self_max:
+            self.maximum = other_max
+        else:
+            self.maximum = self_max
         self.count = (self.count + other.count) & MASK64
         self.total = (self.total + other.total) & MASK64
         self.total_sq = (self.total_sq + other.total_sq) & MASK64
@@ -570,7 +583,7 @@ class StatisticsImpl:
     """
 
     def __init__(self, shard_bits=3, delegate=None, enabled=3):
-        self.enabled = enabled       # +0x20 byte; ctor writes 3
+        self.enabled = enabled & 0xFF  # +0x20 byte; ctor writes 3
         self.shard_bits = shard_bits  # +0x68 u8
         self.shards = [Shard() for _ in range(1 << shard_bits)]
         self.delegate = delegate     # +0x28 shared_ptr, None if null
@@ -615,7 +628,7 @@ class StatisticsImpl:
 
     def get_stats_level(self):
         """getStatsLevel: read the enable byte at +0x20."""
-        return self.enabled
+        return self.enabled & 0xFF
 
     # -- shard selection -------------------------------------------
     def _pick_shard(self, cpu, seed):

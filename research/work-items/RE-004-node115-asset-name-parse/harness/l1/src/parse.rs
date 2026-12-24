@@ -8,6 +8,10 @@ use crate::names::{Asset, Dexes, Spot, StateA, StateB};
 /// Boundary for `0x46aa760` (body not modelled).
 #[inline(never)]
 pub(crate) fn spot_index_46aa760(name: &str) -> Result<u64, L1Err> {
+    // node 115 lists this call in its LSDA (it may unwind): keep it from being inferred nounwind.
+    if black_box(false) {
+        panic!()
+    }
     black_box(name);
     black_box(Ok(0))
 }
@@ -16,6 +20,10 @@ pub(crate) fn spot_index_46aa760(name: &str) -> Result<u64, L1Err> {
 #[inline(never)]
 pub(crate) fn spot_lookup_46aa570(index: u64, infos: &Vec<[usize; 4]>) -> (bool, usize) {
     let index = index as usize;
+    // node 115 lists this call in its LSDA (it may unwind): keep it from being inferred nounwind.
+    if black_box(false) {
+        panic!()
+    }
     (black_box(index) < black_box(infos).len(), index)
 }
 
@@ -23,6 +31,10 @@ pub(crate) fn spot_lookup_46aa570(index: u64, infos: &Vec<[usize; 4]>) -> (bool,
 #[inline(never)]
 pub fn dex_by_name_446af70(dexes: &Dexes, name: &str) -> Result<usize, L1Err> {
     black_box((dexes, name));
+    // node 115 lists this call in its LSDA (it may unwind): keep it from being inferred nounwind.
+    if black_box(false) {
+        panic!()
+    }
     black_box(Ok(0))
 }
 
@@ -30,6 +42,10 @@ pub fn dex_by_name_446af70(dexes: &Dexes, name: &str) -> Result<usize, L1Err> {
 #[inline(never)]
 pub fn perp_asset_421a8b0(name: &str, dex: usize) -> Result<usize, L1Err> {
     black_box((name, dex));
+    // node 115 lists this call in its LSDA (it may unwind): keep it from being inferred nounwind.
+    if black_box(false) {
+        panic!()
+    }
     black_box(Ok(0))
 }
 

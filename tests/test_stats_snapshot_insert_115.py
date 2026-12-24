@@ -569,3 +569,29 @@ def test_status_ok_and_slot2_flag_byte_width():
 
 
 test_status_ok_and_slot2_flag_byte_width()
+
+
+def test_parse_decimal_strtoull_long_digits_and_slot4_bound_u64():
+    import stats_snapshot_insert_115 as _m
+    # 0x61d15e7 (__isoc23_strtoull): arbitrary leading zeros parse cleanly;
+    # huge magnitudes raise OverflowError (ERANGE) instead of int_max_str_digits ValueError.
+    assert _m.parse_decimal("0" * 5000 + "42") == 42
+    assert _m.parse_decimal("0" * 5000) == 0
+    try:
+        _m.parse_decimal("1" * 5000)
+        raise AssertionError("expected OverflowError for >4300-digit magnitude")
+    except OverflowError:
+        pass
+    # bound_getter / slot4_a: mov 0x8(%rdi),%rax reads 64-bit unsigned bound.
+    node = _m.SnapshotNode("A", None, 0, 100)
+    node.fields["bound"] = (1 << 64) + 7
+    assert node.slot4_bound() == 7
+    node.fields["bound"] = True
+    try:
+        node.slot4_bound()
+        raise AssertionError("expected ValueError for bool bound")
+    except ValueError:
+        pass
+
+
+test_parse_decimal_strtoull_long_digits_and_slot4_bound_u64()

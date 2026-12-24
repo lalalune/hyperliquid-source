@@ -1,0 +1,181 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/verify.py
+0x51b5450 drop_in_place of Option<enum { Map(BTreeMap<K1 8 B, V 0x260 B>) (niche 0x8000000000000000), List(VecDeque<(K1 8 B, T 0x260 B)>) (cap +0, ptr +8, head +0x10, len +0x18) }> (None 0x8000000000000001) 301 bytes, 268 raw, 10 edges
+0x51b5fd0 drop_in_place of Option<enum { Map(BTreeMap<K2 8 B, V 0x260 B>) (niche 0x8000000000000000), List(VecDeque<(K2 8 B, T 0x260 B)>) (cap +0, ptr +8, head +0x10, len +0x18) }> (None 0x8000000000000001) 301 bytes, 268 raw, 10 edges
+PASS #115 Option<BTreeMap-or-VecDeque> drops 0x51b5450 + 0x51b5fd0, 2 FDEs, 602 bytes, 602 corruption controls, two fresh builds, source control differs
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x51b5450 --stop-address=0x51b557d artifacts/node/115/hl-node
+ 51b5450:	push   r15
+ 51b5452:	push   r14
+ 51b5454:	push   rbx
+ 51b5455:	sub    rsp,0x60
+ 51b5459:	movabs rax,0x8000000000000000
+ 51b5463:	mov    r14,QWORD PTR [rdi]
+ 51b5466:	lea    rcx,[rax+0x1]
+ 51b546a:	cmp    r14,rcx
+ 51b546d:	je     51b5535
+ 51b5473:	cmp    r14,rax
+ 51b5476:	jne    51b54b6
+ 51b5478:	mov    rcx,QWORD PTR [rdi+0x8]
+ 51b547c:	test   rcx,rcx
+ 51b547f:	je     51b54df
+ 51b5481:	mov    rdx,QWORD PTR [rdi+0x10]
+ 51b5485:	mov    rax,QWORD PTR [rdi+0x18]
+ 51b5489:	mov    QWORD PTR [rsp+0x20],0x0
+ 51b5492:	mov    QWORD PTR [rsp+0x28],rcx
+ 51b5497:	mov    QWORD PTR [rsp+0x30],rdx
+ 51b549c:	mov    QWORD PTR [rsp+0x40],0x0
+ 51b54a5:	mov    QWORD PTR [rsp+0x48],rcx
+ 51b54aa:	mov    QWORD PTR [rsp+0x50],rdx
+ 51b54af:	mov    ecx,0x1
+ 51b54b4:	jmp    51b54e3
+ 51b54b6:	mov    r15,rdi
+ 51b54b9:	call   585d9b0
+ 51b54be:	test   r14,r14
+ 51b54c1:	je     51b5535
+ 51b54c3:	mov    rdi,QWORD PTR [r15+0x8]
+ 51b54c7:	imul   rsi,r14,0x268
+ 51b54ce:	xor    edx,edx
+ 51b54d0:	add    rsp,0x60
+ 51b54d4:	pop    rbx
+ 51b54d5:	pop    r14
+ 51b54d7:	pop    r15
+ 51b54d9:	jmp    QWORD PTR [rip+0x1329fc1]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 51b54df:	xor    ecx,ecx
+ 51b54e1:	xor    eax,eax
+ 51b54e3:	mov    QWORD PTR [rsp+0x18],rcx
+ 51b54e8:	mov    QWORD PTR [rsp+0x38],rcx
+ 51b54ed:	mov    QWORD PTR [rsp+0x58],rax
+ 51b54f2:	mov    rdi,rsp
+ 51b54f5:	lea    rsi,[rsp+0x18]
+ 51b54fa:	call   51dc0c0
+ 51b54ff:	mov    rax,QWORD PTR [rsp]
+ 51b5503:	test   rax,rax
+ 51b5506:	je     51b5535
+ 51b5508:	mov    rbx,rsp
+ 51b550b:	lea    r14,[rsp+0x18]
+ 51b5510:	imul   rdi,QWORD PTR [rsp+0x10],0x260
+ 51b5519:	add    rdi,rax
+ 51b551c:	call   51c4410
+ 51b5521:	mov    rdi,rbx
+ 51b5524:	mov    rsi,r14
+ 51b5527:	call   51dc0c0
+ 51b552c:	mov    rax,QWORD PTR [rsp]
+ 51b5530:	test   rax,rax
+ 51b5533:	jne    51b5510
+ 51b5535:	add    rsp,0x60
+ 51b5539:	pop    rbx
+ 51b553a:	pop    r14
+ 51b553c:	pop    r15
+ 51b553e:	ret
+ 51b553f:	mov    rbx,rax
+ 51b5542:	test   r14,r14
+ 51b5545:	je     51b556f
+ 51b5547:	mov    rdi,QWORD PTR [r15+0x8]
+ 51b554b:	imul   rsi,r14,0x268
+ 51b5552:	xor    edx,edx
+ 51b5554:	call   QWORD PTR [rip+0x1329f46]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 51b555a:	mov    rdi,rbx
+ 51b555d:	call   63f0a50 <_Unwind_Resume@plt>
+ 51b5562:	mov    rbx,rax
+ 51b5565:	lea    rdi,[rsp+0x18]
+ 51b556a:	call   51bdc50
+ 51b556f:	mov    rdi,rbx
+ 51b5572:	call   63f0a50 <_Unwind_Resume@plt>
+ 51b5577:	call   QWORD PTR [rip+0x1329f43]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x51b5fd0 --stop-address=0x51b60fd artifacts/node/115/hl-node
+ 51b5fd0:	push   r15
+ 51b5fd2:	push   r14
+ 51b5fd4:	push   rbx
+ 51b5fd5:	sub    rsp,0x60
+ 51b5fd9:	movabs rax,0x8000000000000000
+ 51b5fe3:	mov    r14,QWORD PTR [rdi]
+ 51b5fe6:	lea    rcx,[rax+0x1]
+ 51b5fea:	cmp    r14,rcx
+ 51b5fed:	je     51b60b5
+ 51b5ff3:	cmp    r14,rax
+ 51b5ff6:	jne    51b6036
+ 51b5ff8:	mov    rcx,QWORD PTR [rdi+0x8]
+ 51b5ffc:	test   rcx,rcx
+ 51b5fff:	je     51b605f
+ 51b6001:	mov    rdx,QWORD PTR [rdi+0x10]
+ 51b6005:	mov    rax,QWORD PTR [rdi+0x18]
+ 51b6009:	mov    QWORD PTR [rsp+0x20],0x0
+ 51b6012:	mov    QWORD PTR [rsp+0x28],rcx
+ 51b6017:	mov    QWORD PTR [rsp+0x30],rdx
+ 51b601c:	mov    QWORD PTR [rsp+0x40],0x0
+ 51b6025:	mov    QWORD PTR [rsp+0x48],rcx
+ 51b602a:	mov    QWORD PTR [rsp+0x50],rdx
+ 51b602f:	mov    ecx,0x1
+ 51b6034:	jmp    51b6063
+ 51b6036:	mov    r15,rdi
+ 51b6039:	call   585bfc0
+ 51b603e:	test   r14,r14
+ 51b6041:	je     51b60b5
+ 51b6043:	mov    rdi,QWORD PTR [r15+0x8]
+ 51b6047:	imul   rsi,r14,0x268
+ 51b604e:	xor    edx,edx
+ 51b6050:	add    rsp,0x60
+ 51b6054:	pop    rbx
+ 51b6055:	pop    r14
+ 51b6057:	pop    r15
+ 51b6059:	jmp    QWORD PTR [rip+0x1329441]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 51b605f:	xor    ecx,ecx
+ 51b6061:	xor    eax,eax
+ 51b6063:	mov    QWORD PTR [rsp+0x18],rcx
+ 51b6068:	mov    QWORD PTR [rsp+0x38],rcx
+ 51b606d:	mov    QWORD PTR [rsp+0x58],rax
+ 51b6072:	mov    rdi,rsp
+ 51b6075:	lea    rsi,[rsp+0x18]
+ 51b607a:	call   51e5ef0
+ 51b607f:	mov    rax,QWORD PTR [rsp]
+ 51b6083:	test   rax,rax
+ 51b6086:	je     51b60b5
+ 51b6088:	mov    rbx,rsp
+ 51b608b:	lea    r14,[rsp+0x18]
+ 51b6090:	imul   rdi,QWORD PTR [rsp+0x10],0x260
+ 51b6099:	add    rdi,rax
+ 51b609c:	call   51c4410
+ 51b60a1:	mov    rdi,rbx
+ 51b60a4:	mov    rsi,r14
+ 51b60a7:	call   51e5ef0
+ 51b60ac:	mov    rax,QWORD PTR [rsp]
+ 51b60b0:	test   rax,rax
+ 51b60b3:	jne    51b6090
+ 51b60b5:	add    rsp,0x60
+ 51b60b9:	pop    rbx
+ 51b60ba:	pop    r14
+ 51b60bc:	pop    r15
+ 51b60be:	ret
+ 51b60bf:	mov    rbx,rax
+ 51b60c2:	test   r14,r14
+ 51b60c5:	je     51b60ef
+ 51b60c7:	mov    rdi,QWORD PTR [r15+0x8]
+ 51b60cb:	imul   rsi,r14,0x268
+ 51b60d2:	xor    edx,edx
+ 51b60d4:	call   QWORD PTR [rip+0x13293c6]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 51b60da:	mov    rdi,rbx
+ 51b60dd:	call   63f0a50 <_Unwind_Resume@plt>
+ 51b60e2:	mov    rbx,rax
+ 51b60e5:	lea    rdi,[rsp+0x18]
+ 51b60ea:	call   51be520
+ 51b60ef:	mov    rdi,rbx
+ 51b60f2:	call   63f0a50 <_Unwind_Resume@plt>
+ 51b60f7:	call   QWORD PTR [rip+0x13293c3]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ direct callers of 0x51b5450 / 0x51b5fd0 (rel32 scan of .text 0x5000000..0x5400000)
+ 51d0cf2:	call   51b5fd0
+ 51d0cff:	call   51b5450
+$ owner rows (owners.tsv.gz): the two FDEs, their caller, and callees
+0x51b5450	0x51b557d	301	0	lead	component:node-runtime	callers-first-party	all 1 callers		
+0x51b5fd0	0x51b60fd	301	0	lead	component:node-runtime	callers-first-party	all 1 callers		
+0x51bdc50	0x51bdcad	93	1	proved	sysroot:core	registered-symbol	symbol	rust-core	
+0x51be520	0x51be57d	93	1	proved	sysroot:core	registered-symbol	symbol	rust-core	
+0x51c4410	0x51c44cc	188	1	proved	sysroot:core	registered-symbol	symbol	rust-core	
+0x51cf360	0x51d0f70	7184	0	proved	component:node-runtime	own-location	node/src/aux.rs:262		bridge node-runtime
+0x51dc0c0	0x51dc46a	938	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x51e5ef0	0x51e629a	938	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x57e28b0	0x57e296c	188	1	proved	sysroot:core	registered-symbol	symbol	rust-core	
+0x585bfc0	0x585c0f9	313	1	proved	sysroot:alloc	registered-symbol	registry	rust-alloc	
+0x585d9b0	0x585dae9	313	1	proved	sysroot:alloc	registered-symbol	registry	rust-alloc	

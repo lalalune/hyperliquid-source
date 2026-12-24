@@ -122,6 +122,11 @@ class LockDisciplineTests(unittest.TestCase):
         self.assertEqual(reg.names, ["encryption"])
         self.assertEqual(reg.library_mutex.state, "unlocked")
         self.assertEqual(reg.library_mutex.lock_count, 1)
+        # 0x61f8dd2..0x61f8de9: empty name returns before locking library_mutex_.
+        reg.add_library("AddLibrary", "", "unused-lib")
+        self.assertEqual(reg.library_mutex.lock_count, 1)
+        self.assertEqual(reg.libraries, ["enc-library"])
+        self.assertEqual(reg.names, ["encryption"])
 
     def test_ttl_register_appends_only_to_libraries(self):
         mem, reg = self._registry()

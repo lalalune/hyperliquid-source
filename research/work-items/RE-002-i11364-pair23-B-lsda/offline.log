@@ -1,0 +1,35 @@
+RE-002-i11364-pair23-B-lsda
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bash research/work-items/RE-002-i11364-pair23-B-lsda/replay.sh work/i11364-lsda
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling dep_box v0.0.0 (<repo>/research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep_box)
+   Compiling dep v0.0.0 (<repo>/research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep)
+   Compiling node_runtime_wave6_harness v0.0.0 (<repo>/research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness)
+    Finished `release` profile [optimized] target(s) in 34.35s
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling dep v0.0.0 (<repo>/research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/harness/dep)
+   Compiling node_runtime_wave7_harness v0.0.0 (<repo>/research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/harness)
+    Finished `release` profile [optimized] target(s) in 23.81s
+Local and repeat Rust objects are byte identical.
+Map and repeat Rust objects are byte identical.
+All observations reproduce.
+34af8bc7505857db904eb4c2894b8c3bc4522e0bb8f36a3fe4377158b0437c7e  local/arc.o
+34af8bc7505857db904eb4c2894b8c3bc4522e0bb8f36a3fe4377158b0437c7e  repeat/arc.o
+7ed92c3f024e8d9d1a789e367835ed17bcd2f2496122911cfbe0aa8975501bf4  control/arc.o
+847fcee229a904372b3692328fbcf5333c53a3d11742475748602c4ab7a8e255  last/arc.o
+3d5e1eddf34a9926f0d442cd2d50aa7752f078f50e144ad6e47b0afc488602fc  map/tree.o
+3d5e1eddf34a9926f0d442cd2d50aa7752f078f50e144ad6e47b0afc488602fc  map-repeat/tree.o
+89f0599d08ee068cd1278d64bc4bac094bfb469468a5d4196556f3378c932400  infallible/tree.o
+50ac4de6941cd10d3466448cc79da39280b4a2093219dfd1b4737013a0bce9af  records.json

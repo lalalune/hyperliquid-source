@@ -1,4 +1,4 @@
-# RE-004 · Node #115 `assets` zero-peeking relocation placement wave 2
+# RE-004 · Node #115 `assets` relocation placement from #115 ELF data, wave 2
 
 Issue #3908 (`Node #115 acceptance: Assets and fixed-point quantities (assets)`).
 Target: Linux x86-64 `hl-node` #115, `105,896,032` bytes, SHA-256
@@ -8,8 +8,8 @@ Target: Linux x86-64 `hl-node` #115, `105,896,032` bytes, SHA-256
 
 Can previously uncovered first-party `assets` windows in `research/byte-windows.json`
 (strictly disjoint from Wave 1 `RE-004-i3908-assets-relocations`) have their PC32,
-PLT32, and GOTPCREL relocation slots placed using strictly zero-peeking independent
-ELF, `.rodata`, and held-out non-`assets` (`component != "assets"`) evidence?
+PLT32, and GOTPCREL relocation slots placed from values decoded out of the #115 ELF (`.dynsym`, `.rela.dyn`,
+`.rodata`) and from held-out non-`assets` (`component != "assets"`) windows?
 
 - **Candidate pool (`inputs.json`):** `110` uncovered `assets` windows (strictly disjoint from Wave 1's `140` windows).
 - **Upgraded windows:** `37 / 110` (`16,078` bytes across `serialize-wave2/3/4/5`, `wave4/5/7/9-consolidation`, and `RE-004-i3908-spot-meta-and-px-diff`).
@@ -20,13 +20,19 @@ ELF, `.rodata`, and held-out non-`assets` (`component != "assets"`) evidence?
   - `37 / 37` 1-bit non-relocation flips rejected by `tools/byte_progress.compare`.
   - `37 / 37` placements verified byte-exact reversible to `prior_source_body_sha256`.
 
-## Zero-peeking oracles (Phase 1 / Phase 2 frozen before target read)
+## Placement oracles (values read from the #115 ELF; Phase 1 / Phase 2 frozen before the window bytes were read)
 
 1. Pure ELF `.dynsym` (`memcpy` `GLOB_DAT`) and `.rela.dyn` `.got` inversions for unique matched dependency windows (`serde_json::Error::syntax`, `core::panicking::panic`, `core::num::overflow_panic::add`, `core::panicking::panic_const_sub_overflow`).
 2. Pure ELF `.rodata` 1-hit unique mathematical constants (`u64->f64` SIMD `punpckldq` / `subpd`, `2^63` `subsd`, `18446744073709549568.0` `ucomisd` clamp).
 3. Pure ELF `.rodata` 1-hit unique `authenticated_strings` matched against unlinked `lea rsi, [rip+disp]` + `mov edx, <len>`.
 4. Blind 4-byte-aligned `.rodata` PC-relative jump-table scanning using only unlinked Capstone instruction boundaries.
 5. Strictly held-out non-`assets` (`component != "assets"`) 4-band `RawVecInner::do_reserve_and_handle` and 3-region `rmp::encode::str::write_str` witnesses.
+
+## Method wording (2026-12-24, assets lead)
+
+Earlier text called this method zero-peeking. The relocation values come from the #115 ELF itself (dynamic symbols,
+dynamic relocations, read-only data), so they are values decoded from the target, not from a link of our own objects.
+Under the owner decision of 2026-12-17 these windows keep counting in the raw-equal total; only the description changed.
 
 ## Honest limits
 

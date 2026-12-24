@@ -23,3 +23,27 @@ negative controls rejected: 5
 $ direct E8 callers in .text (pyelftools scan)
 0x2c7f100 4 [0x2ae6f9b, 0x2af08a7, 0x2cb279b, 0x2cbbeb3]
 0x2c7ee90 4 [0x2aeb602, 0x2af0c62, 0x2cb6c22, 0x2cbc267]
+
+$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-paths/rebuild.py --build WORK --callees   (after the IpStore layout change, 2026-12-24)
+build reproduces the stored result
+{"bytes": 595, "callees_equal_size": 5, "callees_other_size": 1, "callees_unsized": 3, "functions": 1, "literal_operands_equal": 2, "raw_equal_bytes": 504}
+negative controls rejected: 5
+0x2c7f100 595 units16 _ZN15tracker_harness7loaders12firewall_ips
+$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-paths/candidate.py --build WORK
+{"candidate_bytes": 1176, "equal": false, "equal_mnemonics": 275, "equal_normalized_instructions": 204, "instructions": [277, 279], "start": "0x2c7e9d0", "target_bytes": 1207}
+{"candidate_bytes": 1176, "equal": false, "equal_mnemonics": 275, "equal_normalized_instructions": 204, "instructions": [277, 279], "start": "0x57d27d0", "target_bytes": 1207}
+$ nm -S reload_if_changed instances in WORK (sizes, hex)
+00000000000002b6 00000000000002ec 000000000000031b 00000000000002b6 0000000000000498 0000000000000278 0000000000000258 
+
+$ variant builds of loaders::node_config (cargo +1.95.0, codegen-units 16; nm -S of the harness, 2026-12-24)
+original format! path:                         000000000000024d node_config
+helper fn in harness, no attribute:            000000000000009b node_config (load outlined)
+helper fn in harness, inline(always):          000000000000024d node_config
+helper fn in base crate:                       000000000000009b node_config (load outlined)
+generic helper in base returning TrackedPath:  000000000000009a node_config (load outlined)
+local TrackedPath { path: format!(..), .. }:   000000000000024d node_config
+PathBuf round trip:                            000000000000024d node_config
+RUSTFLAGS -Zinline-mir=no (diagnostic):        0000000000000269 node_config, 0000000000000253 firewall_ips
+node 0x2c7ee90..0x2c7f0f5:                     613 B (0x265)
+$ reload error message formats path instead of self.path (rejected): reload sizes
+00000000000002ce 0000000000000304 000000000000032f 00000000000002ce 00000000000004a8 0000000000000290 0000000000000270

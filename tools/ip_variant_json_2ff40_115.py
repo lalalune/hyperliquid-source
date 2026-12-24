@@ -228,11 +228,9 @@ def write_ip_variant(value, ctx, payload_writer):
     _append_inline(buf, QUOTE)
     _append_inline(buf, COLON)
     status = payload_writer(value, ctx)
-    # The status is a status word: False/0.0 must not spell
-    # success (appending the closing brace) and a truthy
-    # spelling must not be returned verbatim as the status.
-    if type(status) is not int:
-        raise ValueError("payload writer status is not an exact integer")
+    # 0x5a2ffd5 tests %rax (test %rax,%rax) and returns %rax verbatim on
+    # nonzero status: only the low 64 bits of the status word exist.
+    status = _qword("payload writer status", status)
     if status != 0:
         return status
     if ctx[0] is not buf:
