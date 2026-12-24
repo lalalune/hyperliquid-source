@@ -222,6 +222,26 @@ def test_pipeline_success():
           "timestamped put record bytes")
     check(len(seen) == 1, "timestamped put still dispatches")
 
+    # Virtual slot 0xe0 writes its Status directly into sret out (%rbx)
+    # across all six impls (impl_put.txt 0x5e9447a..0x5e9447d et al.).
+    def failing_dispatch(db_object, batch, op):
+        return Status(code=5, subcode=2, message="io failure on " + op)
+
+    for op, value in (("put", b"v"), ("delete", None),
+                      ("singledelete", None), ("merge", b"v"),
+                      ("deleterange", b"end"), ("putentity", b"v")):
+        status, batch, rec, path = run_operation(
+            op, Status(), CfResolve(ts_size=0, cf_id=0),
+            b"key", value, dispatch=failing_dispatch)
+        check(not status.ok and status.code == 5 and status.subcode == 2
+              and status.message == "io failure on " + op,
+              "%s propagates non-OK Status returned by slot 0xe0 dispatch" % op)
+        check(status is rec, "%s returned status is dispatch status" % op)
+        check(batch is not None and batch.count == 1,
+              "%s failing dispatch still carries built batch" % op)
+        check(path == ("inner" if op == "putentity" else "tail"),
+              "%s failing dispatch keeps append path" % op)
+
 
 def test_pipeline_errors():
     # Guard non-OK: copied, no batch, no dispatch.
