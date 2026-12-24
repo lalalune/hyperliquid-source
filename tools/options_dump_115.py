@@ -281,8 +281,43 @@ def _byte(value, name):
     return value & 0xFF
 
 
+def _pinned(name, expected):
+    # COMPRESSION_NAMES is the CompressionType byte-to-name table
+    # compression_type_name renders, and the three COMPACTION_*_NAMES
+    # tables the registry tables registry_name resolves (identity-
+    # selecting the signed stop-style read): rebound, mutated or
+    # deleted, another name passed as the recorded options dump.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('COMPRESSION_NAMES', {0: 'NoCompression',
+         1: 'Snappy',
+         2: 'Zlib',
+         3: 'BZip2',
+         4: 'LZ4',
+         5: 'LZ4HC',
+         6: 'Xpress',
+         7: 'ZSTD',
+         64: 'ZSTDNotFinal',
+         255: 'DisableOption'})
+    _pinned('COMPACTION_STYLE_NAMES', {0: 'kCompactionStyleLevel',
+         1: 'kCompactionStyleUniversal',
+         2: 'kCompactionStyleFIFO',
+         3: 'kCompactionStyleNone'})
+    _pinned('COMPACTION_PRI_NAMES', {0: 'kByCompensatedSize',
+         1: 'kOldestLargestSeqFirst',
+         2: 'kOldestSmallestSeqFirst',
+         3: 'kMinOverlappingRatio',
+         4: 'kRoundRobin'})
+    _pinned('COMPACTION_STOP_STYLE_NAMES', {0: 'kCompactionStopStyleSimilarSize',
+         1: 'kCompactionStopStyleTotalSize'})
+
 def compression_type_name(value):
     """Name of a CompressionType byte, per 0x5d8b3c0."""
+    _pinned_constants()
     return COMPRESSION_NAMES.get(_byte(value, "compression type"), "")
 
 
@@ -334,6 +369,7 @@ def registry_name(table, value):
     0x60b6500 cold block); CompactionStyle (+0xe8) and CompactionPri (+0xe9)
     are signed bytes (`movsbl` at 0x60b6b20 / 0x60b6870).
     """
+    _pinned_constants()
     if table is COMPACTION_STOP_STYLE_NAMES:
         v = _s32(value, "registry value")
     else:
