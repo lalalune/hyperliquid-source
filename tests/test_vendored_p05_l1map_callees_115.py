@@ -62,7 +62,7 @@ class L1MapCalleesTests(unittest.TestCase):
                 del w["relocations"]
         self.assertEqual(shard, built)
         for w in shard:
-            dep = "rust-alloc" if "DedupSortedIter" in w["label"] else "vendored-crates"
+            dep = ("rust-core" if "drop_in_place" in w["label"] else "rust-alloc") if "DedupSortedIter" in w["label"] else "vendored-crates"
             self.assertEqual((w["component"], w["dependency"]), ("foundation", dep))
         registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         self.assertIn("research/byte-windows/vendored-p05-l1map-callees.json", registry["shards"])

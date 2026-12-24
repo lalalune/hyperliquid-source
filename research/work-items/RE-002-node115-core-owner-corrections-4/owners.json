@@ -1,0 +1,127 @@
+{
+ "rule": "core::ptr::drop_in_place glue is rust-core (RE-002-node115-alloc-owner-corrections-4)",
+ "dependency": "rust-core",
+ "corrections": [
+  {
+   "id": "node115-consensus-row-guard-27755c0",
+   "shard": "dep-rust-core-02.json",
+   "packet": "RE-001-node115-consensus-row-guard"
+  },
+  {
+   "id": "node115-btree-row-maps-34a5eb0",
+   "shard": "dep-rust-alloc-02.json",
+   "packet": "RE-002-node115-btree-row-maps"
+  },
+  {
+   "id": "node115-btree-row-maps-34a6ba0",
+   "shard": "dep-rust-alloc-02.json",
+   "packet": "RE-002-node115-btree-row-maps"
+  },
+  {
+   "id": "node115-btree-row-maps-34a9970",
+   "shard": "dep-rust-alloc-02.json",
+   "packet": "RE-002-node115-btree-row-maps"
+  },
+  {
+   "id": "node115-btree-row-maps-34aa870",
+   "shard": "dep-rust-alloc-02.json",
+   "packet": "RE-002-node115-btree-row-maps"
+  },
+  {
+   "id": "node115-btree-row-maps-5b271c0",
+   "shard": "dep-rust-alloc-02.json",
+   "packet": "RE-002-node115-btree-row-maps"
+  },
+  {
+   "id": "node115-btree-row-maps-5b28ff0",
+   "shard": "dep-rust-alloc-02.json",
+   "packet": "RE-002-node115-btree-row-maps"
+  },
+  {
+   "id": "node115-dedup-iter-drop-p02-1c5a1b0",
+   "shard": "dep-rust-alloc-dedup-iter-p02.json",
+   "packet": "RE-001-node115-dedup-iter-drops-p02",
+   "writer_rule": {
+    "file": "match.py",
+    "text": "if not name.startswith(\"core::ptr::drop_in_place<\") or len(b) < MIN: continue"
+   }
+  },
+  {
+   "id": "node115-dedup-iter-drop-p02-1c5a210",
+   "shard": "dep-rust-alloc-dedup-iter-p02.json",
+   "packet": "RE-001-node115-dedup-iter-drops-p02",
+   "writer_rule": {
+    "file": "match.py",
+    "text": "if not name.startswith(\"core::ptr::drop_in_place<\") or len(b) < MIN: continue"
+   }
+  },
+  {
+   "id": "node115-dedup-iter-drop-p02-1c5b150",
+   "shard": "dep-rust-alloc-dedup-iter-p02.json",
+   "packet": "RE-001-node115-dedup-iter-drops-p02",
+   "writer_rule": {
+    "file": "match.py",
+    "text": "if not name.startswith(\"core::ptr::drop_in_place<\") or len(b) < MIN: continue"
+   }
+  },
+  {
+   "id": "node115-dedup-iter-drop-p02-1c5b380",
+   "shard": "dep-rust-alloc-dedup-iter-p02.json",
+   "packet": "RE-001-node115-dedup-iter-drops-p02",
+   "writer_rule": {
+    "file": "match.py",
+    "text": "if not name.startswith(\"core::ptr::drop_in_place<\") or len(b) < MIN: continue"
+   }
+  },
+  {
+   "id": "node115-i11390-p03-2476ae0",
+   "shard": "dep-rust-core-p03.json",
+   "packet": "RE-001-i11390-p03-btree-writer-drop"
+  },
+  {
+   "id": "node115-i11390-p03-247ed90",
+   "shard": "dep-rust-core-p03.json",
+   "packet": "RE-001-i11390-p03-btree-vec-drops"
+  },
+  {
+   "id": "node115-i11390-p03-524b5d0",
+   "shard": "dep-rust-core-p03.json",
+   "packet": "RE-001-i11390-p03-btree-vec-drops"
+  },
+  {
+   "id": "node115-i11390-p03-2433fc0",
+   "shard": "dep-rust-core-p03.json",
+   "packet": "RE-001-i11390-p03-key-tree-guard"
+  },
+  {
+   "id": "node115-p01probe-1537f70",
+   "shard": "rust-core-p01-base-probe.json",
+   "packet": "RE-001-i11390-p01-base-probe"
+  },
+  {
+   "id": "node115-p01-receipt-in-place-collect-3d55320",
+   "shard": "storage-p01-rebuilds.json",
+   "packet": "RE-009-node115-receipt-in-place-collect"
+  },
+  {
+   "id": "node115-p01-cid-registry-dedup-iter-drop-148a450",
+   "shard": "storage-p01-rebuilds.json",
+   "packet": "RE-009-node115-cid-registry-dedup-bulk-push"
+  },
+  {
+   "id": "node115-vendored-p05-l1map-callees-1c57de0",
+   "shard": "vendored-p05-l1map-callees.json",
+   "packet": "RE-002-node115-vendored-p05-l1map-callees"
+  },
+  {
+   "id": "node115-vendored-p05-l1map-callees-34a74b0",
+   "shard": "vendored-p05-l1map-callees.json",
+   "packet": "RE-002-node115-vendored-p05-l1map-callees"
+  },
+  {
+   "id": "node115-vendored-p05-l1map-callees-4c2d500",
+   "shard": "vendored-p05-l1map-callees.json",
+   "packet": "RE-002-node115-vendored-p05-l1map-callees"
+  }
+ ]
+}

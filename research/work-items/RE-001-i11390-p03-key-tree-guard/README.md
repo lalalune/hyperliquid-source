@@ -42,3 +42,5 @@ Rust 1.95.0, edition 2024, std plus vendored tikv-jemallocator; compiled, never 
 sh research/work-items/RE-001-i11390-p03-key-tree-guard/rebuild.sh NEW_TARGET_DIR
 python3 tools/run_tests.py --only tests/test_i11390_p03_key_tree_guard_115.py
 ```
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x2433fc0 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.

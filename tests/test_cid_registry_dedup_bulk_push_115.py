@@ -43,7 +43,7 @@ class TestCidRegistryDedupBulkPush115(unittest.TestCase):
             w = wins[rec["start"]]
             self.assertEqual((w["end"], w["target_body_sha256"], w["component"]),
                              (rec["end"], rec["target_body_sha256"], "bridge"))
-            self.assertEqual(w["dependency"], "rust-alloc")
+            self.assertEqual(w["dependency"], "rust-core" if rec["start"] == 0x148a450 else "rust-alloc")  # drop_in_place glue is rust-core
             self.assertTrue(rec["unmasked_equal"])
 
 

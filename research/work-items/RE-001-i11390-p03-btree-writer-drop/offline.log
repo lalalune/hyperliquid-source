@@ -29,3 +29,6 @@ $ registered windows of callees and the caller
 0x2437900 [(37976320, 37976680, 'node115-fp-rejection-task-2437900', 'Drop of the rolling record writer, with its last flush, copy (0x2437900)', 'fp-foundation.json')]
 0x2433e70 [(37961328, 37961453, 'node115-p03drop-2433e70', 'core (rustc 1.95.0) core::ptr::drop_in_place<<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop::DropGuard<..> [real typ', 'dep-ru
 0x2de3ada [(48118464, 48118577, 'node115-fp-i3926-consensus-w1-2de3ac0', 'consensus drop_in_place<(NoDrop24, L1Map<u64, Drop240>)> (0x2de3ac0)', 'fp-consensus.json')]
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x2476ae0 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

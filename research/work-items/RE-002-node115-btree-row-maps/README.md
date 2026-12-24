@@ -80,3 +80,5 @@ bash $p/build.sh work/btree-row-maps               # all seeds, twice
 python3 -B $p/census.py --write work/btree-row-maps   # objects to census.json and bodies.bin, then recheck
 python3 -B $p/census.py                               # recheck only
 ```
+
+2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x34a5eb0, 0x34a6ba0, 0x34a9970, 0x34aa870, 0x5b271c0, 0x5b28ff0 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.

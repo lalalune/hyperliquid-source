@@ -52,3 +52,6 @@ callee 1c5b380  site 1cfe5b5  caller 1cfdaf0 (2784 B)
 callee 1c5a210  site 1d209b3  caller 1d1fe70 (2904 B)
 callee 1c5a1b0  site 1d25a70  caller 1d25060 (2603 B)
 dying_next 2448aa0 node sizes [1120]
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x1c5a1b0, 0x1c5a210, 0x1c5b150, 0x1c5b380 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

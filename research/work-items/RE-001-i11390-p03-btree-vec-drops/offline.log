@@ -60,3 +60,6 @@ $ registered windows that contain sample callers and the element-field drops (re
 0x5b11010 [(95490064, 95490812, 'node115-xcopy-5b11010', 'exact copy of node115-evm-context-seq-3d85960 (0x3d85960); every callee and data referent is equivalent. Source window: evm drop_in_place<TransactionS', 'exact-copies.json'
 0x2445e60 [(38035040, 38035978, 'node115-w20-sysroot-mono-2445e60', 'rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next', 'dep-rust-alloc-02.json')]
 0x2433a10 [(37960208, 37960484, 'node115-p03drop-2433a10', 'core (rustc 1.95.0) core::ptr::drop_in_place<<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop::DropGuard<..> [real typ', 'dep-rust-core-p0
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x247ed90, 0x524b5d0 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log
