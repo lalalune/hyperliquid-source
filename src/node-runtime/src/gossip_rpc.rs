@@ -264,7 +264,14 @@ impl GossipRpc {
         let parent = &client.block.header.parent;
         let predecessor = replay_retained_parent_link(parent).identity;
         let round = replay_parent_projection(parent).successor;
-        if let Some((&last, _)) = self.clients.last_key_value()
+        // Re-retaining a row already cached under this round with the same
+        // predecessor is a duplicate delivery, not a discontinuity: replace
+        // it in place instead of discarding every other retained round.
+        let duplicate = self.clients.get(&round).is_some_and(|existing| {
+            replay_retained_parent_link(&existing.block.header.parent).identity == predecessor
+        });
+        if !duplicate
+            && let Some((&last, _)) = self.clients.last_key_value()
             && last != predecessor
         {
             self.clients.clear();
