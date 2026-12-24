@@ -57,11 +57,16 @@ The [packet template](research/templates/EVIDENCE.md) specifies required fields.
 
 ## Open PR limit and automated submissions
 
-Each author may have **at most 50 open PRs in this repository**. Count
-drafts, manual submissions and work from all agents together. Maintainers,
-team members and regular contributors are exempt. A regular contributor
-has authored at least 10 merged PRs in this repository. At the limit,
+Everyone outside the repository team may have **at most 50 open PRs in
+this repository**, including regular contributors with past merges. Count
+drafts, manual submissions and work from all agents together. At the limit,
 update existing PRs or wait.
+
+The [repository workflow](.github/workflows/pr-open-limit.yml) closes only
+new PRs above the limit. Existing PRs stay open and the closure costs no
+Slop Points. Consolidate related work on your existing PR. If the count
+or your team status is wrong, ask a maintainer to review the closure on
+that PR.
 
 Search open PRs for the task ID and overlapping work before starting and
 again before submitting. Prefer adding related changes and evidence to
