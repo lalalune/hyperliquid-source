@@ -186,5 +186,69 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(recorder.rd(0x1000, 2), b"ab")
 
 
+
+def _pinned_constants_refused_1145():
+    # MAX_LEVELS/MIN_LEVELS rebound moved the seeding level limits,
+    # BANDS/PRICE_MAX/Y_MAX/START_MIN/LIM rebound checked other bands
+    # and caps, MSG/MSG_LEN rebound spelled truncated refusals,
+    # ENTRY/SIZE/SITES/BYTE_PATCHES rebound attested other bodies and
+    # controls, SHA rebound moved the identity gate in check_digest; any
+    # name deleted crashed raw or passed unchecked.
+    import hyperliquidity_seed_115 as mod
+    names = ('SHA', 'ENTRY', 'SIZE', 'CAP_CHECK', 'CAP_SIZE', 'WINDOW',
+             'MIN', 'OK_TAG', 'ERR_TAG', 'LIM', 'MAX_LEVELS', 'MIN_LEVELS',
+             'PRICE_MAX', 'Y_MAX', 'START_MIN', 'BANDS', 'ROWS', 'TOKS',
+             'NAMES', 'SUP', 'MNODES', 'RNODES', 'RRING', 'ROBJ', 'LEVELS',
+             'OUT', 'DEFAULT_R', 'ONCE_CTX', 'ONCE_DFLT', 'CTX_INIT',
+             'TOKEN_STRIDE', 'ROW_STRIDE', 'SITES', 'MSG', 'MSG_LEN',
+             'CLASSES', 'BYTE_PATCHES', 'SPEC_MUTANTS', 'CASES',
+             'CONTROL_CASES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.band_ok(1, 1, 70000000)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MSG = {}
+        try:
+            refused()
+        finally:
+            mod.MSG = saved['MSG']
+        del mod.MAX_LEVELS
+        try:
+            refused()
+        finally:
+            mod.MAX_LEVELS = saved['MAX_LEVELS']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.band_ok(1, 1, 70000000) is True
+    assert mod.band_ok(1, 1, 69999999) is False
+    assert mod.band_ok(1, 1, 130000000) is True
+    assert mod.band_ok(1, 1, 130000001) is False
+    assert mod.classify(('ok',)) == 'ok'
+    assert mod.classify(('panic', 'x')) == 'panic:x'
+    assert mod.check_digest(b'') is False
+    assert mod.trunc_signed(1.5) == 1
+    assert mod.trunc_signed(-1.5) == mod.U64
+    assert mod.MAX_LEVELS == 4000 and mod.MIN_LEVELS == 10
+    assert mod.BANDS[0] == (1000000000, 100000000000)
+    assert mod.MSG_LEN['too_many'] == 30
+    assert mod.ENTRY == 59490304
+
+
+class PinnedConstantsRefused1145(unittest.TestCase):
+    def test_pinned_constants_refused_1145(self):
+        _pinned_constants_refused_1145()
+
 if __name__ == "__main__":
     unittest.main()
