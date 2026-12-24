@@ -1,0 +1,141 @@
+{
+  "work_item": "RE-002-i3906-eip2930-pretty-json",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": "build.sh: cargo release, ThinLTO, codegen-units=3 for the probe crate, 2 for dependencies",
+  "records": [
+    {
+      "start": 36501248,
+      "end": 36501627,
+      "symbol": "_ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize17h0bfab1abdb5214a4E",
+      "source_va": "0x1aff0",
+      "source_offset": 0,
+      "source_body_sha256": "c5421a63954755ddfe885abadd841a0eb193d28549fdf7d9d8f42496ef28daa5",
+      "target_body_sha256": "4adf488a1b39acf5d6662049c8936842a1330dccff4b3496a3a2f6bf9c062e56",
+      "raw_equal_bytes": 330,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 327,
+      "relocations": [
+        {
+          "offset": 85,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.d76e77d5b0a963ce112085f95c37a553.3.llvm.13273229539786771194",
+          "target": "0x5ea883",
+          "check": "data: text 'address', 7 bytes"
+        },
+        {
+          "offset": 100,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h141f16605f098a0bE.llvm.14805874400903586605",
+          "target": "0x26077c0",
+          "check": "call to a complete #115 function, 520 bytes"
+        },
+        {
+          "offset": 169,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17h9d1aa05e5fcc856aE",
+          "target": "0x298b150",
+          "check": "call to a complete #115 function, 814 bytes"
+        },
+        {
+          "offset": 186,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.d76e77d5b0a963ce112085f95c37a553.4.llvm.13273229539786771194",
+          "target": "0x5ea94d",
+          "check": "data: text 'storageKeys', 11 bytes"
+        },
+        {
+          "offset": 204,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h485009fa27ab84b5E",
+          "target": "0x25bab60",
+          "check": "call to a complete #115 function, 958 bytes"
+        },
+        {
+          "offset": 242,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h477a55b6071879b0E.llvm.13273229539786771194",
+          "target": "0x232b070",
+          "check": "call to a complete #115 function, 311 bytes"
+        },
+        {
+          "offset": 286,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0ccf3bb5f066d0cbE.llvm.13273229539786771194",
+          "target": "0x231e050",
+          "check": "call to a complete #115 function, 142 bytes"
+        },
+        {
+          "offset": 305,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.42ef3e403245315646b6a887c4986f1d.10.llvm.14805874400903586605",
+          "target": "0x5f2167",
+          "check": "data: text 'internal error: entered unreachable code', 40 bytes"
+        },
+        {
+          "offset": 312,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.42ef3e403245315646b6a887c4986f1d.33.llvm.14805874400903586605",
+          "target": "0x6433bb0",
+          "check": "data: panic Location line 664 column 42 in both builds (file path not compared)"
+        },
+        {
+          "offset": 323,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "target": "0x1680e60",
+          "got": "0x64df730",
+          "check": "GOT to a complete #115 function, 18 bytes"
+        },
+        {
+          "offset": 350,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0ccf3bb5f066d0cbE.llvm.13273229539786771194",
+          "target": "0x231e050",
+          "check": "call to a complete #115 function, 142 bytes"
+        },
+        {
+          "offset": 369,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.d76e77d5b0a963ce112085f95c37a553.31.llvm.13273229539786771194",
+          "target": "0x642dc18",
+          "check": "data: panic Location line 2022 column 9 in both builds (file path not compared)"
+        },
+        {
+          "offset": 375,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "target": "0x1681da0",
+          "got": "0x64df520",
+          "check": "GOT to a complete #115 function, 25 bytes"
+        }
+      ]
+    }
+  ]
+}
