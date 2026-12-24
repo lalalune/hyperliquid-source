@@ -1,17 +1,17 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 199,
- "counted_bytes": 304387,
- "edges": 4683,
+ "counted_functions": 200,
+ "counted_bytes": 306337,
+ "edges": 4704,
  "distinct_targets": 668,
  "edges_by_kind": {
-  "call": 2147,
-  "got": 2302,
+  "call": 2156,
+  "got": 2314,
   "lea": 201,
   "jmp": 33
  },
  "got_slots": 137,
- "got_sites": 2595,
+ "got_sites": 2608,
  "got_slots_relative_to_function": 129,
  "got_imports": [
   "bcmp",
@@ -20,9 +20,9 @@
  ],
  "by_compare_state": {
   "differs": 2,
-  "raw-equal": 187,
-  "relocation-only": 435,
-  "uncompared": 44
+  "raw-equal": 197,
+  "relocation-only": 427,
+  "uncompared": 42
  },
  "not_raw_equal": [
   [
@@ -30,13 +30,6 @@
    408,
    "registered",
    "foundation/rust-alloc",
-   "relocation-only"
-  ],
-  [
-   "0x14258d0",
-   4108,
-   "registered",
-   "foundation/vendored-crates",
    "relocation-only"
   ],
   [
@@ -1631,9 +1624,9 @@
   [
    "0x26e6df0",
    11831,
-   "unregistered",
-   "",
-   "uncompared"
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
   ],
   [
    "0x26e9e00",
@@ -1704,13 +1697,6 @@
    "registered",
    "foundation/vendored-crates",
    "differs"
-  ],
-  [
-   "0x29b0880",
-   227,
-   "registered",
-   "storage",
-   "relocation-only"
   ],
   [
    "0x29ba3d0",
@@ -1818,13 +1804,6 @@
    "relocation-only"
   ],
   [
-   "0x29e6c90",
-   235,
-   "registered",
-   "storage/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x29e6db0",
    37,
    "counted",
@@ -1836,13 +1815,6 @@
    29,
    "registered",
    "evm-rpc/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x29e7380",
-   235,
-   "registered",
-   "storage/rust-core",
    "relocation-only"
   ],
   [
@@ -2049,13 +2021,6 @@
    "relocation-only"
   ],
   [
-   "0x29ec150",
-   95,
-   "registered",
-   "storage/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x29ec970",
    222,
    "registered",
@@ -2189,13 +2154,6 @@
    "relocation-only"
   ],
   [
-   "0x29f5570",
-   50,
-   "registered",
-   "storage/rust-core",
-   "relocation-only"
-  ],
-  [
    "0x29f5f00",
    809,
    "counted",
@@ -2215,13 +2173,6 @@
    "counted",
    "evm-rpc",
    "uncompared"
-  ],
-  [
-   "0x2a02770",
-   58,
-   "registered",
-   "foundation/vendored-crates",
-   "relocation-only"
   ],
   [
    "0x2a02ed0",
@@ -2287,13 +2238,6 @@
    "relocation-only"
   ],
   [
-   "0x2a0acc0",
-   1639,
-   "counted",
-   "evm-rpc",
-   "relocation-only"
-  ],
-  [
    "0x2a0b330",
    1593,
    "counted",
@@ -2303,13 +2247,6 @@
   [
    "0x2a0b970",
    1492,
-   "counted",
-   "evm-rpc",
-   "relocation-only"
-  ],
-  [
-   "0x2a0bf50",
-   894,
    "counted",
    "evm-rpc",
    "relocation-only"
@@ -2334,13 +2271,6 @@
    "counted",
    "evm-rpc",
    "uncompared"
-  ],
-  [
-   "0x2a191e0",
-   967,
-   "registered",
-   "storage",
-   "relocation-only"
   ],
   [
    "0x2a1f3b0",
@@ -3199,9 +3129,9 @@
   [
    "0x2f1cec0",
    995,
-   "unregistered",
-   "",
-   "uncompared"
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
   ],
   [
    "0x2f1d2b0",
@@ -3399,12 +3329,12 @@
    "bytes": 90576
   },
   "registered": {
-   "targets": 536,
-   "bytes": 278562
+   "targets": 538,
+   "bytes": 291388
   },
   "unregistered": {
-   "targets": 28,
-   "bytes": 93289
+   "targets": 26,
+   "bytes": 80463
   }
  },
  "registered_by_component": {
@@ -3477,8 +3407,8 @@
    "bytes": 6877
   },
   "foundation/vendored-crates": {
-   "targets": 217,
-   "bytes": 147082
+   "targets": 219,
+   "bytes": 159908
   },
   "info-api": {
    "targets": 2,
@@ -3534,10 +3464,6 @@
   }
  },
  "unregistered_by_owner": {
-  " (unknown)": {
-   "targets": 4,
-   "bytes": 20079
-  },
   "component:evm (lead)": {
    "targets": 1,
    "bytes": 19117
@@ -3545,6 +3471,10 @@
   "crate:serde_json (lead)": {
    "targets": 2,
    "bytes": 13327
+  },
+  " (unknown)": {
+   "targets": 3,
+   "bytes": 8248
   },
   "sysroot:std (lead)": {
    "targets": 3,
@@ -3559,8 +3489,8 @@
    "bytes": 5006
   },
   "crate:jsonrpsee_core (lead)": {
-   "targets": 4,
-   "bytes": 4504
+   "targets": 3,
+   "bytes": 3509
   },
   "component:node-runtime (lead)": {
    "targets": 1,
@@ -3613,12 +3543,6 @@
    19117,
    "call",
    "component:evm"
-  ],
-  [
-   "0x26e6df0",
-   11831,
-   "call",
-   ""
   ],
   [
    "0x1e26230",
@@ -3721,12 +3645,6 @@
    1127,
    "call",
    "crate:jsonrpsee_types"
-  ],
-  [
-   "0x2f1cec0",
-   995,
-   "got",
-   "crate:jsonrpsee_core"
   ],
   [
    "0x1548bb0",
