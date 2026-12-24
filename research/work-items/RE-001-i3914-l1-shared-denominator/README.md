@@ -49,19 +49,23 @@ registered-claim-moved-out and leaves the first-party bounds.
 | packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 225 | 152,534 |
 | packet-proved-uncompared: same, no window | 0 | 0 |
 | lead-compared: owner is a lead, window registered | 75 | 53,825 |
-| lead-uncompared: owner is a lead, no window | 1 | 1,653 |
 | owned-here-registered-elsewhere | 11 | 17,588 |
 | registered-claim-moved-out (not counted) | 27 | 14,417 |
-| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 14 | 7,437 |
+| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 15 | 9,090 |
 | registered-here-owned-elsewhere (not counted) | 44 | 31,568 |
 | registered-with-dependency-tag (not first-party credit) | 105 | 95,887 |
 
 First-party bounds: lower 473 functions (831,278 B: owner proved, or packet-proved);
-upper 560 functions (904,344 B: plus open leads); open leads 87 functions (73,066 B).
+upper 559 functions (902,691 B: plus open leads); open leads 86 functions (71,413 B).
 
 Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership prior-packet 8 (7,853 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), residual-ownership sole-caller-owned 10 (4,738 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership field-names 3 (2,031 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), RE-008 type family UserUsd 1 (335 B), residual-ownership sole-caller-in-file 1 (212 B), residual-ownership value-constants 1 (178 B), RE-008 type family NRounds 1 (17 B).
 
-Open leads: 87 functions (73,066 B).
+Open leads: 86 functions (71,413 B).
+
+Refresh of 2026-12-24 (l1-shared-lead): the residual-ownership seventh pass gives the agent sweep owner selection
+0x2a8ccc0 (1,653 B, the only lead-uncompared row; owner table rule inventory) to exchange: its caller is the exchange
+block start and its filter closure queries clearinghouse and spot balances. It is now reviewed-owned-elsewhere and
+leaves the upper bound (was 560 functions, 904,344 B; 87 open leads, 73,066 B). The lower bound is unchanged.
 
 The two serde_json serializers 0x2d22660 and 0x58de770, labelled SpotHyperliquidityRange, load exactly the field keys
 of ReserveAccumulator (exchange in type-owners.tsv) and moved to exchange in the same commit
