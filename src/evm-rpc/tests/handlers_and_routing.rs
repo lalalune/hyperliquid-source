@@ -266,11 +266,11 @@ fn all_29_node115_methods_registered_and_exercised() {
 fn adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling() {
     let mut srv = seeded_server();
 
-    // 1. Oversized HTTP body (> 1 MiB = 0x100000) -> 413
+    // 1. Oversized HTTP body (> 2 MiB = 0x200000) -> 413
     let huge = vec![b' '; EVM_RPC_MAX_BODY_BYTES + 1];
     let (status, body) = srv.handle_http_body(&huge);
     assert_eq!(status, 413);
-    assert!(body.contains(&JSONRPC_INVALID_REQUEST.to_string()));
+    assert_eq!(body, "Failed to buffer the request body: length limit exceeded");
 
     // 2. Malformed JSON -> -32700 "Parse error"
     let (status, body) = srv.handle_http_body(br#"{"jsonrpc":"2.0""#);
