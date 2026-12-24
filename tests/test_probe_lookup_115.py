@@ -549,6 +549,53 @@ def test_bytes_like_refuses_strided_and_non_exact_spellings():
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # HASH_MULT rebound to 1 hashed b'a' to 98 instead of the golden
+    # vector; MASK_CONST deleted was never read by the hash arm.
+    import probe_lookup_115 as mod
+    names = ('SEED', 'MASK_CONST', 'HASH_MULT', 'MASK64', 'MASK32',
+             'MISS_LITERAL',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.hash115(b'a', 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.HASH_MULT = 1
+        try:
+            refused()
+        finally:
+            mod.HASH_MULT = saved['HASH_MULT']
+        del mod.MASK_CONST
+        try:
+            refused()
+        finally:
+            mod.MASK_CONST = saved['MASK_CONST']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.hash115(b'a', 0) == 0xCA6C9DD6
+    assert mod.ror64(1, 1) == 1 << 63
+    assert mod.probe_check([(1 << 64) - 1], 1, 1, 0) is True
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == "__main__":
     for t in TESTS:
         t()
