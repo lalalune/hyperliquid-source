@@ -1,0 +1,13 @@
+RE-001 #17633 Linux x86-64 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B tests/test_refresh_callee_8a0_115.py
+original tests on f07bae8005 exit 0 110 checks pass
+new tests on f07bae8005 exit 1 AssertionError: failed: fixed minimum
+new tests on candidate exit 0 157 checks pass
+negative min exit 1 AssertionError: failed: fixed minimum
+negative reverse exit 1 AssertionError: failed: zero age skips
+negative equal exit 1 AssertionError: failed: equal interval skips
+negative wide exit 1 AssertionError: failed: dword bump and publication
+negative carry exit 1 AssertionError: failed: fill clears skipped copies
+negative pointer exit 1 AssertionError: failed: first clock reading stored at +0x128
+negative pin 83872401000001 -> 83872401000002 exit 1 ValueError: 0x5eee574
+negative pin 480f42e8 -> 480f47e8 exit 1 ValueError: 0x5eefada

@@ -1,0 +1,80 @@
+RE-001 #3906 / node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.14 pyelftools 0.33
+Before patch, rustc --test map_eviction.rs
+   2 error[E0599]: no method named `clear` found for enum `L1Map<K, V>` in the current scope
+   7 error[E0599]: no method named `pop_first` found for enum `L1Map<K, V>` in the current scope
+Patched node115-base (Cargo host)
+running 5 tests
+test history_transfers_sets_across_both_storage_transitions ... ok
+test cache_reset_releases_every_owner_and_discards_capacity ... ok
+test post_pop_count_selects_storage_even_for_empty_tree ... ok
+test wrapped_ring_evicts_in_logical_order ... ok
+test interrupted_reset_still_installs_empty_ring ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test invalid_index - should panic ... ok
+test recovered_pair_layouts ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+running 5 tests
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test hit_and_insertion_point_across_every_split ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+running 1 test
+test remove_on_wide_row_map_keeps_large_representation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Cargo --release --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 2m 12s
+Standalone host opt-levels 0, 3
+
+running 5 tests
+test cache_reset_releases_every_owner_and_discards_capacity ... ok
+test history_transfers_sets_across_both_storage_transitions ... ok
+test interrupted_reset_still_installs_empty_ring ... ok
+test post_pop_count_selects_storage_even_for_empty_tree ... ok
+test wrapped_ring_evicts_in_logical_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test cache_reset_releases_every_owner_and_discards_capacity ... ok
+test history_transfers_sets_across_both_storage_transitions ... ok
+test interrupted_reset_still_installs_empty_ring ... ok
+test post_pop_count_selects_storage_even_for_empty_tree ... ok
+test wrapped_ring_evicts_in_logical_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+check.py build-a build-b
+RE-001 #3906 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2dd0070 bytes 724 raw 701 outside fields 700 LSDA 0x28275c 40 mutations 730
+0x2dd0350 bytes 760 raw 736 outside fields 736 LSDA 0x282784 40 mutations 766
+0x3ceb040 bytes 686 raw 663 outside fields 662 LSDA 0x300758 40 mutations 692
+0x3ceb5a0 bytes 724 raw 702 outside fields 700 LSDA 0x3007a8 40 mutations 730
+0x4dc0950 bytes 368 raw 340 outside fields 336 LSDA 0x37832c 40 mutations 376
+verified 5 FDEs 2 builds
+check.py retained records
+RE-001 #3906 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2dd0070 bytes 724 raw 701 outside fields 700 LSDA 0x28275c 40 mutations 730
+0x2dd0350 bytes 760 raw 736 outside fields 736 LSDA 0x282784 40 mutations 766
+0x3ceb040 bytes 686 raw 663 outside fields 662 LSDA 0x300758 40 mutations 692
+0x3ceb5a0 bytes 724 raw 702 outside fields 700 LSDA 0x3007a8 40 mutations 730
+0x4dc0950 bytes 368 raw 340 outside fields 336 LSDA 0x37832c 40 mutations 376
+verified 5 FDEs 0 builds
+Control changing only pop_first to demote below 33 remaining rows
+test cache_reset_releases_every_owner_and_discards_capacity ... ok
+test history_transfers_sets_across_both_storage_transitions ... FAILED
+test interrupted_reset_still_installs_empty_ring ... ok
+test post_pop_count_selects_storage_even_for_empty_tree ... FAILED
+test wrapped_ring_evicts_in_logical_order ... ok
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -9,6 +9,9 @@
     }
   },
   "evidence_sha256": {
+    "research/work-items/RE-001-i11363-w46-elf-verneed-rebuild/rebuilt.bin": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+    "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin": "9c1931c5ee4671b2556a057118be6d8de0098508b2ea7056c2db3329cd1437a1",
+    "research/work-items/RE-002-i11363-pair23-A-layout/proof.json": "34947e01970ec4713c6170148160c2ddf4a438919559c2d0f3e49e4472c197c5",
     "research/work-items/RE-015-node115-constants-table-data-identity/ours-f64.bin": "73a921fed45cef8c27ea62ec96079125f067a2640fc6b8fd91396aeaebee18d2",
     "research/work-items/RE-015-node115-constants-table-data-identity/records.json": "3abde416ab7b65c063b4bb97e6d8be1730032d50c38dee04ac1e47fb016aaeda",
     "research/work-items/RE-015-node115-constants-table-data-identity/ours-names-raw.bin": "4f11b374528397c8e83bc7992b63b9c745b7673e93aeda69b5f30b3af4206ea2",
@@ -367,9 +370,99 @@
     "research/work-items/RE-002-node115-zstd-merged-pools/pool.bin": "f00d9283799b443db3a824a8331a1517a5663c9895000eeed78060c54661ee74",
     "research/work-items/RE-002-node115-zstd-merged-pools/records.json": "d15fb5517963e2946b6d0dc5c54621d9487875768fb540aa74d206e5f6b43086",
     "research/work-items/RE-011-i3922-evm-rpc-relro/relro.bin": "1b07f15d60e16b4a149b0bc70784082fc6588a8f008f91784e7c6cc1276ddd7f",
-    "research/work-items/RE-011-i3922-evm-rpc-relro/records.json": "53e36aa410348bec73cd328848d60174278bbc3b1a6f1d057e93975caa65081f"
+    "research/work-items/RE-011-i3922-evm-rpc-relro/records.json": "53e36aa410348bec73cd328848d60174278bbc3b1a6f1d057e93975caa65081f",
+    "research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/records.tsv": "5c49e7ec08e748ae443f6a9ae739ed47ff45efef0a1df5de517c93acb0eb0ce3",
+    "research/work-items/RE-002-i11364-elf-layout-data-w1-lsda/lsda.bin": "5e79995a1e731d4d846ea9bc8cc4d19a55fe787014b8ab8640dc41ac0f010733"
   },
   "data_windows": [
+    {
+      "address": 736,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-interp",
+      "label": "x86-64 Linux ELF interpreter name",
+      "relocations": null,
+      "section": ".interp",
+      "size": 28,
+      "source": {
+        "body_sha256": "9097c98ea70f6f3b01d50145eb72bf55ad1f4e9713bccf27bd6405d6254eed00",
+        "encoding": "binary",
+        "length": 28,
+        "offset": 736,
+        "path": "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry",
+      "target": "node115",
+      "target_body_sha256": "9097c98ea70f6f3b01d50145eb72bf55ad1f4e9713bccf27bd6405d6254eed00"
+    },
+    {
+      "address": 764,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-note-abi-tag",
+      "label": "GNU Linux ABI 3.2.0 note",
+      "relocations": null,
+      "section": ".note.ABI-tag",
+      "size": 32,
+      "source": {
+        "body_sha256": "6e48317ad93a8ac2dc04321465ede06d1274543fc8ab172e68171a9d684bb313",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 764,
+        "path": "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry",
+      "target": "node115",
+      "target_body_sha256": "6e48317ad93a8ac2dc04321465ede06d1274543fc8ab172e68171a9d684bb313"
+    },
+    {
+      "address": 14092,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-gnu-version_r",
+      "label": "GNU version requirements",
+      "relocations": null,
+      "section": ".gnu.version_r",
+      "size": 960,
+      "source": {
+        "body_sha256": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+        "encoding": "binary",
+        "length": 960,
+        "offset": 0,
+        "path": "research/work-items/RE-001-i11363-w46-elf-verneed-rebuild/rebuilt.bin"
+      },
+      "source_kind": "Rust 1.95.0 verneed object from w46 with placed name offsets",
+      "target": "node115",
+      "target_body_sha256": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1"
+    },
+    {
+      "address": 105832792,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-got-plt",
+      "label": "Initial GOT.PLT and 278 lazy stub pointers",
+      "relocations": null,
+      "section": ".got.plt",
+      "size": 2248,
+      "source": {
+        "body_sha256": "b64fbf91389a4dc4bd42659d51a9c9eaf34c2cd8fdf86e260c5524a719daae73",
+        "encoding": "binary",
+        "length": 2248,
+        "offset": 1039,
+        "path": "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry",
+      "target": "node115",
+      "target_body_sha256": "b64fbf91389a4dc4bd42659d51a9c9eaf34c2cd8fdf86e260c5524a719daae73"
+    },
     {
       "id": "node115-constants-scheduled-factor-f64-data",
       "label": "scheduled-factor f64 table (79 entries)",
@@ -1630,6 +1723,7 @@
     "research/data-windows/dep-rust-std-foundation-evm-rpc-relro.json",
     "research/data-windows/dep-vendored-crates-evm-rpc-evm-rpc-relro.json",
     "research/data-windows/dep-vendored-crates-foundation-evm-rpc-relro.json",
-    "research/data-windows/fp-evm-rpc-evm-rpc-relro.json"
+    "research/data-windows/fp-evm-rpc-evm-rpc-relro.json",
+    "research/data-windows/elf-layout-data-w1.json"
   ]
 }

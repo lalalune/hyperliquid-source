@@ -21,16 +21,18 @@ def fixture():
     # These reports were captured on traces A..I, the header and first 321 steps
     # of the file. Trace J (91 later steps) is outside this packet's observations.
     trace = b"".join(TRACE.read_bytes().splitlines(keepends=True)[:322])
-    if digest(source) != "200e89258576ce2f52a3e89e4da25a3bbec149e548af814b130fa1c68239bcd3":
+    if digest(source) != "9e7612a8536c93d521a79af44dca1a56b2eb1313dfa829f756d62c102a9231f0":
         raise ValueError("integration test drift")
     if digest(trace) != "b6e290278c6f049e2b47ceba4d8f6977168055c9572d78510cdee146fdf3bb8c":
         raise ValueError("trace drift")
     text = source.decode()
-    for count in ("rows.len()", "checked"):
-        full = f"assert_eq!({count}, 412);"
-        if text.count(full) != 1:
-            raise ValueError("step count")
-        text = text.replace(full, f"assert_eq!({count}, 321);")
+    # The second test replays RE-008-i3926-pair23-A-mempool. Drop it here.
+    first, last = "#[test]\nfn restricted_admission_and_commit_reclassification()", "fn check_trace("
+    full = "check_trace(TRACE, 412);"
+    if [text.count(s) for s in (first, last, full)] != [1, 1, 1]:
+        raise ValueError("step count")
+    text = text[:text.index(first)] + text[text.index(last):]
+    text = text.replace(full, "check_trace(TRACE, 321);")
     for site, suffix, report in (
         ("let report = vote.commit_and_vote(", 'assert_eq!(row["al"], exit_of(&report.vote),', "&report"),
         ("let report = vote.add_tx(", "assert_eq!(report.outcome.tx_hash(),", "&report.commit"),

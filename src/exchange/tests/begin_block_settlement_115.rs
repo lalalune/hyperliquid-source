@@ -156,7 +156,7 @@ fn rust_line(line: &str, compact: bool) -> (String, String) {
             touched: before.touched.clone(),
             absolute_sizes: before.totals.clone(),
             zero_leverage: zero,
-            leverage_users: BTreeMap::new(),
+            leverage_users: Default::default(),
         };
         let r = l.distribute(&rates, &prices, Some(time)).unwrap();
         let cross = l.accounts.iter().map(|(a, acc)| (*a, (acc.cross_balance, acc.positions.iter().map(|(_, p)| p.clone()).collect()))).collect();
@@ -174,7 +174,7 @@ fn rust_line(line: &str, compact: bool) -> (String, String) {
             touched: before.touched.clone(),
             absolute_sizes: before.totals.clone(),
             zero_leverage: zero,
-            leverage_users: BTreeMap::new(),
+            leverage_users: Default::default(),
         };
         let r = l.distribute(&rates, &prices, Some(time)).unwrap();
         let cross = l.accounts.iter().map(|(a, acc)| (*a, (acc.cross_balance, acc.positions.values().cloned().collect()))).collect();
