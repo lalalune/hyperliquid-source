@@ -213,5 +213,79 @@ class DeletedModuleFieldTests(unittest.TestCase):
                 finally:
                     setattr(tool, field, saved)
 
+
+class PinnedConstants0715Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_0715(self):
+        # MASK=255 truncated the Rng seed and refused a
+        # 256-byte reserve as wider than u64; the action
+        # tables swapped wrote another deploy action;
+        # WRAP_KEY/OUTER_FIRST rebound wrote another
+        # wrapper or skipped it; NICHE=0 flushed an
+        # already-streaming state; OK_WORD=0 spelled
+        # the result 0; HEAP_BASE/STACK_TOP/CLOBBER
+        # rebound moved the machine layout.
+        def named(tag):
+            model = tool.Model(64, b'', None, None)
+            model.name(tag)
+            return bytes(model.main.buf)
+        def run(family, **kw):
+            case = dict(writer=(64, b'', 0, 0, 0), family=family)
+            case.update(kw)
+            return tool.model_run(case, [], False, 0)
+        def clobbered():
+            machine = tool.Machine(None, set(), {}, {}, set())
+            machine.call_stub(lambda m, a: None)
+            return machine.regs[0]
+        saved = {name: getattr(tool, name) for name in (
+            'MASK', 'TABLE_OUTER', 'TABLE_INNER', 'WRAP_KEY',
+            'OUTER_FIRST', 'NICHE', 'OK_WORD', 'HEAP_BASE',
+            'STACK_TOP', 'CLOBBER')}
+        outer = list(saved['TABLE_OUTER'])
+        outer[0], outer[1] = outer[1], outer[0]
+        inner = list(saved['TABLE_INNER'])
+        inner[0], inner[1] = inner[1], inner[0]
+        try:
+            for field, bad, call in (
+                    ('MASK', 255, lambda: tool.Rng(1)),
+                    ('MASK', 255,
+                     lambda: tool.bsl_reserve(0, 0, 256)),
+                    ('TABLE_OUTER', tuple(outer),
+                     lambda: named(8)),
+                    ('TABLE_INNER', tuple(inner),
+                     lambda: named(0)),
+                    ('WRAP_KEY', 'x', lambda: named(0)),
+                    ('OUTER_FIRST', 0, lambda: named(0)),
+                    ('NICHE', 0, lambda: run(
+                        'set', state=(saved['NICHE'], b'', 0))),
+                    ('OK_WORD', 0, lambda: run('name', tag=8)),
+                    ('HEAP_BASE', 0, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('STACK_TOP', 0x1000, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('CLOBBER', 0, clobbered)):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.Rng(1).s, 0x9E3779B97F4A7C16)
+        self.assertEqual(tool.bsl_reserve(0, 0, 256), 256)
+        self.assertEqual(named(8), b'\xadregisterAsset')
+        self.assertEqual(named(0),
+                         b'\x81\xa8hip3Star\xaemodifyApproval')
+        result = run('set', state=(saved['NICHE'], b'', 0))
+        self.assertEqual(result['data'], b'\x90')
+        self.assertEqual(result['out'], (saved['OK_WORD'],))
+        machine = tool.Machine(None, set(), {}, {}, set())
+        self.assertEqual(machine.heap, saved['HEAP_BASE'])
+        self.assertEqual(max(machine.mem), saved['STACK_TOP'] - 1)
+        machine.call_stub(lambda m, a: None)
+        self.assertEqual(machine.regs[0], saved['CLOBBER'])
+
 if __name__ == '__main__':
     unittest.main()
