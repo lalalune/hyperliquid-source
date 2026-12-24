@@ -96,6 +96,28 @@ def _encode_handle_pair(handle, name):
     return encode_block_handle(offset, size)
 
 
+def _pinned(name, expected):
+    # BLOCK_LEGACY/BLOCK_CURRENT/PAIR2_WRITTEN/PAIR2_CURRENT are the
+    # stored .rodata table magics, CUCKOO_CANDIDATE the immediate-only
+    # candidate, SUBSTITUTIONS the legacy replacement table build_footer
+    # applies to the 48-byte form, and MASK32/MASK64 the version/magic
+    # widths: rebound or deleted, another magic set passed as the
+    # recorded node #115 footer behaviour.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('BLOCK_LEGACY', 0xdb4775248b80fb57)
+    _pinned('BLOCK_CURRENT', 0x88e241b785f4cff7)
+    _pinned('PAIR2_WRITTEN', 0x4f3418eb7a8f13b8)
+    _pinned('PAIR2_CURRENT', 0x8242229663bf9564)
+    _pinned('CUCKOO_CANDIDATE', 0x926789d0c5f17873)
+    _pinned('SUBSTITUTIONS', MappingProxyType({0x88e241b785f4cff7: 0xdb4775248b80fb57, 0x8242229663bf9564: 0x4f3418eb7a8f13b8}))
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def build_footer(format_version, checksum_type, table_magic,
                  metaindex_handle, index_handle):
     """Assemble one footer exactly as Build does.
@@ -106,6 +128,7 @@ def build_footer(format_version, checksum_type, table_magic,
     # The packet pins the argument widths: candidate magic in rsi
     # (qword), format version in edx (dword), checksum type in r8b
     # (byte). Bits above those widths never reach the routine.
+    _pinned_constants()
     format_version = _exact(format_version, "format_version") & MASK32
     checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
     table_magic = _exact(table_magic, "table_magic") & MASK64
@@ -129,6 +152,7 @@ def decode_gate(trailing, expected):
     """Entry gate of Footer::DecodeFrom (see module docstring)."""
     # The gate reads the buffer's trailing 8 bytes and compares them
     # against the expected qword in r9; wider bits are not read.
+    _pinned_constants()
     trailing = _exact(trailing, "trailing") & MASK64
     expected = _exact(expected, "expected") & MASK64
     if trailing == BLOCK_LEGACY:
