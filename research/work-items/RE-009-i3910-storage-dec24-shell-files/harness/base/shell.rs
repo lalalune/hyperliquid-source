@@ -52,11 +52,11 @@ impl Shell {
                 &format!("({cmd}) > {out} 2>&1 && rm {out}")
             }
         };
+        let args = vec!["-c", cmd];
+        if output == Output::Capture {
+            let _ = crate::build_mode::arguments();
+        }
         let status = {
-            let args = vec!["-c", cmd];
-            if output == Output::Capture {
-                let _ = crate::build_mode::arguments();
-            }
             let mut c = Command::new("/bin/sh");
             c.args(args);
             let mut child = c.spawn().map_err(|e| anyhow!("spawn error {cmd}: {e}"))?;
