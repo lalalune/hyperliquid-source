@@ -115,5 +115,56 @@ class FiveSignificantDigitsTests(unittest.TestCase):
                 bind.scan(data)
 
 
+
+def _pinned_constants_refused_1315():
+    # MASK rebound truncated inputs to another width, START/END/FDE/CIE
+    # rebound moved the leaf and unwind records, CALL_SITES/CALLERS
+    # rebound changed the caller census, ENCODINGS/PREFIXES rebound
+    # substituted the decoder tables, DIGEST rebound moved the identity;
+    # any name deleted crashed raw or passed unchecked.
+    from tools import node115_five_significant_digits as mod
+    names = ('DIGEST', 'START', 'END', 'TEXT_START', 'TEXT_END',
+             'TEXT_OFFSET', 'FDE', 'CIE', 'BODY_HASH', 'MASK',
+             'CALL_SITES', 'CALLERS', 'CALL_BEFORE', 'CALL_AFTER',
+             'ENCODINGS', 'PREFIXES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.significant5(123456)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.PREFIXES = []
+        try:
+            refused()
+        finally:
+            mod.PREFIXES = saved['PREFIXES']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.significant5(123456) == (10, 123450)
+    assert mod.significant5((1 << 64) + 123456) == (10, 123450)
+    assert mod.significant5(99999) == (1, 99999)
+    assert mod.immediate(b'\x01\x00', 'zx32') == 1
+    assert mod.MASK == (1 << 64) - 1
+
+
+class PinnedConstantsRefused1315(unittest.TestCase):
+    def test_pinned_constants_refused_1315(self):
+        _pinned_constants_refused_1315()
+
 if __name__ == '__main__':
     unittest.main()
