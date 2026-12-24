@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
+from registry_history import packet_row
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-alloy-typed-tx-hash"
 spec = importlib.util.spec_from_file_location("alloy_typed_tx_hash", PACKET / "verify.py")
@@ -29,7 +31,8 @@ class AlloyTypedTxHashTest(unittest.TestCase):
 
     def test_registry_rows(self):
         shard = json.loads(packet.SHARD.read_text())
-        self.assertEqual(shard["windows"], packet.windows(self.recorded))
+        rows = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
+        self.assertEqual(rows, packet.windows(self.recorded))
         self.assertEqual([w["start"] for w in shard["windows"]], [0x176F0B0, 0x176F5A0])
         index = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn(packet.SHARD.relative_to(ROOT).as_posix(), index["shards"])
