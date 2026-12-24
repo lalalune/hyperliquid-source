@@ -50,6 +50,12 @@ class BtrTests(unittest.TestCase):
         self.assertTrue(machine.cf)
         self.assertEqual(machine.memory.read(addr, 8), 0b1010)
 
+    def test_bt_register_form_reports_without_clearing(self):
+        # 0F A3 is BT, not BTR: CF reports the bit, destination unchanged.
+        machine = step("btreg", ("r", x86.RAX), ("r", x86.RCX), 8,
+                       {x86.RAX: 0b1010, x86.RCX: 1})
+        self.assertTrue(machine.cf)
+        self.assertEqual(machine.regs[x86.RAX], 0b1010)
 
 if __name__ == "__main__":
     unittest.main()

@@ -452,6 +452,9 @@ def decode(read, va):
             return finish("btsr", rm, ("r", reg), width)
         if two == 0xA3:
             reg, rm = modrm()
+            return finish("btreg", rm, ("r", reg), width)
+        if two == 0xB3:
+            reg, rm = modrm()
             return finish("btr", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
@@ -892,7 +895,7 @@ class Machine:
             self.unsupported_flags.discard("cf")
             self.unsupported_flags.update(("of", "sf", "pf"))
             self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
+        elif op in ("btreg", "btr"):
             if row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
                 raise Halt("unmodeled memory bit-string offset")
             bit = self.get(row.b, width) & (8 * width - 1)
@@ -900,7 +903,8 @@ class Machine:
             self.cf = bool(value >> bit & 1)
             self.unsupported_flags.discard("cf")
             self.unsupported_flags.update(("of", "sf", "pf"))
-            self.put(row.a, width, value & ~(1 << bit))
+            if op == "btr":
+                self.put(row.a, width, value & ~(1 << bit))
         elif op == "movsx":
             if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
                 raise Halt("unmodeled high-byte sign-extension source")
