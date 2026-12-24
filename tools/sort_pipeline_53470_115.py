@@ -208,6 +208,21 @@ def heapsort(container, lo, hi, key, tiebreak):
                     container.slot(lo), key, tiebreak)
 
 
+def _pinned(name, expected):
+    # THRESHOLD is the 16-element bound sort entry 0x5d53470 and the
+    # introsort loop 0x5d4c1c0 split the insertion-sort tail at, and
+    # INLINE_CAPACITY is the 32 inline SSO slots before the heap table:
+    # rebound or deleted, another split or storage boundary passed as
+    # the recorded sort pipeline.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('THRESHOLD', 0x10)
+    _pinned('INLINE_CAPACITY', 0x20)
+
 def introsort_loop(container, lo, hi, depth, key, tiebreak):
     """The 0x5d4c1c0 loop: ranges of 16 or fewer are left for the
     insertion-sort tail; a zero depth falls back to heapsort;
@@ -215,6 +230,7 @@ def introsort_loop(container, lo, hi, depth, key, tiebreak):
     partitioned, the right half [cut, hi) recurses through the
     self-call at 0x5d4c682 and the left half [lo, cut) is processed
     by the tail loop back to 0x5d4c239."""
+    _pinned_constants()
     while hi - lo > THRESHOLD:
         if depth == 0:
             heapsort(container, lo, hi, key, tiebreak)
@@ -274,6 +290,7 @@ def sort_entry(container, flag, key, tiebreak):
     # pass had already shifted elements, leaving the container
     # neither sorted nor in its input order. The flag-set and
     # empty arms still leave both comparators unread.
+    _pinned_constants()
     if type(container) is not SsoList:
         raise ValueError("container must be an exact SsoList")
     state = object.__getattribute__(container, "__dict__")
