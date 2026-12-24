@@ -249,6 +249,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-evm-checked-balance-5ace330",
+   "label": "Contract balance of an address, checked against its storage slot (0x5ace330)",
+   "component": "evm",
+   "target": "node115",
+   "start": 95216432,
+   "end": 95217416,
+   "target_body_sha256": "45004924f88d404816070af59024b70f755fc590e6395ed07d34c1dcb28b5286",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-checked-balance/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 984,
+    "body_sha256": "b253e9b1b1866962db7b4829a966582e78369641e2e1d3f3660d15b3fa91fb17"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-checked-balance/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-checked-balance/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
