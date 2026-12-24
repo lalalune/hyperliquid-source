@@ -908,17 +908,31 @@ class Machine:
             masked_count = self.get(row.b, 1) & (0x3F if width == 8 else 0x1F)
             count = self.get(row.b, 1) & (bits - 1)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
+            result = (value >> count | value << (bits - count)) & MASK[width]
+            self.put(row.a, width, result)
             if masked_count:
-                self.unsupported_flags.update(("cf", "of"))
+                self.cf = bool(result & SIGN[width])
+                self.unsupported_flags.discard("cf")
+                if masked_count == 1:
+                    self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    self.unsupported_flags.discard("of")
+                else:
+                    self.unsupported_flags.add("of")  # OF is undefined above a count of 1
         elif op == "rol":
             bits = 8 * width
             masked_count = self.get(row.b, 1) & (0x3F if width == 8 else 0x1F)
             count = self.get(row.b, 1) & (bits - 1)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            result = (value << count | value >> (bits - count)) & MASK[width]
+            self.put(row.a, width, result)
             if masked_count:
-                self.unsupported_flags.update(("cf", "of"))
+                self.cf = bool(result & 1)
+                self.unsupported_flags.discard("cf")
+                if masked_count == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf
+                    self.unsupported_flags.discard("of")
+                else:
+                    self.unsupported_flags.add("of")  # OF is undefined above a count of 1
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
             self.unsupported_flags.discard("cf")
