@@ -5,15 +5,17 @@
   "target_artifact": "artifacts/node/115/hl-node",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "offline_build": {
+    "source_commit": "cb67a97b623df277f9126af5a05d02b759f52aa9",
     "manifest": "src/hl-node/Cargo.toml",
     "lockfile": "src/hl-node/Cargo.lock",
     "empty_cargo_home": true,
-    "locked_packages": 385,
+    "locked_packages": 442,
     "remote_sources": 0,
-    "build_seconds": 33,
-    "test_seconds": 47,
-    "test_binaries": 54,
-    "tests_passed": 301,
+    "build_seconds": 451,
+    "test_build_seconds": 119,
+    "test_seconds": 41,
+    "test_binaries": 121,
+    "tests_passed": 881,
     "tests_failed": 0,
     "tests_ignored": 0
   },
@@ -38,17 +40,17 @@
         "libc.so.6",
         "ld-linux-x86-64.so.2"
       ],
+      "text_bytes": 83719936,
       "comments": [
         "rustc version 1.95.0 (59807616e 2026-04-14)",
         "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
         "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
         "clang version 22.1.0-rc2"
-      ],
-      "text_bytes": 83719936
+      ]
     },
     "rebuilt": {
-      "sha256": "6e286336608d1d830f9da1a39076063a2591cf6a840dda7e39cc4f17bfae73bf",
-      "size_bytes": 8610248,
+      "sha256": "0cd951fe3dd2a531313bd2e2558815e39d4c54f4ab5467bc8e216352e033ce27",
+      "size_bytes": 26052216,
       "pie_et_dyn": true,
       "em_x86_64": true,
       "pt_interp": true,
@@ -58,31 +60,34 @@
       "pltrel_rela": true,
       "no_dt_relr": true,
       "dt_needed": [
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libstdc++.so.6",
         "libgcc_s.so.1",
+        "libm.so.6",
         "libc.so.6",
         "ld-linux-x86-64.so.2"
       ],
+      "text_bytes": 16129554,
       "comments": [
         "rustc version 1.95.0 (59807616e 2026-04-14)",
         "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
-        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
-      ],
-      "text_bytes": 4750647
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "clang version 22.1.0-rc2"
+      ]
     },
-    "loader_policies_matched": 6,
-    "compiler_stamp_exact_match": true,
-    "linker_stamp_exact_match": true,
     "dt_needed_matched": [
       "ld-linux-x86-64.so.2",
       "libc.so.6",
-      "libgcc_s.so.1"
-    ],
-    "dt_needed_remaining_gap": [
       "libcrypto.so.3",
+      "libgcc_s.so.1",
       "libm.so.6",
       "libssl.so.3",
       "libstdc++.so.6"
-    ]
+    ],
+    "dt_needed_remaining_gap": [],
+    "compiler_stamp_exact_match": true,
+    "linker_stamp_exact_match": true
   },
   "cli_and_config": {
     "version_output": "hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false",
@@ -120,7 +125,7 @@
       },
       "missing_required_abci_fln": {
         "returncode": 2,
-        "stderr": "error: missing required option: --abci-state-fln"
+        "stderr": "error: missing required argument: <in-fln>"
       },
       "malformed_gossip_config": {
         "returncode": 4,
@@ -144,7 +149,7 @@
       "oversized_evm_status": 413,
       "shutdown_http_status": 200,
       "exit_code": 0,
-      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee"
+      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d"
     },
     "boot_2_restart": {
       "health_status": 200,
@@ -157,14 +162,28 @@
       "oversized_evm_status": 413,
       "shutdown_http_status": 200,
       "exit_code": 0,
-      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee"
+      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d"
+    },
+    "boot_3_sigkill_exit": -9,
+    "boot_4_after_sigkill": {
+      "health_status": 200,
+      "exchange_status": 200,
+      "meta_status": 500,
+      "clearinghouse_state_status": 500,
+      "evm_chain_id_status": 200,
+      "evm_chain_id_body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x3e6\"}",
+      "evm_batch_status": 200,
+      "oversized_evm_status": 413,
+      "shutdown_http_status": 200,
+      "exit_code": 0,
+      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d"
     },
     "restart_state_identical": true,
-    "boot_3_corrupt_lt_hashes_exit_code": 4
+    "native_rocksdb_store": true,
+    "corrupt_lt_hashes_exit_code": 4
   },
   "honest_non_claims": {
     "whole_elf_equivalence": false,
-    "dt_needed_parity_closed": false,
     "live_public_network_sync": false
   }
 }

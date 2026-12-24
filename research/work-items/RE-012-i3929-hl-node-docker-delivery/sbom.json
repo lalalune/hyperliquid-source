@@ -4,10 +4,10 @@
   "target": "artifacts/node/115/hl-node",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "dockerfile_sha256": "fef5232d6aded603edd721907496455c181b17d385a3ba8b715fdd6760fb58eb",
-  "cargo_toml_sha256": "afd582fbfb79caac17e0e76c85619a68f0f95d9aae6261189e6f3e19ebcf5321",
-  "cargo_lock_sha256": "2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c",
-  "total_locked_packages": 385,
-  "linked_top_level_src_dirs": 323,
+  "cargo_toml_sha256": "499449c89b4ed1326e47387987b3be055021db760a4934554af106ad0079712a",
+  "cargo_lock_sha256": "eea78785b57983f86e1531244f0245951e31f4f890f261228b0bf8f78a4e05b9",
+  "total_locked_packages": 442,
+  "linked_top_level_src_dirs": 333,
   "remote_source_packages": [],
   "vendored_missing_license": [],
   "first_party_missing_license_count": 0,
@@ -71,6 +71,30 @@
       "source": null
     },
     {
+      "name": "bindgen",
+      "version": "0.65.1",
+      "manifest": "src/node115-db/vendor/bindgen-0.65.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "BSD-3-Clause",
+      "source": null
+    },
+    {
+      "name": "bitflags",
+      "version": "1.3.2",
+      "manifest": "src/node115-db/vendor/bitflags-1.3.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "manifest": "src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
       "name": "bridge",
       "version": "0.1.0",
       "manifest": "src/bridge/Cargo.toml",
@@ -88,18 +112,34 @@
     },
     {
       "name": "bytes",
-      "version": "1.12.2",
-      "manifest": "src/net-utils/vendor/bytes-1.12.2/Cargo.toml",
+      "version": "1.11.1",
+      "manifest": "src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
       "source": null
     },
     {
+      "name": "bzip2-sys",
+      "version": "0.1.13+1.0.8",
+      "manifest": "src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
       "name": "cc",
-      "version": "1.12.0",
-      "manifest": "src/node115-consensus/vendor/cc-1.12.0/Cargo.toml",
+      "version": "1.13.0",
+      "manifest": "src/node115-db/vendor/cc-1.13.0/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "cexpr",
+      "version": "0.6.0",
+      "manifest": "src/node115-db/vendor/cexpr-0.6.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0/MIT",
       "source": null
     },
     {
@@ -116,6 +156,14 @@
       "manifest": "src/node115-base/vendor/chrono-0.4.38/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "clang-sys",
+      "version": "1.9.1",
+      "manifest": "src/node115-db/vendor/clang-sys-1.9.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0",
       "source": null
     },
     {
@@ -176,10 +224,26 @@
     },
     {
       "name": "find-msvc-tools",
-      "version": "0.1.16",
-      "manifest": "src/node115-consensus/vendor/find-msvc-tools-0.1.16/Cargo.toml",
+      "version": "0.1.17",
+      "manifest": "src/node115-db/vendor/find-msvc-tools-0.1.17/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "foreign-types",
+      "version": "0.3.2",
+      "manifest": "src/hl-node/vendor/foreign-types-0.3.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "foreign-types-shared",
+      "version": "0.1.1",
+      "manifest": "src/hl-node/vendor/foreign-types-shared-0.1.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
       "source": null
     },
     {
@@ -207,6 +271,22 @@
       "source": null
     },
     {
+      "name": "getrandom",
+      "version": "0.2.17",
+      "manifest": "src/net-utils/vendor/getrandom-0.2.17/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "glob",
+      "version": "0.3.4",
+      "manifest": "src/node115-db/vendor/glob-0.3.4/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
       "name": "global-constants",
       "version": "0.1.0",
       "manifest": "src/global-constants/Cargo.toml",
@@ -223,6 +303,30 @@
       "source": null
     },
     {
+      "name": "hyper-fork",
+      "version": "0.1.0",
+      "manifest": "src/hyper-fork/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "hyper-tls-fork",
+      "version": "0.1.0",
+      "manifest": "src/hyper-tls-fork/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "impl-serde",
+      "version": "0.4.0",
+      "manifest": "src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
       "name": "info-api",
       "version": "0.1.0",
       "manifest": "src/info-api/Cargo.toml",
@@ -232,8 +336,16 @@
     },
     {
       "name": "itoa",
-      "version": "1.0.19",
-      "manifest": "src/node-runtime/vendor/itoa-1.0.19/Cargo.toml",
+      "version": "1.0.11",
+      "manifest": "src/node115-risk-question-entry/vendor/itoa-1.0.11/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "jobserver",
+      "version": "0.1.35",
+      "manifest": "src/node115-db/vendor/jobserver-0.1.35/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -247,9 +359,49 @@
       "source": null
     },
     {
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "manifest": "src/node115-db/vendor/lazy_static-1.5.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "lazycell",
+      "version": "1.3.0",
+      "manifest": "src/node115-db/vendor/lazycell-1.3.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
       "name": "libc",
       "version": "0.2.191",
       "manifest": "src/net-utils/vendor/libc-0.2.191/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "libloading",
+      "version": "0.8.9",
+      "manifest": "src/node115-db/vendor/libloading-0.8.9/Cargo.toml",
+      "kind": "vendored",
+      "license": "ISC",
+      "source": null
+    },
+    {
+      "name": "librocksdb-sys",
+      "version": "0.11.0+8.1.1",
+      "manifest": "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0/BSD-3-Clause",
+      "source": null
+    },
+    {
+      "name": "libz-sys",
+      "version": "1.1.33",
+      "manifest": "src/node115-db/vendor/libz-sys-1.1.33/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -263,11 +415,35 @@
       "source": null
     },
     {
+      "name": "log",
+      "version": "0.4.35",
+      "manifest": "src/hl-node/vendor/log-0.4.35/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "lz4-sys",
+      "version": "1.11.1+lz4-1.10.0",
+      "manifest": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "memchr",
-      "version": "2.8.3",
-      "manifest": "src/node-runtime/vendor/memchr-2.8.3/Cargo.toml",
+      "version": "2.8.2",
+      "manifest": "src/global-constants/vendor/memchr-2.8.2/Cargo.toml",
       "kind": "vendored",
       "license": "Unlicense OR MIT",
+      "source": null
+    },
+    {
+      "name": "minimal-lexical",
+      "version": "0.2.1",
+      "manifest": "src/node115-db/vendor/minimal-lexical-0.2.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
       "source": null
     },
     {
@@ -276,6 +452,14 @@
       "manifest": "src/net-utils/vendor/mio-1.2.5/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "native-tls",
+      "version": "0.2.12",
+      "manifest": "src/hl-node/vendor/native-tls-0.2.12/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
       "source": null
     },
     {
@@ -1431,6 +1615,14 @@
       "source": null
     },
     {
+      "name": "node115-locus-scalar-root",
+      "version": "0.1.0",
+      "manifest": "src/node115-locus-scalar-root/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "node115-lz4-decode",
       "version": "0.1.0",
       "manifest": "src/node115-lz4-decode/Cargo.toml",
@@ -2159,6 +2351,14 @@
       "source": null
     },
     {
+      "name": "node115-rocksdb-checkpoint",
+      "version": "0.1.0",
+      "manifest": "src/node115-db/rocksdb-checkpoint/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "node115-rpc-flat-materializer",
       "version": "0.1.0",
       "manifest": "src/node115-rpc-flat-materializer/Cargo.toml",
@@ -2839,6 +3039,14 @@
       "source": null
     },
     {
+      "name": "nom",
+      "version": "7.1.3",
+      "manifest": "src/node115-db/vendor/nom-7.1.3/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "ntl_share_l1",
       "version": "0.0.0",
       "manifest": "src/node115-risk-ntl-share/l1/Cargo.toml",
@@ -2863,6 +3071,46 @@
       "source": null
     },
     {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "manifest": "src/node115-db/vendor/once_cell-1.21.4/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "openssl",
+      "version": "0.10.73",
+      "manifest": "src/hl-node/vendor/openssl-0.10.73/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "openssl-macros",
+      "version": "0.1.1",
+      "manifest": "src/hl-node/vendor/openssl-macros-0.1.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "openssl-probe",
+      "version": "0.1.5",
+      "manifest": "src/hl-node/vendor/openssl-probe-0.1.5/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "openssl-sys",
+      "version": "0.9.109",
+      "manifest": "src/hl-node/vendor/openssl-sys-0.9.109/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "parking_lot",
       "version": "0.12.3",
       "manifest": "src/net-utils/vendor/parking_lot-0.12.3/Cargo.toml",
@@ -2879,6 +3127,14 @@
       "source": null
     },
     {
+      "name": "peeking_take_while",
+      "version": "0.1.2",
+      "manifest": "src/node115-db/vendor/peeking_take_while-0.1.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0/MIT",
+      "source": null
+    },
+    {
       "name": "pin-project-lite",
       "version": "0.2.19",
       "manifest": "src/net-utils/vendor/pin-project-lite-0.2.19/Cargo.toml",
@@ -2890,6 +3146,30 @@
       "name": "pin-utils",
       "version": "0.1.1",
       "manifest": "src/net-utils/vendor/pin-utils-0.1.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "manifest": "src/node115-db/vendor/pkg-config-0.3.34/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "ppv-lite86",
+      "version": "0.2.21",
+      "manifest": "src/net-utils/vendor/ppv-lite86-0.2.21/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "prettyplease",
+      "version": "0.2.37",
+      "manifest": "src/node115-db/vendor/prettyplease-0.2.37/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -2919,6 +3199,94 @@
       "source": null
     },
     {
+      "name": "rand",
+      "version": "0.8.5",
+      "manifest": "src/net-utils/vendor/rand-0.8.5/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "rand_chacha",
+      "version": "0.3.1",
+      "manifest": "src/net-utils/vendor/rand_chacha-0.3.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "rand_core",
+      "version": "0.6.4",
+      "manifest": "src/net-utils/vendor/rand_core-0.6.4/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "regex",
+      "version": "1.13.2",
+      "manifest": "src/node115-db/vendor/regex-1.13.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "manifest": "src/node115-db/vendor/regex-automata-0.4.19/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "manifest": "src/node115-db/vendor/regex-syntax-0.8.12/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "reth-chainspec",
+      "version": "0.1.0",
+      "manifest": "src/reth-chainspec/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "reth-ethereum-forks",
+      "version": "0.1.0",
+      "manifest": "src/reth-ethereum-forks/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "reth-rpc-eth-types",
+      "version": "0.1.0",
+      "manifest": "src/reth-rpc-eth-types/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "reth-rpc-server-types",
+      "version": "0.1.0",
+      "manifest": "src/reth-rpc-server-types/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "revm-precompile",
+      "version": "0.1.0",
+      "manifest": "src/revm-precompile/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "rmp",
       "version": "0.8.15",
       "manifest": "src/node-runtime/vendor/rmp-0.8.15/Cargo.toml",
@@ -2935,11 +3303,35 @@
       "source": null
     },
     {
+      "name": "rocksdb",
+      "version": "0.21.0",
+      "manifest": "src/node115-db/vendor/rocksdb-0.21.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0",
+      "source": null
+    },
+    {
       "name": "rust_decimal",
       "version": "1.36.0",
       "manifest": "src/hl-node/vendor/rust_decimal-1.36.0/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "rustc-hash",
+      "version": "1.1.0",
+      "manifest": "src/node115-db/vendor/rustc-hash-1.1.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0/MIT",
+      "source": null
+    },
+    {
+      "name": "rustc-hash",
+      "version": "2.1.1",
+      "manifest": "src/node115-base/vendor/rustc-hash-2.1.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0 OR MIT",
       "source": null
     },
     {
@@ -2992,8 +3384,16 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
-      "manifest": "src/node-runtime/vendor/serde_json-1.0.154/Cargo.toml",
+      "version": "1.0.152",
+      "manifest": "src/global-constants/vendor/serde_json-1.0.152/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "shlex",
+      "version": "1.3.0",
+      "manifest": "src/node115-db/vendor/shlex-1.3.0/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -3040,6 +3440,14 @@
     },
     {
       "name": "syn",
+      "version": "2.0.119",
+      "manifest": "src/node115-l1-block-number-precompile/vendor/syn-2.0.119/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "syn",
       "version": "3.0.10",
       "manifest": "src/node-runtime/vendor/syn-3.0.10/Cargo.toml",
       "kind": "vendored",
@@ -3058,6 +3466,30 @@
       "name": "tokio-macros",
       "version": "2.7.2",
       "manifest": "src/net-utils/vendor/tokio-macros-2.7.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "tokio-native-tls",
+      "version": "0.3.1",
+      "manifest": "src/hl-node/vendor/tokio-native-tls-0.3.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.41",
+      "manifest": "src/node115-base/vendor/tracing-0.1.41/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "manifest": "src/node115-db/vendor/tracing-core-0.1.36/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
       "source": null
@@ -3087,11 +3519,35 @@
       "source": null
     },
     {
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "manifest": "src/node115-db/vendor/vcpkg-0.2.15/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT/Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.66",
+      "manifest": "src/net-utils/vendor/zerocopy-0.8.66/Cargo.toml",
+      "kind": "vendored",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "source": null
+    },
+    {
       "name": "zmij",
       "version": "1.0.23",
       "manifest": "src/node-runtime/vendor/zmij-1.0.23/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "zstd-sys",
+      "version": "2.2.0+zstd.1.6.0",
+      "manifest": "src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "BSD-3-Clause AND BSD-2-Clause",
       "source": null
     }
   ]

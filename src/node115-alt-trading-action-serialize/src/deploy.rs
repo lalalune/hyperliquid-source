@@ -109,7 +109,7 @@ pub mod hip3_deploy {
         SetReduceOnly(bool),
         Cancel(CancelAction),
         CancelAll {
-            assets: UnvalidatedVec<AssetWire>,
+            assets: Option<UnvalidatedVec<AssetWire>>,
         },
         Order(OrderAction),
         SendAsset {
@@ -159,7 +159,7 @@ pub mod hip3_deploy {
             fee_recipient: User,
         },
         SetMarginTableIds(UnvalidatedVec<(Coin, Unvalidated<MarginTableId>)>),
-        SetOpenInterestCaps(UnvalidatedVec<(Coin, u64)>),
+        SetOpenInterestCaps(UnvalidatedVec<(Coin, Option<u64>)>),
         SetFundingMultipliers(UnvalidatedVec<(Coin, Decimal)>),
         SetFundingInterestRates(UnvalidatedVec<(Coin, Decimal)>),
         SetFundingClamps(UnvalidatedVec<(Coin, Decimal)>),

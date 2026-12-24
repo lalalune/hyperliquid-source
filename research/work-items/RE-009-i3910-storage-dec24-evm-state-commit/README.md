@@ -41,7 +41,10 @@ Each choice is needed by this model; other spellings may give the same code.
 - `harness/state.rs` holds stand-ins that fix offsets, drop order and unwind behaviour. The LtHash operations and the
   account writer have only signatures here. All names are inferred.
 - Statics and panic Locations are listed as `unchecked_data`. Bodies are unlinked: destinations are checked, not
-  placed. Unwind tables are not compared. No gate changes.
+  placed. No gate changes.
+- Unwind records are compared in
+  [RE-009-i3910-storage-dec24-unwind](../RE-009-i3910-storage-dec24-unwind/README.md). For them, the
+  stand-in for 0x3c27ba0 drops a boxed trait object, so that its call may unwind, and has an `impl` block of its own.
 
 ## Reproduce
 
