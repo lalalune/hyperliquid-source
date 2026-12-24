@@ -37,6 +37,22 @@ def _exact_int(value, name):
     return value
 
 
+def _pinned(name, expected):
+    # MAGIC is the 0xAAAAAAAAAAAAAAAB multiplier the 0x5f6ea90 predicate
+    # applies to the shifted span, STEP the 0x180 back-edge stride
+    # loop_steps and site_disposition count, and MASK64 the qword width:
+    # rebound or deleted, another predicate rule or loop stride passed
+    # as the recorded span-count behaviour.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MAGIC', 0xaaaaaaaaaaaaaaab)
+    _pinned('STEP', 0x180)
+
 def span_count_predicate(obj):
     """Apply the 0x5f6ea90 rule.
 
@@ -50,6 +66,7 @@ def span_count_predicate(obj):
     # position, a dict subclass can spell fields through its own
     # __getitem__, and float keys 0.0/8.0/16.0 hash-equal the
     # offsets without being them.
+    _pinned_constants()
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict: %r" % (obj,))
     for offset in (0x00, 0x08, 0x10):
@@ -76,6 +93,7 @@ def loop_steps(begin, end):
     # Begin/end are the qwords at [rbx+0x20]/[rbx+0x28] and the
     # cursor is a qword, so read both at 64-bit width exactly as
     # site_disposition does: bits above bit 63 never participate.
+    _pinned_constants()
     begin = _exact_int(begin, "begin") & MASK64
     end = _exact_int(end, "end") & MASK64
     if end <= begin:
@@ -105,6 +123,7 @@ def site_disposition(pred, begin, end, stack70):
     # Arm-only reads stay unread: a zero %al jumps to cleanup
     # before begin/end/stack70 are touched, and the stack byte
     # is only compared on the empty-range arm.
+    _pinned_constants()
     if _exact_int(pred, "pred") & 0xFF == 0:
         return "cleanup"
     begin = _exact_int(begin, "begin") & MASK64
