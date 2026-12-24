@@ -101,6 +101,20 @@ pub struct Transaction {
     /// element the transaction's logs produce. The executor neither encodes nor signs transactions, so
     /// the caller supplies it; [`Transaction::legacy`] sets zero.
     pub hash: B256,
+    /// The rest of the signed transaction, which execution does not read.
+    pub envelope: Option<TxEnvelope>,
+}
+
+/// What the encoding of a signed transaction holds besides the fields of [`Transaction`].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TxEnvelope {
+    /// 0 legacy, 1 EIP-2930, 2 EIP-1559.
+    pub tx_type: u8,
+    /// A legacy transaction may have none.
+    pub chain_id: Option<u64>,
+    pub y_parity: bool,
+    pub r: U256,
+    pub s: U256,
 }
 
 impl Transaction {
@@ -125,6 +139,7 @@ impl Transaction {
             max_priority_fee_per_gas: gas_price,
             access_list: Vec::new(),
             hash: [0; 32],
+            envelope: None,
         }
     }
 }

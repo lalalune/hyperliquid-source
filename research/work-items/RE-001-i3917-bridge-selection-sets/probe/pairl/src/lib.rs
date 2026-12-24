@@ -46,3 +46,23 @@ impl IntoIterator for Rows {
 }
 #[inline(never)]
 pub fn deficit_set(m: Rows) -> BTreeSet<Deficit> { m.into_iter().flat_map(|(_, v)| v).collect() }
+/// Other quote tokens of a range of spot pairs (#115 0x451eae0; the filter is spot_meta::is_other_quote, 0x37c18f0).
+pub struct SpotInfo { pub tokens: [usize; 2], pub rest: [u64; 2] }
+pub struct TokenInfo { pub a: [u64; 6], pub name: String, pub b: [u64; 32] }
+pub struct SpotMeta { pub spot_infos: Vec<SpotInfo>, pub token_infos: Vec<TokenInfo> }
+impl SpotMeta {
+    pub fn spot(&self, spot: usize) -> &SpotInfo { &self.spot_infos[spot] }
+    pub fn token(&self, token: usize) -> &TokenInfo { self.token_infos.get(token).unwrap() }
+}
+fn is_other_quote(meta: &SpotMeta, quote: usize, chain: &u8) -> bool {
+    !(quote == 0 || (quote <= 0x56e && *chain == 2) || meta.token(quote).name == "USDT0")
+}
+#[inline(never)]
+pub fn token_set(meta: &SpotMeta, chain: &u8, lo: usize, hi: usize) -> BTreeSet<usize> {
+    (lo..hi)
+        .filter_map(|spot| {
+            let quote = meta.spot(spot).tokens[1];
+            is_other_quote(meta, quote, chain).then_some(quote)
+        })
+        .collect()
+}

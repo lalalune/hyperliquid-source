@@ -2,7 +2,7 @@
 //! RE-010-node115-exchange-perp-trigger-cleanup.
 use crate::{perp_match_entry::OpenOrderState, trading::OrderError, Address};
 use node115_assets::{PerpAsset, Side};
-use node115_orderbook::InsertOrderRequest;
+use node115_orderbook::{Book, InsertOrderRequest};
 use std::collections::{BTreeMap, BTreeSet};
 use OrderError::InvalidLayout;
 
@@ -33,6 +33,7 @@ impl OpenOrderState {
         asset: PerpAsset,
         users: &BTreeSet<Address>,
         preset: Option<u64>,
+        mut book: Option<&mut Book>,
         position: impl Fn(Address) -> i64,
     ) -> Result<Vec<PerpStoredRemoval>, OrderError> {
         let mut removed = Vec::new();
@@ -65,6 +66,22 @@ impl OpenOrderState {
                     &mut removed,
                     self.counts.entry(user).or_default(),
                 )?;
+            }
+            // A cancelled stored order leaves the client-ID tracker too,
+            // as on every other stored-removal path (remove_perp_stored,
+            // cancel_perp_order, RemovalPass::remove_stored): the entry
+            // goes only if it still names the removed order, so a newer
+            // order that took over a repeated client ID keeps its entry.
+            if let Some(book) = book.as_deref_mut() {
+                for row in &removed[first..] {
+                    if let Some(cloid) = row.removed.order.cloid {
+                        book.untrack_cloid(
+                            row.removed.order.user,
+                            cloid,
+                            row.removed.order.oid,
+                        );
+                    }
+                }
             }
             // A cancelled trailing order leaves the trailing counts too
             // (RE-006-i3915-trailing-activation, `random_1`).

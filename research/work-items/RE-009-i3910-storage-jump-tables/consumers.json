@@ -1,0 +1,29 @@
+[
+ {
+  "start": "0x16940b0",
+  "size": 297,
+  "symbol": "core..fmt..Display$GT$3fmt17h6cdfa8c8d2faa60e",
+  "window": "node115-fp-w6-storage-16940b0",
+  "packet": "RE-009-i3910-storage-literals",
+  "objdir": "dbcgu",
+  "build": "python3 -B research/work-items/RE-009-i3910-storage-literals/literals.py --build-dbcgu OBJDIR/dbcgu"
+ },
+ {
+  "start": "0x2f96fe0",
+  "size": 230,
+  "symbol": "11visit_bytes17h8e776a6e8186321a",
+  "window": "node115-storage-account-visitor-2f96fe0",
+  "packet": "RE-009-i3910-account-visitor",
+  "objdir": "av/body",
+  "build": "bash research/work-items/RE-009-i3910-account-visitor/build.sh OBJDIR/av"
+ },
+ {
+  "start": "0x1fba100",
+  "size": 4576,
+  "symbol": "pshotRequestNtB1Z_11Deserialize11deserialize9___VisitorEB36_",
+  "window": "alt-state-type-1fba100",
+  "packet": "RE-008-alt-state-type-decoders",
+  "objdir": "misc-snapshot",
+  "build": "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc OBJDIR/misc-snapshot --features snapshot"
+ }
+]

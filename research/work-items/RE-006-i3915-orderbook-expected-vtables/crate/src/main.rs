@@ -264,6 +264,15 @@ pub struct BookOrderKey(pub u64);
 #[derive(Debug)]
 pub struct PriorityRate(pub u32);
 
+/// Payload of the node Option<Tif> Debug vtables (size 1, align 1; None niche 5): order time in force.
+#[derive(Debug, Clone, Copy)]
+pub enum Tif { Alo, Ioc, Gtc, FrontendMarket, LiquidationMarket }
+
+pub struct Tifs { pub tif: Option<Tif> }
+
+#[inline(never)]
+pub fn debug_tifs(d: &Tifs) -> &dyn fmt::Debug { &d.tif }
+
 pub struct Keys {
     pub key: Option<BookOrderKey>,
     pub rate: Option<PriorityRate>,
@@ -384,6 +393,8 @@ fn main() {
     for k in 0..2 {
         println!("{:?}", std::hint::black_box(debug_keys)(std::hint::black_box(k), &keys));
     }
+    let tifs = Tifs { tif: std::hint::black_box(Some(Tif::Gtc)) };
+    println!("{:?}", std::hint::black_box(debug_tifs)(&tifs));
     let one = core::num::NonZeroU64::MIN;
     let qtys = mkt::Qtys {
         perp_px: mkt::Px(std::hint::black_box(one), std::marker::PhantomData),

@@ -1,0 +1,56 @@
+arm	request	entry	poll	reply_index	wrapper	tag_setter	failure_branch	failure_stage	timed_closure	candidate_reader	baseline_line	baseline_state
+0	fileSnapshot	0x2973998	0x297dfe0	0	0x2efb430	0x2975785	0x29739f7	initial	0x2a41780	0x273bd20	731	Peer gate then L4 orders and height; no detailed rows or referrer export
+1	webData2	0x29761c8	0x297dac0	1	0x2efce50	0x2973ff6	-	-	0x2a56420	-	819	unsupported / local 500
+2	webData3	0x2976086	0x297ed90	2	0x2ef58e0	0x2974a95	-	-	0x2a391b0	0x2b807f0	819	unsupported / local 500
+3	meta	0x297611a	0x297e5d0	3	0x2efda40	0x2974c26	0x2974c16	ready	0x2a54310	0x297b760	668	Main only, built-in market tiers and no custom tables
+4	spotMeta	0x2975e67	0x297de10	5	0x2ef5c90	0x2974d73	-	-	0x2a49610	0x2667140	614	No tokens and no debug details
+5	outcomeMeta	0x2976327	-	6	0x2efecb0	0x297637a	-	-	-	-	819	unsupported / local 500
+6	outcomeDeployerLimits	0x29763fa	0x2981220	7	0x2efd690	0x297498b	0x297497b	ready	0x2a3f6f0	-	819	unsupported / local 500
+7	clearinghouseState	0x2976166	0x2981e20	8	0x2efa180	0x29757ab	0x2974e3a	ready	0x2a46df0	0x297bb50	642	Main markets, user balances, positions, leverage and time
+8	spotClearinghouseState	0x29764d8	0x2982930	9	0x2efe550	0x2974f7e	-	-	0x2a3af70	0x296a390	619	Spot tokens and user balances; ignores ignorePortfolioMargin
+9	openOrders	0x2975f58	0x297f8c0	10	0x2efe900	0x2974cf0	0x2974ce0	ready	0x2a4ac50	0x297ae90	625	Main or ALL_DEXS resting orders by user; incomplete trigger state
+10	exchangeStatus	0x29764a8	0x297e1b0	11	0x2eff8a0	0x2975051	-	-	0x2a42a60	0x2b7c760	611	Engine time; no special-status deadline
+11	frontendOpenOrders	0x2975dcd	0x2982cc0	12	0x2efc340	0x29751ad	0x297519d	ready	0x2a3d9c0	-	627	Main or ALL_DEXS frontend resting orders by user; incomplete trigger state
+12	activeAssetData	0x2975ecf	0x29819f0	13	0x2eff4f0	0x297570b	0x29756f4	ready	0x2a44f40	-	634	Requires perp markets and user/coin projection
+13	maxMarketOrderNtls	0x29763cf	-	14	0x2ef6820	0x29763ef	-	-	-	-	576	Constant without engine read
+14	vaultSummaries	0x2975b46	0x2969340	15	0x2ef7330	0x2975be7	-	-	-	-	712	Fresh vault projection, leader filter and local clock cutoff
+15	userVaultEquities	0x29760d0	0x297eff0	16	0x2ef8d60	0x2974ea3	-	-	0x2a49ce0	-	763	Valued vault positions for user; missing inputs can fail
+16	leadingVaults	0x2975acc	0x297d070	17	0x2efa530	0x2974acb	-	-	0x2a55b20	-	706	User-led vaults
+17	extraAgents	0x2976263	0x297ea50	18	0x2efb080	0x297488d	-	-	0x2a4f580	0x2b7c650	693	Named agents and expiry by user
+18	subAccounts	0x2976446	0x29800f0	19	0x2ef6040	0x297472f	0x297471f	ready	0x2a4b590	0x297acc0	650	Main markets, owner rows and nested user state
+19	subAccounts2	0x2976739	0x297d860	20	0x2efac90	0x2975011	0x2975001	ready	0x2a35de0	0x4716880	658	Main markets and owner rows; no multi-DEX ledger
+20	userFees	0x29762dd	0x2980e20	21	0x2ef9110	0x29742e0	-	-	0x2a41e60	0x297b000	774	Trading fee tiers and user state; incomplete trial, referral and staking inputs
+21	userRateLimit	0x2976385	0x297d690	22	0x2efe1a0	0x2974b13	-	-	0x2a3bf20	0x2b91990	771	User action usage and rate budget
+22	spotDeployState	0x29766a5	0x297fed0	23	0x2ef89b0	0x29749e8	-	-	0x2a5b8c0	-	819	unsupported / local 500
+23	spotPairDeployAuctionStatus	0x29767cd	0x29691a0	24	0x2effc50	0x2976844	-	-	-	-	819	unsupported / local 500
+24	perpDeployAuctionStatus	0x2976004	0x29691a0	25	0x2effc50	0x297607b	-	-	-	-	819	unsupported / local 500
+25	votes	0x2975fba	0x29824f0	26	0x2efcaa0	0x2975299	-	-	0x2a3b6a0	-	819	unsupported / local 500
+26	delegations	0x297695f	0x2981650	27	0x2efbf90	0x29753f2	-	-	0x2a37dc0	0x2b7c2b0	787	Delegation rows by user
+27	delegatorSummary	0x2975a29	0x2981820	28	0x2ef4290	0x297485a	-	-	0x2a5a490	-	782	Stake and pending withdrawals by user
+28	maxBuilderFee	0x2976863	0x2982b10	29	0x2f00030	0x29748f8	-	-	0x2a43d70	0x2b6e2b0	809	User approval for builder, else zero
+29	userToMultiSigSigners	0x29768c3	0x297d240	30	0x2ef76e0	0x2974d26	-	-	0x2a4d0e0	-	791	Threshold and members by user, else null
+30	userRole	0x297652a	0x2969e50	31	0x2efddf0	0x2976618	-	-	-	-	583	Known agent, vault or sub-account; other roles unsupported
+31	perpsAtOpenInterestCap	0x2976211	0x2968e70	32	0x2ef4640	0x297532c	0x297531c	ready	-	-	819	unsupported / local 500
+32	perpDexLimits	0x2976623	0x2968810	36	0x2ef6430	0x29754b4	0x29754a8	ready	-	-	801	Configured Main only, returns null
+33	validatorL1Votes	0x2975c73	0x2980530	33	0x2ef9dd0	0x297465c	-	-	0x2a59830	0x2666fe0	819	unsupported / local 500
+34	marginTable	0x2975a73	0x2968470	34	0x2efb720	0x29747d2	0x29747c2	ready	-	-	681	Configured Main, built-in IDs through 49
+35	perpDexs	0x29759c9	0x297f3b0	35	0x2ef5530	0x29745e6	-	-	0x2a48e80	-	807	Configured Main only, single null row
+36	allPerpMetas	0x29759f9	0x2982340	4	0x2efa8e0	0x2974db1	-	-	0x2a36bc0	-	676	Main only, same built-in constraints as meta
+37	userDexAbstraction	0x297591b	0x2983120	37	0x2ef7ac0	0x297506f	-	-	0x2a430d0	0x2a8a600	819	unsupported / local 500
+38	perpDexStatus	0x297690d	0x2968b40	38	0x2efc6f0	0x29753bf	0x29753af	ready	-	-	596	Main markets and trading aggregate net deposit
+39	borrowLendUserState	0x29766ef	0x2980a60	39	0x2ef5180	0x2974629	-	-	0x2a47db0	-	819	unsupported / local 500
+40	borrowLendReserveState	0x2975e9b	0x297cc60	40	0x2ef85d0	0x297453f	0x297452f	ready	0x2a40cc0	-	819	unsupported / local 500
+41	allBorrowLendReserveStates	0x29762ad	0x297fb50	41	0x2ef94c0	0x297469c	-	-	0x2a3c600	-	819	unsupported / local 500
+42	userAbstraction	0x2976783	0x2981c80	42	0x2ef6bd0	0x2974c5a	-	-	0x2a50320	0x2a8a600	819	unsupported / local 500
+43	perpAnnotation	0x29758cf	0x297d420	43	0x2ef81e0	0x2975623	0x2975617	ready	0x2a48550	0x297bfa0	819	unsupported / local 500
+44	perpCategories	0x2975b16	0x2980380	44	0x2ef9940	0x2974812	-	-	0x2a3f080	0x2cf9fd0	819	unsupported / local 500
+45	perpConciseAnnotations	0x2976675	0x29806e0	45	0x2efd200	0x297511a	-	-	0x2a46780	0x2cfa1e0	819	unsupported / local 500
+46	tokenAnnotation	0x2976a23	0x2981000	46	0x2ef81e0	0x29745b3	-	-	0x2a40320	-	819	unsupported / local 500
+47	tokenConciseAnnotations	0x2975999	0x297dc60	47	0x2eff060	0x29748cd	-	-	0x2a5b250	0x2cfa3f0	819	unsupported / local 500
+48	settledOutcome	0x2975ca3	0x29698d0	48	0x2ef4da0	0x2975d97	-	-	-	-	819	unsupported / local 500
+49	settledQuestion	0x2975e2f	0x2983570	49	0x2ef7df0	0x297583b	-	-	0x2a3a2c0	-	819	unsupported / local 500
+50	approvedBuilders	0x2975885	0x297fd00	50	0x2ef6f80	0x2975425	-	-	0x2a4e390	-	688	Builder addresses by user
+51	gossipPriorityAuctionStatus	0x2976a57	0x2980c60	51	0x2f003b0	0x2974b60	-	-	0x2a57250	-	819	unsupported / local 500
+52	outcomeTemplates	0x29769f3	0x297f710	52	0x2ef49f0	0x2974b93	-	-	0x2a588d0	-	819	unsupported / local 500
+53	aqav2InterestHistory	0x2975965	0x2981490	53	0x2efbad0	0x2974a2b	-	-	0x2a37270	-	819	unsupported / local 500
+54	userStarState	0x29769a9	0x2980890	54	0x2f00880	0x2975594	-	-	0x2a53be0	-	819	unsupported / local 500

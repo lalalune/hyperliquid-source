@@ -37,7 +37,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
     slot_val[31] = 0x34;
     let bytecode = vec![0x60, 0x80, 0x60, 0x40, 0x52];
 
-    let (blk1_digest_hex, root_hex, cp_dir) = {
+    let (blk1_digest, root_hex, cp_dir) = {
         let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &data_dir).expect("open");
         eng.set_using_big_blocks(true);
         let usdc_idx = eng.register_spot_token(SpotTokenSpec {
@@ -78,13 +78,15 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             .expect("set code");
         let blk1_digest = eng.block_digest_at_height(1).expect("blk1 digest");
         let cp_dir = eng.persist_checkpoint().expect("persist");
-        (format_hex_32(&blk1_digest), eng.abci_state_root_hex(), cp_dir)
+        (blk1_digest, eng.abci_state_root_hex(), cp_dir)
     };
 
     // Restart from disk and verify domain state + live /info + /evm endpoints
     {
         let eng = NodeEngine::open_or_restore(ChainName::Testnet, &data_dir).expect("restore");
         assert!(eng.using_big_blocks());
+        assert_eq!(eng.block_digest_at_height(1), Some(blk1_digest));
+        assert!(eng.evm_block_at(1).is_none());
         assert_eq!(eng.spot_tokens().len(), 2);
         assert_eq!(eng.user_nonce(&user), Some(42));
         assert_eq!(eng.staking_user_balance(&user), 123_456);
@@ -153,7 +155,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         )
         .expect("blk 1");
         assert!(blk1.body.contains(r#""message":"invalid block height: 1""#), "{}", blk1.body);
-        assert!(!blk1.body.contains(&blk1_digest_hex));
+        assert!(!blk1.body.contains(&format_hex_32(&blk1_digest)));
 
         let future = http_post(
             addr,

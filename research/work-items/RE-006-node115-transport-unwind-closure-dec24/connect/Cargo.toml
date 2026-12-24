@@ -1,0 +1,57 @@
+[workspace]
+
+[package]
+name = "connect-poll"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+tokio = { version = "=1.53.1", features = ["full"] }
+net-utils = { path = "../../../../src/net-utils", features = ["tcp-client", "channels"] }
+tikv-jemallocator = "=0.6.0"
+
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 24
+
+[[bin]]
+name = "connect-poll"
+path = "../../RE-012-node115-connect-poll/src/main.rs"
+
+[profile.release.package.connect-poll]
+codegen-units = 2
+
+[patch.crates-io]
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+mio = { path = "../../../../src/net-utils/vendor/mio-1.2.5" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "../../../../src/net-utils/vendor/socket2-0.6.5" }
+syn = { path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
+tokio-macros = { path = "../../../../src/net-utils/vendor/tokio-macros-2.7.2" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../../../../src/node-runtime/vendor/zmij-1.0.23" }
+tikv-jemalloc-sys = { path = "../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }
+errno = { path = "../../RE-009-node115-agy-storage-point-spawn/harness/vendor/errno-0.3.15" }
+signal-hook-registry = { path = "../../RE-009-node115-agy-storage-point-spawn/harness/vendor/signal-hook-registry-1.4.9" }
+windows-sys = { path = "../stubs/windows-sys" }
