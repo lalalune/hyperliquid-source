@@ -320,6 +320,47 @@ TESTS = [
 ]
 
 
+def test_pinned_constants_refused_0845():
+    # MASK64 rebound to a 32-bit mask truncated the rate fields and
+    # wrapped the dividend total at 32 bits, including a spurious
+    # divide-by-zero trap; deleted, the pass crashed raw. The name could
+    # be rebound or deleted unchecked.
+    import element_rate_pass_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.compute_rate(1, 0, 10, 1)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.compute_rate(1, 0, 10, 1) == 1
+
+TESTS.append(("pinned_constants_refused_0845", test_pinned_constants_refused_0845))
+
+
 def main():
     for name, fn in TESTS:
         check(name, fn)
