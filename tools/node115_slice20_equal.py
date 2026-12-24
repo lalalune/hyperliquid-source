@@ -184,14 +184,72 @@ def control_flow(rows):
     return [{'address': site, 'successors': targets} for site, targets in edges.items()]
 
 
+def _pinned(name, expected):
+    # U64 is the count bound loop_carry checks, START/END the leaf
+    # extent, TEXT_START/TEXT_END the text mapping,
+    # CALLER_START/CALLER_END/CALL_SITES/SOURCE_SITE the caller census,
+    # FIXED the recorded instruction forms sequence_equal and lane_mask
+    # transliterate, SOURCE_PATH/LOCATION the source association,
+    # PACKET_REL/MANIFEST_FILES the packet manifest and
+    # SHA/BASE/BODY_SHA the node #115 identities: rebound or deleted,
+    # another extent, caller set or form table passed as the recorded
+    # 20-byte slice equality.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('PACKET_REL', 'research/work-items/RE-001-node115-slice20-equal')
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('BASE', '8fd8db680ec4bfef40996e5616bce3d5156d0b86')
+    _pinned('START', 0x5436860)
+    _pinned('END', 0x54368b6)
+    _pinned('BODY_SHA', 'a1578fc383b85292cf51fb5c366c98373cbe1a98b10b0c8bdfbd3fe8e19556e5')
+    _pinned('TEXT_START', 0x1419300)
+    _pinned('TEXT_END', 0x63f0a00)
+    _pinned('CALLER_START', 0x5378220)
+    _pinned('CALLER_END', 0x537aa59)
+    _pinned('CALL_SITES', (87527857, 87527888))
+    _pinned('SOURCE_SITE', 0x53788f2)
+    _pinned('LOCATION', 0x64a7f08)
+    _pinned('SOURCE_PATH', b'l1/src/raw_signature_tracker.rs')
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('FIXED', [(b'H9\xce', 'cmp', ['rsi', 'rcx']),
+ (b'H\x85\xf6', 'test', ['rsi', 'rsi']),
+ (b'H\xff\xce', 'dec', ['rsi']),
+ (b'\x0f\x1f\x00', 'nop', ['dword [rax]']),
+ (b'\x0f\x1fD\x00\x00', 'nop', ['dword [rax+rax]']),
+ (b'\xf3\x0fo\x07', 'movdqu', ['xmm0', 'xmmword [rdi]']),
+ (b'\xf3\x0fo\n', 'movdqu', ['xmm1', 'xmmword [rdx]']),
+ (b'f\x0ft\xc8', 'pcmpeqb', ['xmm1', 'xmm0']),
+ (b'f\x0ft\xd0', 'pcmpeqb', ['xmm2', 'xmm0']),
+ (b'f\x0f\xdb\xd1', 'pand', ['xmm2', 'xmm1']),
+ (b'f\x0f\xd7\xc2', 'pmovmskb', ['eax', 'xmm2']),
+ (b'\x0f\x92\xc1', 'setb', ['cl']),
+ (b'\x0f\x94\xc0', 'sete', ['al']),
+ (b'\x84\xc9', 'test', ['cl', 'cl']),
+ (b'\x84\xc0', 'test', ['al', 'al']),
+ (b'1\xc0', 'xor', ['eax', 'eax']),
+ (b'\xc3', 'ret', [])])
+    _pinned('MANIFEST_FILES', ('README.md',
+ 'records.json',
+ 'verify.py',
+ 'tools/node115_slice20_equal.py',
+ 'tests/test_node115_slice20_equal.py',
+ 'tools/elf_index.py',
+ 'tools/fde_extents.py'))
+
 def sequence_equal(left, right):
     """Independent scalar specification; arguments are sequences of 20-byte rows."""
+    _pinned_constants()
     require(all(len(row) == 20 for row in (*left, *right)), 'expected 20-byte records')
     return int(len(left) == len(right) and all(a == b for a, b in zip(left, right)))
 
 
 def lane_mask(left, right):
     """Algebraic SSE2 lane relation, not a target CPU/interpreter execution."""
+    _pinned_constants()
     require(len(left) == len(right) == 20, 'expected 20-byte records')
     # MOVD clears the upper 96 bits: the upper twelve tail-comparison lanes
     # therefore compare zero with zero and contribute all-one bytes.
@@ -200,6 +258,7 @@ def lane_mask(left, right):
 
 
 def loop_carry(count_before_add):
+    _pinned_constants()
     require(type(count_before_add) is int and 0 <= count_before_add <= U64, 'expected u64 count')
     return count_before_add != 0  # unsigned ADD by UINT64_MAX carries iff old value is nonzero
 
