@@ -1,0 +1,16 @@
+{
+ "id_prefix": "node115-p03-tx-map-drop-",
+ "shard": "research/byte-windows/dep-rust-core-p03-tx-map-drop.json",
+ "source_kind": "Rust standard library code for layout-equivalent probe types, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x24758e0": {
+   "instance": "alloc (rustc 1.95.0) <BTreeMap<K, V> as Drop>::drop with 24-byte keys and 16-byte values whose Drop is 0x2cdacc0 followed by an Arc release at +0 (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  }
+ }
+}
