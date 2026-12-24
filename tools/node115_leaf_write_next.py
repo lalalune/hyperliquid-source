@@ -67,14 +67,64 @@ def rel32_target(data, site):
     return site + 5 + rel
 
 
+_OBJDUMP_FILE_RE = re.compile(r"^\S.*: +file format elf64-x86-64$")
+_OBJDUMP_LABEL_RE = re.compile(r"^([0-9a-f]+) <.+>:$")
+_STRICT_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*\t\S")
+_OBJDUMP_CONT_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*$")
+
+
 def strict_count(path):
-    pat = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
-    n = 0
+    count = 0
+    preamble = 0
+    label_addr = None
+    prev_end = None
+    prev_shown = 0
     with open(path) as f:
         for line in f:
-            if pat.match(line):
-                n += 1
-    return n
+            line = line.rstrip("\n")
+            if count == 0 and not line.strip():
+                continue
+            if count == 0 and preamble == 0 \
+                    and _OBJDUMP_FILE_RE.match(line):
+                preamble = 1
+                continue
+            if count == 0 and preamble <= 1 \
+                    and line == "Disassembly of section .text:":
+                preamble = 2
+                continue
+            label = _OBJDUMP_LABEL_RE.match(line)
+            if count == 0 and preamble <= 2 and label:
+                preamble = 3
+                label_addr = int(label.group(1), 16)
+                continue
+            cont = _OBJDUMP_CONT_RE.match(line)
+            if cont:
+                addr = int(cont.group(1), 16)
+                if prev_shown != 7 or addr != prev_end:
+                    raise ValueError(
+                        "malformed objdump exhibit line: %r" % (line,))
+                prev_shown = len(cont.group(2).split())
+                prev_end = addr + prev_shown
+                continue
+            strict = _STRICT_RE.match(line)
+            if not strict:
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            addr = int(strict.group(1), 16)
+            if count == 0 and label_addr is not None \
+                    and addr != label_addr:
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            if prev_end is not None and addr < prev_end:
+                raise ValueError(
+                    "objdump exhibit addresses not strictly "
+                    "increasing: %#x before %#x" % (addr, prev_end))
+            prev_shown = len(strict.group(2).split())
+            prev_end = addr + prev_shown
+            count += 1
+    return count
 
 
 def main():
@@ -97,9 +147,14 @@ def main():
         check(f"{name} bytes", raw == data[toff(s):toff(en)] and
               len(raw) == e["bytes"] == en - s,
               f"len {len(raw)} want {en - s}")
-        check(f"{name} strict count",
-              strict_count(os.path.join(PACKET, name + ".objdump.txt"))
-              == e["strict"])
+        try:
+            got_n = strict_count(
+                os.path.join(PACKET, name + ".objdump.txt"))
+        except ValueError as exc:
+            check(f"{name} strict count", False, str(exc))
+        else:
+            check(f"{name} strict count", got_n == e["strict"],
+                  f"got {got_n} want {e['strict']}")
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={hex(s)}",
              f"--stop-address={hex(en)}", BIN],
