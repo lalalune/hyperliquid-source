@@ -1,4 +1,4 @@
-# RE-002 #11364 · evm-rpc (#3922): unwind records of newly matched request and job polls
+# RE-002 #11364 · evm-rpc (#3922): unwind records of newly matched request, job and handler polls
 
 Component `evm-rpc`, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison only.
@@ -12,6 +12,8 @@ program, CIE, personality, LSDA and type entries come from the source packet's o
 | `0x2d062f0` `eth_estimateGas` request poll | [batch 13](../RE-011-node115-evm-rpc-identity-batch-13/README.md) | padding |
 | `0x2b29f80` `eth_estimateGas` job poll | [batch 14](../RE-011-node115-evm-rpc-identity-batch-14/README.md) | equal |
 | `0x2b215d0` `eth_call` job poll | [batch 14](../RE-011-node115-evm-rpc-identity-batch-14/README.md) | equal |
+| `0x2a225c0` `eth_estimateGas` handler poll | [batch 15](../RE-011-node115-evm-rpc-identity-batch-15/README.md) | equal |
+| `0x2a238e0` `eth_getBlockReceipts` handler poll | [batch 16](../RE-011-node115-evm-rpc-identity-batch-16/README.md) | equal |
 
 `padding` means only trailing `DW_CFA_nop` bytes differ; the LSDA, CIE, personality and types are equal.
 
