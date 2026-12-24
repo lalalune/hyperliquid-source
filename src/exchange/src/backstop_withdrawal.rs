@@ -101,6 +101,38 @@ pub(crate) fn wei_to_shares(wei: u64, index: u64, round_up: bool) -> Result<u64,
     scale_div_rounded(wei, BOLE_SCALE, index, round_up).ok_or(BoleMathError::Overflow)
 }
 
+/// [`BOLE_MIN_LEG_NTL`] in the token's own units, rounded up.
+pub(crate) fn least_amount(
+    reserve: &Reserve,
+    token: u64,
+    tokens: &[TokenDecimals],
+) -> Result<u64, WithdrawStop> {
+    let scale =
+        token_scale(tokens, token as usize).map_err(|error| Fault(LegFault::Metadata(error)))?;
+    let px = NonZeroU64::new(reserve.oracle_px).ok_or(Fault(LegFault::ZeroOraclePrice))?;
+    let least = scale_div_rounded(BOLE_MIN_LEG_NTL, scale, px, true);
+    Ok(least.ok_or(BoleMathError::Overflow)?)
+}
+
+/// How much of `amount` to take from `held` shares: all of it if nothing or at least `least`
+/// would remain, otherwise what leaves `least`.
+pub(crate) fn leave_least(
+    held: u64,
+    index: u64,
+    amount: u64,
+    least: u64,
+) -> Result<u64, WithdrawStop> {
+    if held <= wei_to_shares(amount, index, false)? {
+        return Ok(amount);
+    }
+    let left = held.saturating_sub(wei_to_shares(amount, index, true)?);
+    if shares_to_wei_floor(left, index)? >= least {
+        return Ok(amount);
+    }
+    let spare = held.saturating_sub(wei_to_shares(least, index, true)?);
+    Ok(shares_to_wei_floor(spare, index)?)
+}
+
 /// `0x2bba100` as `0x2bb52a0` calls it: what is supplied, rounded up, bounded by the pool's
 /// cash. If less than [`BOLE_MIN_LEG_NTL`] would remain, the amount is lowered to leave that.
 /// The account's value decides nothing here, but a value that fails is still refused.
@@ -115,21 +147,8 @@ fn largest(
     let index = reserve.supply_state.index;
     account_value(positions, reserves, tokens, None)?;
     let amount = shares_to_wei_ceil(held, index)?.min(reserve.balances[0]);
-
-    let scale =
-        token_scale(tokens, token as usize).map_err(|error| Fault(LegFault::Metadata(error)))?;
-    let px = NonZeroU64::new(reserve.oracle_px).ok_or(Fault(LegFault::ZeroOraclePrice))?;
-    let least =
-        scale_div_rounded(BOLE_MIN_LEG_NTL, scale, px, true).ok_or(BoleMathError::Overflow)?;
-    if held <= wei_to_shares(amount, index, false)? {
-        return Ok(amount);
-    }
-    let left = held.saturating_sub(wei_to_shares(amount, index, true)?);
-    if shares_to_wei_floor(left, index)? >= least {
-        return Ok(amount);
-    }
-    let spare = held.saturating_sub(wei_to_shares(least, index, true)?);
-    Ok(shares_to_wei_floor(spare, index)?)
+    let least = least_amount(reserve, token, tokens)?;
+    leave_least(held, index, amount, least)
 }
 
 struct Plan {

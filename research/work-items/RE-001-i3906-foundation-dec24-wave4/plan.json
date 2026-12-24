@@ -1,0 +1,17 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w4-",
+ "cases": [
+  {
+   "name": "recent_set_insert",
+   "symbol": "Recent.*insert|probe5drive",
+   "component": "consensus",
+   "dependency": null,
+   "label": "Consensus bounded insertion-order set of 32-byte keys, insert over L1Map",
+   "starts": [
+    "0x2cad330"
+   ]
+  }
+ ]
+}
