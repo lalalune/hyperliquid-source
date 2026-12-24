@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-zstd-ptrtables-64d9ea0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "zstd-sys 2.0.13+zstd.1.5.6 function-pointer data: 9 .data.rel.ro input sections in link order (0x64d9ea0, 696 B)",
+   "section": ".data.rel.ro",
+   "address": 105750176,
+   "size": 696,
+   "target_body_sha256": "030dd256c2a1dda892b0e57157ec52f9ae5fd1e054d0c66380fae1cb6c09c477",
+   "source": {
+    "path": "research/work-items/RE-002-node115-zstd-pointer-tables/compiled.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 696,
+    "body_sha256": "030dd256c2a1dda892b0e57157ec52f9ae5fd1e054d0c66380fae1cb6c09c477"
+   },
+   "source_kind": "GCC 13.3 zstd-sys 2.0.13+zstd.1.5.6 object .data.rel.ro input sections (RE-002-node115-zstd-source-link build), zero alignment fill",
+   "boundary_basis": "Contiguous run of complete source input sections (blockCompressor, rowBasedBlockCompressors, getAllMatchesFns, legacy v02-v06 HUF decompress tables, v07 defaultCustomMem) with fill below each section alignment; every non-null slot is an R_X86_64_RELATIVE in .rela.dyn whose addend is the source relocation target at its placement (placements from RE-002-node115-zstd-source-link, solved against #115); null slots and fill carry no relocation",
+   "evidence": "research/work-items/RE-002-node115-zstd-pointer-tables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-zstd-pointer-tables/records.json",
+    "pointer": [
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
