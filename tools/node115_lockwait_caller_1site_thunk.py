@@ -108,11 +108,90 @@ def parse_eh_frame(node):
     return fdes
 
 
-STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+_INSN_RE = re.compile(
+    r" ([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2}) *\t"
+    r"([a-z][a-z0-9]*)(?: +.*)?\Z")
+_CONT_RE = re.compile(
+    r" ([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) \Z")
+_LABEL_RE = re.compile(r"([0-9a-f]+) <.+>:\Z")
 
 
 def strict_lines(text):
-    return [l for l in text.splitlines() if STRICT_RE.match(l)]
+    if type(text) is not str:
+        raise ValueError("objdump text must be exact str")
+    out = []
+    last_addr = 0
+    prev_end = None
+    prev_full = False
+    banner = 0
+    label_addr = None
+    lines = text.split("\n")
+    if lines and not lines[-1]:
+        lines.pop()
+    for line in lines:
+        if not line:
+            if out:
+                raise ValueError(
+                    "objdump blank line after first instruction")
+            continue
+        if not out:
+            if banner == 0 and line.endswith(
+                    ":     file format elf64-x86-64"):
+                banner = 1
+                continue
+            if banner <= 1 and re.match(
+                    r"Disassembly of section \S+:\Z", line):
+                banner = 2
+                continue
+            if banner <= 2:
+                label = _LABEL_RE.match(line)
+                if label:
+                    banner = 3
+                    label_addr = int(label.group(1), 16)
+                    continue
+        cont = _CONT_RE.match(line)
+        if cont:
+            if len(cont.group(1)) > 1 \
+                    and cont.group(1).startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
+            addr = int(cont.group(1), 16)
+            size = len(cont.group(2).split(" "))
+            if not prev_full or addr != prev_end or size > 7:
+                raise ValueError(
+                    "objdump continuation line does not continue "
+                    "the preceding instruction: %r" % line)
+            last_addr = addr
+            prev_end = addr + size
+            prev_full = size == 7
+            continue
+        insn = _INSN_RE.match(line)
+        if not insn:
+            raise ValueError(
+                "not a strict objdump instruction line: %r" % line)
+        if len(insn.group(1)) > 1 and insn.group(1).startswith("0"):
+            raise ValueError(
+                "instruction address is not canonical: %r" % line)
+        addr = int(insn.group(1), 16)
+        size = len(insn.group(2).split(" "))
+        if size > 7:
+            raise ValueError(
+                "not a strict objdump instruction line: %r" % line)
+        if not out and label_addr is not None and addr != label_addr:
+            raise ValueError(
+                "objdump label address %#x does not match "
+                "first instruction %#x" % (label_addr, addr))
+        if addr <= last_addr:
+            raise ValueError("objdump addresses are not increasing")
+        if prev_end is not None and addr < prev_end:
+            raise ValueError(
+                "objdump address inside preceding instruction: "
+                "%#x before %#x" % (addr, prev_end))
+        last_addr = addr
+        prev_end = addr + size
+        prev_full = size == 7
+        out.append(line)
+    return out
 
 
 def addr_of(line):
@@ -408,7 +487,15 @@ def main():
           hexb == node[toff(START):toff(END)])
     objdump = read(os.path.join(
         PACKET, "lockwait_caller_1site_thunk.objdump.txt")).decode()
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines 213", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for f in FAILURES:
+            print(" - " + f)
+        sys.exit(1)
     check("strict lines 213", len(lines) == 213, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
