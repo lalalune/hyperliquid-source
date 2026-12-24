@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-chain-spec-fork-queries",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".text._ZN4core3ptr94drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$chain_spec_fork_queries..types..Hardfork$GT$$GT$E#1": "0x4234150",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks25is_berlin_active_at_blockE#1": "0x4523b40",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks25is_london_active_at_blockE#1": "0x4523c70",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks27is_istanbul_active_at_blockE#1": "0x4523da0",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks28is_byzantium_active_at_blockE#1": "0x4523ed0",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks28is_homestead_active_at_blockE#1": "0x4524000",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks28is_tangerine_active_at_blockE#1": "0x4524390",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks29is_petersburg_active_at_blockE#1": "0x4524130",
+    "_ZN23chain_spec_fork_queries5types17EthereumHardforks34is_spurious_dragon_active_at_blockE#1": "0x4524260",
+    "_ZN3fee24calc_next_block_base_feeE#1": "0x64df860",
+    "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1": "0x35bdb30",
+    "_rjem_sdallocx#1": "0x64df4a0",
+    "literal#1": "0x45a5c5",
+    "literal#2": "0x45a5c0",
+    "literal#3": "0x45a5ba",
+    "literal#4": "0x45a5b4",
+    "literal#5": "0x459b98",
+    "literal#6": "0x45a5af",
+    "memcmp#1": "0x64dfb50"
+  },
+  "callee_facts": {
+    "memcmp": "memcmp",
+    "_rjem_sdallocx": "0x635de30",
+    "calc_next_block_base_fee": "0x143e6d0",
+    "_Unwind_Resume": "0x63f0a50",
+    "drop_in_place$LT$alloc..boxed..Box$LT$dyn": "0x4234150",
+    "panic_in_cleanup": "0x1680cab",
+    "btree6search": "0x35bdb30",
+    "is_london_active_at_block": "0x4523c70",
+    "is_berlin_active_at_block": "0x4523b40",
+    "is_istanbul_active_at_block": "0x4523da0",
+    "is_petersburg_active_at_block": "0x4524130",
+    "is_byzantium_active_at_block": "0x4523ed0",
+    "is_spurious_dragon_active_at_block": "0x4524260",
+    "is_tangerine_active_at_block": "0x4524390",
+    "is_homestead_active_at_block": "0x4524000",
+    "literal#1": "Amsterdam",
+    "literal#2": "Osaka",
+    "literal#3": "Prague",
+    "literal#4": "Cancun",
+    "literal#5": "Shanghai",
+    "literal#6": "Paris"
+  },
+  "records": [
+    {
+      "id": "node115-chain-spec-next-base-fee-41f9d50",
+      "label": "EthChainSpec::next_block_base_fee for ChainSpec (0x41f9d50)",
+      "component": "evm",
+      "dependency": "vendored-crates",
+      "start": 69180752,
+      "end": 69181607,
+      "source_offset": 0,
+      "target_body_sha256": "7b41765c5656573c116dcaf0c16964bb9d9740b11780afc48c97d34282ceb3a6",
+      "source_body_sha256": "9b80a97827d5221072caa5682170d94b1b4da7cc343586dbaa8728dbc2404942",
+      "relocations": [
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp#1"
+        },
+        {
+          "offset": 527,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN3fee24calc_next_block_base_feeE#1"
+        },
+        {
+          "offset": 813,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 821,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 837,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr94drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$chain_spec_fork_queries..types..Hardfork$GT$$GT$E#1"
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 851,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 855,
+        "raw_equal_bytes": 824,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 823,
+        "equal_non_relocation_bytes": 823,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          321,
+          322,
+          323,
+          324,
+          527,
+          528,
+          529,
+          530,
+          734,
+          735,
+          736,
+          737,
+          813,
+          814,
+          815,
+          816,
+          821,
+          822,
+          823,
+          824,
+          837,
+          838,
+          839,
+          845,
+          846,
+          847,
+          848,
+          851,
+          852,
+          853,
+          854
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-spec-id-by-time-and-block-47354f0",
+      "label": "alloy-evm spec_by_timestamp_and_block_number::<&Arc<ChainSpec>> (0x47354f0)",
+      "component": "evm",
+      "dependency": "vendored-crates",
+      "start": 74667248,
+      "end": 74668184,
+      "source_offset": 855,
+      "target_body_sha256": "177c3bfa8b352c781efc93aa2f26a9c1ae3276c8a29acf745d00ff8a6ea29224",
+      "source_body_sha256": "b6ef05dfa453b8364056c5c8934237d452665f8ecbdad5a1e61fccb07160aa18",
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#1"
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#2"
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#3"
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#4"
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#5"
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#6"
+        },
+        {
+          "offset": 479,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 787,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks25is_london_active_at_blockE#1"
+        },
+        {
+          "offset": 806,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks25is_berlin_active_at_blockE#1"
+        },
+        {
+          "offset": 825,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks27is_istanbul_active_at_blockE#1"
+        },
+        {
+          "offset": 844,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks29is_petersburg_active_at_blockE#1"
+        },
+        {
+          "offset": 863,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks28is_byzantium_active_at_blockE#1"
+        },
+        {
+          "offset": 882,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks34is_spurious_dragon_active_at_blockE#1"
+        },
+        {
+          "offset": 901,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks28is_tangerine_active_at_blockE#1"
+        },
+        {
+          "offset": 920,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN23chain_spec_fork_queries5types17EthereumHardforks28is_homestead_active_at_blockE#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 936,
+        "raw_equal_bytes": 856,
+        "relocation_bytes": 80,
+        "non_relocation_bytes": 856,
+        "equal_non_relocation_bytes": 856,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          49,
+          50,
+          51,
+          52,
+          65,
+          66,
+          67,
+          68,
+          131,
+          132,
+          133,
+          134,
+          147,
+          148,
+          149,
+          150,
+          213,
+          214,
+          215,
+          216,
+          229,
+          230,
+          231,
+          232,
+          295,
+          296,
+          297,
+          298,
+          311,
+          312,
+          313,
+          314,
+          377,
+          378,
+          379,
+          380,
+          393,
+          394,
+          395,
+          396,
+          463,
+          464,
+          465,
+          466,
+          479,
+          480,
+          481,
+          482,
+          787,
+          788,
+          789,
+          790,
+          806,
+          807,
+          808,
+          809,
+          825,
+          826,
+          827,
+          828,
+          844,
+          845,
+          846,
+          847,
+          863,
+          864,
+          865,
+          866,
+          882,
+          883,
+          884,
+          885,
+          901,
+          902,
+          903,
+          904,
+          920,
+          921,
+          922,
+          923
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

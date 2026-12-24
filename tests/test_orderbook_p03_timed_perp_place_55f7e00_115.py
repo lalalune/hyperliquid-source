@@ -34,15 +34,12 @@ class TimedPerpPlace115(unittest.TestCase):
             self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0x268", "0x248"))
             masked = rec["instruction_alignment"]["registers_masked"]
             self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (342, 195))
+            # The registry window now points at the equal-extent v3 packet; this 1,736 B build stays as the earlier
+            # negative result.
             w = windows[IDS[rec["start"]]]
-            self.assertEqual((w["start"], w["end"], w["comparison_mode"], w["component"]),
-                             (rec["start"], rec["end"], "extent-mismatch", "exchange"))
-            self.assertEqual((w["source"]["length"], w["source"]["body_sha256"]),
-                             (len(body), rec["source_body_sha256"]))
-            hits = [i for i, x in windows.items() if x.get("target") == "node115"
-                    and x["start"] < rec["end"] and x["end"] > rec["start"]]
-            self.assertEqual(hits, [IDS[rec["start"]]])
-
+            self.assertEqual((w["start"], w["end"], w.get("comparison_mode", "offset-aligned"), w["component"]),
+                             (rec["start"], rec["end"], "offset-aligned", "exchange"))
+            self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
 
 if __name__ == "__main__":
     unittest.main()

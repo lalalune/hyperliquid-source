@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-alloy-header-clone",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    "memcpy#1": "0x64df508"
+  },
+  "callee_facts": {
+    "memcpy": "memcpy"
+  },
+  "call_sites": [
+    {
+      "call_site": "0x2384b87",
+      "callee": "0x232a940"
+    },
+    {
+      "call_site": "0x5ba7416",
+      "callee": "0x5b550b0"
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-alloy-header-clone-232a940",
+      "label": "alloy_consensus::Header Clone (0x232a940)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 36874560,
+      "end": 36875877,
+      "source_offset": 0,
+      "target_body_sha256": "b0ff2e78b59b95bb472e0d3704feacd8a09dc7f3058b713f18510f07b803bad0",
+      "source_body_sha256": "9234fd5d6de4f966db2b237bf9d51bda0693bc5883a9a0e658b25d231a2b5716",
+      "relocations": [
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1317,
+        "raw_equal_bytes": 1309,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 1309,
+        "equal_non_relocation_bytes": 1309,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          211,
+          212,
+          213,
+          214,
+          961,
+          962,
+          963,
+          964
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-alloy-header-clone-5b550b0",
+      "label": "alloy_consensus::Header Clone (0x5b550b0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 95768752,
+      "end": 95770069,
+      "source_offset": 1317,
+      "target_body_sha256": "5a9b40f100e9ca3ec3ad7f4c5650ff91c9d30927bbec50d66605f26df1f53a85",
+      "source_body_sha256": "9234fd5d6de4f966db2b237bf9d51bda0693bc5883a9a0e658b25d231a2b5716",
+      "relocations": [
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1317,
+        "raw_equal_bytes": 1311,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 1309,
+        "equal_non_relocation_bytes": 1309,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          211,
+          212,
+          213,
+          961,
+          962,
+          963
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

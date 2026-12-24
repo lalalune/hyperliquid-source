@@ -245,10 +245,13 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     // The vault address is signed too, so another key signs this one.
     let vault = SignedAction { vault_address: Some([3; 20]), ..one };
     place(&mut engine, signer(&one), 1, None);
-    open_accounts(&mut engine, &[one, vault]);
+    let trigger = cancel(&[8], false);
+    let trigger = signed(&trigger, NOW);
+    open_accounts(&mut engine, &[one, vault, trigger]);
     engine.trigger_book_mut().insert(TriggerOrder {
         oid: 8,
-        user: [1; 20],
+        // Only the acting account's own trigger order refuses the block.
+        user: signer(&trigger),
         side: Side::Ask,
         limit_px: Px(1),
         sz: Sz(1),
@@ -277,11 +280,11 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     }
     .encode(ContainerMode::Map)
     .unwrap();
-    let (fast, trigger) = (cancel(&[1], true), cancel(&[8], false));
+    let fast = cancel(&[1], true);
     for (bad, reason) in [
         (signed(&order, NOW), "action 1: order is not implemented"),
         (signed(&fast, NOW), "action 1: cancel is not implemented"),
-        (signed(&trigger, NOW), "action 1: cancelling a trigger order is not implemented"),
+        (trigger, "action 1: cancelling a trigger order is not implemented"),
     ] {
         // The valid cancel before it must not take effect.
         let error = apply(&mut engine, encode_payload(NOW, &[one, bad]).unwrap()).unwrap_err();

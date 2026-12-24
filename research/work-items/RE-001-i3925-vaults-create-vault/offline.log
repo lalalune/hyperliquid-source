@@ -1,0 +1,29 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-001-i3925-vaults-create-vault/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+registry packages in Cargo.lock: 0
+    Finished `release` profile [optimized] target(s) in 17.05s
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cw1a5state5State12create_vault17h78a21fb4717ef08eE target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cv1a5state5State4with17h09e4e0174b425880E target 891 B/190 mine 891 B/190 ratio 1.000
+verified 4 windows 6273 bytes 5826 raw-equal; 5797 one-bit changes rejected
+rebuild gives the same 4 bodies
+
+# control 1: Kind::B with an 8-byte payload
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1791 B/363 ratio 0.909
+_ZN7i3925cv1a5state5State4with17h09e4e0174b425880E target 891 B/190 mine 891 B/190 ratio 1.000
+
+# control 2: check_len in the base crate root (merged into the handler's codegen unit)
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1759 B/355 ratio 0.942
+_ZN7i3925cv1a5state5State4with17h09e4e0174b425880E target 891 B/190 mine 891 B/190 ratio 1.000
+
+# control 3: the kind test inside the class 2 arm instead of before the class test
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cv1a5state5State4with17h09e4e0174b425880E target 891 B/190 mine 889 B/189 ratio 0.992
+
+# control 4: error variant 352 as a String (no payload address passed out of line)
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cv1a5state5State4with17h09e4e0174b425880E target 891 B/190 mine 787 B/176 ratio 0.716

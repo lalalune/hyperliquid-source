@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-012-i3921-pair-collector-2371da0/verify.py --rebuild --self-test   # 2026-12-24; cargo and lint output omitted
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x2371da0..0x237204c 684 B, 622 raw-equal, 64 relocation bytes, _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hf8f9e670bbd7d55fE
+symbol 0x22fe8a0 .text._ZN4core3ptr31drop_in_place$LT$pairs..Out$GT$17ha5383e34ad99dbaeE
+symbol 0x2301fb0 .text._ZN4core3ptr54drop_in_place$LT$alloc..vec..Vec$LT$pairs..Out$GT$$GT$17he13a1b70d6036367E
+symbol 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h20565aa32ac889f8E
+symbol 0x2371da0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hf8f9e670bbd7d55fE
+symbol 0x2c80a40 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he1f30a5b9975bef6E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df508 memcpy
+constants compared: 0
+PASS: 1 FDEs, 684 B compared, 622 raw-equal, 64 relocation bytes, 0 other differences
