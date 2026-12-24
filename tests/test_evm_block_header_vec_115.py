@@ -555,5 +555,59 @@ class Surrogate1245Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             t.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+def _pinned_constants_refused_0945():
+    # HEADER_TERMS rebound changed the map/array length,
+    # HEAD_FIELDS/WRITERS/NEWTYPE_NAME rebound changed field order and
+    # writer arms, NIL/WRITER_OK/tags rebound changed appended bytes and
+    # the result record, HEAD/ST_SIZE rebound changed dispatch and the
+    # accepted struct size; any name deleted crashed raw. The names
+    # could be rebound or deleted unchecked.
+    import evm_block_header_vec_115 as mod
+    names = ('HEAD', 'HEADER_TERMS', 'HEAD_FIELDS', 'WRITERS',
+             'NEWTYPE_NAME', 'NIL', 'WRITER_OK', 'ERR_TAG', 'OK_TAG',
+             'ST_SIZE')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.header_count(bytes(0x300))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.HEADER_TERMS = ()
+        try:
+            refused()
+        finally:
+            mod.HEADER_TERMS = saved['HEADER_TERMS']
+        del mod.HEAD_FIELDS
+        try:
+            refused()
+        finally:
+            mod.HEAD_FIELDS = saved['HEAD_FIELDS']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.header_count(bytes(0x300)) == 15
+    _st = bytearray(0x300)
+    _st[0] = 1
+    assert mod.header_count(bytes(_st)) == 16
+    _st[0x27c] = 2
+    assert mod.header_count(bytes(_st)) == 18
+    assert mod.NIL == 0xc0 and mod.WRITER_OK == 2
+    assert mod.OK_TAG == 0x8000000000000004
+
+
+class PinnedConstantsRefused0945(unittest.TestCase):
+    def test_pinned_constants_refused_0945(self):
+        _pinned_constants_refused_0945()
+
 if __name__ == "__main__":
     unittest.main()
