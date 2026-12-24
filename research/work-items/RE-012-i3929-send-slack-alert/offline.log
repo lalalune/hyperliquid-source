@@ -1,0 +1,34 @@
+$ python3 research/work-items/RE-012-i3929-send-slack-alert/check.py
+1 dispatch entry, 41 instruction anchors, 11 data strings, 1 locations, 4 slots, 0 table entries and 6 FDE starts match; 81 changed bytes and 4 moved slots are each reported once
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node
+    Finished `release` profile [optimized] target(s) in Ns
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib send_slack_alert
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::missing_or_non_default_trackers_are_refused_without_sleeping ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 334 filtered out; finished
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+test missing_or_non_default_trackers_are_refused_without_writing ... ok
+test configured_chains_are_refused_at_once ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # both trackers contain []
+exit=0 elapsed_ms=5017
+
+$ HOME=$H hl-node --chain Mainnet send-slack-alert 'disk full'   # both trackers contain []
+send-slack-alert: --chain Mainnet configures crit_msg_state through the public address lookup 0x1562670 and enables Slack delivery; live networking is disabled offline
+exit=4 elapsed_ms=19
+
+$ HOME=$H2 hl-node --chain Local send-slack-alert x   # no tracker files
+send-slack-alert: $H2/hl/file_mod_time_tracker/crit_msg_ignore.json is not a regular file; #115 would write a default through an unreconstructed tracker writer
+exit=4
+$ find $H2
+$H2
+$H2/hl
