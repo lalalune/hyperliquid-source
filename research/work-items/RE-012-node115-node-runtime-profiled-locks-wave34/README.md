@@ -1,5 +1,5 @@
-RE-012 node #115: six profiled RwLock users (three relocation-qualified, three unmatched same-extent candidates)
-================================================================================================================
+RE-012 node #115: eight profiled RwLock users (four relocation-qualified, three unmatched same-extent candidates, one extent mismatch)
+======================================================================================================================================
 
 | Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -9,6 +9,8 @@ RE-012 node #115: six profiled RwLock users (three relocation-qualified, three u
 | 0x4fc6ad0..0x4fc7291 | 1985 = 1985 | 427 / 428 | 12 bytes differ | equal | equal | unmatched same-extent candidate |
 | 0x4fc3dc0..0x4fc4766 | 2470 = 2470 | 494 / 494 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 | 0x4fc92c0..0x4fc999f | 1759 = 1759 | 367 / 369 | 68 bytes differ | equal | equal | unmatched same-extent candidate |
+| 0x4fc4770..0x4fc4e56 | 1770 / 1766 | 347 / 350 | 522 bytes differ (after the 4-byte shift) | differs (4-byte shift) | differs | extent-mismatch candidate (no byte credit) |
+| 0x4fc99a0..0x4fca1bb | 2075 = 2075 | 370 / 370 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 
 All numbers come from result.json, written and replayed by compare.py (offline.log).
 
@@ -91,6 +93,55 @@ All numbers come from result.json, written and replayed by compare.py (offline.l
 - Variants with the same result (not committed): key copied into a local before frame, Arc::new written inline, an
   inline Peers::relay method, a protected value of AtomicU64 words. Building frame before copying the key gives
   1734 bytes. Registered as an unmatched same-extent candidate.
+
+0x4fc4770: counted read whose operation runs on a rayon pool (partial)
+--------------------------------------------------------------------
+- Owner: node-runtime. Direct callers are the foundation lock scope 0x4f253f0 (0x4f25468, 0x4f25c36). That scope is
+  called from transport net_utils rw_lock.rs maybe_block_in_place 0x4e47060, which is called from the node-runtime
+  state publisher read counter 0x5648400 (call sites found by scanning .text for direct calls).
+- Lock layout: the counted lock of 0x4fcac10 (counted.rs CLock: RwLock at +0x6a8, tracking at +0x28, sample flag
+  +0x6a0, call counter profile +0xb20, enabled flag +0xb40) over a 0x470-byte value whose record pointer is at +0x450.
+  Closure environment: &lock, &owner, &site. The owner holds a rayon ThreadPool (Arc<Registry>) at +0xb48.
+- Observed operation: rayon_core Registry::in_worker inlined (WORKER_THREAD_STATE accessor 0x5a39880, then inline run,
+  in_worker_cross 0x59e8b20, or in_worker_cold through LocalKey::with 0x4f09eb0 on LOCK_LATCH 0x64b7070). The op copies
+  record fields into a 0x40-byte value and calls chrono Utc::now (0x1629690) into its last 12 bytes. Then the read
+  unlock, the one-in-50 sample, the blocked-writer recorder 0x4771f70 and the call counter 0x4770c90 (sampler::finish).
+  There is no slow-read report.
+- Model (harness/src/installs.rs, real rayon-core 1.12.1 and chrono 0.4.38 with the now feature):
+  lock.counted_read(allow, &site, move |g| owner.pool.install(move || status(g.record))), with
+  Status { c, d, e: u64, ab: (f64, f64), f: DateTime<Utc>, now: DateTime<Utc> }.
+  What decides the layout, from build results: rec+0x60 is a 12-byte DateTime copied whole, so it is stored before
+  the Utc::now call as in the node. The 16-byte pair at R+0 is one (f64, f64) field declared after c, d and e: rustc
+  puts it first in the layout, and the declaration order gives the node's store order and its SSE domains. The owner's
+  leading words are atomics (not Freeze), so the pool pointer is reloaded in each tracking branch as in the node.
+- Result (result.json entry 6): 1770 against 1766 bytes, 347 of 350 instructions aligned equal, all 38 relocation fields
+  bound, augmentation equal. The one difference is the record test after the unlock: the node computes
+  setne al (tracking present) ; test r13b, al ; je, and the model computes sete al ; xor r13b, 1 ; or r13b, al ; jne.
+  CFI and LSDA differ only through the 4-byte shift.
+- The counted read is shared with 0x4fc99a0, which matches exactly with this tracking-first let chain, so the source
+  stays as it is. Other spellings of the test tried for 0x4fc4770 do not reach the node form either (none committed):
+  blocked-first let chain (two branches), tuple match, Option::zip, nested if, a separate inline helper,
+  &self.tracking, is_some with unwrap_or_default, non-short-circuit &. The form follows the surrounding code
+  (inlining or codegen unit), not the spelling. The next step is the codegen-unit simulator.
+
+0x4fc99a0: counted read through the out-of-line Registry::in_worker 0x59ed8f0
+---------------------------------------------------------------------------
+- Owner: node-runtime. Direct callers are the foundation lock scope 0x4f2a840 (0x4f2a8b8, 0x4f2b086). That scope is
+  called from transport net_utils rw_lock.rs maybe_block_in_place 0x4e45700, which is called from the node-runtime
+  replay read counter 0x5647da0 (callers.py in offline.log).
+- Same counted lock and counted_read as 0x4fc4770 over the same 0x470-byte value. Closure environment: &lock, &owner,
+  &claim, &kind, &site. The operation runs through 0x59ed8f0, the Registry::in_worker instance that has the operation
+  inlined (owners table: node-runtime, node/src/node.rs:1023). It is called with (sret, owner pool registry =
+  [owner+0xb48] + 0x80, &{claim, kind, &value}) and returns a 0x58-byte value. Its two owned byte buffers are dropped
+  by 0x4f2fdd0 on the unwind paths of the read unlock.
+- Model (harness/src/installs.rs r_4fc99a0): lock.counted_read(allow, &site, move |g| counted::install(&owner.pool[16],
+  move || sign(claim, kind, g))), with the inline(never) install stand-in of 0x4fcac10 bound here to 0x59ed8f0 and
+  Signed { a: Vec<u8>, b: Vec<u8>, n: u64, h: [u8; 32] }. The operation itself (sign) is a stand-in inside install,
+  so it is not compared. The field types after the two buffers are not established (only their 0x28-byte size).
+- Result (result.json entry 7): 2075 = 2075 bytes, 370 of 370 instructions equal, 0 bytes differ outside relocation
+  fields, CFI, LSDA and augmentation equal, 36 of 36 relocation fields bound (rayon stand-in 0x59ed8f0, drop
+  0x4f2fdd0, parking_lot, Timespec, sampler sample_one_in / record / finish 0x4770c90, panic_in_cleanup,
+  _Unwind_Resume). Registered as a relocation-qualified window.
 
 0x4fcac10: profiled RwLock writer with call counter
 ---------------------------------------------------

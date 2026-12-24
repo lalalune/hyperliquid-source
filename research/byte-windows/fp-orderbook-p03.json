@@ -1621,6 +1621,26 @@
     "length": 2243,
     "body_sha256": "d5208514ff18f0f16172b8fc1c60bfaea25039edd3f460efb2b696cadfc31709"
    }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-spot-register-55c4cc0",
+   "target": "node115",
+   "component": "assets",
+   "label": "Assets: register a spot pair, exchange layout A (deploy admission for a base token with spots, else validator, zero user or token deployer check; pair registration, non-zero price or rollback, book creation, gas debit, burn and event); unmatched same-extent candidate, partial, unequal extent: build 2166 B vs 2148 B, 233 of 409 instructions equal with registers masked (0x55c4cc0, l1/src/spot_meta.rs)",
+   "start": 89935040,
+   "end": 89937188,
+   "target_body_sha256": "d4fc8c8be7163c40e7761b0cb7be6e8dd94c539211f5adbf5ad29d2b4fa1f205",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete 115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from the linked harness executable (cargo release, ThinLTO, l1 at 256 codegen units), unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-004-node115-spot-register-55c4cc0/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-004-node115-spot-register-55c4cc0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2166,
+    "body_sha256": "0c96c0a83f4f541363fb77f37c03e78f9872b639d0c84cc9d305d22fb67edb0f"
+   }
   }
  ]
 }

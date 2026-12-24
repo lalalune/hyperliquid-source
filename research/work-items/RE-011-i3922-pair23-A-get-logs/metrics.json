@@ -1,0 +1,40 @@
+{
+  "additional_scan_cases": 36,
+  "artifact": "artifacts/node/115/hl-node",
+  "base": "979e2fa219541d989738686f494d3d5c00d0d557",
+  "candidate": {
+    "src/evm-rpc/src/handlers.rs": "4fdc08cf0e4231769ca8b6155bcc7d9514205707e9fcf33d0f1371b11fbe46d8",
+    "src/evm-rpc/tests/get_logs_scan_115.rs": "019ea8520690bc872cc01a36c43b6b1fdcc479dcab261999ac2113a57825f9ce"
+  },
+  "digest": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "identity_claim": false,
+  "inputs": {
+    "research/work-items/RE-011-i3922-get-logs-limits/emulate.py": "93ec3ac9578338286a719f8b26e08fd48510fb96bb42741db9cbe755f50b761c",
+    "research/work-items/RE-011-i3922-get-logs-scan/scan.py": "4bbd2c2ddb3fb29a2b8d039eb28dc4ef80aad1ae226d172819bcacf63d16a637",
+    "research/work-items/RE-011-i3922-get-logs-scan/scan_vectors.jsonl": "eca8bf8da049dac409afd1c4def557384622c36f6b1525fe4a4dd398518464b1",
+    "src/evm-rpc/Cargo.lock": "a3430eee736239998307835ce6a064049e66dd95c043b2d4eb0aaf67d417ec80",
+    "src/evm-rpc/Cargo.toml": "1fff3e1db3396b2d4244f6ef5f663afd6efced3e52e2eb3496a49235f1df33e5",
+    "tools/x86_115.py": "f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92"
+  },
+  "masks": [],
+  "original_scan_cases": 34,
+  "passed": {
+    "additional_scan_cases": 36,
+    "cargo_tests": 25,
+    "original_scan_cases": 32,
+    "slot_text_tests": 4
+  },
+  "perturbed_instruction_counts": {
+    "0x16c01d4": 2,
+    "0x2a2db99": 10,
+    "0x2a2e616": 8
+  },
+  "prior": {
+    "src/evm-rpc/src/handlers.rs": "c854037d4f467d9031e31dc28fb3d9c91754a05d682675f5c48df3732494ca23",
+    "src/evm-rpc/tests/get_logs_scan_115.rs": "94925e93c9bbf5a41d36434d8086f2a991cb08d89c8e7dfe93e5fed3479c7c5b"
+  },
+  "unmodeled": [
+    "terminator-row-ends-chunk",
+    "store-pending"
+  ]
+}

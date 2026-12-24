@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-deposit-core/verify.py --build   (cargo diagnostics on stderr not kept)
+BUILD: {"harness": {"bound": 9, "functions": 23, "name": "research/work-items/RE-001-i3925-vaults-deposit-core-match/harness/Cargo.toml", "new_equal": 274, "new_windows": 276, "note": "", "seconds": 0}, "totals": {"padding": {"fde_bytes": 84, "lsda_bytes": 21, "windows": 1}}}
+CHECK PASS: 1 rows recheck against #115: {"padding": {"fde_bytes": 84, "lsda_bytes": 21, "windows": 1}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-deposit-core/verify.py
+CHECK PASS: 1 rows recheck against #115: {"padding": {"fde_bytes": 84, "lsda_bytes": 21, "windows": 1}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-deposit-core/detail.py
+target   cfa 68 B 0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203e7070e38410e30420e28420e20420e18420e10410e08410eb0020000
+compiled cfa 72 B 0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203e7070e38410e30420e28420e20420e18420e10410e08410eb002000000000000
+cfa equal after trimming trailing DW_CFA_nop: True
+cie equal: True 32 B
+lsda equal: True 21 B
+personality equal: True | range equal: True
+registry import 0x44ae810: padding research/work-items/RE-002-i11364-unwind-sweep-vaults-deposit-core/results.tsv

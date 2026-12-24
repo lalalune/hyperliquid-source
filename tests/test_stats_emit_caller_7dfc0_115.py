@@ -396,6 +396,42 @@ def test_sentinel_marker_nodes_are_not_released():
     assert calls["refresh"] == [n1.subobject]
 
 
+def test_native_operand_widths():
+    # 0x60d530f/0x60d5316 test 32-bit %eax; bool is refused.
+    assert mutex_unlock(1 << 32) is None
+    assert mutex_unlock((1 << 32) + 0x10) is None
+    assert mutex_unlock((1 << 32) + 0x6E) is None
+    try:
+        mutex_unlock(False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool status must raise ValueError")
+
+    # 0x5d911f0: lock xadd %eax,0x38(%rdi) operates at 32-bit width.
+    freed = []
+    rel = VersionRelease(teardown=lambda n: freed.append(n))
+    n = VersionNode(refcount=(1 << 32) + 1)
+    assert rel(n) == 1
+    assert n.refcount == 0 and freed == [n]
+    n_wrap = VersionNode(refcount=-0x80000000)
+    assert rel(n_wrap) == 0
+    assert n_wrap.refcount == 0x7FFFFFFF
+
+    # 0x5d7e010 (skip_flag), 0x5d7e0b9/0x5d7e29c (cur.flag), 0x5d7e328
+    # (malloc_flag) test only the low byte; 0x5d7e099 compares 32-bit marker.
+    n_flag = VersionNode(marker=(1 << 32) + SENTINEL, flag=0x100,
+                         subobject=object(), produce_obj=object())
+    obj = new_obj(skip_flag=0x100, malloc_flag=0x100)
+    obj["versions_chain"]["head"] = _chain([n_flag])
+    malloc_ran = []
+    _runner, calls, _freed = _run(obj, {"malloc_hook": lambda d: malloc_ran.append(d)})
+    assert calls["acquire"] != []       # skip_flag low byte is 0 -> did not skip
+    assert calls["refresh"] == []       # cur.flag low byte is 0 -> skipped node
+    assert calls["release"] == []       # marker low dword is SENTINEL -> no release
+    assert malloc_ran == []             # malloc_flag low byte is 0 -> no malloc hook
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_") and callable(v)]
 

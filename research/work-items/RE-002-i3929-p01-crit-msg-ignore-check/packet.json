@@ -1,0 +1,20 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i3929-p01ic-",
+ "owners": [
+  {
+   "first_crate": "base",
+   "crate": "base crit-msg ignore check (first-party; function name inferred)",
+   "license": "MIT",
+   "dependency": null,
+   "symbol": "is_ignored"
+  }
+ ],
+ "notes": {
+  "0x1507f10": "base crit-msg ignore check: ignores.iter().any(|ig| now < ig.until && ig.required_matches.iter().all(|m| msg.contains(m))) over &[Ignore]; reached through GOT slot 0x64e0af8 from the critical-message logger 0x1509b70 (name inferred)"
+ },
+ "only": [
+  "0x1507f10"
+ ]
+}

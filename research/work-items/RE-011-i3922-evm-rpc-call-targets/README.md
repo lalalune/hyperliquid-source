@@ -12,7 +12,7 @@
 ## Method
 
 The counted set is every row of the [evm-rpc function inventory](../RE-011-i3922-evm-rpc-function-inventory/README.md)
-in sets A, B and C (200 functions, 306,337 B on main `f0f08db722`). Rows marked `library` or `open` are not counted.
+in sets A, B and C (200 functions, 306,337 B on main `715cf532a4`). Rows marked `library` or `open` are not counted.
 The scripts are those of the
 [serialization call-target packet](../RE-005-node115-serialization-call-target-closure/README.md); only the
 inventory path, its column names, the set filter and the counted label are changed.
@@ -32,19 +32,19 @@ only caller of a target, move a target by one byte, drop one GOT slot) are each 
 ## Result
 
 - 4,704 call, jump, `lea` and GOT edges (2,156 call, 33 jmp, 201 lea, 2,314 got); 668 distinct targets.
-- 104 targets are counted evm-rpc functions (90,576 B). 538 (291,388 B) have a registered window of some
-  component. **26 targets (80,463 B) have no window.**
+- 104 targets are counted evm-rpc functions (90,576 B). 539 (291,687 B) have a registered window of some
+  component. **25 targets (80,164 B) have no window.**
 - `.got`: 137 slots at 2,608 sites. 129 slots are `R_X86_64_RELATIVE` to a function start; 3 are
   `R_X86_64_GLOB_DAT` imports from glibc (`bcmp`, `memcpy`, `memmove`); 5 are `R_X86_64_RELATIVE` to data
   (`0x64040c0`, `0x64040e8`, `0x64f06c0`, `0x64ffe90`, `0x6500090`; listed in [got.tsv](got.tsv), not examined here).
-- Of the 26 unregistered targets, 11 (40,611 B) are `library` rows and 1 (640 B, 0x16e5ba0, a base
+- Of the 25 unregistered targets, 10 (40,312 B) are `library` rows and 1 (640 B, 0x16e5ba0, a base
   FileModTimeTracker instance) is an `open` row of the inventory (reached only from evm-rpc, owned by a published
   crate or left to foundation). Two former `open` rows (3,681 B) are now counted typed-callee rows. The other 14 (39,212 B) also have
   callers outside evm-rpc, so the inventory does not list them. The largest are `0x2962aa0` (19,117 B, RE-001
   owner lead `evm`) and `0x1e26230` (11,373 B, serde_json). Since `fffb7793dd`, main registered `0x26e6df0`
   (alloy-request-readers, foundation/vendored-crates, which fits the lead below) and `0x2f1cec0` (p14 jsonrpsee batch,
   foundation/vendored-crates).
-- At the catalogue of `f0f08db722`, two registered targets are not equal outside relocations: `0x298d2f0` and
+- At the catalogue of `715cf532a4`, two registered targets are not equal outside relocations: `0x298d2f0` and
   `0x298e150` (differs), both `foundation/vendored-crates`.
 
 ## Function pointers in referenced data (vtables)
@@ -55,16 +55,17 @@ functions that lands in `.data.rel.ro`. When a registered data window covers the
 [vtable-gaps.tsv](vtable-gaps.tsv), and only the 8-byte slot at the destination itself is examined. A slot whose
 addend is a function start is a code pointer ([vtable-targets.tsv](vtable-targets.tsv)).
 
-- 193 distinct `.data.rel.ro` destinations; 65 are covered by a data window, **128 are not**.
-- 169 objects or slots examined: 54 code-pointer slots with 40 distinct targets (18 counted, 22 registered), all
-  compared at `c6bc81c9bb` (18 raw-equal, 22 equal outside relocations); 120 slots point into `.rodata`.
-- Limit: for the 128 uncovered destinations the rest of the object is not examined, so code pointers at later
+- 193 distinct `.data.rel.ro` destinations; 72 are covered by a data window, **121 are not** (7 closed by
+  [RE-011-i3922-evm-rpc-relro](../RE-011-i3922-evm-rpc-relro/README.md)).
+- 176 objects or slots examined: 61 code-pointer slots with 41 distinct targets (18 counted, 23 registered), all
+  compared at `715cf532a4` (19 raw-equal, 22 equal outside relocations); 120 slots point into `.rodata`.
+- Limit: for the 121 uncovered destinations the rest of the object is not examined, so code pointers at later
   slots of those vtables are not listed. They become visible as data windows are registered.
 
 ## What this means for the gate
 
-Observation: closing the call destinations of evm-rpc needs windows for those 26 targets (or a recorded reason why
-each is outside the scope of the component) and real matches for the three not-equal registered targets, plus data windows for the 128 `.data.rel.ro` destinations that have none.
+Observation: closing the call destinations of evm-rpc needs windows for those 25 targets (or a recorded reason why
+each is outside the scope of the component) and real matches for the three not-equal registered targets, plus data windows for the 121 `.data.rel.ro` destinations that have none.
 Inference: most of them are dependency code (serde_json, jsonrpsee, std, alloc, http, tokio, keccak-asm) that
 should be registered with a `dependency` tag under the component that owns it, not counted as evm-rpc.
 

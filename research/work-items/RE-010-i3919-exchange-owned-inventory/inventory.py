@@ -205,7 +205,7 @@ def build():
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-type",
                      registered or ("dependency " + tagged if tagged else "uncompared"), "", "", "",
                      rule + ": " + evidence])
-    for start, evidence in derived_visitors(code, data, incoming, set(proved_owners()) - set(windows)).items():
+    for start, evidence in derived_visitors(code, data, incoming, set(proved_owners())).items():
         if start in owned or start in windows:
             continue
         owned.add(start)

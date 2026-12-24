@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-node-runtime-option-permit-drop-2ac0f60",
+   "target": "node115",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<connections Permit>: <Permit as Drop>::drop (0x4fb52e0) then the Arc release (drop_slow 0x5a8e3c0) (0x2ac0f60) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 44830560,
+   "end": 44830640,
+   "target_body_sha256": "44b9bd761d3feccc2e2d3e6c8f6ac0371facb925b8afcb3eb838c973fe3bc8c2",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-option-permit-drop-2ac0f60/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-option-permit-drop-2ac0f60/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "cb41bafef3d9bcdebf85cdf42087d61d50a3c745372b23482f6cbafa642d040b"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-option-permit-drop-2ac0f60/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

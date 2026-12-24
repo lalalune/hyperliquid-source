@@ -74,8 +74,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
         with (PACKET / "candidates.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         proved = [r for r in rows if r["proved_owner"]]
-        self.assertEqual(len(proved), 12)
-        self.assertEqual(sum(int(r["bytes"]) for r in proved), 89333)
+        self.assertEqual(len(proved), 11)
+        self.assertEqual(sum(int(r["bytes"]) for r in proved), 72090)
         self.assertTrue(all(not r["proved_owner"].startswith("component:exchange ") for r in proved))
 
     def test_next_element_specializations(self):
@@ -112,8 +112,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
         rows = [r for r in self.rows if r["state"] == "owned-domain-message"]
         self.assertEqual(sorted(r["start"] for r in rows),
                          ["0x2c5be90", "0x3c098e0", "0x3c0a790", "0x448d7b0", "0x448df70", "0x448e3b0", "0x448e890",
-                          "0x448ec10", "0x4492f10", "0x55d46f0", "0x55d5540"])
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 18712)
+                          "0x448ec10", "0x55d46f0", "0x55d5540"])
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 17895)
         for row in rows:
             evidence = row["type_owner_evidence"].lower()
             self.assertTrue(any(w in evidence for w in ("question", "outcome", "template")), row["start"])
@@ -122,8 +122,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
 
     def test_caller_evidence_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-caller-evidence"]
-        self.assertEqual(len(rows), 131)
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 264528)
+        self.assertEqual(len(rows), 111)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 238235)
         for row in rows:
             self.assertEqual(row["registry"], "uncompared", row["start"])
             self.assertTrue(row["type_owner_evidence"].startswith("caller-evidence: "), row["start"])
@@ -140,7 +140,7 @@ class ExchangeOwnedInventory(unittest.TestCase):
         self.assertEqual(state["0x52a7fc0"], "owned-reviewed-window")
         self.assertEqual(set(decision.values()), {"dependency-generic", "other-component", "closure-of-caller"})
         generic = [r for r in left if r["decision"] == "dependency-generic"]
-        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (65, 59976))
+        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (52, 47231))
 
     def test_open_rows_by_callers(self):
         rows = [r for r in self.rows if r["state"] == "owned-open-callers"]
@@ -199,7 +199,7 @@ class ExchangeOwnedInventory(unittest.TestCase):
         with (PACKET / "candidates.tsv").open() as f:
             listed |= {r["start"] for r in csv.DictReader(f, delimiter="\t")}
         owned = {r["start"] for r in self.rows if r["state"].startswith("owned")}
-        self.assertEqual(len(rows), 140)
+        self.assertEqual(len(rows), 123)
         for row in rows:
             self.assertNotIn(row["start"], listed)
             self.assertTrue(set(row["owned_callees"].split()) <= owned, row["start"])
@@ -209,7 +209,7 @@ class ExchangeOwnedInventory(unittest.TestCase):
         for start in ("0x5561980", "0x55650b0", "0x2c28f20"):
             self.assertEqual(decision[start], "action-dispatch")
         left = [r for r in rows if r["decision"] == "open"]
-        self.assertEqual((len(left), sum(int(r["bytes"]) for r in left)), (51, 176743))
+        self.assertEqual((len(left), sum(int(r["bytes"]) for r in left)), (43, 165251))
 
     def test_boundary_own_evidence_rule(self):
         with (PACKET / "boundary.tsv").open() as f:
@@ -230,14 +230,14 @@ class ExchangeOwnedInventory(unittest.TestCase):
 
     def test_progress_denominator(self):
         owned = [r for r in self.rows if r["state"].startswith("owned")]
-        self.assertEqual((len(owned), sum(int(r["bytes"]) for r in owned)), (1337, 3108103))
+        self.assertEqual((len(owned), sum(int(r["bytes"]) for r in owned)), (1337, 3104028))
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["exchange"]
         self.assertEqual(row["total_function_windows"], len(owned))
         self.assertFalse(row["gates"]["identity"])
         patterns, _ = self.mod.component_rules()
         with (PACKET / "boundary.tsv").open() as f:
             left = [r for r in csv.DictReader(f, delimiter=chr(9)) if r["decision"] == "open"]
-        self.assertEqual(len(left), 51)
+        self.assertEqual(len(left), 43)
         where = self.mod.locations()
         for start, whole, _, data in self.mod.scan([int(r["start"], 16) for r in left]):
             self.assertTrue(whole)

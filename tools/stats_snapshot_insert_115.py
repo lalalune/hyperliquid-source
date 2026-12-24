@@ -200,7 +200,14 @@ def parse_decimal(text):
         i += 1
     if i == start:
         raise ValueError("invalid_argument: no digits in %r" % text)
-    value = int(text[start:i])
+    # 0x61d15e7 (__isoc23_strtoull): strip leading zeros before converting
+    # so arbitrary-length zero-padded inputs parse cleanly and oversized
+    # magnitudes raise OverflowError (ERANGE) instead of Python's
+    # int_max_str_digits ValueError.
+    digits = text[start:i].lstrip("0") or "0"
+    if len(digits) > 20:
+        raise OverflowError("out_of_range: %r" % text)
+    value = int(digits)
     if value > MAX_U64:
         raise OverflowError("out_of_range: %r" % text)
     if i < len(text):
@@ -290,7 +297,8 @@ class SnapshotNode:
         return self.flag
 
     def slot4_bound(self):
-        return self.fields["bound"]
+        # bound_getter.txt / slot4_a.txt: mov 0x8(%rdi),%rax; ret (u64)
+        return _qword(_field(self.fields, "bound"))
 
     def slot5(self):
         return -1
@@ -458,15 +466,15 @@ def wrapper_refresh(node, source_bound, entries):
     """Type B slot 3 (0x606f920): insert(node, 1+*(node+0x8),
     *(node+0x18))."""
     # 1 + *(node+0x8) wraps at qword width.
-    return insert(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
-                  node.fields["upper"], source_bound, entries)
+    return insert(node, (1 + _qword(_field(node.fields, "bound"))) & MAX_U64,
+                  _qword(_field(node.fields, "upper")), source_bound, entries)
 
 
 def slot3_a_refresh(node, lower, upper, source_tree):
     """Type A slot 3 (0x606c6b0): node_init(node, 1+*(node+0x8),
     *(node+0x18))."""
-    return node_init(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
-                     node.fields["upper"], source_tree)
+    return node_init(node, (1 + _qword(_field(node.fields, "bound"))) & MAX_U64,
+                     _qword(_field(node.fields, "upper")), source_tree)
 
 
 def caller_build(owner, source, lower, upper, slot, source_tree=None,

@@ -269,7 +269,8 @@ class ThreadSeed:
         cmovs subtracts 0x7fffffff only when the 32-bit add sets SF
         (bit 31 set, i.e. r > 0x7fffffff), leaving 0x7fffffff unchanged.
         """
-        x = (self.state & 0xFFFFFFFF) * PARK_MILLER_MULT
+        cur = _exact_int(self.state, "thread seed state", 0xFFFFFFFF)
+        x = cur * PARK_MILLER_MULT
         r = ((x & PARK_MILLER_MOD) + (x >> 31)) & 0xFFFFFFFF
         if r & 0x80000000:
             r = (r - PARK_MILLER_MOD) & 0xFFFFFFFF
@@ -474,11 +475,15 @@ class StatisticsImpl:
     def get_and_reset_ticker(self, ticker_id):
         """Slot 0xc0 (0x6070c50): locked sum + zero; reset the chain."""
         tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
+        bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
         delegate = self._delegate()
         total = 0
+        # 0x6070c9c..0x6070cb5: mov 0x68(%r12),%ecx; shl %cl,%rax; cmp %rax,%rdx; jb
+        limit = min(len(self.shards), 1 << (bits & 63))
         self._lock()
         try:
-            for shard in self.shards:
+            for idx in range(limit):
+                shard = self.shards[idx]
                 total = (total + shard.tickers[tid]) & MASK64
                 shard.tickers[tid] = 0
         finally:
@@ -506,14 +511,17 @@ class StatisticsImpl:
     # -- slot 0xe0: reset -------------------------------------------
     def reset(self):
         """Slot 0xe0 (0x6070b30): locked zero + re-init; Status OK."""
+        bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
+        # 0x6070bb7..0x6070bd0: mov 0x68(%r12),%ecx; shl %cl,%rax; cmp %rax,%rbx; jb
+        limit = min(len(self.shards), 1 << (bits & 63))
         out = Status(0)
         self._lock()
         try:
             for ticker_id in range(TICKER_COUNT):
                 self._set_core(ticker_id, 0)
             for hist_id in range(HISTOGRAM_COUNT):
-                for shard in self.shards:
-                    shard.histograms[hist_id].locked_init()
+                for idx in range(limit):
+                    self.shards[idx].histograms[hist_id].locked_init()
         finally:
             self._unlock()
         return out
