@@ -37,11 +37,19 @@ class CatalogueWriteTargetTests(unittest.TestCase):
             hard = outside / 'hard.txt'
             hard.write_text('hard-pinned\n')
             os.link(hard, root / 'docs.md')
-            generated = {'README.md': 'generated\n', 'docs.md': 'generated\n'}
+            # Each spelling alone, so neither refusal can mask the other:
+            # the symlink case must fail on README.md with docs.md absent
+            # from the generated set, and the hardlink case must fail on
+            # docs.md with the symlink removed.
             for argv in ((), ('--check',)):
-                with self.subTest(argv=argv), \
+                with self.subTest(spelling='symlink', argv=argv), \
                         self.assertRaisesRegex(ValueError, 'not a plain file'):
-                    self.run_main(root, generated, *argv)
+                    self.run_main(root, {'README.md': 'generated\n'}, *argv)
+            (root / 'README.md').unlink()
+            for argv in ((), ('--check',)):
+                with self.subTest(spelling='hardlink', argv=argv), \
+                        self.assertRaisesRegex(ValueError, 'not a plain file'):
+                    self.run_main(root, {'docs.md': 'generated\n'}, *argv)
             # Neither linked file was written through, in either mode.
             self.assertEqual(linked.read_text(), 'pinned\n')
             self.assertEqual(hard.read_text(), 'hard-pinned\n')
