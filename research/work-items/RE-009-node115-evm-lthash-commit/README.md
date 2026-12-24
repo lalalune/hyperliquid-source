@@ -56,6 +56,7 @@ result and the body of 0x38c2a40 are not modelled; the stub only has to be reado
 | variants/v13.rs | v12 with let rec = writer(..) and field tests on rec | 2080 | 294 |
 | variants/v14.rs | v12 with match on the result, emptiness as a guard | 2080 | 294 |
 | variants/v15.rs | v12 with match on the result, storage loop inside the arm | 2144 | 342 |
+| variants/v16.rs | main.rs with let rec = writer(..); is_empty_rec(rec): frame 0x348 and result at rsp+0x258 as in #115, but more register differences | 2144 | 220 |
 | harness/src/main.rs | v12 with the emptiness test in a by-value helper (is_empty_rec) whose bindings die before the storage loop | 2136 | 187 |
 
 ## Open differences
@@ -71,6 +72,10 @@ result and the body of 0x38c2a40 are not modelled; the stub only has to be reado
    Also tried in scratch builds, not committed and so given without numbers: a Copy result kept
    in a binding (worse), and a method on the result in the stub crate, by value or by reference
    (same size and diff count as the local helper).
+   v16 (binding the result, then moving it into the helper) gives the #115 frame (0x348), the
+   result at rsp+0x258 and balance at rsp+0x120, but more diff lines: its storage iterator sits
+   below the loop item, the reverse of #115, which follows from open difference 1 (inferred:
+   frame objects are ordered by use density, and the whole-item copy adds uses to the item).
 3. Register allocation follows from 1 and 2.
 
 ## Reproduce
