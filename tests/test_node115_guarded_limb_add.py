@@ -154,5 +154,51 @@ class GuardedLimbAddTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+
+def _pinned_constants_refused_1345():
+    # FORMS rebound substituted the instruction forms, START/END rebound
+    # moved the leaf extent, FDE rebound moved the unwind record,
+    # SHA/BODY_SHA rebound moved the identities; any name deleted passed
+    # unchecked.
+    import node115_guarded_limb_add as mod
+    names = ('SHA', 'BODY_SHA', 'START', 'END', 'FDE', 'FORMS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(2, 5, 7)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FORMS = ()
+        try:
+            refused()
+        finally:
+            mod.FORMS = saved['FORMS']
+        del mod.SHA
+        try:
+            refused()
+        finally:
+            mod.SHA = saved['SHA']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(2, 5, 7) == (1, 12, 0)
+    assert mod.model(1, 5, 999) == (1, 5, 0x2C)
+    assert mod.model(3, (1 << 256) - 1, 1) == (2, 0, 0)
+    assert len(mod.FORMS) == 20
+
+
+class PinnedConstantsRefused1345(unittest.TestCase):
+    def test_pinned_constants_refused_1345(self):
+        _pinned_constants_refused_1345()
+
 if __name__ == '__main__':
     unittest.main()
