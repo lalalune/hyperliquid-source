@@ -1360,9 +1360,11 @@ fn fee_history_error(error: FeeHistoryError) -> RpcError {
 // #115 0x232dff0 stages fresh metadata for each system row before serialization.
 /// Reward percentiles of one stored block (reward window `0x2a20d80..0x2a210d0`).
 ///
-/// The in-memory record keeps one price per transaction. It is supplied as the zero-prefix
-/// cap, so the reward is `gas_price - base_fee` (saturating). That equals the native
-/// effective tip when the stored price is the effective gas price (assumption). Receipts
+/// A legacy / EIP-2930 record supplies `gas_price` as the zero-prefix cap, so its reward
+/// is `gas_price - base_fee` (saturating). A dynamic-fee record (tags 2-4) instead carries
+/// its caps in `dynamic_fee` -- `gas_price` is the legacy field `format_tx_at` and
+/// `receipt_price` ignore for such rows -- so it is supplied as a prefix-2 row: the reward
+/// is `min(max_priority_fee_per_gas, max_fee_per_gas - base_fee)` (saturating). Receipts
 /// supply cumulative gas in block order; a decrease panics natively and is an internal error here.
 fn fee_history_rewards(
     backend: &InMemoryEvmRpcBackend,
@@ -1373,9 +1375,17 @@ fn fee_history_rewards(
         .tx_hashes
         .iter()
         .filter_map(|hash| backend.transactions.get(hash))
-        .map(|tx| RewardTxFields {
-            zero_cap: tx.gas_price,
-            ..RewardTxFields::default()
+        .map(|tx| match tx.dynamic_fee {
+            None => RewardTxFields {
+                zero_cap: tx.gas_price,
+                ..RewardTxFields::default()
+            },
+            Some(fee) => RewardTxFields {
+                prefix: 2,
+                other_cap: fee.max_fee_per_gas,
+                priority_cap: fee.max_priority_fee_per_gas,
+                ..RewardTxFields::default()
+            },
         })
         .collect();
     let cumulative: Vec<u64> = block
