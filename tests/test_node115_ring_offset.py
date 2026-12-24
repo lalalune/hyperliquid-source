@@ -127,5 +127,51 @@ class RingOffsetTests(unittest.TestCase):
             self.assertEqual(subject.model(capacity, head, length), actual)
 
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # MASK rebound to 0xff truncated the capacity and collapsed the
+    # distance; CALLER deleted was never read by model/decode.
+    import node115_ring_offset as mod
+    names = ('CALLER', 'MASK', 'FORMS', 'START', 'END',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(0x100, 0, 2)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK = 0xff
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+        del mod.CALLER
+        try:
+            refused()
+        finally:
+            mod.CALLER = saved['CALLER']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(8, 0, 0) == (1, 0)
+    assert mod.model(8, 2, 4) == (0, 3)
+    assert mod.model(0x100, 0, 2) == (0, 1)
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == '__main__':
     unittest.main()
