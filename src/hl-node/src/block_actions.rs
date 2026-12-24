@@ -1098,11 +1098,22 @@ impl Planned {
         Ok(match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
-            Step::Cancel(rows) => ActionResult::Cancelled(
-                rows.into_iter()
-                    .map(|(asset, id)| state.cancel(&signer, asset, id))
-                    .collect::<Result<_, _>>()?,
-            ),
+            Step::Cancel(rows) => {
+                // A linked row refuses the block before any row runs, so
+                // earlier rows of the batch are not cancelled either.
+                let linked = rows.iter().any(|(asset, id)| {
+                    state.perps.lists(*asset)
+                        && perp_ledger::linked_cancel(&state.venue.ex, &signer, *asset, *id)
+                });
+                if linked {
+                    return Err("cancelling a linked order is not implemented".into());
+                }
+                ActionResult::Cancelled(
+                    rows.into_iter()
+                        .map(|(asset, id)| state.cancel(&signer, asset, id))
+                        .collect::<Result<_, _>>()?,
+                )
+            }
             Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
             Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
             Step::DisableTradingUser(trading) => {
@@ -2680,6 +2691,48 @@ mod tests {
             }
             link_peers(ledgers.books.get_mut(&asset).unwrap(), &OWNER, 50, 51);
             assert!(try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err().contains(reason));
+        }
+    }
+
+    #[test]
+    fn a_cancel_of_a_linked_order_refuses_the_block() {
+        let mut ledgers = traded();
+        for oid in [50, 51, 52] {
+            let request = InsertOrderRequest {
+                oid,
+                user: OWNER,
+                side: Side::Bid,
+                limit_px: Px(8_000),
+                sz: Sz(2_000),
+                tif: Tif::Gtc,
+                reduce_only: false,
+                timestamp: START,
+                cloid: (oid == 50).then_some([9; 16]),
+                builder: None,
+            };
+            let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+            ledgers.books.insert_order(0, request, risk, sink).unwrap();
+        }
+        link_peers(ledgers.books.get_mut(&0).unwrap(), &OWNER, 50, 51);
+        let cancel = |id| Step::Cancel(vec![(0, id)]);
+        // Missing and foreign rows keep their per-row errors.
+        let rows = vec![
+            (OWNER, START + 2, cancel(OrderId::Numeric(99))),
+            (USER, START + 2, cancel(OrderId::Numeric(50))),
+        ];
+        let missing = ActionResult::Cancelled(vec![Err(CancelError::NotFound)]);
+        let foreign = ActionResult::Cancelled(vec![Err(CancelError::WrongOwner)]);
+        assert_eq!(at(&mut ledgers, START + 1, rows), [missing, foreign]);
+        // By ID and by client ID, a linked row refuses before the earlier
+        // row of the batch runs: 52 stays and the peer of 51 is intact.
+        for (index, id) in [OrderId::Numeric(50), OrderId::Client([9; 16])].into_iter().enumerate() {
+            let batch = Step::Cancel(vec![(0, OrderId::Numeric(52)), (0, id)]);
+            let rows = vec![(OWNER, START + 3 + index as u64, batch)];
+            let refused = try_at(&mut ledgers, START + 1, rows).unwrap_err();
+            assert!(refused.contains("linked order"), "{refused}");
+            let book = ledgers.books.get(&0).unwrap();
+            assert!(book.get_order(52).is_some());
+            assert_eq!(book.get_order(51).unwrap().peer_oid, Some(50));
         }
     }
 
