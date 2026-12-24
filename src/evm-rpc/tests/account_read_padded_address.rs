@@ -36,3 +36,17 @@ fn account_reads_reject_nonzero_address_padding() {
     let (_, body) = srv.handle_http_body(req);
     assert!(body.contains("-32602"), "got {body}");
 }
+
+#[test]
+fn account_reads_reject_non_ascii_address_without_panicking() {
+    let mut srv = server();
+    // 'é' is two bytes; with 39 ASCII digits the byte length is 41, so the
+    // padding prefix_len (1) falls inside the multibyte character. This must
+    // be -32602, not a non-char-boundary panic.
+    let addr = format!("0x\u{e9}{}", "2".repeat(39));
+    let req = format!(
+        r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBalance","params":["{addr}","latest"]}}"#
+    );
+    let (_, body) = srv.handle_http_body(req.as_bytes());
+    assert!(body.contains("-32602"), "got {body}");
+}
