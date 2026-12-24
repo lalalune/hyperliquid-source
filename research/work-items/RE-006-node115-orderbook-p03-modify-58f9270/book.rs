@@ -296,25 +296,25 @@ pub const LAY2: () = {
     same(std::mem::offset_of!(NewOrder, side), 0x30); same(std::mem::offset_of!(Book<Perp>, by_oid.cloids), 0x38);
     same(size_of::<Result<Option<(u64, Terms)>, L1Err>>(), 0xc0);
 };
+impl UserState {
+    /// The waiting order with this id if it is a trigger order.
+    #[inline]
+    pub fn trigger(&self, oid: u64) -> Option<&Trig> { match self.waiting.get(&oid)? { Waiting::Trig(t) => Some(t), _ => None } }
+}
 macro_rules! modify { ($(#[$a:meta])* $k:ident, $n:ident) => { impl Book<$k> {
     $(#[$a])*
     #[inline(never)]
     pub fn $n(&self, user: &User, id: &OrderId, check: bool, new: &mut NewOrder) -> Result<Option<(u64, Terms)>, L1Err> {
         let oid = match *id { OrderId::Cloid(c) if !id.is_oid() => self.by_cloid(*user, &c), OrderId::Oid(o) => Some(o), _ => None };
-        let found = match oid {
-            Some(oid) => {
-                if let Some(Waiting::Trig(_)) = self.users.get(user).and_then(|s| s.waiting.get(&oid)) { return Err(L1Err::Bad) }
-                self.find(*user, oid).map(|(t, w)| (oid, t, w))
-            }
-            None => None,
-        };
+        if let Some(oid) = oid { if self.users.get(user).and_then(|s| s.trigger(oid)).is_some() { return Err(L1Err::Bad) } }
+        let found = match oid { Some(oid) => self.find(*user, oid).map(|(t, w)| (oid, t, w)), None => None };
         let Some((oid, t, waiting)) = found else { return if check { Ok(None) } else { Err(L1Err::Gone) } };
-        if t.reduce_only != new.reduce_only || t.side != new.side { return Err(L1Err::Bad) }
-        let lim = matches!(new.kind, Kind::Limit(_));
-        if lim & t.links.parent.is_some() { return Err(L1Err::Bad) }
+        let kind = new.kind;
+        if t.reduce_only != new.reduce_only { return Err(L1Err::Bad) }
+        if t.side != new.side || (t.links.parent.is_some() && matches!(kind, Kind::Limit(_))) { return Err(L1Err::Bad) }
         if !check {
-            if waiting { if lim { return Err(L1Err::Bad) } }
-            else { match new.kind {
+            if waiting { if matches!(kind, Kind::Limit(_)) { return Err(L1Err::Bad) } }
+            else { match kind {
                 Kind::Limit(Tif::T0) => {}
                 Kind::Limit(Tif::T1) => return Err(L1Err::Bad),
                 Kind::Limit(Tif::T2) => new.kind = Kind::Limit(Tif::T0),

@@ -1,0 +1,13 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "either"
+version = "1.19.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0/src/lib.rs"
+
+[features]
+std = []

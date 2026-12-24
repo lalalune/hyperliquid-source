@@ -164,8 +164,16 @@ class Wave20SysrootPeerRelocations115Tests(unittest.TestCase):
         }
         archives = {}
         restored = 0
+        own = (PACKET / "comparison.json").relative_to(ROOT).as_posix()
         for w in registry["windows"]:
             prior = w.get("prior_candidate", {})
+            if prior.get("evidence") == own:
+                # A later packet equals every byte and kept the row this packet placed.
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+                self.assertIsNone(w.get("relocations"))
+                w.pop("prior_candidate")
+                w.update(prior)
+                prior = w.get("prior_candidate", {})
             if prior.get("evidence") not in peers and not (
                     w.get("source_kind") == "Rust 1.95.0 Wave 20 sysroot generics"
                     and prior.get("source", {}).get("path") ==
@@ -181,7 +189,7 @@ class Wave20SysrootPeerRelocations115Tests(unittest.TestCase):
             self.assertEqual(body, self.node[a + self.shift:b + self.shift])
             self.assertEqual(digest(body), src["body_sha256"])
             self.assertEqual(src["body_sha256"], w["target_body_sha256"])
-            self.assertIsNone(w["relocations"])
+            self.assertIsNone(w.get("relocations"))
             w.pop("prior_candidate")
             w.update(prior)
             restored += 1

@@ -12,9 +12,9 @@ use std::collections::{BTreeMap, VecDeque};
 use std::net::{IpAddr, Ipv4Addr};
 
 use crate::handler::{
-    validate_request_fields, InfoApiServer, InfoHttpResponse, RateLimiterMetricSample,
+    read_info_body, validate_request_fields, InfoApiServer, InfoHttpResponse, RateLimiterMetricSample,
 };
-use crate::request::{parse_info_request_kind, InfoRequestKind};
+use crate::request::InfoRequestKind;
 
 /// HTTP POST route path observed at `.rodata` `0x605aec`.
 pub const INFO_HTTP_PATH: &str = "/info";
@@ -520,12 +520,9 @@ impl InfoHttpRouter {
         // only use `handle_post` makes of its address) both see the
         // socket peer.
         let user_ip = UserIp::from_peer(peer_ip);
-        let kind = match parse_info_request_kind(body) {
-            Ok(k) => k,
-            Err(_) => {
-                // Delegate parse error formatting to InfoApiServer for consistent 422 responses.
-                return self.server.handle_post(peer_ip, body, elapsed_secs);
-            }
+        let request = read_info_body(body);
+        let Ok((kind, body)) = request else {
+            return self.server.handle_read_post(peer_ip, request, elapsed_secs);
         };
         // Deserialization precedes the handler in the node, and the
         // rate limiter sits inside the handler: a body whose declared
@@ -533,10 +530,10 @@ impl InfoHttpRouter {
         // the limiter, exactly like the syntax/unknown-`type` errors
         // delegated above. Charging it first would spend the client's
         // budget (60 for `fileSnapshot`) on a request the node
-        // refuses before the handler runs. Delegate to `handle_post`
+        // refuses before the handler runs. Delegate to `handle_read_post`
         // so the 422 body and request counting stay as they are.
         if validate_request_fields(kind, body).is_err() {
-            return self.server.handle_post(peer_ip, body, elapsed_secs);
+            return self.server.handle_read_post(peer_ip, request, elapsed_secs);
         }
         if let Err(rej) = self
             .rate_limiter
@@ -550,7 +547,7 @@ impl InfoHttpRouter {
                 ),
             };
         }
-        self.server.handle_post(peer_ip, body, elapsed_secs)
+        self.server.handle_read_post(peer_ip, request, elapsed_secs)
     }
 }
 

@@ -327,6 +327,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if w["component"] == "staking"
         and not w.get("dependency")
         and load_original_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
+        # Rows that came to staking by a later owner correction were not part of this trial.
+        and load_original_window(w)["component"] == "staking"
     ]
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
