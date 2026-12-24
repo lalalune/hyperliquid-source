@@ -218,6 +218,15 @@ open. ours.elf rebuilt as ca32b2c1..., the same sha256 in two fresh builds ([reb
 Note for other lanes: the dcopy windows 0x25eacf0 and 0x51ad190 (action-wire, labelled as copies of the bincode
 `IntegerType` Debug body) are the `Tif` Debug bodies; the body shape is shared, the name tables differ.
 
+Run 18 also corrected four slot windows of `research/byte-windows/action-wire-i3912-traits-clone-debug.json` that were
+tagged `vendored-crates` with an `Action trait generic` label: 0x5100700, 0x51f7830 and 0x5aa8320 are
+`<Option<Cloid> as Debug>::fmt` (their vtables pair here) and 0x51002f0 is the 336-byte `<Option<Tif> as Debug>::fmt`;
+all four are now `rust-core`, so the three Option<Cloid> vtables registered here carry `rust-core` instead of
+`vendored-crates` (records.json `slot_dependency`). Tried and not kept: `Tif` in a separate path crate gives the
+336-byte Option fmt equal to 0x23209b0 outside displacements, but its 47-byte `<&Tif as Debug>::fmt` callee reads the
+names through an LLVM relative lookup table (`movsxd` + `add`) where the node body 0x25eacf0 reads an 8-byte pointer
+table; that trial build is not part of this packet (no log), and 0x642da20 / 0x64a1bd8 stay open.
+
 ## Limits
 
 The method bodies are compared here only to tie each relocation to its target; they are counted under the code windows
