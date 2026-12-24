@@ -28,13 +28,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 965,268 | 694 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 671,328 | 575 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 837,965 | 578 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 325,922 | 618 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 326,606 | 619 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 192,319 | 169 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 38,732 | 48 |
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15549 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15550 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,963,591/83,719,936 | 90.73537% |
-| Target .text bytes raw-equal | 72,659,249/83,719,936 | 86.78847% |
-| Target .text bytes relocation-qualified | 75,879,088/83,719,936 | 90.63443% |
+| Target .text bytes compared | 75,964,275/83,719,936 | 90.73618% |
+| Target .text bytes raw-equal | 72,659,871/83,719,936 | 86.78921% |
+| Target .text bytes relocation-qualified | 75,879,772/83,719,936 | 90.63525% |
 | Non-.text file-backed bytes compared | 14,611,944/22,176,096 | 65.89052% |
 | Non-.text file-backed bytes raw-equal | 14,611,944/22,176,096 | 65.89052% |
-| Whole-ELF bytes compared | 90,575,535/105,896,032 | 85.53251% |
-| Whole-ELF bytes raw-equal | 87,271,193/105,896,032 | 82.41215% |
-| First-party .text bytes compared | 23,288,696/83,719,936 | 27.81738% |
-| Indexed unwind starts with a comparison window at the same address | 132,793/135,313 | 98.13765% |
+| Whole-ELF bytes compared | 90,576,219/105,896,032 | 85.53316% |
+| Whole-ELF bytes raw-equal | 87,271,815/105,896,032 | 82.41273% |
+| First-party .text bytes compared | 23,289,380/83,719,936 | 27.81820% |
+| Indexed unwind starts with a comparison window at the same address | 132,794/135,313 | 98.13839% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,421/15,549 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,422/15,550 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -184,11 +184,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,963,591/83,719,936 bytes (90.73537%). Raw-equal positions: 72,659,249/83,719,936 (86.78847%). Whole ELF reproduced: no.
+Compared .text: 75,964,275/83,719,936 bytes (90.73618%). Raw-equal positions: 72,659,871/83,719,936 (86.78921%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 14,611,944/22,176,096 bytes (65.89052%). Raw-equal positions: 14,611,944/22,176,096 (65.89052%).
 
-Of 135,313 node #115 unwind-index entries, 132,793 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,794 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127781,6 +127781,7 @@ Of 135,313 node #115 unwind-index entries, 132,793 start at the address of a com
 | [derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json) | `0x4d6d890..0x4d6dbcc` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 739/828 (89.25%) |
 | [Vec::from_iter of the subAccounts rows, 0x40 to 0x158 bytes (layout model)](../research/work-items/RE-012-i3921-row-collectors-234e4a0/records.json) | `0x234e4a0..0x234e5ed` | first-party layout model rebuilt with rustc 1.95.0 | 302/333 (90.69%) |
 | [Vec::from_iter of 0x40-byte rows to 0x110-byte rows through 0x2cfa800 (layout model)](../research/work-items/RE-012-i3921-row-collectors-234e4a0/records.json) | `0x236be20..0x236bf53` | first-party layout model rebuilt with rustc 1.95.0 | 276/307 (89.90%) |
+| [Vec::from_iter of a filter_map over 0xa0-byte pairs to 0xa0-byte rows (layout model)](../research/work-items/RE-012-i3921-pair-collector-2371da0/records.json) | `0x2371da0..0x237204c` | first-party layout model rebuilt with rustc 1.95.0 | 622/684 (90.94%) |
 | [Vec::from_iter of 0x510-byte rows to 0x38-byte values through 0x2b80e80 (layout model)](../research/work-items/RE-012-i3921-row-collectors-234e4a0/records.json) | `0x2380f50..0x23810c4` | first-party layout model rebuilt with rustc 1.95.0 | 349/372 (93.82%) |
 | [drop of the {Vec, Vec, Vec, f64} reply of builder 0x2b91db0 (layout model)](../research/work-items/RE-012-i3921-user-reply-drop-29f09e0/records.json) | `0x29f09e0..0x29f0b41` | first-party layout model rebuilt with rustc 1.95.0 | 303/353 (85.84%) |
 | [subAccounts row builder (name clone, clearinghouse and spot state calls, row fields; layout model)](../research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json) | `0x2cfa630..0x2cfa7f2` | first-party layout model rebuilt with rustc 1.95.0 | 415/450 (92.22%) |
