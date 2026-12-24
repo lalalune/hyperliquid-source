@@ -90,6 +90,21 @@ class Subobject:
             _field(self, "contribution", "subobject"), "contribution")
 
 
+def _pinned(name, expected):
+    # MASK is the qword width the 0x5f09a50 window reads slot pointers,
+    # contributions, cap and scale at and wraps its total/product in,
+    # and SENTINEL the recorded 0x5f04d70 slot address whose call is
+    # skipped: rebound or deleted, another width or skipped slot passed
+    # as the recorded scaled pair total.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 0xffffffffffffffff)
+    _pinned('SENTINEL', 0x5f04d70)
+
 def pair_total(first, second, arg1, arg2):
     """The running total of the two gated calls (0x5f09a50 core)."""
     # The two inputs are the modelled + 0xa50 / + 0xa58
@@ -100,6 +115,7 @@ def pair_total(first, second, arg1, arg2):
     # leaks into the (scaled, clamped) pair. Subobject.call
     # already reads its contribution exactly; refuse inputs
     # that are not the modelled subobjects.
+    _pinned_constants()
     for sub in (first, second):
         if type(sub) is not Subobject:
             raise ValueError("subobject is not an exact modelled subobject")
@@ -129,6 +145,7 @@ def scaled_total(first, second, field_a68, field_a70, arg1, arg2):
 
     Returns (0, 0) when the total is 0 or when the cap is 0.
     """
+    _pinned_constants()
     total = pair_total(first, second, arg1, arg2)
     if total == 0:
         return (0, 0)
