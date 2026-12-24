@@ -306,7 +306,10 @@ impl<P> Ledger<P> {
             // The candidate was emitted for this live position in this call.
             // Neither the scan nor settle removes keys.
             let pos = lookup(&mut account.positions, asset).unwrap();
-            let balance = if pos.margin_mode == 1 {
+            // Position documents zero as cross and any other byte as
+            // isolated, matching settle_rows; the residual must land in
+            // the same balance the per-user charge used.
+            let balance = if pos.margin_mode != 0 {
                 &mut pos.isolated_balance
             } else {
                 &mut account.cross_balance
@@ -392,5 +395,53 @@ impl Exchange {
             },
         )?;
         Ok(result.map(|batch| (batch, distributions)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn account(size: i64, margin_mode: u8) -> FundingAccount {
+        FundingAccount {
+            cross_balance: 100,
+            positions: BTreeMap::from([(
+                0,
+                Position {
+                    margin_mode,
+                    isolated_balance: 100,
+                    size,
+                    funding_accumulators: [0; 3],
+                },
+            )]),
+        }
+    }
+
+    #[test]
+    fn residual_uses_isolated_balance_for_any_nonzero_margin_mode() {
+        let mut ledger = FundingLedger {
+            accounts: BTreeMap::from([
+                ([7; 20], account(2, 2)),
+                ([8; 20], account(2, 0)),
+                ([9; 20], account(1, 0)),
+            ]),
+            ..Default::default()
+        };
+        let time = Some(Timestamp {
+            date_word: 0xfd0016.try_into().unwrap(),
+            seconds: 1,
+            nanos: 10,
+        });
+        let result = ledger
+            .distribute(&BTreeMap::from([(0, 0.5)]), &[5], time)
+            .unwrap();
+        assert_eq!(result.total_payment, -12);
+        assert_eq!(result.adjustment.unwrap().user, [7; 20]);
+        // Charge 5 and residual +12 both hit the isolated balance.
+        assert_eq!(
+            ledger.accounts[&[7; 20]].positions[&0].isolated_balance,
+            107
+        );
+        assert_eq!(ledger.accounts[&[7; 20]].cross_balance, 100);
     }
 }
