@@ -1423,12 +1423,23 @@ impl EvmRpcServer {
 
     fn validate_code(value: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-        let valid = match value {
-            JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).is_ok(),
-            JsonVal::Array(items) => items.iter().all(|item| hash_byte(item).is_some()),
-            _ => false,
+        let code: Vec<u8> = match value {
+            JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?,
+            JsonVal::Array(items) => items
+                .iter()
+                .map(|item| hash_byte(item).ok_or_else(invalid))
+                .collect::<Result<_, _>>()?,
+            _ => return Err(invalid()),
         };
-        valid.then_some(()).ok_or_else(invalid)
+        // Code starting `ef01` is an EIP-7702 delegation designator, as
+        // hl-node `state_overrides.rs` `check_code` reads it: it must be
+        // exactly 23 bytes (`ef0100` + address) at version 0, otherwise
+        // the override is invalid bytecode, not a successful call that
+        // silently installs the malformed code.
+        if code.starts_with(&[0xef, 0x01]) && (code.len() != 23 || code[2] != 0) {
+            return Err(invalid());
+        }
+        Ok(())
     }
 
     fn validate_slots(value: &JsonVal) -> Result<(), RpcError> {
