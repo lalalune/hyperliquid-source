@@ -1,0 +1,11 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -35,7 +35,7 @@
+ } }
+ entries! { PM:
+     Pm<Addr, W<4>>; Pm<Addr, W<10>>; Pm<Addr, W<16>>; Pm<Addr, W<28>>; Pm<Addr, Nw<12>>; Pm<Addr, Nw<22>>; Pm<Addr, Nw<1>>; Pm<Addr, Fw<7>>; Pm<Addr, Addr>; Pm<Addr, u64>; Pm<Addr, N64>; Pm<Addr, I64>; Pm<Addr, U64>; Pm<Addr, G64>; Pm<Addr, std::num::NonZero<u64>>; Pm<Addr, std::cell::Cell<u64>>; Pm<Addr, Cloid>; Pm<Addr, Vec<W<7>>>; Pm<Addr, Vec<W<8>>>; Pm<Addr, List<W<7>>>; Pm<Addr, List<W<8>>>; Pm<Addr, Items<W<7>>>; Pm<Addr, Items<W<8>>>; Pm<Addr, Loop<W<7>>>; Pm<Addr, Loop<W<8>>>; Pm<Addr, Ring<W<4>>>; Pm<Addr, Ring<Addr>>;
+-    Pm<N64, Cloid>; Pm<Cloid, N64>; Pm<N64, W<4>>; Pm<Digest, W<4>>; Pm<Text, W<4>>; Pm<N32, W<4>>;
++    Pm<N64, Nw<4>>; Pm<N64, Cloid>; Pm<Cloid, N64>; Pm<N64, W<4>>; Pm<Digest, W<4>>; Pm<Text, W<4>>; Pm<N32, W<4>>;
+ }
+ entries! { IM: Im<Addr, Vec<W<7>>>; }
+ seqs! { OTHER: Stamp; Addr; Cloid; Digest; N64; I64; N32; u64; Text; W<4>; Ring<W<4>>; Ring<Addr>; }
