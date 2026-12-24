@@ -40,7 +40,9 @@
   "drop_in_placeNCNvNtCsXavaX3qgv3_": "drop of the Job closure 0x4f34390",
   "l1map10large_next": "out-of-line btree Iter::next instance 0x5135060 (L1Map crate)",
   "l1reads6gather": "out-of-line Vec::from_iter instances 0x5acc1a0 (filtered keys) and 0x5accc80 (pairs)",
-  "chainreads11collect_set": "out-of-line BTreeSet<[u8; 20]>::from_iter instance 0x451d7f0"
+  "chainreads11collect_set": "out-of-line BTreeSet<[u8; 20]>::from_iter instance 0x451d7f0",
+  "chainreads6encode": "net_utils tcp/write.rs outlined encode wrapper 0x58610b0 (sret Vec<u8>, value, blocking, description)",
+  "chainreads7deliver": "delivery 0x57e77f0 (protected value, [u8; 20] key by value, Arc<Vec<u8>>)"
  },
  "cases": [
   {
@@ -91,6 +93,18 @@
     "7sampler12chain_config": "0x46f3fc0",
     "dying_next": "0x51dc470",
     "^memcmp$": "memcmp"
+   }
+  },
+  {
+   "address": "0x4fc92c0",
+   "end": "0x4fc999f",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks10chainreads9r_4fc92c0",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: message encoded by the net_utils write.rs wrapper 0x58610b0, wrapped in an Arc and handed with a 20-byte peer key to 0x57e77f0 under the read lock",
+   "bindings": {
+    "chainreads6encode": "0x58610b0",
+    "chainreads7deliver": "0x57e77f0",
+    "5alloc18handle_alloc_error$": "0x141e251"
    }
   }
  ]
