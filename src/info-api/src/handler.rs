@@ -1097,6 +1097,14 @@ impl InfoApiServer {
                     Ok(c) => c,
                     Err(resp) => return resp,
                 };
+                // #115 arm 12 resolves the coin like `perpAnnotation`
+                // (`0x2b7ca30`, coin lookup `0x421a8b0`): an unknown,
+                // unregistered-DEX, or over-long coin reaches the service
+                // error join (500 `null`), not a default 200 reply echoing
+                // a coin that does not exist.
+                if perp_coin_refused(&self.snapshot, &coin) {
+                    return InfoHttpResponse::service_error();
+                }
                 let data = self
                     .snapshot
                     .active_asset_data

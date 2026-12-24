@@ -540,9 +540,19 @@ fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
             b
         );
         let resp = srv.handle_post(loopback, req.as_bytes(), 0.001);
-        use info_api::request::InfoRequestKind::{FileSnapshot, PerpAnnotation, WebData2, WebData3};
-        // An empty state registers no coin: #115 refuses perpAnnotation for "BTC" (0x68).
-        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3 | PerpAnnotation) { 500 } else { 200 };
+        use info_api::request::InfoRequestKind::{
+            ActiveAssetData, FileSnapshot, PerpAnnotation, WebData2, WebData3,
+        };
+        // An empty state registers no coin: #115 refuses perpAnnotation and
+        // activeAssetData for "BTC" (0x68).
+        let status = if matches!(
+            kind,
+            FileSnapshot | WebData2 | WebData3 | PerpAnnotation | ActiveAssetData
+        ) {
+            500
+        } else {
+            200
+        };
         assert_eq!(resp.status, status, "variant {:?}", kind);
         assert!(
             !resp.body.contains(r#""chain":"Mainnet","height":777777"#),
@@ -846,6 +856,24 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     // An unregistered coin fails the #115 query (0x68) and is answered 500 null.
     let refused = srv.handle_post(peer, br#"{"type":"perpAnnotation","coin":"NOPE"}"#, 0.002);
     assert_eq!(refused, InfoHttpResponse::service_error());
+
+    // activeAssetData resolves its coin the same way: an unknown coin, a coin
+    // on an unregistered DEX, and an over-long coin are 500 null, not a
+    // default 200 reply (the listed "BTC" reply is asserted above).
+    for coin in ["NOPE", "xyz:BTC"] {
+        let req = format!(r#"{{"type":"activeAssetData","user":"{u}","coin":"{coin}"}}"#);
+        assert_eq!(
+            srv.handle_post(peer, req.as_bytes(), 0.002),
+            InfoHttpResponse::service_error(),
+            "coin {coin}"
+        );
+    }
+    let long_coin = "A".repeat(101);
+    let req = format!(r#"{{"type":"activeAssetData","user":"{u}","coin":"{long_coin}"}}"#);
+    assert_eq!(
+        srv.handle_post(peer, req.as_bytes(), 0.002),
+        InfoHttpResponse::service_error()
+    );
 }
 
 #[test]
