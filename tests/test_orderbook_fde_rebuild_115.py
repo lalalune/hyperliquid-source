@@ -177,10 +177,13 @@ class OrderbookFdeRebuild(unittest.TestCase):
             (sweep[0]["component"], sweep[0]["end"] - sweep[0]["start"]),
             ("risk", 834),
         )
-        self.assertFalse(any(
-            w.get("target") == "node115" and w["start"] <= 0x2360700 < w["end"]
-            for w in rows
-        ))
+        # This packet's 315-byte candidate for 0x2360700 stays a near miss. Only the complete
+        # match of RE-006-node115-spot-book-refs may cover that function.
+        book_refs = ("node115-re006-spot-book-refs-2360700", 0x2360700, 0x2360833)
+        self.assertEqual([book_refs], [
+            (w["id"], w["start"], w["end"]) for w in rows
+            if w.get("target") == "node115" and w["start"] <= 0x2360700 < w["end"]
+        ])
 
         coverage = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text())
         covered_sweep = [
@@ -202,8 +205,9 @@ class OrderbookFdeRebuild(unittest.TestCase):
             ),
             ("consensus", "rust-alloc", 250),
         )
-        self.assertFalse(any(
-            w["start"] <= 0x2360700 < w["end"] for w in coverage["windows"]
+        self.assertTrue(all(
+            (w["id"], w["start"], w["end"]) == book_refs
+            for w in coverage["windows"] if w["start"] <= 0x2360700 < w["end"]
         ))
 
         packet = "research/work-items/RE-006-node115-orderbook-fde-rebuild"

@@ -1,0 +1,31 @@
+$ python3 research/work-items/RE-012-i3929-change-validator-profile/check.py
+1 dispatch entry, 58 instruction anchors, 4 data strings, 3 locations, 11 slots, 2 table entries and 8 FDE starts match; 95 changed bytes and 11 moved slots are each reported once
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node
+    Finished `release` profile [optimized] target(s) in 0.37s
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --lib change_validator_profile
+test change_validator_profile::tests::arguments_map_to_the_fields ... ok
+test change_validator_profile::tests::the_action_is_cvalidator_change_profile ... ok
+test change_validator_profile::tests::index_17_takes_the_l1_route_with_an_expiry ... ok
+test change_validator_profile::tests::the_node_ip_path_is_refused_before_signing ... ok
+test change_validator_profile::tests::the_signature_recovers_to_the_wallet_over_the_l1_digest ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 329 filtered out; finished in 0.00s
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test change_validator_profile
+test node_ip_path_is_refused_without_signing ... ok
+test missing_key_or_bad_argument_fails_before_signing ... ok
+test profile_change_is_signed_on_the_l1_route_and_not_sent ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+$ hl-node --chain Testnet --key 0x1111..11 change-validator-profile /nonexistent/state --name demo --commission-bps 300 --unjailed
+hl-node: change-validator-profile CValidatorAction signer=0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a nonce=1798121578998 expires_after=1798121608998 r=0x4941ff1d1c6375413135cfb747c4ffd4643947b269c471ee87fc45441025c04b s=0x76093d7314b564cab05244907cb53c8128804dc43debc141034cd9e1cd495e98 v=27; not sent: networking is disabled offline
+exit=3
+
+$ hl-node --chain Mainnet --key 0x1111..11 change-validator-profile /nonexistent/state --node-ip 8.8.4.4
+hl-node: change-validator-profile --node-ip: #115 reads the current IP from the abci state (its Exchange value codecs are not reconstructed) and asks a public service for this machine's IP; neither runs offline, so nothing was signed or sent
+exit=4
+
+$ hl-node --chain Testnet --key 0x1111..11 change-validator-profile /nonexistent/state --disable-delegations True
+error: invalid value "True" for --disable-delegations: provided string was not `true` or `false`
+exit=2

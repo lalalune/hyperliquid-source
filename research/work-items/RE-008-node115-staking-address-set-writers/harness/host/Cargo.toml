@@ -1,0 +1,12 @@
+[package]
+name = "address_set_host"
+version = "0.0.7"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+address_set_lib = { path = "../lib" }
+impl-serde = "=0.4.0"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }

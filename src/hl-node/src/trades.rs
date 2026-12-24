@@ -1040,17 +1040,18 @@ mod tests {
     }
 
     #[test]
-    fn a_table_without_tiers_still_has_maintenance_margin() {
+    fn a_table_without_tiers_has_no_maintenance_margin() {
         let mut s = State::new();
         s.ok(A, order(false, 10_000, 1_000));
         s.ok(B, order(true, 10_000, 1_000));
         // The market moves to a table without tiers, whose largest leverage
-        // is 3. The open position needs its maintenance margin under it.
+        // is 3. #115 stops at the maintenance margin of the open position
+        // under it (`0x447cbfb`, `0x38b55e4`), so the block is refused.
         s.perps.markets[0].margin_table = 51;
         s.perps.margin_tables.insert(51, vec![]);
         let request = leverage::Request { asset: 0, is_cross: true, leverage: 3 };
-        assert_eq!(s.run(|venue| leverage::update(venue, B, request)), Ok(Ok(())));
-        assert_eq!(s.perps.leverage(&B, 0).map(|c| (c.leverage, c.margin_table)), Some((3, 51)));
+        let refused = s.run(|venue| leverage::update(venue, B, request)).unwrap_err();
+        assert!(refused.contains("NoMatchingTier"), "{refused}");
     }
 
     #[test]

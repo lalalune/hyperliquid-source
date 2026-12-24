@@ -1,0 +1,515 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clinker=true",
+  "-Cllvm-args=-threads=1"
+ ],
+ "codegen_units": {
+  "harness/host/src/lib.rs": 4
+ },
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "write_set_owned",
+   "source": "harness/host/src/lib.rs",
+   "start": 68490944,
+   "end": 68491636,
+   "source_offset": 0,
+   "source_body_sha256": "5af211e18048d3a64ae9edddaae01a620058132158961f6159ed19ab219da2c1",
+   "target_body_sha256": "57e5e43ed2188b48ec8b11da311093271bb12a2f5235d2c744efa5c87870e53c",
+   "relocations": [
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 462,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 628,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 634,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 652,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 680,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 688,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 155,
+     "target": "0x3d50540",
+     "role": "write the array header"
+    },
+    {
+     "offset": 193,
+     "target": "0x64df480",
+     "role": "allocate the counting buffer"
+    },
+    {
+     "offset": 301,
+     "target": "0x64e4d08",
+     "role": "load the hex writer"
+    },
+    {
+     "offset": 324,
+     "target": "0x37c5980",
+     "role": "tree iterator step"
+    },
+    {
+     "offset": 395,
+     "target": "0x41c6610",
+     "role": "write to the serializer's writer"
+    },
+    {
+     "offset": 462,
+     "target": "0x41c6610",
+     "role": "write to the counting buffer"
+    },
+    {
+     "offset": 510,
+     "target": "0x41acd70",
+     "role": "finish the sequence"
+    },
+    {
+     "offset": 600,
+     "target": "0x64df4a0",
+     "role": "release the counting buffer, error"
+    },
+    {
+     "offset": 628,
+     "target": "0x6481ff8",
+     "role": "location of the overflow panic"
+    },
+    {
+     "offset": 634,
+     "target": "0x64df520",
+     "role": "element count overflow"
+    },
+    {
+     "offset": 652,
+     "target": "0x64df498",
+     "role": "allocation failure"
+    },
+    {
+     "offset": 680,
+     "target": "0x64df4a0",
+     "role": "release the counting buffer, unwinding"
+    },
+    {
+     "offset": 688,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "unwind": {
+    "cfi": "410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f0386020355020e38410e30420e28420e20420e18420e10410e08410e8002",
+    "lsda": "ffff011d00c0020000c0029201920500d2039f010000f1040d900500fe04360000000000"
+   },
+   "callees": [
+    {
+     "address": "0x3d50540",
+     "bytes": 291,
+     "body_sha256": "a26769da3e8ac4725ab2df4543a1b78f5377bdf449fd8bf7cd9e2bdf8f4dbd43",
+     "outside_relocations": 275
+    },
+    {
+     "address": "0x37c5980",
+     "bytes": 534,
+     "body_sha256": "742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4",
+     "outside_relocations": 518
+    },
+    {
+     "address": "0x41c6610",
+     "bytes": 532,
+     "body_sha256": "0399da40396d4f451ad5b43af87e42c34b7c93e70c7c125069412fb165823c42",
+     "outside_relocations": 500
+    },
+    {
+     "address": "0x41c6610",
+     "bytes": 532,
+     "body_sha256": "0399da40396d4f451ad5b43af87e42c34b7c93e70c7c125069412fb165823c42",
+     "outside_relocations": 500
+    },
+    {
+     "address": "0x41acd70",
+     "bytes": 298,
+     "body_sha256": "2f68e63216430c45a5e2c9cbe6714253dce6694e602f1cbe97235ca6c6833b2d",
+     "outside_relocations": 270
+    }
+   ],
+   "comparison": {
+    "bytes": 692,
+    "raw_equal_bytes": 643,
+    "relocation_bytes": 52,
+    "non_relocation_bytes": 640,
+    "equal_non_relocation_bytes": 640,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     155,
+     156,
+     157,
+     158,
+     193,
+     194,
+     195,
+     196,
+     301,
+     302,
+     303,
+     304,
+     324,
+     325,
+     326,
+     327,
+     395,
+     396,
+     397,
+     462,
+     463,
+     464,
+     510,
+     511,
+     512,
+     600,
+     601,
+     602,
+     603,
+     628,
+     629,
+     630,
+     631,
+     634,
+     635,
+     636,
+     637,
+     652,
+     653,
+     654,
+     655,
+     680,
+     681,
+     682,
+     683,
+     688,
+     689,
+     690,
+     691
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "write_set_borrowed",
+   "source": "harness/host/src/lib.rs",
+   "start": 68628688,
+   "end": 68629380,
+   "source_offset": 692,
+   "source_body_sha256": "f5390db92c429ced379c4148b34d7d8a659cd082b7dc3862ce6a7020da2ec4d7",
+   "target_body_sha256": "fc7ae087642edacfa587d7bdde7109dba66f571bbffeb648d54f93859417eef3",
+   "relocations": [
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 462,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 628,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 634,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 652,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 680,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 688,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 155,
+     "target": "0x3d50270",
+     "role": "write the array header"
+    },
+    {
+     "offset": 193,
+     "target": "0x64df480",
+     "role": "allocate the counting buffer"
+    },
+    {
+     "offset": 301,
+     "target": "0x64e4d08",
+     "role": "load the hex writer"
+    },
+    {
+     "offset": 324,
+     "target": "0x37c5980",
+     "role": "tree iterator step"
+    },
+    {
+     "offset": 395,
+     "target": "0x41c6110",
+     "role": "write to the serializer's writer"
+    },
+    {
+     "offset": 462,
+     "target": "0x41c6610",
+     "role": "write to the counting buffer"
+    },
+    {
+     "offset": 510,
+     "target": "0x41acea0",
+     "role": "finish the sequence"
+    },
+    {
+     "offset": 600,
+     "target": "0x64df4a0",
+     "role": "release the counting buffer, error"
+    },
+    {
+     "offset": 628,
+     "target": "0x6481ff8",
+     "role": "location of the overflow panic"
+    },
+    {
+     "offset": 634,
+     "target": "0x64df520",
+     "role": "element count overflow"
+    },
+    {
+     "offset": 652,
+     "target": "0x64df498",
+     "role": "allocation failure"
+    },
+    {
+     "offset": 680,
+     "target": "0x64df4a0",
+     "role": "release the counting buffer, unwinding"
+    },
+    {
+     "offset": 688,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "unwind": {
+    "cfi": "410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f0386020355020e38410e30420e28420e20420e18420e10410e08410e8002",
+    "lsda": "ffff011d00c0020000c0029201920500d2039f010000f1040d900500fe04360000000000"
+   },
+   "callees": [
+    {
+     "address": "0x3d50270",
+     "bytes": 713,
+     "body_sha256": "87853c1e129c2cbc51cd302d6003ec225b67d5264f5b5118aa6e12dd76c82063",
+     "outside_relocations": 685
+    },
+    {
+     "address": "0x37c5980",
+     "bytes": 534,
+     "body_sha256": "742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4",
+     "outside_relocations": 518
+    },
+    {
+     "address": "0x41c6610",
+     "bytes": 532,
+     "body_sha256": "0399da40396d4f451ad5b43af87e42c34b7c93e70c7c125069412fb165823c42",
+     "outside_relocations": 500
+    }
+   ],
+   "comparison": {
+    "bytes": 692,
+    "raw_equal_bytes": 643,
+    "relocation_bytes": 52,
+    "non_relocation_bytes": 640,
+    "equal_non_relocation_bytes": 640,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     155,
+     156,
+     157,
+     158,
+     193,
+     194,
+     195,
+     196,
+     301,
+     302,
+     303,
+     304,
+     324,
+     325,
+     326,
+     327,
+     395,
+     396,
+     397,
+     462,
+     463,
+     464,
+     510,
+     511,
+     512,
+     600,
+     601,
+     602,
+     603,
+     628,
+     629,
+     630,
+     631,
+     634,
+     635,
+     636,
+     637,
+     652,
+     653,
+     654,
+     655,
+     680,
+     681,
+     682,
+     683,
+     688,
+     689,
+     690,
+     691
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

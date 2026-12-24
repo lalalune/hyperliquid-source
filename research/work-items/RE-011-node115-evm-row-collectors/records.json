@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-row-collectors",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".text._ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$evm_row_collectors..Output$GT$$GT$E#1": "0x3d934f0",
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#1": "0x37caf60",
+    "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#2": "0x37c3960",
+    "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mutE#1": "0x4353990",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE#1": "0x43bd910",
+    "_rjem_malloc#1": "0x64df480",
+    "_rjem_sdallocx#1": "0x64df4a0"
+  },
+  "callee_facts": {
+    "btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#1 0x37caf60": "0x37caf60",
+    "btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#2 0x37c3960": "0x37c3960",
+    "call_mut 0x4353990": "0x4353990",
+    "do_reserve_and_handle 0x43bd910": "0x43bd910",
+    "drop_in_place 0x3d934f0": "0x3d934f0",
+    "_rjem_malloc 0x64df480": "0x6355830",
+    "handle_error 0x64df498": "0x141e264",
+    "_rjem_sdallocx 0x64df4a0": "0x635de30",
+    "_Unwind_Resume 0x63f0a50": "0x63f0a50"
+  },
+  "records": [
+    {
+      "id": "node115-evm-filtered-rows-3d6bc30",
+      "label": "collect filtered rows of a hybrid map into a vector (0x3d6bc30)",
+      "component": "evm",
+      "start": 64404528,
+      "end": 64405642,
+      "source_offset": 0,
+      "target_body_sha256": "d3fdec4e174ef5d5062f7ba88667805a3aaead477e0ffc7054506ac69b4ede04",
+      "source_body_sha256": "6b94f62836fd2b4a455bf38c23ee2aae3bf54f68b8070258b495356cd716d085",
+      "relocations": [
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#1"
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mutE#1"
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 681,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#1"
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mutE#1"
+        },
+        {
+          "offset": 861,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE#1"
+        },
+        {
+          "offset": 1031,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 1081,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 1089,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 1102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$evm_row_collectors..Output$GT$$GT$E#1"
+        },
+        {
+          "offset": 1110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1114,
+        "raw_equal_bytes": 1070,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 1066,
+        "equal_non_relocation_bytes": 1066,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          164,
+          165,
+          166,
+          167,
+          186,
+          187,
+          188,
+          345,
+          346,
+          347,
+          348,
+          681,
+          682,
+          683,
+          684,
+          712,
+          713,
+          714,
+          861,
+          862,
+          863,
+          1031,
+          1032,
+          1033,
+          1034,
+          1057,
+          1058,
+          1059,
+          1060,
+          1081,
+          1082,
+          1083,
+          1084,
+          1089,
+          1090,
+          1091,
+          1092,
+          1102,
+          1103,
+          1104,
+          1110,
+          1111,
+          1112,
+          1113
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-stamped-rows-3d6ff90",
+      "label": "collect address rows with millisecond times into a vector (0x3d6ff90)",
+      "component": "evm",
+      "start": 64421776,
+      "end": 64422997,
+      "source_offset": 1114,
+      "target_body_sha256": "d3e4cc43fee621e49795f9b65c15ba7695ba576693f8b9341b5ab4ae725cbc1d",
+      "source_body_sha256": "7e8bbd3e2e1dd738733dd9f9282d89b4b29d35c62b7c60180c78295785de28f1",
+      "relocations": [
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#2"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 758,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE#2"
+        },
+        {
+          "offset": 1079,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE#1"
+        },
+        {
+          "offset": 1175,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 1209,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 1217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1221,
+        "raw_equal_bytes": 1190,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 1189,
+        "equal_non_relocation_bytes": 1189,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          124,
+          125,
+          126,
+          127,
+          449,
+          450,
+          451,
+          452,
+          471,
+          472,
+          473,
+          474,
+          758,
+          759,
+          760,
+          761,
+          1079,
+          1080,
+          1081,
+          1175,
+          1176,
+          1177,
+          1178,
+          1209,
+          1210,
+          1211,
+          1212,
+          1217,
+          1218,
+          1219,
+          1220
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -21,20 +21,28 @@ class P01AlloyPrimitivesBloomHex115Test(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PKT / "verify.py")], cwd=ROOT,
                              capture_output=True, text=True, check=True)
         self.assertIn(run.stdout, (PKT / "offline.log").read_text())
-        self.assertIn("functions 6 of 6 bytes 2314", run.stdout)
+        self.assertIn("functions 7 of 7 bytes 2801", run.stdout)
         self.assertNotIn("wrong", run.stdout)
 
     def test_windows_are_the_records(self):
         records = json.loads((PKT / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/vendored-crates-p01-alloy-primitives-bloom-hex.json").read_text())
-        self.assertEqual(len(shard["windows"]), 6)
+        self.assertEqual(len(shard["windows"]), 7)
+        superseded = []
         for w in shard["windows"]:
+            if PKT.name not in w["evidence"]:
+                # A later packet placed this body. It must equal #115 byte for byte,
+                # and the comparison made here must be kept as its prior candidate.
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+                w = w["prior_candidate"]
+                superseded.append(w["start"])
             r = records[w["relocations"]["pointer"][1]]
             self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
                              (r["start"], r["end"], r["target_body_sha256"]))
             self.assertEqual(w["dependency"], "vendored-crates")
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(w["source"]["offset"], r["source_offset"])
+        self.assertIn(superseded, ([], [0x144F630]))
 
 
 if __name__ == "__main__":
