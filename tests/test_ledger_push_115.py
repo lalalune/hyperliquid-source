@@ -447,5 +447,62 @@ class StateDomainRefusalTests(unittest.TestCase):
         self.assertTrue(0 <= r.below(10) < 10)
         self.assertEqual(len(r.bytes(20)), 20)
 
+
+def _pinned_constants_refused_1245():
+    # U64 rebound widened accepted capacities, SHAPE/DEFAULT_PARTS
+    # rebound changed row geometry, subject addresses rebound attested
+    # other push/entry bodies, panic locations rebound moved
+    # overflow/bounds sites, EMPTY/DELETED rebound changed control
+    # bytes, SHA256 rebound moved the identity; any name deleted crashed
+    # raw or passed unchecked.
+    import ledger_push_115 as mod
+    names = ('BINARY', 'SHA256', 'I64_MIN', 'I64_MAX', 'U64',
+             'PANIC_SLOTS', 'R', 'NAMES64', 'CC', 'ALU', 'S_PA', 'S_PB',
+             'S_EA', 'S_EB', 'SUBJECTS', 'R_A', 'R_B', 'CALLEES', 'NAMES',
+             'PUSH_OF', 'SLOT_MEMCPY', 'SLOT_ALLOC_ERR', 'FINISH_GROW',
+             'LOC_ITEMS_OVERFLOW', 'LOC_BOUNDS_ENTRY', 'LOC_OTHER',
+             'SHAPE', 'DEFAULT_PARTS', 'EMPTY', 'DELETED', 'PAD', 'GROUPS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.buckets_for(0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SUBJECTS = ()
+        try:
+            refused()
+        finally:
+            mod.SUBJECTS = saved['SUBJECTS']
+        del mod.U64
+        try:
+            refused()
+        finally:
+            mod.U64 = saved['U64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.full_cap(8) == 7
+    assert mod.full_cap(16) == 14
+    assert mod.buckets_for(0) == 4
+    assert mod.buckets_for(7) == 8
+    assert mod.buckets_for(8) == 16
+    assert mod.EMPTY == 0xff and mod.DELETED == 0x80
+    assert mod.SUBJECTS[0] == mod.S_PA
+    assert mod.NAMES[mod.S_EA] == 'entry_a'
+
+
+class PinnedConstantsRefused1245(unittest.TestCase):
+    def test_pinned_constants_refused_1245(self):
+        _pinned_constants_refused_1245()
+
 if __name__ == '__main__':
     unittest.main()
