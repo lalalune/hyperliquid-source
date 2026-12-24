@@ -1423,6 +1423,26 @@ impl EvmRpcServer {
         }
     }
 
+    /// `authorizationList` of a call request is a list of EIP-7702
+    /// authorization objects. `eth_estimateGas` charges 25_000 intrinsic
+    /// gas per entry and `eth_call` otherwise never reads the field, so a
+    /// non-array list or an entry that cannot be an authorization object
+    /// must be invalid params, not a successful call (or an estimate
+    /// charged for authorizations that do not exist). Absent/null stays
+    /// absent, like the sibling `accessList` handling.
+    fn validate_authorization_list(obj: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        match obj.get_field("authorizationList") {
+            None | Some(JsonVal::Null) => Ok(()),
+            Some(JsonVal::Array(items))
+                if items.iter().all(|item| matches!(item, JsonVal::Object(_))) =>
+            {
+                Ok(())
+            }
+            Some(_) => Err(invalid()),
+        }
+    }
+
     /// The #115 simulation visitor caps `eth_call` at request, block,
     /// state overrides and block overrides, and `eth_estimateGas` at
     /// request, block and state override. Override values deserialize into
@@ -1672,6 +1692,7 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
+        Self::validate_authorization_list(obj)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1708,6 +1729,7 @@ impl EvmRpcServer {
             Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
+        Self::validate_authorization_list(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
