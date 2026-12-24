@@ -415,7 +415,8 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     (+0x98); per library locks its mutex and queries its map for the type
     name through an inlined unordered_map find (hash path above 0x14
     entries, linear node walk below); the first candidate whose
-    Matches(name) holds wins. On exhaustion recurses into the parent
+    Matches(name) holds wins if its manager is non-null, else the walk
+    moves on to the next library. On exhaustion recurses into the parent
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
@@ -426,7 +427,12 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
                 continue
             for candidate in candidates:
                 if candidate.matches(name):
-                    return candidate.record.clone()
+                    # 0x613678f / 0x61367c5: a null manager is an empty
+                    # record, so the walk goes on to the next library
+                    # (0x61367d2), not to this library's next entry.
+                    if candidate.record.manager != 0:
+                        return candidate.record.clone()
+                    break
         reg = reg.parent
     return None
 
