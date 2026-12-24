@@ -58,7 +58,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 23.2 of 26.8 MB | **87%** |
+| Node code matched | 23.2 of 26.9 MB | **87%** |
 | All code matched, including libraries | 75.9 of 83.7 MB | 91% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
@@ -82,10 +82,10 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **87%** | 221 of 237 | 384 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **87%** | 131 of 146 | 119 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 578 of 603 | 974 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 704 of 741 | 832 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 694 of 718 | 1,145 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 705 of 742 | 832 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 696 of 718 | 1,145 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 596 of 631 | 1,214 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **83%** | 2,372 of 2,424 | 1,263 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **83%** | 2,372 of 2,423 | 1,263 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **83%** | 244 of 252 | 169 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 950 of 1,024 | 921 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,614 of 1,729 | 2,584 KB |
