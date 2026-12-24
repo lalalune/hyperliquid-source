@@ -41,6 +41,8 @@ def scan(cond):
 
 
 VARIANTS = {
+    "balance-by-reference": [("fn total(&self, user: Address,", "fn total(&self, user: &Address,"), ("user_states.get(&user)", "user_states.get(user)"),
+                             ("self.sc.total(sys, 0)", "self.sc.total(&sys, 0)"), ("black_box(Address([3; 20]))", "black_box(&Address([3; 20]))")],
     "scan-any-matches": [(SCAN, scan("self.sc.tokens.iter().any(|t| matches!(t.evm_contract, Some(c) if c.address == addr))"))],
     "scan-filter-map": [(SCAN, scan("self.sc.tokens.iter().filter_map(|t| t.evm_contract).any(|c| c.address == addr)"))],
     "scan-map-eq-some": [(SCAN, scan("self.sc.tokens.iter().any(|t| t.evm_contract.map(|c| c.address) == Some(addr))"))],
