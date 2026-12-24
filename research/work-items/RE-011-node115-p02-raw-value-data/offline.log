@@ -1,0 +1,23 @@
+packet: research/work-items/RE-011-node115-p02-raw-value-data
+target: artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+harness: research/work-items/RE-011-node115-p02-raw-value-data/harness (codegen-units = 2, thin LTO, overflow checks; serde_json 1.0.154 raw_value+preserve_order, itoa 1.0.11, zmij 1.0.23, jsonrpsee-types 0.26.1, serde 1.0.229, tikv-jemallocator 0.6.0; registry crates, --offline)
+$ CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=TMP RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --locked --offline --manifest-path research/work-items/RE-011-node115-p02-raw-value-data/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in Ns
+$ python3 research/work-items/RE-011-node115-p02-raw-value-data/fncmp.py TMP/release/deps to_raw_value 0x173ea10:269
+  269 _RINvNtCsGostpsyTj7_10serde_json3raw12to_raw_valueNtNtB4_5value5ValueECs9lT2AnE4Ajs_7trv_bin  173ea10:EQUAL
+$ python3 research/work-items/RE-011-node115-p02-raw-value-data/census.py --verify --rebuild TMP/release/deps
+verified 1 windows 269 bytes 239 raw-equal
+context check (census.json windows[0].context_check):
+{'value_serializer': '0x173edc0', 'caller_site': '0x17023e6', 'caller': '0x17023b0'}
+negative control: context_check on 0x17024e0 rejected at 0x17024e0
+negative control: context_check on 0x1707010 rejected at 0x1707010
+negative controls: codegen units other than 2
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 (same build command, new TMP)
+  to_raw_value::<Value> sizes: none (inlined) - target 269
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3 (same build command, new TMP)
+  to_raw_value::<Value> sizes: [302] - target 269
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 (same build command, new TMP)
+  to_raw_value::<Value> sizes: [709] - target 269
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 (same build command, new TMP)
+  to_raw_value::<Value> sizes: [709] - target 269
