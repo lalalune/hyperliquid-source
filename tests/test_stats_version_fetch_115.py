@@ -480,6 +480,14 @@ def test_exactness_hardening():
         check(ran_null == [], "null chained callback refused before head runs")
     else:
         raise AssertionError("null chained callback was not refused")
+    # chain_dtor.txt 0x61bd0e4..0x61bd0ea null-checks head->callback before
+    # entering the loop: a null head callback remains a valid no-op fast path.
+    ran_head_null = []
+    chain_destroy(ChainNode(
+        callback=None,
+        next_node=ChainNode(callback=lambda a, b: ran_head_null.append("tail")),
+    ))
+    check(ran_head_null == [], "null head callback returns early as no-op")
     # A cyclic canonical forwarder refuses instead of recursing.
     loop = FakeSource()
     loop.next_source = loop
