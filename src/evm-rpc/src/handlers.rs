@@ -623,6 +623,13 @@ impl EvmRpcServer {
             && matches!(supplied, Some(JsonVal::Object(_)))
         {
             self.handle_storage_named(supplied.unwrap())
+        } else if matches!(
+            method,
+            Ok("eth_getTransactionByBlockNumberAndIndex"
+                | "eth_getTransactionByBlockHashAndIndex")
+        ) && matches!(supplied, Some(JsonVal::Object(_)))
+        {
+            self.handle_tx_by_block_named(method.unwrap(), supplied.unwrap())
         } else {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
@@ -1067,6 +1074,46 @@ impl EvmRpcServer {
         }
         let value = self.backend.state.storage_peek(&address, &slot);
         Ok(json_quote(&encode_0x_bytes(&value)))
+    }
+
+    /// Named (object) params for the two transaction-by-block reads, like
+    /// the single-argument `number` / `hash` map visitors and the multi-field
+    /// `eth_feeHistory` / `eth_getStorageAt` maps: retain the block selector
+    /// and the transaction index, skip unrelated keys, and reject a repeated
+    /// or missing field. Reuse the typed positional read, so index and
+    /// selector validation (including `pending` -> `null`) is unchanged.
+    fn handle_tx_by_block_named(
+        &mut self,
+        method: &str,
+        params: &JsonVal,
+    ) -> Result<String, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(fields) = params else {
+            return Err(invalid());
+        };
+        let selector_key = if method == "eth_getTransactionByBlockNumberAndIndex" {
+            "number"
+        } else {
+            "hash"
+        };
+        let mut selector: Option<&JsonVal> = None;
+        let mut index: Option<&JsonVal> = None;
+        for (name, value) in fields {
+            let slot = if name == selector_key {
+                &mut selector
+            } else if name == "index" {
+                &mut index
+            } else {
+                continue;
+            };
+            if slot.replace(value).is_some() {
+                return Err(invalid());
+            }
+        }
+        let (Some(selector), Some(index)) = (selector, index) else {
+            return Err(invalid());
+        };
+        self.dispatch_method(method, &[selector.clone(), index.clone()])
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
