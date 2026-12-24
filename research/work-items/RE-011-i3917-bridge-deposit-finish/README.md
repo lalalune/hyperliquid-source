@@ -58,7 +58,7 @@ limits and the overflow. [Results](offline.log).
 - The four callees `0x3ccbbb0`, `0x454e400`, `0x3710370` and `0x455ef60` have
   windows of their own. Only the calls to them are checked here. In this
   build the entry search and the tree insert differ from the node.
-- The initializer and value of the lazy static are unknown. The overflow
+- The value of the lazy static is unknown. RE-001-i3917-bridge-retain-predicates names its initializer, `0x1568de0`. The overflow
   reporter `0x4524e40` is external.
 - `-import-instr-limit=40` and the PIE model stand in for the import and
   linkage decisions of the full program. They are not claimed as node flags.
