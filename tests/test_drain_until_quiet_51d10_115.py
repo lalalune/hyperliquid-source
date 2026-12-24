@@ -43,6 +43,53 @@ def expect_raises(fn, label):
         raise AssertionError(label)
 
 
+def test_pinned_constants_refused_0845():
+    # UINT32_MAX/UINT64_MAX rebound narrower masked pending bits to
+    # zero, so the loop returned quiet while work was pending;
+    # CALLEE_ARG_OFFSET rebound handed the worker another field address;
+    # the routine/worker/offset records rebound named other routines and
+    # fields; any name deleted crashed raw or passed silently. The names
+    # could be rebound or deleted unchecked.
+    import drain_until_quiet_51d10_115 as mod
+    _obj = mod.DrainObject(0, 0)
+    names = ('ROUTINE_ADDRESS', 'ROUTINE_FDE', 'ROUTINE_SIZE_BYTES',
+             'WORKER_ADDRESS', 'CALLEE_ARG_OFFSET', 'PENDING_QWORD_OFFSET',
+             'PENDING_DWORD_OFFSET', 'UINT64_MAX', 'UINT32_MAX')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.drain_until_quiet(_obj, lambda arg: None)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.UINT32_MAX = 0xff
+        try:
+            refused()
+        finally:
+            mod.UINT32_MAX = saved['UINT32_MAX']
+        del mod.CALLEE_ARG_OFFSET
+        try:
+            refused()
+        finally:
+            mod.CALLEE_ARG_OFFSET = saved['CALLEE_ARG_OFFSET']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.CALLEE_ARG_OFFSET == 0xa10
+    assert mod.PENDING_QWORD_OFFSET == 0x1430
+    assert mod.PENDING_DWORD_OFFSET == 0x143c
+    _trace = mod.drain_until_quiet(_obj, lambda arg: None)
+    assert _trace.calls == 0
+
+
 def main():
     check(CALLEE_ARG_OFFSET == 0xA10, "worker argument is object +0xa10")
 
