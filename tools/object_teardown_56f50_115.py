@@ -235,6 +235,29 @@ def _teardown_record(record, index, ops):
     _reset_buffer(f"record{index}+0x50", buf_50, ops)
 
 
+def _pinned(name, expected):
+    # ENTRY_CALL/ENTRY_SIZE are the 0x5f3c850 call and 0x10 sized delete
+    # routine 0x5d56f50 opens with, RECORD_CALL/RECORD_ELEM_SIZE the
+    # 0x5d8d820 call and 0x290 delete per record, MEMBER_CALL the
+    # 0x5d35c30 call on object+0xb0, ELEM_CALL the 0x5d350c0 element
+    # call, RECORD_STRIDE the 0x218 record stride, and MASK64 the qword
+    # width fields wrap at: rebound or deleted, another callee, size or
+    # stride passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ENTRY_CALL', 0x5f3c850)
+    _pinned('ENTRY_SIZE', 0x10)
+    _pinned('RECORD_CALL', 0x5d8d820)
+    _pinned('RECORD_ELEM_SIZE', 0x290)
+    _pinned('MEMBER_CALL', 0x5d35c30)
+    _pinned('ELEM_CALL', 0x5d350c0)
+    _pinned('RECORD_STRIDE', 0x218)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def teardown(obj):
     """Tear down `obj` per routine 0x5d56f50; return the operation list.
 
@@ -242,6 +265,7 @@ def teardown(obj):
     emitted, so a malformed member is refused with ValueError and no
     partial op list escapes.
     """
+    _pinned_constants()
     members = _members("obj", obj, (
         "ptr_1f0", "flag_148", "buf_198", "records", "record_array",
         "flag_c8", "buf_118", "buf_98", "buf_80", "strvec_68",
