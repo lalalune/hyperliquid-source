@@ -612,9 +612,11 @@ class Machine:
         elif op in (0xc1, 0xd1):
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:  # rol: count is taken modulo the operand size; CF is the LSB of the result
-                count %= size
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
+            if kind == 0:  # rol: rotation is modulo the operand size, but CF is set
+                # whenever the masked count is nonzero -- a full turn (e.g. rol ax, 16)
+                # leaves the value unchanged yet CF = LSB of the result (Intel ROL).
+                eff = count % size
+                res = ((a << eff) | (a >> (size - eff))) & mask if eff else a
                 if count:
                     self.cf = bool(res & 1)
                     self.of = self.cf ^ bool(res >> (size - 1)) if count == 1 else None
