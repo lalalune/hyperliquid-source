@@ -1,0 +1,47 @@
+RE-002 #11387 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 lock ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48
+FDE 0x26e6df0 0x26e9c27 0x1131b44 fecf5b98752773231a5e8adfe7d083ea208e24663df9b6fe369baca155d144c2
+FDE 0x1680cbf 0x1680cfc 0xcc3078 227002bf18fe9ea4b27d659dabdfb57c2955b49007936198510e40007033c84d
+alloy-rpc-types-eth src/filter.rs 1072 21 pred 0x26e90ac 4983fc040f8451070000 block 0x26e9807 488d158adad403bf04000000be04000000ff15025edf03 location 0x6437298 slot 0x64df620 message 0x1680cef 488d3df9f3dbfe 0x4400ef b' index out of bounds: the len is '
+FDE 0x16ef450 0x16ef624 0x1075f0c e11883ed7e93d188c3dbcf08e7c0d28081f9e142f8458750abf16c968be02d8f
+FDE 0x1681da0 0x1681db9 0xcc3294 e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54
+alloy-rpc-types-eth src/transaction/mod.rs 194 17 pred 0x16ef579 4901c44983d500727a block 0x16ef5fc 488d3dddc0d104ff1517ffde04 location 0x640b6e0 slot 0x64df520 message 0x1681da7 488d3d2fcddefe 0x46eadd b'attempt to add with overflow'
+FDE 0x5c43040 0x5c43645 0xfdde30 22d6595b12190b4b240ee12f4b333f8e1c702bb83e722490c84e271af6c0e0e4
+FDE 0x1681e40 0x1681e59 0xcc3320 8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b
+arrayvec src/array_string.rs 234 33 pred 0x5c433fb 4183fb200f87df010000 block 0x5c435e4 488d3ddddd8700ff1557c28900 location 0x64c13c8 slot 0x64df848 message 0x1681e47 488d3d32cddefe 0x46eb80 b'attempt to subtract with overflow'
+FDE 0x5ce0090 0x5ce0158 0x13d2180 a195768a44403018b442646ae05cafb292e48e3ece5a6f31372dc353f3419b9c
+FDE 0x1680e60 0x1680e72 0xcc30e8 2c4e17b271b60cd074de9b63a359b89c8f04f3c59e8c076b156618dc7fba2aee
+socket2 src/sockref.rs 88 9 pred 0x5ce009c 85f67871 block 0x5ce0111 488d3d5fdbc6fa488d15a16e7e00be19000000ff1506f67f00 location 0x64c6fc0 slot 0x64df730 message 0x5ce0111 488d3d5fdbc6fa 0x94dc77 b'assertion failed: fd >= 0'
+signature creation time 2026-10-25T09:01:46+00:00
+alloy-consensus 2 => 2.2.0,2.3.0 published scores
+alloy-eips 5 => 2.2.0,2.3.0,2.4.0,2.4.1,2.4.2 published scores
+alloy-evm 2 => 0.37.1,0.39.0 same lines
+alloy-primitives 3 => 1.6.1,1.7.3 same lines
+alloy-rlp 2 => 0.3.15,0.3.16 published scores
+alloy-rpc-types-eth 3 => 2.1.1 different lines
+alloy-trie 2 => 0.9.4,0.9.5 same lines
+ark-bn254 3 => 0.5.0 same lines
+arrayvec 3 => 0.7.8 different lines
+bzip2-sys 10 => 0.1.11+1.0.8,0.1.12+1.0.8 published scores
+const-hex 2 => 1.14.0,1.14.1 same lines
+form_urlencoded 2 => 1.2.1,1.2.2 same lines
+futures-core 2 => 0.3.31,0.3.34 same lines
+iana-time-zone 2 => 0.1.60,0.1.65 same lines
+jsonrpsee-core 5 => 0.26.0,0.26.1 published scores
+jsonrpsee-types 4 => 0.26.0,0.26.1 same lines
+k256 2 => 0.13.3,0.13.4 same lines
+mio 4 => 1.2.4 same lines
+parking_lot_core 2 => 0.9.10,0.9.12 same lines
+revm-bytecode 2 => 41.0.0 same lines
+revm-context 2 => 41.0.0 same lines
+revm-handler 2 => 41.0.0 same lines
+revm-inspector 2 => 41.0.0 same lines
+revm-state 2 => 41.0.0 same lines
+serde 2 => 1.0.228,1.0.229 same lines
+serde_core 2 => 1.0.228,1.0.229 same lines
+serde_json 2 => 1.0.151,1.0.152 same lines
+serde_path_to_error 2 => 0.1.16,0.1.17 same lines
+socket2 5 => 0.6.5 different lines
+want 2 => 0.3.1,0.3.2 same lines
+{"admitted": 186, "conditional": 154, "conditional_linux": 21, "conditional_lock": 22, "conditional_singletons": 111, "locations": 2741, "narrowed": 14, "observed_lock": {"conflict": 8, "match": 24, "missing": 99}, "occupied_archive_checks": 63, "rows": 131}
+PASS comparison d6cc90e4517dd74b1ad3fd0fc1de607a793094e491280554c2d489af1f3fb18a
+PASS exact, caret, publication boundary, empty source intersection controls

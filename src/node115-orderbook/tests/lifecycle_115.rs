@@ -155,6 +155,7 @@ fn outcome(res: Result<InsertOutcome, InsertError>, risk: &Oracle) -> String {
         OrderStatus::IocRemainderCancelled { filled, cancelled } => {
             write!(text, "ioc {} {}", filled.0, cancelled.0).unwrap()
         }
+        other => panic!("unobserved status {other:?}"),
     }
     assert_eq!(risk.fills.len(), done.fills.len());
     for (f, args) in done.fills.iter().zip(&risk.fills) {

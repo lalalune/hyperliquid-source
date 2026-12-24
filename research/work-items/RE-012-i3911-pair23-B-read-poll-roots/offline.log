@@ -1,0 +1,42 @@
+RE-012-i3911-pair23-B-read-poll-roots
+Static target, Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9db76a46aa18247f4673ea061dc840a855ff162e10263a874681a22d56920b3f  tools/foundation_lsda_call_site.py
+db785aefd07268e028a6ec26d928037bb4fb8cfde2fb020ca6c66e508e678367  research/work-items/RE-012-node115-rpc-frame-read-poll-partial/Cargo.toml
+794939efbcf19bd9cce6f14c7c2d4d45013ad8708d6ce867402ea28612f037cd  research/work-items/RE-012-node115-rpc-frame-read-poll-partial/Cargo.lock
+376d7f313a9117e57823385620366367655c9bfd29d5d2939ac7151a18f2cca0  research/work-items/RE-012-node115-rpc-frame-read-poll-partial/net-utils/src/tcp/asynchronous.rs
+783765b9e6acd46605b1250c2b54bc722c1b0370584c15441b4c079855170cd6  research/work-items/RE-012-node115-tcp-write-polls/sys/Cargo.toml
+6f2cbb6824c06b0f8bc3d7893575ce141ffb30ca0374aa4bfea4e31769aac464  research/work-items/RE-012-node115-tcp-write-polls/sys/build.rs
+3ff6546fa033c498093311749c42d1d597d48d81167aad42ea0c3496db891625  research/work-items/RE-012-node115-tcp-write-polls/link.sh
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Darwin arm64 3.12.14 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47.20260726
+python3 -B "$p/verify.py"
+RE-012 #3911 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 21 rel32 calls, 6 dispatch tables, 24 boundary projections, 6 mutations rejected
+python3 -B "$p/drops.py"
+RE-012 #3911 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 FDEs, 24 predicted fields, {'raw_equal': 466, 'fixed_equal': 450, 'placed_equal': 546} 574 controls
+python3 -B "$p/polls.py"
+base 6078 1112 {'0x5ab4390': {'extent_delta': 1, 'raw_equal': False, 'native_instructions': 1109, 'sequence_equal': 1061}, '0x2b788e0': {'extent_delta': 624, 'raw_equal': False, 'native_instructions': 1001, 'sequence_equal': 587}} drop hashes 4
+ht 5984 1100 {'0x5ab4390': {'extent_delta': -93, 'raw_equal': False, 'native_instructions': 1109, 'sequence_equal': 804}, '0x2b788e0': {'extent_delta': 530, 'raw_equal': False, 'native_instructions': 1001, 'sequence_equal': 581}} drop hashes 4
+hti 5984 1100 {'0x5ab4390': {'extent_delta': -93, 'raw_equal': False, 'native_instructions': 1109, 'sequence_equal': 804}, '0x2b788e0': {'extent_delta': 530, 'raw_equal': False, 'native_instructions': 1001, 'sequence_equal': 581}} drop hashes 4
+python3 -B "$p/polls.py" "$d/raw"
+base 6078 1112 {'0x5ab4390': {'extent_delta': 1, 'raw_equal': False, 'native_instructions': 1109, 'sequence_equal': 1061}, '0x2b788e0': {'extent_delta': 624, 'raw_equal': False, 'native_instructions': 1001, 'sequence_equal': 587}} drop hashes 4
+ht 5984 1100 {'0x5ab4390': {'extent_delta': -93, 'raw_equal': False, 'native_instructions': 1109, 'sequence_equal': 804}, '0x2b788e0': {'extent_delta': 530, 'raw_equal': False, 'native_instructions': 1001, 'sequence_equal': 581}} drop hashes 4
+hti 5984 1100 {'0x5ab4390': {'extent_delta': -93, 'raw_equal': False, 'native_instructions': 1109, 'sequence_equal': 804}, '0x2b788e0': {'extent_delta': 530, 'raw_equal': False, 'native_instructions': 1001, 'sequence_equal': 581}} drop hashes 4
+Build excerpts (raw post-LTO objects only)
+base
+    Finished `release` profile [optimized] target(s) in 10m 02s
+ht
+    Finished `release` profile [optimized] target(s) in 2m 11s
+hti
+    Finished `release` profile [optimized] target(s) in 1m 51s
+Check selected inputs against 979e2fa219541d989738686f494d3d5c00d0d557
+Selected packet and LSDA reader inputs unchanged

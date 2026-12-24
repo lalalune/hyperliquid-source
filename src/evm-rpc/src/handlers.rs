@@ -20,6 +20,7 @@ mod storage_named;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
+use std::time::{Duration, Instant};
 
 use evm::{
     compute_mode13_gas, keccak256, EvmStateAdapter, Mode13GasInput, BIG_BLOCK_GAS_LIMIT,
@@ -52,6 +53,7 @@ use crate::limiter::{
 
 /// Code of the EthApiError `HeaderNotFound` arm (`0x5bdc158`, kind 7 with `.rodata` `0x452880`).
 pub const BLOCK_NOT_FOUND_CODE: i32 = -32001;
+use crate::request_admission::{admit, invalid_request, refused_batch, Member};
 use crate::method_router::{
     MethodRouter, EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
     JSONRPC_INTERNAL_ERROR, JSONRPC_INVALID_PARAMS, JSONRPC_INVALID_REQUEST,
@@ -334,6 +336,9 @@ pub struct InMemoryEvmRpcBackend {
     pub transactions: BTreeMap<[u8; 32], RpcTransaction>,
     pub receipts: BTreeMap<[u8; 32], RpcReceipt>,
     pub logs: Vec<RpcLog>,
+    /// Archived header blooms keyed by block hash (row +0x100). Older in-memory
+    /// fixtures can omit a bloom, in which case the scan checks the logs directly.
+    pub header_blooms: BTreeMap<[u8; 32], [u8; 256]>,
     pub big_block_users: BTreeSet<[u8; 20]>,
     forward_replies: VecDeque<Response>,
     pub forwarded_raw_txs: Vec<Vec<u8>>,
@@ -378,6 +383,7 @@ impl InMemoryEvmRpcBackend {
             transactions: BTreeMap::new(),
             receipts: BTreeMap::new(),
             logs: Vec::new(),
+            header_blooms: BTreeMap::new(),
             big_block_users: BTreeSet::new(),
             forward_replies: VecDeque::new(),
             forwarded_raw_txs: Vec::new(),
@@ -563,11 +569,8 @@ impl EvmRpcServer {
 
         match val {
             JsonVal::Array(items) => {
-                if items.is_empty() {
-                    return (
-                        200,
-                        error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
-                    );
+                if let Some(reply) = refused_batch(items.len()) {
+                    return (200, reply);
                 }
                 let mut out = String::from("[");
                 for (idx, item) in items.into_iter().enumerate() {
@@ -580,32 +583,31 @@ impl EvmRpcServer {
                 (200, out)
             }
             JsonVal::Object(_) => (200, self.handle_single_value(&val, params_source[0])),
-            _ => (
-                200,
-                error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
-            ),
+            _ => (200, invalid_request("null")),
         }
     }
 
     fn handle_single_value(&mut self, req: &JsonVal, params_source: ParamsSource<'_>) -> String {
-        let JsonVal::Object(_) = req else {
-            return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+        let JsonVal::Object(fields) = req else {
+            return invalid_request("null");
         };
-        let id_json = match req.get_field("id") {
-            Some(v @ (JsonVal::Null | JsonVal::Number(_) | JsonVal::Str(_))) => v.to_compact_json(),
-            None => "null".to_string(),
-            Some(_) => {
-                return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-            }
-        };
-        if let Some(ver) = req.get_field("jsonrpc") {
-            if ver.as_str() != Some("2.0") {
-                return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-            }
+        let members = fields.iter().filter_map(|(name, value)| match name.as_str() {
+            "jsonrpc" => Some(Member::Version(value.as_str() == Some("2.0"))),
+            "id" => Some(Member::Id(match value {
+                JsonVal::Null | JsonVal::Str(_) => Some(value.to_compact_json()),
+                JsonVal::Number(text) => text.parse::<u64>().ok().map(|id| id.to_string()),
+                _ => None,
+            })),
+            "method" => Some(Member::Method(value.as_str().is_some())),
+            "params" => Some(Member::Params),
+            _ => None,
+        });
+        if let Err(reply) = admit(members) {
+            return reply;
         }
-        let Some(method_name) = req.get_field("method").and_then(JsonVal::as_str) else {
-            return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
-        };
+        let field = |name| req.get_field(name).expect("an admitted request has it");
+        let id_json = field("id").to_compact_json();
+        let method_name = field("method").as_str().expect("an admitted method is a string");
         let method = self.router.get(method_name).copied();
         let supplied = req.get_field("params");
         if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
@@ -1388,11 +1390,29 @@ impl EvmRpcServer {
         let Some(filter) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        let logs = self.get_logs_with_clock(filter, Instant::now)?;
+        let mut out = String::from("[");
+        for (i, log) in logs.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(&format_log_json(log));
+        }
+        out.push(']');
+        Ok(out)
+    }
+
+    /// Execute the decoded filter with a caller-supplied monotonic clock. The
+    /// permit's timeout applies to the entire scan, measured after acquisition.
+    pub fn get_logs_with_clock(
+        &mut self,
+        filter: &JsonVal,
+        now: impl FnMut() -> Instant,
+    ) -> Result<Vec<RpcLog>, RpcError> {
         let backend = &self.backend;
         let query = admit_log_filter(filter, backend.latest_block_number(), |hash| {
             backend.hash_to_number.get(hash).copied()
         })?;
-        let LogAdmission { addresses: addrs, topics: topic_filters, from_block, to_block, .. } = query;
         let (range_charge, permit) = (query.range_charge, query.needs_permit);
         if let Some(units) = range_charge {
             self.backend.log_range_charges.push(units);
@@ -1404,19 +1424,12 @@ impl EvmRpcServer {
         {
             return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
         }
-        let mut out = String::from("[");
-        let scanned = scan_logs(&self.backend, filter, &addrs, &topic_filters, from_block, to_block);
+        let timeout = permit.then(|| self.limiter.timeout_secs(LimiterSelector::FilterLogs));
+        let scanned = scan_logs(&self.backend, filter, &query, timeout, now);
         if permit {
             self.limiter.release(LimiterSelector::FilterLogs);
         }
-        for (i, log) in scanned?.into_iter().enumerate() {
-            if i != 0 {
-                out.push(',');
-            }
-            out.push_str(&format_log_json(&log));
-        }
-        out.push(']');
-        Ok(out)
+        scanned
     }
 
     // #115 admits only zero ommers (0x41d5f1b), serialized before transactions (0x299e332).
@@ -1850,10 +1863,8 @@ pub fn logs_bloom(logs: &[RpcLog]) -> [u8; 256] {
     let mut bloom = [0u8; 256];
     for log in logs {
         for item in std::iter::once(&log.address[..]).chain(log.topics.iter().map(|t| &t[..])) {
-            let hash = keccak256(item);
-            for i in [0, 2, 4] {
-                let bit = (usize::from(hash[i]) << 8 | usize::from(hash[i + 1])) & 0x7ff;
-                bloom[255 - bit / 8] |= 1 << (bit % 8);
+            for (byte, mask) in bloom_bits(item) {
+                bloom[byte] |= mask;
             }
         }
     }
@@ -1950,6 +1961,40 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
     out
 }
 
+fn bloom_bits(item: &[u8]) -> [(usize, u8); 3] {
+    let hash = keccak256(item);
+    [0, 2, 4].map(|i| {
+        let bit = (usize::from(hash[i]) << 8 | usize::from(hash[i + 1])) & 0x7ff;
+        (255 - bit / 8, 1 << (bit % 8))
+    })
+}
+
+/// One of the address probes and one probe from each constrained topic
+/// position must fit in the header (0x2a2de09..0x2a2e341). A hit still needs
+/// exact matching. See RE-011-node115-i3922-a for the sparse representation.
+struct LogBloomFilter([Vec<[(usize, u8); 3]>; 5]);
+
+impl LogBloomFilter {
+    fn new(query: &LogAdmission) -> Self {
+        Self(std::array::from_fn(|index| {
+            if index == 0 {
+                query.addresses.iter().map(|a| bloom_bits(a)).collect()
+            } else {
+                query.topics[index - 1].iter().map(|t| bloom_bits(t)).collect()
+            }
+        }))
+    }
+
+    fn matches(&self, bloom: &[u8; 256]) -> bool {
+        self.0.iter().all(|group| {
+            group.is_empty()
+                || group.iter().any(|probe| {
+                    probe.iter().all(|&(byte, mask)| bloom[byte] & mask != 0)
+                })
+        })
+    }
+}
+
 /// The #115 log scan (`0x2a2cb70` from `0x2a2d637`, RE-011-i3922-get-logs-scan): blocks are
 /// read in inclusive chunks of `LOG_SCAN_CHUNK` from `from_block` (`step_by(5)` at
 /// `0x2a2d743`, end `start + 4` at `0x2a2dbb5`) and a chunk with a missing block fails as
@@ -1957,16 +2002,17 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
 /// collector `0x16bffa0` skips a block whose hash differs from a `blockHash` filter and every
 /// block when `toBlock` is `earliest`; logs keep block, receipt and log order. The
 /// response budget (`LOG_RESPONSE_BUDGET`, `0x2a2d67e`) is charged per matching log.
-/// Not modelled: the header bloom prefilter (the in-memory store has no blooms; it only
-/// skips blocks whose bloom is inconsistent with their logs) and the permit's time budget.
+/// The caller has already acquired any required permit (0x2a2d528).
 fn scan_logs(
     backend: &InMemoryEvmRpcBackend,
     filter: &JsonVal,
-    addresses: &BTreeSet<[u8; 20]>,
-    topics: &[BTreeSet<[u8; 32]>; 4],
-    from_block: u64,
-    to_block: u64,
+    query: &LogAdmission,
+    timeout: Option<f64>,
+    mut now: impl FnMut() -> Instant,
 ) -> Result<Vec<RpcLog>, RpcError> {
+    let start = now();
+    let probes = LogBloomFilter::new(query);
+    let (from_block, to_block) = (query.from_block, query.to_block);
     let (block_hash, to_earliest) = match log_filter_bounds(filter)? {
         LogBounds::Hash(hash) => (Some(hash), false),
         LogBounds::Range(_, to) => (None, matches!(to, Some(NumberSelector { raw_mode: 3, .. }))),
@@ -1982,6 +2028,17 @@ fn scan_logs(
     let mut out = Vec::new();
     for number in from_block..=to_block {
         if (number - from_block) % LOG_SCAN_CHUNK == 0 {
+            // 0x2a2dada..0x2a2dbac and 0x2a2e603..0x2a2e62e: compare
+            // seconds as f64 before the archive read, including the first one.
+            if let Some(seconds) = timeout {
+                if now().saturating_duration_since(start).as_secs_f64() >= seconds {
+                    // 0x15ed960 also converts a negative budget to zero.
+                    let duration = Duration::try_from_secs_f64(seconds).unwrap_or_default();
+                    return Err(RpcError::server(format!(
+                        "execution aborted (timeout = {duration:?})"
+                    )));
+                }
+            }
             let end = number.saturating_add(LOG_SCAN_CHUNK - 1).min(to_block);
             let stored = backend.blocks_by_number.range(number..=end).count() as u64;
             if stored != end - number + 1 {
@@ -1991,9 +2048,10 @@ fn scan_logs(
         }
         let header = &backend.blocks_by_number[&number];
         let header_hash = header.hash;
-        let skip = to_earliest || block_hash.is_some_and(|hash| hash != header_hash);
+        let skip = to_earliest || block_hash.is_some_and(|hash| hash != header_hash)
+            || backend.header_blooms.get(&header_hash).is_some_and(|b| !probes.matches(b));
         while let Some(log) = pending.next_if(|log| log.block_number == number) {
-            if skip || !log_matches(addresses, topics, &log.address, &log.topics) {
+            if skip || !log_matches(&query.addresses, &query.topics, &log.address, &log.topics) {
                 continue;
             }
             let cost = log_response_cost(log.topics.len(), log.data.len());
@@ -2004,9 +2062,15 @@ fn scan_logs(
                     format!("\"Exceeded max limit of {LOG_RESPONSE_BUDGET}\""),
                 )
             })?;
-            // 0x16bffa0 copies the header timestamp (row +0x238) into every log and passes
-            // `removed = false`.
-            out.push(RpcLog { block_timestamp: Some(header.timestamp), removed: false, ..log.clone() });
+            // 0x16c01cd..0x16c0212: the block's transaction array can be
+            // shorter than its receipts. Such a receipt still contributes logs.
+            out.push(RpcLog {
+                block_hash: header_hash,
+                block_timestamp: Some(header.timestamp),
+                tx_hash: header.tx_hashes.get(log.tx_index as usize).copied(),
+                removed: false,
+                ..log.clone()
+            });
         }
     }
     Ok(out)

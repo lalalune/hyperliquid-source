@@ -18,6 +18,7 @@ pub mod perp_grid;
 pub mod perp_notional;
 pub mod qtys;
 mod scaled_product;
+pub mod spot_fee;
 pub mod spot_transfer_credit;
 pub mod wire_qty;
 

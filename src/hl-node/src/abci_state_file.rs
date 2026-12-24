@@ -17,7 +17,9 @@
 //! the Locus `ust` rows ([`read_locus_ust`], `RE-012-i11358-state-file-locus-ust`);
 //! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
-//! state is built from it (`RE-012-i11358-state-file-framing`).
+//! state is built from it (`RE-012-i11358-state-file-framing`). The partial root
+//! projection (`RE-012-i11358-pair23-A-named-inputs`) reads the Context height and
+//! counts only established subtrees.
 
 use std::path::Path;
 
@@ -71,8 +73,20 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
     let defaulted = state.defaulted();
     let trackers = read_trackers(state);
+    let inputs = match state.root_inputs() {
+        Ok(inputs) => format!(
+            "{}/59 locus_inputs={}/16 checkpoint_height={}",
+            inputs.slots.iter().flatten().count(),
+            inputs.locus.iter().flatten().count(),
+            inputs.height,
+        ),
+        Err(node115_abci::state::state_file_inputs::InputError::UnsupportedField(field)) => {
+            format!("unsupported:{field}")
+        }
+        Err(_) => "unsupported".to_owned(),
+    };
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} locus_ust={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} locus_ust={} root_inputs={inputs}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),

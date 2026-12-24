@@ -44,7 +44,8 @@ pub use cli::{
     parse_args, replica_style_str,
 };
 pub use connections::{
-    COLD_QUORUM_DIR, CONNECTION_CHECKS_TIMEOUT_SECS, CachedGossipState, ColdQuorumArcPayload,
+    COLD_QUORUM_DIR, CONNECTION_CHECKS_TIMEOUT_SECS, CachedGossipState, ColdQuorum,
+    ColdQuorumArcPayload, ColdSnapshot,
     ConnectionRegistry, ConnectionRejectReason, EvmCheckpointHome, EvmCheckpointStore,
     EvmKvsSource, GossipListener, GossipNext, GossipPeerPolicy, GossipSession, GossipSnapshot,
     GossipStateRestore, HANDLE_NODE_CONNECTION_TIMEOUT_SECS, INITIAL_NV_STREAM_GREETING_SRC,
