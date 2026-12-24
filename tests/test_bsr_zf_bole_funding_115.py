@@ -50,6 +50,24 @@ class BsrZfTests(unittest.TestCase):
                 self.assertEqual(machine.regs[tool.RAX], 0xDEADBEEF12345678)
                 self.assertTrue(machine.zf)
 
+    def test_f3_prefix_is_lzcnt_not_bsr(self):
+        # F3 48 0F BD C3: lzcnt %rbx,%rax. Without F3 it is bsr.
+        code = bytes.fromhex("f3480fbdc3") + b"\x90" * 16
+        for tool in TOOLS:
+            for source, count, carry, zero in (
+                    (0, 64, True, False), (0x10, 59, False, False),
+                    (1 << 63, 0, False, True)):
+                with self.subTest(tool=tool.__name__, source=source):
+                    row = tool.decode(lambda va, n: code[va:va + n], 0)
+                    self.assertEqual((row.op, row.next), ("lzcnt", 5))
+                    machine = tool.Machine(None)
+                    machine.regs[tool.RBX] = source
+                    machine.step(row)
+                    self.assertEqual(machine.regs[tool.RAX], count)
+                    self.assertEqual((machine.cf, machine.zf), (carry, zero))
+            plain = tool.decode(lambda va, n: code[1:][va:va + n], 0)
+            self.assertEqual(plain.op, "bsr")
+
 
 if __name__ == "__main__":
     unittest.main()
