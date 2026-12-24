@@ -1,11 +1,13 @@
 //! Rows interpreted from the node #115 instructions by
-//! research/work-items/RE-010-node115-borrow-lend-step/verify.py.
+//! research/work-items/RE-010-node115-borrow-lend-step/verify.py, and by
+//! research/work-items/RE-010-node115-backstop-repayment/verify.py for the joined steps.
 
 use std::collections::BTreeMap;
 
 use action_wire::eip712::ChainSelector;
 use exchange::assets::{PerpMeta, SpotMeta, SpotPairMeta, SpotTokenMeta, Token};
 use exchange::backstop_order::BackstopRequest;
+use exchange::backstop_repayment::SpotWallet;
 use exchange::bole_position::{Leg, Position, UserPositions};
 use exchange::borrow_lend_step::*;
 use exchange::liquidation_step::*;
@@ -14,6 +16,10 @@ use exchange::oracle_refresh::{PriceSources, StepClock};
 use exchange::reserve_config::{Reserve, ShareState};
 use exchange::reserve_vote::SpotView;
 use exchange::set_bole::{LiquidatorToken, SYSTEM_USER};
+use exchange::token_scaling::TokenDecimals;
+
+/// What verify.py puts on hold in each of the liquidator's spot balances.
+const ON_HOLD: u64 = 0x5555;
 
 const PAIRS: [(u64, u64); 4] = [(1, 0), (2, 0), (3, 0), (5, 0)];
 
@@ -131,6 +137,8 @@ struct Host {
     asked: BTreeMap<[u8; 20], usize>,
     balances: BTreeMap<u64, u64>,
     debt: Option<u64>,
+    /// Whether the liquidator's repayments and supplies run, or a stand-in.
+    joined: bool,
     calls: Vec<String>,
 }
 
@@ -166,6 +174,22 @@ impl LiquidationHost for Host {
     }
 }
 
+impl SpotWallet for Host {
+    fn available(&self, token: u64) -> u64 {
+        let total = self.balances.get(&token).copied().unwrap_or(0);
+        total.saturating_sub(ON_HOLD)
+    }
+
+    fn debit(&mut self, token: u64, amount: u64) {
+        self.calls.push(format!("debit:{token}:{amount}"));
+        *self.balances.get_mut(&token).unwrap() -= amount;
+    }
+
+    fn count_move(&mut self, token: u64) {
+        self.calls.push(format!("move:{token}"));
+    }
+}
+
 impl BorrowLendHost for Host {
     fn balances(&self) -> &BTreeMap<u64, u64> {
         &self.balances
@@ -197,16 +221,25 @@ impl BorrowLendHost for Host {
         };
     }
 
-    fn after_trading(&mut self, state: &mut BorrowLendState) {
+    fn after_trading(
+        &mut self,
+        state: &mut BorrowLendState,
+        tokens: &[TokenDecimals],
+        now: [u32; 3],
+    ) -> Result<(), StepFault> {
+        if self.joined {
+            return state.repay_and_supply(tokens, now, self);
+        }
         self.calls.push("pass".into());
         if let Some(debt) = self.debt {
             let own = state.liquidation.accounts.get_mut(&SYSTEM_USER).unwrap();
             own.get_mut(&0).unwrap().borrow.shares = debt;
         }
+        Ok(())
     }
 }
 
-fn check(line: &str) -> bool {
+fn check(line: &str, joined: bool) -> bool {
     let f: Vec<_> = line.split('\t').collect();
     let clock: Vec<_> = f[0].split(':').collect();
     let now: Vec<u32> = clock[0].split('/').map(number).collect();
@@ -255,6 +288,7 @@ fn check(line: &str) -> bool {
         asked: BTreeMap::new(),
         balances: amounts(f[7]),
         debt: (f[8] != "-").then(|| number(f[8])),
+        joined,
         calls: Vec::new(),
     };
     for row in words(f[5]) {
@@ -319,7 +353,17 @@ fn check(line: &str) -> bool {
 #[test]
 fn whole_steps_match_the_target() {
     let rows = include_str!("data/borrow_lend_step.tsv").lines().skip(1);
-    let finished: Vec<_> = rows.map(check).collect();
+    let finished: Vec<_> = rows.map(|line| check(line, false)).collect();
     let panics = finished.iter().filter(|finished| !**finished).count();
     assert_eq!((finished.len(), panics), (567, 6));
+}
+
+#[test]
+fn joined_steps_match_the_target() {
+    let rows = include_str!("data/borrow_lend_step_joined.tsv")
+        .lines()
+        .skip(1);
+    let finished: Vec<_> = rows.map(|line| check(line, true)).collect();
+    let panics = finished.iter().filter(|finished| !**finished).count();
+    assert_eq!((finished.len(), panics), (433, 8));
 }
