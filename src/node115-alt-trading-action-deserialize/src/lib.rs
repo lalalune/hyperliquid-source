@@ -260,6 +260,25 @@ mod tests {
     }
 
     #[test]
+    fn perp_deploy_null_cap_and_null_cancel_all_assets_decode() {
+        // A null cap removes the cap and null cancelAll assets cancel every
+        // asset (action-wire PerpDeploy/SetOpenInterestCaps and ProxyAction).
+        assert!(read(
+            r#"{"type":"perpDeploy","setOpenInterestCaps":[["xyz:ABC",null],["xyz:DEF",5]]}"#
+        )
+        .is_ok());
+        let user = format!("0x{}", "01".repeat(20));
+        assert!(read(&format!(
+            r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["{user}",{{"cancelAll":{{"assets":null}}}}]}}}}}}"#
+        ))
+        .is_ok());
+        assert!(read(&format!(
+            r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["{user}",{{"cancelAll":{{"assets":[7]}}}}]}}}}}}"#
+        ))
+        .is_ok());
+    }
+
+    #[test]
     fn unknown_action_types_are_rejected() {
         assert!(error(r#"{"type":"cancelEverything"}"#).contains("unknown variant"));
         assert!(error(r#"{"cancels":[]}"#).contains("missing field `type`"));
