@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash build.sh work/ya work/yb
+    Finished `release` profile [optimized] target(s)
+    Finished `release` profile [optimized] target(s)
+$ python3 -B compare.py work/ya work/yb
+RE-012-i3911-gossip-exchange-poll a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+exchange-poll 0x2b69d20 size 4479 fixed 4000/4000 raw 4008 fields 119 referents 56 call sites 56, CFA program equal; compiled sizes [461, 916, 1773, 2694, 4479], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x141e3a0 408/408/0, 0x1457050 8/8/0, 0x15b0bf0 58/301/None, 0x1680c30 82/82/0, 0x1680cab 20/20/0, 0x1681e60 25/25/0, 0x1681e80 25/25/0, 0x16883a0 26/26/0, 0x1689420 266/266/0, 0x24a7c50 19/19/0, 0x2600090 120/120/0, 0x2600610 120/120/0, 0x26a05f0 71/71/0, 0x26ff210 1568/286/None, 0x2701770 901/373/None, 0x2a02000 110/110/0, 0x2a5e310 20/20/0, 0x2a90a50 955/955/0, 0x2a9ce70 102/102/0, 0x2a9e630 174/170/None, 0x2aa8ca0 141/141/0, 0x2aaa0e0 141/141/0, 0x2aaece0 288/288/0, 0x2ab9750 184/184/0, 0x2abc7e0 136/210/None, 0x2abccf0 126/126/0, 0x2ac3470 121/121/0, 0x2ac5520 160/160/0, 0x2b782e0 1534/2032/None, 0x2b788e0 5454/7631/None, 0x2b7a0b0 144 not built, 0x2b7a290 4755/4755/0, 0x5ca0d20 255/255/0, 0x5ce86d0 389/389/0, 0x5ce8da0 801/801/0, 0x5ce94c0 247/229/None, 0x635de30 165 not built
+exchange      0x2a9d0a0 size 455 fixed 399/399 raw 407 fields 14 referents 8 call sites 7, CFA program equal; compiled sizes [455, 565], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x2aa8ca0 141/141/0, 0x2aaa0e0 141/141/0, 0x2aaece0 288/288/0, 0x2ab9750 184/184/0, 0x2ac5520 160/160/0, 0x635de30 165 not built
+connect-retry 0x2aaece0 size 288 fixed 248/248 raw 252 fields 10 referents 7 call sites 8, CFA program equal; compiled sizes [288], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x2a9e630 174/170/None, 0x2abc7e0 136/210/None, 0x5ce86d0 389/389/0, 0x5ce8da0 801/801/0, 0x635de30 165 not built
+read-bytes    0x5b26c40 size 365 fixed 309/309 raw 320 fields 14 referents 6 call sites 9, CFA program equal; compiled sizes [121, 365], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x5b245b0 136/210/None, 0x5ce86d0 389/389/0, 0x5ce8da0 801/801/0, 0x635de30 165 not built
+every fixed byte changed alone is rejected
