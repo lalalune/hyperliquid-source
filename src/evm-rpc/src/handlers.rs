@@ -638,9 +638,48 @@ impl EvmRpcServer {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
+            let mut owned_params: Vec<JsonVal> = Vec::new();
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                Some(JsonVal::Object(fields))
+                    if matches!(
+                        canonical_method,
+                        "eth_getBalance" | "eth_getTransactionCount" | "eth_getCode"
+                    ) =>
+                {
+                    // Same #115 named visitor shape as eth_getStorageAt
+                    // (storage_named): required `address`, optional
+                    // `blockId`/`block_id` (null counts as absent), unknown
+                    // fields skipped, duplicates rejected.
+                    let (mut address, mut block) = (None, None);
+                    for (name, value) in fields {
+                        let slot = match name.as_str() {
+                            "address" => &mut address,
+                            "blockId" | "block_id" => &mut block,
+                            _ => continue,
+                        };
+                        if slot.replace(value).is_some() {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            );
+                        }
+                    }
+                    let Some(address) = address else {
+                        return error_envelope(
+                            &id_json,
+                            JSONRPC_INVALID_PARAMS,
+                            MSG_INVALID_PARAMS,
+                        );
+                    };
+                    owned_params.push(address.clone());
+                    if let Some(block) = block.filter(|v| !matches!(v, JsonVal::Null)) {
+                        owned_params.push(block.clone());
+                    }
+                    owned_params.as_slice()
+                }
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
