@@ -255,7 +255,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    for relative, content in generate().items():
+    generated = generate()
+    # Generated outputs are committed files, written in place: a symlinked
+    # or hardlinked output (README.md linked to the pinned binary, say)
+    # would let regeneration overwrite the linked file, and --check would
+    # certify bytes the repository does not hold. A symlinked parent
+    # directory escapes the same way. Refuse every such target before
+    # writing or certifying any of them.
+    for relative in generated:
+        path = ROOT / relative
+        if not path.parent.resolve().is_relative_to(ROOT.resolve()):
+            raise ValueError(f'Catalogue output escapes the repository: {relative}')
+        if path.is_symlink() or (path.exists()
+                                 and (not path.is_file()
+                                      or path.stat().st_nlink != 1)):
+            raise ValueError(f'Catalogue output is not a plain file: {relative}')
+    for relative, content in generated.items():
         path = ROOT / relative
         if args.check:
             if not path.is_file() or path.read_bytes() != content.encode():
