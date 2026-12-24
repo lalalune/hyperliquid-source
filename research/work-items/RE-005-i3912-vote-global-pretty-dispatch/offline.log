@@ -1,0 +1,34 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-i3912-vote-global-pretty-dispatch/build.sh work/l148/clean1
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+7d401bb171fdc80e246ea95852b039b467776c56f6bebcc70b5a902f9adee531  research/work-items/RE-005-i3912-vote-global-pretty-dispatch/driver.rs
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-force-epoch/profile.py
+a0f23225c4513829efb8b7129ecb1d4b1e681b92cbe93abcd469656243ec9e77  work/l148/clean1/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l148/clean1/json/src/error.rs
+0000000000466144 0000000000007861 t <vote::alias::VoteGlobalAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+0000000000466160 0000000000007857 t <vote::alias::VoteGlobalAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+0000000000466176 0000000000007876 t <vote::alias::VoteGlobalAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+bash research/work-items/RE-005-i3912-vote-global-pretty-dispatch/build.sh work/l148/clean2
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+7d401bb171fdc80e246ea95852b039b467776c56f6bebcc70b5a902f9adee531  research/work-items/RE-005-i3912-vote-global-pretty-dispatch/driver.rs
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-force-epoch/profile.py
+a0f23225c4513829efb8b7129ecb1d4b1e681b92cbe93abcd469656243ec9e77  work/l148/clean2/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l148/clean2/json/src/error.rs
+0000000000466144 0000000000007861 t <vote::alias::VoteGlobalAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+0000000000466160 0000000000007857 t <vote::alias::VoteGlobalAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+0000000000466176 0000000000007876 t <vote::alias::VoteGlobalAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+python3 -B research/work-items/RE-005-i3912-vote-global-pretty-dispatch/census.py --builds work/l148/clean1 work/l148/clean2
+Two builds agree
+Swapped, repeated and missing slots, changed call, literal, CFI and LSDA rejected
+pretty 0x46bd4e0 ET_REL 6647 linked 6612 of 7861 raw. Equal outside 331 RELA 6537
+Five fixed byte changes and missing first, middle, last relocations rejected
+14 of 79 direct helpers equal outside RELA ['0x46758a0', '0x4675cb0', '0x4679970', '0x467afe0', '0x467b6a0', '0x467cf50', '0x467d3e0', '0x467d7f0', '0x467d8a0', '0x467e4a0', '0x46eb800', '0x46eb8b0', '0x471cb10', '0x471d200']
+infer 7857 rejected, W and jj ['call', 'call']
+promote 7876 rejected, W and jj ['jmp', 'jmp']
+114 slots, 24 embedded keys, 443 CFI operations, 89 LSDA intervals a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301

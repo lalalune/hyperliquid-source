@@ -1,6 +1,6 @@
 //! Eight event recorders in front of the block header, and the drain at the end of a block.
 use base::records::Writer;
-use events::{book::{Dex, Dexes, Done, Match, Users, Wide}, perp::{self, Meta}, spot, *};
+use events::{book::{Dex, Dexes, Done, Match, Users, Wide}, oracle, perp::{self, Meta}, spot, *};
 use std::cell::Cell;
 use chrono::{NaiveDateTime, Utc};
 use node115_base::time::{utc_now, Sample};
@@ -22,6 +22,15 @@ pub enum Head { Full(Full), Timed(Writer) }
 #[repr(C)]
 pub struct Market { name: String, writer: Writer, words: [u64; 19] }
 impl Market {
+    /// 0x50feba0: only its interface is modelled.
+    pub fn oracle<M>(&mut self, time: &events::Time, dex: &oracle::Dex) {
+        opaque(&raw const *self as *const u8);
+        opaque(&raw const *time as *const u8);
+        long(&raw const *dex as *const u8);
+        long(&raw const *dex as *const u8);
+        long(&raw const *dex as *const u8);
+        long(&raw const *dex as *const u8);
+    }
     /// 0x50fd0e0: only its interface is modelled. It copies the user and keeps a pointer to its own copy of the time.
     pub fn matched<M>(&mut self, time: events::Time, user: Address, dex: &Dex) {
         let line = (user, 1u64);
@@ -97,11 +106,11 @@ impl<T: std::fmt::Debug> Recorder<T> {
 #[inline(never)]
 pub fn sends() {
     use std::hint::black_box as b;
-    b(Recorders::fill as *const ()); b(Recorders::record as *const ()); b(Recorders::record_spot as *const ()); b(spot::users::first as *const ()); b(spot::users::second as *const ()); b(Recorders::change as *const ());
-    { use events::book::*; b(std::ptr::drop_in_place::<Event7<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event7<Spot>> as *const ()); b(std::ptr::drop_in_place::<Event8<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event8<Spot>> as *const ()); } b(Market::matched::<()> as *const ()); b(Recorders::builder as *const ());
+    b(Recorders::fill as *const ()); b(Recorders::record as *const ()); b(Recorders::record_spot as *const ()); b(spot::users::first as *const ()); b(spot::users::second as *const ()); b(Recorders::oracle as *const ()); b(Prices::insert as *const ()); b(Recorders::change as *const ());
+    { use events::book::*; b(std::ptr::drop_in_place::<Event7<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event7<Spot>> as *const ()); b(std::ptr::drop_in_place::<Event8<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event8<Spot>> as *const ()); } b(Market::matched::<()> as *const ()); b(Market::oracle::<()> as *const ()); b(Recorders::builder as *const ());
     b(Recorder::<Trade>::send as *const ()); b(Recorder::<Fill>::send as *const ()); b(Recorder::<BookDiff>::send as *const ());
     b(Recorder::<OrderStatus>::send as *const ()); b(Recorder::<MiscEvent>::send as *const ());
-    b(Recorder::<OracleUpdate>::send as *const ()); b(Recorder::<SystemAction>::send as *const ());
+    b(Recorder::<SystemAction>::send as *const ());
 }
 
 impl Recorders {
@@ -233,6 +242,23 @@ impl Recorders {
             BookEvent::Done(d) => self.done_spot(d, meta, users),
             BookEvent::Many(_) | BookEvent::One(_) | BookEvent::Outcome(_) | BookEvent::Store(_) => {}
         }
+    }
+    /// 0x51fb4a0. The inputs of an oracle update by coin, with the prices that came out.
+    #[inline(never)]
+    pub fn oracle(&mut self, time: &events::Time, dex: &oracle::Dex, class: u8, inputs: oracle::Inputs) {
+        if dex.name.is_none() { return }
+        if let Some(market) = &mut self.market { market.oracle::<()>(time, dex) }
+        let Some(r) = &mut self.oracles else { return };
+        let (state, meta) = (&dex.state, &dex.meta);
+        let mut mark = Prices::default();
+        let mut spot = Prices::default();
+        let mut external = Prices::default();
+        for (kind, asset, px) in inputs.rows() {
+            let map = match kind { oracle::Kind::Spot => &mut spot, oracle::Kind::Mark => &mut mark, oracle::Kind::External => &mut external };
+            map.insert(meta.name(asset), meta.px(px, asset));
+        }
+        let event = OracleUpdate { update_class: class, mark_px_inputs: mark, spot_px_inputs: spot, external_perp_px_inputs: external, oracle_pxs: oracle::prices(state, meta) };
+        r.send(self.delay, utc_now(), event, self.block)
     }
     #[inline(never)]
     pub fn change(&mut self, change: TwapChange) { self.twap(change) }
