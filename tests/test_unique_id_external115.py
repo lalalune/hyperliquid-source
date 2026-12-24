@@ -289,3 +289,56 @@ def test_caller_sites_in_binary():
         assert binary[off] == 0xE8, hex(site)
         rel = struct.unpack_from("<i", binary, off + 1)[0]
         assert site + 5 + rel == target, (hex(site), hex(target))
+
+
+import unittest as _unittest_2015
+def _pinned_constants_refused_2015():
+    # DECODE_ERROR_MESSAGE rebound replaced the .rodata InvalidArgument
+    # text; SALT_W1 deleted was never read by decode.
+    import unique_id_external115 as mod
+    names = ('MASK64', 'MASK32', 'SALT_W0', 'SALT_W1',
+             'DECODE_ERROR_MESSAGE',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.decode_unique_id_bytes(b'', False)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.DECODE_ERROR_MESSAGE = 'tampered'
+        try:
+            refused()
+        finally:
+            mod.DECODE_ERROR_MESSAGE = saved['DECODE_ERROR_MESSAGE']
+        del mod.SALT_W1
+        try:
+            refused()
+        finally:
+            mod.SALT_W1 = saved['SALT_W1']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.decode_unique_id_bytes(b'', False) == \
+        (False, None, 'Not a valid unique_id')
+    raw = mod.encode_unique_id_bytes(1, 2, 3, False)
+    assert len(raw) == 16
+    assert mod.decode_unique_id_bytes(raw, False) == \
+        (True, (1, 2, None), '')
+    assert len(mod.encode_unique_id_bytes(
+        1, 2, 3, True)) == 24
+    assert mod.to_external(1, 2, 3, True) == \
+        mod.to_external_model(1, 2, 3, True)
+
+
+
+class PinnedConstantsRefused2015(_unittest_2015.TestCase):
+    def test_pinned_constants_refused_2015(self):
+        _pinned_constants_refused_2015()
