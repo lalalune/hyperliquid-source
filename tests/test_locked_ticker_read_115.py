@@ -16,8 +16,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
-from locked_ticker_read_115 import (
-    LengthError,  # noqa: E402
+from locked_ticker_read_115 import (  # noqa: E402
+    LengthError,
     BOUNDARIES, BUCKET_COUNT, BUCKET_FORMAT, CEILING, COUNT_FORMAT,
     DASHES, DISPATCH_SITES, FOLLOWING_VTABLES, HISTOGRAM_BASE,
     HISTOGRAM_SIZE, LOCKED_HISTOGRAM_TEXT, LOCKED_PERCENTILES,

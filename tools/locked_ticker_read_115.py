@@ -281,9 +281,6 @@ class Histogram:
         buckets = _field(self, "buckets", "histogram")
         if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
             raise ValueError("histogram buckets must be exact")
-        for b in buckets:
-            if type(b) is not int:
-                raise ValueError("histogram bucket must be exact int")
         old_min = _field(self, "min", "histogram")
         old_max = _field(self, "max", "histogram")
         old_count = _field(self, "count", "histogram")
@@ -427,10 +424,11 @@ class Histogram:
                 buckets[index] + other_buckets[index]) & MASK64
         return True
 
-    def _check_append_room(self, out_len, chunk_len):
+    def _check_append_room(self, out_len, chunk_len,
+                           message=LENGTH_ERROR_MESSAGE):
         """The renderer's __throw_length_error guard."""
         if 0x3FFFFFFFFFFFFFFF - out_len < chunk_len:
-            raise LengthError(LENGTH_ERROR_MESSAGE)
+            raise LengthError(message)
 
     def render(self):
         """0x606b6f0 (vtable slot 0x30, via entry 0x606bc90)."""
@@ -441,9 +439,6 @@ class Histogram:
         buckets = _field(self, "buckets", "histogram")
         if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
             raise ValueError("histogram buckets must be exact")
-        for b in buckets:
-            if type(b) is not int:
-                raise ValueError("histogram bucket must be exact int")
         out = ""
         line = COUNT_FORMAT % (count, self.average(), self.stddev())
         self._check_append_room(len(out), len(line))
@@ -491,9 +486,11 @@ class Histogram:
                 bar = (int(bar_f - float(TWO63)) ^ TWO63) & MASK64
             else:
                 bar = int(bar_f) & MASK64
-            self._check_append_room(len(out), bar)
+            # 0x606ba56: the '#' run goes through libstdc++'s
+            # _M_replace_aux, which has its own length_error text.
+            self._check_append_room(len(out), bar,
+                                    "basic_string::_M_replace_aux")
             out += "#" * bar
-            self._check_append_room(len(out), 1)
             out += "\n"
         return out
 
