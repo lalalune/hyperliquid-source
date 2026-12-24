@@ -725,6 +725,8 @@ impl EvmRpcServer {
                         "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
                         | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => &["hash"],
                         "eth_getLogs" => &["filter"],
+                        // Single-address read, like the account reads above.
+                        "eth_usingBigBlocks" => &["address"],
                         // 0x1e64540: both spellings are one field.
                         "eth_getBlockReceipts" => &["block_id", "blockId"],
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
