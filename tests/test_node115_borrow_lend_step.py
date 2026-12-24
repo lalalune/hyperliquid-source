@@ -23,7 +23,7 @@ WRONG = (  # (original, replacement)
     ("Err(BackstopStop::Status(_)) => state.liquidation.enabled = false,", "Err(BackstopStop::Status(_)) => {}"),
     ("Err(BackstopStop::Status(_)) => state.liquidation.enabled = false,",
      "Err(BackstopStop::Status(_)) => {\n            state.liquidation.enabled = false;\n            return Ok(());\n        }"),
-    ("    host.after_trading(state);\n", ""),
+    ("    host.after_trading(state, tokens, now)?;\n", ""),
     ("            None,\n            self.tokens,", "            Some(1),\n            self.tokens,"),
     ("Ok(Some(amount)) => self.host.credit(token, amount),", "Ok(Some(_)) => {}"),
     ("interval_ms as f64 / 1000.0", "interval_ms as f64"),

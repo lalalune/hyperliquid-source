@@ -36,6 +36,8 @@ appends; cases where an untruncated snprintf return would make a
 subsequent 1000 - offset size_t underflow raise ValueError.
 """
 
+import math
+
 MASK = (1 << 64) - 1
 BUFFER_SIZE = 1000  # 0x3e8 at 0x5f6c363, 0x5f6c38a, 0x5f6c3f4, 0x5f6c490
 
@@ -104,8 +106,16 @@ def _field(obj, name):
 
 def _fmt_double_2(value):
     """C %.2f of a double. Python's format uses the same binary-double
-    value and the same round-half-even rule glibc printf applies."""
-    return format(_double(value, "double"), ".2f")
+    value and the same round-half-even rule glibc printf applies.
+
+    Only NaN differs: 0x5f6c347 and 0x5f6c412 load the raw double into
+    %xmm0 for __snprintf_chk, and glibc prints "-nan" when its sign bit
+    is set (the x86 default NaN, e.g. 0.0 / 0.0), where Python drops
+    the sign."""
+    value = _double(value, "double")
+    if math.isnan(value):
+        return "-nan" if math.copysign(1.0, value) < 0 else "nan"
+    return format(value, ".2f")
 
 
 def _snprintf(buf, offset, text):
