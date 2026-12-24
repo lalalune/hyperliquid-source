@@ -41,6 +41,35 @@ PACKET_REL = os.path.join("research", "work-items",
 OWN_SLUG = "RE-001-node115-lu-prof-thread-leaves-bin"
 STRICT = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+
+
+def strict_lines(path):
+    count = 0
+    prev = None
+    with open(path) as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+                    or _OBJDUMP_CONT_RE.match(line):
+                continue
+            if not STRICT.match(line):
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            addr = int(line.split(":", 1)[0], 16)
+            if prev is not None and addr <= prev:
+                raise ValueError(
+                    "objdump exhibit addresses not strictly increasing: "
+                    "%#x after %#x" % (addr, prev))
+            prev = addr
+            count += 1
+    return count
+
+
 LEAVES = [
     ("opt/prof_prefix", 0x64dea88, 0x6373850),
     ("opt/prof_active", 0x64deab0, 0x6373a60),
@@ -120,7 +149,7 @@ def main():
     for ex in exhibits:
         s, e = int(ex["range"][0], 16), int(ex["range"][1], 16)
         stored = open(os.path.join(pkt, ex["name"] + ".objdump.txt")).read()
-        strict = sum(1 for l in stored.splitlines() if STRICT.match(l))
+        strict = strict_lines(os.path.join(pkt, ex["name"] + ".objdump.txt"))
         if strict == ex["strict"]:
             ok("strict count %s = %d" % (ex["name"], strict))
         else:
