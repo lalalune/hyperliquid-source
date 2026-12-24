@@ -1,0 +1,30 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w10-",
+ "data": {
+  "_ZN4base11daily_liner11EXTRA_FLUSH": "0x64ffe50"
+ },
+ "cases": [
+  {
+   "name": "parse_address",
+   "symbol": "base7address13parse_address",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base address reader: 40 hex digits after optional 0x and zero padding",
+   "starts": [
+    "0x150d640"
+   ]
+  },
+  {
+   "name": "accumulator_add",
+   "symbol": "base11accumulator11Accumulator3add",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base accumulator: saturating count and signed sum, written at most once per interval",
+   "starts": [
+    "0x1545900"
+   ]
+  }
+ ]
+}

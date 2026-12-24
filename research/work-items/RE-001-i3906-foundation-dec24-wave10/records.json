@@ -1,0 +1,311 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "parse_address",
+   "start": 22074944,
+   "end": 22075713,
+   "symbol": "_ZN4base7address13parse_address",
+   "source_offset": 0,
+   "source_body_sha256": "c0bd66f57a3b4b8f61b2c572945b7856c95b3fb277ece2130eb3fc7f73d42c43",
+   "target_body_sha256": "58b12f392e13d76fd1e8ddf128ab5824590ad68ddfc52768a553120f7496d69d",
+   "raw_equal_bytes": 713,
+   "relocation_bytes": 56,
+   "relocations": [
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:3078",
+     "target": "0x9400ac",
+     "check": "the node has the same constant b'0x' there"
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN81_$LT$rustc_hex..FromHexIter$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next",
+     "target": "0x5c4dab0",
+     "check": "compiled callee equals the 953-byte destination outside its operands"
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN81_$LT$rustc_hex..FromHexIter$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next",
+     "target": "0x5c4dab0",
+     "check": "compiled callee equals the 953-byte destination outside its operands"
+    },
+    {
+     "offset": 521,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:696e76616c69642041646472657373",
+     "target": "0x465c38",
+     "check": "the node has the same constant b'invalid Address' there"
+    },
+    {
+     "offset": 531,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg",
+     "target": "0x14cbe40",
+     "check": "compiled callee equals the 51-byte destination outside its operands"
+    },
+    {
+     "offset": 543,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:737472696e6720746f6f2073686f727420746f2062652041646472657373",
+     "target": "0x465c77",
+     "check": "the node has the same constant b'string too short to be Address' there"
+    },
+    {
+     "offset": 574,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c000",
+     "target": "0x43b857",
+     "check": "the node has the same constant b'\\xc0\\x00' there"
+    },
+    {
+     "offset": 600,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6c656164696e672063686172616374657273206f66204164647265737320737472696e67206d75737420626520273027",
+     "target": "0x465c47",
+     "check": "the node has the same constant b\"leading characters of Address string must be '0'\" there"
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 643,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c000",
+     "target": "0x43b857",
+     "check": "the node has the same constant b'\\xc0\\x00' there"
+    },
+    {
+     "offset": 665,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg",
+     "target": "0x14cbdd0",
+     "check": "compiled callee equals the 110-byte destination outside its operands"
+    },
+    {
+     "offset": 737,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from",
+     "target": "0x14ccab0",
+     "check": "compiled callee equals the 43-byte destination outside its operands"
+    }
+   ]
+  },
+  {
+   "case": "accumulator_add",
+   "start": 22305024,
+   "end": 22306065,
+   "symbol": "_ZN4base11accumulator11Accumulator3add",
+   "source_offset": 769,
+   "source_body_sha256": "6bf9563d6269db52bd8db2782eafb974b0b4999d4a616755c97012165a32c4ef",
+   "target_body_sha256": "a3129fa5c409c12f1589f5aa574e7a86a94799cd4f3e401078817489d9503650",
+   "raw_equal_bytes": 975,
+   "relocation_bytes": 68,
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "target": "0x1629690",
+     "check": "NOT PROVEN: compiled callee has [264] bytes, destination 261 (chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E)"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base4time21duration_from_seconds",
+     "target": "0x15ed960",
+     "check": "NOT PROVEN: compiled callee has [463] bytes, destination 545 (foundation duration from seconds (0x15ed960))"
+    },
+    {
+     "offset": 262,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed",
+     "target": "0x162a9a0",
+     "check": "compiled callee equals the 354-byte destination outside its operands"
+    },
+    {
+     "offset": 377,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days",
+     "target": "0x16290d0",
+     "check": "compiled callee equals the 556-byte destination outside its operands"
+    },
+    {
+     "offset": 452,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:ded6ff7f7f510100ffc99a3b",
+     "target": "0x4679d0",
+     "check": "the node has the same constant b'\\xde\\xd6\\xff\\x7f\\x7fQ\\x01\\x00\\xff\\xc9\\x9a;' there"
+    },
+    {
+     "offset": 459,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:ffc99a3b",
+     "target": "0x4679d8",
+     "check": "the node has the same constant b'\\xff\\xc9\\x9a;' there"
+    },
+    {
+     "offset": 466,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:7f510100ffc99a3b",
+     "target": "0x4679d4",
+     "check": "the node has the same constant b'\\x7fQ\\x01\\x00\\xff\\xc9\\x9a;' there"
+    },
+    {
+     "offset": 591,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base11daily_liner10DailyLiner8rotation",
+     "target": "0x1546570",
+     "check": "NOT PROVEN: compiled callee has [364] bytes, destination 387 (foundation daily and hourly rotation (0x1546570))"
+    },
+    {
+     "offset": 645,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 736,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base11daily_liner5Liner3new",
+     "target": "0x14c3b30",
+     "check": "NOT PROVEN: compiled callee has [232] bytes, destination 342 (base/src/liner.rs:28:38 Liner::new)"
+    },
+    {
+     "offset": 744,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr45drop_in_place$LT$base..daily_liner..Liner$GT$",
+     "target": "0x154f2a0",
+     "check": "NOT PROVEN: compiled callee has [125] bytes, destination 132 (foundation stream release (0x154f2a0))"
+    },
+    {
+     "offset": 860,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base11daily_liner5frame",
+     "target": "0x14c3670",
+     "check": "NOT PROVEN: compiled callee has [233] bytes, destination 373 (Metric JSON line writer for Delta (0x14c3670))"
+    },
+    {
+     "offset": 898,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base11daily_liner11EXTRA_FLUSH",
+     "target": "0x64ffe50",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 918,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base11daily_liner5Liner6writer",
+     "target": "0x14c3950",
+     "check": "NOT PROVEN: compiled callee has [415] bytes, destination 354 (foundation lazy append writer (0x14c3950))"
+    },
+    {
+     "offset": 926,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std2io8buffered9bufwriter18BufWriter$LT$W$GT$9flush_buf",
+     "target": "0x1533e80",
+     "check": "NOT PROVEN: compiled callee has [325] bytes, destination 346 (foundation BufWriter::flush_buf (0x1533e80))"
+    },
+    {
+     "offset": 946,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+     "target": "0x14c4d00",
+     "check": "compiled callee equals the 209-byte destination outside its operands"
+    },
+    {
+     "offset": 1037,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}

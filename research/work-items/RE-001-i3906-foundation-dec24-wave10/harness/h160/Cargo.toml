@@ -1,0 +1,11 @@
+[package]
+name = "h160"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fixed-hash = { version = "=0.8.0", default-features = false, features = ["rustc-hex"] }
+
+[lib]
+path = "lib.rs"
