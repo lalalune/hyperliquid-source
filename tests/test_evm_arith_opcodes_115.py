@@ -314,6 +314,11 @@ class XMachineStepTests(unittest.TestCase):
         m = self.step(self.form(0x0fad, reg=2, rm=("r", 0)),
                       regs={0: 1, 1: 1, 2: 0})
         self.assertTrue(m.cf)
+        # shld by CL (0f a5): CF is bit 64-count, result shifts left.
+        m = self.step(self.form(0x0fa5, reg=2, rm=("r", 0)),
+                      regs={0: 0x8000000000000000, 1: 1, 2: 0})
+        self.assertTrue(m.cf)
+        self.assertEqual(m.regs[0], 0)
 
 
 if __name__ == "__main__":
