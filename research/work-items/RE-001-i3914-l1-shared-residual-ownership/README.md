@@ -20,7 +20,7 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | Owner | Functions | Bytes | Grades |
 | --- | ---: | ---: | --- |
 | l1-shared | 91 | 133,679 | field-names 4, file-bracket 15, named-string 7, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, sole-caller-owned 29, tracker-run 9, value-constants 1 |
-| exchange | 6 | 83,900 | field-names 2, inlined-callees 1, own-location 3 |
+| exchange | 7 | 85,553 | callee-location 1, field-names 2, inlined-callees 1, own-location 3 |
 | assets | 12 | 11,549 | named-string 6, own-location 6 |
 | staking | 4 | 1,871 | field-names 4 |
 | foundation | 2 | 1,411 | own-location 2 |
@@ -31,7 +31,7 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | dependency | 25 | 25,557 | library-callees 3, library-location 21, library-strings 1 |
 | fees | 1 | 221 | named-string 1 |
 | orderbook | 1 | 253 | named-string 1 |
-| unresolved | 44 | 83,145 | caller-only 1, field-names 3, inlined-location 8, none 32 |
+| unresolved | 43 | 81,492 | caller-only 1, field-names 3, inlined-location 8, none 31 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
 
@@ -181,9 +181,31 @@ l1_shared_moves.py check_fields). For the same reason the unresolved field-names
 exchange registers both as ReserveAccumulator MessagePack writers. The three array-form rows that load only ema
 stay unresolved.
 
+### Seventh pass (1 verdict changed: the sweep owner selection goes to exchange)
+
+`0x2a8ccc0` (1,653 B) was a lead only because the mapped inventory lists it (owner table rule `inventory`); it was
+unresolved here. [RE-001-i3914-l1-shared-ownership-sweep-selection](../RE-001-i3914-l1-shared-ownership-sweep-selection/README.md)
+shows what it does: it builds the set of users that the agent maintenance sweep `0x3be7fc0` keeps. New anchor
+`DL:a:..:z:path` follows a direct call chain from the function and checks a Location file of its last link.
+
+- Observed: its only direct caller is the exchange block start `0x2bdf8f0` (call at `0x2be4066`; exchange in this
+  packet, grade inlined-callees). The `O` anchor fails: the byte scan also finds a field ending at `0x2a8ccc0` at
+  `0x190a830` in `0x1909810`, but those four bytes (8c 24 18 01) are inside `mov [rsp+0x118], rcx` at `0x190a82e`, not a
+  reference (disassembly in offline.log). So the anchor is `C:0x2bdf8f0`, which proves a caller but not that it is the only one.
+- Observed: `0x2a8ccc0` calls rayon `0x29f97e0`, which calls the filter closure `0x24e5f90`, which calls `0x2c32960`
+  five times (tags 0 to 4). `0x2c32960` references Locations of `l1/src/dex_registry/clearinghouses.rs`,
+  `l1/src/spot_meta.rs` and `l1/src/qtys/mod.rs`. The closure also calls IndexMap `get` on exchange `+0x3c58`.
+  `0x2a8ccc0` itself references no first-party Location, only core `iter/traits/accum.rs`.
+- Inferred: the keep predicate is exchange balance state (clearinghouses and spot), and the set is built by exchange
+  code before it calls the l1-shared sweep with it. Owner exchange, new grade `callee-location`. It is not an
+  l1-shared function.
+- Not settled: the owner table gives `0x24e5f90` and `0x2c32960` to `crate:rayon` (rule callers-dependency). The
+  Locations of `0x2c32960` contradict that. Both are outside this inventory and get no verdict here.
+- Two new negative controls: the same chain with `l1/src/agent_tracker.rs`, and a chain that skips the closure link.
+
 ## Limits
 
-- 44 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
+- 43 functions are unresolved (31 without any anchor), so this does not close the denominator. The table is a
   snapshot: functions may gain windows later, and `0x3d97a90` already has.
 - `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
   callee.
@@ -196,4 +218,4 @@ python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py 
 python3 -m unittest tests.test_l1_shared_residual_ownership_115
 ```
 
-Needs Capstone 5.0.7. Thirteen negative controls change one anchor or extent each. Output is in [offline.log](offline.log).
+Needs Capstone 5.0.7. Fifteen negative controls change one anchor or extent each. Output is in [offline.log](offline.log).
