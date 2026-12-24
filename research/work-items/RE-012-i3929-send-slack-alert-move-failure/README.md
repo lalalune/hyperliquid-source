@@ -122,8 +122,10 @@ integration test fails with exit 4 instead of 101.
 
 ## Not claimed
 
-- shlex quoting is not modelled. A path with another character still moves,
-  but its failure keeps the exit-4 refusal.
+- shlex quoting was not modelled here. A path with another character still
+  moved, but its failure kept the exit-4 refusal. This is closed by
+  [RE-012-i3929-send-slack-alert-shlex-quoting](../RE-012-i3929-send-slack-alert-shlex-quoting/README.md),
+  which replaced the quoted-word fallback test.
 - `invalid cmd` and the `2>&1` branch are unreachable from this command with
   unquoted words. They are modelled but not run through `hl-node`. The
   renderer error (`0x14cca10`) needs a NUL byte in a path, which Linux paths

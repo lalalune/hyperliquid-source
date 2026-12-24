@@ -134,37 +134,42 @@ pub fn execute(mut command: Command) -> io::Result<()> {
     }
 }
 
-/// Whether shlex 1.3.0 `quote` (behind the renderer 0x15b0450) returns this
-/// nonempty word unchanged: every byte is ASCII alphanumeric or one of
-/// `+-./:@]_`. Other words are quoted, and that quoting is not modelled here.
-fn shlex_unquoted(word: &[u8]) -> bool {
-    !word.is_empty()
-        && word
-            .iter()
-            .all(|&b| b.is_ascii_alphanumeric() || b"+-./:@]_".contains(&b))
-}
-
-/// The text the move 0x1502da0 hands to the runner: 0x15b0450 passes the
-/// nonempty words to `shlex::try_join` and joins them with one space
-/// (0x468cca). `None` when a word would need quoting.
+/// The text the move 0x1502da0 hands to the runner. The renderer 0x15b0450
+/// drops words that are empty or Unicode whitespace only (0x150caf0) and
+/// passes the rest to `shlex::bytes::Quoter::join` with NUL disallowed. The
+/// quoter 0x5c67050 is the shlex 1.3.0 `quote` (byte window
+/// node115-vendored-crates-storage-restore-copy-5c67050), and the join
+/// 0x150d100 uses one space (0x468cca). `None` when a word is not UTF-8 or
+/// contains a NUL. #115 then fails with the quote error (0x14cca10), which
+/// this crate does not reproduce.
 pub fn rendered_text(command: &Command) -> Option<String> {
     let mut words = vec![command.get_program().to_str()?];
     for arg in command.get_args() {
         words.push(arg.to_str()?);
     }
-    let words: Vec<&str> = words.into_iter().filter(|w| !w.trim().is_empty()).collect();
-    words
-        .iter()
-        .all(|w| shlex_unquoted(w.as_bytes()))
-        .then(|| words.join(" "))
+    let words = words.into_iter().filter(|w| !w.trim().is_empty()).map(str::as_bytes);
+    let joined = shlex::bytes::Quoter::new().join(words).ok()?;
+    // Quoting only adds ASCII around ASCII, so UTF-8 words stay UTF-8.
+    String::from_utf8(joined).ok()
+}
+
+/// The words of `text` when it is exactly what [`rendered_text`] produces
+/// for them, so that callers can recognise a rendered command line.
+pub fn rendered_words(text: &str) -> Option<Vec<String>> {
+    let words = shlex::split(text)?;
+    if words.iter().any(|w| w.trim().is_empty()) {
+        return None;
+    }
+    (shlex::try_join(words.iter().map(String::as_str)).ok()? == text).then_some(words)
 }
 
 /// The shell text 0x1535fd0 builds for output tag 0 (the move's tag byte
 /// at `rsp+0xf8`). Text containing `2>&1` (0x45a0f0, test 0x1531e30) is
 /// used unchanged. Otherwise text that starts with `(` or ends with `)`
 /// is refused with `invalid cmd: {}` (0x43cad9), and the rest is wrapped by
-/// template 0x44e478. Unquoted shlex words contain none of `(`, `)`, `>`
-/// and `&`, so rendered text always takes the wrapping branch.
+/// template 0x44e478. Rendered text starts with the program word and every
+/// `)` sits inside a quoted chunk, so it never takes the `invalid cmd`
+/// branch. It keeps `2>&1` only when a word contains it.
 pub fn discard_wrapped(text: &str) -> Result<String, String> {
     if text.contains("2>&1") {
         return Ok(text.to_owned());
@@ -186,9 +191,9 @@ pub fn discard_wrapped(text: &str) -> Result<String, String> {
 /// - `wait error {}: {}` (0x438878, built by 0x15366a0);
 /// - `Shell::wait_inner failed, cmd: {}` (0x4345c9, at 0x1536511).
 ///
-/// Each names the wrapped text. When [`rendered_text`] cannot reproduce
-/// the shlex quoting, this falls back to [`execute`], which has the same
-/// effect for a successful move but an unmapped error text.
+/// Each names the wrapped text. When [`rendered_text`] returns `None`, this
+/// falls back to [`execute`], which has the same effect for a successful
+/// move but an unmapped error text.
 pub fn run_discarding(command: Command) -> io::Result<()> {
     let Some(text) = rendered_text(&command) else {
         return execute(command);
