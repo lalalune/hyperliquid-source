@@ -832,8 +832,64 @@ def _check_state(s, resize_only=False):
     return s
 
 
+def _pinned(name, expected):
+    # SLOTS/TABLES/HANDLERS/SIZES are the CREATE 0xf0 / CREATE2 0xf5
+    # opcode slots, dispatch tables, handler entries and extents,
+    # EMPTY_VT/MSG/RESIZE_MSG the empty-initcode vtables and panic-
+    # message addresses, RET_* the status bytes
+    # 0x28/0x2c/0x24/0x20/0x21/0x2b/0x35/0x04,
+    # BOXSZ/NO_PENDING/DEF_COMMON/DEF_SALT the 0xc8 request box, pending
+    # tag and record layout, and M32/M64/M128 the word widths: rebound
+    # or deleted, dispatch, statuses, gas saturation or the queued
+    # record were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M32', (1 << 32) - 1)
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('M128', (1 << 128) - 1)
+    _pinned('TABLES', {'A': 105406200, 'B': 105409632, 'C': 105508512})
+    _pinned('SLOTS', {'create': 240, 'create2': 245})
+    _pinned('HANDLERS', {'AB': {'create': 70487056, 'create2': 70488688},
+ 'C': {'create': 82868960, 'create2': 82867296}})
+    _pinned('SIZES', {'AB': {'create': 1625, 'create2': 1858},
+ 'C': {'create': 1442, 'create2': 1658}})
+    _pinned('EMPTY_VT', {'AB': 105403440, 'C': 105510584})
+    _pinned('MSG', {'AB': {'end': 105443816,
+        'base1': 105643112,
+        'base2': 105643136,
+        'div': 105409272},
+ 'C': {'end': 105575296,
+       'base1': 105643112,
+       'base2': 105643136,
+       'div': 105510768}})
+    _pinned('RESIZE_MSG', {'div': 105443888, 'words': 105443792, 'add': 105643256})
+    _pinned('BOXSZ', 0xc8)
+    _pinned('RET_STATIC', 0x28)
+    _pinned('RET_UNDERFLOW', 0x2c)
+    _pinned('RET_BIG', 0x24)
+    _pinned('RET_GAS', 0x20)
+    _pinned('RET_MEMGAS', 0x21)
+    _pinned('RET_SPEC', 0x2b)
+    _pinned('RET_LIMIT', 0x35)
+    _pinned('RET_OK', 0x4)
+    _pinned('NO_PENDING', 0x38)
+    _pinned('DEF_COMMON', [(40, 32),
+ (72, 32),
+ (104, 8),
+ (112, 8),
+ (120, 20),
+ (140, 1),
+ (161, 1),
+ (0, 1)])
+    _pinned('DEF_SALT', [(8, 32)])
+
 def mem_cost(words, c50, c58):
     """Total memory gas for `words` 32-byte words: words*c50 + words*words/c58 (u64 saturating; c58 == 0 panics)."""
+    _pinned_constants()
     _check_int(words, "mem_cost words")
     _check_int(c50, "mem_cost c50")
     _check_int(c58, "mem_cost c58")
@@ -882,12 +938,14 @@ def resize_model(s, words, mut=frozenset()):
 
 
 def word_count(n):
+    _pinned_constants()
     _check_int(n, "word_count n")
     return (n >> 5) + (1 if n & 31 else 0)
 
 
 def sat_i64_add(a, b):
     """Signed 64-bit saturating add of two u64 bit patterns (the add / cmovo pair)."""
+    _pinned_constants()
     _check_int(a, "sat_i64_add a")
     _check_int(b, "sat_i64_add b")
     sa, sb = a - (1 << 64) if a >> 63 else a, b - (1 << 64) if b >> 63 else b
@@ -945,6 +1003,7 @@ def create_model(kind, fam, s, mut=frozenset()):
 
     Mutates the state dict s exactly as the handler mutates the host, the cell, the context counters and the heap.
     `mut` names deliberately wrong variants used as negative controls (empty in the reconstruction)."""
+    _pinned_constants()
     if type(kind) is not str or kind not in ("create", "create2"):
         raise ValueError("create_model kind must be 'create' or 'create2'")
     if type(fam) is not str or fam not in ("AB", "C"):
