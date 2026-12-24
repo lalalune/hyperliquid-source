@@ -1313,13 +1313,246 @@ impl EvmRpcServer {
         }
     }
 
+    /// The #115 simulation visitor caps `eth_call` at request, block,
+    /// state overrides and block overrides, and `eth_estimateGas` at
+    /// request, block and state override. Override values deserialize into
+    /// the typed shapes modelled in `hl-node` `state_overrides.rs` and
+    /// `block_overrides.rs`; a malformed override is invalid params, not a
+    /// successful call computed without it.
+    fn validate_quantity(value: &JsonVal, max_bits: u32) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let word = match value {
+            JsonVal::Number(text) => {
+                let number = json_unsigned_integer(text).ok_or_else(invalid)?;
+                let mut word = [0; 32];
+                word[24..].copy_from_slice(&number.to_be_bytes());
+                word
+            }
+            JsonVal::Str(text) => {
+                // Same padding rule as the #115 Quantity reader: a 64-digit
+                // string must not be read as a bare fixed hex word.
+                let padded = match (text.len(), text.get(..2)) {
+                    (64, Some(radix @ ("0b" | "0B"))) => format!("{radix}0{}", &text[2..]),
+                    (64, Some("0x" | "0X" | "0o" | "0O")) => text.clone(),
+                    (64, _) => format!("0{text}"),
+                    _ => text.clone(),
+                };
+                storage_slot_text::decode_storage_slot_text(&padded).map_err(|_| invalid())?
+            }
+            _ => return Err(invalid()),
+        };
+        let keep = (max_bits / 8) as usize;
+        if word[..32 - keep].iter().any(|byte| *byte != 0) {
+            return Err(invalid());
+        }
+        Ok(())
+    }
+
+    fn validate_fixed(value: &JsonVal, bytes: usize) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let valid = match value {
+            JsonVal::Str(text) => {
+                let digits = text.strip_prefix("0x").unwrap_or(text);
+                digits.len() == 2 * bytes && digits.bytes().all(|b| b.is_ascii_hexdigit())
+            }
+            JsonVal::Array(items) => {
+                items.len() == bytes && items.iter().all(|item| hash_byte(item).is_some())
+            }
+            _ => false,
+        };
+        valid.then_some(()).ok_or_else(invalid)
+    }
+
+    fn validate_code(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let valid = match value {
+            JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).is_ok(),
+            JsonVal::Array(items) => items.iter().all(|item| hash_byte(item).is_some()),
+            _ => false,
+        };
+        valid.then_some(()).ok_or_else(invalid)
+    }
+
+    fn validate_slots(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(entries) = value else {
+            return Err(invalid());
+        };
+        for (key, slot) in entries {
+            Self::validate_fixed(&JsonVal::Str(key.clone()), 32)?;
+            Self::validate_fixed(slot, 32)?;
+        }
+        Ok(())
+    }
+
+    fn validate_account_override(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // Field order of the array form, as in hl-node AccountOverride.
+        let fields: [Option<&JsonVal>; 6] = match value {
+            JsonVal::Array(items) => {
+                if items.len() > 6 {
+                    return Err(invalid());
+                }
+                let mut fields = [None; 6];
+                for (slot, item) in fields.iter_mut().zip(items) {
+                    *slot = Some(item);
+                }
+                fields
+            }
+            JsonVal::Object(entries) => {
+                let mut fields = [None; 6];
+                for (name, item) in entries {
+                    let index = match name.as_str() {
+                        "balance" => 0,
+                        "nonce" => 1,
+                        "code" => 2,
+                        "state" => 3,
+                        "stateDiff" => 4,
+                        "movePrecompileToAddress" => 5,
+                        _ => return Err(invalid()),
+                    };
+                    if fields[index].replace(item).is_some() {
+                        return Err(invalid());
+                    }
+                }
+                fields
+            }
+            _ => return Err(invalid()),
+        };
+        let present = |index: usize| fields[index].filter(|v| !matches!(v, JsonVal::Null));
+        if let Some(balance) = present(0) {
+            Self::validate_quantity(balance, 256)?;
+        }
+        if let Some(nonce) = present(1) {
+            Self::validate_quantity(nonce, 64)?;
+        }
+        if let Some(code) = present(2) {
+            Self::validate_code(code)?;
+        }
+        if present(3).is_some() && present(4).is_some() {
+            return Err(invalid());
+        }
+        if let Some(state) = present(3) {
+            Self::validate_slots(state)?;
+        }
+        if let Some(diff) = present(4) {
+            Self::validate_slots(diff)?;
+        }
+        if let Some(moved) = present(5) {
+            Self::validate_fixed(moved, 20)?;
+        }
+        Ok(())
+    }
+
+    fn validate_state_overrides(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        match value {
+            JsonVal::Null => Ok(()),
+            JsonVal::Object(entries) => {
+                for (account, change) in entries {
+                    Self::validate_fixed(&JsonVal::Str(account.clone()), 20)?;
+                    Self::validate_account_override(change)?;
+                }
+                Ok(())
+            }
+            _ => Err(invalid()),
+        }
+    }
+
+    fn validate_block_overrides(value: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // Field order of the array form, as in hl-node BlockOverrides.
+        // Unknown object keys are ignored; a repeated known field, by
+        // either name, is an error even when it is null.
+        let fields: [Option<&JsonVal>; 10] = match value {
+            JsonVal::Null => return Ok(()),
+            JsonVal::Array(items) => {
+                if items.len() > 10 {
+                    return Err(invalid());
+                }
+                let mut fields = [None; 10];
+                for (slot, item) in fields.iter_mut().zip(items) {
+                    *slot = Some(item);
+                }
+                fields
+            }
+            JsonVal::Object(entries) => {
+                let mut fields = [None; 10];
+                for (name, item) in entries {
+                    let index = match name.as_str() {
+                        "number" | "blockNumber" => 0,
+                        "difficulty" => 1,
+                        "time" | "timestamp" => 2,
+                        "gasLimit" => 3,
+                        "coinbase" | "feeRecipient" => 4,
+                        "random" | "prevRandao" => 5,
+                        "baseFee" | "baseFeePerGas" => 6,
+                        "blobBaseFee" => 7,
+                        "beaconRoot" | "parentBeaconBlockRoot" => 8,
+                        "blockHash" => 9,
+                        _ => continue,
+                    };
+                    if fields[index].replace(item).is_some() {
+                        return Err(invalid());
+                    }
+                }
+                fields
+            }
+            _ => return Err(invalid()),
+        };
+        let present = |index: usize| fields[index].filter(|v| !matches!(v, JsonVal::Null));
+        for index in [0, 1, 6, 7] {
+            if let Some(quantity) = present(index) {
+                Self::validate_quantity(quantity, 256)?;
+            }
+        }
+        for index in [2, 3] {
+            if let Some(quantity) = present(index) {
+                Self::validate_quantity(quantity, 64)?;
+            }
+        }
+        if let Some(coinbase) = present(4) {
+            Self::validate_fixed(coinbase, 20)?;
+        }
+        for index in [5, 8] {
+            if let Some(hash) = present(index) {
+                Self::validate_fixed(hash, 32)?;
+            }
+        }
+        if let Some(hashes) = present(9) {
+            let JsonVal::Object(entries) = hashes else {
+                return Err(invalid());
+            };
+            for (number, hash) in entries {
+                // blockHash keys are decimal only.
+                if number.is_empty()
+                    || !number.bytes().all(|b| b.is_ascii_digit())
+                    || number.parse::<u64>().is_err()
+                {
+                    return Err(invalid());
+                }
+                Self::validate_fixed(hash, 32)?;
+            }
+        }
+        Ok(())
+    }
+
     fn handle_eth_call(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        if params.len() > 4 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
         let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
         if let Some(blk) = params.get(1) {
             let _ = self.backend.resolve_block_param(blk)?;
+        }
+        if let Some(overrides) = params.get(2) {
+            Self::validate_state_overrides(overrides)?;
+        }
+        if let Some(overrides) = params.get(3) {
+            Self::validate_block_overrides(overrides)?;
         }
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
@@ -1334,12 +1567,18 @@ impl EvmRpcServer {
     }
 
     fn handle_eth_estimate_gas(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        if params.len() > 3 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
         let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         // Decoded before the permit, then ignored: every estimate runs on the current state.
         if let Some(block) = params.get(1) {
             decode_block_id(block)?;
+        }
+        if let Some(overrides) = params.get(2) {
+            Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
