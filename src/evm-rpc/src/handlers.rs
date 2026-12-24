@@ -627,9 +627,30 @@ impl EvmRpcServer {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
+            let mut owned_params: Vec<JsonVal> = Vec::new();
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                // #115 simulation visitor (RE-011-i3922-eth-call-visitor) takes a
+                // named map as well as the positional array: `request`, `block_id`,
+                // state/block overrides. Reuse the typed positional read.
+                Some(JsonVal::Object(fields))
+                    if matches!(canonical_method, "eth_call" | "eth_estimateGas") =>
+                {
+                    match named_sim_params(canonical_method, fields) {
+                        Some(values) => {
+                            owned_params = values;
+                            &owned_params
+                        }
+                        None => {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            )
+                        }
+                    }
+                }
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
@@ -1123,7 +1144,7 @@ impl EvmRpcServer {
         let Some(JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
-        if let Some(blk) = params.get(1) {
+        if let Some(blk) = params.get(1).filter(|blk| !matches!(blk, JsonVal::Null)) {
             let _ = self.backend.resolve_block_param(blk)?;
         }
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
@@ -1309,6 +1330,38 @@ fn forward_bytes(value: &JsonVal) -> Result<Vec<u8>, ForwardBytesError<'_>> {
         JsonVal::Bool(b) => Err(ForwardBytesError::Argument(format!("boolean `{b}`"))),
         JsonVal::Object(_) => Err(ForwardBytesError::Argument("map".to_owned())),
     }
+}
+
+/// Named `eth_call`/`eth_estimateGas` arguments in positional order, mirroring
+/// the #115 visitor: `request` is required, `block_id`/`blockId` optional,
+/// `eth_call` takes `state_overrides`/`block_overrides` (camelCase aliases
+/// included) while `eth_estimateGas` takes the singular `state_override`.
+/// A repeated field (either spelling) or a missing `request` is invalid;
+/// unknown fields are ignored, as the native visitor ignores them.
+fn named_sim_params(method: &str, fields: &[(String, JsonVal)]) -> Option<Vec<JsonVal>> {
+    let mut slots: [Option<&JsonVal>; 4] = [None; 4];
+    for (name, value) in fields {
+        let index = match name.as_str() {
+            "request" => 0,
+            "block_id" | "blockId" => 1,
+            "state_overrides" | "stateOverrides" if method == "eth_call" => 2,
+            "state_override" | "stateOverride" if method == "eth_estimateGas" => 2,
+            "block_overrides" | "blockOverrides" if method == "eth_call" => 3,
+            _ => continue,
+        };
+        if slots[index].replace(value).is_some() {
+            return None;
+        }
+    }
+    let request = slots[0]?;
+    let mut out = vec![request.clone()];
+    for slot in &slots[1..] {
+        out.push(slot.map_or(JsonVal::Null, |value| (*value).clone()));
+    }
+    while matches!(out.last(), Some(JsonVal::Null)) && out.len() > 1 {
+        out.pop();
+    }
+    Some(out)
 }
 
 fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
