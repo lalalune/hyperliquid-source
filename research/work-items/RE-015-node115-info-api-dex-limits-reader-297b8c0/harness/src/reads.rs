@@ -9,6 +9,7 @@ macro_rules! named {
         })*
         pub fn keep() {
             $(std::hint::black_box($name as *const ());)*
+            std::hint::black_box(crate::lock::other_colon_searches as *const ());
             std::hint::black_box((hold::<Option<Annotation>> as *const (), hold::<Meta> as *const ()));
         }
     };
@@ -22,3 +23,4 @@ named! {
     r_2a46df0: DexUser => Reply<ClearinghouseState>, clearinghouse_state;
     r_2a51d10: DexTable => Reply<Reply<MarginTable>>, margin_table;
 }
+

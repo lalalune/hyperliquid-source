@@ -1,0 +1,7 @@
+crate	feature	state	witness
+serde_json	raw_value	on	string $serde_json::private::RawValue x2 (raw.rs TOKEN, module gated by lib.rs cfg(feature=raw_value))
+serde_json	arbitrary_precision	off (inference)	string $serde_json::private::Number x0 (number.rs TOKEN, cfg(feature=arbitrary_precision))
+serde_json	preserve_order	on	Map::deserialize_any 0x4e28680 imul rcx,rbx,0x68 and drop Value 0x148a610 lea r15,[rdi+0x48] / add r15,0x68: Value 72 B, indexmap Bucket<String,Value> 104 B (BTreeMap-backed Value is 32 B)
+serde_json	unbounded_depth	on	deserialize_seq 0x1e37490: cmp byte [r14+0x48],0 (disable_recursion_limit) guards dec/inc of remaining_depth [r14+0x49] (de.rs if_checking_recursion_limit, cfg(feature=unbounded_depth))
+clap 2.34.0	suggestions	off	suggestion-only messages x0 (suggestions.rs Did you mean, errors.rs invalid_subcommand); sibling errors.rs messages x13
+clap 2.34.0	color	off	ansi_term RESET ESC[0m x0 (fmt.rs paints with ansi_term only under cfg(feature=color))

@@ -48,3 +48,8 @@ mkdir -p $O/lw6
 rustc +1.95.0 --edition=2021 --target=x86_64-unknown-linux-gnu --crate-type=lib -C opt-level=3 -C overflow-checks=true \
     -C codegen-units=1 --emit=obj $W/RE-009-i3923-abci-exchange-locus-wave6/exchange_locus_wave6.rs -o $O/lw6/lw6.o
 echo "locus-wave6 rc=$?"; feed locus-wave6 $O/lw6
+mkdir -p $O/obj; export PATH=$PWD/$P/collect_rustc:$PATH
+for x in cached-fee-state indexed-fee-credit reward-rows reward-writer; do
+    rm -rf $O/obj/$x; COLLECT=$O/obj/$x python3 -B $W/RE-004-node115-$x/verify.py > $O/obj/$x.log 2>&1
+    echo "$x rc=$? objects=$(ls $O/obj/$x 2>/dev/null | wc -l)"; feed $x $O/obj/$x
+done
