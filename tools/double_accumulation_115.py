@@ -149,6 +149,22 @@ def unsigned_to_double(x):
     return float(_u64(x))
 
 
+def _pinned(name, expected):
+    # MASK64/MASK32 are the qword/dword widths the pass 0x5f6c750 reads
+    # its fields, counts and levels at, and TWO63 the 2**63 bias and
+    # cvttsd2si indefinite value of the double conversion: rebound or
+    # deleted, counts and levels sign-extended from the wrong width,
+    # totals wrapped early, or the conversion biased and clamped against
+    # a different power of two than the binary.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('TWO63', 0x8000000000000000)
+
 def double_to_unsigned_bits(x):
     """The binary's double-to-int64 conversion with the 2**63 bias trick.
 
@@ -162,6 +178,7 @@ def double_to_unsigned_bits(x):
     # isnan, and a numeric subclass compares/subtracts through
     # its own dunders below, spelling a different operand than
     # its face value.
+    _pinned_constants()
     if type(x) not in (int, float):
         raise ValueError("value must be a number")
     if math.isnan(x):
@@ -198,6 +215,7 @@ def _ieee_div_mul(g, acc, rem):
 
 def run(obj, arg2):
     """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None."""
+    _pinned_constants()
     flag = _exact("flag", _require(obj, "flag"))
     # cmpb $0,0xa90(%rdi): only the flag low byte is read. A set
     # flag resets the cache and returns before any other field
