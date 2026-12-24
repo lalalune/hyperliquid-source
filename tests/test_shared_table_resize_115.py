@@ -291,6 +291,22 @@ def test_single_threaded_flag_exact_byte():
             assert o.array == "old" and o.log == 3
         else:
             raise AssertionError("replace accepted %r" % (bad,))
+    # Low-byte masking (cmpb $0x0): 256 and -256 have low byte 0 (False),
+    # while 257 has low byte 1 (True); the normalized bool must be what
+    # propagates downstream rather than the raw truthy int.
+    for raw_zero in (0, 256, -256):
+        assert _single_threaded_flag(raw_zero) is False
+        c = Control(1, 1)
+        release_entry(c, raw_zero)
+        assert c.use == 0 and c.weak == 0
+        c2 = Control(1, 1)
+        release_table(Table(1, [(None, c2)]), raw_zero)
+        assert c2.use == 0 and c2.weak == 0
+        o = Obj(array="old", log=3)
+        replace(o, 8, single_threaded=raw_zero)
+        assert o.log == 4
+    for raw_one in (1, 257, -255):
+        assert _single_threaded_flag(raw_one) is True
 
 
 TESTS = [

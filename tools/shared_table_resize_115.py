@@ -216,7 +216,7 @@ def release_entry(control, single_threaded):
     LOCK XADD (zero); the observable result is the same in this
     model, and both arms are tested.
     """
-    _single_threaded_flag(single_threaded)
+    single_threaded = _single_threaded_flag(single_threaded)
     _control(control)
     use = _count(control, "use")
     weak = _count(control, "weak")
@@ -233,7 +233,7 @@ def release_entry(control, single_threaded):
 
 def release_table(table, single_threaded):
     """The release loop as written: last entry to first, nulls skipped."""
-    _single_threaded_flag(single_threaded)
+    single_threaded = _single_threaded_flag(single_threaded)
     if type(table) is not Table or type(table.entries) is not list:
         raise ValueError("table must be an exact Table of entries")
     # Validate every entry before releasing any: a malformed
@@ -274,7 +274,7 @@ def replace(obj, hw, single_threaded=False):
     # Validate hw before the entry zero-store: a model-only type
     # refusal must not drop the installed table first. (The modelled
     # allocation failure below still leaves {None, k}, as written.)
-    _single_threaded_flag(single_threaded)
+    single_threaded = _single_threaded_flag(single_threaded)
     k, n = size_for_hw(hw)
     if type(obj) is not Obj:
         # An Obj subclass spells the array/log reads and can
