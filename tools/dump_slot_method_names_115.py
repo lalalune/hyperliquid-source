@@ -155,8 +155,124 @@ NAMES = {
 }
 
 
+def _pinned(name, expected):
+    # INFO_LEVEL/HEADER_LEVEL are the Logv re-gate level 1 and header
+    # level 5, HOST_DUMP_MAX_CFS the fewer-than-10 column-family dump
+    # gate, SLOTS/NAMES the recorded vtable slot addresses and cache
+    # names, and BASE_GET_PRINTABLE_OPTIONS/BASE_TOSTRING the base
+    # defaults slot dispatch compares against: rebound, the helpers
+    # gated at other levels, the dump gate flipped, or dispatch returned
+    # other addresses and names. Deleted fields were already refused;
+    # rebound values passed silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('INFO_LEVEL', 0x1)
+    _pinned('HEADER_LEVEL', 0x5)
+    _pinned('HOST_DUMP_MAX_CFS', 0xa)
+    _pinned('SLOTS', {'EnvLogger': {0: 100465552,
+               1: 100466144,
+               2: 100451344,
+               3: 100450816,
+               4: 100459136,
+               5: 100455424,
+               6: 100454096,
+               7: 100458800,
+               8: 100450848,
+               9: 100450864,
+               10: 100461280},
+ 'AutoRollLogger': {0: 101021360,
+                    1: 101022976,
+                    2: 100451344,
+                    3: 101019648,
+                    4: 101025648,
+                    5: 100455424,
+                    6: 101021072,
+                    7: 101020736,
+                    8: 101012192,
+                    9: 101012096,
+                    10: 101011920},
+ 'BlockBasedTableFactory': {2: 101308256,
+                            3: 101309504,
+                            4: 101556720,
+                            5: 101561712,
+                            6: 101550864,
+                            7: 101545184,
+                            8: 101275376,
+                            9: 101306592,
+                            10: 101547296,
+                            11: 101275408,
+                            12: 101310080,
+                            13: 101308800,
+                            14: 101391760,
+                            15: 97724976},
+ 'CuckooTableFactory': {2: 101308256,
+                        3: 101309504,
+                        4: 102083744,
+                        5: 101277296,
+                        6: 101279632,
+                        7: 97706128,
+                        8: 101275376,
+                        9: 101306592,
+                        10: 101287600,
+                        11: 101275408,
+                        12: 101310080,
+                        13: 101308800,
+                        14: 102083296,
+                        15: 97724976},
+ 'PlainTableFactory': {2: 101308256,
+                       3: 101309504,
+                       4: 102313328,
+                       5: 101277296,
+                       6: 101279632,
+                       7: 97706128,
+                       8: 101275376,
+                       9: 101306592,
+                       10: 101287600,
+                       11: 101275408,
+                       12: 101310080,
+                       13: 101308800,
+                       14: 102311968,
+                       15: 97724976},
+ 'Cache': {25: 97777344},
+ 'LRUCache': {2: 97757520, 25: 97776144},
+ 'ShardedCache<LRUCacheShard>': {25: 97776144},
+ 'ShardedCacheBase': {25: 97776144},
+ 'CacheWrapper': {25: 97777344},
+ 'CacheWithSecondaryAdapter': {2: 97790896, 25: 97789024},
+ 'ChargedCache': {2: 98265280, 25: 97777344},
+ 'CompactOnDeletionCollectorFactory': {2: 101308256,
+                                       3: 101309504,
+                                       4: 97723744,
+                                       5: 101277296,
+                                       6: 101279632,
+                                       7: 97706128,
+                                       8: 101275376,
+                                       9: 101306592,
+                                       10: 101287600,
+                                       11: 101275408,
+                                       12: 101310080,
+                                       13: 101308800,
+                                       14: 102733952,
+                                       15: 97724976,
+                                       16: 97707888,
+                                       17: 97700352,
+                                       18: 97700368,
+                                       19: 102739984,
+                                       20: 102740848}})
+    _pinned('NAMES', {'BlockBasedTableFactory': 'BlockBasedTable',
+ 'LRUCache': 'LRUCache',
+ 'ChargedCache': 'ChargedCache',
+ 'CompactOnDeletionCollectorFactory': 'CompactOnDeletionCollector'})
+    _pinned('BASE_GET_PRINTABLE_OPTIONS', 0x5d3f6c0)
+    _pinned('BASE_TOSTRING', 0x60b1ea0)
+
 def vtable_slot(class_name, slot):
     """Function address at `slot` of `class_name`'s vtable."""
+    _pinned_constants()
     _require_fields('SLOTS', '_name')
     _name(class_name)
     if type(slot) is not int or slot not in SLOTS[class_name]:
@@ -173,6 +289,7 @@ def logger_gate(level, log_level):
     (SetInfoLogLevel stores sil there; GetInfoLogLevel returns it
     movzbl), so bits above the low byte never reach the compare.
     """
+    _pinned_constants()
     _require_fields('_byte')
     return _byte(level, "level") >= _byte(log_level, "log level")
 
@@ -189,6 +306,7 @@ def helper_levelled(level, log_level):
     the header test is `cmp $0x5,%bpl` (0x5fcee4d), and the level
     is forwarded with `movzbl %bpl,%esi` (0x5fcee56).
     """
+    _pinned_constants()
     _require_fields('HEADER_LEVEL', 'INFO_LEVEL', '_byte', 'logger_gate')
     level = _byte(level, "level")
     log_level = _byte(log_level, "log level")
@@ -205,6 +323,7 @@ def helper_nolevel(log_level):
     Returns (path, emitted).  LogHeader forwards to Logv(INFO_LEVEL),
     so the message is emitted iff 1 >= log_level_.
     """
+    _pinned_constants()
     _require_fields('INFO_LEVEL', 'logger_gate')
     return ("log_header", logger_gate(INFO_LEVEL, log_level))
 
@@ -221,6 +340,7 @@ def autoroll_header_slot(has_wrapped_logger):
     # tests): a truthy spelling such as "false", 1 or [0] must not
     # alias a present wrapped logger, and a falsy spelling such
     # as "" or [] must not alias the null return.
+    _pinned_constants()
     if type(has_wrapped_logger) is not bool:
         raise ValueError("has_wrapped_logger must be an exact bool")
     return 4 if has_wrapped_logger else None
@@ -235,6 +355,7 @@ def logger_close(closed):
     0x5fcc42c), so only its low byte decides.
     """
     # closed_ is a byte; bool is its 0/1 spelling.
+    _pinned_constants()
     _require_fields('_byte')
     if type(closed) is bool:
         closed = int(closed)
@@ -250,6 +371,7 @@ def get_printable_options(class_name):
     per-class formatters, "" for the base default, "delegated" for
     the secondary-adapter wrapper.
     """
+    _pinned_constants()
     _require_fields('BASE_GET_PRINTABLE_OPTIONS', 'SLOTS', '_name')
     _name(class_name)
     fn = SLOTS[class_name][4] if class_name in (
@@ -268,6 +390,7 @@ def cache_name(class_name):
     Raises ValueError for the base Cache: its slot 2 is
     __cxa_pure_virtual, so calling it aborts.
     """
+    _pinned_constants()
     _require_fields('NAMES', '_name')
     _name(class_name)
     if class_name == "Cache":
@@ -283,6 +406,7 @@ def blob_cache_options(cache_slot25):
     Returns "" when the cache installs the base GetPrintableOptions
     (0x5d3f6c0), "formatted" otherwise (the dump calls slot 25).
     """
+    _pinned_constants()
     _require_fields('BASE_GET_PRINTABLE_OPTIONS', '_exact')
     if _exact(cache_slot25, "cache slot 25") == BASE_GET_PRINTABLE_OPTIONS:
         return ""
@@ -296,6 +420,7 @@ def collector_to_string(factory_slot20):
     the base ToString (the dump then uses the factory's own slot 14 =
     Name), else ("call_slot20", factory_slot20).
     """
+    _pinned_constants()
     _require_fields('BASE_TOSTRING', '_exact')
     slot20 = _exact(factory_slot20, "factory slot 20")
     if slot20 == BASE_TOSTRING:
@@ -305,6 +430,7 @@ def collector_to_string(factory_slot20):
 
 def collector_to_string_for_class(class_name):
     """ToString() dispatch for a concrete collector factory class."""
+    _pinned_constants()
     _require_fields('SLOTS', '_name', 'collector_to_string')
     _name(class_name)
     return collector_to_string(SLOTS[class_name][20])
@@ -312,6 +438,7 @@ def collector_to_string_for_class(class_name):
 
 def host_dump_gate(num_column_families):
     """The host ctor's gate: Dump runs iff fewer than 10 CFs."""
+    _pinned_constants()
     _require_fields('HOST_DUMP_MAX_CFS', '_exact')
     return "dump" if _exact(num_column_families,
                             "column family count") < HOST_DUMP_MAX_CFS \
@@ -325,6 +452,7 @@ def get_option_route(name):
     checks size == 2 and the bytes 'i','d', then calls slot 15 =
     GetId), else "generic".
     """
+    _pinned_constants()
     _require_fields('_name')
     if _name(name) == "id":
         return "get_id"
