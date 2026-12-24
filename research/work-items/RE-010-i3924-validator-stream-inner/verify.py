@@ -4,9 +4,9 @@
 
 This is a partial result. No byte window is claimed. For each of the three node FDEs the script finds
 the rebuilt function and requires the documented state:
-  * rebuilt 693 B, node 712 B;
-  * with rip displacements and rel32 branch targets masked, the instruction streams differ only
-    by the node's four-instruction drop of the rate string after the vote call (RESIDUAL below).
+  * rebuilt 714 B, node 712 B;
+  * with rip displacements and branch targets masked, the node has no instruction the rebuild lacks, and the
+    rebuild has one extra `jmp` (a second landing pad, REBUILT_ONLY below).
 Single-bit corruption controls flip one node byte at each decoded instruction start in a copy of the
 target body and require the comparison to fail (no false acceptance).
 """
@@ -20,8 +20,9 @@ ROOT = HERE.parents[2]
 NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 RUSTFLAGS = '-Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax -Awarnings'
-REBUILT_SIZE = 693
-RESIDUAL = ['mov rsi, qword ptr [rsp]', 'test rsi, rsi', 'je L', 'mov rdi, r12']
+REBUILT_SIZE = 714
+NODE_ONLY = []
+REBUILT_ONLY = ['jmp L']
 
 
 def require(ok, msg):
@@ -138,7 +139,7 @@ def main():
     for r in report:
         print('%s node %d B, rebuilt %d B (%s), node-only %s, rebuilt-only %s' % (
             r['start'], r['node_size'], r['rebuilt_size'], r['rebuilt_sha256'][:16], r['node_only'], r['rebuilt_only']))
-        require(r['rebuilt_size'] == REBUILT_SIZE and r['node_only'] == RESIDUAL and not r['rebuilt_only'],
+        require(r['rebuilt_size'] == REBUILT_SIZE and r['node_only'] == NODE_ONLY and r['rebuilt_only'] == REBUILT_ONLY,
                 'documented residual changed at %s' % r['start'])
     # Corruption controls: one flipped bit per instruction start must change the comparison.
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -157,9 +158,9 @@ def main():
                 flips += 1
                 continue
             only_t, only_m = residual(t, mine)
-            require((only_t, only_m) != (RESIDUAL, []), 'corruption at %#x accepted' % ins.address)
+            require((only_t, only_m) != (NODE_ONLY, REBUILT_ONLY), 'corruption at %#x accepted' % ins.address)
             flips += 1
-    print('OK: 3 FDEs at the documented 693/712 B residual; %d single-bit corruptions rejected' % flips)
+    print('OK: 3 FDEs at the documented 714/712 B residual; %d single-bit corruptions rejected' % flips)
 
 
 if __name__ == '__main__':
