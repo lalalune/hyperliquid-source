@@ -10,6 +10,7 @@ pub(crate) use exchange::action_dispatch::schedule_cancel::Tracker;
 use exchange::action_dispatch::schedule_cancel::{self, Entry, Moment, Outcome};
 use node115_assets::PerpAsset;
 use node115_orderbook::Books;
+use node115_orderbook::trigger::TriggerBook;
 
 use crate::ledgers::{put, take};
 use crate::perp_ledger;
@@ -57,10 +58,16 @@ pub(crate) fn request(
 
 /// Cancel the orders of all accounts whose time has come (`0x2be22ca`). `books`
 /// has the books of markets that the main DEX does not list.
+///
+/// Stored trigger orders go too: `0x22f2109` sweeps each book in mode 1, which
+/// also selects the orders that the owner has off the book (`0x23f64c0`). The
+/// last argument at `0x2be2411` is 0, but it only keeps the TWAPs (`0x2d34fc0`).
+/// Evidence: `RE-010-node115-scheduled-cancel-triggers`.
 pub(crate) fn expire(
     tracker: &mut Tracker,
     venue: &mut Venue,
-    books: &Books<u32>,
+    books: &mut Books<u32>,
+    triggers: &mut TriggerBook,
     previous_ms: u64,
     now_ms: u64,
 ) -> Result<(), String> {
@@ -69,7 +76,6 @@ pub(crate) fn expire(
         if books.iter().any(|(_, book)| book.open_order_count(&user) != 0) {
             return Err("a scheduled cancel of spot orders is not implemented".into());
         }
-        // The stored trigger orders stay: the last argument at `0x2be2411` is 0.
         let mut orders = Vec::new();
         for (asset, book) in venue.perp_books.iter() {
             for order in book.open_orders().into_iter().filter(|order| order.user == user) {
@@ -82,6 +88,21 @@ pub(crate) fn expire(
         for (PerpAsset(asset), oid) in orders {
             perp_ledger::cancel(venue, &user, asset as u32, OrderId::Numeric(oid))?
                 .map_err(|error| format!("order not removed: {error:?}"))?;
+        }
+        // They hold no margin. Their market is not stored, so the client ID is
+        // looked for in every book. An entry that names another order stays.
+        for order in triggers.cancel_all_for_user(&user) {
+            let count = venue.ex.open_orders.counts.entry(user).or_default();
+            *count = count.saturating_sub(1);
+            let Some(cloid) = order.cloid else { continue };
+            let perps: Vec<_> = venue.perp_books.iter().map(|(asset, _)| *asset).collect();
+            for asset in perps {
+                venue.perp_books.entry_or_default(asset).untrack_cloid(user, cloid, order.oid);
+            }
+            let others: Vec<_> = books.iter().map(|(asset, _)| *asset).collect();
+            for asset in others {
+                books.entry_or_default(asset).untrack_cloid(user, cloid, order.oid);
+            }
         }
     }
     // `0x2be249d` compares the dates of the last two block times.
