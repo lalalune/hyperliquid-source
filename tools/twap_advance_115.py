@@ -736,12 +736,21 @@ class Machine:
             self.stub(hook)
             return self.pop()
         elif op == "imul1":
-            left = self.regs[RAX] - (1 << 64) if self.regs[RAX] & SIGN[8] else self.regs[RAX]
-            right = self.get(row.a, 8)
-            right = right - (1 << 64) if right & SIGN[8] else right
-            product = (left * right) & ((1 << 128) - 1)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            if left & SIGN[width]:
+                left -= 1 << bits
+            if right & SIGN[width]:
+                right -= 1 << bits
+            product = left * right
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not (-(1 << (bits - 1)) <= product < (1 << (bits - 1)))
         elif op == "jmp":
             return row.target
         elif op == "calli":
