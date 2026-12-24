@@ -272,5 +272,57 @@ class PermitPathEvidenceTests(unittest.TestCase):
             evidence.indirect_offset(self.data, self.sections, 0x2e3913b, b'\xff\x50')
 
 
+
+def _pinned_constants_refused_1145():
+    # CONDITIONS rebound relabelled branch conditions,
+    # WITNESSES/BRANCHES/CALLS/TABLES/SLOTS/LOCATIONS/STARTS rebound
+    # attested other permit sites, U64_MAX rebound moved the address
+    # bound, TARGET_SHA256 rebound left the identity inconsistent; any
+    # name deleted crashed raw or passed unchecked. The names could be
+    # rebound or deleted unchecked.
+    import evm_permit_routing115 as mod
+    names = ('TARGET_SHA256', 'WITNESSES', 'BRANCHES', 'CALLS', 'TABLES',
+             'SLOTS', 'LOCATIONS', 'STARTS', 'CONDITIONS', 'U64_MAX')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.decode_branch(b'\x74\x05', 0x1000)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.TABLES = []
+        try:
+            refused()
+        finally:
+            mod.TABLES = saved['TABLES']
+        del mod.U64_MAX
+        try:
+            refused()
+        finally:
+            mod.U64_MAX = saved['U64_MAX']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.decode_branch(b'\x74\x05', 0x1000) == {'condition': 'equal', 'size': 2, 'fallthrough': 0x1002, 'target': 0x1007, 'bytes': b'\x74\x05'}
+    assert mod.decode_branch(b'\x75\xfe', 0x2000)['condition'] == 'not equal'
+    assert mod.decode_branch(b'\x75\xfe', 0x2000)['target'] == 0x2000
+    assert mod.tsv(['a'], [[1]]) == b'a\n1\n'
+    assert mod.CONDITIONS[4] == 'equal'
+    assert mod.TABLES[0][0] == 'permit_outer'
+    assert mod.U64_MAX == (1 << 64) - 1
+
+
+class PinnedConstantsRefused1145(unittest.TestCase):
+    def test_pinned_constants_refused_1145(self):
+        _pinned_constants_refused_1145()
+
 if __name__ == '__main__':
     unittest.main()
