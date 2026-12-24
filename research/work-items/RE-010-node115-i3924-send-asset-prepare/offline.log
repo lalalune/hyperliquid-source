@@ -1,0 +1,20 @@
+# RE-010 #3924 AgentSendAsset preparation copies, offline log (2026-12-24); checkout prefix replaced by <repo>
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-i3924-send-asset-prepare/verify.py
+0x2c36330 central 1074 bytes, 1030 / 1030 outside operands, unwind equal, {'instruction mismatch': 1030, 'linked operand': 44, 'slot value': 10, 'source symbol': 11}
+0x557cfa0 timed 1074 bytes, 1030 / 1030 outside operands, unwind equal, {'instruction mismatch': 1030, 'linked operand': 44, 'slot value': 10, 'source symbol': 11}
+0x557d3e0 recording 1074 bytes, 1030 / 1030 outside operands, unwind equal, {'instruction mismatch': 1030, 'linked operand': 44, 'slot value': 10, 'source symbol': 11}
+exit 0
+$ python3 -m unittest tests.test_i3924_send_asset_prepare_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 12.693s
+
+OK
+$ grep -c registry+ research/work-items/RE-010-node115-i3924-send-asset-prepare/probe/Cargo.lock
+0
+# masked twin scan (work/uncov.py FDE table):
+central 15 FDEs of 1074 B; equal outside masks: ['0x2c36330', '0x557cfa0']
+timed 15 FDEs of 1074 B; equal outside masks: ['0x2c36330', '0x557cfa0']
+recording 15 FDEs of 1074 B; equal outside masks: ['0x557d3e0']
