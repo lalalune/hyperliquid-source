@@ -51,6 +51,19 @@ def _ptr(value, name):
     raise ValueError("%s is not a pointer value" % name)
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width routine 0x5d558f0 reads the +0x98 cell's
+    # first qword and the pointer fields at: rebound or deleted, a
+    # nonzero cell word could mask to zero and skip the terminate phase
+    # the binary runs.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     """Return the ordered list of observable events.
 
@@ -61,6 +74,7 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     ("terminate",), ("cond_destroy", code),
     ("cond_destroy_abort", code) or ("delete_array", field_name).
     """
+    _pinned_constants()
     events = []
     ref_c0 = _ptr(ref_c0, "ref_c0")
     if ref_c0 is not None:
