@@ -1115,7 +1115,165 @@ def json_bytes(data):
     return (json.dumps(data, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('utf-8')
 
 
+def _pinned(name, expected):
+    # DIGEST is the node #115 SHA-256 the image gate checks,
+    # FUNCTIONS/CALLS/TABLES the selected FDE, direct-call and jump-
+    # table rows, RELATIONS/INDIRECT_CALLS/EXTERNAL_CALLS the pinned
+    # relocation, indirect-call and import rows, and
+    # LITERALS/FORK_PREFIXES the parameter/field literal sites and fork
+    # path prefixes: rebound or deleted, another binary passed the
+    # digest gate or the evidence rows were collected for substituted
+    # sites.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('FUNCTIONS', [('registration', 47195360),
+ ('callback_factory', 47198896),
+ ('outer_future', 47234784),
+ ('parameter_iterator', 47254112),
+ ('error_object', 39639168),
+ ('history_future', 44170528),
+ ('block_number_resolver', 44178544),
+ ('block_number_state_read', 44297056),
+ ('typed_context_lookup', 44066096),
+ ('block_range_future', 44084416),
+ ('task_constructor', 45341344),
+ ('task_poll_gateway', 48540032),
+ ('task_failure_formatter', 43714688),
+ ('task_runner', 45232336),
+ ('task_join_poll', 45181056),
+ ('task_result_transfer', 45291184),
+ ('task_ready_helper', 97366608),
+ ('range_iterator', 40468480),
+ ('range_key_builder', 40472784),
+ ('range_prefix_copy', 40468256),
+ ('range_key_concat', 36830960),
+ ('range_value_decoder', 40469968),
+ ('range_value_projection', 36813872),
+ ('response_bridge', 36534896),
+ ('response_envelope', 39891808),
+ ('error_serializer', 39897904),
+ ('history_fields', 36571216),
+ ('reward_field', 36931904)])
+    _pinned('CALLS', [('missing_argument_error', 47235585, 39639168),
+ ('second_parameter_parser', 47235623, 47254112),
+ ('iterator_error_object', 47254766, 39639168),
+ ('resolve_block_number', 44170960, 44178544),
+ ('typed_context_lookup', 44171721, 44066096),
+ ('block_range_poll', 44172375, 44084416),
+ ('construct_block_task', 44085205, 45341344),
+ ('poll_block_task', 44085242, 48540032),
+ ('format_task_failure', 44085371, 43714688),
+ ('response_bridge', 47237950, 36534896),
+ ('response_envelope', 36535338, 39891808),
+ ('history_fields', 39892242, 36571216),
+ ('reward_field', 36571840, 36931904),
+ ('task_run_range_iterator', 45232935, 40468480),
+ ('task_result_transfer', 45233565, 45291184),
+ ('lower_bound_key', 40468614, 40472784),
+ ('upper_bound_key', 40468636, 40472784),
+ ('range_prefix_copy', 40468649, 40468256),
+ ('key_prefix_copy', 40472804, 40468256),
+ ('key_segments_concat', 40472890, 36830960),
+ ('decode_range_value', 40469303, 40469968),
+ ('project_range_values', 40469700, 36813872),
+ ('block_number_uninstrumented', 44178733, 44297056),
+ ('block_number_instrumented', 44180579, 44297056),
+ ('serialize_error', 39892119, 39897904)])
+    _pinned('TABLES', [('outer', 47234814, 4, 47234784),
+ ('outer_nested', 47234987, 4, 47234784),
+ ('history', 44170566, 4, 44170528),
+ ('history_nested', 44170742, 4, 44170528),
+ ('history_range', 44171293, 4, 44170528),
+ ('reader', 44084443, 4, 44084416),
+ ('reader_nested', 44084642, 4, 44084416),
+ ('reader_task', 44084702, 4, 44084416),
+ ('error_codes', 39639230, 4, 39639168),
+ ('wire_error_codes', 39898136, 8, 39897904)])
+    _pinned('RELATIONS', [('descriptor_callback_a', 105187192, 47198896),
+ ('descriptor_callback_b', 105187200, 47198896),
+ ('outer_poll', 105187936, 47234784),
+ ('history_poll', 105141672, 44170528),
+ ('task_run', 105157824, 45232336),
+ ('task_join_poll', 105157848, 45181056)])
+    _pinned('INDIRECT_CALLS', [('task_ready', 45181073, 105774720, 97366608),
+ ('iterator_create', 40468684, 105798584, 97731872),
+ ('seek_upper', 40468800, 105798568, 97732752),
+ ('seek_lower', 40468865, 105798576, 97732672),
+ ('iterator_valid', 40468927, 105783464, 97732624),
+ ('iterator_key', 40469034, 105783472, 97732864),
+ ('iterator_value', 40469211, 105783480, 97732896),
+ ('iterator_reverse_step', 40468979, 105795792, 97732848),
+ ('iterator_forward_step', 40469550, 105795808, 97732832),
+ ('iterator_destroy', 40469602, 105795752, 97732576)])
+    _pinned('EXTERNAL_CALLS', [('concat_copy', 36831245, 105772296, 'memcpy'),
+ ('prefix_equality', 40469083, 105773560, 'bcmp'),
+ ('range_bound_compare', 40469129, 105773904, 'memcmp')])
+    _pinned('LITERALS', [('block_count', 47238369, b'block_count', 47238391, 'esi'),
+ ('block_count_type', 47238376, b'U64', 47238396, 'ecx'),
+ ('newest_block', 47238528, b'newest_block', 47238550, 'esi'),
+ ('newest_block_type', 47238535, b'BlockNumberOrTag', 47238555, 'ecx'),
+ ('reward_percentiles',
+  47238666,
+  b'reward_percentiles',
+  47238688,
+  'esi'),
+ ('reward_percentiles_type',
+  47238673,
+  b'Option < Vec < f64 > >',
+  47238693,
+  'ecx'),
+ ('baseFeePerGas', 36571349, b'baseFeePerGas', 36571366, 'edx'),
+ ('gasUsedRatio', 36571396, b'gasUsedRatio', 36571408, 'edx'),
+ ('baseFeePerBlobGas', 36571672, b'baseFeePerBlobGas', 36571689, 'edx'),
+ ('blobGasUsedRatio', 36571731, b'blobGasUsedRatio', 36571743, 'edx'),
+ ('oldestBlock', 36571778, b'oldestBlock', 36571795, 'edx'),
+ ('reward', 36931912, b'reward', 36931919, 'edx'),
+ ('invalid_params', 47235552, b'Invalid params', 47235575, 'ecx'),
+ ('is_present', 44177454, b'is present', 44177468, 'esi'),
+ ('jsonrpc', 39891874, b'jsonrpc', 39891881, 'ecx'),
+ ('id', 39891995, b'id', 39892002, 'ecx'),
+ ('result', 39892177, b'result', 39892184, 'ecx'),
+ ('error', 39897977, b'error', 39897984, 'ecx'),
+ ('code', 39898075, b'code', 39898082, 'ecx'),
+ ('message', 39898266, b'message', 39898273, 'ecx'),
+ ('data', 39898382, b'data', 39898389, 'ecx')])
+    _pinned('FORK_PREFIXES', [b'z_forks/bincode-fork/',
+ b'z_forks/hyper-fork/',
+ b'z_forks/hyper-tls-fork/',
+ b'z_forks/reth-chainspec/',
+ b'z_forks/reth-ethereum-forks/',
+ b'z_forks/reth-rpc-eth-types/',
+ b'z_forks/reth-rpc-server-types/',
+ b'z_forks/revm-precompile/',
+ b'z_vendor/alloy-consensus/',
+ b'z_vendor/alloy-eip2930/',
+ b'z_vendor/alloy-eip7702/',
+ b'z_vendor/alloy-eips/',
+ b'z_vendor/alloy-evm/',
+ b'z_vendor/alloy-primitives/',
+ b'z_vendor/alloy-rlp/',
+ b'z_vendor/alloy-rpc-types-eth/',
+ b'z_vendor/alloy-sol-types/',
+ b'z_vendor/alloy-trie/',
+ b'z_vendor/jsonrpsee-core/',
+ b'z_vendor/jsonrpsee-types/',
+ b'z_vendor/revm-bytecode/',
+ b'z_vendor/revm-context/',
+ b'z_vendor/revm-context-interface/',
+ b'z_vendor/revm-handler/',
+ b'z_vendor/revm-inspector/',
+ b'z_vendor/revm-interpreter/',
+ b'z_vendor/revm-state/',
+ b'z_vendor/rocksdb/',
+ b'z_vendor/serde_json/'])
+
 def collect(data):
+    _pinned_constants()
     image = Image(data)
     functions = image.fde_rows()
     windows = image.window_rows()
@@ -1196,6 +1354,7 @@ def collect(data):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args(argv)
