@@ -1,0 +1,37 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-compact-map-rows/rows.rs 6fd9ab4256b380ed5148a7c60defbac75e4c23d16e90e1bcf812fdca0a204770
+research/work-items/RE-001-node115-compact-map-rows/jem.rs f5a9b5b396635acd7bf82336c6cc57eb4b2162a281680973fbf7e905c78a3818
+research/work-items/RE-001-node115-l1map-vector-entries/census.py d18e50efe34f52406b0dfb8f65b607ce95542a42088bfcca01344f44bfb538f0
+research/work-items/RE-001-node115-l1map-vote-order/census.py bb471dc84b2e4bf6c313cc18594f7825495bd06e2157c3dfa0aa0454b5e6345c
+research/work-items/RE-010-i3919-exchange-scan-map/census.py 1ac76d98f861dfc403c0144bb4b0c241c6d3c9528a8033dd36fe46285e5095e4
+caller 0x422d420 0x3d5ca30 {'0x422d5b6': 'e875f4b2ff'}
+caller 0x422c960 0x3d5d140 {'0x422cb1a': 'e82106b3ff'}
+caller 0x422d420 0x3d72660 {'0x422d606': 'e85550b4ff'}
+
+running 4 tests
+test membership ... ok
+test tests::bits ... ok
+test tests::partial_iterators ... ok
+test tests::strides ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x3d5ca30 441 441 same outside fields ['0x3d5ca30']
+frame 0x3d5ca30 80 80 True ffff010beb020eaf0300f90254000000
+CIE FDE LSDA 32 80 16 [[363, 14, 431, 0], [377, 84, 0, 0]]
+non-Copy 0x3d5ca30 229
+0x3d5d140 457 457 same outside fields ['0x3d5d140']
+frame 0x3d5d140 80 80 True ffff010bfb020ebf0300890354000000
+CIE FDE LSDA 32 80 16 [[379, 14, 447, 0], [393, 84, 0, 0]]
+non-Copy 0x3d5d140 239
+0x3d72660 785 784 same outside fields ['0x3d72660']
+frame 0x3d72660 84 84 True ffff010ba3051d860600c0056c000000
+CIE FDE LSDA 32 84 16 [[675, 29, 774, 0], [704, 108, 0, 0]]
+filter_map 0x3d72660 940
