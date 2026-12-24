@@ -81,7 +81,6 @@ impl<'a, K, V> Iterator for L1MapIter<'a, K, V> {
     }
 }
 impl<K, V> L1Map<K, V> {
-    #[inline]
     pub fn iter(&self) -> L1MapIter<'_, K, V> {
         L1MapIter(match self {
             L1Map::Large(m) => L1MapIterInner::Large(m.iter()),
