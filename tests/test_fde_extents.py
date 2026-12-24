@@ -302,5 +302,60 @@ class GenerateTests(unittest.TestCase):
                 generate(binary, Path(directory) / 'out', expected_artifact={'size': 1})
 
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # INT3 rebound to 0 reported NUL bytes as INT3 fill;
+    # INDIRECT_PCREL_SDATA4 deleted was never read on the 'zR' arm.
+    import fde_extents as mod
+    names = ('PCREL_SDATA4', 'INDIRECT_PCREL_SDATA4', 'AUGMENTATION_CHARS',
+             'INT3',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.is_int3_fill(b'\xcc\xcc', {'offset': 0, 'address': 0x1000}, 0x1000, 0x1002)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.INT3 = 0
+        try:
+            refused()
+        finally:
+            mod.INT3 = saved['INT3']
+        del mod.INDIRECT_PCREL_SDATA4
+        try:
+            refused()
+        finally:
+            mod.INDIRECT_PCREL_SDATA4 = saved['INDIRECT_PCREL_SDATA4']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.is_int3_fill(
+        b'\xcc\xcc\xcc', {'offset': 0, 'address': 0x1000},
+        0x1000, 0x1003) is True
+    assert mod.is_int3_fill(
+        b'\x00\x00', {'offset': 0, 'address': 0x1000},
+        0x1000, 0x1002) is False
+    cie = bytes([1]) + b'zR\x00' + bytes([1, 0x7f, 16, 1, 0x1b])
+    assert mod.parse_cie(cie, 0, 0, len(cie), 0x3000, 0x3000) == {
+        'va': 0x3000, 'augmentation': 'zR', 'code_align': 1,
+        'data_align': -1, 'fde_encoding': 0x1b,
+        'lsda_encoding': None, 'personality_slot': None}
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == '__main__':
     unittest.main()
