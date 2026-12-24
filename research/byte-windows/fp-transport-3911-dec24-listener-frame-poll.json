@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3911-transport-dec24-2b788e0",
+   "label": "TCP listener frame reader poll (0x2b788e0)",
+   "component": "transport",
+   "target": "node115",
+   "start": 45582560,
+   "end": 45588014,
+   "target_body_sha256": "12032589fd51ffa1d567160e0c38d98f6fbf8ea7be26eb1291c86ec7b4d2b0dc",
+   "source": {
+    "path": "research/work-items/RE-006-i3911-transport-dec24-listener-frame-poll/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 5454,
+    "body_sha256": "f6b293698e9233e8bdf28c1e6b6f171778ee44250126cf699caa5ae8920447da"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+   "evidence": "research/work-items/RE-006-i3911-transport-dec24-listener-frame-poll/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-i3911-transport-dec24-listener-frame-poll/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "prior_candidate": {
+    "id": "node115-fp-frame-read-2b788e0",
+    "label": "TCP listener frame poll (0x2b788e0)",
+    "component": "transport",
+    "target": "node115",
+    "start": 45582560,
+    "end": 45588014,
+    "target_body_sha256": "12032589fd51ffa1d567160e0c38d98f6fbf8ea7be26eb1291c86ec7b4d2b0dc",
+    "source": {
+     "path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+     "encoding": "hex",
+     "offset": 8384,
+     "body_sha256": "23e3784579ae93aa3384767fa47482836c919e5eb3f7fd68470c5e4c36fb8b2b",
+     "length": 5130
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP read or cancellation call path",
+    "evidence": "research/work-items/RE-012-node115-frame-read/records.json",
+    "comparison_mode": "extent-mismatch"
+   }
+  }
+ ]
+}
