@@ -1,0 +1,20 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w2-",
+ "cases": [
+  {
+   "name": "validator_state_map",
+   "symbol": "L1Map.*Rows.*visit_map",
+   "component": "foundation",
+   "dependency": null,
+   "label": "L1Map<CValidator, ValidatorState> MessagePack map visitor",
+   "starts": [
+    "0x2789b10"
+   ]
+  }
+ ],
+ "replaces": {
+  "research/byte-windows/fp-foundation.json": "node115-staking-validator-map-2789b10"
+ }
+}

@@ -1,0 +1,18 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-001-i3925-vaults-create-vault/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+registry packages in Cargo.lock: 0
+    Finished `release` profile [optimized] target(s) in 15.51s
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cw1a5state5State12create_vault17h78a21fb4717ef08eE target 1794 B/363 mine 1794 B/363 ratio 1.000
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1794 B/363 ratio 1.000
+verified 3 windows 5382 bytes 5021 raw-equal; 4998 one-bit changes rejected
+rebuild gives the same 3 bodies
+
+# control 1: Kind::K2 with an 8-byte payload
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1791 B/363 ratio 0.909
+
+# control 2: check_len in the base crate root (merged into the handler's codegen unit)
+_ZN7i3925cv1a5state5State12create_vault17h6d54f002216a8129E target 1794 B/363 mine 1759 B/355 ratio 0.942
