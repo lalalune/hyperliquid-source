@@ -158,7 +158,7 @@ class XMachine(base.TraceMachine):
                 self.flags_logic(res, 64)
                 # CF is the last bit shifted out of the destination, not the
                 # False flags_logic leaves for logic ops.
-                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                self.cf = bool((a >> (64 - count if op in (0x0fa4, 0x0fa5) else count - 1)) & 1)
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xf6 and f["reg"] & 7 == 3:
             a = self.get(f["rm"], 8, f, va)
