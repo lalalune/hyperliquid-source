@@ -391,5 +391,54 @@ class WordHelperExactTests(unittest.TestCase):
                 T.pack(*args)
 
 
+
+def _pinned_constants_refused_0945():
+    # IV/SIGMA rebound changed every digest silently, U64 rebound
+    # truncated compression additions and the final-flag inversion,
+    # error codes rebound returned substituted tagged errors; any name
+    # deleted crashed raw or passed silently. The names could be rebound
+    # or deleted unchecked.
+    import evm_blake2f_compress115 as mod
+    names = ('IV', 'SIGMA', 'U64', 'ERR_BASE', 'ERR_OUT_OF_GAS',
+             'ERR_LENGTH', 'ERR_FLAG')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.run_model(b'', 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SIGMA = ()
+        try:
+            refused()
+        finally:
+            mod.SIGMA = saved['SIGMA']
+        del mod.IV
+        try:
+            refused()
+        finally:
+            mod.IV = saved['IV']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.blake2_f(0, [0] * 8, [0] * 16, [0, 0], 0) == list(mod.IV)
+    assert mod.ERR_LENGTH == 0x8000000000000002
+    assert mod.run_model(b'', 0) == ('err', mod.ERR_LENGTH)
+    assert mod.run_model(bytes(213), 0) == (
+        'ok', mod.pack(list(mod.IV)), 0)
+
+
+class PinnedConstantsRefused0945(unittest.TestCase):
+    def test_pinned_constants_refused_0945(self):
+        _pinned_constants_refused_0945()
+
 if __name__ == '__main__':
     unittest.main()
