@@ -1,0 +1,37 @@
+# verify.py copies this next to the sources of RE-012-node115-rw-tracking-ctor and sets @ROOT@.
+[workspace]
+members = ["boundary", "model"]
+
+[package]
+name = "rw-tracking"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+boundary = { path = "boundary" }
+model = { path = "model" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.model]
+codegen-units = 48
+
+[profile.release.package.hashbrown]
+overflow-checks = false
+
+[patch.crates-io]
+cfg-if = { path = "@ROOT@/src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "@ROOT@/src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "@ROOT@/src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "@ROOT@/src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "@ROOT@/src/net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "@ROOT@/src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "@ROOT@/src/net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "@ROOT@/research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "@ROOT@/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+allocator-api2 = { path = "@ROOT@/research/work-items/RE-001-node115-lru-record-drop/vendor/allocator-api2-0.2.22" }

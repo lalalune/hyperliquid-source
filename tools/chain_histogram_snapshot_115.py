@@ -232,7 +232,11 @@ class Histogram:
         self.sum_sq = (self.sum_sq + value * value) & _MASK64
 
     def average(self):
-        return self.sum / self.count if self.count else 0.0
+        # 0x606b540: sum (+0x18) and count (+0x10) convert to double
+        # separately (0x606b55e/0x606b56c) before the divsd at
+        # 0x606b571; exact int/int division rounds the rational
+        # instead and can land 1 ulp away for large qwords.
+        return float(self.sum) / float(self.count) if self.count else 0.0
 
     def stddev(self):
         if not self.count:
