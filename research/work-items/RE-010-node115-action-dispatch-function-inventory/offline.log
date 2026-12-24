@@ -1,18 +1,18 @@
 $ git rev-parse --short HEAD
-a928db3458
+f0f08db722
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 703,
-   "bytes": 702540,
-   "compared": 702,
+   "functions": 704,
+   "bytes": 703209,
+   "compared": 703,
    "raw_equal": 37,
-   "compared_bytes": 701211
+   "compared_bytes": 701880
   },
   "C private-callee": {
-   "functions": 39,
-   "bytes": 42817,
+   "functions": 37,
+   "bytes": 37969,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +47,21 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 779,
-  "bytes": 844612,
-  "compared": 702,
+  "functions": 778,
+  "bytes": 840433,
+  "compared": 703,
   "raw_equal": 37,
-  "normalized_only": 665,
+  "normalized_only": 666,
   "differs_outside_relocations": 0,
-  "compared_bytes": 701211
+  "compared_bytes": 701880
  }
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 799,
+ "rows": 798,
  "counted": {
-  "functions": 779,
-  "bytes": 844612
+  "functions": 778,
+  "bytes": 840433
  },
  "failures": [],
  "failure_count": 0,
@@ -139,9 +139,9 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 55 36039
+A windows whose owners.tsv owner is not action-dispatch 56 36708
+  14 12031 ('unknown', '')
   14 5292 ('lead', 'component:abci')
-  13 11362 ('unknown', '')
   10 6321 ('lead', 'component:exchange')
   5 3628 ('lead', 'component:assets')
   3 1303 ('lead', 'component:action-wire')
