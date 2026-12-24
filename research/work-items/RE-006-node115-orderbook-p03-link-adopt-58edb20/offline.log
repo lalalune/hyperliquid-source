@@ -21,3 +21,17 @@ u2 0x58edb20 2033 0x78 | 2050 0x78 350 / 465 310 0x58f87f0 1342 0x78 | 1360 0x78
 u3 0x58edb20 2033 0x78 | 2048 0x78 389 / 465 350 0x58f87f0 1342 0x78 | 1369 0x78 237 / 313 195
 u4 0x58edb20 2033 0x78 | 2049 0x78 379 / 465 314 0x58f87f0 1342 0x78 | 1338 0x78 225 / 313 176
 u5 0x58edb20 2033 0x78 | 2045 0x78 344 / 465 290 0x58f87f0 1342 0x78 | 1369 0x78 203 / 313 165
+
+$ python3 adopt.py --out <scratch>
+two builds in separate directories: identical bodies and relocations
+0x58edb20 target 2033 built 2033 relocations 16 unmasked differing bytes 10
+0x58ee320 target 2033 built 2033 relocations 16 unmasked differing bytes 10
+adopt.bin 978e29d0962cbd8419e53c161f63067005f722c074714832ada696ac4aa67ecd
+adopt.json 836dcc967e2c1961bd43eaf27528690b41de35d4cdb615992ac422aa6b712485
+$ python3 adopt.py --out <scratch> --controls
+control rlib opt-level 3 0x58edb20 built 2056 extent differs
+control rlib opt-level 3 0x58ee320 built 2056 extent differs
+control no upstream crate 0x58edb20 built 2032 extent differs
+control no upstream crate 0x58ee320 built 2032 extent differs
+$ python3 adopt.py --corrupt
+corruption control: 31504 single-bit flips outside relocation fields, all detected

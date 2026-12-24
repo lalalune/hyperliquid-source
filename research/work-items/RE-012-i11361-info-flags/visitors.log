@@ -19,24 +19,36 @@ FDE 0x211eb80 0x211ecd8 46951ef43f2670086f24dfec18b73ed668434b10bc59cc72355f898c
 0x1fce9b0 [(b'includeDebugDetails', True)] => (9223372036854775811, 1) steps 179
 0x1fce9b0 [(b'includeDebugDetails', None)] => 'type' steps 171
 0x1fce9b0 [(b'includeDebugDetails', 1)] => 'type' steps 173
+0x1fce9b0 [(b'includeDebugDetails', True), (b'includeDebugDetails', False)] => ('duplicate', b'includeDebugDetails') steps 213
+0x1fce9b0 [(b'includeDebugDetails', False), (b'includeDebugDetails', True)] => ('duplicate', b'includeDebugDetails') steps 213
+0x1fce9b0 [(b'includeDebugDetails', True), (b'includeDebugDetails', True)] => ('duplicate', b'includeDebugDetails') steps 213
 8 spotClearinghouseState 0x273f176 0x1fbeca0 0x1fbfb01 ab5d882567f5ae44b6886a6486d5fd5cfb72f5887d4baeecd23f8cb615dfcdfd
 0x1fbeca0 [(b'user', b'0x1212121212121212121212121212121212121212')] => (9223372036854775815, 0) steps 1491
 0x1fbeca0 [(b'ignorePortfolioMargin', False), (b'user', b'0x1212121212121212121212121212121212121212')] => (9223372036854775815, 0) steps 1574
 0x1fbeca0 [(b'ignorePortfolioMargin', True), (b'user', b'0x1212121212121212121212121212121212121212')] => (9223372036854775815, 1) steps 1574
 0x1fbeca0 [(b'ignorePortfolioMargin', None), (b'user', b'0x1212121212121212121212121212121212121212')] => 'type' steps 178
 0x1fbeca0 [(b'ignorePortfolioMargin', 1), (b'user', b'0x1212121212121212121212121212121212121212')] => 'type' steps 180
+0x1fbeca0 [(b'ignorePortfolioMargin', True), (b'ignorePortfolioMargin', False), (b'user', b'0x1212121212121212121212121212121212121212')] => ('duplicate', b'ignorePortfolioMargin') steps 224
+0x1fbeca0 [(b'ignorePortfolioMargin', False), (b'ignorePortfolioMargin', True), (b'user', b'0x1212121212121212121212121212121212121212')] => ('duplicate', b'ignorePortfolioMargin') steps 224
+0x1fbeca0 [(b'ignorePortfolioMargin', True), (b'ignorePortfolioMargin', True), (b'user', b'0x1212121212121212121212121212121212121212')] => ('duplicate', b'ignorePortfolioMargin') steps 224
 48 settledOutcome 0x273ee86 0x1fb7530 0x1fb81dd 3f38966b8919a716dfc1a42416d0ac34e6eed52a2de1faa5a9b7da79cf98f139
 0x1fb7530 [(b'outcome', 1)] => (9223372036854775855, 0) steps 221
 0x1fb7530 [(b'only_use_db', False), (b'outcome', 1)] => (9223372036854775855, 0) steps 304
 0x1fb7530 [(b'only_use_db', True), (b'outcome', 1)] => (9223372036854775855, 1) steps 304
 0x1fb7530 [(b'only_use_db', None), (b'outcome', 1)] => 'type' steps 167
 0x1fb7530 [(b'only_use_db', 1), (b'outcome', 1)] => 'type' steps 169
+0x1fb7530 [(b'only_use_db', True), (b'only_use_db', False), (b'outcome', 1)] => ('duplicate', b'only_use_db') steps 213
+0x1fb7530 [(b'only_use_db', False), (b'only_use_db', True), (b'outcome', 1)] => ('duplicate', b'only_use_db') steps 213
+0x1fb7530 [(b'only_use_db', True), (b'only_use_db', True), (b'outcome', 1)] => ('duplicate', b'only_use_db') steps 213
 49 settledQuestion 0x273eeaa 0x1fc5470 0x1fc611d b19bd6c69a5b16bb25cf3ab78cfea7fcbc3ca4ab5e6f575095729018e6e0c6c5
 0x1fc5470 [(b'question', 1)] => (9223372036854775856, 0) steps 216
 0x1fc5470 [(b'only_use_db', False), (b'question', 1)] => (9223372036854775856, 0) steps 299
 0x1fc5470 [(b'only_use_db', True), (b'question', 1)] => (9223372036854775856, 1) steps 299
 0x1fc5470 [(b'only_use_db', None), (b'question', 1)] => 'type' steps 167
 0x1fc5470 [(b'only_use_db', 1), (b'question', 1)] => 'type' steps 169
+0x1fc5470 [(b'only_use_db', True), (b'only_use_db', False), (b'question', 1)] => ('duplicate', b'only_use_db') steps 213
+0x1fc5470 [(b'only_use_db', False), (b'only_use_db', True), (b'question', 1)] => ('duplicate', b'only_use_db') steps 213
+0x1fc5470 [(b'only_use_db', True), (b'only_use_db', True), (b'question', 1)] => ('duplicate', b'only_use_db') steps 213
 0 fileSnapshot 0x273ec56 0x1fb58f0 0x1fb6f2a 736d15a6095ef1b8ae10743cc8538ebfe1b43acb4c35a47ed367729dcda8980e
 0x1fb58f0 [(b'request', [(b'type', b'referrerStates')]), (b'outPath', b'x')] => ('missing', b'includeHeightInOutput') steps 793
 0x1fb58f0 [(b'includeHeightInOutput', False), (b'request', [(b'type', b'referrerStates')]), (b'outPath', b'x')] => ('referrerStates', 0) steps 898
