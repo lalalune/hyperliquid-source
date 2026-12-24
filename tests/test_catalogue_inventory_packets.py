@@ -63,6 +63,34 @@ class InventoryPacketTests(unittest.TestCase):
                        packet='RE-011-node115-evm-owned-inventory')
             self.assertEqual(self.code(root)['evm'], {0x100: (10, False)})
 
+    def test_replaces_scope_of_cycle_is_refused(self):
+        # Self-replacement is already refused; a cycle through other
+        # packets hid every packet in it, dropping all of their
+        # denominators silently.
+        owned = 'RE-011-node115-evm-owned-inventory'
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW,
+                              json.dumps({'replaces_scope_of': [owned]}))
+            self.stage(folder, HEADER + '0x200\t0x214\t20\tevm_owned\n',
+                       json.dumps({'replaces_scope_of': [PACKET]}),
+                       packet=owned)
+            with self.assertRaisesRegex(ValueError,
+                                        'replaces_scope_of cycle'):
+                self.code(root)
+        third = 'RE-012-node115-risk-mapped-inventory'
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW,
+                              json.dumps({'replaces_scope_of': [owned]}))
+            self.stage(folder, HEADER + '0x200\t0x214\t20\tevm_owned\n',
+                       json.dumps({'replaces_scope_of': [third]}),
+                       packet=owned)
+            self.stage(folder, HEADER + '0x300\t0x30a\t10\trisk_owned\n',
+                       json.dumps({'replaces_scope_of': [PACKET]}),
+                       packet=third)
+            with self.assertRaisesRegex(ValueError,
+                                        'replaces_scope_of cycle'):
+                self.code(root)
+
     def test_same_start_same_size_merges_across_packets(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.stage(folder, HEADER + ROW)
