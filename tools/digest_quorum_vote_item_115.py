@@ -151,7 +151,71 @@ def twin_diff(data, fdes):
     return shifted, callees, other
 
 
+
+def _pinned(name, expected):
+    # UPDATE_A/B are the twin vote updates bind() diffs, INSERT_A/B
+    # their signer inserts, QUORUM_CHECK the quorum predicate it
+    # censuses, TWIN_CALLEES the expected twin callee pairs,
+    # LOCATIONS/LOCATION_FILE the source-location records it checks,
+    # RELATIVE/SHA256 the target and digest the evidence names, and
+    # FIXED the pinned instruction bytes it checks (the tables are read-
+    # only, their names were not): rebound or deleted, checks were
+    # skipped or another routine was censused or spelled in the
+    # evidence.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('UPDATE_A', 0x5afa7f0)
+    _pinned('UPDATE_B', 0x5afadd0)
+    _pinned('INSERT_A', 0x537b870)
+    _pinned('INSERT_B', 0x537aa60)
+    _pinned('QUORUM_CHECK', 0x5373810)
+    _pinned('TWIN_CALLEES', ((92050480, 92051136), (87537776, 87534176), (87516480, 87519104)))
+    _pinned('LOCATIONS', MappingProxyType({105629744: (174, 42),
+ 105629768: (184, 22),
+ 105629792: (107, 28),
+ 105629816: (123, 32)}))
+    _pinned('LOCATION_FILE', (4511969, b'l1/src/abci/hash_signature_tracker.rs'))
+    _pinned('FIXED', MappingProxyType({95398382: '66817c2460a201',
+ 95398635: '4488bc24d8000000',
+ 95398643: '4488b424f9000000',
+ 95398799: 'e8dc0c88ff',
+ 87537838: '410fb610',
+ 87537842: '410fb64821',
+ 87537869: '80fa01',
+ 87537928: '80f901',
+ 87538457: 'ba14000000',
+ 87538669: 'ff15cdae1601',
+ 87538075: 'f30f6f4721',
+ 87538080: 'f30f6f4f31',
+ 87538111: '3dffff0000',
+ 87539495: '488d35dabf1201',
+ 87539502: 'e85d4aacff',
+ 87539507: '483d97080000',
+ 87539542: 'e815c2a4ff',
+ 87539552: 'e88ba2a2ff',
+ 87539853: 'e86e12a5ff',
+ 87539863: 'e8249ba2ff',
+ 87539871: '807b2000',
+ 87539904: 'e84b77ffff',
+ 87539981: '40b501',
+ 87539949: '498d7620',
+ 87539974: 'e8758ea5ff',
+ 87540050: 'e89965a5ff',
+ 87540096: 'e88b76ffff',
+ 87540101: '84c0',
+ 87540114: 'c6432000',
+ 87540136: 'f30f7f4321',
+ 87540141: 'f30f7f4b31',
+ 87505146: 'e8714635fe'}))
+
+
 def bind(data, fdes):
+    _pinned_constants()
     # The image is the captured binary and the FDEs its frame extents:
     # a mutable image could change under the checks, and a torn or
     # duplicated extent for either update twin would let twin_diff
