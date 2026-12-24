@@ -1,5 +1,5 @@
-RE-012 node #115: six profiled RwLock users (three relocation-qualified, three unmatched same-extent candidates)
-================================================================================================================
+RE-012 node #115: seven profiled RwLock users (three relocation-qualified, three unmatched same-extent candidates, one extent mismatch)
+=======================================================================================================================================
 
 | Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ RE-012 node #115: six profiled RwLock users (three relocation-qualified, three u
 | 0x4fc6ad0..0x4fc7291 | 1985 = 1985 | 427 / 428 | 12 bytes differ | equal | equal | unmatched same-extent candidate |
 | 0x4fc3dc0..0x4fc4766 | 2470 = 2470 | 494 / 494 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 | 0x4fc92c0..0x4fc999f | 1759 = 1759 | 367 / 369 | 68 bytes differ | equal | equal | unmatched same-extent candidate |
+| 0x4fc4770..0x4fc4e56 | 1765 / 1766 | 348 / 350 | 491 bytes differ (after the 1-byte shift) | differs (1-byte shift) | 11/64 bytes differ | extent-mismatch candidate (no byte credit) |
 
 All numbers come from result.json, written and replayed by compare.py (offline.log).
 
@@ -91,6 +92,36 @@ All numbers come from result.json, written and replayed by compare.py (offline.l
 - Variants with the same result (not committed): key copied into a local before frame, Arc::new written inline, an
   inline Peers::relay method, a protected value of AtomicU64 words. Building frame before copying the key gives
   1734 bytes. Registered as an unmatched same-extent candidate.
+
+0x4fc4770: counted read whose operation runs on a rayon pool (partial)
+--------------------------------------------------------------------
+- Owner: node-runtime. Direct callers are the foundation lock scope 0x4f253f0 (0x4f25468, 0x4f25c36). That scope is
+  called from transport net_utils rw_lock.rs maybe_block_in_place 0x4e47060, which is called from the node-runtime
+  state publisher read counter 0x5648400 (call sites found by scanning .text for direct calls).
+- Lock layout: the counted lock of 0x4fcac10 (counted.rs CLock: RwLock at +0x6a8, tracking at +0x28, sample flag
+  +0x6a0, call counter profile +0xb20, enabled flag +0xb40) over a 0x470-byte value whose record pointer is at +0x450.
+  Closure environment: &lock, &owner, &site. The owner holds a rayon ThreadPool (Arc<Registry>) at +0xb48.
+- Observed operation: rayon_core Registry::in_worker inlined (WORKER_THREAD_STATE accessor 0x5a39880, then inline run,
+  in_worker_cross 0x59e8b20, or in_worker_cold through LocalKey::with 0x4f09eb0 on LOCK_LATCH 0x64b7070). The op copies
+  record fields into a 0x40-byte value and calls chrono Utc::now (0x1629690) into its last 12 bytes. Then the read
+  unlock, the one-in-50 sample, the blocked-writer recorder 0x4771f70 and the call counter 0x4770c90 (sampler::finish).
+  There is no slow-read report.
+- Model (harness/src/installs.rs, real rayon-core 1.12.1 and chrono 0.4.38 with the now feature):
+  lock.counted_read(allow, &site, move |g| owner.pool.install(move || status(g.record))), with
+  Status { c, d, e: u64, ab: (f64, f64), f: DateTime<Utc>, now: DateTime<Utc> }.
+  What decides the layout, from build results: rec+0x60 is a 12-byte DateTime copied whole, so it is stored before
+  the Utc::now call as in the node. The 16-byte pair at R+0 is one (f64, f64) field declared after c, d and e: rustc
+  puts it first in the layout, and the declaration order gives the node's store order and its SSE domains. The owner's
+  leading words are atomics (not Freeze), so the pool pointer is reloaded in each tracking branch as in the node.
+- Result (result.json entry 6): 1765 against 1766 bytes, 348 of 350 instructions aligned equal, all 38 relocation fields
+  bound, augmentation equal. The one difference is the record test after the unlock: the node computes
+  setne al (tracking present) ; test r13b, al ; je, while the model branches twice (test r13b ; je ; cmp ; je). CFI and
+  LSDA differ only through that 1-byte shift.
+- Spellings of the test tried without reaching the node form (none committed): tracking-first let chain, tuple
+  match, Option::zip, nested if, a separate inline helper, &self.tracking, is_some with unwrap_or_default, and
+  non-short-circuit &. The matched timed readers (0x4fc3dc0, 0x4fc62e0) reach the node form from the tracking-first
+  let chain, and 0x4fc99a0 in the node keeps two branches, so the form follows the surrounding code (inlining or
+  codegen unit) rather than the spelling. The next step is the codegen-unit simulator.
 
 0x4fcac10: profiled RwLock writer with call counter
 ---------------------------------------------------
