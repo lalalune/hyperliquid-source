@@ -716,15 +716,32 @@ impl InfoApiServer {
                 };
                 // 0x23703e0 scans the table directly, bypassing the summary cache.
                 // The snapshot models well-formed rows with key == vault_address.
-                let rows = self.snapshot.vaults.as_deref().unwrap_or_default();
-                let entries: Vec<LeadingVaultEntry> = rows
-                    .iter()
-                    .filter(|vault| vault.leader == user && !vault.is_closed)
-                    .map(|vault| LeadingVaultEntry {
-                        address: vault.vault_address,
-                        name: vault.name.clone(),
-                    })
-                    .collect();
+                // A cache-only snapshot (`vaults: None`, see the field doc)
+                // supplies the same leader/name/address/is_closed fields in
+                // its precomputed summaries, as `vaultSummaries` already
+                // serves from them; answering `[]` there hid every vault a
+                // cache-only provider supplied.
+                let entries: Vec<LeadingVaultEntry> = match &self.snapshot.vaults {
+                    Some(rows) => rows
+                        .iter()
+                        .filter(|vault| vault.leader == user && !vault.is_closed)
+                        .map(|vault| LeadingVaultEntry {
+                            address: vault.vault_address,
+                            name: vault.name.clone(),
+                        })
+                        .collect(),
+                    None => self
+                        .snapshot
+                        .vault_cache
+                        .summaries()
+                        .iter()
+                        .filter(|vault| vault.leader == user && !vault.is_closed)
+                        .map(|vault| LeadingVaultEntry {
+                            address: vault.vault_address,
+                            name: vault.name.clone(),
+                        })
+                        .collect(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: leading_vaults_json(&entries),
