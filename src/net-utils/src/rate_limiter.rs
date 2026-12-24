@@ -217,10 +217,15 @@ impl RateLimiter {
         // A zero window makes `maybe_reset` fire on every charge
         // (`elapsed >= 0` always), clearing the per-IP buckets and the
         // global counter before each request so neither limit ever
-        // accumulates. The bucket guard below already floors its
-        // interval at one second (`NonZeroU64::MIN`); floor the facade
-        // window the same way.
-        let window = window.max(Duration::from_secs(1));
+        // accumulates. Floor only that degenerate case at one second,
+        // as the bucket guard below floors its interval
+        // (`NonZeroU64::MIN`); a nonzero sub-second window is a real
+        // window and must reset at its own length.
+        let window = if window.is_zero() {
+            Duration::from_secs(1)
+        } else {
+            window
+        };
         Self {
             window,
             window_start: Instant::now(),
@@ -313,6 +318,25 @@ mod tests {
             RateLimitDecision::RejectedPerIp
         );
         assert_eq!(limiter.ip_bytes(ip), 11);
+        assert_eq!(limiter.global_bytes(), 10);
+    }
+
+    #[test]
+    fn a_sub_second_window_resets_at_its_own_length_not_one_second() {
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut limiter = RateLimiter::new(Duration::from_millis(500), 10, 1_000, None);
+        let now = Instant::now();
+        assert_eq!(
+            limiter.check_and_charge(ip, 10, now),
+            RateLimitDecision::Allowed
+        );
+        // 600ms later the 500ms window has elapsed: the bucket resets
+        // instead of holding the first charge for a floored full second.
+        assert_eq!(
+            limiter.check_and_charge(ip, 10, now + Duration::from_millis(600)),
+            RateLimitDecision::Allowed
+        );
+        assert_eq!(limiter.ip_bytes(ip), 10);
         assert_eq!(limiter.global_bytes(), 10);
     }
     #[test]
