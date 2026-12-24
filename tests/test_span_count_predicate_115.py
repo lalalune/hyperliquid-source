@@ -248,5 +248,54 @@ def main():
     print("%d checks passed" % count)
 
 
+
+
+import unittest as _unittest_1415
+def _pinned_constants_refused_1415():
+    # MAGIC rebound moved the predicate multiplier, STEP rebound moved
+    # the loop stride, MASK64 rebound moved the qword width; any name
+    # deleted passed unchecked.
+    import span_count_predicate_115 as mod
+    names = ('MASK64', 'MAGIC', 'STEP')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.span_count_predicate({0: 1, 8: 0, 16: 384})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MAGIC = 0
+        try:
+            refused()
+        finally:
+            mod.MAGIC = saved['MAGIC']
+        del mod.STEP
+        try:
+            refused()
+        finally:
+            mod.STEP = saved['STEP']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.span_count_predicate({0: 1, 8: 0, 16: 384}) == 1
+    assert mod.span_count_predicate({0: 2, 8: 0, 16: 384}) == 0
+    assert mod.loop_steps(0, 0x300) == 2
+    assert mod.site_disposition(0, 0, 0, 0) == 'cleanup'
+    assert mod.site_disposition(1, 0, 0x180, 0) == \
+        'loop:1:followup'
+
+
+class PinnedConstantsRefused1415(_unittest_1415.TestCase):
+    def test_pinned_constants_refused_1415(self):
+        _pinned_constants_refused_1415()
+
 if __name__ == "__main__":
     main()
