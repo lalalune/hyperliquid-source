@@ -990,6 +990,31 @@ impl InfoApiServer {
                             if index < 10_000 { market.name.clone() } else { String::new() }
                         })
                         .collect()
+                } else if let Some(universe) = (!dex.is_empty())
+                    .then(|| {
+                        self.snapshot
+                            .perp_dexs
+                            .iter()
+                            .position(|name| name == &dex)
+                            .and_then(|index| {
+                                self.snapshot.all_perp_metas.as_ref()?.get(index)
+                            })
+                            .map(|meta| &meta.universe)
+                    })
+                    .flatten()
+                {
+                    // A named DEX walks its own universe indices the same
+                    // way Main does above: a capped name that is no longer
+                    // listed there (delisted/removed) is a stale stored ID
+                    // and must not appear. Filtering the projected cap
+                    // names by prefix alone kept such stale `dex:COIN`
+                    // rows that the Main arm drops.
+                    universe
+                        .iter()
+                        .map(|market| &market.name)
+                        .filter(|name| self.snapshot.perps_at_oi_cap.contains(*name))
+                        .cloned()
+                        .collect()
                 } else {
                     self.snapshot
                         .perps_at_oi_cap
