@@ -241,5 +241,52 @@ def _run_all():
     return 0
 
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # MULT rebound to 1 hashed b'a' to 98 instead of the golden vector;
+    # MULT deleted raised a bare NameError even on the empty input.
+    import hash_entry_61c34a0_115 as mod
+    names = ('MASK32', 'MULT',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.hash_entry(b'a', 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MULT = 1
+        try:
+            refused()
+        finally:
+            mod.MULT = saved['MULT']
+        del mod.MULT
+        try:
+            refused()
+        finally:
+            mod.MULT = saved['MULT']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.hash_entry(b'a', 0) == 0xCA6C9DD6
+    assert mod.hash_entry(b'', 0x18D) == 0x18D
+    assert mod.hash_entry(b'hello world', 0x18D) == \
+        0x63740019
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     sys.exit(_run_all())
