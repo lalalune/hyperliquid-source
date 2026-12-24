@@ -1460,16 +1460,14 @@ fn format_tx_at(
         encode_0x_bytes(&tx.from),
     );
     if let Some(fee) = tx.dynamic_fee {
-        // Constructor 0x16ef450, including the base-above-cap arm at
-        // 0x16ef50e. The receipt builder returns the cap on that arm.
-        let price = match base_fee {
-            None => fee.max_fee_per_gas,
-            Some(base) => {
-                let base = u128::from(base);
-                let room = fee.max_fee_per_gas.saturating_sub(base);
-                base + room.min(fee.max_priority_fee_per_gas)
-            }
-        };
+        // Effective price, capped at maxFeePerGas even when the block base
+        // fee is above the cap: the same value the receipt builder returns
+        // as effectiveGasPrice for this transaction (EIP-1559).
+        let price = receipt_effective_gas_price(
+            fee.max_fee_per_gas,
+            fee.max_priority_fee_per_gas,
+            base_fee,
+        );
         let _ = write!(out, r#","gasPrice":"{price:#x}""#);
     }
     out.push('}');
@@ -2516,5 +2514,38 @@ mod unknown_method_tests {
             body,
             error_envelope("2", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
         );
+    }
+
+    #[test]
+    fn dynamic_fee_tx_gas_price_is_capped_at_max_fee() {
+        let tx = RpcTransaction {
+            hash: [0; 32],
+            block_hash: [0; 32],
+            block_number: 1,
+            tx_index: 0,
+            from: [0; 20],
+            to: Some([0; 20]),
+            value: 0,
+            gas: 21_000,
+            gas_price: 0,
+            nonce: 0,
+            input: Vec::new(),
+            dynamic_fee: Some(DynamicFee {
+                max_fee_per_gas: 100,
+                max_priority_fee_per_gas: 10,
+            }),
+            blob_count: None,
+        };
+        // Base fee above the cap: gasPrice is the cap (0x64), matching the
+        // receipt effectiveGasPrice, not the base fee (0x96).
+        let json = format_tx_json(&tx, Some(150));
+        assert!(json.contains(r#""gasPrice":"0x64""#), "{json}");
+        assert_eq!(
+            receipt_effective_gas_price(100, 10, Some(150)),
+            100
+        );
+        // Ordinary arm unchanged: min(maxFee, base + priority) = 60.
+        let json = format_tx_json(&tx, Some(50));
+        assert!(json.contains(r#""gasPrice":"0x3c""#), "{json}");
     }
 }
