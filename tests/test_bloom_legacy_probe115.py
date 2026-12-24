@@ -226,5 +226,50 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+
+import unittest as _unittest_2215
+def _pinned_constants_refused_2215():
+    # MUL rebound to 0 hashed b'a' to 0; MAX_BATCH deleted was never
+    # read by the hash.
+    import bloom_legacy_probe115 as mod
+    names = ('SEED', 'MUL', 'M32', 'CANARY', 'KEYS_SIZE', 'MAX_BATCH',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.hash32(b'a')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MUL = 0
+        try:
+            refused()
+        finally:
+            mod.MUL = saved['MUL']
+        del mod.MAX_BATCH
+        try:
+            refused()
+        finally:
+            mod.MAX_BATCH = saved['MAX_BATCH']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.hash32(b'') == 0xBC9F1D34
+    assert mod.hash32(b'a') == 0x286E9DB0
+
+
+
+class PinnedConstantsRefused2215(_unittest_2215.TestCase):
+    def test_pinned_constants_refused_2215(self):
+        _pinned_constants_refused_2215()
+
 if __name__ == "__main__":
     unittest.main()
