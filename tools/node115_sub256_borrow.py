@@ -311,8 +311,47 @@ def source_context(data, secs):
             'scope': 'A first-party Location reference in the same caller FDE; not a recovered function name or proof of leaf ownership.'}
 
 
+def _pinned(name, expected):
+    # START/END/NEXT are the subtraction leaf extent and its successor,
+    # CALLER_START/CALLER_END/SITES/CONTEXT_STARTS/SOURCE_SITE the three
+    # caller contexts model transliterates, FRAME_PINS their unwind
+    # frames, LOCATION the source association and SLUG/SHA/BASE the node
+    # #115 identities: rebound or deleted, another leaf, caller set or
+    # frame table passed as the recorded 256-bit borrow subtraction.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SLUG', 'RE-001-node115-sub256-borrow')
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('BASE', '8fd8db680ec4bfef40996e5616bce3d5156d0b86')
+    _pinned('START', 0x2ccdd80)
+    _pinned('END', 0x2ccddb1)
+    _pinned('NEXT', 0x2ccddc0)
+    _pinned('CALLER_START', 0x2c70160)
+    _pinned('CALLER_END', 0x2c70fd9)
+    _pinned('SITES', (46599715, 46599815, 46599882))
+    _pinned('CONTEXT_STARTS', (46599694, 46599794, 46599861))
+    _pinned('SOURCE_SITE', 0x2c70f64)
+    _pinned('LOCATION', 0x6487478)
+    _pinned('FRAME_PINS', {46980480: (46980529,
+            14201528,
+            13266648,
+            None,
+            '10000000e4430e00c02af4013100000000000000',
+            '1400000000000000017a5200017810011b0c070890010000'),
+ 46596448: (46600153,
+            18407148,
+            17028612,
+            2556796,
+            '50000000ec0815006c22ae01790e0000047f240eff410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f03860203eb020e38410e30420e28420e20420e18420e10410e08410ec0060000',
+            '1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000')})
+
 def model(left, right, bits=256):
     """Independent scalar formulation, for disjoint valid buffers only."""
+    _pinned_constants()
     require(type(bits) is int and 1 <= bits <= 256
             and type(left) is int and type(right) is int and 0 <= left < 1 << bits
             and 0 <= right < 1 << bits, 'model inputs outside unsigned domain')
