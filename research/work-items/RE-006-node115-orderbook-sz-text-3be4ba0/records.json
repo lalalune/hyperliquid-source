@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "packet": "RE-006-node115-orderbook-sz-text-3be4ba0",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".data.rel.ro..Lanon.1#1": "0x6476b78",
+    ".data.rel.ro..Lanon.4#1": "0x6476ba8",
+    ".data.rel.ro..Lanon.5#1": "0x64780d8",
+    ".rodata..Lanon.2#1": "0x7bc416",
+    ".text._ZN4core3ptr38drop_in_place$LT$ext..err..L1Error$GT$E#1": "0x3d08df0",
+    "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed#1": "0x64df6a0",
+    "_RNvXs2_NtNtCsgEmfK2I1SDS_4core3num7dec2fltdNtNtNtB9_3str6traits7FromStr8from_str#1": "0x64e0048",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN12rust_decimal7decimal7Decimal14from_str_exactE#1": "0x64e95c0",
+    "_ZN3ext5scaleE#1": "0x64e6468",
+    "_ZN3ext9wire_sizeE#1": "0x64e0a70",
+    "_ZN69_$LT$rust_decimal..decimal..Decimal$u20$as$u20$core..fmt..Display$GT$3fmtE#1": "0x64e95c8",
+    "_rjem_sdallocx#1": "0x64df4a0",
+    "bcmp#1": "0x64df9f8"
+  },
+  "callee_facts": {
+    "operands_checked": 14,
+    "message_va": "0x7bc416"
+  },
+  "records": [
+    {
+      "id": "node115-orderbook-sz-text-3be4ba0",
+      "label": "Size text to u64 with 8 decimals: rust_decimal from_str_exact and f64 parse must both succeed, the f64 wire text (0x1506710) must equal the normalized decimal text, then the 0x421e9d0 scaler (mode 0, 8 digits) must give less than i64::MAX; local failures are L1Error 0xac (0x3be4ba0)",
+      "component": "orderbook",
+      "start": 62802848,
+      "end": 62804011,
+      "source_offset": 0,
+      "target_body_sha256": "4ba03c8d6a7ee8008d5d4c2b0a2ee0ae9a48122b53d58e2051d0ff449ad11089",
+      "source_body_sha256": "6565d6a2027598367656be1ab8730f1350e18e748a9a6df3eee886305272b544",
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN12rust_decimal7decimal7Decimal14from_str_exactE#1"
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvXs2_NtNtCsgEmfK2I1SDS_4core3num7dec2fltdNtNtNtB9_3str6traits7FromStr8from_str#1"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN3ext9wire_sizeE#1"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.1#1"
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN69_$LT$rust_decimal..decimal..Decimal$u20$as$u20$core..fmt..Display$GT$3fmtE#1"
+        },
+        {
+          "offset": 565,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "bcmp#1"
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 642,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 682,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 706,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 760,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN3ext5scaleE#1"
+        },
+        {
+          "offset": 819,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr38drop_in_place$LT$ext..err..L1Error$GT$E#1"
+        },
+        {
+          "offset": 1040,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.2#1"
+        },
+        {
+          "offset": 1047,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.5#1"
+        },
+        {
+          "offset": 1054,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.4#1"
+        },
+        {
+          "offset": 1070,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed#1"
+        },
+        {
+          "offset": 1103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 1151,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 1159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1163,
+        "raw_equal_bytes": 1080,
+        "relocation_bytes": 84,
+        "non_relocation_bytes": 1079,
+        "equal_non_relocation_bytes": 1079,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          44,
+          45,
+          46,
+          47,
+          98,
+          99,
+          100,
+          101,
+          129,
+          130,
+          131,
+          132,
+          488,
+          489,
+          490,
+          491,
+          512,
+          513,
+          514,
+          515,
+          565,
+          566,
+          567,
+          568,
+          588,
+          589,
+          590,
+          591,
+          617,
+          618,
+          619,
+          620,
+          642,
+          643,
+          644,
+          645,
+          682,
+          683,
+          684,
+          685,
+          706,
+          707,
+          708,
+          709,
+          760,
+          761,
+          762,
+          763,
+          819,
+          820,
+          821,
+          1040,
+          1041,
+          1042,
+          1043,
+          1047,
+          1048,
+          1049,
+          1050,
+          1054,
+          1055,
+          1056,
+          1057,
+          1070,
+          1071,
+          1072,
+          1073,
+          1103,
+          1104,
+          1105,
+          1106,
+          1132,
+          1133,
+          1134,
+          1135,
+          1151,
+          1152,
+          1153,
+          1154,
+          1159,
+          1160,
+          1161,
+          1162
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

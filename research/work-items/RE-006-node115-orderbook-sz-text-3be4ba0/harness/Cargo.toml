@@ -1,0 +1,17 @@
+[package]
+name = "sz_text_3be4ba0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[dependencies]
+ext = { path = "ext" }
+tikv-jemallocator = "=0.6.0"
+rust_decimal = { version = "=1.36.0", default-features = false }
+arrayvec = { version = "=0.7.6", default-features = false }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 5
+[workspace]
