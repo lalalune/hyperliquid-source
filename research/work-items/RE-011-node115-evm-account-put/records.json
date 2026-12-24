@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-account-put",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".LCPI5_0#1": "0x452020",
+    ".LCPI5_1#1": "0x4537f0",
+    ".text._ZN15evm_account_put10get_pinnedE#1": "0x3d5e960",
+    ".text._ZN15evm_account_put12replace_codeE#1": "0x3c28a90",
+    ".text._ZN15evm_account_put13remove_prefixE#1": "0x3c27d10",
+    ".text._ZN15evm_account_put14remove_accountE#1": "0x3c27ba0",
+    ".text._ZN15evm_account_put15replace_accountE#1": "0x3c28d80",
+    ".text._ZN15evm_account_put8code_keyE#1": "0x3d48680",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1": "0x4350478",
+    "_ZN4code13destroy_sliceE#1": "0x64e61b8",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1": "0x64e4fa8",
+    "_rjem_sdallocx#1": "0x64df4a0",
+    "literal#1": "0x4585a0"
+  },
+  "callee_facts": {
+    "8code_key 0x3d48680": "0x3d48680",
+    "10get_pinned 0x3d5e960": "0x3d5e960",
+    "13destroy_slice 0x64e61b8": "0x5d35010",
+    "12replace_code 0x3c28a90": "0x3c28a90",
+    "15replace_account 0x3c28d80": "0x3c28d80",
+    "14remove_account 0x3c27ba0": "0x3c27ba0",
+    "13remove_prefix 0x3c27d10": "0x3c27d10",
+    "OnceLock$LT$T$GT$10initialize 0x4350478": "0x4350478",
+    "Arc$LT$T$C$A$GT$9drop_slow 0x64e4fa8": "0x5bde820",
+    "_rjem_sdallocx 0x64df4a0": "0x635de30",
+    "panic_in_cleanup 0x64df4c0": "0x1680cab",
+    "_Unwind_Resume 0x63f0a50": "0x63f0a50",
+    ".LCPI 0x452020": "0x452020",
+    ".LCPI 0x4537f0": "0x4537f0",
+    "literal 0x4585a0": "0x4585a0"
+  },
+  "records": [
+    {
+      "id": "node115-evm-account-put-38c2a40",
+      "label": "store one account and its code in the EVM state (0x38c2a40)",
+      "component": "evm",
+      "start": 59517504,
+      "end": 59518457,
+      "source_offset": 0,
+      "target_body_sha256": "3e3838dfbc1151828d8a64eacedb09582f96fe520956c263736fc686d623ace4",
+      "source_body_sha256": "55ebfaa5555fc62f54a8a266f8e391fa02c1053b6fedd6211fe320fe9eedbd52",
+      "relocations": [
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_0#1"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_1#1"
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": "literal#1"
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#1"
+        },
+        {
+          "offset": 427,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN15evm_account_put8code_keyE#1"
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN15evm_account_put10get_pinnedE#1"
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4code13destroy_sliceE#1"
+        },
+        {
+          "offset": 495,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN15evm_account_put12replace_codeE#1"
+        },
+        {
+          "offset": 554,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_0#1"
+        },
+        {
+          "offset": 671,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_1#1"
+        },
+        {
+          "offset": 700,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN15evm_account_put15replace_accountE#1"
+        },
+        {
+          "offset": 732,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN15evm_account_put14remove_accountE#1"
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN15evm_account_put13remove_prefixE#1"
+        },
+        {
+          "offset": 793,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1"
+        },
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 838,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 859,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 867,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 908,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 935,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 943,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 949,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 953,
+        "raw_equal_bytes": 856,
+        "relocation_bytes": 104,
+        "non_relocation_bytes": 849,
+        "equal_non_relocation_bytes": 849,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          94,
+          95,
+          96,
+          97,
+          102,
+          103,
+          104,
+          105,
+          209,
+          210,
+          211,
+          212,
+          263,
+          264,
+          265,
+          266,
+          275,
+          276,
+          277,
+          278,
+          427,
+          428,
+          429,
+          446,
+          447,
+          448,
+          478,
+          479,
+          480,
+          481,
+          495,
+          496,
+          497,
+          498,
+          536,
+          537,
+          538,
+          554,
+          555,
+          556,
+          557,
+          576,
+          577,
+          578,
+          579,
+          663,
+          664,
+          665,
+          666,
+          671,
+          672,
+          673,
+          674,
+          700,
+          701,
+          702,
+          732,
+          733,
+          734,
+          778,
+          779,
+          780,
+          793,
+          794,
+          795,
+          830,
+          831,
+          832,
+          833,
+          838,
+          839,
+          840,
+          841,
+          859,
+          860,
+          861,
+          862,
+          867,
+          868,
+          869,
+          870,
+          908,
+          909,
+          910,
+          911,
+          935,
+          936,
+          937,
+          938,
+          943,
+          944,
+          945,
+          946,
+          949,
+          950,
+          951,
+          952
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}
