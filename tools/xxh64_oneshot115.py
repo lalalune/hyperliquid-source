@@ -186,8 +186,28 @@ def _checked_data(data):
     raise ValueError('data must be a contiguous byte buffer')
 
 
+def _pinned(name, expected):
+    # P1..P5 are the XXH64 primes the one-shot model seeds, rounds,
+    # merges and avalanches with, P1_TIMES_P2 their folded stripe
+    # product, and MASK64 the qword width every step wraps at: rebound
+    # or deleted, another prime or width passed as the recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('P1', 0x9e3779b185ebca87)
+    _pinned('P2', 0xc2b2ae3d27d4eb4f)
+    _pinned('P3', 0x165667b19e3779f9)
+    _pinned('P4', 0x85ebca77c2b2ae63)
+    _pinned('P5', 0x27d4eb2f165667c5)
+    _pinned('P1_TIMES_P2', 0xdef35b010f796ca9)
+
 def xxh64_null(seed, length):
     """The null-input rule: no buffer load, h = seed + P5 + n, avalanche."""
+    _pinned_constants()
     seed = _exact_seed(seed)
     if type(length) is not int:
         raise ValueError('length must be an exact usize int')
@@ -218,6 +238,7 @@ def xxh64_model(data, seed=0):
     1-byte rounds, avalanche. ``data`` must be non-null (see
     ``xxh64_null`` for the null-pointer rule).
     """
+    _pinned_constants()
     data = _checked_data(data)
     seed = _exact_seed(seed)
     n = len(data)
