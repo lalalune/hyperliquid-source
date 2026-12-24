@@ -36,9 +36,17 @@
 //! undecodable list sets +0x78 and takes that report while the state lock
 //! is held. The report is not reconstructed and is refused, but only after
 //! both trackers are loaded, because a failed read stores its fallback
-//! (8, 0) and the initializer goes on. See
-//! research/work-items/RE-012-i3929-send-slack-alert and
-//! RE-012-i3929-send-slack-alert-ignores.
+//! (8, 0) and the initializer goes on.
+//!
+//! The `bug_alert_ack` loader 0x1549e20 fills state +0x90..+0xf0. A decodable
+//! list is stored with the error word clear and no report. The lock holder
+//! 0x1544990, the handler, the sink and the worker never address that
+//! range, so any decodable acknowledgement list is silent too. A failed
+//! read goes to 0x154a077, which sends "could not load file, using default
+//! value. Error: {}" (0x43dc01) through the sink 0x150b310. That report
+//! is not reconstructed and is refused. See
+//! research/work-items/RE-012-i3929-send-slack-alert,
+//! RE-012-i3929-send-slack-alert-ignores and RE-012-i3929-send-slack-alert-acks.
 use global_constants::ChainName;
 use node115_base::limited_display::LimitedDisplay;
 use chrono::NaiveDateTime;
@@ -149,10 +157,16 @@ pub fn plan(
                 )
             })
         } else {
-            (!is_empty_json_list(&bytes)).then(|| {
+            // A decoded list is stored at state +0x90 (tracker +0x18, error
+            // word +0x48 cleared) and is not read again on this path. Neither
+            // the lock holder 0x1544990, the handler 0x1509b70, the sink 0x150b310
+            // nor the worker 0x154bec0 addresses state +0x90..+0xf0.
+            decode_acks(&bytes).err().map(|error| {
                 format!(
-                    "send-slack-alert: {path} is not an empty list; non-empty or undecodable \
-                     acknowledgement trackers take unreconstructed paths"
+                    "send-slack-alert: {path} does not decode as BugAlertAcks ({error}); #115 \
+                     keeps the fallback and reports \"could not load file, using default value\" \
+                     (0x43dc01) through the sink 0x150b310 during initialization, which is not \
+                     reconstructed"
                 )
             })
         };
@@ -205,10 +219,29 @@ impl CritMsgIgnores {
     }
 }
 
-/// Only an empty JSON array is accepted for `bug_alert_ack`. That is its
-/// default value. Non-empty acknowledgement lists are not followed here.
-fn is_empty_json_list(bytes: &[u8]) -> bool {
-    serde_json::from_slice::<Vec<serde_json::Value>>(bytes).is_ok_and(|list| list.is_empty())
+/// One `bug_alert_ack` record: `BugAlertAck` (name 0x465b03, visitor
+/// 0x151b190, keys `code_location` 0x465b0e and `last_seen_before` 0x456640
+/// through the pair table 0x63fc198). The field visitor 0x15969bb..0x1596a85
+/// skips unknown keys and rejects missing or duplicate fields in both the
+/// map and the sequence forms. Both forms read the string with 0x1596700
+/// and the time with the timestamp reader 0x15961f0 that `until` uses.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct BugAlertAck {
+    pub code_location: String,
+    #[serde(deserialize_with = "until")]
+    pub last_seen_before: NaiveDateTime,
+}
+
+/// `BugAlertAcks(Vec<BugAlertAck>)`, the name 0x4659cb passed at 0x1503943 by
+/// read_typed 0x1503670. Its 40-byte elements come from the array reader 0x1595f40.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct BugAlertAcks(pub Vec<BugAlertAck>);
+
+/// The text branch of read_typed 0x1503670, the same UTF-8 and
+/// serde_json `from_str` steps as [`decode_ignores`].
+pub fn decode_acks(bytes: &[u8]) -> Result<BugAlertAcks, String> {
+    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    serde_json::from_str(text).map_err(|error| error.to_string())
 }
 
 /// Read a tracker file the way the loader gates it: regular files only.
@@ -289,6 +322,41 @@ mod tests {
             let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| slept.set(true));
             assert!(result.is_err(), "{entries:?}");
             assert!(!slept.get());
+        }
+    }
+
+    #[test]
+    fn decodable_ack_lists_are_silent_and_bad_ack_records_are_refused() {
+        for acks in [
+            r#"[{"code_location":"crit_msg.rs:1:1","last_seen_before":"2024-02-29T00:00:00"}]"#,
+            r#"[{"x":1,"last_seen_before":"+12024-03-01T23:59:59.5","code_location":""}]"#,
+            r#"[["a.rs:2:3","2030-01-01T00:00:00"],{"code_l\u006fcation":"b","last_seen_before":"2001-01-01T00:00:00"}]"#,
+        ] {
+            let map = files(&[("crit_msg_ignore", "[]"), ("bug_alert_ack", acks)]);
+            let slept = Cell::new(false);
+            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| slept.set(true));
+            assert_eq!(result, Ok(()), "{acks}");
+            assert!(slept.get());
+        }
+        let decoded = decode_acks(br#"[["a.rs:2:3","2030-01-01T00:00:00"]]"#).unwrap();
+        assert_eq!(decoded.0[0].code_location, "a.rs:2:3");
+        assert_eq!(decoded.0[0].last_seen_before, "2030-01-01T00:00:00".parse::<NaiveDateTime>().unwrap());
+        for acks in [
+            r#"[{"code_location":"a"}]"#,
+            r#"[{"last_seen_before":"2024-01-01T00:00:00"}]"#,
+            r#"[{"code_location":"a","code_location":"b","last_seen_before":"2024-01-01T00:00:00"}]"#,
+            r#"[{"code_location":"a","last_seen_before":"2024-02-30T00:00:00"}]"#,
+            r#"[{"code_location":"a","last_seen_before":1}]"#,
+            r#"[{"code_location":1,"last_seen_before":"2024-01-01T00:00:00"}]"#,
+            r#"[["a"]]"#,
+            r#"[["a","2024-01-01T00:00:00","x"]]"#,
+            r#"[] x"#,
+            "\u{ff}",
+        ] {
+            assert!(decode_acks(acks.as_bytes()).is_err(), "{acks}");
+            let map = files(&[("crit_msg_ignore", "[]"), ("bug_alert_ack", acks)]);
+            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| panic!("slept"));
+            assert!(result.unwrap_err().contains("does not decode as BugAlertAcks"), "{acks}");
         }
     }
 
