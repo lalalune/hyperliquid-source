@@ -7,6 +7,7 @@
 mod block_id;
 pub mod block_read;
 pub mod block_query;
+pub mod block_view;
 pub mod fee_history;
 pub mod fee_history_block;
 mod fee_history_result;
@@ -22,6 +23,7 @@ pub mod method_router;
 pub mod param_sequence;
 pub mod permit_pools;
 pub mod registration;
+pub mod request_admission;
 pub mod request_future;
 pub mod request_poll;
 pub mod store;

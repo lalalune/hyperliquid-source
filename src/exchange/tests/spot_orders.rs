@@ -211,7 +211,7 @@ fn spot_builder_cap_and_priority_at_exact_balance() {
     s.staking.user_balances.insert(ctx.user, 1_010_009);
     let orders = submit(&ex, &ctx, &s, &batch).unwrap();
     assert_eq!(
-        ex.spot_priority_requirement(&orders, 100_000_000),
+        ex.spot_priority_requirement(&orders, 100_000_000, &s),
         Ok(1_010_009)
     );
     assert_eq!(s.staking.user_balances[&ctx.user], 1_010_009);
@@ -323,6 +323,26 @@ fn spot_indexed_minimum_precedes_tick_and_uses_total_balance() {
     assert!(ex
         .prepare_spot_order(&indexed_row(99_999_000, 2), &ctx, &s)
         .is_ok());
+}
+
+#[test]
+fn spot_indexed_priority_missing_midpoint_keeps_outcome_asset_id() {
+    let (ex, ctx, s) = indexed();
+    // indexed() clears the books, so the priority path has no midpoint.
+    // The rejection must name the submitted outcome id (100_000_000 +
+    // 41 * 10 + side 0), not the spot encoding of pair 0 (10_000).
+    let batch = Batch {
+        first_market: Market::Spot(0),
+        rows: vec![indexed_row(50_000_000, 2)],
+        grouping: Grouping::P(1),
+        builder: None,
+    };
+    assert_eq!(
+        submit(&ex, &ctx, &s, &batch),
+        Err(OrderError::MissingMidpoint {
+            external: 100_000_410
+        })
+    );
 }
 
 #[test]
@@ -3249,5 +3269,26 @@ fn spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote() {
     assert_eq!(
         accounts.rewards.spot.user_states[&users[0]][&1].entry_ntl,
         10_000_000
+    );
+}
+
+#[test]
+fn spot_indexed_second_side_reference_counts_missing_side_zero_trade_as_one() {
+    use exchange::outcome_orders::SpotPrices;
+    let (mut ex, _, s) = indexed();
+    insert(&mut ex, 1, Side::Bid, 47_000_000);
+    insert(&mut ex, 2, Side::Ask, 52_000_000);
+    insert_at(&mut ex, SpotAsset(1), 3, Side::Bid, 49_000_000);
+    insert_at(&mut ex, SpotAsset(1), 4, Side::Ask, 51_000_000);
+    // 0x3c06980 turns side zero's missing trade into 100_000_000, which passes
+    // the test at 0x3c1178b. The median of 0, 49, 49, 51, 51 and 100 million
+    // is used, not the second book's own reference (49_000_000).
+    assert_eq!(
+        ex.spot_order_prices(SpotAsset(1), &s).unwrap(),
+        SpotPrices {
+            bid: 49_000_000,
+            ask: 51_000_000,
+            reference: 50_000_000
+        }
     );
 }

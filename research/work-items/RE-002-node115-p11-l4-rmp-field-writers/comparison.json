@@ -1,0 +1,187 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 39904368,
+   "end": 39904521,
+   "build": "px",
+   "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6019e040e117ec80E",
+   "field": "triggerPx / origSz",
+   "value": "price newtype over f64, text from an out-of-line formatter (GOT call)",
+   "source": "research/work-items/RE-002-node115-p11-l4-rmp-field-writers/harness",
+   "checked_literals": 0,
+   "callees_on_fde_starts": 2,
+   "operands": [
+    "_Unwind_Resume",
+    "_ZN3rmp6encode3str9write_str17h50f6dfcedc11a910E",
+    "_ZN8l4_pxfmt2px17h1b6945668b00a4a0E",
+    "_rjem_sdallocx"
+   ],
+   "relocations": [
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "22d29eef92bbf889ddfb6e524a6f961f7884bf6cb3cf787b08e2dc23dfbbc781"
+  },
+  {
+   "start": 39907056,
+   "end": 39907194,
+   "build": "tif",
+   "symbol": "_ZN18alt_action_harness7dynamic17h290100a4cd56f9ecE",
+   "field": "tif",
+   "value": "Option<Tif>, 5 unit variants, Tif::serialize tail call",
+   "source": "research/work-items/RE-001-node115-function-owners/direct-dynamic-tif/probe.rs",
+   "checked_literals": 0,
+   "callees_on_fde_starts": 2,
+   "operands": [
+    "_ZN36node115_alt_trading_action_serialize5types1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Tif$GT$9serialize17h8e57834abf52f013E",
+    "_ZN3rmp6encode3str9write_str17h869cd03bba9fb174E",
+    "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17ha803574fa0d9dcd5E"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "source_offset": 153,
+   "source_body_sha256": "1ea6160d85b0cd4da68693bcb9cd53bd1577a796f02e100d0c0b169740fdcf2a"
+  },
+  {
+   "start": 39906864,
+   "end": 39907049,
+   "build": "cloid",
+   "symbol": "_ZN18alt_action_harness7dynamic17hc96e67f4994a60daE",
+   "field": "cloid",
+   "value": "Option<Cloid([u8; 16])>, impl-serde 0.4.0 serialize_raw",
+   "source": "research/work-items/RE-001-node115-function-owners/direct-dynamic-cloid/probe.rs",
+   "checked_literals": 0,
+   "callees_on_fde_starts": 2,
+   "operands": [
+    "_ZN10impl_serde9serialize10to_hex_raw17h32ed7304f2f4fe7aE",
+    "_ZN3rmp6encode3str9write_str17h589fb334585a9bdfE",
+    "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3be95dadf454455eE"
+   ],
+   "relocations": [
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "source_offset": 291,
+   "source_body_sha256": "75523c727a12d359c1c7dc7fb3c8591d106b8efca0b3c52197e388f6397467ad"
+  },
+  {
+   "start": 39910016,
+   "end": 39910208,
+   "build": "children",
+   "symbol": "_ZN18alt_action_harness8children17h270686694284f0b8E",
+   "field": "children",
+   "value": "Vec of the order record (collect_seq)",
+   "source": "research/work-items/RE-001-node115-function-owners/direct-direct-children/probe.rs",
+   "checked_literals": 0,
+   "callees_on_fde_starts": 2,
+   "operands": [
+    "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17he741a98c2c5c57b5E",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17ha803574fa0d9dcd5E"
+   ],
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "source_offset": 476,
+   "source_body_sha256": "d19c0e1924835ea7bb5123f0b1c4c188acfb1e74c22f5244a79ca31ea6494bd5"
+  }
+ ]
+}

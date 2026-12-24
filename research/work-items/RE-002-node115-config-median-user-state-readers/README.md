@@ -1,7 +1,7 @@
 # RE-002 · MessagePack readers of EvmRpcConfig, AlertConfig, MedianStreamTracker and the perp UserState: 0x1740070, 0x17433f0, 0x4761d30, 0x18cee20, 0x1a212f0 and others
 
 - Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses,
-  exclusive ends. Components evm-rpc, transport, dex-registry and risk.
+  exclusive ends. Components evm-rpc, transport, dex-registry and risk (the MedianStreamTracker readers now foundation and exchange, see the owner correction at the end).
 - Claim status: the byte comparison is an observation. Type and crate names are inferred from field names and callers.
 - Static analysis only. The captured binary is never executed, and the harness programs are compiled but not run.
 
@@ -81,3 +81,5 @@ bash $p/build.sh work/config-median-state
 python3 -B $p/census.py --write work/config-median-state   # objects to census.json and bodies.bin, then recheck
 python3 -B $p/census.py                                    # recheck only
 ```
+
+Owner correction (2026-12-24, dex-registry lead, #3920): the MedianStreamTracker readers 0x18cee20 0x19ada30 0x30f0ee0 0x4b68980 0x4c17d60 (rmp any_inner), 0x40d4800 (JSON) and the family_b visitors 0x186ce80 0x48414c0 move from dex-registry to foundation, and 0x334d170 to exchange. Each direct caller lies in a registered window of that component: the L1Map<ReferenceOracleKey, MedianStreamTracker> visitors and tuple visitors (foundation; 0x40d4800 from the foundation ValidatorL1StreamTracker JSON reader 0x4029300) and the exchange ValidatorL1StreamTracker decoder 0x3387290 (0x334d170). The sibling visitors 0x186cbb0/0x4841730, the expecting functions and the JSON readers 0x1e9c640/0x1ed02e0/0x3ffdde0 were already foundation. Bytes, bodies and relocations are unchanged; the rows are in RE-001-node115-function-owners/moved-windows.tsv.

@@ -172,7 +172,7 @@ for s in targets:
     records.append(dict(start=s, end=end, layout=key, symbol=name, source_offset=offsets[key],
                         calls=refs[s], skips=branches, relocations=rel, comparison=result,
                         allocator_slot=got, source_body_sha256=sha(body), target_body_sha256=sha(dst)))
-    selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-alloc",
+    selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-core" if (name.startswith("_ZN4core3ptr") and "drop_in_place" in name) or name.startswith("_RINvNtC#4core3ptr13drop_in_place") else "rust-alloc",
                          label=f"Rust {key} storage drop at {s:#x} (layout representative)",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
                          start=s, end=end, target_body_sha256=sha(dst), evidence=str(evidence),

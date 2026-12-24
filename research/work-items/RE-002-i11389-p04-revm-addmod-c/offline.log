@@ -1,0 +1,139 @@
+$ python3 research/work-items/RE-002-i11389-p04-revm-addmod-c/build.py $TMPDIR/ab  (rustc 1.95.0, offline crate cache)
+built $TMPDIR/ab/boxed (16 objects)
+
+$ python3 -B research/work-items/RE-002-i11389-p04-revm-addmod-c/compare.py --write $TMPDIR/ab
+0x546b020 429 B: raw-equal 401, masked 8, differing unmasked bytes 20
+
+$ python3 -B research/work-items/RE-002-i11389-p04-revm-addmod-c/compare.py
+0x546b020 429 B: raw-equal 401, masked 8, differing unmasked bytes 20
+
+== instruction diff, node 0x546b020 (---) vs compiled addmod (+++), operands >= 0x100 normalized to X (capstone 5)
+--- node
++++ mine
+@@ -18,5 +18,5 @@
+ lea rbx, [r9 + r8]
+-mov rdx, qword ptr [r9 + r8]
++mov rax, qword ptr [r9 + r8]
+ mov rcx, qword ptr [r9 + r8 + 8]
+-mov rax, qword ptr [r9 + r8 + 0x10]
++mov rdx, qword ptr [r9 + r8 + 0x10]
+ mov rdi, qword ptr [r9 + r8 + 0x18]
+@@ -34,5 +34,5 @@
+ lea rsi, [rdi + r10]
+-add rdx, r15
++add rax, r15
+ adc rcx, r14
+-adc rax, r11
++adc rdx, r11
+ adc rsi, 0
+@@ -43,6 +43,6 @@
+ jne X
+-cmp rdx, qword ptr [rsp]
++cmp rax, qword ptr [rsp]
+ mov rdi, rcx
+ sbb rdi, qword ptr [rsp + 8]
+-mov rdi, rax
++mov rdi, rdx
+ sbb rdi, qword ptr [rsp + 0x10]
+@@ -53,5 +53,5 @@
+ add rdi, -0x20
+-mov qword ptr [rsp + 0x60], rdx
++mov qword ptr [rsp + 0x60], rax
+ mov qword ptr [rsp + 0x68], rcx
+-mov qword ptr [rsp + 0x70], rax
++mov qword ptr [rsp + 0x70], rdx
+ mov qword ptr [rsp + 0x78], rsi
+@@ -63,9 +63,8 @@
+ lea rsi, [rsp + 0x20]
+-call qword ptr [rip + X]
+-mov rdx, qword ptr [rsp + 0x20]
++call qword ptr [rip]
++mov rax, qword ptr [rsp + 0x20]
+ mov rcx, qword ptr [rsp + 0x28]
+-mov rax, qword ptr [rsp + 0x30]
++mov rdx, qword ptr [rsp + 0x30]
+ mov rsi, qword ptr [rsp + 0x38]
+ jmp X
+-xor esi, esi
+ xor eax, eax
+@@ -73,2 +72,3 @@
+ xor edx, edx
++xor esi, esi
+ jmp X
+@@ -77,5 +77,5 @@
+ mov qword ptr [rsp + 0x58], 0
+-mov qword ptr [rsp + 0x20], rdx
++mov qword ptr [rsp + 0x20], rax
+ mov qword ptr [rsp + 0x28], rcx
+-mov qword ptr [rsp + 0x30], rax
++mov qword ptr [rsp + 0x30], rdx
+ mov qword ptr [rsp + 0x38], rsi
+@@ -84,10 +84,10 @@
+ mov rsi, rsp
+-call qword ptr [rip + X]
+-mov rdx, qword ptr [rsp]
++call qword ptr [rip]
++mov rax, qword ptr [rsp]
+ mov rcx, qword ptr [rsp + 8]
+-mov rax, qword ptr [rsp + 0x10]
++mov rdx, qword ptr [rsp + 0x10]
+ mov rsi, qword ptr [rsp + 0x18]
+-mov qword ptr [rbx - 0x20], rdx
++mov qword ptr [rbx - 0x20], rax
+ mov qword ptr [rbx - 0x18], rcx
+-mov qword ptr [rbx - 0x10], rax
++mov qword ptr [rbx - 0x10], rdx
+ mov qword ptr [rbx - 8], rsi
+
+== control sweep: host cfg x codegen units, revm-interpreter 41.0.0 + ruint 1.20.0, no LTO
+== columns: length symbol node:matched-insns/node-insns/compiled-insns (difflib on normalized instructions); exp vs 0x546a690 shown too
+boxed units=2: 953 3exp17h5a3119f2663bbb36E 546b020:13/101/240 546a690:87/230/240;439 6addmod17h41717969af9ca4f5E 546b020:57/101/104 546a690:14/230/104;
+boxed units=4: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+boxed units=8: 932 3exp17h5a3119f2663bbb36E 546b020:13/101/233 546a690:108/230/233;439 6addmod17h41717969af9ca4f5E 546b020:56/101/104 546a690:14/230/104;
+boxed units=16: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+boxed units=32: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+borrowed units=2: 957 3exp17h19d1aaf79b54c7f8E 546b020:11/101/239 546a690:85/230/239;429 6addmod17h2bcdb003256033a2E 546b020:82/101/101 546a690:12/230/101;
+borrowed units=4: 936 3exp17h19d1aaf79b54c7f8E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h2bcdb003256033a2E 546b020:82/101/101 546a690:12/230/101;
+borrowed units=8: 932 3exp17h19d1aaf79b54c7f8E 546b020:13/101/233 546a690:108/230/233;439 6addmod17h2bcdb003256033a2E 546b020:56/101/104 546a690:14/230/104;
+borrowed units=16: 936 3exp17h19d1aaf79b54c7f8E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h2bcdb003256033a2E 546b020:82/101/101 546a690:12/230/101;
+borrowed units=32: 936 3exp17h19d1aaf79b54c7f8E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h2bcdb003256033a2E 546b020:82/101/101 546a690:12/230/101;
+owned units=2: 940 3exp17haeaaa61057ac8094E 546b020:14/101/238 546a690:115/230/238;429 6addmod17haa6501b160381411E 546b020:82/101/101 546a690:12/230/101;
+owned units=4: 941 3exp17haeaaa61057ac8094E 546b020:14/101/236 546a690:106/230/236;429 6addmod17haa6501b160381411E 546b020:82/101/101 546a690:12/230/101;
+owned units=8: 957 3exp17haeaaa61057ac8094E 546b020:13/101/238 546a690:106/230/238;439 6addmod17haa6501b160381411E 546b020:57/101/104 546a690:14/230/104;
+owned units=16: 941 3exp17haeaaa61057ac8094E 546b020:14/101/236 546a690:106/230/236;429 6addmod17haa6501b160381411E 546b020:82/101/101 546a690:12/230/101;
+owned units=32: 941 3exp17haeaaa61057ac8094E 546b020:14/101/236 546a690:106/230/236;429 6addmod17haa6501b160381411E 546b020:82/101/101 546a690:12/230/101;
+
+== control: ruint release (revm-interpreter 41.0.0, boxed host, 16 units; probe.lock updated with cargo update -p ruint --precise V)
+ruint 1.18.0: 989 3exp17hfaa2313f35cc74c0E 546b020:21/101/243 546a690:40/230/243;455 6addmod17hc8e2ad81db5c1fe0E 546b020:77/101/111 546a690:12/230/111;
+ruint 1.19.0: 907 3exp17h1c6cb8ca579594b1E 546b020:15/101/230 546a690:40/230/230;429 6addmod17h97a654058fec2f4fE 546b020:82/101/101 546a690:12/230/101;
+ruint 1.20.1: 936 3exp17h137b90d7dd2252cdE 546b020:11/101/232 546a690:106/230/232;429 6addmod17ha6b126dfbe724836E 546b020:82/101/101 546a690:12/230/101;
+ruint 1.21.1: 1142 3exp17hbfd7fa41239868f9E 546b020:18/101/282 546a690:52/230/282;509 6addmod17hf77750b8078e4306E 546b020:15/101/139 546a690:17/230/139;
+
+== control: revm-interpreter 43.0.2 with ruint 1.20.0 (37.0.3 does not build offline against this lock: revm-state E0616)
+revm-interpreter 43.0.2: 936 3exp17h05eac38654f1aa99E 546b020:11/101/232 546a690:106/230/232;429 6addmod17ha1d1ffa9dd3bbe18E 546b020:82/101/101 546a690:12/230/101;
+
+== control: extra rustc flags on the boxed 16-unit table
+-Cdebuginfo=1: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+-Cdebuginfo=2: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+-Cpanic=abort: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+-Ctarget-cpu=x86-64-v2: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;413 6addmod17h41717969af9ca4f5E 546b020:26/101/97 546a690:11/230/97;
+-Cdebug-assertions=yes: 936 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:106/230/232;542 6addmod17h41717969af9ca4f5E 546b020:45/101/121 546a690:4/230/121;
+-Copt-level=2: 925 3exp17h5a3119f2663bbb36E 546b020:11/101/230 546a690:103/230/230;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+-Cllvm-args=-enable-misched=false: 915 3exp17h5a3119f2663bbb36E 546b020:11/101/232 546a690:86/230/232;429 6addmod17h41717969af9ca4f5E 546b020:82/101/101 546a690:12/230/101;
+
+== control: cargo bin with lto=thin, 16 units, Box<DummyHost> table (post-ThinLTO objects)
+thin LTO bin: 936 3exp17he47eb30e807029eaE 546b020:11/101/232 546a690:106/230/232;429 6addmod17hc15a939de69dd6d7E 546b020:82/101/101 546a690:12/230/101;
+
+== control: revm 41.0.0 Context<BlockEnv,TxEnv,CfgEnv,&mut CacheDB<EmptyDB>> table with optional_block_gas_limit/eip3607/no_base_fee (gas params at host+0x250 as in node EXP)
+Context CacheDB 16 units: 945 3exp17h9e9bbab9bd7fa585E 546b020:11/101/235 546a690:117/230/235;429 6addmod17h63c77f8996924e94E 546b020:82/101/101 546a690:12/230/101;
+Context CacheDB 4 units: 941 3exp17h9e9bbab9bd7fa585E 546b020:11/101/236 546a690:120/230/236;429 6addmod17h63c77f8996924e94E 546b020:82/101/101 546a690:12/230/101;
+Context CacheDB 2 units: 937 3exp17h9e9bbab9bd7fa585E 546b020:13/101/237 546a690:122/230/237;439 6addmod17h63c77f8996924e94E 546b020:56/101/104 546a690:14/230/104;
+Context &mut ExtDb (Database impl in another crate) 16 units: 945 3exp17he0c87ed19e79036aE 546b020:11/101/235 546a690:117/230/235;429 6addmod17h08495935d14c394aE 546b020:82/101/101 546a690:12/230/101;
+
+== same Context builds, host handlers of table 0x649eea0 that stay unregistered (EXTCODECOPY 0x4f01dc0, SSTORE 0x4f04400, BLOCKHASH 0x4f04fc0)
+q/o16: 1298 _ZN16revm_interpreter12instructions4host11extcodecopy17h9797b23b2e94a046E 4f01dc0:90/296/275 4f04400:32/603/275 4f04fc0:17/100/275
+q/o16: 3385 _ZN16revm_interpreter12instructions4host6sstore17h1b3fc7a4bf18f172E 4f01dc0:30/296/756 4f04400:126/603/756 4f04fc0:23/100/756
+q/o16: 349 _ZN16revm_interpreter12instructions4host9blockhash17hfeae2858292013abE 4f01dc0:20/296/100 4f04400:20/603/100 4f04fc0:89/100/100
+q/e16: 1298 _ZN16revm_interpreter12instructions4host11extcodecopy17h88a0e97f0832abcdE 4f01dc0:90/296/275 4f04400:32/603/275 4f04fc0:17/100/275
+q/e16: 3385 _ZN16revm_interpreter12instructions4host6sstore17h2ba47dd7f66b7ea7E 4f01dc0:30/296/756 4f04400:126/603/756 4f04fc0:23/100/756
+q/e16: 246 _ZN16revm_interpreter12instructions4host9blockhash17ha8a39983383892d0E 4f01dc0:17/296/76 4f04400:15/603/76 4f04fc0:17/100/76

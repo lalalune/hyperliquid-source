@@ -5386,9 +5386,9 @@
     "encoding": "binary",
     "offset": 0,
     "length": 379,
-    "body_sha256": "c5421a63954755ddfe885abadd841a0eb193d28549fdf7d9d8f42496ef28daa5"
+    "body_sha256": "72316dc9dbeebae8ee3f7614e821c251e814d2cac2786c6cb3bf9f5d34e47b51"
    },
-   "source_kind": "Rust 1.95.0 cargo ThinLTO build of published crates (alloy-eip2930 0.2.4, serde_json 1.0.154)",
+   "source_kind": "Rust 1.95.0 cargo ThinLTO build of published crates (alloy-eip2930 0.2.4, alloy-eips 2.1.1, serde_json 1.0.154; jsonrpsee-core BoundedWriter copied into its own crate)",
    "boundary_basis": "Complete #115 FDE equal to one linked function outside its 13 checked .rela.text fields",
    "evidence": "research/work-items/RE-002-i3906-eip2930-pretty-json/census.json",
    "relocations": {
@@ -5396,6 +5396,62 @@
     "pointer": [
      "records",
      0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-eip2930-pretty-22cf880",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "vendored-crates",
+   "label": "alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter (0x22cf880)",
+   "start": 36501632,
+   "end": 36502094,
+   "target_body_sha256": "e62f49e1ae5e3274e13ed2869467a435dd247d7fcebe3a7ae2cd03e274416d8b",
+   "source": {
+    "path": "research/work-items/RE-002-i3906-eip2930-pretty-json/bodies.bin",
+    "encoding": "binary",
+    "offset": 379,
+    "length": 462,
+    "body_sha256": "702873e9702d59b41c72c77e2cc5c7768bd042647d87e43f098cac1b7f74049e"
+   },
+   "source_kind": "Rust 1.95.0 cargo ThinLTO build of published crates (alloy-eip2930 0.2.4, alloy-eips 2.1.1, serde_json 1.0.154; jsonrpsee-core BoundedWriter copied into its own crate)",
+   "boundary_basis": "Complete #115 FDE equal to one linked function outside its 12 checked .rela.text fields",
+   "evidence": "research/work-items/RE-002-i3906-eip2930-pretty-json/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3906-eip2930-pretty-json/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-eip2930-pretty-22a20c0",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "vendored-crates",
+   "label": "alloy-eips 2.1.1 Withdrawal::serialize, serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter (0x22a20c0)",
+   "start": 36315328,
+   "end": 36315920,
+   "target_body_sha256": "0da3bcc7f75a42a11f6479f97b1dea617df00e5063afdc888b59d021837ce57d",
+   "source": {
+    "path": "research/work-items/RE-002-i3906-eip2930-pretty-json/bodies.bin",
+    "encoding": "binary",
+    "offset": 841,
+    "length": 592,
+    "body_sha256": "9c71dcfb5a6ff30f61d601af11658e77bdfb597da39e39b1996d2be670365f56"
+   },
+   "source_kind": "Rust 1.95.0 cargo ThinLTO build of published crates (alloy-eip2930 0.2.4, alloy-eips 2.1.1, serde_json 1.0.154; jsonrpsee-core BoundedWriter copied into its own crate)",
+   "boundary_basis": "Complete #115 FDE equal to one linked function outside its 16 checked .rela.text fields",
+   "evidence": "research/work-items/RE-002-i3906-eip2930-pretty-json/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3906-eip2930-pretty-json/census.json",
+    "pointer": [
+     "records",
+     2,
      "relocations"
     ]
    }

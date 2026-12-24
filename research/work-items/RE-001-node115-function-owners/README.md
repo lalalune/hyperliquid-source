@@ -543,6 +543,12 @@ begin with the new one.
   unchanged. 0x422f320 (restore height) stays storage: its caller 0x44681e0 is storage. Only direct call/jmp rel32 sites
   were searched; address-taken uses were not. [storage_moves.py](storage_moves.py) checks each row; its output is
   storage-lead-moves.log.
+- node-runtime-lead review (issue #3927, 2026-12-24) moved 2 windows from transport to node-runtime: the two
+  gossip_rpc_request polls 0x2ae0100 and 0x2cb1eb0 of RE-012-i3911-gossip-request-polls. Their own Locations are
+  node/src/gossip_rpc_client.rs:73:96 (node-runtime) and the inlined base/src/lu.rs wrappers (foundation); they hold no
+  net_utils Location, and net_utils is below node (the transport-lead moves of 2026-12-18 use the same rule). Every direct
+  caller holds node-runtime Locations. The exchange poll they call, 0x2b69d20 (net_utils Locations), stays transport.
+  Labels are unchanged. [node_runtime_moves.py](node_runtime_moves.py) checks each row; its output is node-runtime-lead-moves.log.
 - info-api-lead review (issue #3921, 2026-12-22) moved 2 windows out of info-api. 0x2a38440 (the eth_usingBigBlocks
   flag read closure under the profiled lock) has two direct call sites, both in evm-rpc 0x2a24be0 (evm_rpc.rs:454
   handler), and moves to evm-rpc. 0x3dd4ec0 (a differing-callee copy of the info builder-keys body) has one direct

@@ -72,14 +72,18 @@ tail install? This packet pins, end to end:
   (0x5f0f206 on the flag!=0 path, 0x5f0f0a7 on the
   flag==0 path).
 - the +0xc18/+0xc20 min-install, which closes the open
-  unknown from #3322: block A installs the key-part when
+  unknown from #3322. The two commit paths differ. On the
+  flag!=0 path (0x5f0ec22..0x5f0ec64) block A installs the
+  key-part when
   (old - 1) >= key-part unsigned; block B, gated on +0xc20
   being the sentinel 0x00ffffffffffffff or the key-part
   being below +0xc20, installs it when +0xc18 equals
-  +0xc20, is the sentinel, or is above the key-part. When
-  +0xc18 is still 0 afterwards — exactly when the
-  key-part is 0 — the first-install path stores it and,
-  when +0xc20 is still the sentinel, copies it there too.
+  +0xc20, is the sentinel, or is above the key-part;
+  +0xc20 is never written there. On the flag==0 path
+  (0x5f0ef33..0x5f0ef3d, 0x5f0f188..0x5f0f1b7) only a zero
+  +0xc18 takes the key-part, which is also copied to
+  +0xc20 when that is still the sentinel; a nonzero
+  +0xc18 is left alone.
 - the type-0xf tail: one 0x48-byte control holding a
   0x38-byte cache object, then one 0x20-byte control per
   table entry (N = 1 << *(owner+0xd18)); the big control's

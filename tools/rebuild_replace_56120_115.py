@@ -11,6 +11,7 @@ The 0x6099ce0 subobject call is recorded as an event; its inner effect
 is unknown and is not modelled.
 """
 
+MASK32 = (1 << 32) - 1
 PACKED_SENTINEL = 0x100000001
 DERIVED_TABLE = 0x64D08A8
 MIDDLE_TABLE = 0x64CF200
@@ -74,7 +75,9 @@ def incref(ref, events):
     _validate_events(events)
     if ref is not None:
         name = _validate_ref(ref)
-        ref.owners += 1
+        # addl $0x1,0x8(%rax) at 0x5d56151, 0x5d56176 and 0x5d561e5
+        # (and the lock addl arms): the count is a wrapping dword.
+        ref.owners = (ref.owners + 1) & MASK32
         events.append(("incref", name))
 
 

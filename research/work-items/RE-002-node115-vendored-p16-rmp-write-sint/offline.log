@@ -1,0 +1,35 @@
+$ python3 -B research/work-items/RE-002-node115-vendored-p16-rmp-write-sint/verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x3d50670 2216 bytes 2153 raw equal 23 fields 0 lsda
+verified 1 functions 2216 bytes
+controls rejected: 5 not applicable: 4
+$ python3 -B research/work-items/RE-002-node115-vendored-p16-rmp-write-sint/verify.py
+0x3d50670 2216 bytes 2153 raw equal 23 fields 0 lsda
+verified 1 functions 2216 bytes
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ negative control (sv1 unchanged, rmp 0.8.15 locked): cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.toml -p thinlto_sv1 -- -Csave-temps -Ccodegen-units=U; nm -S thinlto_sv1 | grep write_sint
+u1
+u3
+u4
+00000000004cfc10 00000000000008b2 t _ZN3rmp6encode4sint10write_sint17h3c1c8015a1cc817bE
+00000000004d04d0 0000000000000467 t _ZN3rmp6encode4sint10write_sint17hd1871d3303eaa041E
+00000000004d0a00 0000000000000385 t _ZN3rmp6encode4uint10write_uint17h4c533744cd83b00bE
+00000000004d0d90 0000000000000272 t _ZN3rmp6encode4uint10write_uint17hd83df9a3aea49566E
+u5
+00000000003f29e0 00000000000008b2 t _ZN3rmp6encode4sint10write_sint17h3c1c8015a1cc817bE
+00000000003f32a0 0000000000000467 t _ZN3rmp6encode4sint10write_sint17hd1871d3303eaa041E
+00000000003f37d0 0000000000000385 t _ZN3rmp6encode4uint10write_uint17h4c533744cd83b00bE
+00000000003f3b60 0000000000000272 t _ZN3rmp6encode4uint10write_uint17hd83df9a3aea49566E
+u6
+u8
+00000000004597e0 000000000000089b t _ZN3rmp6encode4sint10write_sint17h3c1c8015a1cc817bE
+000000000045a080 000000000000045b t _ZN3rmp6encode4sint10write_sint17hd1871d3303eaa041E
+00000000004ebb60 0000000000000385 t _ZN3rmp6encode4uint10write_uint17h4c533744cd83b00bE
+00000000004ebef0 0000000000000195 t _ZN3rmp6encode4uint10write_uint17hd83df9a3aea49566E
+u2
+00000000004c36d0 00000000000008b2 t _ZN3rmp6encode4sint10write_sint17h3c1c8015a1cc817bE
+00000000004c3f90 0000000000000467 t _ZN3rmp6encode4sint10write_sint17hd1871d3303eaa041E
+(no 2216-byte write_sint at any count; #115 0x3d50670 is 2216 bytes)

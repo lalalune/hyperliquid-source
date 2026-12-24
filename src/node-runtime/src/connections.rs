@@ -2,6 +2,7 @@
 //! node #115 `node/src/connections.rs` (`0x2accee0..0x2ad0db0`, `0x2ad0db0..0x2ad4db7`).
 
 mod checkpoint;
+mod cold_quorum;
 mod evm_kvs;
 mod quorum;
 mod replay;
@@ -9,6 +10,7 @@ mod snapshot;
 mod startup;
 
 pub use checkpoint::{EvmCheckpointHome, EvmCheckpointStore};
+pub use cold_quorum::{ColdQuorum, ColdSnapshot};
 pub use evm_kvs::recv_evm_kvs_pages;
 pub use quorum::{
     COLD_QUORUM_DIR, ColdQuorumArcPayload, INITIAL_NV_STREAM_GREETING_SRC, LoadedColdQuorum,
@@ -409,7 +411,7 @@ impl ConnectionRegistry {
                 self.peer_limit = config.effective_peer_limit();
             }
         }
-        if !self.reserved.contains(&peer) && !self.active.contains_key(&peer) {
+        if !self.reserved.contains(&peer) {
             let ordinary = self.active.keys().filter(|ip| !self.reserved.contains(*ip));
             if ordinary.take(self.peer_limit).count() >= self.peer_limit {
                 return Some(PeerRejectReason::MaxPeersReached);

@@ -292,13 +292,33 @@ to reproduce.
 
 ## Lane A near misses (not registered)
 
-Closest rebuilt bodies of three lane-A shapes, with the first differences. None
-of them is a window. Raw output is kept in `lane-a/`.
+Closest rebuilt bodies of lane-A shapes and of two open L1Map reader shapes,
+with the first differences. None of them is a window. Raw output is kept in
+`lane-a/`.
 
-- `SettledOutcomeHistory`, JSON reader 0x1e8c2c0 (10,509 B). The state build's
-  `deserialize_struct` is 10,648 B ([`lane-a/near.py`](lane-a/near.py), log
-  [`near.log`](lane-a/near.log)). The two agree up to instruction 1739. They differ
-  only in cleanup blocks that free the entries vector of `sots`:
+Four of these targets have since been matched by other packets, so this
+packet registers none of them:
+
+| #115 function | Matched by |
+|---|---|
+| `SettledOutcomeHistory` JSON 0x1e8c2c0 | 9d359babfa, RE-010-node115-settled-history-json-first (a small crate at 6 codegen units) |
+| `SettledOutcomeHistory` MessagePack 0x18d5760 | 62c168dc30, `residual-unit-sweep` shard |
+| `Level` JSON 0x1eb84c0, 0x1f21030 | 6d100236e8, `fp-orderbook` shard |
+| `Slab` JSON 0x1ecbce0, 0x1f4b070 | 1242e6728e, RE-006-node115-book-json-readers |
+
+The default state build ([`near.py`](lane-a/near.py), log
+[`near.log`](lane-a/near.log)) gives these ratios on normalised instruction text:
+
+| #115 function | #115 bytes | Rebuilt bytes | Ratio |
+|---|---:|---:|---:|
+| `SettledOutcomeHistory` JSON 0x1e8c2c0 | 10,509 | 10,648 | 0.9912 |
+| `SettledOutcomeHistory` MessagePack 0x18d5760 | 11,458 | 11,666 | 0.6337 |
+| `Level<PerpMarket>` JSON 0x1eb84c0 | 6,281 | 6,321 | 0.7055 |
+| `Slab` JSON 0x1f4b070 | 4,083 | 4,121 | 0.9936 |
+
+- `SettledOutcomeHistory` JSON reader 0x1e8c2c0. The two bodies agree up to
+  instruction 1739. They differ only in cleanup blocks that free the entries
+  vector of `sots`:
   - #115 calls 0x1da6080, a 40-byte `drop_in_place` of the vector of 192-byte
     buckets that calls 0x23248a0 and frees the buffer, with no landing pad;
   - the rebuilt reader inlines the freeing of that buffer in three cleanup
@@ -316,25 +336,79 @@ of them is a window. Raw output is kept in `lane-a/`.
 
   #115 also has one such copy per reader family: 0x1da6080 next to the JSON
   reader and 0x1893e40 next to the MessagePack one. Each calls 0x23248a0 with
-  a plain call. A partition that puts `Vec::drop` in the reader's unit is the
-  next thing to try (RE-012-node115-tcp-write-polls `cgusim.py`).
-- `SettledOutcomeHistory`, MessagePack `any_inner` 0x18d5760 (11,458 B). It
-  is rebuilt as 11,666 B. The first difference is the frame size, 0x7b8
-  against 0x7c8. In the array path the same blocks are laid out in a different
-  order.
-- `Level` JSON reader 0x1eb84c0 (6,281 B, shape with 2 copies: 0x1eb84c0 and
-  0x1f21030). The state build's `Level<PerpMarket>` reader is 6,321 B, with a
-  frame 16 bytes larger (0x2f8 against 0x2e8). Field placeholders and result
-  layout agree (an 0x80-byte result):
+  a plain call.
+- `Slab` JSON reader 0x1f4b070. It has the same kind of difference: the rebuilt
+  reader inlines an extra capacity test and free (`test r12, r12; je;
+  imul rsi, r12, 0x110`) of the 0x110-byte entry vector in a cleanup block.
+- `SettledOutcomeHistory` MessagePack `any_inner` 0x18d5760. The first
+  difference is the frame size, 0x7b8 against 0x7c8. In the array path the
+  same blocks are laid out in a different order.
+- `Level` JSON reader 0x1eb84c0. Field placeholders and result layout agree
+  (an 0x80-byte result):
   - three `Option<Option<BookOrderKey>>` slots start at 2;
   - `p` starts at 0x8000000000000001 and `q` at 0x8000000000000000;
   - `s` starts with tag 0.
 
-  The extra code is a byte flag kept for "`p` not seen". The rebuilt reader
-  sets `[rsp + 0x108]` to 1, clears it when `p` is read, and tests it with
-  `test byte ptr [rsp + 0x108], 1` for the duplicate check and the default.
-  #115 compares the slot itself with 0x8000000000000001 (`cmp rcx, r13`).
-  Which source difference makes LLVM keep the flag is not known.
+  The frame is 16 bytes larger (0x2f8 against 0x2e8). The extra code is a byte
+  flag for "`p` not seen". The rebuilt reader sets `[rsp + 0x108]` to 1, clears
+  it when `p` is read, and tests it for the duplicate check and the default.
+  #115 compares the slot itself with 0x8000000000000001 (`cmp rcx, r13`). The
+  flag comes from where the drop of `p` is compiled, not from the type of `p`:
+  - #115 calls 0x1d989c0 four times. This 0xab-byte function tests the store
+    tag, then either frees a ring of 24-byte rows or walks the tree through
+    0x2447830, so it reads as the drop of `L1Map<PriorityKey, BookOrderKey>`
+    with the tree drop inlined into it;
+  - the rebuilt reader inlines that drop, whose tag test is the flag, and calls
+    `BTreeMap::drop` four times instead.
+
+  No source variant of `p` was built for this reason.
+
+Codegen units. A diagnostic run of RE-012-node115-tcp-write-polls `cgusim.py`
+on the state library at default units ([`cgusim.log`](lane-a/cgusim.log))
+predicts the partition only in part:
+- 34 of 61 initial unit sizes equal rustc's own estimates;
+- 51,467 of 73,502 items land in the predicted unit, and 73,410 when unit
+  numbering is ignored.
+
+[`units.py`](lane-a/units.py) replays the merge at other counts
+([`units.log`](lane-a/units.log)). The JSON readers start in initial unit 1,
+`Vec::drop` in 13 and `BTreeMap::drop` in 12. Only 2 units puts all three in
+one unit. With the library at 2 units ([`near-u2.log`](lane-a/near-u2.log))
+the JSON readers of `SettledOutcomeHistory`, `Level` and `Slab` no longer
+exist as functions, because they are inlined into their callers. The
+MessagePack reader becomes 11,654 B (ratio 0.7324).
+
+- L1Map MessagePack map readers, shape 980: 0x5990340 and 0x5980c10, 1,321 B
+  each. [`levelkey.sh`](lane-a/levelkey.sh) builds the state harness with an
+  edit of `book.rs` and runs [`first-diff.py`](lane-a/first-diff.py). #115 reads
+  each key with an inline marker read and a call to 0x33ed210. That function is
+  `rmp_serde::decode::any_num` for the `NonZero<i64>` visitor (window label in
+  `dep-vendored-crates-06`). The rows are built by 0x4db5310, and the 136-byte
+  rows sort with a signed compare (RE-001-node115-l1map-signed-rows).
+  - The harness keys the level map of a book half by `Px` (a `NonZeroU64`
+    newtype read through `deserialize_newtype_struct`). Its
+    `Rows<Px, Level<PerpMarket>>::visit_map` is 1,129 B, ratio 0.4895
+    ([`levelkey-px.log`](lane-a/levelkey-px.log)).
+  - With [`levelkey.edit`](lane-a/levelkey.edit), `Half::levels` becomes
+    `L1Map<NonZeroI64, Level<M>>`. The reader is then 1,271 B, ratio 0.9261, 7
+    differing runs ([`levelkey-nz.log`](lane-a/levelkey-nz.log)), and it calls
+    the same `any_num::<NonZero<i64> visitor>`. The remaining difference is
+    cleanup: #115 inlines the drop of the row vector as a loop over the row drop
+    0x5b10a50, and the rebuild calls `Vec::drop` out of line.
+  - The same edit with the library at 6 units, where `units.py` puts the row
+    reader and `Vec::drop` in one unit, is worse: 1,457 B, ratio 0.8576
+    ([`levelkey-nz6.log`](lane-a/levelkey-nz6.log)).
+
+  So the keys of a book half's level map are probably signed nonzero 64-bit
+  integers in #115, not the unsigned `Px`. That is an inference from the key
+  reader and the sort; the harness is not changed. Which code owns the sign
+  (for example, bids stored negated) is not known.
+- L1Map MessagePack map readers, shape 889: 0x5984e20 and 0x5982040, 1,427 B
+  each. Each reads its key through `deserialize_newtype_struct` (0x479cce0),
+  builds rows with an out-of-line `from_unique_rows` (0x4dafed0, 0x4dbada0)
+  and drops a tree in its rows. The closest rebuilt reader is
+  `Rows<User, BTreeSet<Token>>::visit_map` at 1,230 B, ratio 0.3815 in all
+  three builds, so the value type is not identified.
 - `TrailingStopOrder` writer 0x2d38310 (1,231 B, shape with 6 copies:
   0x2d38310, 0x2d38fb0, 0x38cc0a0, 0x38cc570, 0x5a1f670, 0x5a20360). The writer
   harness of RE-004-node115-order-record-writers rebuilds it at 1,231 B, with
@@ -374,6 +448,18 @@ python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
 python3 "$p/state-fields/runtime.py" | diff - "$p/state-fields/runtime.txt"
 # lane-A near misses (deps folder of `build.sh state`; RE-004-node115-order-record-writers and RE-001-node115-alt-indexmap-dupkey-visitors must be checked out for tsw.sh)
 python3 "$p/lane-a/near.py" "$s"
+# near-u2.log: the same with CARGO_ARGS="--config profile.release.package.fam_a_decode.codegen-units=2" for build.sh state
+# codegen units (diagnostic -Z flags, RUSTC_BOOTSTRAP; RE-012-node115-tcp-write-polls checked out); the host linker
+# must be a real one because the library has build scripts
+python3 -B research/work-items/RE-012-node115-tcp-write-polls/cgusim.py --manifest "$p/state/Cargo.toml" \
+    --package fam_a_decode --units 16 --default-units --cargo-arg=--config \
+    --cargo-arg='target.x86_64-unknown-linux-gnu.linker="cc"' --show SettledOutcomeHistory \
+    --show 'Vec<.*Bucket<.*SettledOutcome, .*SettledOutcomeSpec>' --show 'L1Map<.*PriorityKey, .*BookOrderKey>' \
+    --show 'BTreeMap<.*PriorityKey, .*BookOrderKey>' --show 'book::Level<' --dump work/cgu-base.json
+python3 -B "$p/lane-a/units.py" work/cgu-base.json 16 2 3 4 5 6 7 8 10 12 16 24 32
+"$p/lane-a/levelkey.sh" px none
+"$p/lane-a/levelkey.sh" nz "$p/lane-a/levelkey.edit"
+"$p/lane-a/levelkey.sh" nz6 "$p/lane-a/levelkey.edit" 6
 "$p/lane-a/tsw.sh" v0 pass
 "$p/lane-a/tsw.sh" v1 "$(cat "$p/lane-a/v1.edit")"
 "$p/lane-a/variants.sh"

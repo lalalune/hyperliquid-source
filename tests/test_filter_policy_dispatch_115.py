@@ -350,6 +350,43 @@ class TestReleaseControl0x5d350c0(unittest.TestCase):
         self.assertEqual(seen, [(0, 0)])
         self.assertTrue(cb.disposed and cb.destroyed)
 
+    def test_dispatch_destroys_record_and_raw_slot_on_failure(self):
+        # 0x6136c2d..0x6136c42 & 0x6136cd3..0x6136ce4: raw == None still runs
+        # record.destroy() (manager op 3) and tears down any populated raw_slot.
+        from filter_policy_dispatch_115 import (
+            FIXTURE_MANAGER, ObjectLibrary, ObjectRegistry, FactoryEntry,
+        )
+        events = []
+
+        class TrackedRecord(FactoryRecord):
+            def clone(self):
+                return TrackedRecord(self.manager, self.invoker, self.functor)
+            def destroy(self):
+                events.append("record_destroy")
+
+        class TrackedObj:
+            def destroy(self):
+                events.append("raw_slot_destroy")
+
+        lib = ObjectLibrary("policy")
+        entry = FactoryEntry("FilterPolicy", [], FIXTURE_INVOKER, FIXTURE_MANAGER)
+        entry.record = TrackedRecord(FIXTURE_MANAGER, FIXTURE_INVOKER)
+        lib.entries[TYPE_FILTER_POLICY] = [entry]
+        reg = ObjectRegistry()
+        reg.add_library(lib)
+
+        def failing_creator(record, name, raw_slot, message_slot):
+            raw_slot[0] = TrackedObj()
+            message_slot[0] = "rejected"
+            return None
+
+        slot = SharedSlot()
+        status, _ = dispatch(reg, "FilterPolicy", slot,
+                             {FIXTURE_INVOKER: failing_creator})
+        self.assertEqual(status, Status(K_INVALID_ARGUMENT, "rejected: FilterPolicy"))
+        self.assertEqual(events, ["record_destroy", "raw_slot_destroy"])
+        self.assertIsNone(slot.object)
+
     def test_dword_wrap_use_count(self):
         cb = ControlBlock("p")
         cb.use_count = (1 << 32) + 2

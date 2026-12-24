@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p04-revm-addmod-c-546b020",
+   "label": "revm-interpreter (41.0.0) instructions::arithmetic::addmod, opcode 0x08 of table 0x649eea0, ruint 1.20.0 add_mod inlined; unmatched same-extent candidate, partial: 401/429 raw-equal, 20 unmasked bytes differ (rax/rdx register assignment of two limbs and the order of three xor zeroings) (0x546b020)",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 88518688,
+   "end": 88519117,
+   "target_body_sha256": "ec5bbc1a6fe84b701f4d81febf5363c6a2664b7d132021d727ff74af4744ce16",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p04-revm-addmod-c/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 429,
+    "body_sha256": "8fff348eb18cb5e72defa069d0bad2214027a3e9f83792e86f20f95f8d8b963c"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE named by the opcode-8 slot of instruction table 0x649eea0 and the complete compiled function; rustc 1.95.0, unmodified revm-interpreter 41.0.0 and ruint 1.20.0, Box<DummyHost> table at 16 codegen units (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-002-i11389-p04-revm-addmod-c/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p04-revm-addmod-c/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

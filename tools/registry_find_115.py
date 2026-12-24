@@ -925,6 +925,14 @@ def _matcher_kind_0x15(node, value, name, value_out):
     return Status.ok()
 
 
+def _flag_b1(node):
+    """The 0xb1 flag: testb $0x1,0xb1(%r13) (0x60bbc85, 0x60bbcf9)
+    reads bit 0 of the second byte of the +0xb0 flags dword that
+    0x60bbc15 loads, so it is flags bit 0x100 itself. An explicit
+    ``flag_b1`` spells the same bit."""
+    return bool(node.flag_b1 or node.flags & 0x100)
+
+
 def _matcher_kind_0x16(node, value, name, value_out):
     """Kind 0x16: the value-out is cleared first. When
     +0xd8 & 0x800/0x400/0x200 is set, the name object is
@@ -949,7 +957,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
         if nxt is None:
             # Chain exhausted: default name, or "" when the
             # 0xb1 flag is clear and +0x04 is set.
-            if not node.flag_b1 and value.has_value:
+            if not _flag_b1(node) and value.has_value:
                 value_out[0] = ""
             else:
                 value_out[0] = DEFAULT_NAME
@@ -964,7 +972,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
     # Resolver path.
     copy = value.copy()
     copy.name = ";"
-    if node.flag_b1:
+    if _flag_b1(node):
         copy.has_value = 0
     result = resolver(current)
     copy.destroy()

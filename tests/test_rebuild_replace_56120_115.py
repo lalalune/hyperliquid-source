@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from rebuild_replace_56120_115 import (
     Dest, NewObject, Ref, Singleton, apply, cleanup_delete, cleanup_full,
-    cleanup_resume, release,
+    cleanup_resume, incref, release,
 )
 
 
@@ -175,3 +175,25 @@ def test_release_refuses_zero_owner_ref():
     release(ref, events)
     assert ref.owners == 0 and ref.destroyed is True
     assert events == [("release", "Y"), ("destroy", "Y")]
+
+
+def test_incref_wraps_as_a_dword():
+    # 0x5d56151/0x5d56176/0x5d561e5 are addl on 0x8(%rax).
+    ref = Ref("W", owners=0xFFFFFFFE)
+    events = []
+    incref(ref, events)
+    assert ref.owners == 0xFFFFFFFF
+    incref(ref, events)
+    assert ref.owners == 0 and events == [("incref", "W")] * 2
+    # apply takes two references per pair: the dest copy and the
+    # new object's copy.
+    a, b = Ref("A", owners=0xFFFFFFFF), Ref("B", owners=0xFFFFFFFE)
+    apply(Dest(), ("a0", a), ("b0", b), Singleton(), lambda e: None)
+    assert a.owners == 1 and b.owners == 0
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("PASS", name)

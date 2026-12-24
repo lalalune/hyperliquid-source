@@ -287,20 +287,26 @@ class ShardAllocator:
         bumped = shard.bump(size)
         if bumped is not None:
             return bumped
-        # Snapshot/gate fields are qwords, read only on the refill
-        # arm: read into locals before the lock, write back only
-        # on success, so a raising allocator leaves them as spelled.
+        # Snapshot/gate fields are qwords, read in binary order on
+        # the refill arm (0x5f11a10..0x5f11a2a, 0x5f11b41..0x5f11b4f):
+        # snap_remaining < size jumps straight to grow without
+        # reading either gate pair; gate_a != gate_b falls through
+        # to grow without reading gate_c/gate_d.
         snap_remaining = _exact(self.snap_remaining,
                                 "snapshot remaining")
-        gate_a = _exact(self.gate_a, "gate field +0x888")
-        gate_b = _exact(self.gate_b, "gate field +0x8a8")
-        gate_c = _exact(self.gate_c, "gate field +0x8d8")
-        gate_d = _exact(self.gate_d, "gate field +0x8f8")
-        direct = (snap_remaining >= size and gate_a == gate_b
-                  and gate_c == gate_d)
+        direct = False
+        if snap_remaining >= size:
+            gate_a = _exact(self.gate_a, "gate field +0x888")
+            gate_b = _exact(self.gate_b, "gate field +0x8a8")
+            if gate_a == gate_b:
+                gate_c = _exact(self.gate_c, "gate field +0x8d8")
+                gate_d = _exact(self.gate_d, "gate field +0x8f8")
+                direct = gate_c == gate_d
         if not direct:
-            # Grow arm refreshes the snapshots: refuse a bad
-            # member spelling before the lock/allocation.
+            # Grow arm computes grow_size(field40, snap_remaining)
+            # and refreshes snapshots: refuse bad spellings before
+            # taking the global lock or calling the allocator.
+            grow = grow_size(self.field40, snap_remaining)
             self._snapshot_values()
         self.global_locked = True
         try:
@@ -314,10 +320,8 @@ class ShardAllocator:
                     "allocated block")
                 self.calls.append(("arena", 0x60, size, 0, logger))
                 self.snap_remaining = snap_remaining
-                self.gate_a = gate_a
-                self.gate_b = gate_b
-                self.gate_c = gate_c
-                self.gate_d = gate_d
+                # The window never stores the gate fields; the arena
+                # callee does (+0x8a8 at 0x605d40f), so its values stay.
                 try:
                     self.post_direct(self)
                 except Exception as error:
@@ -326,7 +330,6 @@ class ShardAllocator:
                 self.global_locked = False
                 shard.locked = False
                 return result
-            grow = grow_size(self.field40, snap_remaining)
             block = _exact(
                 _callee(self.arena_allocate, "arena_allocate")(
                     0x60, grow, 0, 0),
@@ -339,10 +342,6 @@ class ShardAllocator:
         except Exception:
             self.global_locked = False
             raise
-        self.gate_a = gate_a
-        self.gate_b = gate_b
-        self.gate_c = gate_c
-        self.gate_d = gate_d
         shard.cursor = block
         shard.remaining = grow
         self.global_locked = False

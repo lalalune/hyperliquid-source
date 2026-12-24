@@ -23,12 +23,25 @@ pub struct StateVote {
 }
 
 impl StateVote {
-    fn new(height: u64, l1_hash: [u8; 32]) -> Self {
+    pub(super) fn new(height: u64, l1_hash: [u8; 32]) -> Self {
         Self {
             height,
             l1_hash,
             message: compute_vote_digest(height, &l1_hash),
         }
+    }
+
+    // #115 0x2ad8842 and 0x5444e00 share both list checks in this order.
+    pub(super) fn check_lists(
+        &self,
+        left: &[WireSignature],
+        right: &[WireSignature],
+        mut check: impl FnMut(&Self, StateQuorum<'_>) -> bool,
+    ) -> Result<(), NodeError> {
+        if !check(self, StateQuorum::Left(left)) || !check(self, StateQuorum::Right(right)) {
+            return Err(NodeError::L1HashNoQuorum);
+        }
+        Ok(())
     }
 }
 
@@ -261,12 +274,7 @@ impl EvmCheckpointHome {
             } => {
                 // Both gates receive the result of 0x2ad87fc. A rejection
                 // at 0x2ad884a skips the second gate.
-                let vote = StateVote::new(height, *first);
-                if !quorum(&vote, StateQuorum::Left(left))
-                    || !quorum(&vote, StateQuorum::Right(right))
-                {
-                    return Err(NodeError::L1HashNoQuorum);
-                }
+                StateVote::new(height, *first).check_lists(left, right, quorum)?;
                 (*first, *last)
             }
             GreetingHash::Maps {

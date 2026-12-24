@@ -122,7 +122,8 @@ def hex_encode(data, flag):
     if type(flag) is not int:
         raise ValueError("flag must be an exact integer")
     data = bytes(data)
-    if flag == 0:
+    # 0x61c7e5f: test %dl,%dl; je 0x61c7f48 inspects only the low byte.
+    if (flag & 0xFF) == 0:
         return data
     return "".join("%02X" % b for b in data).encode("ascii")
 
@@ -243,7 +244,11 @@ class Histogram:
         _require_fields(self, "count", "sum")
         if self.count == 0:
             return 0.0
-        return self.sum / self.count
+        # 0x606b540: sum (+0x18) and count (+0x10) convert to double
+        # separately (0x606b55e/0x606b56c) before the divsd at
+        # 0x606b571; exact int/int division rounds the rational
+        # instead and can land 1 ulp away for large qwords.
+        return float(self.sum) / float(self.count)
 
     def stddev(self):
         _require_fields(self, "count", "sum", "sum_of_squares")
@@ -311,7 +316,8 @@ class Histogram:
             for index, bucket_count in enumerate(self.buckets):
                 if bucket_count == 0:
                     continue
-                running += bucket_count
+                # 0x606b977: add %rax,%r15 wraps cumulative sum mod 2**64.
+                running = _u64(running + bucket_count)
                 if index == 0:
                     lower, bracket = 0, "["
                 else:

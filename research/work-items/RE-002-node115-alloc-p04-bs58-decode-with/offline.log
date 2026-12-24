@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-bs58-decode-with/rebuild.py --build DIR/probe
+{"functions": 1, "windows": 1, "bytes": 376, "relocation_fields": 9, "decode_with": {"windows": 1, "bytes": 376}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-bs58-decode-with/rebuild.py
+{"functions": 1, "windows": 1, "bytes": 376, "relocation_fields": 9, "decode_with": {"windows": 1, "bytes": 376}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_bs58_decode_with
+----------------------------------------------------------------------
+Ran 5 tests in 14.257s
+OK
+exit 0
+

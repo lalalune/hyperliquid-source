@@ -206,9 +206,9 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":"actual","result":"0x0"}"#);
 
         let notice = r#"{"jsonrpc":"2.0","method":"eth_blockNumber","params":[]}"#;
-        let reply = http_post(addr, "/evm", notice).expect("block notification");
-        assert_eq!(reply.status_code, 204);
-        assert!(reply.body.is_empty());
+        let reply = http_post(addr, "/evm", notice).expect("request without an id");
+        assert_eq!(reply.status_code, 200);
+        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}"#);
 
         let blk_num = http_post(
             addr,
@@ -649,7 +649,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":12,"method":"eth_getLogs","params":[{}]}"#,
     )
     .expect("eth_getLogs");
-    assert!(logs.body.contains("\"result\":[]"));
+    assert_eq!(
+        logs.body,
+        r#"{"jsonrpc":"2.0","id":12,"error":{"code":-32602,"message":"invalid block range"}}"#
+    );
 
     let tx_unsent = http_post(
         addr,

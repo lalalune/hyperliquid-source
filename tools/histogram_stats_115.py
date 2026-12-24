@@ -83,8 +83,7 @@ def _double(value, name="value"):
         return float(value)
     except OverflowError:
         # An int too wide for a double has no native spelling;
-        # refuse it like the non-finite percentiles below instead
-        # of leaking a raw OverflowError.
+        # refuse it instead of leaking a raw OverflowError.
         raise ValueError("%s must be a finite number" % name) from None
 
 
@@ -265,9 +264,11 @@ class Histogram:
         the result to [min, max]. An empty bucket contributes its
         lower boundary; running past the last bucket returns max.
         """
+        # The routine never checks xmm0: an unordered comisd/jae at
+        # 0x606b2a9 is not taken, so a NaN threshold runs off the
+        # last bucket and returns max (0x606b388), as +inf does;
+        # -inf stops at the first bucket and clamps to min.
         pct = _double(pct, "percentile")
-        if not math.isfinite(pct):
-            raise ValueError("percentile must be finite")
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
         # Snapshot bucket qwords once so cumulative and the
         # divisor read the same values.
@@ -447,7 +448,20 @@ class Histogram:
                                     bucket_pct, cum_pct)
             self._check_append_room(len(out), len(line))
             out += line
-            bar = int(bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF)
+            # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42: convert
+            # bucket_pct / 5.0 + 0.5 to unsigned size_t via cvttsd2si
+            # (with 2**63 subsd/cvttsd2si/btc fixup; values >= 2**64 yield
+            # cvttsd2si indefinite 0x8000000000000000 whose btc $0x3f clears
+            # bit 63 to 0) before _M_replace_aux's max_size guard.
+            bar_f = bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF
+            if bar_f >= float(TWO64):
+                bar = 0
+            elif bar_f >= float(TWO63):
+                bar = (int(bar_f - float(TWO63)) ^ TWO63) & MASK64
+            else:
+                bar = int(bar_f) & MASK64
+            self._check_append_room(len(out), bar)
             out += "#" * bar
+            self._check_append_room(len(out), 1)
             out += "\n"
         return out

@@ -1,0 +1,238 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "ac711c3085ea4b67efa226dbffe2dc299c43105926910cc9d2955b5d4cf27ae6"
+ },
+ "got": {
+  "0x64e4cb8": "0x5a8e7c0",
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab"
+ },
+ "direct_callers": [
+  "0x2af8a5a"
+ ],
+ "control": {
+  "edit": [
+   "main.rs",
+   "pub struct Tail([u64; 7]);",
+   "pub struct Tail([u64; 8]);"
+  ],
+  "mutated_size": 403,
+  "target_size": 403
+ },
+ "records": [
+  {
+   "start": 44804384,
+   "end": 44804787,
+   "role": "drop_in_place of an outer niche enum {Msg(message enum at +8: Box<0x190-byte value>, Arc, Vec<0x1b0-byte rows>, no-drop), Big (dataful, dropped by 0x2abc3f0), no-drop}; Box payload drop 0x2ab6d40 inlined with its 0x190 free",
+   "symbol": "_ZN4core3ptr32drop_in_place$LT$main..Outer$GT$",
+   "source_body_sha256": "8ea75affe9562c3a25b837b6c478a4564164ff8303e0ca9a5d2180f51c544b7f",
+   "target_body_sha256": "224dc957d7d390c1ab5cea94c2d6ecae592accef71ae56addc0aee7ff5d0dc26",
+   "prediction_sha256": "224dc957d7d390c1ab5cea94c2d6ecae592accef71ae56addc0aee7ff5d0dc26",
+   "comparison": {
+    "bytes": 403,
+    "raw_equal_bytes": 357,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 355,
+    "equal_non_relocation_bytes": 355,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     71,
+     72,
+     123,
+     124,
+     125,
+     126,
+     165,
+     166,
+     167,
+     168,
+     208,
+     209,
+     210,
+     211,
+     227,
+     228,
+     229,
+     230,
+     266,
+     267,
+     268,
+     269,
+     304,
+     305,
+     306,
+     307,
+     312,
+     313,
+     314,
+     315,
+     352,
+     353,
+     354,
+     355,
+     385,
+     386,
+     387,
+     388,
+     393,
+     394,
+     395,
+     396,
+     399,
+     400,
+     401,
+     402
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 71,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 123,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 266,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 304,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 312,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 352,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 385,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 393,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 399,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "drop_2abc3f0",
+     "destination": 44811248
+    },
+    {
+     "role": "drop_2ab6d40",
+     "destination": 44789056
+    },
+    {
+     "role": "arc_drop_slow",
+     "destination": 105794744
+    },
+    {
+     "role": "drop_2313280",
+     "destination": 36778624
+    },
+    {
+     "role": "drop_22fdb10",
+     "destination": 36690704
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "drop_22fdb10",
+     "destination": 36690704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "main..Row$GT$",
+     "destination": 36749392
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

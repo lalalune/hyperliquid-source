@@ -421,7 +421,7 @@ enum RecordedHookCall {
 
 struct VectorHooks<'a> {
     mask: u8,
-    phase: u8,
+    observer_words: [u64; 4],
     clock_id: Option<u32>,
     inject: Option<&'a str>,
     split_locally: bool,
@@ -436,7 +436,7 @@ impl<'a> VectorHooks<'a> {
         Self {
             case,
             mask: 0,
-            phase: 0,
+            observer_words: [0, 1 << 63, (1 << 63) + 2, 1],
             clock_id: None,
             inject: None,
             split_locally: false,
@@ -467,11 +467,18 @@ impl TimedApplyBlockHooks115 for VectorHooks<'_> {
     }
 
     fn observer_word(&self) -> u64 {
-        let index = self.phase - 1;
+        // Check the actual preceding hook, even when the observer is absent.
+        let index = match self.recorded.last().unwrap() {
+            RecordedHookCall::BeginBlock { .. } => 0,
+            RecordedHookCall::ApplyActions { .. } => 1,
+            RecordedHookCall::EndBlock { .. } => 2,
+            RecordedHookCall::PostApplyBlock => 3,
+            other => panic!("unexpected observer read after {other:?}"),
+        };
         if self.mask & (1 << index) == 0 {
             (1 << 63) + 1
         } else {
-            [0, 1 << 63, (1 << 63) + 2, 1][index as usize]
+            self.observer_words[index]
         }
     }
 
@@ -493,7 +500,6 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         is_replay: bool,
     ) -> [u8; 24] {
         self.boundary("begin");
-        self.phase = 1;
         self.recorded.push(RecordedHookCall::BeginBlock {
             clock_words,
             round,
@@ -514,7 +520,6 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
 
     fn apply_actions(&mut self, inputs: &[PreparedActionInput]) -> u64 {
         self.boundary("actions");
-        self.phase = 2;
         self.recorded.push(RecordedHookCall::ApplyActions {
             inputs: inputs.to_vec(),
         });
@@ -581,7 +586,6 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         is_replay: bool,
     ) -> EndBlockHookOutput {
         self.boundary("end");
-        self.phase = 3;
         self.recorded.push(RecordedHookCall::EndBlock { is_replay });
         if let Some(h) = self.case.get("end_set_height").as_opt_u64() {
             engine.state_height = h;
@@ -685,7 +689,6 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
 
     fn post_apply_block(&mut self, engine: &mut ApplyBlockEngine115) -> [u8; 128] {
         self.boundary("post");
-        self.phase = 4;
         self.recorded.push(RecordedHookCall::PostApplyBlock);
         match self.case.get("post_set_freeze") {
             JsonVal::Null => {}
@@ -1306,6 +1309,19 @@ fn check_vectors(mask: Option<u8>, records: &BTreeMap<(&str, u8), &str>) {
             hooks.recorded, expected_hook_calls,
             "hook callback args mismatch on {cid}"
         );
+
+        // RE-009-node115-abci-fast-application, b01 mask 15. All ones
+        // is not the absent word, so all four sites record a step.
+        if mask == Some(15) && cid == "b01_empty_block_normal" {
+            let (mut state, input) = fixture(case);
+            let mut maximum = VectorHooks::new(case);
+            maximum.mask = 15;
+            maximum.observer_words = [u64::MAX; 4];
+            let observed = apply_block_timed_115(&mut state, &input, &mut maximum);
+            assert_eq!(observed, outcome);
+            assert_eq!(state, engine);
+            assert_eq!(maximum.recorded, hooks.recorded);
+        }
 
         checked += 1;
     }

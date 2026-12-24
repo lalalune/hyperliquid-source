@@ -365,9 +365,11 @@ def gate(factory, ts_slice, flag):
     # 0x5e88d43 tests EAX, then jns checks bit 31.
     if (result & 0x80000000) == 0:
         return Status()
+    # 0x5e88e3f..0x5e88e50 & 0x5e88f04: std::endl widens 0x0a ('\n') and
+    # puts/flushes it into the stringstream before stringbuf::str() (0x5e88e90).
     return invalid_argument(
         READ_TS_PREFIX + hex_or_copy(ts_data, 1).decode("ascii") +
-        READ_TS_SUFFIX + hex_or_copy(low, 1).decode("ascii"))
+        READ_TS_SUFFIX + hex_or_copy(low, 1).decode("ascii") + "\n")
 
 
 def resolve(cf_obj, ts_slice):
