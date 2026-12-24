@@ -94,12 +94,13 @@ Behaviour, pinned from the node #115 binary
   * kind_dispatch 0x609b700 (out, value, node, found, str_a,
     str_b, arg7, extra): kind = the u32 at found+0xa8 (the
     matched node+0xd0). Kind 0x16 recurses into the entry
-    0x609a740 with (out, value, node, found, str_b, str_b,
-    arg7, extra). Otherwise, when str_a equals str_b the
-    node's vtable slot 0x50 is called with (out, node,
-    value, found, str_b, arg7, extra). Otherwise kind 0x13
-    or 0x15 takes the same slot-0x50 call, and any other
-    kind builds Status code 1 with msg1
+    0x609a740 with (out, value, node, found, str_a, str_b,
+    arg7, extra) (at 0x609b808..0x609b80f %r8 stays str_a
+    while %r9 receives %rbp = str_b). Otherwise, when str_a
+    equals str_b the node's vtable slot 0x50 is called with
+    (out, node, value, found, str_b, arg7, extra). Otherwise
+    kind 0x13 or 0x15 takes the same slot-0x50 call, and any
+    other kind builds Status code 1 with msg1
     "Could not find option: " and msg2 = str_b.
   * element_scan 0x6096f40 (vector, key, out3, found_out):
     walks the 0x30-byte elements (stride 0x30); per element
@@ -998,22 +999,24 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
 
 
 def kind_dispatch(out, value, node, found, str_a, str_b,
-                  arg7, extra):
+                  arg7, extra, memory=None):
     """0x609b700: kind dispatch on the matched record.
-    Kind 0x16 recurses into the entry; equal names or kind
+    Kind 0x16 recurses into the entry with name5=str_a and
+    key6=str_b (0x609b808..0x609b80f leaves %r8=str_a intact
+    and loads %rbp=str_b into %r9); equal names or kind
     0x13/0x15 take the node's slot-0x50; any other kind
     reports Status code 1 'Could not find option: ' +
     str_b. Returns the out Status."""
-    kind = found.kind
+    kind = found.kind & 0xFFFFFFFF
     if kind == 0x16:
         # The recursive call passes the matched record as the
-        # descriptor: its +0x00 offset is the u64 at node+0x28
+        # descriptor: its +0x00 offset is the i32 at node+0x28
         # (sub_first), its +0xb0 flags are the node's +0xd8
         # flags and its +0xb1 flag is the node's +0xd9 byte.
         desc = Desc(found.sub_first, found.flags,
                     found.flag_b1)
-        return entry(out, value, node, desc, str_b, str_b,
-                     arg7, extra)
+        return entry(out, value, node, desc, str_a, str_b,
+                     arg7, extra, memory=memory)
     if str_a == str_b:
         return node.slot_0x50(out, node, value, found, str_b,
                               arg7, extra)
@@ -1024,7 +1027,7 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
                         MSG_COULD_NOT_FIND, str_b)
 
 
-def resolve_no_equals(out, value, node, key6, arg7):
+def resolve_no_equals(out, value, node, key6, arg7, memory=None):
     """0x609b8a0: the no-'=' path. The node's slot-0x68
     fills the search name from key6; the element scan runs
     over the node's +0x08 vector; a null scan result builds
@@ -1038,24 +1041,30 @@ def resolve_no_equals(out, value, node, key6, arg7):
         return Status.build(OPTION_NOT_FOUND, 0,
                             MSG_COULD_NOT_FIND, key6)
     return kind_dispatch(out, value, node, found, name2,
-                         out_holder[0], arg7, field20)
+                         out_holder[0], arg7, field20,
+                         memory=memory)
 
 
-def no_equals(out, node, value, key6, arg7):
+def no_equals(out, node, value, key6, arg7, memory=None):
     """0x609ba30: thin wrapper around resolve_no_equals."""
-    return resolve_no_equals(out, value, node, key6, arg7)
+    return resolve_no_equals(out, value, node, key6, arg7,
+                             memory=memory)
 
 
 def _resolve_node(desc, base, memory):
     """The entry's flag-chain node resolution: base null ->
-    None; otherwise addr = base + desc.offset, and when any
-    of the desc+0xb0 flags 0x200/0x400/0x800 is set the
-    address is followed through one pointer load (the
+    None; otherwise addr = (base + i32(desc.offset)) mod 2^64
+    (0x609a79d: movslq (%rcx),%rdx; lea (%r15,%rdx,1),%r13),
+    and when any of the desc+0xb0 flags 0x200/0x400/0x800 is
+    set the address is followed through one pointer load (the
     memory entry's 'link'). ``memory`` maps synthetic
     addresses to nodes (or to {'link': addr} records)."""
     if base is None:
         return None
-    addr = base + desc.offset
+    off32 = desc.offset & 0xFFFFFFFF
+    if off32 >= 0x80000000:
+        off32 -= 0x100000000
+    addr = (base + off32) & MASK64
     if desc.flags & 0xE00:
         target = memory.get(addr)
         if target is None:
@@ -1079,9 +1088,12 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
         memory = {}
     node = _resolve_node(desc, base, memory)
     local = value.copy()
-    if desc.flag_b1:
+    # 0x609a861: testb $0x1, 0xb1(%r14); 0x609aaa8: cmpb $0x0, 0x4(%r12)
+    b1_set = bool(int(desc.flag_b1) & 1)
+    has_val = (int(value.has_value) & 0xFF) != 0
+    if b1_set:
         local.has_value = 0
-    if not desc.flag_b1 and value.has_value:
+    if not b1_set and has_val:
         if node is not None:
             result = _dot_id_variant2(out, local, node, name5,
                                       key6, arg7, base, memory,
@@ -1147,7 +1159,7 @@ def _dot_id_variant1(out, local, node, delegate, desc,
                        arg7, base)
     if "=" in arg7:
         return find_e70(node, local, arg7, default_name)
-    return no_equals(out, node, local, key6, arg7)
+    return no_equals(out, node, local, key6, arg7, memory=memory)
 
 
 def _dot_id_variant2(out, local, node, name5, key6, arg7,
@@ -1164,7 +1176,7 @@ def _dot_id_variant2(out, local, node, name5, key6, arg7,
     if name5 == key6:
         return _find_norm_path(out, local, node, name5, key6,
                                arg7, base, memory, default_name)
-    return no_equals(out, node, local, key6, arg7)
+    return no_equals(out, node, local, key6, arg7, memory=memory)
 
 
 def _node_name_compare(out, local, node, name5, key6, arg7,
