@@ -61,13 +61,15 @@ eq(m.ends_with("abcid", "id"), 1, "ends_with id")
 eq(m.ends_with("abc", "abcd"), 0, "ends_with suffix too long")
 
 # --- str_compare (0x61d13e0) -----------------------------------------
-# An equality predicate: 0x61d140e zeroes eax on a memcmp mismatch and
-# 0x61d142d sete %al reports equal lengths.
+# A starts-with predicate: 0x61d140e zeroes eax on a memcmp mismatch
+# over min(len a, len b) bytes, and 0x61d1414 / 0x61d142d set al when
+# that minimum equals len b.
 eq(m.str_compare("abc", "abc"), 1, "str_compare equal")
 eq(m.str_compare("a", "b"), 0, "str_compare less")
 eq(m.str_compare("b", "a"), 0, "str_compare greater")
 eq(m.str_compare("ab", "abc"), 0, "str_compare prefix short")
-eq(m.str_compare("abc", "ab"), 0, "str_compare prefix long")
+eq(m.str_compare("abc", "ab"), 1, "str_compare prefix long")
+eq(m.str_compare("a", ""), 1, "str_compare empty prefix")
 eq(m.str_compare("", ""), 1, "str_compare empty")
 eq(m.str_compare("", "a"), 0, "str_compare empty vs a")
 
@@ -415,6 +417,17 @@ st = m.entry(m.Status.ok(), v, delegate,
              0x1000, mem)
 eq(st.code, 0, "entry variant1 no-equals ok")
 eq(len(log), 1, "entry variant1 no-equals dispatches")
+# Variant 1: node-name + "." is a proper prefix of key6 -> the same
+# helper, not slot-0x50 (0x609a9ce, 0x609aa1b).
+seen48.clear()
+log.clear()
+nd = make_node(slot_0x78=lambda o: "comp", slot_0x48=slot48b)
+v, _ = make_value()
+st = m.entry(m.Status.ok(), v, delegate,
+             m.Desc(offset=0, flags=0), "thing", "comp.opt", "a=1",
+             0x1000, {0x1000: nd})
+eq(seen48, [{"a": "1"}], "entry variant1 prefix map")
+eq(len(log), 0, "entry variant1 prefix skips slot50")
 # Variant 1: node-name + "." differs from key6 -> slot-0x50.
 log.clear()
 nd = make_node(slot_0x78=lambda o: "other")

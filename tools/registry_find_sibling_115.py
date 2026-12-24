@@ -35,8 +35,8 @@ Behaviour, pinned from the node #115 binary
   * The '.id' path, variant 1: name5 ends with ".id"
     (0x61d1390) -> slot-0x50; arg7 empty -> clear out,
     success; node null -> slot-0x50; otherwise the node's
-    slot-0x78 name plus "." is compared with key6
-    (0x61d13e0): unequal -> slot-0x50; equal -> arg7 with '='
+    slot-0x78 name plus "." is tested as a prefix of key6
+    (0x61d13e0): no prefix -> slot-0x50; prefix -> arg7 with '='
     runs the '=' helper 0x6099e70, arg7 without '=' runs the
     no-'=' helper 0x609ba30.
   * The '.id' path, variant 2: name5 ends with ".id", or
@@ -135,9 +135,9 @@ Behaviour, pinned from the node #115 binary
   * ends_with 0x61d1390 (haystack, suffix): 1 when the
     suffix fits and the haystack's last len(suffix) bytes
     equal it, else 0; an empty suffix returns 1.
-  * str_compare 0x61d13e0 (a, b): equality: 1 when memcmp over
-    the shorter length and the length difference are both
-    zero, else 0.
+  * str_compare 0x61d13e0 (a, b): prefix test: 1 when
+    memcmp over min(len a, len b) bytes is zero and that
+    minimum equals len b (``a`` starts with ``b``), else 0.
   * zero_stub 0x60956f0 (out): the default vtable slot-0x40
     implementation; zeroes the 16-byte Status and returns
     out. find_e70 compares a node's slot 0x40 against this
@@ -856,10 +856,12 @@ def ends_with(haystack, suffix):
 
 
 def str_compare(a, b):
-    """0x61d13e0: string equality, 1 when equal, else 0. A
-    memcmp mismatch returns the zeroed eax (0x61d140e); the
-    length difference sets al only when zero (0x61d142d)."""
-    return 1 if a == b else 0
+    """0x61d13e0: 1 when ``a`` starts with ``b``, else 0. The
+    memcmp length is min(len a, len b) (0x61d13f2..0x61d13f5) and
+    a mismatch returns the zeroed eax (0x61d140e); al is then set
+    when min(len a, len b) - len b is zero (0x61d1414,
+    0x61d142d), so a longer ``a`` still returns 1."""
+    return 1 if a.startswith(b) else 0
 
 
 def move_assign(dst_holder, src):
@@ -1127,9 +1129,9 @@ def _dot_id_variant1(out, local, node, delegate, desc,
     """The '.id' path, variant 1: name5 ends with '.id' ->
     slot-0x50; arg7 empty -> clear out, success; node null
     -> slot-0x50; otherwise the node's slot-0x78 name plus
-    '.' is compared with key6: unequal -> slot-0x50; equal
-    -> the '=' helper when arg7 contains '=', else the
-    no-'=' helper."""
+    '.' is tested as a prefix of key6: not a prefix ->
+    slot-0x50; a prefix -> the '=' helper when arg7 contains
+    '=', else the no-'=' helper."""
     if ends_with(name5, ".id"):
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
@@ -1139,7 +1141,7 @@ def _dot_id_variant1(out, local, node, delegate, desc,
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
     node_name = node.slot_0x78(node)
-    # 0x609aa1b test %bl,%bl; je 0x609ab89: zero means unequal.
+    # 0x609aa1b test %bl,%bl; je 0x609ab89: zero means no prefix.
     if not str_compare(key6, node_name + "."):
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
