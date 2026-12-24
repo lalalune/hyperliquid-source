@@ -164,6 +164,20 @@ def main(root=ROOT):
         raise SystemExit(str(error)) from error
     out = root / 'work/rea-smoke'
     out.mkdir(parents=True, exist_ok=True)
+    # The evidence record is written in place after the artifact is
+    # authenticated, so its target must be a plain scratch file: a
+    # symlinked or hardlinked output name (linked to the pinned binary,
+    # say) would overwrite the linked file with the evidence JSON, and
+    # a symlinked output directory escapes the repository the same way.
+    # Refuse every linked/non-plain target before inspecting anything.
+    if not out.resolve().is_relative_to(Path(root).resolve()):
+        raise SystemExit(f'REA smoke output escapes the repository: {out}')
+    for release in RELEASES:
+        target = out / f'node-{release}-rust.json'
+        if target.is_symlink() or (target.exists() and (
+                not target.is_file() or target.stat().st_nlink != 1)):
+            raise SystemExit(
+                f'REA smoke output is not a plain file: {target}')
     for release in RELEASES:
         relative = config['targets'][release]
         expected = next((i for i in manifest['files'] if i['path'] == relative), None)
