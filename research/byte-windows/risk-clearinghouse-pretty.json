@@ -378,6 +378,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-risk-reference-oracle-pretty-3670400",
+   "component": "risk",
+   "target": "node115",
+   "start": 57082880,
+   "end": 57083480,
+   "label": "Reference-oracle state pretty JSON writer (ktm, utl, roc, pxdg) (0x3670400)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "7ff5bdc2f72d94c9d03075262c4cc805a49348c7ec0c0a909edcc8df36c1f6ab",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <ReferenceOracle as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 15215,
+    "length": 600,
+    "body_sha256": "1152f5a06964a1ff7a9abaf69f8d8e37b9f765c996604c7a11bd598ab7ca6bb1"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     20,
+     "relocations"
+    ]
+   }
   }
  ]
 }
