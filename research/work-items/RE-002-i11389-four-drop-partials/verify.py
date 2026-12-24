@@ -227,6 +227,11 @@ def verify_all() -> dict:
 
         # Negative control 3: registry row + prior_candidate still fails with exact recorded ndiff
         w = reg_by_id[rec["id"]]
+        while w["source"]["path"] != rec_doc["bodies_bin"]["path"]:
+            # A later packet equals every byte and kept this comparison as its prior candidate.
+            assert w["source"]["body_sha256"] == w["target_body_sha256"] == rec["target_body_sha256"]
+            assert w.get("relocations") is None and "comparison_mode" not in w
+            w = w["prior_candidate"]
         assert w["source"]["path"] == rec_doc["bodies_bin"]["path"]
         assert w["source"]["offset"] == rec["source_offset"]
         assert w["source"]["length"] == sz

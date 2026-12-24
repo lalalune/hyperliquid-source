@@ -261,6 +261,49 @@ def test_invoker_operand_shapes_exact():
           got is out and out.is_empty() and cb.disposed)
 
 
+def test_invoker_cold_release_0x5d35070():
+    # 0x607816b -> 0x5d35070: use=1, weak=2 runs _M_dispose() and decrements
+    # weak_count 2 -> 1 without calling _M_destroy().
+    events = []
+    cb = m.CountedBase(use=1, weak=2,
+                       dispose=lambda c: events.append("dispose"),
+                       destroy=lambda c: events.append("destroy"))
+    slot = m.SharedPtr(obj="StatisticsImpl", control=cb)
+    out = m.Status(code=5)
+    m.invoker(out, None, b"id", b"", [slot], lambda *a: None)
+    check("cold release ran dispose", events == ["dispose"])
+    check("cold release decremented weak 2->1", cb.use == 0 and cb.weak == 1)
+    check("cold release kept control alive", cb.disposed and not cb.destroyed)
+
+    # 0x5d3508a reloads weak_count AFTER _M_dispose(): if _M_dispose() drops
+    # weak from 2 to 1, 0x5d35070 decrements 1 -> 0 and calls _M_destroy().
+    events2 = []
+
+    def drop_weak(c):
+        events2.append("dispose")
+        c.weak -= 1
+
+    cb2 = m.CountedBase(use=1, weak=2,
+                        dispose=drop_weak,
+                        destroy=lambda c: events2.append("destroy"))
+    slot2 = m.SharedPtr(obj="StatisticsImpl", control=cb2)
+    m.invoker(m.Status(), None, b"id", b"", [slot2], lambda *a: None)
+    check("cold release reloads weak after dispose",
+          events2 == ["dispose", "destroy"])
+    check("cold release zeroed weak and destroyed",
+          cb2.use == 0 and cb2.weak == 0 and cb2.destroyed)
+
+    # use=1, weak=0: 32-bit decrement wraps weak 0 -> 0xffffffff, no destroy.
+    events3 = []
+    cb3 = m.CountedBase(use=1, weak=0,
+                        dispose=lambda c: events3.append("dispose"),
+                        destroy=lambda c: events3.append("destroy"))
+    slot3 = m.SharedPtr(obj="StatisticsImpl", control=cb3)
+    m.invoker(m.Status(), None, b"id", b"", [slot3], lambda *a: None)
+    check("cold release wraps weak 0->0xffffffff without destroy",
+          events3 == ["dispose"] and cb3.weak == 0xFFFFFFFF and not cb3.destroyed)
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -271,6 +314,7 @@ def main():
     test_create_host_contract()
     test_native_width_exactness()
     test_invoker_operand_shapes_exact()
+    test_invoker_cold_release_0x5d35070()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0

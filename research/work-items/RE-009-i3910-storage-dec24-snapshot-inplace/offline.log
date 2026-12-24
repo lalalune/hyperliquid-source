@@ -1,0 +1,26 @@
+OK 0x22b6220 609 B, 565 non-relocation bytes equal, 571 raw-equal, 11 relocations
+    offset=118 destination=0x64df508 got=memcpy registered=None
+    offset=465 destination=0x277fc00 registered=node115-xcopy-277fc00
+    offset=491 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=527 destination=0x2778e10 registered=node115-rust-core-drop-glue-2778e10
+    offset=535 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=560 destination=0x277fc00 registered=node115-xcopy-277fc00
+    offset=575 destination=0x2305a10 registered=node115-tagged-stride-change-2305a10
+    offset=585 destination=0x2829d50 registered=node115-alt-l1map-library-2829d50
+    offset=593 destination=0x63f0a50 registered=None
+    offset=599 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=605 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 609, "relocations": 11}
+NEGATIVE bit 0 at +0x0 rejected: FAIL: 0x22b6220: non-relocation differences at [0]
+NEGATIVE bit 3 at +0xd rejected: FAIL: 0x22b6220: non-relocation differences at [13]
+NEGATIVE bit 1 at +0x7a rejected: FAIL: 0x22b6220: non-relocation differences at [122]
+NEGATIVE bit 5 at +0x100 rejected: FAIL: 0x22b6220: non-relocation differences at [256]
+NEGATIVE bit 7 at +0x190 rejected: FAIL: 0x22b6220: non-relocation differences at [400]
+NEGATIVE bit 2 at +0x220 rejected: FAIL: 0x22b6220: non-relocation differences at [544]
+NEGATIVE bit 4 at +0x23a rejected: FAIL: 0x22b6220: non-relocation differences at [570]
+NEGATIVE bit 6 at +0x25b rejected: FAIL: 0x22b6220: non-relocation differences at [603]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x22b6220: non-relocation differences at [118]
+SELF-TEST OK: 8 bit controls, 7 E8/E9 destinations at FDE starts
+NEGATIVE source control (no other users of the body type, 94 B) rejected: FAIL: 0x22b6220: compiled 94 B, FDE 609 B
+NEGATIVE source control (four codegen units, 94 B) rejected: FAIL: 0x22b6220: compiled 94 B, FDE 609 B
+REBUILD OK: two identical builds, 0 registry crates

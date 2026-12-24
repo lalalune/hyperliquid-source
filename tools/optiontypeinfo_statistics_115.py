@@ -162,7 +162,7 @@ class CountedBase:
         return ((_exact(self.weak, "weak count") << 32)
                 | _exact(self.use, "use count"))
 
-    def release(self, selector_zero, dispose_fn):
+    def release(self, selector_zero, dispose_fn=None):
         """The counted release 0x60780a0 inlines (same rule as the
         0x5d35070 helper it calls when the old use-count is 1).
 
@@ -170,8 +170,9 @@ class CountedBase:
         slot 0x10) then destroy (vtable slot 0x18). Otherwise decrement
         the use count (lock xadd when the 0x64ed290 selector byte is
         0, plain decrement otherwise); when the old use-count was 1,
-        call dispose_fn (0x5d35070). Returns True when the object was
-        disposed, else False.
+        call dispose_fn (or the default 0x5d35070 cold path: dispose,
+        then reload/decrement weak_count and call destroy if old weak
+        was 1). Returns True when the object was disposed, else False.
         """
         # The selector is the byte at 0x64ed290: exact-read it
         # before deciding (1.0/"x" never select an arm).
@@ -189,8 +190,20 @@ class CountedBase:
         # the resulting count is the same either way.
         self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
-            dispose_fn(self)
-            self.disposed = True
+            if dispose_fn is not None:
+                dispose_fn(self)
+                self.disposed = True
+            else:
+                # 0x607816b -> 0x5d35070 (_M_release_last_use_cold): call
+                # _M_dispose (*0x10), then reload and decrement 32-bit
+                # weak_count (+0x0c) and call _M_destroy (*0x18) iff old_weak == 1.
+                self.dispose(self)
+                self.disposed = True
+                old_weak = _exact(self.weak, "weak count")
+                self.weak = (old_weak - 1) & 0xFFFFFFFF
+                if old_weak == 1:
+                    self.destroy(self)
+                    self.destroyed = True
             return True
         return False
 
@@ -283,8 +296,7 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
             slot.obj = None
             slot.control = None
             if control is not None:
-                control.release(selector_zero,
-                                dispose_fn or (lambda cb: None))
+                control.release(selector_zero, dispose_fn)
         out.code, out.subcode, out.state = 0, 0, None
         return out
     if not callable(create_host):

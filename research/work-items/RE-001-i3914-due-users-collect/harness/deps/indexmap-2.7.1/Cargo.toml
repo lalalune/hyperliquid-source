@@ -1,0 +1,19 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "indexmap"
+version = "2.7.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1/src/lib.rs"
+
+[dependencies]
+equivalent = { path = "../equivalent-1.0.3", default-features = false }
+hashbrown = { path = "../hashbrown-0.15.2", default-features = false, features = ["inline-more"] }
+rayon = { path = "../rayon-1.10.0", default-features = false }
+
+[features]
+std = []
+rayon = []

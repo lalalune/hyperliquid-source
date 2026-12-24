@@ -1,0 +1,36 @@
+$ CARGO_HOME=<empty 1> check.py --rebuild work/du1
+0x5bbd780 function, compiled 17 B, target 17 B: equal outside fields 0x2a8ccc0 _RNvYNCNKNvNtCs6ayWpmdTZXR_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceT
+0x5bbc210 function, compiled 242 B, target 242 B: equal outside fields 0x2a8ccc0 _RNvNtCs6ayWpmdTZXR_10rayon_core8registry15global_registry
+0x29f97e0 function, compiled 686 B, target 903 B: DIFFERS 0x2a8ccc0 _RINvNvNtNtCsfWjuCmdqcQx_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerNtCsdz4AFN3MaP
+0x6448388 constant, 24 B: equal outside pointers 0x2a8ccc0 .data.rel.ro..Lanon.f9bf2e3f440239e39c9507ac9c5a2a19.3+0x0
+0x1681da0 function, compiled 25 B, target 25 B: equal outside fields 0x2a8ccc0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x2a34bd0 function, compiled 325 B, target 324 B: DIFFERS 0x2a8ccc0 _RNvMs6_NtCs3hnnhSw52KP_9hashbrown3rawINtB5_8RawTablejE16with_capacity_inCsdz4AFN3MaPy_9due_users
+0x141e264 function, compiled 21 B, target 21 B: equal outside fields 0x2a8ccc0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x644a810 constant, 32 B: equal outside pointers 0x2a8ccc0 .data.rel.ro..Lanon.f9bf2e3f440239e39c9507ac9c5a2a19.10+0x0
+0x644a820 constant, 16 B: equal outside pointers 0x2a8ccc0 .data.rel.ro..Lanon.f9bf2e3f440239e39c9507ac9c5a2a19.10+0x10
+0x26f61e0 function, compiled 369 B, target 370 B: DIFFERS 0x2a8ccc0 _RNvMs0_NtNtCs1vs7Tjr2j96_8indexmap3map4coreINtB5_12IndexMapCoreNtCsdz4AFN3MaPy_9due_users7AddressuE7reserveB11_
+0x26f07b0 function, compiled 911 B, target 913 B: DIFFERS 0x2a8ccc0 _RNvMs0_NtNtCs1vs7Tjr2j96_8indexmap3map4coreINtB5_12IndexMapCoreNtCsdz4AFN3MaPy_9due_users7AddressuE11insert_fullB11_
+0x26a0430 function, compiled 83 B, target 83 B: equal outside fields 0x2a8ccc0 _RINvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local6native4lazyINtB6_7StorageINtNtCsgEmfK2I1SDS_4core4cell4CellTyyEEzE
+0x2e4bd10 function, compiled 161 B, target 161 B: equal outside fields 0x2a8ccc0 _RNvXs7_NtNtCslNYArtu3iFV_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtCsdz4AFN3MaPy_9due_users7
+0x2abf170 function, compiled 171 B, target 172 B: DIFFERS 0x2a8ccc0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1vs7Tjr2j96_8indexmap3map8IndexMapNtCsdz4AFN3MaPy_9due_users7Address
+0x2a34910 function, compiled 151 B, target 156 B: DIFFERS 0x2a8ccc0 _RINvMsa_NtCs3hnnhSw52KP_9hashbrown3rawNtB6_13RawTableInner16drop_inner_tablejNtNtNtB6_5alloc5inner6GlobalECsdz4AFN3MaPy
+0x1680cab function, compiled 20 B, target 20 B: equal outside fields 0x2a8ccc0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x2a8ccc0 1653 B raw-equal 1554 relocated 103 fields 25 all destinations resolved
+$ CARGO_HOME=<empty 2> check.py --rebuild work/du2
+0x5bbd780 function, compiled 17 B, target 17 B: equal outside fields 0x2a8ccc0 _RNvYNCNKNvNtCs6ayWpmdTZXR_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceT
+0x5bbc210 function, compiled 242 B, target 242 B: equal outside fields 0x2a8ccc0 _RNvNtCs6ayWpmdTZXR_10rayon_core8registry15global_registry
+0x29f97e0 function, compiled 686 B, target 903 B: DIFFERS 0x2a8ccc0 _RINvNvNtNtCsfWjuCmdqcQx_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerNtCsdz4AFN3MaP
+0x6448388 constant, 24 B: equal outside pointers 0x2a8ccc0 .data.rel.ro..Lanon.f9bf2e3f440239e39c9507ac9c5a2a19.3+0x0
+0x1681da0 function, compiled 25 B, target 25 B: equal outside fields 0x2a8ccc0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x2a34bd0 function, compiled 325 B, target 324 B: DIFFERS 0x2a8ccc0 _RNvMs6_NtCs3hnnhSw52KP_9hashbrown3rawINtB5_8RawTablejE16with_capacity_inCsdz4AFN3MaPy_9due_users
+0x141e264 function, compiled 21 B, target 21 B: equal outside fields 0x2a8ccc0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x644a810 constant, 32 B: equal outside pointers 0x2a8ccc0 .data.rel.ro..Lanon.f9bf2e3f440239e39c9507ac9c5a2a19.10+0x0
+0x644a820 constant, 16 B: equal outside pointers 0x2a8ccc0 .data.rel.ro..Lanon.f9bf2e3f440239e39c9507ac9c5a2a19.10+0x10
+0x26f61e0 function, compiled 369 B, target 370 B: DIFFERS 0x2a8ccc0 _RNvMs0_NtNtCs1vs7Tjr2j96_8indexmap3map4coreINtB5_12IndexMapCoreNtCsdz4AFN3MaPy_9due_users7AddressuE7reserveB11_
+0x26f07b0 function, compiled 911 B, target 913 B: DIFFERS 0x2a8ccc0 _RNvMs0_NtNtCs1vs7Tjr2j96_8indexmap3map4coreINtB5_12IndexMapCoreNtCsdz4AFN3MaPy_9due_users7AddressuE11insert_fullB11_
+0x26a0430 function, compiled 83 B, target 83 B: equal outside fields 0x2a8ccc0 _RINvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local6native4lazyINtB6_7StorageINtNtCsgEmfK2I1SDS_4core4cell4CellTyyEEzE
+0x2e4bd10 function, compiled 161 B, target 161 B: equal outside fields 0x2a8ccc0 _RNvXs7_NtNtCslNYArtu3iFV_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtCsdz4AFN3MaPy_9due_users7
+0x2abf170 function, compiled 171 B, target 172 B: DIFFERS 0x2a8ccc0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1vs7Tjr2j96_8indexmap3map8IndexMapNtCsdz4AFN3MaPy_9due_users7Address
+0x2a34910 function, compiled 151 B, target 156 B: DIFFERS 0x2a8ccc0 _RINvMsa_NtCs3hnnhSw52KP_9hashbrown3rawNtB6_13RawTableInner16drop_inner_tablejNtNtNtB6_5alloc5inner6GlobalECsdz4AFN3MaPy
+0x1680cab function, compiled 20 B, target 20 B: equal outside fields 0x2a8ccc0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x2a8ccc0 1653 B raw-equal 1554 relocated 103 fields 25 all destinations resolved
