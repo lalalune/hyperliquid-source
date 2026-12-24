@@ -2285,7 +2285,7 @@ pub fn create_address(sender: &[u8; 20], nonce: u64) -> [u8; 20] {
 /// `cumulativeGasUsed`, `logs`, `logsBloom`), then `transactionHash`, `transactionIndex`,
 /// `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `blobGasUsed` when present
 /// (`0x299ddf7`), `from`, `to` (`null` for a creation) and `contractAddress` (`null` unless a
-/// creation). `blobGasPrice` never appears: the assembler passes a zeroed blob-price `Option`,
+/// successful creation). `blobGasPrice` never appears: the assembler passes a zeroed blob-price `Option`,
 /// so the stored value is always `None` on #115 and the writer skips the key at `0x299de29`;
 /// a stored row carrying `Some(..)` must not resurrect it.
 /// `effectiveGasPrice` is the u128 the builder stores at output `+0x1c0` ([`receipt_price`]);
@@ -2316,9 +2316,11 @@ fn format_receipt_json(
         Some(a) => json_quote(&encode_0x_bytes(&a)),
         None => "null".to_owned(),
     };
+    // A failed creation (status 0) creates no contract, so its address is
+    // null; only a successful creation reports the derived address.
     let contract = match tx.to {
-        None => json_quote(&encode_0x_bytes(&create_address(&tx.from, tx.nonce))),
-        Some(_) => "null".to_owned(),
+        None if r.status != 0 => json_quote(&encode_0x_bytes(&create_address(&tx.from, tx.nonce))),
+        _ => "null".to_owned(),
     };
     // #115 0x299dcf7 serializes the inner receipt before transaction metadata.
     format!(
