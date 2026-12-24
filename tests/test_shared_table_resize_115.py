@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from shared_table_resize_115 import (  # noqa: E402
-    AllocationError, Control, Obj, Table, allocation_bytes, dispose_helper,
+    AllocationError, Control, Obj, Table, _single_threaded_flag, allocation_bytes, dispose_helper,
     free_size, release_entry, release_table, replace, size_for_hw,
 )
 
