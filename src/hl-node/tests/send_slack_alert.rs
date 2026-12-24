@@ -1,9 +1,10 @@
 //! `send-slack-alert` (node #115 command index 8, case `0x2ae5cb5`) runs as
 //! a process with a temporary HOME. A Local chain leaves the critical-message
 //! state unconfigured. With default tracker files the process prints nothing,
-//! waits five seconds and succeeds. Other chains would look up the public
-//! address, and missing trackers would be written by an unreconstructed
-//! writer. Both are refused before anything is written.
+//! waits five seconds and succeeds. A fresh HOME first gets both default
+//! tracker files (`[]`, writers 0x1504c10/0x1504330 through 0x15024a0).
+//! Other chains would look up the public address and are refused before
+//! anything is written.
 //! See RE-012-i3929-send-slack-alert.
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -79,14 +80,42 @@ fn configured_chains_are_refused_at_once() {
 }
 
 #[test]
-fn missing_or_non_default_trackers_are_refused_without_writing() {
-    let home = home("missing");
+fn a_fresh_home_gets_both_default_trackers_and_stays_silent() {
+    let home = home("fresh");
+    let (out, elapsed) = run(&home, "Local");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(out.stdout.is_empty() && out.stderr.is_empty(), "{out:?}");
+    assert!(elapsed >= Duration::from_secs(5), "{elapsed:?}");
+    let dir = home.join("hl/file_mod_time_tracker");
+    assert_eq!(fs::read(dir.join("crit_msg_ignore.json")).unwrap(), b"[]");
+    assert_eq!(fs::read(dir.join("bug_alert_ack.json")).unwrap(), b"[]");
+    // Staged files are moved away; only the staging directories remain.
+    let staged = home.join("hl/tmp/fu_write_string_to_file_tmp");
+    assert!(staged.is_dir() && fs::read_dir(&staged).unwrap().next().is_none());
+    // A second run reads the written defaults and writes nothing.
     let before = listing(&home);
     let (out, _) = run(&home, "Local");
-    assert_eq!(out.status.code(), Some(4), "{out:?}");
-    assert!(String::from_utf8_lossy(&out.stderr).contains("crit_msg_ignore.json is not a regular file"));
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
     assert_eq!(listing(&home), before);
+    fs::remove_dir_all(home).unwrap();
+}
 
+#[test]
+fn a_directory_in_place_of_a_tracker_is_not_a_regular_file() {
+    let home = home("dir");
+    let dir = home.join("hl/file_mod_time_tracker");
+    fs::create_dir_all(dir.join("bug_alert_ack.json")).unwrap();
+    fs::write(dir.join("crit_msg_ignore.json"), "[]").unwrap();
+    let (out, _) = run(&home, "Local");
+    // `mv` publishes into the directory, as 0x1502da0 hands it the path.
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(dir.join("bug_alert_ack.json").is_dir());
+    fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn non_default_trackers_are_refused() {
+    let home = home("nondefault");
     trackers(&home, r#"[{"until":"2030-01-01T00:00:00","required_matches":["disk"]}]"#, "[]");
     let (out, elapsed) = run(&home, "Local");
     assert_eq!(out.status.code(), Some(4), "{out:?}");

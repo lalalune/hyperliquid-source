@@ -40,21 +40,6 @@ pub struct Tracker {
     pub total: u64,
 }
 
-#[inline(always)]
-fn dec(ent: Entry<'_, Address, u64>) {
-    if let Entry::Occupied(mut e) = ent {
-        match e.get().checked_sub(1) {
-            None => {
-                e.remove_entry();
-            }
-            Some(0) => {
-                e.remove_entry();
-            }
-            Some(n) => *e.get_mut() = n,
-        }
-    }
-}
-
 impl Tracker {
     #[inline(always)]
     fn note(&mut self, user: Address, value: u64, kind: u64, flag: fn(u64) -> Kind) {
@@ -64,10 +49,21 @@ impl Tracker {
         }
         if kind == 10 {
             let counts = &mut self.open_count;
-            if self.total > 0 {
-                self.total -= 1;
+            if let Some(n) = self.total.checked_sub(1) {
+                self.total = n;
             }
-            dec(counts.entry(user));
+            // Tail expression: under edition 2021 the Entry temporary lives until the end of the outer `if`.
+            if let Entry::Occupied(mut e) = counts.entry(user) {
+                match e.get().checked_sub(1) {
+                    None => {
+                        e.remove_entry();
+                    }
+                    Some(0) => {
+                        e.remove_entry();
+                    }
+                    Some(n) => *e.get_mut() = n,
+                }
+            }
         }
         self.by_user.entry(user).or_default().insert(flag(value));
     }
