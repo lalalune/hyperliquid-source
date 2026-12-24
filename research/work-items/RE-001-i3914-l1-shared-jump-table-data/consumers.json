@@ -151,5 +151,14 @@
   "packet": "RE-001-json-agent-1ed1180",
   "objdir": "json-agent-trialselc",
   "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-agent-pending-3029af0/build.sh NAME; bash research/work-items/RE-001-json-agent-1ed1180/build.sh NAME; bash research/work-items/RE-001-i3914-l1-shared-jump-table-data/trialsel_local.sh NAME; mkdir -p OBJDIR/json-agent-trialselc; cp work/NAME/trialsel_local/seq_bin.libseq.seq.*-cgu.*.rcgu.o.rcgu.o OBJDIR/json-agent-trialselc/"
+ },
+ {
+  "start": "0x4084aa0",
+  "size": 4055,
+  "symbol": "18deserialize_struct",
+  "window": "alt-trading-json-4084aa0",
+  "packet": "RE-010-alt-trading-state-json-decoders",
+  "objdir": "trading-second",
+  "build": "cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps\" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin --features alt_trading_json_decode/second; mkdir -p OBJDIR/trading-second; cp TARGET/release/deps/*alt_trading_json_decode.*rcgu.o.rcgu.o OBJDIR/trading-second/"
  }
 ]
