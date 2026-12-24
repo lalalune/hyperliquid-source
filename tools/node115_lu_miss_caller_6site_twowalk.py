@@ -1451,22 +1451,52 @@ def strict_lines(text):
     """
     _text(text, "objdump exhibit")
     out = []
-    seen_insn = False
-    for line in text.splitlines():
-        if _is_header(line):
-            if seen_insn:
-                raise ValueError("objdump header after instructions: %r"
-                                 % (line,))
+    preamble = 0
+    label_addr = None
+    prev_end = None
+    prev_shown = 0
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        if not line and (not out or index == len(lines) - 1):
+            continue
+        if not out and preamble == 0 \
+                and line.endswith(":     file format elf64-x86-64"):
+            preamble = 1
+            continue
+        if not out and preamble <= 1 \
+                and re.match(r"Disassembly of section \S+:\Z", line):
+            preamble = 2
+            continue
+        if not out and preamble <= 2 and _LABEL_RE.match(line):
+            preamble = 3
+            label_addr = int(line.split(" ", 1)[0], 16)
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            if not seen_insn:
-                raise ValueError("continuation has no instruction")
-            if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
-                raise ValueError("continuation address is not canonical")
+            if len(cont.group(1)) > 1 \
+                    and cont.group(1).startswith("0"):
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % line)
+            addr = _va(int(cont.group(1), 16), "continuation address")
+            shown = len(line.split("\t", 1)[1].split())
+            if prev_shown != 7 or addr != prev_end or shown > 7:
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % line)
+            prev_shown = shown
+            prev_end = addr + shown
             continue
-        _insn_line(line)
-        seen_insn = True
+        addr, _mnemonic, _operands = _insn_line(line)
+        shown = len(_INSN_RE.match(line).group(2).split())
+        if shown > 7:
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % line)
+        if not out and label_addr is not None and addr != label_addr:
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % line)
+        if prev_end is not None and addr < prev_end:
+            raise ValueError("objdump addresses are not increasing")
+        prev_shown = shown
+        prev_end = addr + shown
         out.append(line)
     return out
 
@@ -1768,7 +1798,15 @@ def main():
 
     objdump = _decode_text(read(os.path.join(PACKET, NAME + ".objdump.txt")),
                            "objdump exhibit")
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines 613", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for f in FAILURES:
+            print(" - " + f)
+        sys.exit(1)
     _obj_lines = objdump[:-1].split("\n") \
         if objdump.endswith("\n") else objdump.split("\n")
     check("objdump header exact",
