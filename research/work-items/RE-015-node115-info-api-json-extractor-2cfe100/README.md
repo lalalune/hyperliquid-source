@@ -61,8 +61,16 @@ of the inner box drop glue, all leave `0x2cfe100`'s build at 709 B.
 - The remaining difference is the same inlining decision in a cleanup path in both functions, not source: the node build has users or a
   codegen-unit placement of the `Box<dyn Future<Output = Result<Json<InfoRequest>, _>>>` drop (and the `Bytes` extractor box) that this harness lacks.
 
+## Diagnostics
+
+- Diagnostics (offline.log, not part of the recipe): LLVM reports the cleanup-path `Box::drop` as not inlined into
+  either poll, or into their drop glue, `because too costly to inline (cost=50, threshold=45)` (45 is the cold
+  call-site threshold; rustc marks calls in cleanup blocks cold). `-Zprint-mono-items` puts both polls, both closure
+  drop glues and the `Box<dyn Future>` drops in one unit (`cgu.3`) as internal copies. In #115 the closure drop
+  glue `0x2dee600` lies about 1 MB from the poll `0x2cfe100`, so there they are in different units.
+
 ## Unknown
 
-- What makes the node inline the cleanup-path `Box::drop` (next: the codegen-unit simulator,
+- What lowers the inline cost or removes the other `Box::drop` users in the node unit (inference: with the drop glue in another unit the cleanup call is the last call to a local copy and gets the last-call bonus); what makes the node inline the cleanup-path `Box::drop` (next: the codegen-unit simulator,
   `RE-012-node115-tcp-write-polls/cgusim.py`).
 - The concrete `R` and its `From<JsonRejection>`, and `S`.
