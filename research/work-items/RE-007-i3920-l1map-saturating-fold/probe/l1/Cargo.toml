@@ -1,0 +1,11 @@
+[package]
+name = "l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(plain_sat)", "cfg(direct_iter)"] }
