@@ -27,6 +27,87 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-evm-address-decoder-4e36d20",
+   "label": "ABI decode of one address argument, panics caught (0x4e36d20)",
+   "component": "evm",
+   "target": "node115",
+   "start": 82013472,
+   "end": 82014125,
+   "target_body_sha256": "98483d45f34e23fba7461eead4bf81c8904ab3c4db3b23725804674313b71f18",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-address-decoder/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 653,
+    "body_sha256": "2d8a20fcbc70cea3e526563be95a557346c6212d9b9ea2a680130294f0bdefd7"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; vendored alloy-sol-types 1.6.1 decode rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-address-decoder/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-address-decoder/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-tx-logs-drop-43566c0",
+   "label": "Drop glue of a wire transaction with optional logs (0x43566c0)",
+   "component": "evm",
+   "target": "node115",
+   "start": 70608576,
+   "end": 70609479,
+   "target_body_sha256": "073f5db0a79dea0444d45458b73435ae8bb74d193a8ec3bf635ff3179d954fd7",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-tx-logs-drop/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 903,
+    "body_sha256": "9bc811ea20ae29a5527cbcfaa1aa19e541ecd2c4bd804cbbe03f9a362be354de"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; first-party wire types rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-tx-logs-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-tx-logs-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-sealed-block-clone-2384b20",
+   "label": "Clone of a sealed block with cached hash and optional withdrawals (0x2384b20)",
+   "component": "evm",
+   "target": "node115",
+   "start": 37243680,
+   "end": 37244154,
+   "target_body_sha256": "24758a4b61b5b8c9ebb03e8f5adf447248daac7c9a020de88740e814d10381e5",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-sealed-block-clone/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 474,
+    "body_sha256": "ff1b7bb37298df811d1e5964144f7d8b8f2945981518e4101641a71deaf5b820"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; std and once_cell 1.21.4 model rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-sealed-block-clone/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-sealed-block-clone/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
