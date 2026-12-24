@@ -75,11 +75,11 @@ check("Statistics bucket7", TYPE_KEY_HASH % 7, 3)
 # --- Status builder 0x61cf670 ----------------------------------------
 check("status ok", Status.ok(), Status(0, 0, None, 0))
 check_true("status ok is_ok", Status.ok().is_ok())
-s = Status.build(3, 0, "Could not load to Statistics", "Foo")
+s = Status.build(3, 0, "Could not load Statistics", "Foo")
 check("status code", s.code, 3)
 check("status subcode", s.subcode, 0)
 check("status severity", s.severity, 0)
-check("status msg1+msg2", s.msg, "Could not load to Statistics: Foo")
+check("status msg1+msg2", s.msg, "Could not load Statistics: Foo")
 s2 = Status.build(4, 0, "Cannot make a shared Statistics from unguarded one ")
 check("status msg1 only", s2.msg,
       "Cannot make a shared Statistics from unguarded one ")
@@ -318,7 +318,7 @@ check("new control fresh", slot.control.use_count, 1)
 slot2 = SharedPtrSlot()
 status3 = create_by_name(registry_with(basic_factory), "NoSuch", slot2)
 check("create not found", status3,
-      Status(3, 0, "Could not load to Statistics: NoSuch", 0))
+      Status(3, 0, "Could not load Statistics: NoSuch", 0))
 check("create not found slot empty", slot2.obj, None)
 check("create not found control", slot2.control, None)
 
@@ -344,7 +344,7 @@ slot3 = SharedPtrSlot()
 st = create_by_name(registry_with_creator(failing_creator(None)),
                     "BasicStatistics", slot3)
 check("create fail no err", st,
-      Status(4, 0, "Could not load to Statistics: BasicStatistics", 0))
+      Status(4, 0, "Could not load Statistics: BasicStatistics", 0))
 check("create fail slot empty", slot3.obj, None)
 
 slot4 = SharedPtrSlot()
@@ -364,7 +364,7 @@ slot5 = SharedPtrSlot()
 st = create_by_name(registry_with_creator(install_then_fail),
                     "BasicStatistics", slot5)
 check("create fail installed status", st,
-      Status(4, 0, "Could not load to Statistics: BasicStatistics", 0))
+      Status(4, 0, "Could not load Statistics: BasicStatistics", 0))
 check("create fail installed destroyed", installed[0].destroyed, True)
 check("create fail installed size", installed[0].deleted_size,
       STATISTICS_IMPL_SIZE)
@@ -591,6 +591,16 @@ _cb9_rel.on_dispose = lambda c: setattr(c, "weak_count", c.weak_count - 1)
 _cb9_rel.release()
 check("CountedPtr.release reloads weak_count post-dispose (0x6071ca5)",
       (_cb9_rel.use_count, _cb9_rel.weak_count) == (0, 0) and _cb9_rel.destroyed, True)
+
+# The "Could not load " prefix is built inline as two overlapping qword
+# stores (0x607702a at +0, 0x6077041 at +7; again at 0x60771ee and
+# 0x6077200) with length 0xf, then the 10-byte "Statistics" literal at
+# 0x4465db is appended: no "to " between them.
+_prefix = bytearray(15)
+_prefix[0:8] = (0x6F6E20646C756F43).to_bytes(8, "little")
+_prefix[7:15] = (0x2064616F6C20746F).to_bytes(8, "little")
+check("could-not-load message matches the stored immediates",
+      MSG_COULD_NOT_LOAD.encode(), bytes(_prefix) + b"Statistics")
 
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:

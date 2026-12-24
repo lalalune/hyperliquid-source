@@ -22,7 +22,7 @@ pattern matches the name wins, recursing into the parent registry at
 +0x60 when nothing matches. The translator then invokes the entry's
 creator (`0x6071ba0` for `BasicStatistics`) with the name and a
 `Statistics*` slot: a missing factory yields `Status` code 3
-(`NotSupported`, "Could not load to Statistics"), a creator failure
+(`NotSupported`, "Could not load Statistics"), a creator failure
 yields code 4 (`InvalidArgument`) with the creator's error string or
 the generic text, a creator that returns an object without installing
 it yields code 4 "Cannot make a shared Statistics from unguarded
