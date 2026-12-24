@@ -237,6 +237,50 @@ def test_exact_documented_key_sets():
 
 
 
+
+def test_pinned_constants_refused_0815():
+    # _MASK64 rebound to a 32-bit mask summed size fields and compared
+    # index values at 32 bits, flipping the arm that picks the returned
+    # index; the routine address constants rebound left the model naming
+    # routines it does not implement; any name deleted crashed raw or
+    # passed silently. The names could be rebound or deleted unchecked.
+    import downward_group_scan_115 as mod
+    names = ('SCANNER', 'STUB', 'INDEX_LEAF', 'GROUP_SUM', 'LEAF',
+             '_MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.downward_scan(1, [], [])
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod._MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod._MASK64 = saved['_MASK64']
+        del mod.SCANNER
+        try:
+            refused()
+        finally:
+            mod.SCANNER = saved['SCANNER']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.SCANNER == 0x5d52bb0
+    assert mod.LEAF == 0x5da4de0
+    assert mod._MASK64 == 0xffffffffffffffff
+    assert mod.downward_scan(1, [], []) == 1
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
