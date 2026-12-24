@@ -1,0 +1,56 @@
+$ python3 research/work-items/RE-012-i3929-approve-non-expiring-agent/check.py
+1 dispatch entry, 56 instruction anchors, 7 data strings, 10 slots, 2 table entries and 8 FDE starts match; 92 changed bytes and 10 moved slots are each reported once
+exit=0
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --lib approve_agent
+     Running unittests src/lib.rs (work/target/release/deps/hl_node-7a501bdcf0c10430)
+test approve_agent::tests::mainnet_signs_for_arbitrum_and_every_other_chain_for_arbitrum_sepolia ... ok
+test approve_agent::tests::digest_follows_the_typed_data_of_the_wrapper ... ok
+test approve_agent::tests::publisher_lines_follow_the_two_templates ... ok
+test approve_agent::tests::the_case_writes_approve_agent_with_the_publisher_name ... ok
+test approve_agent::tests::the_draw_rejects_zero_and_out_of_range_scalars ... ok
+test approve_agent::tests::requests_recover_to_the_wallet_and_pass_the_arm_checks ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.00s
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test approve_non_expiring_agent --test user_signed_commands --test cli_and_workspace
+     Running tests/approve_non_expiring_agent.rs (work/target/release/deps/approve_non_expiring_agent-d70d048738ba9cc8)
+test missing_key_or_extra_argument_fails_before_a_key_is_drawn ... ok
+test agent_is_drawn_signed_for_its_chain_and_not_sent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/cli_and_workspace.rs (work/target/release/deps/cli_and_workspace-f7b37c8350ab2bef)
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/user_signed_commands.rs (work/target/release/deps/user_signed_commands-efb3a4838b7095d5)
+test invalid_arguments_and_missing_keys_fail_before_signing ... ok
+test staking_commands_are_signed_and_not_sent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+$ work/target/release/hl-node --chain Testnet --key <test-only key 0x11..11> approve-non-expiring-agent   (reconstruction binary; nothing sent)
+hl-node: approve-non-expiring-agent approveAgent signer=0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a agent=0x3a58206622c9b9cf90c84f52d4c2059bc0cfc42a nonce=1798117030098 r=0x4a12da948d91858b6fce42f8be708653ec6a21ef9722ccca19759624be088815 s=0x2eeac982f02dd20271587ecd540c59d5d23b94ff451be69083437009bd0d00d6 v=27; not sent: networking is disabled offline
+2026-12-24T12:57:10.098Z WARN >>> hl-node @@ Publisher wallet:
+<redacted: the 64 lowercase hex digits this run drew>
+
+
+2026-12-24T12:57:10.098Z WARN >>> hl-node @@ Publisher address:
+0x3a58206622c9b9cf90c84f52d4c2059bc0cfc42a
+
+
+exit=3
+
+$ work/target/release/hl-node --chain Mainnet --key <test-only key 0x11..11> approve-non-expiring-agent extra
+error: Found argument 'extra' which wasn't expected, or isn't valid in this context
+exit=2
+
+$ work/target/release/hl-node --chain Testnet approve-non-expiring-agent   (no key)
+
+thread 'main' (2457806) panicked at src/wallet.rs:127:19:
+no wallet key provided
+exit=101
