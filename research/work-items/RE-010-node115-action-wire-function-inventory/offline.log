@@ -1,19 +1,19 @@
-main: a928db3458
+main: f0f08db722
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/drop_glue_moves.py --apply (inventory.tsv of main before the move; the twin table it printed)
 windows 0 bytes 0 failed 0
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 4577,
-   "bytes": 4632571,
-   "compared": 4576,
+   "functions": 4593,
+   "bytes": 4682194,
+   "compared": 4592,
    "raw_equal": 999,
-   "compared_bytes": 4630818
+   "compared_bytes": 4680441
   },
   "C private-callee": {
-   "functions": 9,
-   "bytes": 14976,
+   "functions": 10,
+   "bytes": 9852,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -26,8 +26,8 @@ $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inve
    "compared_bytes": 0
   },
   "library only-action-wire-callers": {
-   "functions": 23,
-   "bytes": 32129,
+   "functions": 22,
+   "bytes": 30980,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -40,30 +40,30 @@ $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inve
    "compared_bytes": 0
   },
   "open only-action-wire-callers": {
-   "functions": 2,
-   "bytes": 12442,
+   "functions": 1,
+   "bytes": 6219,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 4593,
-  "bytes": 4673019,
-  "compared": 4576,
+  "functions": 4610,
+  "bytes": 4717518,
+  "compared": 4592,
   "raw_equal": 999,
-  "normalized_only": 3575,
+  "normalized_only": 3591,
   "differs_outside_relocations": 2,
-  "compared_bytes": 4630818
+  "compared_bytes": 4680441
  }
 }
 exit 0
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/verify.py
 {
- "rows": 4621,
+ "rows": 4636,
  "counted": {
-  "functions": 4593,
-  "bytes": 4673019
+  "functions": 4610,
+  "bytes": 4717518
  },
  "failures": [],
  "failure_count": 0,
@@ -97,7 +97,7 @@ issue 3912 items
   0x28e7450 A registered | registered action-wire
   0x46bae40 A registered | registered action-wire
   0x46c3d40 A registered | registered action-wire
-  0x46bd4e0 C private-callee;call | unregistered
+  0x46bd4e0 A registered | registered action-wire
   0x50c35b0 A registered | registered action-wire
   0x50c5a90 A registered | registered action-wire
   0x28926d0 A registered | registered action-wire
@@ -122,21 +122,21 @@ issue 3912 items
   0x184b270 not in inventory | registered risk
   0x2fd1aa0 not in inventory | registered risk
   0x4822800 not in inventory | registered risk
-A windows whose owners.tsv owner is not action-wire 600 698979
-  92 138346 ('unknown', '')
+A windows whose owners.tsv owner is not action-wire 614 739149
+  99 164448 ('unknown', '')
   82 36678 ('lead', 'component:staking')
   62 59809 ('lead', 'component:dex-registry')
   57 31165 ('lead', 'component:vaults')
-  38 77771 ('lead', 'crate:serde_json')
+  40 80857 ('lead', 'crate:serde_json')
   29 68884 ('lead', 'component:exchange')
+  27 32463 ('lead', 'crate:serde')
   27 15536 ('lead', 'crate:rmp_serde')
-  25 30281 ('lead', 'crate:serde')
   21 28979 ('lead', 'component:risk')
   20 9775 ('lead', 'component:fees')
   20 7056 ('lead', 'component:bridge')
-  15 93906 ('lead', 'component:node-runtime')
-  15 27068 ('lead', 'sysroot:alloc')
-  14 11571 ('lead', 'component:l1-shared')
+  16 95334 ('lead', 'component:node-runtime')
+  16 33291 ('lead', 'sysroot:alloc')
+  15 12720 ('lead', 'component:l1-shared')
   14 9031 ('lead', 'component:consensus')
   10 3139 ('lead', 'component:foundation')
   10 17329 ('lead', 'sysroot:core')
