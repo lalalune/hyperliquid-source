@@ -1397,6 +1397,59 @@ impl EvmRpcServer {
         Ok(res.to_string())
     }
 
+    /// The call request in object form. hl-node `RawCallRequest`
+    /// (`http_server/evm_call.rs`) is a serde struct, so besides the object
+    /// form it reads the array form in field order -- `from`, `to`, `gas`,
+    /// `gasPrice`, `maxFeePerGas`, `maxPriorityFeePerGas`, `value`, `data`,
+    /// `input`, `nonce`, `chainId`, `type`, `accessList` -- like the
+    /// account/block override array forms above. Trailing fields may be
+    /// omitted; the typed fields are `Option<String>` and `accessList` is
+    /// `Option<Vec<..>>`, so any other JSON type there is invalid params.
+    fn call_request_object(value: Option<&JsonVal>) -> Result<JsonVal, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        match value {
+            Some(obj @ JsonVal::Object(_)) => Ok(obj.clone()),
+            Some(JsonVal::Array(items)) => {
+                const FIELDS: [&str; 13] = [
+                    "from",
+                    "to",
+                    "gas",
+                    "gasPrice",
+                    "maxFeePerGas",
+                    "maxPriorityFeePerGas",
+                    "value",
+                    "data",
+                    "input",
+                    "nonce",
+                    "chainId",
+                    "type",
+                    "accessList",
+                ];
+                if items.len() > FIELDS.len() {
+                    return Err(invalid());
+                }
+                for (index, item) in items.iter().enumerate() {
+                    let typed = if index + 1 == FIELDS.len() {
+                        matches!(item, JsonVal::Null | JsonVal::Array(_))
+                    } else {
+                        matches!(item, JsonVal::Null | JsonVal::Str(_))
+                    };
+                    if !typed {
+                        return Err(invalid());
+                    }
+                }
+                Ok(JsonVal::Object(
+                    FIELDS
+                        .iter()
+                        .zip(items)
+                        .map(|(name, item)| (name.to_string(), item.clone()))
+                        .collect(),
+                ))
+            }
+            _ => Err(invalid()),
+        }
+    }
+
     /// Calldata of a call request. `data` and `input` are aliases for the
     /// same bytes (hl-node `http_server/evm_call.rs` `parse_sim_params`):
     /// when both are present they must decode to identical bytes, otherwise
@@ -1668,10 +1721,8 @@ impl EvmRpcServer {
         if params.len() > 4 {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         }
-        let Some(obj @ JsonVal::Object(_)) = params.first() else {
-            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-        };
-        let _ = Self::call_request_data(obj)?;
+        let obj = Self::call_request_object(params.first())?;
+        let _ = Self::call_request_data(&obj)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1697,9 +1748,8 @@ impl EvmRpcServer {
         if params.len() > 3 {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         }
-        let Some(obj @ JsonVal::Object(_)) = params.first() else {
-            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-        };
+        let obj_owned = Self::call_request_object(params.first())?;
+        let obj = &obj_owned;
         // Decoded before the permit, then ignored: every estimate runs on the current state.
         if let Some(block) = params.get(1) {
             decode_block_id(block)?;
