@@ -324,5 +324,55 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+
+class PinnedConstants0815Test(unittest.TestCase):
+    def test_pinned_constants_refused_0815(self):
+        # HEAD rebound stopped matching the sentinel in bucket slots, so
+        # unlink refused a removable head record;
+        # guard/emit/tail/record/chunk constants rebound spelled other
+        # callees and free sizes in the ops while every check passed; masks
+        # rebound read keys/counts/tail counter at the wrong width; any name
+        # deleted crashed raw or passed silently. The names could be rebound
+        # or deleted unchecked.
+        import drain_and_flush_52e60_115 as mod
+        names = ('HEAD', 'GUARD_OPEN', 'GUARD_CLOSE', 'DESTROY_A', 'DESTROY_B',
+                 'BUILD', 'EMIT', 'TAIL_CALL', 'RECORD_SIZE', 'CHUNK_SIZE',
+                 'MASK64', 'MASK32')
+        saved = {name: getattr(mod, name) for name in names}
+        def refused():
+            try:
+                mod.flush([], [], {}, {}, 10, None, 0, 1)
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), exc
+            else:
+                raise AssertionError('tampered constant accepted')
+        try:
+            for field in names:
+                setattr(mod, field, object())
+                try:
+                    refused()
+                finally:
+                    setattr(mod, field, saved[field])
+            mod.HEAD = 'head'
+            try:
+                refused()
+            finally:
+                mod.HEAD = saved['HEAD']
+            del mod.GUARD_OPEN
+            try:
+                refused()
+            finally:
+                mod.GUARD_OPEN = saved['GUARD_OPEN']
+        finally:
+            for name, value in saved.items():
+                setattr(mod, name, value)
+        assert mod.HEAD == 'HEAD'
+        assert mod.GUARD_OPEN == 0x606ca40
+        assert mod.RECORD_SIZE == 0x68
+        assert mod.CHUNK_SIZE == 0x200
+        _ops, _state = mod.flush([], [], {}, {}, 10, None, 0, 1)
+        assert _state['tail_counter'] == 0
+
+
 if __name__ == '__main__':
     unittest.main()
