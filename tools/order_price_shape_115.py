@@ -1213,8 +1213,217 @@ def bits(value):
     return to_bits(value)
 
 
+def _pinned(name, expected):
+    # TAG_BLOCKED/TAG_REF_OK/TAG_STEP/TAG_FEE/TAG_CAP/TAG_BAND/TAG_VALUE
+    # /TAG_MIN/TAG_TIME/STATUS_NAMES are the status words spec writes,
+    # MIN_NOTIONAL/NOTIONAL_CAP/SIZE_CAP/FRACTION the value gates,
+    # SYSTEM_USERS the exempt user records, SLOT_EXEMPT/SLOT_AVAIL/SLOT_
+    # GATE/SLOT_BAND/SLOT_STAMP/SLOT_ROUND/SLOT_PANIC_A/SLOT_PANIC_B/PAN
+    # IC_TEXTS/DROP_MARKET/DROP_SECOND the stub slots and drop bodies,
+    # M64/MASK/SIGN/QUIET_BIT/INDEFINITE the word bounds saturate clamps
+    # to, H/STATE/MARKETS/ROWS/REQ/USER/OUT/HEAP_USED/MARKER/STRIDE/OVER
+    # LAY_LOW/MARK_BASE the harness layout, STACK_MARK/STACK_TOP/STACK_S
+    # IZE/HEAP_BASE/HEAP_SIZE/RETURN_SENTINEL/POISON/STEP_LIMIT/MUTANT_S
+    # TEP_LIMIT/GROUP1/SHIFTS the evaluator model,
+    # PRICES/SIZES/DELTAS/TICKS/AVAILS/ASSETS/TRIPLES/CONSTANTS the case
+    # plan and SHA256 the node #115 identity: rebound or deleted,
+    # another status, cap or bound passed as the recorded order price
+    # shaping.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_MARK', 0xa5)
+    _pinned('STACK_TOP', 0x7ff000000)
+    _pinned('STACK_SIZE', 0x10000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x400000)
+    _pinned('RETURN_SENTINEL', 0xdead0000)
+    _pinned('POISON', 0xa5a5a5a5a5a5a5a5)
+    _pinned('STEP_LIMIT', 0x30d40)
+    _pinned('MUTANT_STEP_LIMIT', 0x1d4c0)
+    _pinned('OVERLAY_LOW', 0x64efc80)
+    _pinned('MARK_BASE', 0x7700000000)
+    _pinned('QUIET_BIT', 0x8000000000000)
+    _pinned('INDEFINITE', 0xfff8000000000000)
+    _pinned('GROUP1', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('SHIFTS', {0: 'rol', 1: 'ror', 4: 'shl', 5: 'shr', 7: 'sar'})
+    _pinned('M64', 0xffffffffffffffff)
+    _pinned('H', 0x600000000)
+    _pinned('STATE', 0x600010000)
+    _pinned('MARKETS', 0x600020000)
+    _pinned('ROWS', 0x600030000)
+    _pinned('REQ', 0x600040000)
+    _pinned('USER', 0x600040100)
+    _pinned('OUT', 0x600040200)
+    _pinned('HEAP_USED', 0x42000)
+    _pinned('MARKER', 0xc3)
+    _pinned('STRIDE', 0x510)
+    _pinned('SLOT_EXEMPT', 0x64e6a80)
+    _pinned('SLOT_AVAIL', 0x64e4e88)
+    _pinned('SLOT_GATE', 0x64e5a98)
+    _pinned('SLOT_BAND', 0x64e5ae8)
+    _pinned('SLOT_STAMP', 0x64e8100)
+    _pinned('SLOT_ROUND', 0x64e1890)
+    _pinned('SLOT_PANIC_A', 0x64df6a0)
+    _pinned('SLOT_PANIC_B', 0x64df620)
+    _pinned('PANIC_TEXTS', {8204818: 'market', 8164858: 'second'})
+    _pinned('DROP_MARKET', 0x44e0810)
+    _pinned('DROP_SECOND', 0x42320d0)
+    _pinned('TAG_BLOCKED', 0x19c)
+    _pinned('TAG_REF_OK', 0x1a2)
+    _pinned('TAG_STEP', 0xde)
+    _pinned('TAG_FEE', 0x6d)
+    _pinned('TAG_CAP', 0x6c)
+    _pinned('TAG_BAND', 0x63)
+    _pinned('TAG_VALUE', 0x156)
+    _pinned('TAG_MIN', 0xc8)
+    _pinned('TAG_TIME', 0x78)
+    _pinned('SYSTEM_USERS', (b'\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff'
+ b'\xff\xff\xff\xff',
+ b'\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee'
+ b'\xee\xee\xee\xee'))
+    _pinned('MIN_NOTIONAL', 0x98967f)
+    _pinned('NOTIONAL_CAP', 0x1999999999999999)
+    _pinned('SIZE_CAP', 0x7ffffffffffffffe)
+    _pinned('FRACTION', 100000.0)
+    _pinned('STATUS_NAMES', {412: 'user blocked by the first slot',
+ 418: 'reference lookup passed (not a status of this function)',
+ 222: 'reference could not move by the step amount',
+ 109: 'price times size above 0x1999999999999999',
+ 108: 'price times size above the available amount',
+ 99: 'price outside the band',
+ 200: 'minimum order value',
+ 120: 'update window',
+ 342: 'panic marker'})
+    _pinned('PRICES', (1,
+ 2,
+ 3,
+ 99,
+ 100,
+ 500,
+ 1000,
+ 4999,
+ 5000,
+ 100000,
+ 123457,
+ 1000000,
+ 2500000,
+ 1000000000,
+ 4000000000,
+ 5000000000,
+ 1099511627776,
+ 2000000000000000000,
+ 9223372036854775807,
+ 9223372036854775808,
+ 13835058055282163712,
+ 18446744073709551614,
+ 18446744073709551615))
+    _pinned('SIZES', (1,
+ 2,
+ 3,
+ 9,
+ 10,
+ 99,
+ 100,
+ 1000,
+ 12345,
+ 1000000,
+ 1000000000,
+ 8589934592,
+ 4611686018427387904,
+ 18446744073709551615))
+    _pinned('DELTAS', (0,
+ 1,
+ 2,
+ 7,
+ 99,
+ 100,
+ 1000,
+ 99999,
+ 100000,
+ 100001,
+ 150000,
+ 4294967296,
+ 9223372036854775808,
+ 18446744073709551614,
+ 18446744073709551615))
+    _pinned('TICKS', (1,
+ 2,
+ 3,
+ 5,
+ 7,
+ 10,
+ 100,
+ 1000,
+ 12345,
+ 1000000,
+ 1099511627776,
+ 9223372036854775808,
+ 18446744073709551615))
+    _pinned('AVAILS', (0,
+ 1,
+ 999,
+ 1000000,
+ 1000000000,
+ 1000000000000,
+ 4611686018427387904,
+ 9223372036854775806,
+ 18446744073709551615))
+    _pinned('ASSETS', (0,
+ 1,
+ 2,
+ 7,
+ 9999,
+ 10000,
+ 10001,
+ 10002,
+ 10003,
+ 20000,
+ 20002,
+ 9999,
+ 10000,
+ 30000,
+ 30003,
+ 40000,
+ 99999,
+ 100000))
+    _pinned('TRIPLES', ((5, 5, 5),
+ (5, 5, 4),
+ (5, 5, 6),
+ (5, 4, 9),
+ (5, 6, 0),
+ (4, 9, 9),
+ (6, 0, 0),
+ (4294967295, 0, 0),
+ (2147483647, 0, 0),
+ (2147483648, 0, 0),
+ (5, 4294967295, 0),
+ (5, 5, 4294967295)))
+    _pinned('CONSTANTS', ((4559872, 8, '1.1 factor'),
+ (4560776, 8, '0.9 factor'),
+ (4558624, 8, '-100000.0 divisor'),
+ (4560144, 8, '100000.0 divisor'),
+ (4559536, 8, '1.0'),
+ (4561312, 8, '1000000.0 divisor'),
+ (4558280, 8, '-1.0'),
+ (4560024, 8, '100.0'),
+ (4558992, 8, '2^64'),
+ (4559712, 8, '2^63'),
+ (4558168, 8, 'largest double below 2^64'),
+ (9691915, 16, 'system user A, first 16 bytes'),
+ (9691931, 4, 'system user A, last 4 bytes'),
+ (9693969, 16, 'system user B, first 16 bytes'),
+ (9693985, 4, 'system user B, last 4 bytes')))
+
 def round_away(x):
     """C round(): halves go away from zero; NaN and infinities pass through."""
+    _pinned_constants()
     if x != x or x in (math.inf, -math.inf):
         return x
     whole = math.trunc(x)
@@ -1229,6 +1438,7 @@ def u64_float(value):
 
 def saturate(x):
     """The cast chain after round: maxsd 0, infinity and NaN to 0, clamp at 2^64, saturating u64, at least 1."""
+    _pinned_constants()
     x = round_away(x)
     if not x > 0.0:
         x = 0.0
@@ -1310,6 +1520,7 @@ class Panic(Exception):
 
 
 def conv(x):
+    _pinned_constants()
     return saturate(x)
 
 
