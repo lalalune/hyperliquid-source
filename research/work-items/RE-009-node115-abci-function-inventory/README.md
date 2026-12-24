@@ -24,6 +24,7 @@ address reference, or a function that references a `.data.rel.ro` vtable holding
 | A | Registered window with component `abci` and no `dependency` tag. |
 | B `own-location` | Not registered. Its only non-travelling first-party panic Locations are abci files. |
 | B `own-location-majority` | Not registered. More abci Locations than of any other component. |
+| B `lead-decision` | Not registered, abci a Location minority, owner settled by a reviewed lead decision (`DECIDED` in inventory.py names the README with the evidence). |
 | M `owners-proved` | Not registered, not B, and `owners.tsv.gz` class `proved` with owner `component:abci`. |
 | C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
 | library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open); or Locations where abci is a minority (open). |
@@ -38,15 +39,17 @@ the right owner in 78 of 195 checked cases, so it is not used as a seed.
 | A registered | 2,367 | 1,044,901 | 2,366 (532 raw-equal), 1,043,868 B |
 | B own-location | 1 | 4,350 | 0 |
 | B own-location-majority | 3 | 20,602 | 0 |
+| B lead-decision | 1 | 8,099 | 0 |
 | M owners-proved | 0 | 0 | 0 |
 | C private callee | 16 | 35,476 | 0 |
-| **Counted** | **2,387** | **1,105,329** | **2,366** |
+| **Counted** | **2,388** | **1,113,428** | **2,366** |
 | library, only abci callers | 19 | 41,600 | not counted |
 | open, only abci callers | 14 | 40,426 | not counted |
-| open, abci Location minority | 3 | 29,898 | not counted |
+| open, abci Location minority | 2 | 21,799 | not counted |
 
-`total_function_windows` for abci is 2,387 (in `research/progress.json`), rerun on main HEAD a8b56be278 (offline.log).
-The previous run counted 2,423 functions (1,062,945 B: A 2,376, B 9, C 38). Net changes since then: B 9 -> 4 and C 38 -> 16
+`total_function_windows` for abci is 2,388 (in `research/progress.json`), rerun on main HEAD d1535e8c40 (offline.log).
+The only change from the a8b56be278 run (2,387 functions, 1,105,329 B) is the lead decision for `0x2d25620` (8,099 B,
+B lead-decision, see below); every other set is unchanged. The run before that counted 2,423 functions (1,062,945 B: A 2,376, B 9, C 38). Net changes between those two runs: B 9 -> 4 and C 38 -> 16
 (rows now registered, so in A, or no longer called only from counted rows), library 57 -> 19 (rows registered with a
 dependency tag leave the set), and abci-lead moved 59 windows whose type or sole caller belongs to another component out of
 abci (RE-001-node115-function-owners, moved-windows.tsv), so they are no longer counted. Parts registered further abci
@@ -59,8 +62,10 @@ seed control now falls back to an A row: no B or M row is the only caller of a C
   exchange or foundation Location).
 - M in the first run (all registered abci windows now): the HashSignatureTracker readers `0x1ef3000`, `0x1f8c2f0` (9,838 B), `0x4000c30`, `0x40fd150` (9,410 B),
   `0x2ff1ad0`, `0x2ff22a0` (1,990 B) and the AbciStateDe JSON readers `0x1f3d760`, `0x404c260`.
-- Open, location minority: `0x2ae41e0`, `0x2cde430` (owner decided node-runtime in cecf34482b, correctly not counted),
-  `0x2d25620` (abci, exchange and foundation one each). The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
+- B lead-decision: `0x2d25620` (abci, exchange and foundation one Location each), the catch-up end-of-block step. Owner
+  evidence (shared engine.rs 316:46 line with the registered root pair, callers, call order with the history records inlined) is in
+  RE-009-node115-abci-owner-evidence, section "Catch-up end-of-block step".
+- Open, location minority: `0x2ae41e0`, `0x2cde430` (owner decided node-runtime in cecf34482b, correctly not counted). The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
   previous run; it is now a registered abci window (abci-end-root.json), so it counts in A.
 - The 19 library rows (57 in the previous run, 99 in the first) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
   tags them as dependency code, so they are not counted as first-party functions.
