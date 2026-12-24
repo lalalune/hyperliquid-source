@@ -70,6 +70,36 @@ fn single_evm_rpc_rejects_malformed_and_non_object_json() {
         "expected -32600 Invalid Request for `123`, got: {non_obj}"
     );
 
+    // The router of #115 on the same requests, alone and as a batch.
+    let vectors = include_str!("../../../research/work-items/RE-011-node115-request-admission/vectors.tsv");
+    let mut refused = 0;
+    for row in vectors.lines().skip(1) {
+        let [case, text, outcome, message, id] = row.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        if case.starts_with("array of") || case == "batch of 21" {
+            continue; // Not JSON objects. The last one is below.
+        }
+        let answer = |body: &str| post_evm(addr, body).split_once("\r\n\r\n").unwrap().1.to_owned();
+        let reply = answer(text);
+        let code = match outcome {
+            "InvalidRequest" => -32600,
+            "Parse" => -32700,
+            _ => {
+                assert!(!reply.contains("-32600") && !reply.contains("-32700"), "{case}: {reply}");
+                continue;
+            }
+        };
+        refused += 1;
+        assert_eq!(reply, format!(r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":{code},"message":"{message}"}}}}"#), "{case}");
+        if code == -32600 {
+            assert_eq!(answer(&format!("[{text},{text}]")), format!("[{reply},{reply}]"), "{case}");
+        }
+    }
+    assert_eq!(refused, 27);
+    let batch = |len| post_evm(addr, &format!("[{}]", vec![r#"{"jsonrpc":"2.0","id":1,"method":"eth_chainId"}"#; len].join(",")));
+    assert_eq!(batch(20).matches(r#""result""#).count(), 20);
+    let large = r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32010,"message":"The batch request was too large","data":"Exceeded max limit of 20"}}"#;
+    assert!(batch(21).ends_with(large), "{}", batch(21));
+
     drop(server);
     let _ = std::fs::remove_dir_all(&dir);
 }
