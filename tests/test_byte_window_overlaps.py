@@ -134,6 +134,22 @@ class ByteWindowOverlapsTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, payload)
             self.assertIn('byte_window_overlaps:', proc.stderr)
 
+    def test_non_json_numbers_are_not_a_clean_report(self):
+        # byte_progress.loads_evidence refuses NaN/Infinity and
+        # overflowing literals wherever they sit; the overlap sweep
+        # must not certify a registry the reader rejects as clean.
+        for payload in (
+                '{"windows": [], "evidence_sha256": {"x": NaN}}',
+                '{"windows": [{"id": "a", "target": "node115",'
+                ' "start": 4096, "end": 4352, "score": Infinity}]}',
+                '{"windows": [{"id": "a", "target": "node115",'
+                ' "start": 4096, "end": 4352, "score": 1e999}]}'):
+            (self.root / 'research/byte-windows.json').write_text(payload)
+            proc = self.run_tool()
+            self.assertEqual(proc.returncode, 2, payload)
+            self.assertEqual(proc.stdout, '')
+            self.assertIn('is not valid JSON', proc.stderr)
+
     def test_malformed_data_windows_shape_is_not_clean(self):
         (self.root / 'research/data-windows.json').write_text(json.dumps(
             {'data_windows': {'data': {'id': 'data',
