@@ -1245,7 +1245,7 @@ mod tests {
         l.books.entry_or_default(0).track_cloid(user, [7; 16], 101);
         let bytes = l.encode();
         let back = decode(&bytes).unwrap();
-        assert_eq!(back.books.get(&0).unwrap().cloid_oid(&user, [7; 16]), Some(101));
+        assert_eq!(back.books.get(&0).unwrap().cloid_entries().get(&(user, [7; 16])), Some(&101));
         assert_eq!(back.encode(), bytes);
     }
 
