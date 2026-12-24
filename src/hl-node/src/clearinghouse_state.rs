@@ -175,14 +175,20 @@ impl Row<'_> {
         };
         let row = input.values().ok_or("a leverage of zero")?.map_err(|e| format!("{e:?}"))?;
 
-        // Built-in IDs (`1..50`) resolve to a single tier with
-        // `max_leverage = id` regardless of the custom map (`0x3c43150`, as
-        // `MarginTableStore::resolve` and `active_asset_data` already do);
-        // only custom IDs are read from the stored tables.
-        let tiers: BTreeMap<u64, _> = if (1..BUILTIN_MARGIN_TABLE_ID_LIMIT).contains(&choice.margin_table) {
+        // Built-in IDs (`0..50`) resolve to a single tier regardless of
+        // the custom map (`0x3c43150`, as `MarginTableStore::resolve`
+        // already does): `max_leverage = id`, except ID 0, the empty
+        // built-in, whose tierless table is the simple
+        // `MAX_WITHOUT_TIERS` one `leverage::tiers` accepts leverage
+        // against. Only custom IDs are read from the stored tables.
+        let tiers: BTreeMap<u64, _> = if choice.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT {
             let tier = MarginTier {
                 lower_bound: 0,
-                max_leverage: choice.margin_table as u8,
+                max_leverage: if choice.margin_table == 0 {
+                    MAX_WITHOUT_TIERS
+                } else {
+                    choice.margin_table as u8
+                },
                 maintenance_deduction: 0,
             };
             [(0, tier)].into()
@@ -461,6 +467,25 @@ mod tests {
         // An account without positions is answered too, although the
         // ledger holds the tierless table.
         assert!(json(&perps, &B, "", TIME).is_ok());
+    }
+
+    #[test]
+    fn a_position_on_the_empty_builtin_margin_table_is_answered() {
+        // Margin table ID 0 is the empty built-in (`0x3c43150`):
+        // `leverage::tiers` accepts leverage up to `MAX_WITHOUT_TIERS`
+        // (3) on it, so the reply must resolve it as that simple table
+        // instead of failing the maintenance summary with
+        // `ZeroLeverage` and the row with "a margin table is not stored".
+        let mut perps = ledger();
+        perps.markets[1].margin_table = 0;
+        perps.balances.insert(A, 10_000_000);
+        let held = Held { size: 4, entry_value: 9_000_000, ..Held::default() };
+        hold(&mut perps, A, 1, true, 3, held);
+        let reply = json(&perps, &A, "", TIME).unwrap();
+        assert!(reply.contains(r#""marginSummary":{"accountValue":"20.0","totalNtlPos":"10.0","totalRawUsd":"10.0","totalMarginUsed":"3.333333"}"#), "{reply}");
+        assert!(reply.contains(r#""crossMaintenanceMarginUsed":"1.666666""#), "{reply}");
+        assert!(reply.contains(r#""coin":"XYZ","szi":"4.0""#), "{reply}");
+        assert!(reply.contains(r#""maxLeverage":3"#), "{reply}");
     }
 
     #[test]
