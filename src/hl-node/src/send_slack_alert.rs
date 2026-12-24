@@ -154,21 +154,53 @@ pub const UNWRAP_SITES: [&str; 2] = ["base/src/crit_msg.rs:766:13", "base/src/cr
 pub const UNWRAP_MESSAGE: &str = "called `Result::unwrap()` on an `Err` value";
 
 /// Whether a failed default write carries one of the writer's anyhow
-/// messages, both built by anyhow `format_err` 0x150d950 with no source:
+/// messages. Each is built by anyhow `format_err` with no source, so its
+/// Debug output is the message alone:
 ///
 /// - the inlined `ensure_dirs` of the tracker's parent (0x1504f40,
 ///   0x1504660), which comes before any staging: error 0x1500b90,
 ///   `ensure_dirs {dir}: {io}` (0x431532);
 /// - the staged write in 0x15024a0: error 0x15026e0,
-///   `write_bytes_to_file {staged}, {path}: {io}` (0x43caba).
+///   `write_bytes_to_file {staged}, {path}: {io}` (0x43caba);
+/// - the move 0x1502da0 when the staged file has no metadata: `mv {staged}`
+///   (0x446b0f through `{}` 0x43b857);
+/// - the runner 0x1535fd0 (output tag 0): the same `ensure_dirs` text for
+///   its `shell_rs_out` directory (0x15020f0 at 0x1536072), then
+///   `spawn error {cmd}: {io}` (0x43367f), `wait error {cmd}: {io}`
+///   (0x438878) or `Shell::wait_inner failed, cmd: {cmd}` (0x4345c9), where
+///   `cmd` is `(mv {staged} {path}) > /dev/null 2>&1` (0x44e478).
 ///
-/// Other failures (the move 0x1502da0 and its runner 0x1535fd0) do not have
-/// mapped texts.
+/// `staged` lies below `{cham_dir}/tmp/` or its `/tmp/` fallback, where
+/// `cham_dir` is the staging base and the tracker directory's parent.
 pub fn anyhow_write_error(path: &str, error: &io::Error) -> Option<String> {
     let text = error.to_string();
     let dir = Path::new(path).parent().filter(|dir| dir.to_str().is_some()).unwrap_or(Path::new(path));
+    let base = dir.parent().and_then(Path::to_str).unwrap_or("");
+    let below = |s: &str, relative: &str| {
+        [format!("{base}/tmp/{relative}"), format!("/tmp/{base}/tmp/{relative}")]
+            .iter()
+            .any(|prefix| s.strip_prefix(prefix.as_str()).is_some_and(|rest| !rest.contains(['/', ' '])))
+    };
+    let staged = |s: &str| below(s, "fu_write_string_to_file_tmp/");
+    let command = |s: &str| {
+        s.strip_prefix("(mv ")
+            .and_then(|s| s.strip_suffix(&format!(" {path}) > /dev/null 2>&1")))
+            .is_some_and(staged)
+    };
+    let io_after = |prefix: &str| {
+        text.strip_prefix(prefix).is_some_and(|rest| {
+            rest.match_indices(": ").any(|(at, _)| command(&rest[..at]))
+        })
+    };
     let grounded = text.starts_with(&format!("ensure_dirs {}: ", dir.display()))
-        || (text.starts_with("write_bytes_to_file ") && text.contains(&format!(", {path}: ")));
+        || (text.starts_with("write_bytes_to_file ") && text.contains(&format!(", {path}: ")))
+        || text.strip_prefix("mv ").is_some_and(staged)
+        || text.strip_prefix("ensure_dirs ").and_then(|s| s.split_once(": ")).is_some_and(|(d, _)| {
+            [format!("{base}/tmp/shell_rs_out"), format!("/tmp/{base}/tmp/shell_rs_out")].contains(&d.to_owned())
+        })
+        || io_after("spawn error ")
+        || io_after("wait error ")
+        || text.strip_prefix("Shell::wait_inner failed, cmd: ").is_some_and(command);
     grounded.then_some(text)
 }
 
@@ -777,10 +809,45 @@ mod tests {
             assert!(!slept.get());
         }
         // Another directory, or another destination, is not the writer's text.
-        let other = io::Error::other("ensure_dirs /c/tmp/shell_rs_out: Permission denied (os error 13)");
+        let other = io::Error::other("ensure_dirs /c/tmp/other: Permission denied (os error 13)");
         assert_eq!(anyhow_write_error(&tracker_path("/c", TRACKERS[0]), &other), None);
         let other = io::Error::other("write_bytes_to_file /s, /elsewhere.json: x");
         assert_eq!(anyhow_write_error(&tracker_path("/c", TRACKERS[0]), &other), None);
+    }
+
+    #[test]
+    fn move_and_runner_texts_are_grounded_only_for_this_tracker() {
+        let path = tracker_path("/c", TRACKERS[1]);
+        let cmd = |staged: &str, to: &str| format!("(mv {staged} {to}) > /dev/null 2>&1");
+        let staged = "/c/tmp/fu_write_string_to_file_tmp/2024-01-02_03:04:05.5_7";
+        let fallback = "/tmp//c/tmp/fu_write_string_to_file_tmp/n";
+        let grounded = [
+            format!("mv {staged}"),
+            format!("mv {fallback}"),
+            "ensure_dirs /c/tmp/shell_rs_out: Permission denied (os error 13)".to_owned(),
+            "ensure_dirs /tmp//c/tmp/shell_rs_out: Not a directory (os error 20)".to_owned(),
+            format!("spawn error {}: No such file or directory (os error 2)", cmd(staged, &path)),
+            format!("wait error {}: Interrupted system call (os error 4)", cmd(fallback, &path)),
+            format!("Shell::wait_inner failed, cmd: {}", cmd(staged, &path)),
+        ];
+        for text in grounded {
+            let error = io::Error::other(text.clone());
+            assert_eq!(anyhow_write_error(&path, &error), Some(text));
+        }
+        let other = tracker_path("/c", TRACKERS[0]);
+        let refused = [
+            "mv /elsewhere/tmp/fu_write_string_to_file_tmp/n".to_owned(),
+            "mv /c/tmp/fu_write_string_to_file_tmp/a/b".to_owned(),
+            "ensure_dirs /d/tmp/shell_rs_out: x".to_owned(),
+            format!("Shell::wait_inner failed, cmd: {}", cmd(staged, &other)),
+            format!("Shell::wait_inner failed, cmd: {}", cmd("/c/tmp/other/n", &path)),
+            format!("Shell::wait_inner failed, cmd: mv {staged} {path}"),
+            format!("spawn error {}", cmd(staged, &path)),
+            format!("{} exited with exit status: 1", "mv"),
+        ];
+        for text in refused {
+            assert_eq!(anyhow_write_error(&path, &io::Error::other(text.clone())), None, "{text}");
+        }
     }
 
     #[test]

@@ -341,11 +341,11 @@ fn main() -> ExitCode {
                             // The writers prepare the tracker's parent first
                             // (inlined ensure_dirs, 0x1504f40/0x1504660), then
                             // 0x15024a0 stages below the configured base.
-                            use node115_db::db_home::publish::{Staging, ensure_dirs, execute};
+                            use node115_db::db_home::publish::{Staging, ensure_dirs, run_discarding};
                             let path = std::path::Path::new(path);
                             ensure_dirs(path)?;
                             Staging::new(global_constants::STATIC_CONFIG.cham_dir.as_str())
-                                .write_bytes_to_file(bytes, path, &mut execute)
+                                .write_bytes_to_file(bytes, path, &mut run_discarding)
                         },
                         std::thread::sleep,
                     ) {
