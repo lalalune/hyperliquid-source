@@ -2026,8 +2026,14 @@ fn json_quote(s: &str) -> String {
 }
 
 fn parse_hex_u64(s: &str) -> Option<u64> {
-    let rest = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if rest.is_empty() || rest.len() > 16 || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {
+    // QUANTITY encoding: lowercase "0x" prefix, at least one digit, and no
+    // leading zero unless the value itself is zero ("0x0", not "0x00").
+    let rest = s.strip_prefix("0x")?;
+    if rest.is_empty()
+        || rest.len() > 16
+        || (rest.len() > 1 && rest.starts_with('0'))
+        || !rest.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         return None;
     }
     u64::from_str_radix(rest, 16).ok()
