@@ -37,6 +37,7 @@ fn signed(value: u64) -> SignedNtl {
     SignedNtl::from_unsigned(value)
 }
 
+#[inline]
 pub(crate) fn token_ntl(ledger: &Ledger, books: &Books, token: usize, amount: u64) -> u64 {
     if token == 0 {
         return amount / 100;
