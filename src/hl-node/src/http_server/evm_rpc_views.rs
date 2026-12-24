@@ -119,11 +119,14 @@ fn parse_tx_index_value(value: &Value) -> Result<u64, RpcError> {
     match value {
         Value::Number(n) => n.as_u64().ok_or(RpcError::InvalidParams),
         Value::String(s) => {
-            let digits = s
-                .strip_prefix("0x")
-                .or_else(|| s.strip_prefix("0X"))
-                .ok_or(RpcError::InvalidParams)?;
-            if digits.is_empty() || digits.len() > 16 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
+            // QUANTITY: lowercase `0x`, at least one digit, no leading zeros
+            // except zero itself (`0x0`), matching `evm_rpc` `parse_hex_u64`.
+            let digits = s.strip_prefix("0x").ok_or(RpcError::InvalidParams)?;
+            if digits.is_empty()
+                || digits.len() > 16
+                || (digits.len() > 1 && digits.starts_with('0'))
+                || !digits.bytes().all(|b| b.is_ascii_hexdigit())
+            {
                 return Err(RpcError::InvalidParams);
             }
             u64::from_str_radix(digits, 16).map_err(|_| RpcError::InvalidParams)
@@ -1168,4 +1171,17 @@ fn restored_transaction_prices_use_caps_and_block_context() {
     assert!(system.contains(r#""maxFeePerGas":"0x1000000000000000f","maxPriorityFeePerGas":"0x0""#));
     assert!(system.contains(r#""gasPrice":"0x1000000000000000f""#));
     assert!(system.contains(r#""transactionIndex":"0x0""#));
+}
+
+#[test]
+fn tx_index_quantity_rejects_uppercase_prefix_and_leading_zeros() {
+    for bad in [r#"["0x1","0X0"]"#, r#"["0x1","0x0000"]"#, r#"["0x1","0x00"]"#] {
+        assert!(parse_tx_by_number_and_index(Some(bad.as_bytes())).is_err(), "{bad}");
+    }
+    let hash = format!("0x{}", "11".repeat(32));
+    let bad = format!(r#"["{hash}","0X1"]"#);
+    assert!(parse_tx_by_hash_and_index(Some(bad.as_bytes())).is_err());
+    for (raw, want) in [(r#"["0x1","0x0"]"#, 0usize), (r#"["0x1","0x10"]"#, 16), (r#"["0x1",2]"#, 2)] {
+        assert_eq!(parse_tx_by_number_and_index(Some(raw.as_bytes())).unwrap().1, want);
+    }
 }
