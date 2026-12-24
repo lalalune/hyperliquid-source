@@ -187,8 +187,14 @@ pub(crate) fn available(
         let terms = house.margin.terms.get(&(user, PerpAsset(key)));
         let terms = if key == asset.0 { new } else { *terms.ok_or("a position without a leverage")? };
         let mut tables = MarginTableStore::new();
-        if let Some(tiers) = house.margin.trade_tiers.get(&terms.table_id).filter(|tiers| !tiers.is_empty()) {
-            let table = MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin));
+        if let Some(tiers) = house.margin.trade_tiers.get(&terms.table_id) {
+            // A table without tiers is the simple table of `MAX_WITHOUT_TIERS`,
+            // as in `update`; without it a custom table does not resolve.
+            let table = if tiers.is_empty() {
+                MarginTable::simple(MAX_WITHOUT_TIERS)
+            } else {
+                MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin))
+            };
             tables.insert_custom(terms.table_id, table.map_err(|e| format!("{e:?}"))?);
         }
         let input = PositionMarginInput {
