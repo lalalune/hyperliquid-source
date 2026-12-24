@@ -167,6 +167,15 @@ check("gate rejects empty", replacement_gate_passes("") is False)
 # Both gate literals are 22 chars; either hash factory name passes.
 check("gate literals both 22 chars",
       len(GATE_NAME_A) == 22 and len(GATE_NAME_B) == 22)
+# 0x5d94c5f measures Name() with strlen@plt, stopping at the first NUL byte.
+check("gate passes HashSkipListRepFactory with embedded NUL tail",
+      replacement_gate_passes("HashSkipListRepFactory\x00extra") is True)
+check("gate passes HashLinkListRepFactory with embedded NUL tail",
+      replacement_gate_passes("HashLinkListRepFactory\x00trailing") is True)
+check("gate rejects embedded NUL truncating before 22 bytes",
+      replacement_gate_passes("HashSkipListRepFactor\x00y") is False)
+check("gate rejects leading NUL",
+      replacement_gate_passes("\x00HashSkipListRepFactory") is False)
 
 # --- Decimal parse ----------------------------------------------------------
 check("parse plain", parse_decimal("50000") == 50000)
