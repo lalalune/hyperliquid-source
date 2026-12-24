@@ -1,5 +1,8 @@
 """abci-lead owner moves (issue 3923, 2026-12-23): field writers registered under abci whose only caller is a struct serializer
 of another component's type.
+Run 15 adds TYPE_BODIES: ten derived <T as Serialize>::serialize bodies of types whose type-owners.tsv row is 'reviewed'
+(ValidatorL1VoteTracker, OracleKindMap -> staking/risk, StakingLink -> staking, SpotInfo -> assets); each is called once, from a
+generic serde helper or an Exchange field writer, so the owner comes from the type, not the caller.
 Run 14 adds the three HeightTxIndex struct serializers: each is called once, by the DelayedAction JSON writer whose id field it is.
 
 serde derive inlines each field's key literal into these serialize_field / L1Map::serialize bodies, so each body belongs to the
@@ -51,6 +54,16 @@ TYPE_MOVES = {   # window start: (new component, the type whose own SerializeStr
     SPOT_CH[0]: ('risk', 'SpotClearinghouse'), SPOT_CH[1]: ('risk', 'SpotClearinghouse'),
     0x2926290: ('assets', 'SpotMeta'), 0x5a28380: ('assets', 'SpotMeta'),
 }
+TYPE_BODIES = {   # Run 15. window start: (new component, type, label text that names it, the one caller window)
+    **{s: ('staking', 'ValidatorL1VoteTracker', 'struct serialize ValidatorL1VoteTracker', c)
+       for s, c in ((0x275d1c0, 0x2ce4a10), (0x3691250, 0x3d2cba0), (0x518c690, 0x5672360))},
+    **{s: ('risk', 'OracleKindMap', 'OracleKindMap/OracleKind', c) for s, c in ((0x29a08e0, 0x2ce9840), (0x517ec20, 0x5675850))},
+    **{s: ('staking', 'StakingLink', '<StakingLink as Serialize>::serialize', c)
+       for s, c in ((0x46a0530, 0x4130b40), (0x46a0900, 0x4130b40), (0x5364340, 0x5298fb0), (0x53645b0, 0x5298fb0))},
+    0x5a27d20: ('assets', 'SpotInfo', 'SpotInfo MessagePack serializer', 0x52dba50),
+}
+MOVES.update({s: (o, c) for s, (o, _, _, c) in TYPE_BODIES.items()})
+TYPE_MOVES.update({s: (o, t, needle) for s, (o, t, needle, _) in TYPE_BODIES.items()})
 
 
 def references(elf, starts):
@@ -105,7 +118,8 @@ def main():
         planned = (TYPE_MOVES[caller][0], '') if caller in TYPE_MOVES else (c['component'], c.get('dependency', ''))
         if s in TYPE_MOVES:   # the body is the type's own serializer: owner from type-owners.tsv, label names the type
             assert TYPE_MOVES[s][0] == owner and TYPE_OWNERS[TYPE_MOVES[s][1]] == 'component:' + owner, hex(s)
-            assert f'{TYPE_MOVES[s][1]} rmp_serde SerializeStruct' in w['label'], (hex(s), w['label'])
+            needle = TYPE_MOVES[s][2] if len(TYPE_MOVES[s]) > 2 else f'{TYPE_MOVES[s][1]} rmp_serde SerializeStruct'
+            assert needle in w['label'], (hex(s), w['label'])
         else:
             assert planned == (owner, ''), (hex(caller), planned)
         got = refs[s]
