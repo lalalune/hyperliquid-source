@@ -98,6 +98,20 @@ def _exact_keys(value, name, allowed):
     return value
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width the 0x5f6abb0 group sum reads its vec
+    # span, group total, descriptor counts, callee results and lea
+    # address arguments at, and the width the 0x5eeb670 getter tests its
+    # null object at: rebound or deleted, another width passed as the
+    # recorded group-sum getter.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -112,6 +126,7 @@ def group_sum(obj, callee):
     # (a float or bool null spelling included) crashes on the
     # reads below with a raw TypeError, and a dict subclass could
     # spell a different field than the one stored.
+    _pinned_constants()
     _exact_keys(_exact_shape(obj, dict, "sum object"), "sum object",
                 {"addr", "field10", "vec_begin", "vec_end",
                  "field70", "inline_descs", "vec_descs"})
@@ -194,6 +209,7 @@ def getter(outer, out, obj, callee):
     # the documented one-element list, not any object accepting
     # [0] = x (a dict would silently take the store at key 0, and
     # an empty list would only fail after the callee had run).
+    _pinned_constants()
     _exact_shape(out, list, "out")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
