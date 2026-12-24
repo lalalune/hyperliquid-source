@@ -11,6 +11,7 @@ outside relocation fields; its .eh_frame record and LSDA are then compared with 
   verify.py --open                     list open assets windows per owning packet
   verify.py --rustc-open --cargo-open  compile standalone .rs probes and Cargo harnesses of open assets packets
   verify.py --report                   write results.tsv, records.jsonl, harnesses.tsv, summary.json
+  verify.py --ingest-objects NAME DIR  add the objects a packet replay script built (bespoke flags) to the ledger
 
 Build output goes to UNWIND_SWEEP_WORK (default work/unwind-sweep-assets). The captured #115 binary is
 parsed statically, never executed. Compiled harnesses are never linked or run.
@@ -129,6 +130,22 @@ def run_thinlto_open(ledger, prior, owners):
     ledger.save()
 
 
+def ingest_objects(ledger, name, folders):
+    """Add objects built by a packet's own replay script (bespoke flags the generic passes lack)."""
+    if name in {h['name'] for h in ledger.harnesses}:
+        print(f'ingest: {name} already in the ledger', flush=True)
+        return
+    objects = [p.read_bytes() for d in folders for p in sorted(Path(d).rglob('*.o'))]
+    same, compare.SAME = compare.SAME, ('equal',)
+    try:
+        row = ledger.add_objects(name, objects, '' if objects else 'no objects')
+    finally:
+        compare.SAME = same
+    ledger.save()
+    print(f'ingest: {name}: {len(objects)} objects, fn={row["functions"]} bound={row["bound"]} '
+          f'+win={row["new_windows"]} +eq={row["new_equal"]}', flush=True)
+
+
 def report(ledger, target, prior, owners, assets):
     names = [h['name'] for h in ledger.harnesses]
     rows = ['start\tpacket\tprior\tresult\trecord\tseen\tliteral\tbuild\tsymbol']
@@ -243,9 +260,11 @@ def main():
     ap.add_argument('--rustc-thinlto-open', action='store_true')
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--open', action='store_true')
+    ap.add_argument('--ingest-objects', nargs='+', metavar=('NAME', 'DIR'),
+                    help='add the .o files under DIR... (a packet replay script output) to the ledger as harness NAME')
     args = ap.parse_args()
     target = unwind.load_target()
-    if args.rustc_open or args.cargo_open or args.rustc_thinlto_open or args.report or args.open:
+    if args.rustc_open or args.cargo_open or args.rustc_thinlto_open or args.report or args.open or args.ingest_objects:
         assets = assets_starts()
         prior = committed_prior(target)
         owners = upstream_owners(base.window_owners())
@@ -260,6 +279,8 @@ def main():
             base.run_rustc_open(ledger, prior, owners, args.jobs, args.max_files)
         if args.cargo_open:
             base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
+        if args.ingest_objects:
+            ingest_objects(ledger, args.ingest_objects[0], args.ingest_objects[1:])
         if args.rustc_thinlto_open:
             run_thinlto_open(ledger, prior, owners)
         if args.report:

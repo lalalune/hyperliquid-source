@@ -321,3 +321,61 @@ control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
+
+== 2026-12-24 --ingest-objects (assets-lead): objects from the RE-001-node115-l1-quantity-json replay script
+$W = copy of the ledger after the previous section
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py size work/q115al-size
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py signed work/q115al-signed
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py ntl work/q115al-ntl
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:size work/q115al-size
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:signed work/q115al-signed
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl work/q115al-ntl
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:size: 206 objects, fn=3758 bound=26 +win=5 +eq=5
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:signed: 206 objects, fn=3772 bound=30 +win=7 +eq=3
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl: 206 objects, fn=3758 bound=26 +win=0 +eq=0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 183,
+  "fde_bytes": 12536,
+  "lsda_bytes": 4334,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+206 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 183,
+  "fde_bytes": 12536,
+  "lsda_bytes": 4334,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
