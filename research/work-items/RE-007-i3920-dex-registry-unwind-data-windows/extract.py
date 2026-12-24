@@ -46,7 +46,31 @@ CARGO = [("RE-007-node115-dex-registry-identity-batch-9", ["cargo", "+1.95.0", "
           dict(RUSTFLAGS=LIMIT70), "release/deps/*.rcgu.o"),
          ("RE-007-node115-dex-registry-identity-batch-12", ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"],
           dict(RUSTFLAGS=PLAIN), "release/deps/*.rcgu.o")]
-BUILDS = [p for p, _ in SH] + [c[0] for c in CARGO]
+SFB_ENV = dict(CARGO_INCREMENTAL="0", CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16",
+               CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0")
+# RE-002-node115-serde-family-b/build.sh with its builds.txt, without its linker override (a cross-build device
+# that also stops the build scripts on a Linux host); objects are taken before linking.
+CARGO += [("RE-002-node115-serde-family-b@" + f, ["cargo", "+1.95.0", "build", "-q", "--release", "--offline", "--locked",
+           "--target", TRIPLE, "--features", f.replace("+", ",")], SFB_ENV, TRIPLE + "/release/deps/*.rcgu.o")
+          for f in ("rmp+content", "json+content", "second+content")]
+B4 = ["RE-007-node115-dex-registry-identity-batch-4", "RE-007-node115-dex-registry-identity-batch-7",
+      "RE-007-node115-dex-registry-identity-batch-8"]
+BUILDS = [c[0] for c in CARGO] + [p for p, _ in SH] + B4
+
+
+def b4_build(packet, out):
+    """Every (cfg, codegen units) pair of the PLAN of a batch built on the batch-4 harness, with its build helpers."""
+    spec = importlib.util.spec_from_file_location("dexreg_b_" + packet[-1], WI / packet / "verify.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    b4 = getattr(mod, "b4", mod)
+    pairs = sorted({(cfg, units) for cfg, units, _ in mod.PLAN})
+    if not out.exists():
+        out.mkdir(parents=True)
+        cmd = b4.rustc_command(str(out / "cargo"))
+        for i, (cfg, units) in enumerate(pairs):
+            b4.build(cmd, out / str(i), cfg, units)
+    return [p for i in range(len(pairs)) for p in sorted((out / str(i)).glob("*.rcgu.o")) if ".rcgu.o.rcgu" not in p.name]
 
 
 def covered_fdes():
@@ -88,7 +112,7 @@ def build(packet, out):
     for name, pattern in SH:
         if name == packet:
             if not out.exists():
-                subprocess.run(["sh", str(WI / packet / "build.sh"), str(out)], cwd=ROOT, check=True,
+                subprocess.run(["bash", str(WI / packet / "build.sh"), str(out)], cwd=ROOT, check=True,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return sorted(out.glob(pattern))
     for name, cmd, env, pattern in CARGO:
@@ -97,8 +121,14 @@ def build(packet, out):
                 out.mkdir(parents=True)
                 full = dict(os.environ, CARGO_TARGET_DIR=str(out))
                 full.update(env)
-                subprocess.run(cmd, cwd=WI / packet / "harness", check=True, env=full)
+                r = subprocess.run(cmd, cwd=WI / packet.split("@")[0] / "harness", env=full)
+                # The objects are kept before linking; a failed final link (the serde-family-b binary has no
+                # allocator symbols) leaves them complete, a failed compile leaves none.
+                if r.returncode and not list(out.glob(pattern)):
+                    raise SystemExit(packet + " build failed")
             return sorted(out.glob(pattern))
+    if packet in B4:
+        return b4_build(packet, out)
     raise SystemExit("unknown build " + packet)
 
 

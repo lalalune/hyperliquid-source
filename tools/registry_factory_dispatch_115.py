@@ -67,6 +67,13 @@ CTRL_TYPEINFO = (
 )
 CTRL_VTABLE_SLOTS = [0x5FEFB50, 0x5FEFCE0, 0x5FEFC20, 0x5FEFCF0, 0x5FEFC40]
 CTRL_SIZE = 0x18
+# The twin instantiation has its own _Sp_counted_ptr vtable:
+# 0x5ffb388 lea 0x64d01c0, 0x5ffb396 add $0x10, 0x5ffb39a store.
+TWIN_CTRL_VTABLE = 0x64D01D0
+CTRL_VTABLE_BY_TYPE = {
+    TYPE_BLOCK_CIPHER: CTRL_VTABLE,              # 0x5ffa131..0x5ffa143
+    TYPE_ENCRYPTION_PROVIDER: TWIN_CTRL_VTABLE,  # 0x5ffb388..0x5ffb39a
+}
 
 # std::function manager ops, as observed in 0x5fefa50/0x5fefa80/0x5fefab0
 # (pinned by the RegisterEncryptionBuiltins packet): op 0 stores the
@@ -210,11 +217,13 @@ def manager_op(manager, dest, src, op):
 class ControlBlock:
     """The 0x18-byte non-inplace shared_ptr control block (0x5ffa106).
 
-    +0x00 vtable 0x64d0198, +0x08 counts (1, 1), +0x10 object pointer.
+    +0x00 vtable (0x64d0198 for BlockCipher, 0x64d01d0 for the
+    EncryptionProvider twin at 0x5ffb35c), +0x08 counts (1, 1),
+    +0x10 object pointer.
     """
 
-    def __init__(self, obj):
-        self.vtable = CTRL_VTABLE
+    def __init__(self, obj, vtable=CTRL_VTABLE):
+        self.vtable = vtable
         self.use_count = 1
         self.weak_count = 1
         self.object = obj
@@ -453,7 +462,8 @@ def dispatch(registry, name, out_slot, invokers,
                            "Cannot make a shared " + type_name
                            + " from unguarded one ", name)),
                 out_slot)
-    control = ControlBlock(raw_slot[0])
+    control = ControlBlock(raw_slot[0],
+                           CTRL_VTABLE_BY_TYPE.get(type_name, CTRL_VTABLE))
     out_slot.store(raw_slot[0], control)
     return Status(K_OK), out_slot
 

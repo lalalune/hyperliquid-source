@@ -344,8 +344,8 @@ def main():
     owner = model.Owner(fields, already_built=False, old_cache=None)
     trace, new_cache = model.construct_fragmented_range_tombstones(
         owner, lambda it2: model.TombstoneCache(), {})
-    if trace != ["build_iterator", "build_cache", "install_cache",
-                 "destroy_iterator", "free_scratch"]:
+    if trace != ["build_iterator", "build_cache", "destroy_iterator",
+                 "free_scratch", "install_cache"]:
         fail("model host rebuild trace mismatch")
     if "MemTable" not in json.dumps(records):
         fail("catalogue attribution missing from records.json")
