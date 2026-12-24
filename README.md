@@ -85,11 +85,11 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 704 of 741 | 832 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 694 of 718 | 1,145 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 596 of 631 | 1,214 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **83%** | 2,368 of 2,426 | 1,264 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **83%** | 2,372 of 2,424 | 1,263 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **83%** | 243 of 252 | 169 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 950 of 1,024 | 921 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,614 of 1,729 | 2,584 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **73%** | 612 of 676 | 442 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **73%** | 613 of 676 | 442 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 575 of 671 | 930 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,133 of 1,384 | 3,201 KB |
