@@ -37,3 +37,22 @@ pub fn release_abc(a: std::sync::Arc<A>, b: std::sync::Arc<B>, c: std::sync::Arc
     drop((a, b, c));
     n
 }
+
+/// Stand-ins for the engine struct probe (src/bin/eng.rs): a lock-order record whose Drop impl stays in this crate,
+/// and the Arc payload of the first tail variant.
+pub struct Lk(pub std::num::NonZeroU64, pub [u64; 4]);
+extern "C" {
+    fn lock_forget(p: *mut Lk);
+}
+impl Drop for Lk {
+    #[inline(never)]
+    fn drop(&mut self) {
+        unsafe { lock_forget(self) }
+    }
+}
+pub struct Gr(pub Vec<u8>, pub [u64; 3]);
+pub fn release_gr(a: std::sync::Arc<Gr>, l: Lk) -> usize {
+    let n = a.0.len() + l.1[0] as usize;
+    drop((a, l));
+    n
+}

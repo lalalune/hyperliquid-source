@@ -6,6 +6,7 @@
  "binaries": [
   "cons",
   "deq",
+  "eng",
   "fut",
   "kv",
   "result",
@@ -14,16 +15,16 @@
   "tables"
  ],
  "summary": {
-  "windows": 11,
-  "bytes": 3772,
-  "raw_equal_bytes": 3306,
+  "windows": 15,
+  "bytes": 5208,
+  "raw_equal_bytes": 4505,
   "every_reference_equal": {
    "windows": 0,
    "bytes": 0
   },
   "some_callee_not_reproduced": {
-   "windows": 11,
-   "bytes": 3772
+   "windows": 15,
+   "bytes": 5208
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -633,10 +634,447 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2aa2510",
+   "start": 44705040,
+   "end": 44705413,
+   "source_offset": 1313,
+   "source_body_sha256": "f4d17680d68fea1e0751411949abdf0078ea40d32155002e76ddbe237fe13012",
+   "target_body_sha256": "a61af82c6e7c79ed3243a7478acefb941a9b72eeedd9ccd0043f29ae893d1cbc",
+   "raw_equal_bytes": 311,
+   "label": "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = Option<(Arc<_>, Vec<u8>)> (layout stand-ins; harness/src/bin/eng.rs)",
+   "dependency": null,
+   "binary": "eng",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 79,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 113,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 270,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 291,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 52,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0466b156a204da4bE",
+     "field_target": 105798624
+    },
+    {
+     "offset": 79,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 100,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 113,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 125,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 137,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 240,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 270,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 291,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 304,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 331,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 343,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 355,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<A97>>",
+     "symbol": "",
+     "field_target": 44859584
+    },
+    {
+     "offset": 363,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 369,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-2aa5eb0",
+   "start": 44719792,
+   "end": 44720137,
+   "source_offset": 1686,
+   "source_body_sha256": "c7496b8f701f6a3bc635eb649d891aa3a12611c2654abf16509e818ff8f24d2a",
+   "target_body_sha256": "2deb0723ab30fbddc879f255b4aad0b90d04785476746bdb5980e67098716fb3",
+   "raw_equal_bytes": 288,
+   "label": "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = (Vec<u8>, Vec<u32>, 56 B, Option<anyhow-style thin error>) (layout stand-ins; harness/src/bin/eng.rs)",
+   "dependency": null,
+   "binary": "eng",
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 124,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 335,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 30,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 61,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 99,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 112,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 124,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 136,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 220,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 239,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 263,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 276,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 303,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 315,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 44642720
+    },
+    {
+     "offset": 327,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<A97>>",
+     "symbol": "",
+     "field_target": 44859584
+    },
+    {
+     "offset": 335,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 341,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2abfeb0",
    "start": 44826288,
    "end": 44826663,
-   "source_offset": 1313,
+   "source_offset": 2031,
    "source_body_sha256": "78e9893bfebfcf4d111331f631bb7a8adc37916bd0ac3f8f79999cb12a1d58df",
    "target_body_sha256": "3c9e01f211d211be12678368d0e94d2b710dd2ac5255fddbe1bc92a799f825a9",
    "raw_equal_bytes": 345,
@@ -757,7 +1195,7 @@
    "id": "node115-p04-drop-2ac4d80",
    "start": 44846464,
    "end": 44846609,
-   "source_offset": 1688,
+   "source_offset": 2406,
    "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
    "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
    "raw_equal_bytes": 123,
@@ -852,7 +1290,7 @@
    "id": "node115-p04-drop-2ac4e20",
    "start": 44846624,
    "end": 44847079,
-   "source_offset": 1833,
+   "source_offset": 2551,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
    "raw_equal_bytes": 387,
@@ -1455,10 +1893,447 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2c8e280",
+   "start": 46719616,
+   "end": 46719989,
+   "source_offset": 1313,
+   "source_body_sha256": "f4d17680d68fea1e0751411949abdf0078ea40d32155002e76ddbe237fe13012",
+   "target_body_sha256": "f04378fff6cbfdb852be60e05ef411c94b1b0d4a50eb9be1e82be87a50808523",
+   "raw_equal_bytes": 312,
+   "label": "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = Option<(Arc<_>, Vec<u8>)> (layout stand-ins; harness/src/bin/eng.rs)",
+   "dependency": null,
+   "binary": "eng",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 79,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 113,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 270,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 291,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 52,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0466b156a204da4bE",
+     "field_target": 105798624
+    },
+    {
+     "offset": 79,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 100,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 113,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 125,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 137,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 240,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 270,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 291,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 304,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 331,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 343,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 355,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<A97>>",
+     "symbol": "",
+     "field_target": 46837488
+    },
+    {
+     "offset": 363,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 369,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-2c90c60",
+   "start": 46730336,
+   "end": 46730681,
+   "source_offset": 1686,
+   "source_body_sha256": "c7496b8f701f6a3bc635eb649d891aa3a12611c2654abf16509e818ff8f24d2a",
+   "target_body_sha256": "08fc24f7dfc2093e1428bd67e057ec318fe3111cbe3af58263d49ddffaec250f",
+   "raw_equal_bytes": 288,
+   "label": "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = (Vec<u8>, Vec<u32>, 56 B, Option<anyhow-style thin error>) (layout stand-ins; harness/src/bin/eng.rs)",
+   "dependency": null,
+   "binary": "eng",
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 124,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 335,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 30,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 61,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 99,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 112,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 124,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 136,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 220,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 239,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 263,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 276,
+     "outcome": "differs",
+     "detail": "callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11",
+     "symbol": "_ZN48_$LT$up..Lk$u20$as$u20$core..ops..drop..Drop$GT$4drop17he9b1206b56f44defE",
+     "field_target": 105779336
+    },
+    {
+     "offset": 303,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 315,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297",
+     "symbol": "",
+     "field_target": 46670064
+    },
+    {
+     "offset": 327,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<A97>>",
+     "symbol": "",
+     "field_target": 46837488
+    },
+    {
+     "offset": 335,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 341,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 2288,
+   "source_offset": 3006,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -1501,7 +2376,7 @@
    "id": "node115-p04-drop-2ca8240",
    "start": 46826048,
    "end": 46826503,
-   "source_offset": 1833,
+   "source_offset": 2551,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
    "raw_equal_bytes": 387,
