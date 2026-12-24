@@ -98,6 +98,19 @@ def _field(record, name):
     return record[name]
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width the distinct sum 0x5f91010 compares
+    # element keys at (cmp at 0x5f910f4) and wraps its total at: rebound
+    # or deleted, keys differing only above the rebound width merged
+    # into one distinct key and the getter stored a total wrapped at the
+    # wrong width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def distinct_sum(head):
     """Distinct-key sum 0x5f91010: first-occurrence sum over a cycle.
 
@@ -106,6 +119,7 @@ def distinct_sum(head):
     the + 0x10 value of every element whose + 0x08 key has not been
     seen before, wrapping at 64 bits.
     """
+    _pinned_constants()
     seen = set()
     total = 0
     for node in _exact_list(_field(_exact_dict(head, "head"), "chain"), "chain"):
@@ -178,6 +192,7 @@ def distinct_sum_getter(outer, out):
     # the getter would still return 1, and an empty list would
     # only fail after the sum had run) -- the sibling group-sum
     # getter at 0x5eeb670 refuses exactly this aliasing.
+    _pinned_constants()
     if type(out) is not list:
         raise ValueError("out must be an exact list")
     if len(out) != 1:
