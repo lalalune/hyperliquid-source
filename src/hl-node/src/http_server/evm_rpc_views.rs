@@ -25,7 +25,7 @@ use evm_rpc::handlers::{
 };
 use evm_rpc::{
     BlockIdText, FeeHistoryRange, FeeHistoryResult, JSONRPC_INTERNAL_ERROR, JsonVal, LogAdmission,
-    MSG_INTERNAL_ERROR, NumberSelector, RpcLog, decode_raw_tx_hex, format_log_json,
+    MSG_INTERNAL_ERROR, NumberSelector, RpcLog, decode_raw_tx_hex, format_log_json, logs_bloom,
     parse_block_id_text, parse_number_text,
 };
 use global_constants::ChainName;
@@ -920,8 +920,31 @@ pub(super) fn format_block_json(block: &StoredEvmBlock, full_txs: bool) -> Strin
         s.push(']');
         s
     };
+    // Block logsBloom is the OR of the receipts' blooms (the same bloom
+    // folded into the block hash at execution); empty blocks get zero bloom.
+    let block_logs: Vec<RpcLog> = block
+        .receipts
+        .iter()
+        .flat_map(|r| r.logs.iter())
+        .map(|log| RpcLog {
+            block_number: block.number,
+            block_hash: block.hash,
+            tx_hash: None,
+            tx_index: 0,
+            log_index: 0,
+            address: log.address,
+            topics: log.topics.clone(),
+            data: log.data.clone(),
+            block_timestamp: None,
+            removed: false,
+        })
+        .collect();
+    let bloom_hex: String = logs_bloom(&block_logs)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
     format!(
-        r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}","uncles":[],"transactions":{}}}"#,
+        r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}","logsBloom":"0x{bloom_hex}","uncles":[],"transactions":{}}}"#,
         block.number,
         format_hex_32(&block.hash),
         format_hex_32(&block.parent_hash),
