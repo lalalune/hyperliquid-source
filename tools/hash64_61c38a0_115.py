@@ -140,6 +140,36 @@ def _avalanche(x):
     return x & MASK
 
 
+def _pinned(name, expected):
+    # PRIME64_1, PRIME64_2, PRIME64_3 and PRIME32_1 are the multipliers
+    # body 0x61c38a0 mixes its length bands and avalanche with,
+    # LEN0_RESULT the 0x5342c3010fe1dd04 empty-input digest, SECRET the
+    # 192-byte .rodata table its stripes read, and MASK/MASK32 the qword
+    # and dword widths lanes wrap at: rebound or deleted, another
+    # multiplier, result or table passed as the recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('PRIME64_1', 0x9e3779b185ebca87)
+    _pinned('PRIME64_2', 0xc2b2ae3d27d4eb4f)
+    _pinned('PRIME64_3', 0x165667b19e3779f9)
+    _pinned('PRIME32_1', 0x9e3779b1)
+    _pinned('LEN0_RESULT', 0x5342c3010fe1dd04)
+    _pinned('SECRET', bytes.fromhex(
+            'b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db'
+            '7240a4a4b7b3671fcb79e64eccc0e578825ad07dccff7221'
+            'b8084674f743248ee03590e6813a264c3c2852bb91c300cb'
+            '88d0658b1b532ea371644897a20df94e3819ef46a9deacd8'
+            'a8fa763fe39c343ff9dcbbc7c70b4f1d8a51e04bcdb45931'
+            'c89f7ec9d9787364eac5ac8334d3ebc3c581a0fffa1363eb'
+            '170ddd51b7f0da49d316552629d4689e2b16be587d47a1fc'
+            '8ff8b8d17ad031ce45cb3a8f95160428afd7fbcabb4b407e'))
+
 def delegation_target(length):
     """The tail-jump exit for lengths this body does not finish.
 
@@ -152,6 +182,7 @@ def delegation_target(length):
     # The length arrives in rsi: read it as an exact qword, so a
     # wide spelling wraps (2**64 + 129 delegates like 129) and a
     # bool/float length cannot alias a native size_t.
+    _pinned_constants()
     _require_fields('MASK')
     if type(length) is not int:
         raise ValueError("length must be an exact integer")
@@ -165,6 +196,7 @@ def delegation_target(length):
 
 def hash64(data):
     """Hash `data` (0..128 bytes) with the body at 0x61c38a0."""
+    _pinned_constants()
     _require_fields('LEN0_RESULT', 'MASK', 'MASK32', 'PRIME32_1', 'PRIME64_1', 'PRIME64_2', '_avalanche', '_fold', '_pair', '_rd32', '_rd64', '_sq')
     if (type(data) is not bytes and type(data) is not bytearray
             and type(data) is not memoryview):
