@@ -257,5 +257,58 @@ def main():
         raise SystemExit(1)
 
 
+
+
+import unittest as _unittest_1445
+def _pinned_constants_refused_1445():
+    # MASK32 rebound moved the +0x70 dword width and its wrap, MASK64
+    # rebound moved the lookup qword zero test; either name deleted
+    # crashed raw.
+    import incrementer_115 as mod
+    names = ('MASK32', 'MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.increment_field70({0x70: 41})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK32 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK32 = saved['MASK32']
+        del mod.MASK32
+        try:
+            refused()
+        finally:
+            mod.MASK32 = saved['MASK32']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    obj = {0x70: 41}
+    assert mod.increment_field70(obj) == 42
+    assert obj[0x70] == 42
+    wrap = {0x70: 0xFFFFFFFF}
+    assert mod.increment_field70(wrap) == 0
+    assert wrap[0x70] == 0
+    taken = {0x70: 41}
+    assert mod.site_disposition(taken, 1) is None
+    assert taken[0x70] == 41
+    assert mod.site_disposition({0x70: 41}, 0) == 42
+
+
+class PinnedConstantsRefused1445(_unittest_1445.TestCase):
+    def test_pinned_constants_refused_1445(self):
+        _pinned_constants_refused_1445()
+
 if __name__ == "__main__":
     main()
