@@ -270,6 +270,8 @@ eq((code, value), (0, 1000), "unfrozen recurses to the wrapped clock")
 fn = ThunkFunction(0x5FCC5D0, 0x5FCD5B0)
 eq(manager_dispatch(0x5FCC5D0, fn, 0x64CD9D0, 0), 0, "op 0 returns 0")
 eq(fn.storage, 0x64CD9D0, "op 0 installs the vtable at the storage")
+eq(manager_dispatch(0x5FCC600, fn, 0xDEAD, 0), 0, "op 0 ignores src and uses thunk vtable")
+eq(fn.storage, 0x64CD9E0, "op 0 installs CompositeEnv thunk vtable 0x64cd9e0")
 eq(manager_dispatch(0x5FCC5D0, fn, 0x5FCD5B0, 1), 0, "op 1 returns 0")
 eq(fn.storage, 0x5FCD5B0, "op 1 stores rsi at the storage")
 fn2 = ThunkFunction(0x5FCC600, 0x5FCF450)
@@ -319,6 +321,15 @@ events = node.dtor_d2()
 eq(events, ["manager-op3", "entry-d0"], "node D2 events in order")
 check(node.function is None, "node D2 clears the function")
 check(node.entry is None, "node D2 clears the entry")
+# Second D2 on null entry skips entry-d0 (0x5fcc731: test %rdi,%rdi; je 0x5fcc740)
+# and installs NODE_VTABLE (0x5fcc704..0x5fcc713).
+node.vtable = 0
+eq(node.dtor_d2(), [], "node D2 with null entry skips entry-d0")
+eq(node.vtable, NODE_VTABLE, "node D2 installs NODE_VTABLE")
+# 32-bit dword wrap on use=0 does not dispose (0x5d3508a..0x5d35093).
+cb_wrap = ControlBlock(use=0, weak=1)
+eq(SharedPtr(object(), cb_wrap).release(), [], "use=0 wraps to 0xffffffff without dispose")
+eq(cb_wrap.use, 0xFFFFFFFF, "32-bit use wrap on release")
 
 # --- invokers and factory ---------------------------------------------------------
 
