@@ -49,6 +49,23 @@ def _signed64(value):
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
+def _pinned(name, expected):
+    # MAGIC is the modular inverse of 7 scaled_count multiplies the
+    # qword span by, ENTRY_BYTES/QWORDS_PER_ENTRY the 56-byte table
+    # entry geometry bucket_index and entry_address project over, and
+    # MASK64 the qword width: rebound or deleted, another scale or entry
+    # geometry passed as the recorded 0x5f099b0 hash-bucket projection.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MAGIC', 0x6db6db6db6db6db7)
+    _pinned('ENTRY_BYTES', 0x38)
+    _pinned('QWORDS_PER_ENTRY', 0x7)
+
 def scaled_count(span_bytes):
     """The window's scaled count for a table span in bytes.
 
@@ -56,6 +73,7 @@ def scaled_count(span_bytes):
     64-bit difference, shifted arithmetically by 3, then multiplied
     by MAGIC with only the low 64 bits kept.
     """
+    _pinned_constants()
     units = _signed64(span_bytes) >> 3
     return (units * MAGIC) & MASK64
 
@@ -68,6 +86,7 @@ def limb_high_product(hash_value, scaled):
     crossed and carried the same way). Used by the tests to prove
     the transcription equals the closed form.
     """
+    _pinned_constants()
     hash_value = _exact(hash_value, "hash value") & MASK64
     scaled = _exact(scaled, "scaled count") & MASK64
     h_lo = hash_value & 0xFFFFFFFF
@@ -110,12 +129,14 @@ def _checked_span(span_bytes):
 
 def bucket_index(hash_value, span_bytes):
     """Bucket for a hash value over a table span in bytes."""
+    _pinned_constants()
     return limb_high_product(_exact(hash_value, "hash value") & MASK64,
                              scaled_count(_checked_span(span_bytes)))
 
 
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
+    _pinned_constants()
     base = _exact(base, "base") & MASK64
     return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
 
@@ -128,6 +149,7 @@ def project(host_base, host_end, key, hash_fn):
     hash_fn the hash callee (key bytes -> unsigned 64-bit value).
     Returns the entry address the window returns.
     """
+    _pinned_constants()
     if type(key) is not bytes:
         # The key is the slice at record +0x00/+0x08: a list of
         # byte values (or a bytearray/str spelling) is not that
