@@ -402,7 +402,9 @@ def lookup(registry, name, type_name=TYPE_BLOCK_CIPHER):
 
     Walks the libraries vector backwards under the registry mutex
     (+0x98); per library locks its mutex and queries its map for the type
-    name; the first candidate whose Matches(name) holds wins. On
+    name; the first candidate whose Matches(name) holds wins. If its
+    manager is null the record stays empty and the walk goes on with
+    the next library, not the next candidate. On
     exhaustion recurses into the parent registry (+0x60); with no parent
     the out record is zeroed (None).
     """
@@ -414,7 +416,16 @@ def lookup(registry, name, type_name=TYPE_BLOCK_CIPHER):
                 continue
             for candidate in candidates:
                 if candidate.matches(name):
-                    return _field(candidate, "record").clone()
+                    record = _field(candidate, "record")
+                    manager = _field(record, "manager")
+                    if manager is None or (
+                            type(manager) is int
+                            and manager & 0xFFFFFFFFFFFFFFFF == 0):
+                        # 0x5ff9db7/0x5ff9dba skip the clone, then
+                        # 0x5ff9de1 finds the record empty and
+                        # 0x5ff9def steps to the next library.
+                        break
+                    return record.clone()
         reg = _field(reg, "parent")
     return None
 
