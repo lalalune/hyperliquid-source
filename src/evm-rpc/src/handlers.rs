@@ -1004,18 +1004,62 @@ impl EvmRpcServer {
                 // 0x2a23cc9) and `pending` (0x6014b4 entry 4) reply null; latest, safe and
                 // finalized take the head, earliest 0, and the read of that height through
                 // 0x2a0bf50 (0x2a23d76) turns a missing block into -32603 (0x2a23ea8).
-                let Some(text) = blk_param.as_str() else {
-                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-                };
-                let selector = match parse_block_id_text(text)
-                    .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?
-                {
-                    BlockIdText::Hash(h) => match self.backend.hash_to_number.get(&h) {
-                        Some(&n) => crate::block_read::BlockSelector::Number(n),
-                        None => return Ok("null".to_string()),
-                    },
-                    BlockIdText::Number(sel) => crate::block_read::BlockSelector::from_number(sel)
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                // The BlockId reader 0x26e32c0 also takes an object (0x26e33b7): `blockHash`
+                // with an optional bool `requireCanonical`, or `blockNumber` alone. Repeated
+                // or mixed keys and any other key (0x26e3cec) are errors. The handler never
+                // reads the `requireCanonical` byte (state +0xb1): 0x2a23c63 passes only the
+                // 32 hash bytes from +0xb2 to the lookup.
+                let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+                let selector = match blk_param {
+                    JsonVal::Str(text) => {
+                        match parse_block_id_text(text).map_err(|_| invalid())? {
+                            BlockIdText::Hash(h) => match self.backend.hash_to_number.get(&h) {
+                                Some(&n) => crate::block_read::BlockSelector::Number(n),
+                                None => return Ok("null".to_string()),
+                            },
+                            BlockIdText::Number(sel) => {
+                                crate::block_read::BlockSelector::from_number(sel)
+                                    .ok_or_else(invalid)?
+                            }
+                        }
+                    }
+                    JsonVal::Object(fields) => {
+                        let mut block_hash = None;
+                        let mut block_number = None;
+                        let mut require_canonical = None;
+                        for (name, value) in fields {
+                            let slot = match name.as_str() {
+                                "blockHash" => &mut block_hash,
+                                "blockNumber" => &mut block_number,
+                                "requireCanonical" => &mut require_canonical,
+                                _ => return Err(invalid()),
+                            };
+                            if slot.replace(value).is_some() {
+                                return Err(invalid());
+                            }
+                        }
+                        match (block_hash, block_number, require_canonical) {
+                            (Some(hash), None, require) => {
+                                if require.is_some_and(|value| value.as_bool().is_none()) {
+                                    return Err(invalid());
+                                }
+                                // 0x26e3776 reads the hash through 0x298e150.
+                                let hash = parse_single_hash_param(Some(hash))?;
+                                let Some(&n) = self.backend.hash_to_number.get(&hash) else {
+                                    return Ok("null".to_string());
+                                };
+                                crate::block_read::BlockSelector::Number(n)
+                            }
+                            (None, Some(number), None) => {
+                                let text = number.as_str().ok_or_else(invalid)?;
+                                let sel = parse_number_text(text).map_err(|_| invalid())?;
+                                crate::block_read::BlockSelector::from_number(sel)
+                                    .ok_or_else(invalid)?
+                            }
+                            _ => return Err(invalid()),
+                        }
+                    }
+                    _ => return Err(invalid()),
                 };
                 let Some(blk) = self.backend.read_block_115(selector)? else {
                     return Ok("null".to_string());
