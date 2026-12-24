@@ -96,7 +96,133 @@ class Reject(Exception):
     pass
 
 
+def _pinned(name, expected):
+    # MASK is the u64 word width u64/grown clamp to, NAMES the
+    # Legacy/Eip2930/Eip1559/Eip4844/Eip7702 tx-type spellings with
+    # VARIANT_POOLS/CODEC_NAMES/CODEC_POOLS their rodata pools,
+    # ENVELOPES/VISITORS the signed-envelope serializer and visitor
+    # addresses, PAYLOAD_OFFSET/SIGNATURE_OFFSET the 0x10/0xe0 envelope
+    # field offsets, the IN/OUT/VEC/DATA/OWNED/STACK bases and
+    # RETURN/ERR sentinels, ERR_FILL/SIG_MARK/PAYLOAD_MARK/SIG_ERR/PAYLO
+    # AD_ERR/OK_WORD/BORROWED/CLOBBER the model words, JCC8/JCC32 the
+    # branch spellings, MUTATION_BYTES the mutation plan and SHA115 the
+    # node #115 identity: rebound or deleted, another name, offset or
+    # word passed as the recorded codec.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA115', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MASK', (1 << 64) - 1)
+    _pinned('NAMES', (b'Legacy', b'Eip2930', b'Eip1559', b'Eip4844', b'Eip7702'))
+    _pinned('VARIANT_POOLS', (105042024, 105424072, 105629232))
+    _pinned('CODEC_NAMES', {'tx_type': (b'Legacy', b'Eip2930', b'Eip1559', b'Eip4844', b'Eip7702')})
+    _pinned('CODEC_POOLS', {'tx_type': (105042024, 105424072, 105629232)})
+    _pinned('ENVELOPES', ((36922384, 1), (72293328, 2)))
+    _pinned('PAYLOAD_OFFSET', 0x10)
+    _pinned('SIGNATURE_OFFSET', 0xe0)
+    _pinned('VISITORS', ((36552944, 1, 'bytes', 'tagged', 'tx_type'),
+ (36553360, 1, 'str', 'tagged', 'tx_type'),
+ (36560416, 1, 'str', 'result', 'tx_type'),
+ (71587568, 2, 'bytes', 'tagged', 'tx_type'),
+ (71588000, 2, 'str', 'tagged', 'tx_type'),
+ (71588192, 2, 'str', 'result', 'tx_type'),
+ (95305232, 3, 'bytes', 'tagged', 'tx_type'),
+ (95305664, 3, 'str', 'tagged', 'tx_type')))
+    _pinned('IN_BASE', 0x10000000)
+    _pinned('OUT_BASE', 0x20000000)
+    _pinned('VEC_BASE', 0x30000000)
+    _pinned('DATA_BASE', 0x40000000)
+    _pinned('OWNED_BASE', 0x50000000)
+    _pinned('STACK_TOP', 0x7f000000)
+    _pinned('RETURN_SENTINEL', 0xdead0000)
+    _pinned('ERR_SENTINEL', 0xe770000000000001)
+    _pinned('ERR_FILL', (b'\xc0\xc1\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf'
+ b'\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf'))
+    _pinned('SIG_MARK', b'\xc1S')
+    _pinned('PAYLOAD_MARK', b'\xc1P')
+    _pinned('SIG_ERR', (8608349212741992449, 5859553999884210513, 5931894172722287186))
+    _pinned('PAYLOAD_ERR', (7378585039493136385, 6004234345560363859, 6076574518398440532))
+    _pinned('OK_WORD', 0x8000000000000004)
+    _pinned('BORROWED', 0x8000000000000000)
+    _pinned('CLOBBER', 0x5c5c5c5c5c5c5c5c)
+    _pinned('JCC8', {116: 'je',
+ 117: 'jne',
+ 114: 'jb',
+ 115: 'jae',
+ 118: 'jbe',
+ 119: 'ja',
+ 126: 'jle',
+ 127: 'jg',
+ 235: 'jmp'})
+    _pinned('JCC32', {3972: 'je',
+ 3973: 'jne',
+ 3970: 'jb',
+ 3971: 'jae',
+ 3974: 'jbe',
+ 3975: 'ja',
+ 3982: 'jle',
+ 3983: 'jg'})
+    _pinned('MUTATION_BYTES', (0,
+ 9,
+ 10,
+ 128,
+ 195,
+ 226,
+ 255,
+ 32,
+ 34,
+ 36,
+ 38,
+ 40,
+ 42,
+ 44,
+ 46,
+ 48,
+ 50,
+ 52,
+ 54,
+ 56,
+ 58,
+ 60,
+ 62,
+ 64,
+ 66,
+ 68,
+ 70,
+ 72,
+ 74,
+ 76,
+ 78,
+ 80,
+ 82,
+ 84,
+ 86,
+ 88,
+ 90,
+ 92,
+ 94,
+ 96,
+ 98,
+ 100,
+ 102,
+ 104,
+ 106,
+ 108,
+ 110,
+ 112,
+ 114,
+ 116,
+ 118,
+ 120,
+ 122,
+ 124,
+ 126))
+
 def u64(x):
+    _pinned_constants()
     if type(x) is not int:
         raise ValueError('u64 requires exact int value')
     return x & MASK
@@ -569,6 +695,7 @@ def grow_stub(machine, args):
 
 def grown(cap, length, additional):
     """Capacity after the modelled grow helper (any value >= length + additional works)."""
+    _pinned_constants()
     _check_vec(cap, length)
     _check_int("additional", additional, 0, MASK)
     return max(cap * 2, length + additional, 8)
@@ -576,6 +703,7 @@ def grown(cap, length, additional):
 
 def appended_cap(cap, length, mark):
     """Capacity after a stubbed inner serializer appended `mark`."""
+    _pinned_constants()
     _check_vec(cap, length)
     if type(mark) is not bytes:
         raise ValueError(f"mark out of domain: {mark!r}")
@@ -765,6 +893,7 @@ def recon_classify(text, names=NAMES):
 
 
 def lossy(text):
+    _pinned_constants()
     _check_text(text)
     try:
         text.decode('utf-8')
