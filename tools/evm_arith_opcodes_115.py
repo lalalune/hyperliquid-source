@@ -238,7 +238,30 @@ def exp_cost(exponent, per_byte):
     return ((exponent.bit_length() - 1) // 8 + 1) * per_byte
 
 
+def _pinned(name, expected):
+    # ARITY/GATE are the operand counts and spec gates of the arithmetic
+    # handlers (ISZERO unary, SHL/SHR/SAR spec>=5, CLZ spec>=13),
+    # R_OK/R_OOG/R_NOT_ACTIVATED/R_UNDERFLOW the result codes
+    # 0x00/0x20/0x2b/0x2c, and M64/M256 the gas and stack-word widths:
+    # rebound or deleted, a gated opcode ran before its fork, a unary
+    # opcode underflowed, or results wrapped at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ARITY', {8: 3, 9: 3, 21: 1, 25: 1, 30: 1})
+    _pinned('GATE', {27: 5, 28: 5, 29: 5, 30: 13})
+    _pinned('R_OK', 0x0)
+    _pinned('R_OOG', 0x20)
+    _pinned('R_NOT_ACTIVATED', 0x2b)
+    _pinned('R_UNDERFLOW', 0x2c)
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('M256', (1 << 256) - 1)
+
 def apply_op(op, st, spec, mut=frozenset()):
+    _pinned_constants()
     if type(op) is not int or type(st) is not list or type(spec) is not int or type(mut) is not frozenset:
         raise ValueError('apply_op requires exact int op/spec, list stack and frozenset mut')
     if not 0 <= spec <= 0xff or not 1 <= len(st) <= 3 or any(type(w) is not int or not 0 <= w <= M256 for w in st):
@@ -331,6 +354,7 @@ def apply_op(op, st, spec, mut=frozenset()):
 
 def model(c, mut=frozenset()):
     """Expected (result code, new stack length, replaced stack words {index: word}, gas)."""
+    _pinned_constants()
     op, spec, n, st, gas = c["op"], c["spec"], c["n"], c["stack"], c["gas"]
     if (type(op) is not int or not 0 <= op <= 0xff or type(spec) is not int or not 0 <= spec <= 0xff
             or type(n) is not int or type(st) is not list or len(st) != n
