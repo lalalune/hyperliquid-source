@@ -493,5 +493,74 @@ class Surrogate0845Test(unittest.TestCase):
         _files = tool.render(_result)
         self.assertIn("evidence.json", _files)
         self.assertIn('"cases": 0', _files["measure.json"])
+
+def _pinned_constants_refused_1245():
+    # CAP rebound admitted over-cap orders, TAG_* rebound relabeled
+    # outcomes, SCALE/VOTE_* rebound moved payload and vote band,
+    # gate/find/slot addresses rebound attested other bodies, layout
+    # offsets rebound read other metadata fields, MASK rebound truncated
+    # f64 patterns, SHA256 rebound moved the identity; any name deleted
+    # crashed raw or passed unchecked.
+    import order_band_gates_115 as mod
+    names = ('SHA256', 'MASK', 'SIGN', 'STACK_MARK', 'STACK_TOP',
+             'STACK_SIZE', 'HEAP_BASE', 'HEAP_SIZE', 'RETURN_SENTINEL',
+             'POISON', 'STEP_LIMIT', 'MUTANT_STEP_LIMIT', 'GROUP1',
+             'SHIFTS', 'SPOT_GATE', 'PERP_GATE', 'GATE_SLOTS', 'HASH',
+             'FIND_FIRST', 'FIND_SECOND', 'SLOT_EXEMPT', 'SLOT_BOUNDS',
+             'BOUNDS_META', 'BOUNDS_INDEX', 'CONVERT_START', 'JOIN',
+             'TAG_TABLE', 'DISPLAY', 'TAG_OK', 'TAG_BAND', 'TAG_INVALID',
+             'TAG_LARGE', 'CAP', 'SCALE', 'VOTE_LOW', 'VOTE_HIGH',
+             'ABS_MASK', 'CONVERT_OPS', 'CONVERT_CONSTANTS',
+             'META_POINTER', 'META_COUNT', 'META_STRIDE', 'FIRST_TABLE',
+             'FIRST_ENTRIES', 'FIRST_COUNT', 'FIRST_HASHER',
+             'FIRST_STRIDE', 'SECOND_TABLE', 'SECOND_ENTRIES',
+             'SECOND_COUNT', 'SECOND_HASHER', 'SECOND_STRIDE',
+             'SECOND_VALUE', 'TREE_ROOT', 'TREE_HEIGHT', 'NODE_KEYS',
+             'NODE_LEN', 'NODE_EDGES', 'HEAP_USED', 'OUT', 'CONTEXT',
+             'META', 'NODES', 'FIRST_ROWS', 'SECOND_ROWS', 'BOUNDS_MARK',
+             'DECOY', 'USER_MARK', 'UNUSED_MARK', 'HASH_FIRST',
+             'HASH_SECOND', 'HASH_KEYS', 'TREES', 'FIRSTS', 'SECONDS',
+             'FIRST_INDEX', 'SECOND_INDEX')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.band_outcome(100, 100, 0.2)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.TREES = ()
+        try:
+            refused()
+        finally:
+            mod.TREES = saved['TREES']
+        del mod.TAG_OK
+        try:
+            refused()
+        finally:
+            mod.TAG_OK = saved['TAG_OK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.band_ratio(100, 100) == 0.0
+    assert mod.band_admits(100, 100, 0.2) is True
+    assert mod.band_outcome(100, 100, 0.2) == (418, None)
+    assert mod.cap_outcome(mod.CAP) == (418, None)
+    assert mod.cap_outcome(mod.CAP + 1) == (256, None)
+    assert mod.to_float(0x3FF0000000000000) == 1.0
+    assert mod.TAG_BAND == 99 and mod.SCALE == 100.0
+
+
+class PinnedConstantsRefused1245(unittest.TestCase):
+    def test_pinned_constants_refused_1245(self):
+        _pinned_constants_refused_1245()
+
 if __name__ == "__main__":
     unittest.main()
