@@ -65,6 +65,21 @@ def _signed32(value):
     return value - (1 << 32) if value >> 31 else value
 
 
+def _pinned(name, expected):
+    # MASK32 is the edx index width the 0x5ebd130 wrapper zero-tests and
+    # sign-extends for the selector, and MASK64 the qword width of the
+    # link add, the record fields and the inverted return: rebound or
+    # deleted, another index or record width passed as the recorded
+    # selector-inversion wrapper.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+
 def selector_inversion_wrapper(index, selector, link=None, source=None):
     """Return the wrapper's result for one call.
 
@@ -72,6 +87,7 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     source: (f20, f28, f40, f48) raw qwords. selector: oracle callable
     (selector_obj, index_signed32, rec1, rec2) -> 0 or 1.
     """
+    _pinned_constants()
     index32 = _exact_int(index, "index") & MASK32
     if index32 == 0:
         # Native fast path: return 1 before reading anything else.
