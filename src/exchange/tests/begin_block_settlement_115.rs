@@ -233,7 +233,7 @@ fn settlement_matches_the_target() {
         }
         residual += usize::from(total != 0);
     }
-    assert_eq!((up, down, residual), (26, 21, 8));
+    assert_eq!((up, down, residual), (27, 21, 5));
 }
 
 #[test]
@@ -263,4 +263,63 @@ fn edited_settlement_vectors_are_detected() {
         assert_ne!(edited, line);
         assert_eq!(failures(&edited).len(), 2, "{edited}");
     }
+}
+
+/// settle.py --dexes: two dexes in one begin_block. Head: name, rate map,
+/// time, dex count, then per dex (` | `) prices, active set, accounts,
+/// totals, touched; after `=>` per dex the records and the three fields.
+/// The target settles dex 0 then dex 1, each with the whole rate map.
+const DEXES: &str = include_str!("data/begin_block_settlement_dexes_115.tsv");
+
+/// The single-dex lines of each dex of a two-dex line.
+fn per_dex(line: &str) -> Vec<String> {
+    let (input, want) = line.split_once(" => ").unwrap();
+    let parts: Vec<&str> = input.split(" | ").collect();
+    let head: Vec<&str> = parts[0].split(' ').collect();
+    let outs: Vec<&str> = want.split(" | ").collect();
+    let n: usize = head[3].parse().unwrap();
+    assert_eq!((parts.len(), outs.len()), (n + 1, n), "{line}");
+    (0..n)
+        .map(|i| {
+            let d: Vec<&str> = parts[i + 1].split(' ').collect();
+            format!("{} {} {} {} {} {} {} {} => {}", head[0], head[1], d[0], head[2], d[1], d[2], d[3], d[4], outs[i])
+        })
+        .collect()
+}
+
+#[test]
+fn two_dexes_match_the_target() {
+    assert_eq!(DEXES.lines().count(), 4);
+    let mut users_on_both = 0;
+    for line in DEXES.lines() {
+        let dexes = per_dex(line);
+        let failed = failures(&(dexes.join("\n") + "\n"));
+        assert!(failed.is_empty(), "{}", failed.join("\n"));
+        // A user with positions on both dexes.
+        let holders: Vec<BTreeSet<String>> = dexes
+            .iter()
+            .map(|l| {
+                list(l.split(' ').nth(5).unwrap())
+                    .iter()
+                    .filter(|a| !a.ends_with(":-"))
+                    .map(|a| a.split(':').next().unwrap().to_owned())
+                    .collect()
+            })
+            .collect();
+        users_on_both += usize::from(!holders[0].is_disjoint(&holders[1]));
+    }
+    assert!(users_on_both >= 3);
+}
+
+#[test]
+fn edited_two_dex_vectors_are_detected() {
+    // A record payment of dex 1 one larger.
+    let line = DEXES.lines().next().unwrap();
+    let dex1 = line.split(" => ").nth(1).unwrap().split(" | ").nth(1).unwrap();
+    let rec = dex1.split(' ').next().unwrap().split(',').next().unwrap();
+    let mut p: Vec<String> = rec.split(':').map(str::to_owned).collect();
+    p[1] = (p[1].parse::<i64>().unwrap() + 1).to_string();
+    let edited = line.replacen(rec, &p.join(":"), 1);
+    assert_ne!(edited, line);
+    assert_eq!(failures(&(per_dex(&edited).join("\n") + "\n")).len(), 2);
 }
