@@ -690,8 +690,10 @@ fn handle_info_request(
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
         // A token has a full name, a contract, a fee share and a canonical flag, which the
-        // engine does not store. Debug details are another, unknown layout.
-        InfoRequest::SpotMeta { include_debug_details: false } if eng.spot_tokens().is_empty() => {
+        // engine does not store. Debug details are another, unknown layout. With no
+        // tokens there is no per-token debug detail to load either, so
+        // `includeDebugDetails` does not change the empty reply.
+        InfoRequest::SpotMeta { .. } if eng.spot_tokens().is_empty() => {
             let mut out = Vec::new();
             SpotMetadata::default().write_json(&mut out).expect("writing to memory");
             String::from_utf8(out).expect("the writer emits UTF-8")
@@ -1089,7 +1091,7 @@ fn evm_result(
                 return Ok("null".to_string());
             };
             if let Some(block) = eng.evm_block_at(height) {
-                evm_rpc_views::format_block_json(block, full_txs)
+                block.json(full_txs)
             } else {
                 return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
             }
@@ -1097,7 +1099,7 @@ fn evm_result(
         "eth_getBlockByHash" => {
             let (hash, full_txs) = evm_rpc_views::parse_block_by_hash(params)?;
             match eng.evm_block_by_hash(&hash) {
-                Some(block) => evm_rpc_views::format_block_json(block, full_txs),
+                Some(block) => block.json(full_txs),
                 None => "null".to_string(),
             }
         }
@@ -1120,10 +1122,10 @@ fn evm_result(
         }
         "eth_getTransactionByHash" => {
             let hash = evm_rpc_views::parse_single_hash(params)?;
-            match eng.evm_tx_by_hash(&hash) {
-                Some((block, tx_index, tx)) => evm_rpc_views::format_tx_json(block, tx_index, tx),
-                None => "null".to_string(),
-            }
+            let found = eng.evm_tx_by_hash(&hash);
+            found
+                .and_then(|(block, tx_index, _)| block.transaction_json(tx_index))
+                .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockNumberAndIndex" => {
             let (selector, tx_index) = evm_rpc_views::parse_tx_by_number_and_index(params)?;
@@ -1133,19 +1135,14 @@ fn evm_result(
             let Some(block) = eng.evm_block_at(height) else {
                 return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
             };
-            match block.transactions.get(tx_index) {
-                Some(tx) => evm_rpc_views::format_tx_json(block, tx_index, tx),
-                None => "null".to_string(),
-            }
+            block.transaction_json(tx_index).unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockHashAndIndex" => {
             let (hash, tx_index) = evm_rpc_views::parse_tx_by_hash_and_index(params)?;
-            match eng.evm_block_by_hash(&hash).and_then(|block| {
-                block.transactions.get(tx_index).map(|tx| (block, tx))
-            }) {
-                Some((block, tx)) => evm_rpc_views::format_tx_json(block, tx_index, tx),
-                None => "null".to_string(),
-            }
+            let block = eng.evm_block_by_hash(&hash);
+            block
+                .and_then(|block| block.transaction_json(tx_index))
+                .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionReceipt" => {
             let hash = evm_rpc_views::parse_single_hash(params)?;
@@ -1264,14 +1261,14 @@ fn evm_result(
                 return Ok("null".to_string());
             };
             match eng.evm_block_at(height) {
-                Some(block) => evm_rpc_views::format_system_transactions_json(block),
+                Some(block) => block.system_transactions_json(),
                 None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
             }
         }
         "eth_getSystemTxsByBlockHash" => {
             let hash = evm_rpc_views::parse_single_hash(params)?;
             match eng.evm_block_by_hash(&hash) {
-                Some(block) => evm_rpc_views::format_system_transactions_json(block),
+                Some(block) => block.system_transactions_json(),
                 None => "null".to_string(),
             }
         }
@@ -1792,6 +1789,20 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// Whether `whole` has every value of `part`.
+    fn contains_fields(whole: &serde_json::Value, part: &serde_json::Value) -> bool {
+        use serde_json::Value::{Array, Object};
+        match (whole, part) {
+            (Object(whole), Object(part)) => {
+                part.iter().all(|(key, value)| whole.get(key).is_some_and(|found| contains_fields(found, value)))
+            }
+            (Array(whole), Array(part)) => {
+                whole.len() == part.len() && whole.iter().zip(part).all(|(a, b)| contains_fields(a, b))
+            }
+            _ => whole == part,
+        }
+    }
+
     #[test]
     fn evm_rpc_json_replies_match_evm_rpc_server_byte_for_byte() {
         use evm::{
@@ -1859,6 +1870,7 @@ mod tests {
             max_priority_fee_per_gas: U256::from_u64(75_000_000),
             access_list: Vec::new(),
             hash: [0x22; 32],
+            envelope: None,
         };
         engine
             .build_small_evm_block_and_apply_l1_effects(
@@ -1895,6 +1907,7 @@ mod tests {
             max_priority_fee_per_gas: U256::from_u64(60_000_000),
             access_list: Vec::new(),
             hash: [0x33; 32],
+            envelope: None,
         };
         engine
             .build_big_evm_block_and_apply_l1_effects(
@@ -1926,6 +1939,7 @@ mod tests {
                         input: Vec::new(),
                         dynamic_fee: None,
                         tx_type: 0,
+                        signing: Default::default(),
                     },
                     crate::evm_blocks::StoredEvmTx {
                         hash: [0xd2; 32],
@@ -1938,6 +1952,7 @@ mod tests {
                         input: vec![0xab, 0xcd],
                         dynamic_fee: None,
                         tx_type: 0,
+                        signing: Default::default(),
                     },
                 ],
             )
@@ -2067,6 +2082,13 @@ mod tests {
             let (hl_status, _, hl_body) = handle_evm_rpc(req.as_bytes(), &state);
             let (ref_status, ref_body) = reference.handle_http_body(req.as_bytes());
             assert_eq!(hl_status, ref_status, "status mismatch on {req}");
+            // The in-memory server shows fewer fields of blocks and transactions. The whole
+            // objects are compared with #115 in tests/evm_block_seal.rs.
+            if ["eth_getBlockBy", "eth_getTransactionBy", "eth_getSystemTxs"].iter().any(|m| req.contains(m)) {
+                let (whole, part) = (serde_json::from_str(&hl_body).unwrap(), serde_json::from_str(&ref_body).unwrap());
+                assert!(contains_fields(&whole, &part), "{req}: {hl_body} against {ref_body}");
+                continue;
+            }
             assert_eq!(hl_body, ref_body, "byte-for-byte JSON mismatch on {req}");
         }
 
@@ -2086,16 +2108,18 @@ mod spot_meta_tests {
         let engine = Arc::new(RwLock::new(
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
-        let (status, _, body) = handle_info_request(
-            &InfoRequest::SpotMeta { include_debug_details: false },
-            IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
-            &engine,
-            &VaultSummaries::default(),
-        );
+        for include_debug_details in [false, true] {
+            let (status, _, body) = handle_info_request(
+                &InfoRequest::SpotMeta { include_debug_details },
+                IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+                &engine,
+                &VaultSummaries::default(),
+            );
+            assert_eq!(status, 200, "includeDebugDetails={include_debug_details}");
+            assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
+        }
         drop(engine);
         std::fs::remove_dir_all(dir).unwrap();
-        assert_eq!(status, 200);
-        assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
     }
 
     #[test]

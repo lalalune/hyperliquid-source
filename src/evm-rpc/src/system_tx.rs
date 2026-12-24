@@ -396,16 +396,37 @@ pub fn resolve_system_tx_sender(row: &SystemTxWire, registry: &SpotTokenRegistry
 /// synthesized by `#115` `0x232e1c8..0x232e1eb` (`0x14324dc..0x143252c`).
 #[must_use]
 pub const fn legacy_zero_sig_v(chain_id: Option<u64>) -> u128 {
-    match chain_id {
-        Some(cid) => (cid as u128) * 2 + 35,
-        None => 27,
-    }
+    legacy_v(chain_id, false)
+}
+
+/// The `v` of a legacy transaction: 27 or 28, or by EIP-155 with a chain id.
+const fn legacy_v(chain_id: Option<u64>, y_parity: bool) -> u128 {
+    y_parity as u128
+        + match chain_id {
+            Some(cid) => (cid as u128) * 2 + 35,
+            None => 27,
+        }
+}
+
+/// The signature behind a transaction. The default is the all-zero one of system transactions.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct TxSignature {
+    pub y_parity: bool,
+    pub r: U256,
+    pub s: U256,
 }
 
 /// Compute the EIP-2718 / Legacy RLP-encoded bytes of `tx` with the all-zero signature
 /// `(r=0, s=0, odd_y_parity=false)` that `#115` `0x232dff0` passes to `0x176d6c0`.
 #[must_use]
 pub fn system_tx_rlp_signed_zero(tx: &TransactionWire) -> Vec<u8> {
+    signed_tx_encoding(tx, &TxSignature::default())
+}
+
+/// The EIP-2718 / Legacy RLP-encoded bytes of a signed transaction (`0x3ef37d0`), whose
+/// Keccak-256 is the transaction hash and which are a leaf of the transactions trie.
+#[must_use]
+pub fn signed_tx_encoding(tx: &TransactionWire, signature: &TxSignature) -> Vec<u8> {
     match tx {
         TransactionWire::Legacy(t) => {
             let mut payload = Vec::new();
@@ -415,9 +436,9 @@ pub fn system_tx_rlp_signed_zero(tx: &TransactionWire) -> Vec<u8> {
             rlp_encode_tx_kind(&mut payload, t.to);
             rlp_encode_u256(&mut payload, t.value);
             rlp_encode_bytes(&mut payload, &t.input);
-            rlp_encode_u128(&mut payload, legacy_zero_sig_v(t.chain_id));
-            rlp_encode_u64(&mut payload, 0); // r = 0
-            rlp_encode_u64(&mut payload, 0); // s = 0
+            rlp_encode_u128(&mut payload, legacy_v(t.chain_id, signature.y_parity));
+            rlp_encode_u256(&mut payload, signature.r);
+            rlp_encode_u256(&mut payload, signature.s);
             rlp_wrap_list(&payload)
         }
         TransactionWire::Eip2930(t) => {
@@ -430,9 +451,9 @@ pub fn system_tx_rlp_signed_zero(tx: &TransactionWire) -> Vec<u8> {
             rlp_encode_u256(&mut payload, t.value);
             rlp_encode_bytes(&mut payload, &t.input);
             rlp_encode_access_list(&mut payload, &t.access_list);
-            rlp_encode_u64(&mut payload, 0); // y_parity = false
-            rlp_encode_u64(&mut payload, 0); // r = 0
-            rlp_encode_u64(&mut payload, 0); // s = 0
+            rlp_encode_u8(&mut payload, u8::from(signature.y_parity));
+            rlp_encode_u256(&mut payload, signature.r);
+            rlp_encode_u256(&mut payload, signature.s);
             wrap_typed_envelope(0x01, &payload)
         }
         TransactionWire::Eip1559(t) => {
@@ -446,9 +467,9 @@ pub fn system_tx_rlp_signed_zero(tx: &TransactionWire) -> Vec<u8> {
             rlp_encode_u256(&mut payload, t.value);
             rlp_encode_bytes(&mut payload, &t.input);
             rlp_encode_access_list(&mut payload, &t.access_list);
-            rlp_encode_u64(&mut payload, 0); // y_parity = false
-            rlp_encode_u64(&mut payload, 0); // r = 0
-            rlp_encode_u64(&mut payload, 0); // s = 0
+            rlp_encode_u8(&mut payload, u8::from(signature.y_parity));
+            rlp_encode_u256(&mut payload, signature.r);
+            rlp_encode_u256(&mut payload, signature.s);
             wrap_typed_envelope(0x02, &payload)
         }
         TransactionWire::Eip4844(t) => {
@@ -464,9 +485,9 @@ pub fn system_tx_rlp_signed_zero(tx: &TransactionWire) -> Vec<u8> {
             rlp_encode_access_list(&mut payload, &t.access_list);
             rlp_encode_u128(&mut payload, t.max_fee_per_blob_gas);
             rlp_encode_hash_list(&mut payload, &t.blob_versioned_hashes);
-            rlp_encode_u64(&mut payload, 0); // y_parity = false
-            rlp_encode_u64(&mut payload, 0); // r = 0
-            rlp_encode_u64(&mut payload, 0); // s = 0
+            rlp_encode_u8(&mut payload, u8::from(signature.y_parity));
+            rlp_encode_u256(&mut payload, signature.r);
+            rlp_encode_u256(&mut payload, signature.s);
             wrap_typed_envelope(0x03, &payload)
         }
         TransactionWire::Eip7702(t) => {
@@ -481,9 +502,9 @@ pub fn system_tx_rlp_signed_zero(tx: &TransactionWire) -> Vec<u8> {
             rlp_encode_bytes(&mut payload, &t.input);
             rlp_encode_access_list(&mut payload, &t.access_list);
             rlp_encode_auth_list(&mut payload, &t.authorization_list);
-            rlp_encode_u64(&mut payload, 0); // y_parity = false
-            rlp_encode_u64(&mut payload, 0); // r = 0
-            rlp_encode_u64(&mut payload, 0); // s = 0
+            rlp_encode_u8(&mut payload, u8::from(signature.y_parity));
+            rlp_encode_u256(&mut payload, signature.r);
+            rlp_encode_u256(&mut payload, signature.s);
             wrap_typed_envelope(0x04, &payload)
         }
     }
@@ -598,7 +619,18 @@ where
 /// `0x22e0590` -> `0x299df00` -> `0x22d9da0`.
 #[must_use]
 pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
-    let mut out = String::with_capacity(384);
+    format_rpc_transaction_json(tx, &TxSignature::default(), None)
+}
+
+/// The same writer for a transaction of a block, which has a signature and shows the time of
+/// its block last (`0x299df00`).
+#[must_use]
+pub fn format_rpc_transaction_json(
+    tx: &RpcSystemTransaction,
+    signature: &TxSignature,
+    block_timestamp: Option<u64>,
+) -> String {
+    let mut out = String::with_capacity(512);
     out.push('{');
     match &tx.tx {
         TransactionWire::Legacy(t) => {
@@ -612,8 +644,9 @@ pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
             push_to_field(&mut out, t.to);
             push_hex_u256_field(&mut out, "value", t.value);
             push_bytes_field(&mut out, "input", &t.input);
-            out.push_str(r#","r":"0x0","s":"0x0""#);
-            push_hex_u128_field(&mut out, "v", legacy_zero_sig_v(t.chain_id));
+            push_hex_u256_field(&mut out, "r", signature.r);
+            push_hex_u256_field(&mut out, "s", signature.s);
+            push_hex_u128_field(&mut out, "v", legacy_v(t.chain_id, signature.y_parity));
         }
         TransactionWire::Eip2930(t) => {
             out.push_str(r#""type":"0x1""#);
@@ -625,7 +658,6 @@ pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
             push_hex_u256_field(&mut out, "value", t.value);
             push_access_list_field(&mut out, &t.access_list);
             push_bytes_field(&mut out, "input", &t.input);
-            out.push_str(r#","r":"0x0","s":"0x0","yParity":"0x0","v":"0x0""#);
         }
         TransactionWire::Eip1559(t) => {
             out.push_str(r#""type":"0x2""#);
@@ -638,7 +670,6 @@ pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
             push_hex_u256_field(&mut out, "value", t.value);
             push_access_list_field(&mut out, &t.access_list);
             push_bytes_field(&mut out, "input", &t.input);
-            out.push_str(r#","r":"0x0","s":"0x0","yParity":"0x0","v":"0x0""#);
         }
         TransactionWire::Eip4844(t) => {
             out.push_str(r#""type":"0x3""#);
@@ -653,7 +684,6 @@ pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
             push_blob_hashes_field(&mut out, &t.blob_versioned_hashes);
             push_hex_u128_field(&mut out, "maxFeePerBlobGas", t.max_fee_per_blob_gas);
             push_bytes_field(&mut out, "input", &t.input);
-            out.push_str(r#","r":"0x0","s":"0x0","yParity":"0x0","v":"0x0""#);
         }
         TransactionWire::Eip7702(t) => {
             out.push_str(r#""type":"0x4""#);
@@ -667,8 +697,14 @@ pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
             push_access_list_field(&mut out, &t.access_list);
             push_auth_list_field(&mut out, &t.authorization_list);
             push_bytes_field(&mut out, "input", &t.input);
-            out.push_str(r#","r":"0x0","s":"0x0","yParity":"0x0","v":"0x0""#);
         }
+    }
+
+    if tx.tx.tx_type() != 0 {
+        push_hex_u256_field(&mut out, "r", signature.r);
+        push_hex_u256_field(&mut out, "s", signature.s);
+        push_hex_u64_field(&mut out, "yParity", u64::from(signature.y_parity));
+        push_hex_u64_field(&mut out, "v", u64::from(signature.y_parity));
     }
 
     push_bytes_field(&mut out, "hash", &tx.hash);
@@ -684,6 +720,9 @@ pub fn format_rpc_system_transaction_json(tx: &RpcSystemTransaction) -> String {
         TransactionWire::Eip1559(_) | TransactionWire::Eip4844(_) | TransactionWire::Eip7702(_)
     ) {
         push_hex_u128_field(&mut out, "gasPrice", tx.effective_gas_price);
+    }
+    if let Some(timestamp) = block_timestamp {
+        push_hex_u64_field(&mut out, "blockTimestamp", timestamp);
     }
 
     out.push('}');
@@ -710,7 +749,7 @@ pub fn format_rpc_system_transactions_json(txs: &[RpcSystemTransaction]) -> Stri
 // Pure-Rust RLP encoding helpers (no external crates, #![forbid(unsafe_code)])
 // ---------------------------------------------------------------------------
 
-fn rlp_encode_length(out: &mut Vec<u8>, len: usize, offset: u8) {
+pub(crate) fn rlp_encode_length(out: &mut Vec<u8>, len: usize, offset: u8) {
     if len < 56 {
         out.push(offset + len as u8);
     } else {
@@ -722,7 +761,7 @@ fn rlp_encode_length(out: &mut Vec<u8>, len: usize, offset: u8) {
     }
 }
 
-fn rlp_encode_bytes(out: &mut Vec<u8>, data: &[u8]) {
+pub(crate) fn rlp_encode_bytes(out: &mut Vec<u8>, data: &[u8]) {
     if data.len() == 1 && data[0] < 0x80 {
         out.push(data[0]);
     } else {
@@ -738,7 +777,7 @@ fn rlp_encode_be_int(out: &mut Vec<u8>, be: &[u8]) {
     }
 }
 
-fn rlp_encode_u8(out: &mut Vec<u8>, value: u8) {
+pub(crate) fn rlp_encode_u8(out: &mut Vec<u8>, value: u8) {
     if value == 0 {
         out.push(0x80);
     } else {
@@ -746,7 +785,7 @@ fn rlp_encode_u8(out: &mut Vec<u8>, value: u8) {
     }
 }
 
-fn rlp_encode_u64(out: &mut Vec<u8>, value: u64) {
+pub(crate) fn rlp_encode_u64(out: &mut Vec<u8>, value: u64) {
     rlp_encode_be_int(out, &value.to_be_bytes());
 }
 
@@ -765,7 +804,7 @@ fn rlp_encode_tx_kind(out: &mut Vec<u8>, to: Option<[u8; 20]>) {
     }
 }
 
-fn rlp_wrap_list(payload: &[u8]) -> Vec<u8> {
+pub(crate) fn rlp_wrap_list(payload: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(payload.len() + 9);
     rlp_encode_length(&mut out, payload.len(), 0xc0);
     out.extend_from_slice(payload);

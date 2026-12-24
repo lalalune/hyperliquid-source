@@ -144,6 +144,11 @@ def manager(op, functor_ptr=None):
     no-op, returns 0 (the lambda is empty: nothing to copy or free).
     Returns (written_value_or_None, return_code).
     """
+    # 0x5fcc664 test %edx,%edx and 0x5fcc668 cmp $0x1,%edx: the op
+    # is a dword, so the bits above 31 select nothing.
+    if type(op) is not int:
+        raise ValueError("manager op must be an exact integer")
+    op &= 0xFFFFFFFF
     if op == 0:
         return TYPEINFO_OBJECT, 0
     if op == 1:

@@ -204,5 +204,54 @@ class DeletedFieldControls_pr15865(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+class ByteMulDivTests(unittest.TestCase):
+    # mul/div r/m8 are the odd width out: AX = AL * src, and
+    # AL = AX / src with AH = AX % src. RDX plays no part, unlike the
+    # DX:AX / EDX:EAX / RDX:RAX forms used at wider operand sizes.
+
+    def _run(self, mnemonic, size, rax, rbx, rdx=0xA5):
+        machine = _machine([
+            (0x1000, mnemonic, (('r', engine.RBX, size),), 0x1001),
+        ])
+        machine.setreg(engine.RAX, rax)
+        machine.setreg(engine.RBX, rbx)
+        machine.setreg(engine.RDX, rdx)
+        machine.run(0x1000, stop=(0x1001,))
+        return machine
+
+    def test_byte_mul_writes_ah_not_dl(self):
+        machine = self._run('mul', 1, 0xDEADBEEF00001234, 0x10)
+        self.assertEqual(machine.regs[engine.RAX], 0xDEADBEEF00000340)
+        self.assertEqual(machine.regs[engine.RDX], 0xA5)
+        self.assertTrue(machine.cf)
+        self.assertTrue(machine.of)
+
+    def test_byte_mul_small_clears_cf_of(self):
+        machine = self._run('mul', 1, 0x123403, 4)
+        self.assertEqual(machine.regs[engine.RAX], 0x12000C)
+        self.assertEqual(machine.regs[engine.RDX], 0xA5)
+        self.assertFalse(machine.cf)
+        self.assertFalse(machine.of)
+
+    def test_byte_div_reads_ax_and_writes_ah(self):
+        machine = self._run('div', 1, 0xDEADBEEF00000105, 16)
+        self.assertEqual(machine.regs[engine.RAX], 0xDEADBEEF00000510)
+        self.assertEqual(machine.regs[engine.RDX], 0xA5)
+
+    def test_byte_div_faults_raise(self):
+        with self.assertRaises(engine.Unmodelled):
+            self._run('div', 1, 0x0105, 0)
+        with self.assertRaises(engine.Unmodelled):
+            self._run('div', 1, 0x0100, 1)
+
+    def test_word_mul_div_still_use_dx_ax(self):
+        machine = self._run('mul', 2, 0x1234, 0x10, rdx=0)
+        self.assertEqual(machine.regs[engine.RAX] & 0xFFFF, 0x2340)
+        self.assertEqual(machine.regs[engine.RDX] & 0xFFFF, 0x1)
+        machine = self._run('div', 2, 5, 16, rdx=1)
+        self.assertEqual(machine.regs[engine.RAX] & 0xFFFF, 0x1000)
+        self.assertEqual(machine.regs[engine.RDX] & 0xFFFF, 5)
+
+
 if __name__ == '__main__':
     unittest.main()

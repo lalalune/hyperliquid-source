@@ -374,8 +374,15 @@ class Allocator:
             self.snap_remaining = snap_remaining
             self.snap_940 = snap_940
             self.snap_counter = snap_counter
-            bumped = shard_bump(shard.cursor, grow, size)
-            if bumped is None:
-                raise ValueError("grow block smaller than the allocation size")
-            result, shard.cursor, shard.remaining = bumped
+            # 0x5f11f4d..0x5f11f63 / 0x5f11fc0: grow-refill bump has no
+            # grow >= size guard; remaining wraps mod 2**64, aligned sizes
+            # carve from front and unaligned sizes carve from cursor + remaining.
+            new_remaining = (grow - size) & MASK64
+            shard.remaining = new_remaining
+            if size & 7 == 0:
+                result = block
+                shard.cursor = (block + size) & MASK64
+            else:
+                result = (block + new_remaining) & MASK64
+                shard.cursor = block
         return result

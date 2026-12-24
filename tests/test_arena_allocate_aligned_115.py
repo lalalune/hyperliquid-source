@@ -503,6 +503,25 @@ def test_install_block_must_hold_the_allocation():
     assert arena.remaining == 0x4000 - 0x100
 
 
+def test_errno_reading_is_exact_dword():
+    # 0x605d8c5: mov (%rax),%esi masks errno to 32-bit dword and refuses non-int spellings.
+    arena, calls = make_arena(cursor=0x2000, remaining=64, gate=4096,
+                              grow_result=0, errno_value=(1 << 32) | 12)
+    arena.allocate_aligned(16, 4096, "log")
+    assert ("build_string", 12) in calls, calls
+
+    for bad in (True, 12.0, "12"):
+        arena_bad, calls_bad = make_arena(cursor=0x2000, remaining=64, gate=4096,
+                                          grow_result=0, errno_value=bad)
+        try:
+            arena_bad.allocate_aligned(16, 4096, "log")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for errno=%r" % (bad,))
+        assert not any(c[0] in ("build_string", "report", "dispose") for c in calls_bad), calls_bad
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
