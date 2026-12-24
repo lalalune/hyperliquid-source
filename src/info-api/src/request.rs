@@ -416,13 +416,10 @@ fn scan_string_utf8(
     Ok(bytes)
 }
 
-/// Deepest container nesting a skipped field may use. The skipper is
-/// recursive, one stack frame per level, and the body is caller
-/// supplied: without a bound, a field nested hundreds of thousands of
-/// arrays deep overflows the stack and aborts the process instead of
-/// returning a syntax error. 128 matches serde_json's default
-/// recursion limit for the same job.
-const MAX_SKIP_JSON_DEPTH: usize = 128;
+/// #115 initializes a budget of 128 (0x2e45c13). Each open container
+/// decrements it before testing for zero (0x26f9161, 0x2632117, 0x2632458).
+/// Thus 127 containers can be open at once, including the request object.
+const MAX_OPEN_CONTAINERS: usize = 127;
 
 fn skip_json_value(
     input: &[u8],
@@ -442,7 +439,7 @@ fn skip_json_value(
             Ok(())
         }
         b'{' => {
-            if depth >= MAX_SKIP_JSON_DEPTH {
+            if depth >= MAX_OPEN_CONTAINERS {
                 return Err(syntax_err(input, *cursor, None));
             }
             *cursor += 1;
@@ -478,7 +475,7 @@ fn skip_json_value(
             }
         }
         b'[' => {
-            if depth >= MAX_SKIP_JSON_DEPTH {
+            if depth >= MAX_OPEN_CONTAINERS {
                 return Err(syntax_err(input, *cursor, None));
             }
             *cursor += 1;
@@ -528,6 +525,7 @@ fn valid_json_primitive(token: &[u8]) -> bool {
         return true;
     }
     let mut i = usize::from(token.first() == Some(&b'-'));
+    let start = i;
     // Integer part: a single zero, or a non-zero digit then digits.
     match token.get(i) {
         Some(b'0') => i += 1,
@@ -539,6 +537,7 @@ fn valid_json_primitive(token: &[u8]) -> bool {
         }
         _ => return false,
     }
+    let integer_digits = i - start;
     // Fraction part.
     if token.get(i) == Some(&b'.') {
         i += 1;
@@ -549,20 +548,64 @@ fn valid_json_primitive(token: &[u8]) -> bool {
             i += 1;
         }
     }
-    // Exponent part.
+    let mantissa = &token[start..i];
+    let mut exponent = 0i32;
     if matches!(token.get(i), Some(b'e' | b'E')) {
         i += 1;
+        let negative = token.get(i) == Some(&b'-');
         if matches!(token.get(i), Some(b'+' | b'-')) {
             i += 1;
         }
         if !token.get(i).is_some_and(u8::is_ascii_digit) {
             return false;
         }
-        while token.get(i).is_some_and(u8::is_ascii_digit) {
+        while let Some(&digit @ b'0'..=b'9') = token.get(i) {
+            exponent = exponent
+                .saturating_mul(10)
+                .saturating_add(i32::from(digit - b'0'));
             i += 1;
         }
+        if negative {
+            exponent = -exponent;
+        }
     }
-    i == token.len()
+    i == token.len() && finite_json_number(mantissa, integer_digits, exponent)
+}
+
+/// Ignored fields still pass through #115's number reader at 0x1d761f0.
+/// Keep the longest u64 prefix. Each discarded integer digit raises the
+/// scale, while only retained fractional digits lower it.
+fn finite_json_number(mantissa: &[u8], integer_digits: usize, exponent: i32) -> bool {
+    if integer_digits <= 308 && exponent <= 0 {
+        return true;
+    }
+    let mut prefix = 0u64;
+    let mut places = integer_digits as i64;
+    for &b in mantissa {
+        if b == b'.' {
+            continue;
+        }
+        let Some(next) = prefix
+            .checked_mul(10)
+            .and_then(|x| x.checked_add(u64::from(b - b'0')))
+        else {
+            break;
+        };
+        prefix = next;
+        places -= 1;
+    }
+
+    // At scale 288 even u64::MAX fits. From 289 through 308 the
+    // rounded product can overflow (0x1d768ff). Zero always fits.
+    const LARGE_POWERS: [f64; 20] = [
+        1e289, 1e290, 1e291, 1e292, 1e293, 1e294, 1e295, 1e296, 1e297, 1e298,
+        1e299, 1e300, 1e301, 1e302, 1e303, 1e304, 1e305, 1e306, 1e307, 1e308,
+    ];
+    match places + i64::from(exponent) {
+        ..=288 => true,
+        power @ 289..=308 => (prefix as f64 * LARGE_POWERS[(power - 289) as usize]).is_finite(),
+        _ => prefix == 0,
+    }
 }
 
 /// Parse the top-level `"type"` discriminator of a `/info` JSON request body using
@@ -669,7 +712,9 @@ fn scan_info_request(
                     seen_payload_keys.push(key_bytes.clone());
                 }
             }
-            skip_json_value(json_body, &mut cursor, 0)?;
+            // The outer object is already open. The whole-value reader
+            // starts at zero because it consumes that brace itself.
+            skip_json_value(json_body, &mut cursor, 1)?;
         }
 
         skip_ws(json_body, &mut cursor);
@@ -876,42 +921,56 @@ mod tests {
     }
 
     #[test]
-    fn deeply_nested_skipped_fields_are_syntax_errors_not_stack_overflows() {
-        // 128 nested arrays (the cap) still parse; one more level, and
-        // a hostile 100_000-deep field, are syntax errors. Before the
-        // depth bound the recursive skipper used one stack frame per
-        // level, so the deep body overflowed the stack and aborted.
-        let at_cap = format!(
-            "{{\"type\":\"meta\",\"x\":{}1{}}}",
-            "[".repeat(MAX_SKIP_JSON_DEPTH),
-            "]".repeat(MAX_SKIP_JSON_DEPTH)
-        );
-        assert_eq!(
-            parse_info_request_kind(at_cap.as_bytes()),
-            Ok(InfoRequestKind::Meta)
-        );
-        for depth in [MAX_SKIP_JSON_DEPTH + 1, 100_000] {
-            let body = format!(
-                "{{\"type\":\"meta\",\"x\":{}1{}}}",
-                "[".repeat(depth),
-                "]".repeat(depth)
+    fn skipped_numbers_must_fit_the_content_reader() {
+        for (token, accepted) in [
+            ("1.7976931348623157e308", true),
+            ("1.7976931348623159e308", false),
+            ("-1e309", false),
+            ("0e99999999999", true),
+            ("1e-99999999999", true),
+            ("1e99999999999", false),
+            (r#""1e309""#, true),
+        ] {
+            let body = format!(r#"{{"type":"meta","unused":[{token}]}}"#);
+            assert_eq!(
+                parse_info_request_kind(body.as_bytes()).is_ok(),
+                accepted,
+                "{token}"
             );
-            assert!(
-                matches!(
-                    parse_info_request_kind(body.as_bytes()),
-                    Err(RequestParseError::Syntax { .. })
-                ),
-                "depth {depth}"
-            );
+            assert_eq!(first_json_value(body.as_bytes()).is_some(), accepted, "{token}");
         }
-        // Nested objects count toward the same bound.
-        let deep_object = format!(
+    }
+
+    #[test]
+    fn deeply_nested_skipped_fields_are_syntax_errors_not_stack_overflows() {
+        // At 126 levels below the root, both readers must still accept
+        // a scalar and restore the budget for the next sibling.
+        for (open, close, levels) in [
+            ("[", "]", 126),
+            (r#"{"y":"#, "}", 126),
+            (r#"[{"y":"#, "}]", 63),
+        ] {
+            let nested = format!("{}1{}", open.repeat(levels), close.repeat(levels));
+            let body = format!(r#"{{"x":{nested},"type":"meta","z":{nested}}}"#);
+            assert_eq!(parse_info_request_kind(body.as_bytes()), Ok(InfoRequestKind::Meta));
+            assert_eq!(first_json_value(body.as_bytes()), Some(body.as_bytes()));
+
+            let extra = format!(r#"{{"type":"meta","x":[{nested}]}}"#);
+            assert!(matches!(
+                parse_info_request_kind(extra.as_bytes()),
+                Err(RequestParseError::Syntax { .. })
+            ));
+            assert!(first_json_value(extra.as_bytes()).is_none());
+        }
+
+        // Reject well before exhausting the stack.
+        let deep = format!(
             "{{\"type\":\"meta\",\"x\":{}1{}}}",
-            "{\"y\":".repeat(MAX_SKIP_JSON_DEPTH + 1),
-            "}".repeat(MAX_SKIP_JSON_DEPTH + 1)
+            "[".repeat(100_000),
+            "]".repeat(100_000)
         );
         assert!(matches!(
-            parse_info_request_kind(deep_object.as_bytes()),
+            parse_info_request_kind(deep.as_bytes()),
             Err(RequestParseError::Syntax { .. })
         ));
     }
