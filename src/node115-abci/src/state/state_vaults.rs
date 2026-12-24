@@ -58,7 +58,7 @@ pub enum VaultStatus {
 
 /// Vault.s and the relationship discriminant both accept an index or a
 /// name, optionally wrapped in a one-entry map to nil.
-fn unit_variant(cursor: &mut Cursor<'_>, names: &[&[u8]]) -> Result<usize, GuardError> {
+pub(super) fn unit_variant(cursor: &mut Cursor<'_>, names: &[&[u8]]) -> Result<usize, GuardError> {
     let (mut marker, mut token) = cursor.token()?;
     let wrapped = matches!(token, Token::Map);
     if wrapped {

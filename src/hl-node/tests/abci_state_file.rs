@@ -7,8 +7,9 @@
 //! addresses (`RE-012-i11358-state-file-small-records`) and five
 //! address-keyed maps (`RE-012-i11358-state-file-address-maps`), four
 //! trackers (`RE-012-i11358-state-file-trackers`), four account fields
-//! (`RE-012-i11358-state-file-accounts`) and the priority and signature
-//! trackers (`RE-012-i11358-state-file-votes`).
+//! (`RE-012-i11358-state-file-accounts`), the priority and signature
+//! trackers (`RE-012-i11358-state-file-votes`) and `msc`
+//! (`RE-012-i11358-state-file-misc`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -535,6 +536,32 @@ fn priority_and_signature_trackers_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "bad.rmp", &state(0xc0));
     assert!(
         stdout.contains(" votes=refused:advt:invalid_type:unit"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn msc_is_read_as_115_does() {
+    let dir = Dir::new("misc");
+    // [accounts, [[prices; 3], source]]; the ten other fields have defaults
+    let state = |source: u8| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 58, .. } => {
+                    out.extend_from_slice(&[0x92, 0x90, 0x92, 0x93, 0x90, 0x90, 0x90, source]);
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(1));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" misc=1/1"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "bad.rmp", &state(2));
+    assert!(
+        stdout.contains(" misc=refused:msc:invalid_value:unsigned:2"),
         "{stdout}"
     );
 }
