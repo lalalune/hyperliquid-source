@@ -20,7 +20,7 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
-use crate::request::{scan_info_request, InfoRequestKind, RequestParseError};
+use crate::request::{first_json_value, parse_info_request_kind, InfoRequestKind};
 use crate::response::vault_summaries::{
     creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
     VaultSummarySource,
@@ -631,18 +631,20 @@ impl InfoApiServer {
         body: &[u8],
         elapsed_secs: f64,
     ) -> InfoHttpResponse {
-        self.total_requests = self.total_requests.saturating_add(1);
+        self.handle_read_post(peer_ip, read_info_body(body), elapsed_secs)
+    }
 
-        let kind = match scan_info_request(body) {
-            Ok((kind, None)) => kind,
-            Ok((_, Some(_))) => return invalid_deserialize_request(),
-            Err(err) => {
-                let msg = format_parse_error(&err);
-                return InfoHttpResponse {
-                    status: 422,
-                    body: format!(r#"{{"error":{}}}"#, json_quote(&msg)),
-                };
-            }
+    /// The router has already read the request to determine its weight.
+    pub(crate) fn handle_read_post(
+        &mut self,
+        peer_ip: IpAddr,
+        request: Result<(InfoRequestKind, &[u8]), InfoHttpResponse>,
+        elapsed_secs: f64,
+    ) -> InfoHttpResponse {
+        self.total_requests = self.total_requests.saturating_add(1);
+        let (kind, body) = match request {
+            Ok(request) => request,
+            Err(response) => return response,
         };
 
         // These variants can return before reading any state. Decode them
@@ -1598,32 +1600,25 @@ fn perp_meta_with_tables_json(
     out
 }
 
-fn format_parse_error(err: &RequestParseError) -> String {
-    match err {
-        RequestParseError::NotObject { line, column } => {
-            format!("expected JSON object at line {line} column {column}")
-        }
-        RequestParseError::MissingTypeField => "missing field `type`".to_string(),
-        RequestParseError::UnknownVariant(v) => format!("unknown InfoRequest variant `{v}`"),
-        RequestParseError::InvalidUtf8Type { line, column } => {
-            format!("invalid UTF-8 in `type` at line {line} column {column}")
-        }
-        RequestParseError::Syntax {
-            line,
-            column,
-            scanner_code,
-        } => {
-            // Report where the parser actually failed: `line`/`column`
-            // were located at the error cursor when the error was
-            // built, so recomputing the position at the end of the
-            // body points at the last line even for a syntax error on
-            // the first one, unlike the NotObject/InvalidUtf8 arms
-            // above which report their stored position.
-            format!(
-                "invalid JSON syntax at line {line} column {column} (scanner_code={scanner_code:?})"
-            )
+/// #115 reads one JSON value (0x2e45d58). The HTTP reply carries
+/// only the rejection text, never the scanner's local diagnostics.
+pub(crate) fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
+    if let Ok(kind) = parse_info_request_kind(body) {
+        return Ok((kind, body));
+    }
+
+    // The strict parser also rejects a second value or trailing text.
+    // In that case dispatch only the first value, including for rate limiting.
+    let value = first_json_value(body).ok_or_else(|| InfoHttpResponse {
+        status: 400, // 0x2f07461
+        body: "Failed to parse the request body as JSON".to_string(),
+    })?;
+    if value.len() < body.len() {
+        if let Ok(kind) = parse_info_request_kind(value) {
+            return Ok((kind, value));
         }
     }
+    Err(invalid_deserialize_request())
 }
 
 /// Node #115 approvedBuilders. Resolve only the requested owner's entries
@@ -2199,24 +2194,6 @@ mod web_data_user_tests {
             )
             .unwrap(),
             expected
-        );
-    }
-}
-
-#[cfg(test)]
-mod format_parse_error_tests {
-    use super::*;
-
-    #[test]
-    fn syntax_error_reports_the_parser_position_not_the_end_of_the_body() {
-        let err = RequestParseError::Syntax {
-            line: 1,
-            column: 9,
-            scanner_code: None,
-        };
-        assert_eq!(
-            format_parse_error(&err),
-            "invalid JSON syntax at line 1 column 9 (scanner_code=None)"
         );
     }
 }
