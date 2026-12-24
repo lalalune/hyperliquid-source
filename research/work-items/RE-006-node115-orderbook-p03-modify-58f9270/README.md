@@ -18,18 +18,44 @@ replace it.
 ## Result (partial)
 
 record.py builds book.rs with the build() of RE-006-node115-orderbook-p03-lifecycle/census.py (rustc 1.95.0, rlib
-at 4 codegen units, thin-LTO bin, post-LTO object read; nothing built is run). Built 1,696 B (perp) and 1,704 B (spot),
-frame 0x88 like the target. With registers masked, 331 (perp) and 321 (spot) of the 398 target instructions are equal.
-This is NOT a match.
+at 4 codegen units, thin-LTO bin, post-LTO object read; nothing built is run). Built 1,688 B (perp) and 1,685 B (spot)
+against 1,672 B, frame 0x88 like the target. 394 (perp) and 391 (spot) of the 398 target instructions are equal,
+with registers masked and with operands exact alike. The previous source gave 331 and 321.
+This is NOT a match: the extents still differ.
+
+## What the closer source shows
+
+Each change below removed a difference from the target; the shapes are inferences from code generation, not proof of the
+original text.
+
+- The trigger-order test is a separate statement before the main lookup, and the test on the waiting map is a method of
+  the user state that takes the id by value (`users.get(user)?.trigger(oid)`).
+- The kind of the new order is copied out before the checks. This gives the `mov eax,eax` in front of the
+  time-in-force jump table at 0x936ea4.
+- reduce_only is tested alone; side and the parent-and-Limit condition are one `||` chain, with the parent tested first.
+  This gives `sete cl; and cl,[rsi+0x10]; cmp cl,1` in the perp body. An earlier revision of this file said that no
+  source form reproduced it; that was wrong.
 
 ## Inferences and unknowns
 
 - Type layouts are inferred from field offsets; names are guesses; callees are unwind-capable placeholders.
 - Build devices (not claims about the node): L1Map<u64,Waiting>::get has no inline attribute and Terms::clone is
   inline(never), so MemCpyOpt writes the clone straight into the return slot as in the target. The id test is
-  written with a matches! helper (is_oid) so rustc emits icmp eq tag,0 as in the target.
-- Known gaps: the target tests the Limit-and-parent condition as sete; and cl,[t+0x10]; cmp cl,1 (no source or
-  llc form tried reproduces it); waiting-get Small/Tree block order; one movzx/mov before the time-in-force table.
+  written with a matches! helper (is_oid) so rustc emits icmp eq tag,0 as in the target. The spot instance carries
+  target_feature(sse2) so that the two instances stay separate.
+- Known gap, both bodies: the target stores the id to [rsp+0x30] before the first user lookup, the build stores it after
+  that lookup. The other size difference is alignment padding that follows from it.
+- Known gap, spot only: the build has `test [rsi+0x10],cl` where the target has the and/cmp pair.
+- Negative results: taking the id by reference moves the store to the right place, but then one of the two waiting
+  lookups gets its Small/Tree blocks in the opposite order. Writing the by-oid lookup as an early exit fixes that order
+  and leaves only different spill slots (built 1,659 B). About 2,500 combinations of lookup, result, check and cloid
+  forms (editions 2021 and 2024) never gave the right block order and the right spill slots together.
+
+## Related code
+
+0x23e7280..0x23e793e and 0x23e7940..0x23e7ffe (1,726 B each, no registry window when this was written) contain the same
+checks, errors 0x3b/0x3c, Terms offsets and both instruction idioms, with the by-oid index lookup inlined. They look like
+another pair of instances of this function; this packet does not rebuild them.
 
 ## Reproduce
 
