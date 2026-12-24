@@ -1,0 +1,64 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 69330480,
+   "end": 69331121,
+   "function": "parse_number",
+   "source_offset": 0,
+   "source_length": 641,
+   "source_body_sha256": "ca31b91ed958032483f8be4bc1ae5c1a251345a0d3461b83a2e65646f129d39a",
+   "relocations": [
+    {
+     "offset": 34,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "parse_decimal"
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "to_f64"
+    },
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "drop_in_place<Error>"
+    },
+    {
+     "offset": 250,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "drop_in_place<Error>"
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 629,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 637,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}
