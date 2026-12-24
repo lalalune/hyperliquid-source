@@ -163,7 +163,16 @@ impl TwapEngine {
             tick: active.tick,
         })?;
         let nz_px = NonZeroU64::new(px_raw)?;
-        let ts = TimestampMs::new(now_ms)?;
+        // Same no-slice/advance decision as a missing reference or a `None`
+        // plan above: a timestamp outside `TimestampMs`' qualified domain
+        // must skip this slice and advance, not bail. The due entry was
+        // already popped by `drain_due`, so returning here without
+        // advancing strands the TWAP - its counter and due time never move,
+        // no queue entry remains, and it neither executes nor finishes.
+        let Some(ts) = TimestampMs::new(now_ms) else {
+            self.advance_or_finish(user, twap_id, now);
+            return None;
+        };
 
         let state = TwapQtyState {
             total: current.total,
@@ -232,6 +241,62 @@ impl TwapEngine {
             finished,
             outcome,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ActiveTwap, TwapEngine};
+    use crate::matching::{Book, BookKind, UnboundedRiskOracle};
+    use node115_assets::{
+        pdi::Side,
+        qtys::{NoopOverflowSink, Px, Sz},
+    };
+    use node115_twap_advance::Moment;
+
+    #[test]
+    fn out_of_domain_timestamp_advances_instead_of_stranding() {
+        let user = [1; 20];
+        let now = Moment::new(739_000, 100, 0).unwrap();
+        let mut engine = TwapEngine::new();
+        engine.add_twap(
+            ActiveTwap {
+                twap_id: 7,
+                user,
+                side: Side::Bid,
+                reduce_only: false,
+                randomize: false,
+                tick: 1,
+            },
+            Sz(100),
+            600.0,
+            now,
+        );
+        assert_eq!(engine.drain_due(now), vec![(user, 7)]);
+        let mut book = Book::new_with_kind(BookKind::Spot);
+        let mut risk = UnboundedRiskOracle::default();
+        // 2^53 is the first millisecond outside TimestampMs' domain.
+        assert!(
+            engine
+                .execute_slice(
+                    user,
+                    7,
+                    8,
+                    now,
+                    1u64 << 53,
+                    Some(Px(100)),
+                    &mut book,
+                    &mut risk,
+                    &mut NoopOverflowSink,
+                )
+                .is_none()
+        );
+        // The slice is skipped, but the TWAP advances and is rescheduled
+        // 30 seconds later instead of being stranded with no queue entry.
+        assert_eq!(engine.tracker.users[&user][&7].counter, 2);
+        assert_eq!(engine.tracker.queue.len(), 1);
+        assert_eq!(engine.tracker.queue.peek().unwrap().0.seconds, 130);
+        assert!(engine.meta.contains_key(&(user, 7)));
     }
 }
 
