@@ -246,8 +246,27 @@ def sext8(b):
     return b - 256 if b & 0x80 else b
 
 
+def _pinned(name, expected):
+    # SEED and MUL key the legacy bloom hash, M32 is the dword width it
+    # wraps at, and CANARY/KEYS_SIZE/MAX_BATCH pin the recorded probe
+    # geometry: rebound or deleted, another seed or multiplier passed as
+    # the recorded filter hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SEED', 0xbc9f1d34)
+    _pinned('MUL', 0xc6a4a793)
+    _pinned('M32', 0xffffffff)
+    _pinned('CANARY', 0x1122334455667788)
+    _pinned('KEYS_SIZE', 0x8000)
+    _pinned('MAX_BATCH', 0x20)
+
 def hash32(data, seed=SEED, mut=()):
     """Model of 0x61c34a0 (hash(data, len, seed))."""
+    _pinned_constants()
     if type(data) is memoryview and (data.ndim != 1
                                      or not data.c_contiguous):
         # Slicing/indexing below gathers a strided view (and a
@@ -303,6 +322,7 @@ def line_offset(h, num_lines, log2_line, mut=()):
 
 def single_may_match(data, num_probes, num_lines, log2_line, key, mut=()):
     """Model of 0x612d930: True iff every probe bit of the key's line is set."""
+    _pinned_constants()
     h = hash32(key)
     return probe(data, line_offset(h, num_lines, log2_line, mut), num_probes, h, log2_line, mut)
 
@@ -320,6 +340,7 @@ def multi_may_match(data, num_probes, num_lines, log2_line, keys, mut=()):
 
 def add_key(entries, cap, key, mut=()):
     """Model of 0x61365c0: hash-append with adjacent duplicate suppression.  Returns (entries, grew)."""
+    _pinned_constants()
     h = hash32(key)
     # The modelled vector holds exact u32 hashes.  A wide, float,
     # bool, or int-subclass entry spells a u32 the vector cannot
