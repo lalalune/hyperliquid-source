@@ -1,0 +1,25 @@
+$ python3 -B verify.py --build
+0x22ec630 887 B, non-relocation 815/815, 18 relocations: action-wire serde_json <DelayedActionBroadcaster as Deserialize>::deserialize (Evm(EvmTxHash(FixedBytes<32>)) | Broadcaster(Address)), StrRead, second copy (0x22ec630)
+    +0x68 code _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hb8ade5df7a889f38E -> 0x1d75420 (102 B)
+    +0x7d code _ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17hb4cf46341e084af9E -> 0x1e22c50 (347 B)
+    +0x98 data '00000000000000000f00000000000000', 16 B, 1 pointer fields not compared, at 0x6422a70: equal
+    +0x9f data '000000000000000010000000000000000800000000000000', 32 B, 1 pointer fields not compared, at 0x6420058: equal
+    +0xa8 got _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17he5562d4df3794f94E -> slot 0x64e0900 RELATIVE 0x5c54bd0 (94 B)
+    +0xea code _ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h1309e67fdd7b98d3E -> 0x1def2b0 (455 B)
+    +0x13c code _ZN87_$LT$alt_evm_primitives..FixedBytes$LT$_$GT$$u20$as$u20$serde_core..de..Deserialize$GT$11deserialize17heb593d3d245bf8b2E -> 0x298e150 (1710 B)
+    +0x199 code _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_str17hf3da04ae2ad554fdE -> 0x1e3e180 (291 B)
+    +0x2c2 code _ZN10serde_json2de21Deserializer$LT$R$GT$5error17hd6dfb4f2bbcf41d8E -> 0x1d77b20 (71 B)
+    +0x331 data '000000000000000050000000000000003a02000009000000', 24 B, 1 pointer fields not compared, at 0x642d958: DIFFERENT (panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal)
+    +0x337 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x33e data '00000000000000004e000000000000005a07000011000000', 24 B, 1 pointer fields not compared, at 0x642e300: DIFFERENT (panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal)
+    +0x344 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> slot 0x64df848 RELATIVE 0x1681e40 (25 B)
+    +0x34b data '00000000000000004e000000000000005a07000011000000', 24 B, 1 pointer fields not compared, at 0x642e300: DIFFERENT (panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal)
+    +0x351 got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+    +0x365 code _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h3eed2af47ba6f029E -> 0x23095a0 (103 B)
+    +0x36d code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x373 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 1 windows, 887 B, 1 distinct bodies, 815 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+$ python3 -B verify.py --controls
+committed harness: 1/1 windows match
+control: EvmTxHash in the root module (its reader shares the unit of the broadcaster reader): 0/1 windows still match; lost: 0x22ec630
+control: without the address of the serde_json::Error drop glue (the drop is argument-promoted, the result leaves the stack slot): 0/1 windows still match; lost: 0x22ec630
