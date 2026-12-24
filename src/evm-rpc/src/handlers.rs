@@ -1596,16 +1596,30 @@ impl InMemoryEvmRpcBackend {
                     .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?,
             ),
         };
-        let rows: Vec<(u64, u64)> = block
-            .tx_hashes
-            .iter()
-            .map_while(|h| self.receipts.get(h))
-            .map(|row| (row.cumulative_gas_used, row.logs.len() as u64))
-            .collect();
-        let (prior_cumulative, first_log_index) = receipt_prefix(r.tx_index, &rows)
+        // Prior rows are taken by block position, skipping a transaction whose
+        // receipt is not stored (as `eth_getBlockReceipts` skips it): stopping
+        // at the first gap would drop every later prior row, so `gasUsed` and
+        // the first `logIndex` would be derived from a stale prefix.
+        let prior_count = usize::try_from(r.tx_index).unwrap_or(usize::MAX);
+        let mut rows: Vec<(u64, u64)> = Vec::new();
+        let mut predecessor_stored = r.tx_index == 0;
+        for (position, hash) in block.tx_hashes.iter().take(prior_count).enumerate() {
+            if let Some(row) = self.receipts.get(hash) {
+                rows.push((row.cumulative_gas_used, row.logs.len() as u64));
+                predecessor_stored = position as u64 + 1 == r.tx_index;
+            }
+        }
+        let (prior_cumulative, first_log_index) = receipt_prefix(rows.len() as u64, &rows)
             .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
         let logs = receipt_rpc_logs(r, block.timestamp, first_log_index);
-        let gas_used = r.cumulative_gas_used.saturating_sub(prior_cumulative);
+        // Without the immediate predecessor's cumulative gas the difference
+        // would charge this transaction for the missing rows' gas too; the
+        // stored `gas_used` is the only exact value left in that case.
+        let gas_used = if predecessor_stored {
+            r.cumulative_gas_used.saturating_sub(prior_cumulative)
+        } else {
+            r.gas_used
+        };
         let price = receipt_price(tx, Some(block.base_fee_per_gas));
         Ok(Some(format_receipt_json(r, &logs, gas_used, price, blob_used, tx)))
     }
