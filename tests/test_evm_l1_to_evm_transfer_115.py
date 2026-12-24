@@ -502,5 +502,62 @@ class DeletedFieldControls(_ut.TestCase):
         self.assertEqual(machine.load(addr, 8), 0x1122334455667788)
 
 
+
+def _pinned_constants_refused_1045():
+    # KIND_OF/FAMILY_OF/BODIES rebound dispatched substituted serializer
+    # kinds, tag/niche/writer words rebound spelled substituted results,
+    # FIELDS/RECORD/sizes rebound changed the record layout, model
+    # addresses rebound misclassified pointers, MODEL_MUTANTS/M64
+    # rebound changed mutant admission and word width; any name deleted
+    # crashed raw. The names could be rebound or deleted unchecked.
+    import evm_l1_to_evm_transfer_115 as mod
+    names = ('M64', 'ERR_TAG', 'OK_TAG', 'NICHE', 'WRITER_OK', 'NIL',
+             'GROW_ERR', 'RECORD', 'NREC', 'BUF_SIZE', 'ST_SIZE',
+             'KIND_OF', 'FAMILY_OF', 'BODIES', 'FIELDS', 'VEC_AT',
+             'SVEC_AT', 'SER_AT', 'OUT_AT', 'STACK_LO', 'STACK_TOP',
+             'MODEL_MUTANTS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.grow_target(3)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.KIND_OF = {}
+        try:
+            refused()
+        finally:
+            mod.KIND_OF = saved['KIND_OF']
+        del mod.M64
+        try:
+            refused()
+        finally:
+            mod.M64 = saved['M64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.grow_target(3) == 8
+    assert mod.grow_target(5) == 10
+    assert mod.vec_marker(1) == 0x86
+    assert mod.vec_marker(0) == 0x96
+    assert mod.who(mod.VEC_AT) == 'vec'
+    assert mod.slot_of(mod.OUT_AT) == 'out'
+    assert mod.result_bytes((4,)) == b'\x04' + bytes(7) + b'\x5a' * 0x10
+    assert mod.KIND_OF[36610640] == 'vec'
+    assert mod.RECORD == 192 and mod.OK_TAG == 0x8000000000000004
+
+
+class PinnedConstantsRefused1045(unittest.TestCase):
+    def test_pinned_constants_refused_1045(self):
+        _pinned_constants_refused_1045()
+
 if __name__ == "__main__":
     unittest.main()
