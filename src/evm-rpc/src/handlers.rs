@@ -716,6 +716,64 @@ impl EvmRpcServer {
                     }
                     owned_params.as_slice()
                 }
+                Some(JsonVal::Object(fields))
+                    if matches!(canonical_method, "eth_call" | "eth_estimateGas") =>
+                {
+                    // #115 simulation visitor (RE-011-i3922-eth-call-visitor,
+                    // modelled in hl-node evm_call.rs): required `request`,
+                    // optional `block_id`/`blockId`, then plural
+                    // `state_overrides`/`block_overrides` for eth_call or
+                    // singular `state_override` for eth_estimateGas.
+                    // Unknown fields are skipped, duplicates rejected, and
+                    // a null optional field counts as absent.
+                    let is_call = canonical_method == "eth_call";
+                    let (mut request, mut block, mut state, mut block_overrides) =
+                        (None, None, None, None);
+                    for (name, value) in fields {
+                        let slot = match name.as_str() {
+                            "request" => &mut request,
+                            "block_id" | "blockId" => &mut block,
+                            "state_overrides" | "stateOverrides" if is_call => &mut state,
+                            "state_override" | "stateOverride" if !is_call => &mut state,
+                            "block_overrides" | "blockOverrides" if is_call => {
+                                &mut block_overrides
+                            }
+                            _ => continue,
+                        };
+                        if slot.replace(value).is_some() {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            );
+                        }
+                    }
+                    let Some(request) = request else {
+                        return error_envelope(
+                            &id_json,
+                            JSONRPC_INVALID_PARAMS,
+                            MSG_INVALID_PARAMS,
+                        );
+                    };
+                    // Resolve to the positional form, keeping null
+                    // placeholders so an override never shifts position
+                    // when an earlier optional field is absent.
+                    let block = block.filter(|v| !matches!(v, JsonVal::Null));
+                    let state = state.filter(|v| !matches!(v, JsonVal::Null));
+                    let block_overrides =
+                        block_overrides.filter(|v| !matches!(v, JsonVal::Null));
+                    owned_params.push(request.clone());
+                    if block.is_some() || state.is_some() || block_overrides.is_some() {
+                        owned_params.push(block.cloned().unwrap_or(JsonVal::Null));
+                    }
+                    if state.is_some() || block_overrides.is_some() {
+                        owned_params.push(state.cloned().unwrap_or(JsonVal::Null));
+                    }
+                    if let Some(block_overrides) = block_overrides {
+                        owned_params.push(block_overrides.clone());
+                    }
+                    owned_params.as_slice()
+                }
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
