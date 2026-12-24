@@ -337,6 +337,12 @@ fn main() -> ExitCode {
                         &global_constants::STATIC_CONFIG.cham_dir,
                         msg,
                         send_slack_alert::read_regular,
+                        |path, bytes| {
+                            // 0x15024a0 stages below the configured base.
+                            use node115_db::db_home::publish::{Staging, execute};
+                            Staging::new(global_constants::STATIC_CONFIG.cham_dir.as_str())
+                                .write_bytes_to_file(bytes, std::path::Path::new(path), &mut execute)
+                        },
                         std::thread::sleep,
                     ) {
                         Ok(()) => ExitCode::SUCCESS,

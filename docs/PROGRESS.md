@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15668 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15669 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,15 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 76,173,834/83,719,936 | 90.98649% |
 | Target .text bytes raw-equal | 72,853,722/83,719,936 | 87.02076% |
 | Target .text bytes relocation-qualified | 76,080,598/83,719,936 | 90.87513% |
-| Non-.text file-backed bytes compared | 15,571,567/22,176,096 | 70.21780% |
-| Non-.text file-backed bytes raw-equal | 15,571,567/22,176,096 | 70.21780% |
-| Whole-ELF bytes compared | 91,745,401/105,896,032 | 86.63724% |
-| Whole-ELF bytes raw-equal | 88,425,289/105,896,032 | 83.50199% |
+| Non-.text file-backed bytes compared | 15,572,059/22,176,096 | 70.22002% |
+| Non-.text file-backed bytes raw-equal | 15,572,059/22,176,096 | 70.22002% |
+| Whole-ELF bytes compared | 91,745,893/105,896,032 | 86.63771% |
+| Whole-ELF bytes raw-equal | 88,425,781/105,896,032 | 83.50245% |
 | First-party .text bytes compared | 23,470,540/83,719,936 | 28.03459% |
 | Indexed unwind starts with a comparison window at the same address | 132,945/135,313 | 98.24998% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,540/15,668 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,541/15,669 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -171,7 +171,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 76,173,834/83,719,936 bytes (90.98649%). Raw-equal positions: 72,853,722/83,719,936 (87.02076%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 15,571,567/22,176,096 bytes (70.21780%). Raw-equal positions: 15,571,567/22,176,096 (70.21780%).
+Compared non-.text file-backed data: 15,572,059/22,176,096 bytes (70.22002%). Raw-equal positions: 15,572,059/22,176,096 (70.22002%).
 
 Of 135,313 node #115 unwind-index entries, 132,945 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -259631,6 +259631,21 @@ Of 135,313 node #115 unwind-index entries, 132,945 start at the address of a com
 | [pointers named by 0x38b3830+0x1a0: 32 bytes](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave2/records.json) | `.data.rel.ro` | `0x646ead8..0x646eaf8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
 | [pointers named by 0x44681e0+0x560: 16 bytes](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave2/records.json) | `.data.rel.ro` | `0x648b880..0x648b890` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 8 |
 | [pointers named by 0x44681e0+0x6ab: 32 bytes](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave2/records.json) | `.data.rel.ro` | `0x648c5d8..0x648c5f8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 16 |
+| [bytes named by 0x5ab4390+0x131c: '\xc0\n WARN >>> \xc0\x04 @@ \xc0\x02\n\n'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x43460d..0x434624` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x941: '\xc0\x0b @@ [desc: \xc0\n] @ [len: \xc0\x0e] @ [max_len: \xc0\x01]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x445e7d..0x445eaa` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 45/45 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x9c5: '\xc0\n @@ [len: \xc0\x0e] @ [max_len: \xc0\x01]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x449e2b..0x449e4b` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x12ad: '\x12reading bytes for \xc0\x02: \xc0\x01/\xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x44e70c..0x44e728` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0xb3: '\x00\x00\x00\x00\x00\x00D@'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x4597a8..0x4597b0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [jump table named by 0x2b788e0+0x37: 88 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x604c44..0x604c9c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 88/88 (100.00%) | 0 |
+| [bytes named by 0x2b788e0+0x72: 'tcp_bytes'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x606ecc..0x606ed5` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 9/9 (100.00%) | 0 |
+| [bytes named by 0x2b788e0+0x795: 'tcp read bytes over limit'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x606ed5..0x606eee` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 25/25 (100.00%) | 0 |
+| [bytes named by 0x2b788e0+0x84a: 'tcp::read_bytes over limit'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x606eee..0x606f08` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 26/26 (100.00%) | 0 |
+| [bytes named by 0x2b788e0+0x1160: 'tcp_read_exact'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x606f08..0x606f16` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 14/14 (100.00%) | 0 |
+| [jump table named by 0x5ab4390+0x37: 120 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x93a02c..0x93a0a4` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 120/120 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x72: 'tcp_bytes'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x93c5a2..0x93c5ab` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 9/9 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x8a4: 'tcp read bytes over limit'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x93c5ab..0x93c5c4` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 25/25 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x965: 'tcp::read_bytes over limit'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x93c5c4..0x93c5de` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 26/26 (100.00%) | 0 |
+| [bytes named by 0x5ab4390+0x13b4: 'tcp_read_exact'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave4/records.json) | `.rodata` | `0x93c5de..0x93c5ec` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 14/14 (100.00%) | 0 |
 | [x86-64 Linux ELF interpreter name](../research/work-items/RE-002-i11363-pair23-A-layout/proof.json) | `.interp` | `0x2e0..0x2fc` | Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry | 28/28 (100.00%) | 0 |
 | [GNU Linux ABI 3.2.0 note](../research/work-items/RE-002-i11363-pair23-A-layout/proof.json) | `.note.ABI-tag` | `0x2fc..0x31c` | Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry | 32/32 (100.00%) | 0 |
 | [GNU version requirements](../research/work-items/RE-002-i11363-pair23-A-layout/proof.json) | `.gnu.version_r` | `0x370c..0x3acc` | Rust 1.95.0 verneed object from w46 with placed name offsets | 960/960 (100.00%) | 0 |
