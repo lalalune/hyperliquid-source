@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3917-bridge-deposit-step-44d6400",
+   "component": "bridge",
+   "target": "node115",
+   "start": 72180736,
+   "end": 72181372,
+   "target_body_sha256": "59d3e66d9be4d324804cdd528297513c47150218bc128edf9c277125a143f198",
+   "label": "Bridge2 deposit vote step: gates, finished map lookup and tracker vote (0x44d6400)",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-deposit-step/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 636,
+    "body_sha256": "1857469493801bad18e66aafd8f6a9f95d3696f1905dcccce873bdaaed358cce"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; five PLT32 call fields checked against their exact destinations, both map searches reproduced from the called symbols",
+   "evidence": "research/work-items/RE-011-i3917-bridge-deposit-step/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-deposit-step/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
