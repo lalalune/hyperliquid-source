@@ -1,0 +1,173 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Awarnings"
+ ],
+ "records": [
+  {
+   "start": 36397168,
+   "end": 36397589,
+   "bytes": 421,
+   "compiled_symbol": "_RINvNtCscAEuU5ehQ2G_3app7convert4convNtB4_1REB4_",
+   "target_body_sha256": "62f10afa578c2c1341a8072868a89e585d3262ffe5bbde0c749e74ac0c84013b",
+   "source_body_sha256": "8c81932b635c7693e6be1eb536b0d3b56c14f8cac8173ef803828454870cd17c",
+   "source_offset": 0,
+   "source_length": 421,
+   "raw_equal_bytes": 386,
+   "non_relocation_bytes": 381,
+   "relocations": [
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "malloc"
+    },
+    {
+     "offset": 282,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterTAhj14_NtCscAEuU5ehQ2G_3app1BEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB1y_8adapters3map8map_foldBX_INtB16_3OutNtB16_1REuNCINvNtB16_7convert4convB3g_E0NCINvNvB1s_8for_each4callB35_NCINvMsj_B8_INtB8_3VecB35_E14extend_trustedINtB2y_3MapBI_B3q_EE0E0E0EB16_"
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECscAEuU5ehQ2G_3app.llvm.4937192599377370016"
+    },
+    {
+     "offset": 367,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterTAhj14_NtCscAEuU5ehQ2G_3app1BEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB15_"
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 388,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecINtCscAEuU5ehQ2G_3app3OutNtB1g_1REEEB1g_"
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterTAhj14_NtCscAEuU5ehQ2G_3app1BEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB15_"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 417,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "operand_data": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "destinations": [
+    {
+     "offset": 112,
+     "destination": "0x64df498",
+     "got": "0x141e264",
+     "registered": "node115-std-141e264"
+    },
+    {
+     "offset": 134,
+     "destination": "0x64df480",
+     "got": "0x6355830",
+     "registered": "node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 282,
+     "destination": "0x2702d20",
+     "registered": "node115-re005-storage-snapshot-fold-2702d20"
+    },
+    {
+     "offset": 339,
+     "destination": "0x231e050",
+     "registered": "node115-coll-w12-231e050"
+    },
+    {
+     "offset": 367,
+     "destination": "0x2829d50",
+     "registered": "node115-alt-l1map-library-2829d50"
+    },
+    {
+     "offset": 375,
+     "destination": "0x64df4c0",
+     "got": "0x1680cab",
+     "registered": "node115-std-1680cab"
+    },
+    {
+     "offset": 388,
+     "destination": "0x22fd4f0",
+     "registered": "node115-storage-a-snapshot-vectors-22fd4f0"
+    },
+    {
+     "offset": 403,
+     "destination": "0x2829d50",
+     "registered": "node115-alt-l1map-library-2829d50"
+    },
+    {
+     "offset": 411,
+     "destination": "0x63f0a50",
+     "registered": null
+    },
+    {
+     "offset": 417,
+     "destination": "0x64df4c0",
+     "got": "0x1680cab",
+     "registered": "node115-std-1680cab"
+    }
+   ]
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 421,
+  "relocations": 10
+ }
+}

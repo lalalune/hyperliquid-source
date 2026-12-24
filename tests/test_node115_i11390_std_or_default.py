@@ -27,9 +27,8 @@ class StdOrDefault115(unittest.TestCase):
     def setUpClass(cls):
         cls.doc = json.loads((HERE / "records.json").read_text())
         cls.blob = (HERE / "bodies.bin").read_bytes()
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-        cls.reg = reg
-        cls.windows = {w["id"]: w for w in reg["windows"]}
+        cls.reg = byte_progress.load_registry(ROOT)
+        cls.starts = {w["start"]: w for w in cls.reg["windows"] if w["target"] == "node115"}
 
     def test_manifest(self):
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
@@ -55,7 +54,13 @@ class StdOrDefault115(unittest.TestCase):
     def test_registry_points_here(self):
         for i, r in enumerate(sorted(self.doc["records"], key=lambda r: r["start"])):
             wid, size, _ = ROWS[r["start"]]
-            w = self.windows[wid]
+            w = self.starts[r["start"]]
+            if w["id"] != wid:
+                # A later packet matched this body and kept this window as its prior candidate.
+                self.assertIn("RE-011-node115-cache-db-or-default/", w["evidence"])
+                self.assertNotIn("comparison_mode", w)
+                w = dict(w, **w["prior_candidate"])
+            self.assertEqual(w["id"], wid)
             self.assertEqual((w["start"], w["end"]), (r["start"], r["start"] + size))
             self.assertNotIn("unmatched", w["label"])
             self.assertEqual(w["dependency"], "rust-std")

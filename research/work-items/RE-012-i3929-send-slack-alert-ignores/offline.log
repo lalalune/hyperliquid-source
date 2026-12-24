@@ -1,0 +1,56 @@
+# RE-012-i3929-send-slack-alert-ignores offline log (2026-12-24T17:12:52Z); base 4836c91455722fda7898118cb32f90479b43bd91
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (read only, never executed)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+
+$ python3 research/work-items/RE-012-i3929-send-slack-alert-ignores/check.py
+36 instruction anchors, 2 data strings, 2 slots and 6 FDE starts match; 60 changed bytes and 2 moved slots are each reported once
+
+$ cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node   # empty CARGO_HOME
+    Finished `release` profile [optimized] target(s) in 0.33s
+reconstructed hl-node sha256: 46a715bf862ad8669f8eba2b44f0b10f345c683ec6d62a5633d44cada8d966de
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib   # debuginfo off
+test send_slack_alert::tests::a_failed_default_write_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_is_refused_after_the_ack_default_is_written ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::non_default_trackers_are_refused_without_sleeping ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test result: ok. 347 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+test undecodable_or_non_default_trackers_are_refused ... ok
+test configured_chains_are_refused_at_once ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test a_directory_in_place_of_a_tracker_is_not_a_regular_file ... ok
+test a_matching_ignore_rule_is_as_silent_as_a_miss ... ok
+test a_fresh_home_gets_both_default_trackers_and_stays_silent ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.04s
+
+$ bash research/work-items/RE-012-i3929-send-slack-alert-ignores/cli.sh work/target/release/hl-node
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # a rule that matches the second handler string
+exit=0 elapsed_ms=5016
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # rules that do not match (fragment absent, cutoff passed)
+exit=0 elapsed_ms=5018
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # an out-of-range until, and bug_alert_ack missing
+send-slack-alert: $H/hl/file_mod_time_tracker/crit_msg_ignore.json does not decode as CritMsgIgnores (input is out of range at line 1 column 31); #115 keeps the fallback and reports the load failure while the state lock is held (0x1509eb0), which is not reconstructed
+exit=4 elapsed_ms=20
+
+$ od -c $H/hl/file_mod_time_tracker/bug_alert_ack.json   # the default was still written before the refusal
+0000000   [   ]
+0000002
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # a third element in the sequence form
+send-slack-alert: $H/hl/file_mod_time_tracker/crit_msg_ignore.json does not decode as CritMsgIgnores (trailing characters at line 1 column 28); #115 keeps the fallback and reports the load failure while the state lock is held (0x1509eb0), which is not reconstructed
+exit=4 elapsed_ms=13
+

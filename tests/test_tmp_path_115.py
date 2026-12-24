@@ -23,12 +23,14 @@ class TmpPath(unittest.TestCase):
         blob = open(os.path.join(P, "rebuilt.bin"), "rb").read()
         self.assertEqual(hashlib.sha256(blob[:915]).hexdigest(), tp["source_body_sha256"])
 
-    def test_window_label(self):
-        d = json.load(open(os.path.join(ROOT, "research/byte-windows/storage-p01-rebuilds.json")))
-        w = [w for w in d["windows"] if w["start"] == 0x1502F90]
-        self.assertEqual(len(w), 1)
-        self.assertIn("unmatched same-extent candidate", w[0]["label"])
-        self.assertEqual(w[0]["component"], "foundation")
+    def test_window_is_the_later_exact_match(self):
+        """The unmatched candidate of this packet was retired for the exact match of foundation wave 7."""
+        shards = os.path.join(ROOT, "research/byte-windows")
+        old = json.load(open(os.path.join(shards, "storage-p01-rebuilds.json")))["windows"]
+        self.assertEqual([w["id"] for w in old if w["start"] == 0x1502F90], [])
+        new = json.load(open(os.path.join(shards, "fp-foundation-3906-dec24-wave7.json")))["windows"]
+        w = [w for w in new if w["start"] == 0x1502F90]
+        self.assertEqual([(w["end"], w["component"]) for w in w], [(0x1503323, "foundation")])
 
 
 if __name__ == "__main__":
