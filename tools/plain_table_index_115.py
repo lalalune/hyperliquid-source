@@ -244,7 +244,11 @@ class Histogram:
         _require_fields(self, "count", "sum")
         if self.count == 0:
             return 0.0
-        return self.sum / self.count
+        # 0x606b540: sum (+0x18) and count (+0x10) convert to double
+        # separately (0x606b55e/0x606b56c) before the divsd at
+        # 0x606b571; exact int/int division rounds the rational
+        # instead and can land 1 ulp away for large qwords.
+        return float(self.sum) / float(self.count)
 
     def stddev(self):
         _require_fields(self, "count", "sum", "sum_of_squares")
