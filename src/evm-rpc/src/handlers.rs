@@ -979,7 +979,10 @@ impl EvmRpcServer {
                 })
             }
             "eth_getTransactionByBlockHashAndIndex" => {
-                let hash = parse_hash32_param(params.first())?;
+                // The outer poll decodes this hash through 0x2d0fc60, the same
+                // entry as the single-hash methods, so a 32-byte array hash is
+                // accepted here too, not only the hex-string form.
+                let hash = parse_single_hash_param(params.first())?;
                 let idx = params
                     .get(1)
                     .and_then(JsonVal::as_u64_strict)
