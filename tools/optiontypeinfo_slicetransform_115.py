@@ -95,7 +95,9 @@ def build_record(offset, verification, flags):
         "+0xa0": 0,
         "+0xa8": 22,
         "+0xac": _exact(verification, "verification", 0xFFFFFFFF),
-        "+0xb0": _exact(flags, "flags", 0xFFFFFFFF),
+        # 0x6083a99 or $0x4,%ch precedes the dword store at
+        # 0x6083b5c: the builder always sets 0x400 (kShared).
+        "+0xb0": _exact(flags, "flags", 0xFFFFFFFF) | 0x400,
     }
 
 
