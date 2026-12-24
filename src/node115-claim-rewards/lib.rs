@@ -139,7 +139,7 @@ mod sink;
 pub use sink::{Delivery, EventSink};
 
 mod writer;
-pub use writer::{ImmediateWriter, WriterSlot};
+pub use writer::{ImmediateWriter, LedgerBackend, WriterSlot};
 
 mod ledger;
 

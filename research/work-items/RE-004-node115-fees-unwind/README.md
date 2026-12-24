@@ -24,11 +24,11 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 | Fees windows (set A, 420 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 263 | 253,576 |
-| This packet, unwind record equal | 141 | 173,303 |
-| This packet, equal except end-of-object padding | 5 | 5,582 |
-| Not bound to a compiled function | 11 | 14,115 |
+| This packet, unwind record equal | 145 | 177,067 |
+| This packet, equal except end-of-object padding | 8 | 13,225 |
+| Not bound to a compiled function | 4 | 2,708 |
 
-So 409 of 420 compared fees windows (404 equal, 5 padding-only) now have a compared unwind record. No bound window
+So 416 of 420 compared fees windows (408 equal, 8 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
 of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
@@ -75,13 +75,23 @@ so this is a projection, not original source) binds `0x294bcd0` FeeTracker::suba
 exchange_locus_wave6.rs of RE-009-i3923-abci-exchange-locus-wave6 binds `0x28b7cf0` FeeTracker rmp SerializeStruct.
 Both equal; the flags are those of the verify.py of each packet.
 
-The 11 open windows:
+The placed.bin bodies of RE-001-i3913-fees-relocations-wave2 come from earlier packets that compile their source.
+Their verify.py builds, run with collect_rustc/rustc first on PATH, bind `0x3c18260` (RE-004-node115-cached-fee-state)
+and `0x3c1a250` `0x3c1a3f0` (RE-004-node115-indexed-fee-credit), all equal, and `0x4506370` (RE-004-node115-reward-rows),
+equal except end-of-object padding.
 
-- 4 are extent mismatches in the catalogue with no compiled body: `0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50`.
+Three exact packets landed on Dec 24 by others close extent mismatches: one save-temps release build of each harness
+(RE-004-node115-fees-perp-quote-exact, -spot-quote-exact, -register-referrer-exact) binds the perpetual quote
+`0x3c15ba0` (equal), the spot quote `0x3c16680` and register_referrer `0x3c193d0` (both equal except end-of-object
+padding).
+
+The 4 open windows:
+
+- `0x3c1ae50` (indexed distribution) is an extent mismatch in the catalogue with no compiled body.
 - `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
-- 6 have no compiled source in the repository that gives their body (placed.bin bodies or a committed hex body):
-  `0x3c17fc0` `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x5ab7f60`.
-  `0x5ab7f60` has a crate (`src/node115-fees/segments`), but the body of RE-004-i3913-b-segments is built with
+- `0x3c17fc0` (reward claim writer): the verify.py of RE-004-node115-reward-writer stops with KeyError filenames
+  while reading cargo output, so no object was collected.
+- `0x5ab7f60` has a crate (`src/node115-fees/segments`), but the body of RE-004-i3913-b-segments is built with
   `-Crelocation-model=static`. That build writes CIEs with absolute pointer encodings (the ledger refuses
   personality encoding 0x3), while #115 uses encoding 0x1b (pcrel) for this FDE; the same crate built with the
   default PIC model does not bind the body (its

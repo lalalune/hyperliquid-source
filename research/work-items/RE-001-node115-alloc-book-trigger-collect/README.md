@@ -72,3 +72,12 @@ Unknowns
 - The registered window 0x5b2c380 (labelled as a staking 224-byte row dedup) is called by 0x4d55220. This harness
   compiles the same bytes outside relocations as Vec<(Oid, UntriggeredOrder<PerpMarket>)>::dedup_by, so its component label
   is probably wrong. That window is not changed here.
+
+Registry (lead review, 2026-12-24)
+----------------------------------
+
+This packet's shard was never listed in research/byte-windows.json, so none of its windows counted. Meanwhile
+RE-002-node115-l1map-wrap-collect (21f74800a4) registered 0x5b7ece0 and 0x5b931c0 in the listed shard
+small-deps-p01.json from its own build. register.py now leaves those two extents out (CREDITED_ELSEWHERE) and
+lists the shard, so the one new credit is 0x2319400..0x231988c (dedup_by, 1,164 B). The match evidence for the
+two from_iter copies above is unchanged and agrees with RE-002.

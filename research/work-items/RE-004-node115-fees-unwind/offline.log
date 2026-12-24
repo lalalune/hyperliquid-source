@@ -349,3 +349,60 @@ start	bytes	result	harness
 5499f70	1207	padding	day-parent-a
 54c6c90	637	padding	research/work-items/RE-004-node115-daily-fee-sweep-twins
 5ab7f60	363	not-bound	
+
+=== Fourth part, continued 2026-12-24: verify.py builds of the sources behind the fees-relocations-wave2 placed bodies, collect_rustc/rustc on PATH (now in collect4.sh) ===
+cached-fee-state rc=0 objects=2
+cached-fee-state {'functions': 6, 'bound': 4, 'new_windows': 1, 'new_equal': 1}
+indexed-fee-credit rc=0 objects=205
+indexed-fee-credit {'functions': 2950, 'bound': 734, 'new_windows': 377, 'new_equal': 378}
+reward-rows rc=0 objects=8
+reward-rows {'functions': 10, 'bound': 2, 'new_windows': 1, 'new_equal': 0}
+reward-writer rc=1 objects=0
+reward-writer {'functions': 0, 'bound': 0, 'new_windows': 0, 'new_equal': 0}
+reward-writer verify.py: KeyError: filenames (reading cargo JSON artifacts), no object
+$ python3 -B $P/unwind.py --report --new   (main ff11645bf7)
+{"bulk": {"equal": [263, 253576]}, "fees_windows": 420, "harnesses": [{"bound": 0, "functions": 0, "name": "research/work-items/RE-002-node115-state-sequence-writers/harness"}, {"bound": 2973, "functions": 3983, "name": "research/work-items/RE-004-fees-referrer-stage/harness"}, {"bound": 2950, "functions": 3928, "name": "research/work-items/RE-004-fees-schedule-acceptance/harness"}, {"bound": 514, "functions": 648, "name": "research/work-items/RE-004-fees-update-triplets/harness"}, {"bound": 2280, "functions": 3998, "name": "ssw-state-6"}, {"bound": 2415, "functions": 4414, "name": "ssw-state-16"}, {"bound": 2594, "functions": 4770, "name": "ssw-exchange-6"}, {"bound": 10912, "functions": 14892, "name": "row-prelink"}, {"bound": 107832, "functions": 211303, "name": "tracker-readers"}, {"bound": 10434, "functions": 54657, "name": "user-parent"}, {"bound": 5855, "functions": 22391, "name": "referral-sequence"}, {"bound": 3153, "functions": 8492, "name": "triplets-update-a"}, {"bound": 3153, "functions": 8492, "name": "triplets-update-b"}, {"bound": 3092, "functions": 7712, "name": "schedule-schedule-a"}, {"bound": 3092, "functions": 7712, "name": "schedule-schedule-b"}, {"bound": 501, "functions": 548, "name": "day-parent-a"}, {"bound": 501, "functions": 548, "name": "day-parent-b"}, {"bound": 10550, "functions": 27270, "name": "trading-state-16"}, {"bound": 6, "functions": 12, "name": "signer-debit"}, {"bound": 3077, "functions": 7922, "name": "b-segments-pic"}, {"bound": 7, "functions": 9, "name": "stream-e1-pic"}, {"bound": 5, "functions": 59, "name": "locus-wave6"}, {"bound": 4, "functions": 6, "name": "cached-fee-state"}, {"bound": 734, "functions": 2950, "name": "indexed-fee-credit"}, {"bound": 2, "functions": 10, "name": "reward-rows"}, {"bound": 0, "functions": 0, "name": "reward-writer"}], "new": {"equal": [144, 174294], "not-bound": [7, 12532], "padding": [6, 6174]}, "without_bulk": 157}
+$ python3 -B $P/unwind.py --check
+check ok 157 rows no longer outside the bulk set or fees set A: 0
+$ grep -v equal results.tsv
+start	bytes	result	harness
+1506a00	42	padding	research/work-items/RE-004-node115-start-fee-trial
+3c15ba0	2773	not-bound	
+3c16680	3344	not-bound	
+3c17fc0	658	not-bound	
+3c193d0	3707	not-bound	
+3c1a510	2353	padding	research/work-items/RE-004-node115-approve-builder-fee
+3c1ae50	1320	not-bound	
+4506370	592	padding	reward-rows
+46a6860	367	not-bound	
+54990e0	1343	padding	pretty-rows
+5499f70	1207	padding	day-parent-a
+54c6c90	637	padding	research/work-items/RE-004-node115-daily-fee-sweep-twins
+5ab7f60	363	not-bound	
+
+=== Fourth part, continued 2026-12-24 23:00Z: the three exact quote / referrer packets (now in collect4.sh) ===
+$ for x in perp-quote spot-quote register-referrer: CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --offline --manifest-path RE-004-node115-fees-$x-exact/harness/Cargo.toml
+perp-quote rc=0
+spot-quote rc=0
+register-referrer rc=0
+perp-quote-exact {'functions': 7705, 'bound': 3089, 'new_windows': 31, 'new_equal': 31}
+spot-quote-exact {'functions': 7707, 'bound': 3089, 'new_windows': 1, 'new_equal': 0}
+register-referrer-exact {'functions': 8813, 'bound': 3223, 'new_windows': 247, 'new_equal': 245}
+$ python3 -B $P/unwind.py --report --new
+{"bulk": {"equal": [263, 253576]}, "fees_windows": 420, "harnesses": [{"bound": 0, "functions": 0, "name": "research/work-items/RE-002-node115-state-sequence-writers/harness"}, {"bound": 2973, "functions": 3983, "name": "research/work-items/RE-004-fees-referrer-stage/harness"}, {"bound": 2950, "functions": 3928, "name": "research/work-items/RE-004-fees-schedule-acceptance/harness"}, {"bound": 514, "functions": 648, "name": "research/work-items/RE-004-fees-update-triplets/harness"}, {"bound": 2280, "functions": 3998, "name": "ssw-state-6"}, {"bound": 2415, "functions": 4414, "name": "ssw-state-16"}, {"bound": 2594, "functions": 4770, "name": "ssw-exchange-6"}, {"bound": 10912, "functions": 14892, "name": "row-prelink"}, {"bound": 107832, "functions": 211303, "name": "tracker-readers"}, {"bound": 10434, "functions": 54657, "name": "user-parent"}, {"bound": 5855, "functions": 22391, "name": "referral-sequence"}, {"bound": 3153, "functions": 8492, "name": "triplets-update-a"}, {"bound": 3153, "functions": 8492, "name": "triplets-update-b"}, {"bound": 3092, "functions": 7712, "name": "schedule-schedule-a"}, {"bound": 3092, "functions": 7712, "name": "schedule-schedule-b"}, {"bound": 501, "functions": 548, "name": "day-parent-a"}, {"bound": 501, "functions": 548, "name": "day-parent-b"}, {"bound": 10550, "functions": 27270, "name": "trading-state-16"}, {"bound": 6, "functions": 12, "name": "signer-debit"}, {"bound": 3077, "functions": 7922, "name": "b-segments-pic"}, {"bound": 7, "functions": 9, "name": "stream-e1-pic"}, {"bound": 5, "functions": 59, "name": "locus-wave6"}, {"bound": 4, "functions": 6, "name": "cached-fee-state"}, {"bound": 734, "functions": 2950, "name": "indexed-fee-credit"}, {"bound": 2, "functions": 10, "name": "reward-rows"}, {"bound": 0, "functions": 0, "name": "reward-writer"}, {"bound": 3089, "functions": 7705, "name": "perp-quote-exact"}, {"bound": 3089, "functions": 7707, "name": "spot-quote-exact"}, {"bound": 3223, "functions": 8813, "name": "register-referrer-exact"}], "new": {"equal": [145, 177067], "not-bound": [4, 2708], "padding": [8, 13225]}, "without_bulk": 157}
+$ python3 -B $P/unwind.py --check
+check ok 157 rows no longer outside the bulk set or fees set A: 0
+$ grep -v equal results.tsv
+start	bytes	result	harness
+1506a00	42	padding	research/work-items/RE-004-node115-start-fee-trial
+3c16680	3344	padding	spot-quote-exact
+3c17fc0	658	not-bound	
+3c193d0	3707	padding	register-referrer-exact
+3c1a510	2353	padding	research/work-items/RE-004-node115-approve-builder-fee
+3c1ae50	1320	not-bound	
+4506370	592	padding	reward-rows
+46a6860	367	not-bound	
+54990e0	1343	padding	pretty-rows
+5499f70	1207	padding	day-parent-a
+54c6c90	637	padding	research/work-items/RE-004-node115-daily-fee-sweep-twins
+5ab7f60	363	not-bound	

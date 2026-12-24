@@ -1,0 +1,159 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+13.3.0
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bffb2431725bfe027d62f3e3acc80b2dde0f50fc18dc1d9bbabfd743f0911678  src/node115-fee-trial/lib.rs
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c18754 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x212fcdc>:
+ 3c18754:	66 0f 28 f2          	movapd xmm6,xmm2
+ 3c18758:	66 0f 14 f5          	unpcklpd xmm6,xmm5
+ 3c1875c:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 3c18760:	66 0f 57 d2          	xorpd  xmm2,xmm2
+ 3c18764:	66 0f c2 d6 01       	cmpltpd xmm2,xmm6
+ 3c18769:	f2 0f 10 1d 3f 0b 84 fc 	movsd  xmm3,QWORD PTR [rip+0xfffffffffc840b3f]        # 4592b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef180>
+ 3c18771:	f2 0f 5c d9          	subsd  xmm3,xmm1
+ 3c18775:	66 0f 14 db          	unpcklpd xmm3,xmm3
+ 3c18779:	66 0f 28 ca          	movapd xmm1,xmm2
+ 3c1877d:	66 0f 55 ce          	andnpd xmm1,xmm6
+ 3c18781:	66 0f 59 f3          	mulpd  xmm6,xmm3
+ 3c18785:	66 0f 54 f2          	andpd  xmm6,xmm2
+ 3c18789:	66 0f 56 f1          	orpd   xmm6,xmm1
+ 3c1878d:	66 0f 28 cd          	movapd xmm1,xmm5
+ 3c18791:	66 0f c6 4c 24 20 01 	shufpd xmm1,XMMWORD PTR [rsp+0x20],0x1
+ 3c18798:	66 0f 57 ed          	xorpd  xmm5,xmm5
+ 3c1879c:	66 0f c2 e9 01       	cmpltpd xmm5,xmm1
+ 3c187a1:	66 0f 59 d9          	mulpd  xmm3,xmm1
+ 3c187a5:	66 0f 54 dd          	andpd  xmm3,xmm5
+ 3c187a9:	66 0f 55 e9          	andnpd xmm5,xmm1
+ 3c187ad:	66 0f 56 eb          	orpd   xmm5,xmm3
+ 3c187b1:	66 0f 28 5c 24 60    	movapd xmm3,XMMWORD PTR [rsp+0x60]
+ 3c187b7:	66 0f 28 cb          	movapd xmm1,xmm3
+ 3c187bb:	66 0f 5c ce          	subpd  xmm1,xmm6
+ 3c187bf:	66 0f 28 d4          	movapd xmm2,xmm4
+ 3c187c3:	66 0f 5c d5          	subpd  xmm2,xmm5
+ 3c187c7:	66 0f 5f c8          	maxpd  xmm1,xmm0
+ 3c187cb:	66 0f 5f d0          	maxpd  xmm2,xmm0
+ 3c187cf:	66 0f c2 d0 04       	cmpneqpd xmm2,xmm0
+ 3c187d4:	66 0f c2 c8 04       	cmpneqpd xmm1,xmm0
+ 3c187d9:	0f c6 ca 88          	shufps xmm1,xmm2,0x88
+ 3c187dd:	0f 50 c1             	movmskps eax,xmm1
+ 3c187e0:	85 c0                	test   eax,eax
+ 3c187e2:	0f 44 f0             	cmove  esi,eax
+ 3c187e5:	89 74 24 14          	mov    DWORD PTR [rsp+0x14],esi
+ 3c187e9:	85 f6                	test   esi,esi
+ 3c187eb:	0f 84 6b 02 00 00    	je     3c18a5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x212f9d4>
+ 3c187f1:	48 89 9c 24 90 00 00 00 	mov    QWORD PTR [rsp+0x90],rbx
+ 3c187f9:	66 0f 28 c3          	movapd xmm0,xmm3
+ 3c187fd:	66 0f 5d c6          	minpd  xmm0,xmm6
+ 3c18801:	66 0f c2 f6 03       	cmpunordpd xmm6,xmm6
+ 3c18806:	66 0f 28 cb          	movapd xmm1,xmm3
+ 3c1880a:	66 0f 54 ce          	andpd  xmm1,xmm6
+ 3c1880e:	66 0f 55 f0          	andnpd xmm6,xmm0
+ 3c18812:	66 0f 56 f1          	orpd   xmm6,xmm1
+ 3c18816:	66 0f 29 b4 24 20 01 00 00 	movapd XMMWORD PTR [rsp+0x120],xmm6
+ 3c1881f:	66 0f 28 c4          	movapd xmm0,xmm4
+ 3c18823:	66 0f 5d c5          	minpd  xmm0,xmm5
+ 3c18827:	66 0f c2 ed 03       	cmpunordpd xmm5,xmm5
+ 3c1882c:	66 0f 28 cc          	movapd xmm1,xmm4
+ 3c18830:	66 0f 54 cd          	andpd  xmm1,xmm5
+ 3c18834:	66 0f 55 e8          	andnpd xmm5,xmm0
+ 3c18838:	66 0f 56 e9          	orpd   xmm5,xmm1
+ 3c1883c:	66 0f 29 ac 24 10 01 00 00 	movapd XMMWORD PTR [rsp+0x110],xmm5
+reference base=0*MAX mask=3 overflow=0
+reference base=1*MAX mask=3 overflow=8
+before
+7a8883edaa90d59e7de4b808779b761d9fba305db23bff1a94232b13473eec01  -
+     a77:	f2 0f 10 1d 00 00 00 00 	movsd  xmm3,QWORD PTR [rip+0x0]        # a7f <node115_fee_trial::start+0xa7f>	a7b: R_X86_64_PC32	.LCPI3_3-0x4
+     a7f:	f2 0f 5c d8          	subsd  xmm3,xmm0
+     a83:	66 0f 57 c0          	xorpd  xmm0,xmm0
+     a87:	66 0f 57 c9          	xorpd  xmm1,xmm1
+     a8b:	66 0f c2 cd 01       	cmpltpd xmm1,xmm5
+     a90:	66 0f 14 db          	unpcklpd xmm3,xmm3
+     a94:	66 0f 28 d3          	movapd xmm2,xmm3
+     a98:	66 0f 59 d5          	mulpd  xmm2,xmm5
+     a9c:	66 0f 54 d1          	andpd  xmm2,xmm1
+     aa0:	66 0f 55 cd          	andnpd xmm1,xmm5
+     aa4:	66 0f 56 ca          	orpd   xmm1,xmm2
+     aa8:	66 0f 57 d2          	xorpd  xmm2,xmm2
+     aac:	66 0f c2 d4 01       	cmpltpd xmm2,xmm4
+     ab1:	66 0f 59 dc          	mulpd  xmm3,xmm4
+     ab5:	66 0f 54 da          	andpd  xmm3,xmm2
+     ab9:	66 0f 55 d4          	andnpd xmm2,xmm4
+     abd:	66 0f 56 d3          	orpd   xmm2,xmm3
+     ac1:	66 0f 28 da          	movapd xmm3,xmm2
+     ac5:	66 0f 28 b4 24 d0 02 00 00 	movapd xmm6,XMMWORD PTR [rsp+0x2d0]
+     ace:	66 0f c2 de 01       	cmpltpd xmm3,xmm6
+     ad3:	66 0f 28 e1          	movapd xmm4,xmm1
+     ad7:	66 0f 28 ac 24 e0 02 00 00 	movapd xmm5,XMMWORD PTR [rsp+0x2e0]
+     ae0:	66 0f c2 e5 01       	cmpltpd xmm4,xmm5
+     ae5:	0f c6 e3 88          	shufps xmm4,xmm3,0x88
+     ae9:	0f 50 cc             	movmskps ecx,xmm4
+control lane 0 status 1a2 active -MAX overflow 0
+control lane 1 status 1a2 active -MAX overflow 0
+control lane 2 status 1a2 active -MAX overflow 0
+control lane 3 status 1a2 active -MAX overflow 0
+single lane 0 status 1a2 active -MAX overflow 0
+single lane 1 status 1a2 active -MAX overflow 0
+single lane 2 status 1a2 active -MAX overflow 0
+single lane 3 status 1a2 active -MAX overflow 0
+early lane 0 status 1a2 active -MAX overflow 0
+early lane 1 status 1a2 active -MAX overflow 0
+early lane 2 status 1a2 active -MAX overflow 0
+early lane 3 status 1a2 active -MAX overflow 0
+after
+36a52399a869be5ca4fe6590320dbbfa3f0da165add6a51f071e50a107ba1d6b  -
+     a77:	f2 0f 10 1d 00 00 00 00 	movsd  xmm3,QWORD PTR [rip+0x0]        # a7f <node115_fee_trial::start+0xa7f>	a7b: R_X86_64_PC32	.LCPI3_3-0x4
+     a7f:	f2 0f 5c d8          	subsd  xmm3,xmm0
+     a83:	66 0f 57 c0          	xorpd  xmm0,xmm0
+     a87:	66 0f 57 c9          	xorpd  xmm1,xmm1
+     a8b:	66 0f c2 cd 01       	cmpltpd xmm1,xmm5
+     a90:	66 0f 14 db          	unpcklpd xmm3,xmm3
+     a94:	66 0f 28 d3          	movapd xmm2,xmm3
+     a98:	66 0f 59 d5          	mulpd  xmm2,xmm5
+     a9c:	66 0f 54 d1          	andpd  xmm2,xmm1
+     aa0:	66 0f 55 cd          	andnpd xmm1,xmm5
+     aa4:	66 0f 56 ca          	orpd   xmm1,xmm2
+     aa8:	66 0f 57 d2          	xorpd  xmm2,xmm2
+     aac:	66 0f c2 d4 01       	cmpltpd xmm2,xmm4
+     ab1:	66 0f 59 dc          	mulpd  xmm3,xmm4
+     ab5:	66 0f 54 da          	andpd  xmm3,xmm2
+     ab9:	66 0f 55 d4          	andnpd xmm2,xmm4
+     abd:	66 0f 56 d3          	orpd   xmm2,xmm3
+     ac1:	66 0f 28 bc 24 d0 02 00 00 	movapd xmm7,XMMWORD PTR [rsp+0x2d0]
+     aca:	66 0f 28 df          	movapd xmm3,xmm7
+     ace:	66 0f 28 b4 24 e0 02 00 00 	movapd xmm6,XMMWORD PTR [rsp+0x2e0]
+     ad7:	66 0f 14 de          	unpcklpd xmm3,xmm6
+     adb:	66 0f 28 e6          	movapd xmm4,xmm6
+     adf:	66 0f 15 e7          	unpckhpd xmm4,xmm7
+     ae3:	66 0f 28 ea          	movapd xmm5,xmm2
+     ae7:	66 0f 14 e9          	unpcklpd xmm5,xmm1
+     aeb:	66 0f 5c dd          	subpd  xmm3,xmm5
+     aef:	66 0f 28 e9          	movapd xmm5,xmm1
+     af3:	66 0f 15 ea          	unpckhpd xmm5,xmm2
+     af7:	66 0f 5c e5          	subpd  xmm4,xmm5
+     afb:	66 0f 5f d8          	maxpd  xmm3,xmm0
+     aff:	66 0f 5f e0          	maxpd  xmm4,xmm0
+     b03:	66 0f c2 e0 04       	cmpneqpd xmm4,xmm0
+     b08:	66 0f c2 d8 04       	cmpneqpd xmm3,xmm0
+     b0d:	0f c6 dc 88          	shufps xmm3,xmm4,0x88
+     b11:	0f 50 cb             	movmskps ecx,xmm3
+control lane 0 status 1a2 active -MAX overflow 0
+control lane 1 status 1a2 active -MAX overflow 0
+control lane 2 status 1a2 active -MAX overflow 0
+control lane 3 status 1a2 active -MAX overflow 0
+single lane 0 status 1a2 active -MAX overflow 8
+single lane 1 status 1a2 active -MAX overflow 8
+single lane 2 status 1a2 active -MAX overflow 8
+single lane 3 status 1a2 active -MAX overflow 8
+early lane 0 status 1a2 active -MAX overflow 8
+early lane 1 status 1a2 active -MAX overflow 8
+early lane 2 status 1a2 active -MAX overflow 8
+early lane 3 status 1a2 active -MAX overflow 8
+repeat
+36a52399a869be5ca4fe6590320dbbfa3f0da165add6a51f071e50a107ba1d6b  -

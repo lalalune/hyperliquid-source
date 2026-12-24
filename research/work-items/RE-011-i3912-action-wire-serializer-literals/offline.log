@@ -1,0 +1,34 @@
+main: ff11645bf7
+$ bash research/work-items/RE-011-i3912-action-wire-serializer-literals/build.sh $TMPDIR/lit
+ok u24
+ok u3
+ok u3-sep-inl
+ok u16-inl
+ok u4-sep
+$ python3 research/work-items/RE-011-i3912-action-wire-serializer-literals/replay.py $TMPDIR/lit --register
+u24 RE-010-alt-action-serializers/harness cumulative 8 178
+u3 RE-010-alt-action-serializers/harness cumulative 19 545
+u3-sep-inl RE-010-alt-action-serializers/harness cumulative 46 982
+u16-inl RE-010-alt-action-serializers/harness cumulative 46 982
+u4-sep RE-010-alt-action-serializers/harness cumulative 53 1143
+already registered by other evidence, left out: 0
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"u24": 8, "u3": 11, "u3-sep-inl": 27, "u4-sep": 7}, "bytes": 1143, "components": {"action-wire": 46, "action-wire/vendored-crates": 1, "evm/vendored-crates": 2, "foundation/vendored-crates": 3, "staking/vendored-crates": 1}, "consumers": 32, "distinct_payloads": 47, "instructions": {"lea": 52, "movups": 1}, "sections": 53, "skipped_registered": 0} ce08475a2bbd0b3f205bedb17515c96e48a406cb6951f12eaf7eb72a6ba4c20c
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+exit 0
+$ python3 research/work-items/RE-011-i3912-action-wire-serializer-literals/refs.py
+open .rodata constants of the data inventory: 1559
+references to them by consumer evidence packet (top 12):
+520 research/work-items/RE-010-i3912-action-wire-relocations-wave1
+421 research/work-items/RE-010-i3912-action-wire-remaining-relocations
+419 research/work-items/RE-010-alt-action-serializers
+216 research/work-items/RE-001-node115-exact-copy-registration
+114 research/work-items/RE-005-i3912-rmp-action-input
+114 research/work-items/RE-005-i3912-action-decode-outlined
+100 research/work-items/RE-005-i3912-eip712-type-builders
+82 research/work-items/RE-010-i3912-action-serializer-match
+79 research/work-items/RE-005-i3912-spot-deploy-readers
+62 research/work-items/RE-001-node115-alt-vote-ordering
+57 research/work-items/RE-005-i3912-json-action-readers
+40 research/work-items/RE-007-alt-serde-visitor-links
+sections of this packet that contain an open constant: 47 bytes 844
