@@ -318,12 +318,29 @@ def _stage3_or_list(slots, acc, element, index, key):
     return _append(acc, element, index)
 
 
+def _pinned(name, expected):
+    # KEY_MASK is the 0x3fffffffffffffff mask slot lookup 0x5f45cf0
+    # applies to element+0x8 before every stage comparison, MASK64 the
+    # qword width the leaf/append totals wrap at, and SLOT_STRIDE the
+    # 112-byte slot size: rebound or deleted, another key or width
+    # passed as the recorded lookup.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('KEY_MASK', 0x3fffffffffffffff)
+    _pinned('SLOT_STRIDE', 0x70)
+
 def slot_lookup(slots, acc, element, index):
     """Run the lookup; returns "leaf" or "append" (which terminal ran).
 
     slots is the slot-array list; acc and element are dicts in the
     layouts above; index is the int32 index argument.
     """
+    _pinned_constants()
     index = _signed32(index)
     _exact_list(slots, "slot array")
     if index < 0 or index >= len(slots):
