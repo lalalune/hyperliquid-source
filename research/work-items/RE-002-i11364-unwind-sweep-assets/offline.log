@@ -211,3 +211,113 @@ control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
+
+== 2026-12-24 rerun (assets-lead): ledger = previous ledger with the b15 and asset-name-parse harnesses removed, so they rebuild after their stub fixes
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --cargo-open --jobs 2
+cargo-open: 60 unbuilt Cargo.toml crates (min_open=1, jobs=2)
+  [1/60] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness/b: fn=15386 bound=51 +win=0 +eq=0 91s 
+  [2/60] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness/l: fn=0 bound=0 +win=0 +eq=0 47s 
+  [3/60] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [4/60] (5w RE-002-node115-state-sequence-writers) research/work-items/RE-002-node115-state-sequence-writers/harness/fu: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `rmp-serde`
+  [5/60] (5w RE-002-node115-state-sequence-writers) research/work-items/RE-002-node115-state-sequence-writers/harness/l: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `rmp-serde`
+  [6/60] (3w RE-004-i3908-b15-token-credit-events) research/work-items/RE-004-i3908-b15-token-credit-events/harness: fn=3139 bound=8 +win=0 +eq=3 35s 
+  [7/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/b: fn=1019 bound=50 +win=13 +eq=13 8s 
+  [8/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/base: fn=0 bound=0 +win=0 +eq=0 0s 
+  [9/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/e: fn=0 bound=0 +win=0 +eq=0 0s 
+  [10/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/l: fn=0 bound=0 +win=0 +eq=0 1s 
+  [11/60] (3w RE-002-i3929-p12-aqav2-record-json) research/work-items/RE-002-i3929-p12-aqav2-record-json/prims: fn=0 bound=0 +win=0 +eq=0 2s 
+  [12/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/bin: fn=434 bound=7 +win=0 +eq=0 3s 
+  [13/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/book: fn=0 bound=0 +win=0 +eq=0 0s 
+  [14/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/ext: fn=0 bound=0 +win=0 +eq=0 0s 
+  [15/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [16/60] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness/b: fn=637 bound=10 +win=0 +eq=0 8s 
+  [17/60] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [18/60] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [19/60] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness/bole: fn=0 bound=0 +win=0 +eq=0 0s 
+  [20/60] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [21/60] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness/top: fn=548 bound=6 +win=0 +eq=0 3s 
+  [22/60] (2w RE-004-node115-asset-name-parse) research/work-items/RE-004-node115-asset-name-parse/harness: fn=483 bound=10 +win=2 +eq=0 2s 
+  [23/60] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness: fn=3217 bound=7 +win=0 +eq=0 42s 
+  [24/60] (2w RE-004-node115-perp-running-twap-record) research/work-items/RE-004-node115-perp-running-twap-record/harness: fn=3137 bound=7 +win=2 +eq=0 53s 
+  [25/60] (1w RE-004-i3908-a-perp-amounts) research/work-items/RE-004-i3908-a-perp-amounts/harness/bin: fn=3562 bound=8 +win=0 +eq=0 58s 
+  [26/60] (1w RE-004-i3908-a-perp-amounts) research/work-items/RE-004-i3908-a-perp-amounts/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [27/60] (1w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness/b: fn=27184 bound=35 +win=0 +eq=0 101s 
+  [28/60] (1w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [29/60] (1w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [30/60] (1w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness/bin: fn=479 bound=17 +win=0 +eq=0 4s 
+  [31/60] (1w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [32/60] (1w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness/one: fn=0 bound=0 +win=0 +eq=0 0s 
+  [33/60] (1w RE-004-i3908-p02i-perp-scale) research/work-items/RE-004-i3908-p02i-perp-scale/harness/bin: fn=427 bound=7 +win=0 +eq=0 2s 
+  [34/60] (1w RE-004-i3908-p02i-perp-scale) research/work-items/RE-004-i3908-p02i-perp-scale/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [35/60] (1w RE-004-i3908-p02k-balance-event) research/work-items/RE-004-i3908-p02k-balance-event/harness/bin: fn=518 bound=11 +win=0 +eq=0 3s 
+  [36/60] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe/app: fn=478 bound=9 +win=0 +eq=0 3s 
+  [37/60] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe/jem: fn=0 bound=0 +win=0 +eq=0 0s 
+  [38/60] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe/l1map: fn=0 bound=0 +win=0 +eq=0 0s 
+  [39/60] (1w RE-004-i3908-b17-balance-row-and-token-extras) research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/harness/bin: fn=442 bound=8 +win=0 +eq=0 3s 
+  [40/60] (1w RE-004-i3908-b17-balance-row-and-token-extras) research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [41/60] (1w RE-004-node115-pair-indices) research/work-items/RE-004-node115-pair-indices/harness/bin: fn=433 bound=7 +win=0 +eq=0 3s 
+  [42/60] (1w RE-004-node115-pair-indices) research/work-items/RE-004-node115-pair-indices/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [43/60] (1w RE-004-i3908-b4-order-and-position-values) research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin: fn=536 bound=14 +win=0 +eq=0 3s 
+  [44/60] (1w RE-004-i3908-b4-order-and-position-values) research/work-items/RE-004-i3908-b4-order-and-position-values/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [45/60] (1w RE-004-node115-spot-quote-lookup) research/work-items/RE-004-node115-spot-quote-lookup/harness/bin: fn=485 bound=10 +win=0 +eq=0 6s 
+  [46/60] (1w RE-004-node115-spot-quote-lookup) research/work-items/RE-004-node115-spot-quote-lookup/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [47/60] (1w RE-023-i3924-spot-meta-price-override) research/work-items/RE-023-i3924-spot-meta-price-override/crate/mt: fn=0 bound=0 +win=0 +eq=0 0s 
+  [48/60] (1w RE-004-node115-perp-px-check-wire-id) research/work-items/RE-004-node115-perp-px-check-wire-id/harness: fn=443 bound=7 +win=1 +eq=1 3s 
+  [49/60] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness/bin: fn=482 bound=11 +win=0 +eq=0 4s 
+  [50/60] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [51/60] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness/rust_decimal-shim: fn=203 bound=11 +win=1 +eq=0 1s 
+  [52/60] (1w RE-004-i3908-b7-withdraw-and-burn) research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness/bin: fn=548 bound=14 +win=0 +eq=0 3s 
+  [53/60] (1w RE-004-i3908-b7-withdraw-and-burn) research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [54/60] (1w RE-010-node115-tick-size-identity) research/work-items/RE-010-node115-tick-size-identity/probe/jem: fn=0 bound=0 +win=0 +eq=0 0s 
+  [55/60] (1w RE-004-node115-token-index-collect) research/work-items/RE-004-node115-token-index-collect/harness/bin: fn=431 bound=7 +win=0 +eq=0 3s 
+  [56/60] (1w RE-004-node115-token-index-collect) research/work-items/RE-004-node115-token-index-collect/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [57/60] (1w RE-004-node115-token-pair-filter-collect) research/work-items/RE-004-node115-token-pair-filter-collect/harness/bin: fn=431 bound=7 +win=0 +eq=0 3s 
+  [58/60] (1w RE-004-node115-token-pair-filter-collect) research/work-items/RE-004-node115-token-pair-filter-collect/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [59/60] (1w RE-004-node115-token-enumerate-collect) research/work-items/RE-004-node115-token-enumerate-collect/harness/bin: fn=434 bound=7 +win=0 +eq=0 3s 
+  [60/60] (1w RE-004-node115-token-enumerate-collect) research/work-items/RE-004-node115-token-enumerate-collect/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --rustc-open --jobs 2; ... --rustc-thinlto-open
+rustc-open: 0 standalone .rs files across open packets (jobs=2)
+thinlto-open: 0 standalone .rs files
+(asset-name-parse harness removed from the ledger again after its stub fix)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --cargo-open --jobs 2
+(only the last 3 lines of this run were kept; the asset-name-parse rows of the report below come from it)
+  [2/4] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness/base: fn=0 bound=0 +win=0 +eq=0 0s
+  [3/4] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s
+  [4/4] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness/node: fn=511 bound=7 +win=0 +eq=0 3s
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 175,
+  "fde_bytes": 12024,
+  "lsda_bytes": 3654,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 19,
+  "fde_bytes": 1456,
+  "lsda_bytes": 429,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+194 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 175,
+  "fde_bytes": 12024,
+  "lsda_bytes": 3654,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 19,
+  "fde_bytes": 1456,
+  "lsda_bytes": 429,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

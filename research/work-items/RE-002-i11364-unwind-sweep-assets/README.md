@@ -22,11 +22,17 @@ the window they copy (label `copy of node115-... (0x...)`).
 
 | Group and verdict | Windows | FDE bytes | LSDA bytes |
 | --- | ---: | ---: | ---: |
-| open.equal (record equal) | 164 | 11,112 | 3,045 |
-| open.padding (equal apart from end-of-object DW_CFA_nop) | 17 | 1,288 | 365 |
-| open.call-site-ranges | 2 | 152 | 76 |
-| open.cfa-and-table | 1 | 76 | 38 |
-| total rows | 184 | 12,628 | 3,524 |
+| open.equal (record equal) | 175 | 12,024 | 3,654 |
+| open.padding (equal apart from end-of-object DW_CFA_nop) | 19 | 1,456 | 429 |
+| total rows | 194 | 13,480 | 4,083 |
+
+Rerun of 2026-12-24 (last section of offline.log): Cargo harnesses of packets that landed or changed since the
+previous run were built (478 harnesses attempted, 178 with functions). Rows went from 184 to 194, and equal from 164 to 175.
+The three earlier differences in RE-004-i3908-b15-token-credit-events and two new ones in
+RE-004-node115-asset-name-parse (0x2c6fa00, 0x2c6fdb0) were LSDA call-site tables: harness boundary stubs that only
+call black_box are inferred nounwind, so rustc drops call-site entries that node 115 has. After a panic path was added to those
+stubs in the two packets, all five are equal. 0x5181da0 left the table because another committed ledger now holds its verdict.
+The previous table: equal 164, padding 17, call-site-ranges 2, cfa-and-table 1, total 184.
 
 The first --report run in offline.log listed 3 of the 136 equal rows as improved over a worse verdict in another
 ledger. Once this packet results.tsv exists, tools/unwind_registry.py merges the best verdict per window, so the
@@ -42,8 +48,7 @@ perp-quantity-fmt 3, core-debug-partials 2). Its harness rows carry the suffix `
 
 ## Observations, inferences, unknowns
 
-- Observation: the three non-padding differences are all in RE-004-i3908-b15-token-credit-events (0x2c03090, 0x54f2dd0
-  call-site ranges; 0x54f3000 CFA and table).
+- Observation: no row differs apart from padding after the 2026-12-24 rerun.
 - Inference: padding rows say only where the function sits in its object file; the call frame programs are equal.
 - Unknown: about 190 assets windows stay without a verdict (count over every committed ledger, 2026-12-23). Their packets build with bespoke replay scripts (thin LTO,
   codegen units, path remaps) that the generic sweep flags do not reproduce, or their harness did not bind. This is not
@@ -58,4 +63,4 @@ perp-quantity-fmt 3, core-debug-partials 2). Its harness rows carry the suffix `
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
     python3 tools/run_tests.py --only tests/test_unwind_sweep_assets_3908_115.py
 
-`verify.py` without options rechecks the 184 rows and 6 negative controls (all rejected) against #115.
+`verify.py` without options rechecks the 194 rows and 6 negative controls (all rejected) against #115.
