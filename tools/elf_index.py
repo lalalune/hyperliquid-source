@@ -207,7 +207,11 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
         return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
     if _same_file(binary, tsv) or _same_file(binary, summary_path):
         raise ValueError('Unwind output would overwrite the binary')
-    if _same_file(tsv, summary_path):
+    if _same_file(tsv, summary_path) or tsv.resolve() == summary_path.resolve():
+        # The resolve() half covers an output symlinked to the sibling
+        # output before that sibling exists: _same_file cannot stat the
+        # missing target, the TSV write creates it, and the summary
+        # write then overwrites the TSV.
         raise ValueError('Unwind outputs alias each other')
     data = binary.read_bytes()
     if expected_artifact is not None and (len(data) != expected_artifact['size']
