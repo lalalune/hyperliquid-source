@@ -1,0 +1,11 @@
+unwind 2502780 result equal
+unwind 2502b50 result equal
+unwind 2502f40 result equal
+unwind 16eeaa0 result equal
+two offline builds with an empty CARGO_HOME: identical
+controls {"one_bit_flips_rejected": 3642, "structural_controls_rejected": 24}
+2502780 972 bytes, 852 raw-equal, 120 in relocation fields, arc
+2502b50 1002 bytes, 881 raw-equal, 124 in relocation fields, map
+2502f40 1211 bytes, 1091 raw-equal, 120 in relocation fields, config
+16eeaa0 941 bytes, 821 raw-equal, 120 in relocation fields, site
+PASS 4 windows, 4126 bytes
