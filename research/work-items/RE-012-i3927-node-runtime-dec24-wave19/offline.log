@@ -1,0 +1,19 @@
+unwind 2504af0 result equal
+unwind 2504590 result equal
+unwind 2504010 result equal
+unwind 25055d0 result padding
+unwind 2503a40 result equal
+unwind 2505040 result equal
+unwind 567c260 result equal
+unwind 567bd50 result equal
+two offline builds with an empty CARGO_HOME: identical
+controls {"one_bit_flips_rejected": 10166, "structural_controls_rejected": 48}
+2504af0 1346 bytes, 1231 raw-equal, 116 in relocation fields, vaults
+2504590 1374 bytes, 1258 raw-equal, 116 in relocation fields, greeting
+2504010 1402 bytes, 1286 raw-equal, 116 in relocation fields, senders
+25055d0 1432 bytes, 1316 raw-equal, 116 in relocation fields, cache
+2503a40 1486 bytes, 1370 raw-equal, 116 in relocation fields, firewall
+2505040 1409 bytes, 1293 raw-equal, 116 in relocation fields, config
+567c260 1367 bytes, 1273 raw-equal, 116 in relocation fields, artifact
+567bd50 1282 bytes, 1185 raw-equal, 120 in relocation fields, engine
+PASS 8 windows, 11098 bytes
