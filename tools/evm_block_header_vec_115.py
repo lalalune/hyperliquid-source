@@ -1181,9 +1181,90 @@ def _check_slot(buf, off, size, mutable=False):
     _check_int("off", off, 0, len(buf) - size)
 
 # ---------------------------------------------------------------- reconstruction
+def _pinned(name, expected):
+    # HEAD/HEADER_TERMS/HEAD_FIELDS/WRITERS/NEWTYPE_NAME are the
+    # serializer entry, length terms, field order and writer table the
+    # 0x22da880 head runs, NIL the msgpack nil byte, WRITER_OK the low-
+    # level success word, ERR_TAG/OK_TAG the result-record tags, and
+    # ST_SIZE the struct size: rebound or deleted, the map/array length,
+    # field order, writer arms or result tags were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('HEAD', 0x22da880)
+    _pinned('HEADER_TERMS', (('w0', 0),
+ ('u8', 636),
+ ('lo32', 16),
+ ('lo32', 32),
+ ('u8', 669),
+ ('u8', 702),
+ ('u8', 735),
+ ('lo32', 48)))
+    _pinned('HEAD_FIELDS', (('parentHash', 'inline', 'always', 'b256', 96),
+ ('sha3Uncles', 'inline', 'always', 'b256', 128),
+ ('miner', 'inline', 'always', 'b160', 616),
+ ('stateRoot', 'str', 'always', 'b256', 160),
+ ('transactionsRoot', 'str', 'always', 'b256', 192),
+ ('receiptsRoot', 'wkey', 'always', 36938064, 224),
+ ('', 'writer', 'always', 36941424, 256),
+ ('difficulty', 'wkey', 'always', 36941808, 512),
+ ('', 'writer', 'always', 36936928, 544),
+ ('', 'writer', 'always', 36941200, 552),
+ ('', 'writer', 'always', 36936320, 560),
+ ('', 'writer', 'always', 36939376, 568),
+ ('extraData', 'wkey', 'always', 'kf_bytes', 64),
+ ('mixHash', 'wkey', 'always', 36938064, 576),
+ ('', 'writer', 'always', 36936128, 608),
+ ('', 'writer', 'qword', 36943616, 0),
+ ('withdrawalsRoot', 'wkey', 'byte1', 36942224, 636),
+ ('', 'writer', 'qword', 36941904, 16),
+ ('', 'writer', 'qword', 36940096, 32),
+ ('parentBeaconBlockRoot', 'wkey', 'byte1', 36942224, 669),
+ ('requestsHash', 'wkey', 'byte1', 36942224, 702),
+ ('blockAccessListHash', 'wkey', 'byte1', 36942224, 735),
+ ('', 'writer', 'qword', 36935472, 48)))
+    _pinned('WRITERS', {36935472: ('slotNumber', 'inline', 'nz', 'opt_dword', 'u64'),
+ 36936128: ('nonce', 'inline', 'one', 'tail', 'b64'),
+ 36936320: ('gasUsed', 'inline', 'one', 'copy', 'u64'),
+ 36936928: ('number', 'inline', 'one', 'copy', 'u64'),
+ 36938064: (None, 'str', 'nz', 'tail', 'b256'),
+ 36939376: ('timestamp', 'inline', 'one', 'copy', 'u64'),
+ 36940096: ('excessBlobGas', 'inline', 'nz', 'opt_dword', 'u64'),
+ 36941200: ('gasLimit', 'inline', 'one', 'copy', 'u64'),
+ 36941424: ('logsBloom', 'inline', 'one', 'tail', 'bloom'),
+ 36941808: (None, 'str', 'nz', 'tail', 'u256'),
+ 36941904: ('blobGasUsed', 'inline', 'nz', 'opt_dword', 'u64'),
+ 36942224: (None, 'str', 'nz', 'opt_byte', 'b256'),
+ 36943616: ('baseFeePerGas', 'inline', 'nz', 'opt_dword', 'u64'),
+ 36937344: ('authorizationList', 'inline', 'one', 'tail', 'auth_list'),
+ 36938496: ('to', 'inline', 'one', 'tail', 'b160'),
+ 36938672: ('blobVersionedHashes',
+            'inline',
+            'one',
+            'tail',
+            'blob_hashes'),
+ 36938992: ('maxFeePerBlobGas', 'inline', 'one', 'tail', 'u128'),
+ 36940416: ('send_to_evm_data',
+            'inline',
+            'nz',
+            'opt_qword',
+            'dest_call'),
+ 36943120: ('to', 'inline', 'nz', 'opt_byte', 'b160'),
+ 36943408: ('accessList', 'inline', 'one', 'keyed_tail', 'access_list')})
+    _pinned('NEWTYPE_NAME', {36943408: 'AccessList'})
+    _pinned('NIL', 0xc0)
+    _pinned('WRITER_OK', 0x2)
+    _pinned('ERR_TAG', 0x8000000000000000)
+    _pinned('OK_TAG', 0x8000000000000004)
+    _pinned('ST_SIZE', 0x300)
+
 def header_count(st, mut=frozenset()):
     """Map/array length: 16 - (word 0 == 0) + the RAW option tags (bytes +0x27c/+0x29d/+0x2be/+0x2df and the low
     32 bits of words +0x10/+0x20/+0x30), wrapping at 2^32. Presence is tested differently (see HEAD_FIELDS)."""
+    _pinned_constants()
     _check_buf("st", st, ST_SIZE)
     _check_mut(mut)
     n = 0x10
@@ -1365,6 +1446,7 @@ class Flow:
 
 def model(c, mut=frozenset()):
     """Predict calls, appended Vec bytes, final capacity/length and the result record of one case."""
+    _pinned_constants()
     _check_case(c)
     _check_mut(mut)
     f = Flow(c, mut)
