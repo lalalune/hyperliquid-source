@@ -130,5 +130,51 @@ class CursorScalarModelSpellingTests(unittest.TestCase):
                          (1, 0x41, 1))
 
 
+
+
+import unittest as _unittest_2245
+def _pinned_constants_refused_2245():
+    # MASK64 rebound to 0 masked end to cursor and dropped byte 0x41;
+    # CALLERS deleted was never read by the model.
+    from tools import node115_cursor_scalar as mod
+    names = ('MASK64', 'SIZE', 'START', 'END', 'CALLERS',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(b'A', 0, 1)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.CALLERS
+        try:
+            refused()
+        finally:
+            mod.CALLERS = saved['CALLERS']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(b'A', 0, 1) == (1, 0x41, 1)
+    assert mod.model(b'', 0, 0) == (0, None, 0)
+    assert mod.model(b'AB', 1, 2) == (1, 0x42, 2)
+
+
+
+class PinnedConstantsRefused2245(_unittest_2245.TestCase):
+    def test_pinned_constants_refused_2245(self):
+        _pinned_constants_refused_2245()
+
 if __name__ == '__main__':
     unittest.main()
