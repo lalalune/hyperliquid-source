@@ -92,8 +92,22 @@ def _store(out, value):
     out[0] = value
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width getters B-F
+    # (0x5eeb270/0x5eeb2f0/0x5eeb320/0x5eeb350/0x5eeb380) load their
+    # fields at before storing to *out: rebound or deleted, another
+    # field width passed as the recorded plain field getters.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def getter_a(outer, out):
     """Getter 0x5eeb250: *out = sign_extend32([sub30 + 0xb30])."""
+    _pinned_constants()
     member = _exact_dict(
         _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
         "member", _MEMBER_KEYS)
@@ -104,6 +118,7 @@ def getter_a(outer, out):
 
 def getter_b(outer, out):
     """Getter 0x5eeb270: *out = [sub30 + 0x1008]."""
+    _pinned_constants()
     member = _exact_dict(
         _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
         "member", _MEMBER_KEYS)
@@ -114,6 +129,7 @@ def getter_b(outer, out):
 
 def getter_c(outer, out):
     """Getter 0x5eeb2f0: *out = [sub8e8 + 0xcd0]."""
+    _pinned_constants()
     member = _exact_dict(
         _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
         "member", _MEMBER_KEYS)
@@ -124,6 +140,7 @@ def getter_c(outer, out):
 
 def getter_d(outer, out):
     """Getter 0x5eeb320: *out = [sub8e8 + 0xa70]."""
+    _pinned_constants()
     member = _exact_dict(
         _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
         "member", _MEMBER_KEYS)
@@ -134,6 +151,7 @@ def getter_d(outer, out):
 
 def getter_e(outer, out):
     """Getter 0x5eeb350: *out = [sub8e8 + 0xa78]."""
+    _pinned_constants()
     member = _exact_dict(
         _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
         "member", _MEMBER_KEYS)
@@ -144,6 +162,7 @@ def getter_e(outer, out):
 
 def getter_f(outer, out):
     """Getter 0x5eeb380: *out = [member + 0x928]."""
+    _pinned_constants()
     member = _exact_dict(
         _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
         "member", _MEMBER_KEYS)
