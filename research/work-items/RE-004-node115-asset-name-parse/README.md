@@ -42,6 +42,15 @@ These are observations from development builds of this harness (not part of offl
 - The perp part is an `#[inline]` helper returning `Result<usize, L1Err>` with the `split_once` in the argument of the dex lookup and `?` on it; `.map(Asset::Perp)` follows in the caller. Other spellings tried (`and_then` chains, `?` in the caller, the split in a separate `let`) produce different stack slot sharing or sizes.
 - Three `company_*` functions in the same module also use the char searcher, so it stays out of line as in the node. Without them it is inlined.
 
+## Unwind records, 2026-12-24
+
+Observation, last section of offline.log: with the harness linked, tools/unwind_compare_115.py reports the .eh_frame
+FDE, CIE, personality and LSDA of 0x2c6fa00 and 0x2c6fdb0 as equal to node 115. Before, the LSDA call-site table
+differed: node 115 marks the calls to 0x46aa760 and 0x46aa570 as able to unwind, and its cleanup range at 0x1a9 also covers the
+GOT calls 0x64e6a68 and 0x64e69b8. The four boundary stubs only called black_box, so rustc inferred them nounwind.
+Each stub now has a panic path behind black_box of false. The code bodies are unchanged: census.py --verify --rebuild
+reproduces bodies.bin.
+
 ## Limitations
 
 Relocation targets are not placed: calls, GOT slots and constants are masked. The four callees are boundaries whose bodies are not modelled (`black_box` stand-ins). Nothing here was executed from the captured binary.
