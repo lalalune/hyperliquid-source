@@ -332,6 +332,24 @@ def test_fetch_end_to_end():
     check(status.is_ok() and out == 1234, "custom path fetches")
     check(status.message is None, "OK has no message")
 
+    # 0x606e8f0..0x606e919 jumps straight to 0x606e55c, bypassing the
+    # 0x606e528 aux_flag check and 0x606e830 replacement on custom slot_e8.
+    source_custom_aux = FakeSource(
+        slot_e8=lambda: result(b"1234", aux_flag=1, replacement=b"9999"))
+    status, out = fetch(1, source_custom_aux)
+    check(status.is_ok() and out == 1234,
+          "custom path ignores aux_flag and replacement")
+    source_custom_empty_rep = FakeSource(
+        slot_e8=lambda: result(b"55", aux_flag=1, replacement=b""))
+    status, out = fetch(1, source_custom_empty_rep)
+    check(status.is_ok() and out == 55,
+          "custom path keeps value even when aux_flag set with empty replacement")
+    source_custom_empty_val = FakeSource(
+        slot_e8=lambda: result(b"", aux_flag=1, replacement=b"77"))
+    status, out = fetch(1, source_custom_empty_val)
+    check(status.code == NOT_FOUND and out is None,
+          "custom path returns NotFound on empty value despite replacement")
+
     # Default path: the chase finds the leaf's slot 0xf0.
     leaf = FakeSource(slot_f0=lambda: result(b"55"))
     chain = FakeSource(slot_f0=CANONICAL_PRODUCE_F0,
