@@ -94,7 +94,7 @@ masking linked addresses. Another 3.9 MB is not yet assigned to a module or a ma
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 576 of 669 | 927 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **63%** | 1,140 of 1,384 | 3,456 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **53%** | 738 of 792 | 643 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **42%** | 794 of 952 | 1,280 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **42%** | 795 of 953 | 1,280 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

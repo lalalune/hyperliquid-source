@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import json
 import sys
@@ -21,6 +22,8 @@ class AbciThirdWriterFieldCopies115(unittest.TestCase):
         recs = data["records"]
         self.assertEqual((len(recs), sum(r["end"] - r["start"] for r in recs)), (29, 4419))
         windows = dict((w["id"], w) for w in byte_progress.load_registry(REPO)["windows"])
+        with (REPO / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open(newline="") as table:
+            moved = {r["window_id"]: r for r in csv.DictReader(table, delimiter="\t")}
         for i, rec in enumerate(recs):
             n = rec["end"] - rec["start"]
             off = text["offset"] + rec["start"] - text["address"]
@@ -38,7 +41,10 @@ class AbciThirdWriterFieldCopies115(unittest.TestCase):
             ko = sec["offset"] + ka - sec["address"]
             self.assertEqual(node[ko:ko + len(rec["key"])], rec["key"].encode())
             twin = windows[rec["twin"]]
-            self.assertEqual(twin["component"], "abci")
+            # Two field types were later given to their own component; the reviewed move records the abci owner.
+            owner = moved.get(rec["twin"], twin)
+            self.assertEqual((owner.get("old_component", "abci"), owner.get("new_component", "abci")),
+                             ("abci", twin["component"]))
             while twin["source"]["path"].endswith("placed.bin"):
                 twin = twin["prior_candidate"]
             self.assertEqual((twin["start"], twin["source"]), (int(rec["twin_start"], 16), rec["source"]))
