@@ -171,7 +171,48 @@ RIP = [
 RELA_SLOTS = [0x64e6e10,0x64e6ce0,0x64e7138,0x64e7140,0x64e7148,0x64e7150]
 
 
+def _pinned(name, expected):
+    # ADDR09 is the scaled precompile address bytes(19)+0x09 whose
+    # selector record must bind divisor 10, U64_MAX the saturating cap
+    # model_scaled_09 and saturating_scale clamp to, FUNCTIONS the
+    # recorded driver/routing/dispatcher addresses, RIP the rip-relative
+    # constructor, provider and selector slots, RELA_SLOTS the
+    # relocation slots and TARGET_SHA256 the node #115 identity: rebound
+    # or deleted, another address, cap or site passed as the recorded
+    # scaled precompile.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('ADDR09', (b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+ b'\x00\x00\x00\t'))
+    _pinned('U64_MAX', (1 << 64) - 1)
+    _pinned('FUNCTIONS', {43395744: 'context and frame driver',
+ 43530144: 'alternate call frame',
+ 44068928: 'upstream context assembly and driver call',
+ 44477216: 'alternate precompile routing',
+ 59498544: 'private-key dispatcher',
+ 59500544: 'provider constructor',
+ 69208656: 'address enumeration switch',
+ 70507584: 'activation flag construction',
+ 74059440: 'scaled-callback selector'})
+    _pinned('RIP', [('upstream_activation_constructor', 44069214, 'ff15', 105803280),
+ ('context_provider_constructor', 43397527, 'ff15', 105802976),
+ ('provider_revision_table', 59500566, '488d0d', 8001412),
+ ('provider_once_slots', 59500588, '488d0d', 105898096),
+ ('scaled_selector_slot', 44477296, 'ff15', 105804088),
+ ('private_iterator_slot', 44477388, '488b1d', 105804096),
+ ('private_dispatch_slot', 44478977, 'ff15', 105804104),
+ ('result_converter_slot', 44480151, 'ff15', 105804112),
+ ('address_switch_table', 69208663, '488d15', 8156488),
+ ('unwind_resume_plt_slot', 104794704, 'ff25', 105832824)])
+    _pinned('RELA_SLOTS', [105803280, 105802976, 105804088, 105804096, 105804104, 105804112])
+
 def authenticate(data: bytes) -> None:
+    _pinned_constants()
     if hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('node 115 SHA-256 mismatch')
 
@@ -368,6 +409,7 @@ def check_rip(data, sec):
 
 def scaled_selector(data, sec, reloc):
     """Decode seven complete equality tests and their callback records."""
+    _pinned_constants()
     out = []
     for i in range(scaled_count(data, sec)):
         va = 0x46a0eb0 + i * 18
@@ -663,6 +705,7 @@ def select_route(key: bytes, enabled: bool, scaled: list[dict], iterator: list[d
 
 def model_scaled_09(gas: int, payload: bytes, divisor: int):
     """Synthetic arithmetic model; it never executes a captured instruction."""
+    _pinned_constants()
     if type(gas) is not int or not 0 <= gas <= U64_MAX or type(divisor) is not int or not 1 <= divisor <= U64_MAX:
         raise ValueError('invalid synthetic gas or divisor')
     if type(payload) is not bytes:
@@ -678,6 +721,7 @@ def model_scaled_09(gas: int, payload: bytes, divisor: int):
 
 
 def saturating_scale(cost: int, divisor: int) -> int:
+    _pinned_constants()
     if (type(cost) is not int or not 0 <= cost <= U64_MAX or
         type(divisor) is not int or not 1 <= divisor <= U64_MAX):
         raise ValueError('invalid synthetic scaling operands')
