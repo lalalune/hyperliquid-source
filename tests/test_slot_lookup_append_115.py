@@ -383,5 +383,65 @@ class TestInexactShapesRefuse(unittest.TestCase):
         self.assertEqual(other["key"], 0)
 
 
+
+
+import unittest as _unittest_2015
+def _pinned_constants_refused_2015():
+    # KEY_MASK rebound to the full qword mask turned the masked stage-1
+    # hit into an append; SLOT_STRIDE deleted was never read.
+    import slot_lookup_append_115 as mod
+    names = ('MASK64', 'KEY_MASK', 'SLOT_STRIDE',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.slot_lookup(
+        [{'mode1': 0, 'chain1': [9], 'mode2': 0,
+          'list2': []}],
+        {'fb0': 1000, 'fb8': 500, 'fc0': 10,
+         'groups': [{'items': [], 'cap': 1}]},
+        {'key': (1 << 63) | 9, 'lo': 30, 'hi': 100,
+         'ref': 5, 'flag': 1}, 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.KEY_MASK = (1 << 64) - 1
+        try:
+            refused()
+        finally:
+            mod.KEY_MASK = saved['KEY_MASK']
+        del mod.SLOT_STRIDE
+        try:
+            refused()
+        finally:
+            mod.SLOT_STRIDE = saved['SLOT_STRIDE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    acc = {'fb0': 1000, 'fb8': 500, 'fc0': 10,
+           'groups': [{'items': [], 'cap': 1}]}
+    element = {'key': (1 << 63) | 9, 'lo': 30,
+               'hi': 100, 'ref': 5, 'flag': 1}
+    outcome = mod.slot_lookup(
+        [{'mode1': 0, 'chain1': [9], 'mode2': 0,
+          'list2': []}], acc, element, 0)
+    assert outcome == 'leaf'
+    assert (acc['fb0'], acc['fb8'], acc['fc0']) == \
+        (1070, 400, 9)
+    assert element['ref'] == 5
+
+
+
+class PinnedConstantsRefused2015(_unittest_2015.TestCase):
+    def test_pinned_constants_refused_2015(self):
+        _pinned_constants_refused_2015()
+
 if __name__ == "__main__":
     unittest.main()
