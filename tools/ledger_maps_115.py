@@ -831,9 +831,12 @@ class Machine:
             elif op == 'mul':
                 bits = ins.width
                 full = self.rd(ops[0]) * (self.regs[0] & ((1 << bits) - 1))
-                self.regs[0] = full & U64
-                self.regs[2] = full >> 64
-                self.cf = self.of = self.regs[2] != 0
+                # The product splits at the operand width (DX:AX, EDX:EAX,
+                # RDX:RAX); wr zero-extends 32-bit halves and preserves the
+                # upper bits above a 16-bit half.
+                self.wr(('r', 0, bits), full)
+                self.wr(('r', 2, bits), full >> bits)
+                self.cf = self.of = (full >> bits) != 0
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
