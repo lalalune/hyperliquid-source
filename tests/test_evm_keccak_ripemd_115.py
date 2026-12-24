@@ -249,5 +249,61 @@ class Surrogate1115Test(unittest.TestCase):
         self.assertEqual(_help.exception.code, 0)
         with self.assertRaisesRegex(t.EvidenceError, "mismatch"):
             t.load_image(t.BINARY, "0" * 64)
+
+def _pinned_constants_refused_1045():
+    # M64/M32 rebound truncated lane and word rotations, MASK rebound
+    # changed unpacked double bits, QUIET_BIT/INDEFINITE rebound changed
+    # NaN results, RHO and RIPEMD R/S/K/IV rebound ran substituted
+    # permutations, rounds and initial state, SHA256 rebound moved the
+    # identity gate; any name deleted crashed raw. The names could be
+    # rebound or deleted unchecked.
+    from tools import evm_keccak_ripemd_115 as mod
+    names = ('M64', 'M32', 'MASK', 'QUIET_BIT', 'INDEFINITE', 'SHA256',
+             'RHO', 'R_LEFT', 'R_RIGHT', 'S_LEFT', 'S_RIGHT', 'K_LEFT',
+             'K_RIGHT', 'RIPEMD_IV')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.rol64(1, 63)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK = {}
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+        del mod.M64
+        try:
+            refused()
+        finally:
+            mod.M64 = saved['M64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.rol64(1, 63) == 1 << 63
+    assert mod.rol64(1 << 63, 1) == 1
+    assert mod.rol32(1, 31) == 1 << 31
+    assert mod.ripemd_f(0, 1, 2, 3) == 0
+    assert mod.check_binary_digest(mod.SHA256) is True
+    assert mod.to_float(0x3ff0000000000000) == 1.0
+    assert mod.sse_arith('add', 0x3ff0000000000000,
+                         0x3ff0000000000000) == 0x4000000000000000
+    assert mod.RIPEMD_IV[0] == 0x67452301
+    assert mod.RHO[1] == 1 and mod.K_LEFT[1] == 0x5a827999
+
+
+class PinnedConstantsRefused1045(unittest.TestCase):
+    def test_pinned_constants_refused_1045(self):
+        _pinned_constants_refused_1045()
+
 if __name__ == "__main__":
     unittest.main()
