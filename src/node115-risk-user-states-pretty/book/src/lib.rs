@@ -756,3 +756,54 @@ pub mod nz_company {
 pub fn write_nz_company(v: &nz_company::NzCompany) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod gpx {
+    //! Pretty JSON writer of node 115 0x3bf00b0 (keys gpa, gpc, pgp, prp, mdb). Observed: offsets
+    //! prp +0, pgp +0x40, gpa +0x88, gpc +0xa0, mdb +0xa8; gpa through the out-of-line entry 0x4663510
+    //! (null when the first word is i64::MIN, else the out-of-line sequence writer 0x45fa980), gpc and
+    //! prp through an inline key and their out-of-line writers 0x3bf0420 and 0x3bef4a0, pgp through the
+    //! out-of-line entry 0x46626a0 (a User-keyed sequence), mdb through the shared u64 entry 0x46505b0.
+    //! prp: keys d +0x20, D +0x28, r +0x30 (f64 entry 0x4643ed0), b +0 and A +0x10 (Option<f64> entry
+    //! 0x46676a0), a +0x38 (bool entry 0x4649840). gpc: key gm (+0, u64 entry 0x4648c20). Type names,
+    //! GpaRow and PgpRow are stand-ins; GpxCompany is a harness companion (second callers of the Gpc and
+    //! Prp writers, the Mdb entry and the Vec<GpaRow> writer). mdb must be a plain newtype: a Px (niche)
+    //! field is laid out before gpc.
+    use crate::User;
+    use seqmap::SeqMap;
+    use serde::Serialize;
+    #[derive(Serialize)]
+    pub struct GpaRow { pub x: u64, pub y: String }
+    #[derive(Serialize)]
+    pub struct PgpRow { pub s: u64, pub t: bool }
+    #[derive(Serialize)]
+    pub struct Gpc { pub gm: u64 }
+    #[derive(Serialize)]
+    #[allow(non_snake_case)]
+    pub struct Prp { pub d: f64, pub D: f64, pub r: f64, pub b: Option<f64>, pub a: bool, pub A: Option<f64> }
+    #[derive(Serialize)]
+    pub struct GpState {
+        pub gpa: Option<Vec<GpaRow>>,
+        pub gpc: Gpc,
+        pub pgp: SeqMap<User, PgpRow>,
+        pub prp: Prp,
+        pub mdb: Mdb,
+    }
+    #[derive(Serialize)]
+    pub struct Mdb(pub u64);
+    #[derive(Serialize)]
+    pub struct GpxCompany { pub c: Gpc, pub p: Prp, pub m: Mdb, pub g: Vec<GpaRow> }
+    const _: () = assert!(std::mem::offset_of!(GpState, pgp) == 0x40);
+    const _: () = assert!(std::mem::offset_of!(GpState, gpa) == 0x88);
+    const _: () = assert!(std::mem::offset_of!(GpState, gpc) == 0xa0);
+    const _: () = assert!(std::mem::offset_of!(GpState, mdb) == 0xa8);
+    const _: () = assert!(std::mem::offset_of!(Prp, b) == 0 && std::mem::offset_of!(Prp, A) == 0x10);
+    const _: () = assert!(std::mem::offset_of!(Prp, d) == 0x20 && std::mem::offset_of!(Prp, a) == 0x38);
+}
+#[inline(never)]
+pub fn write_gpx(v: &gpx::GpState) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_gpx_company(v: &gpx::GpxCompany) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
