@@ -1,0 +1,18 @@
+4 harnesses built twice, registry-free, empty CARGO_HOME: placements identical
+rebuilt placement equals records.json
+11 transport windows, 9949 bytes: raw-equal to #115 after blind placement
+fields by rule: content 167, near-ref 5, sibling 77, sole 41, witness 92
+windows without a near rule: 0 (0 bytes)
+control rejected: placed value bit (0x4e44fd0: placed.bin is not the compiled body with the placed values)
+control rejected: thread-local offset bit (0x4e44fd0: placed.bin is not the compiled body with the placed values)
+control rejected: callee bit (0x4e44fd0: the functions only this window refers to are others)
+control rejected: callees swapped (0x4e44fd0+0x40: not a with_scheduler)
+control rejected: compiled code bit (0x4e44fd0: placed.bin is not the compiled body with the placed values)
+control rejected: sibling place (0x4e44fd0+0x31: the sibling names something else)
+control rejected: field removed (0x4e44fd0: placed.bin is not the compiled body with the placed values)
+control rejected: rule name (0x4e44fd0+0xd6: rule)
+control rejected: window start (0x4e44fc0: not a complete FDE)
+control rejected: window size (0x4e44fd0: not a complete FDE)
+control rejected: placed.bin bit (0x4e44fd0: placed.bin is not the compiled body with the placed values)
+control rejected: unblinded window (0x4e44fd0: window is not blinded)
+with no window left out, every function outside the C libraries has a reference
