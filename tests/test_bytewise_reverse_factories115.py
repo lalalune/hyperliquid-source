@@ -335,5 +335,55 @@ def _va_to_off(va):
     raise ValueError(hex(va))
 
 
+
+
+import unittest as _unittest_1945
+def _pinned_constants_refused_1945():
+    # OBJECT_SIZE rebound to 0x38 silently built an oversized object;
+    # PRIMARY_OFF deleted was never read until construction.
+    import bytewise_reverse_factories115 as mod
+    names = ('OBJECT_SIZE', 'PRIMARY_OFF', 'SECONDARY_OFF', 'ZERO_OFFSETS',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.make_factory('bytewise', pre_initialized=True)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.OBJECT_SIZE = 0x38
+        try:
+            refused()
+        finally:
+            mod.OBJECT_SIZE = saved['OBJECT_SIZE']
+        del mod.PRIMARY_OFF
+        try:
+            refused()
+        finally:
+            mod.PRIMARY_OFF = saved['PRIMARY_OFF']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    obj = mod.make_factory('bytewise',
+                           pre_initialized=True).instance
+    assert len(obj.mem) == 0x30
+    assert obj.read_qword(0x00) == 0x64d7038
+    assert obj.read_qword(0x20) == 0x64d7130
+    assert all(obj.read_qword(off) == 0
+               for off in (0x08, 0x10, 0x18, 0x28))
+
+
+
+class PinnedConstantsRefused1945(_unittest_1945.TestCase):
+    def test_pinned_constants_refused_1945(self):
+        _pinned_constants_refused_1945()
+
 if __name__ == "__main__":
     unittest.main()
