@@ -1,4 +1,4 @@
-"""RE-002 #3906: alloy-eip2930 AccessListItem::serialize into serde_json's PrettyFormatter (0x22cf700).
+"""RE-002 #3906: alloy access-list and withdrawal serializers into serde_json writers (0x22cf700, 0x22cf880, 0x22a20c0).
 
   census.py --build DIR   read the probe that build.sh linked into DIR, compare it with node #115, require the committed files
   census.py --write DIR   the same, but write bodies.bin and census.json
@@ -22,10 +22,16 @@ from byte_progress import compare
 from fde_extents import fde_extents  
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-START, END = 0x22cf700, 0x22cf87b
-SIZE = END - START
 WINDOW_PREFIX = 'node115-i3906-eip2930-pretty-'
-SYMBOL = ('AccessListItem', '9serialize')
+BOUNDED = 'serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter'
+TARGETS = [
+    dict(start=0x22cf700, end=0x22cf87b, symbol=('AccessListItem', '9serialize'), pretty=True,
+         label='alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 PrettyFormatter into Vec<u8> (0x22cf700)'),
+    dict(start=0x22cf880, end=0x22cfa4e, symbol=('AccessListItem', '9serialize'), pretty=False,
+         label='alloy-eip2930 0.2.4 AccessListItem::serialize, ' + BOUNDED + ' (0x22cf880)'),
+    dict(start=0x22a20c0, end=0x22a2310, symbol=('eip4895', 'Withdrawal', '9serialize'), pretty=False,
+         label='alloy-eips 2.1.1 Withdrawal::serialize, ' + BOUNDED + ' (0x22a20c0)'),
+]
 PCREL = (2, 4, 9, 41, 42)
 
 
@@ -98,11 +104,25 @@ def fields(src, va, size):
     return sorted(rows, key=lambda r: r['offset'])
 
 
-def check_fields(node, fde, rows, body, target, src=None, src_va=None):
+def jump_table(img, table, start, end, n=16):
+    rel = []
+    for k in range(n):
+        raw = img.read(table + 4 * k, 4)
+        if raw is None:
+            break
+        t = table + struct.unpack('<i', raw)[0]
+        if not start <= t < end:
+            break
+        rel.append(t - start)
+    return rel
+
+
+def check_fields(node, fde, t_start, rows, body, target, src=None, src_va=None):
+    t_end = t_start + len(target)
     out = []
     for r in rows:
         need(r['kind'] in PCREL, 'field kind %d' % r['kind'])
-        t = dest(target, r['offset'], START)
+        t = dest(target, r['offset'], t_start)
         row = dict(r, target=hex(t))
         if r['kind'] == 4:
             need(t in fde, '%#x: call into the middle of a function' % t)
@@ -118,9 +138,15 @@ def check_fields(node, fde, rows, body, target, src=None, src_va=None):
                 row['target'] = hex(slot)
                 row['check'] = 'GOT to a complete #115 function, %d bytes' % (fde[slot] - slot)
         else:
+            table = jump_table(node, t, t_start, t_end)
             n = string_length(target, r['offset'])
             text = node.read(t, n) if n else None
-            if text and all(0x20 <= c < 0x7f for c in text):
+            if len(table) >= 2:
+                if src is not None:
+                    s = dest(body, r['offset'], src_va)
+                    need(jump_table(src, s, src_va, src_va + len(body), len(table)) == table, 'jump table differs')
+                row['check'] = 'data: jump table of %d entries, same function offsets %s' % (len(table), table)
+            elif text and all(0x20 <= c < 0x7f for c in text):
                 if src is not None:
                     need(src.read(dest(body, r['offset'], src_va), n) == text, 'text differs')
                 row['check'] = 'data: text %r, %d bytes' % (text.decode(), n)
@@ -134,72 +160,97 @@ def check_fields(node, fde, rows, body, target, src=None, src_va=None):
     return out
 
 
+def pick(src, spec, fields_of):
+    hits = []
+    for s in src.elf.get_section_by_name('.symtab').iter_symbols():
+        if s['st_info']['type'] == 'STT_FUNC' and s['st_size'] and all(k in s.name for k in spec['symbol']):
+            rows = fields_of(s['st_value'], s['st_size'])
+            if any('PrettyFormatter' in r['symbol'] for r in rows) == spec['pretty']:
+                hits.append((s, rows))
+    need(len(hits) == 1, '%d probe symbols for %#x' % (len(hits), spec['start']))
+    return hits[0]
+
+
 def from_build(directory, node, fde):
     src = Image(Path(directory) / 'release/eip2930_pretty')
-    hits = [s for s in src.elf.get_section_by_name('.symtab').iter_symbols()
-            if s['st_info']['type'] == 'STT_FUNC' and all(k in s.name for k in SYMBOL)]
-    need(len(hits) == 1, '%d probe symbols' % len(hits))
-    fn = hits[0]
-    va, size = fn['st_value'], fn['st_size']
-    need(fde.get(START) == END, 'target FDE extent')
-    need(size == SIZE, 'source extent %d bytes' % size)
-    body = src.read(va, size)
-    target = node.read(START, SIZE)
-    rows = check_fields(node, fde, fields(src, va, size), body, target, src, va)
-    result = compare(body, target, rows)
-    need(result['relocation_qualified'], 'differences outside relocations at %s' % result['non_relocation_difference_offsets'])
-    record = {'start': START, 'end': END, 'symbol': fn.name, 'source_va': hex(va), 'source_offset': 0,
-              'source_body_sha256': sha(body), 'target_body_sha256': sha(target),
-              'raw_equal_bytes': result['raw_equal_bytes'], 'relocation_bytes': result['relocation_bytes'],
-              'non_relocation_bytes': result['non_relocation_bytes'], 'relocations': rows}
-    return body, {'work_item': HERE.name, 'target_sha256': SHA, 'compiler': 'rustc 1.95.0 (59807616e 2026-04-14)',
-                  'build': 'build.sh: cargo release, ThinLTO, codegen-units=3 for the probe crate, 2 for dependencies',
-                  'records': [record]}
+    bodies, records = b'', []
+    for spec in TARGETS:
+        fn, rows = pick(src, spec, lambda va, size: fields(src, va, size))
+        va, size = fn['st_value'], fn['st_size']
+        start, end = spec['start'], spec['end']
+        need(fde.get(start) == end, '%#x: target FDE extent' % start)
+        need(size == end - start, '%#x: source extent %d bytes' % (start, size))
+        body = src.read(va, size)
+        target = node.read(start, size)
+        rows = check_fields(node, fde, start, rows, body, target, src, va)
+        result = compare(body, target, rows)
+        need(result['relocation_qualified'],
+             '%#x: differences outside relocations at %s' % (start, result['non_relocation_difference_offsets']))
+        records.append({'start': start, 'end': end, 'function': spec['label'], 'symbol': fn.name, 'source_va': hex(va),
+                        'source_offset': len(bodies), 'source_body_sha256': sha(body), 'target_body_sha256': sha(target),
+                        'raw_equal_bytes': result['raw_equal_bytes'], 'relocation_bytes': result['relocation_bytes'],
+                        'non_relocation_bytes': result['non_relocation_bytes'], 'relocations': rows})
+        bodies += body
+    return bodies, {'work_item': HERE.name, 'target_sha256': SHA, 'compiler': 'rustc 1.95.0 (59807616e 2026-04-14)',
+                    'build': 'build.sh: cargo release, ThinLTO, codegen-units=3 for the probe crate, 2 for dependencies',
+                    'records': records}
 
 
 def recorded(node, fde):
-    body = (HERE / 'bodies.bin').read_bytes()
+    bodies = (HERE / 'bodies.bin').read_bytes()
     doc = json.loads((HERE / 'census.json').read_text())
-    r, = doc['records']
-    need(doc['target_sha256'] == SHA and sha(body) == r['source_body_sha256'], 'committed body digest')
-    target = node.read(START, SIZE)
-    need(sha(target) == r['target_body_sha256'] and fde.get(START) == END, 'target body')
-    rows = [{k: x[k] for k in ('offset', 'kind', 'width', 'addend', 'symbol')} for x in r['relocations']]
-    again = check_fields(node, fde, rows, body, target)
-    need([x['target'] for x in again] == [x['target'] for x in r['relocations']], 'field destinations')
-    result = compare(body, target, rows)
-    need(result['relocation_qualified'] and result['raw_equal_bytes'] == r['raw_equal_bytes'], 'recorded comparison')
-    masked = {o for x in rows for o in range(x['offset'], x['offset'] + 4)}
-    flips = 0
-    for i in range(SIZE):
-        if i not in masked:
-            bad = bytearray(body)
-            bad[i] ^= 1
-            need(not compare(bytes(bad), target, rows)['relocation_qualified'], 'flip at %d accepted' % i)
-            flips += 1
-    dropped = 0
-    for j, x in enumerate(rows):
-        if body[x['offset']:x['offset'] + 4] != target[x['offset']:x['offset'] + 4]:
-            need(not compare(body, target, rows[:j] + rows[j + 1:])['relocation_qualified'], 'mask %d unneeded' % j)
-            dropped += 1
-    return result, flips, dropped
+    need(doc['target_sha256'] == SHA and len(doc['records']) == len(TARGETS), 'committed census')
+    out = []
+    for spec, r in zip(TARGETS, doc['records']):
+        start, end = spec['start'], spec['end']
+        size = end - start
+        need((r['start'], r['end']) == (start, end), 'record order')
+        body = bodies[r['source_offset']:r['source_offset'] + size]
+        need(len(body) == size and sha(body) == r['source_body_sha256'], '%#x: committed body digest' % start)
+        target = node.read(start, size)
+        need(sha(target) == r['target_body_sha256'] and fde.get(start) == end, '%#x: target body' % start)
+        rows = [{k: x[k] for k in ('offset', 'kind', 'width', 'addend', 'symbol')} for x in r['relocations']]
+        again = check_fields(node, fde, start, rows, body, target)
+        need([x['target'] for x in again] == [x['target'] for x in r['relocations']], '%#x: field destinations' % start)
+        result = compare(body, target, rows)
+        need(result['relocation_qualified'] and result['raw_equal_bytes'] == r['raw_equal_bytes'],
+             '%#x: recorded comparison' % start)
+        masked = {o for x in rows for o in range(x['offset'], x['offset'] + 4)}
+        flips = 0
+        for i in range(size):
+            if i not in masked:
+                bad = bytearray(body)
+                bad[i] ^= 1
+                need(not compare(bytes(bad), target, rows)['relocation_qualified'], '%#x: flip at %d accepted' % (start, i))
+                flips += 1
+        needed = 0
+        for j, x in enumerate(rows):
+            if body[x['offset']:x['offset'] + 4] != target[x['offset']:x['offset'] + 4]:
+                need(not compare(body, target, rows[:j] + rows[j + 1:])['relocation_qualified'],
+                     '%#x: mask %d unneeded' % (start, j))
+                needed += 1
+        out.append((start, end, result, len(rows), flips, needed))
+    return out
 
 
 def build_delta(records, bodies_sha, census_sha):
-    r, = records
-    need(r['source_body_sha256'] == bodies_sha and r['start'] == START, 'delta inputs')
+    need(len(records) == len(TARGETS), 'delta inputs')
     base = HERE.relative_to(ROOT).as_posix()
     binary, evidence = base + '/bodies.bin', base + '/census.json'
-    window = dict(
-        id=WINDOW_PREFIX + '22cf700', component='foundation', target='node115', dependency='vendored-crates',
-        label='alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 PrettyFormatter into Vec<u8> (0x22cf700)',
-        start=START, end=END, target_body_sha256=r['target_body_sha256'],
-        source=dict(path=binary, encoding='binary', offset=0, length=SIZE, body_sha256=bodies_sha),
-        source_kind='Rust 1.95.0 cargo ThinLTO build of published crates (alloy-eip2930 0.2.4, serde_json 1.0.154)',
-        boundary_basis='Complete #115 FDE equal to one linked function outside its %d checked .rela.text fields'
-                       % len(r['relocations']),
-        evidence=evidence, relocations=dict(path=evidence, pointer=['records', 0, 'relocations']))
-    return dict(windows=[window], evidence_sha256={binary: bodies_sha, evidence: census_sha})
+    windows = []
+    for i, (spec, r) in enumerate(zip(TARGETS, records)):
+        need(r['start'] == spec['start'] and r['end'] == spec['end'], 'delta record order')
+        windows.append(dict(
+            id=WINDOW_PREFIX + '%x' % spec['start'], component='foundation', target='node115', dependency='vendored-crates',
+            label=spec['label'], start=spec['start'], end=spec['end'], target_body_sha256=r['target_body_sha256'],
+            source=dict(path=binary, encoding='binary', offset=r['source_offset'], length=spec['end'] - spec['start'],
+                        body_sha256=r['source_body_sha256']),
+            source_kind='Rust 1.95.0 cargo ThinLTO build of published crates (alloy-eip2930 0.2.4, alloy-eips 2.1.1, '
+                        'serde_json 1.0.154; jsonrpsee-core BoundedWriter copied into its own crate)',
+            boundary_basis='Complete #115 FDE equal to one linked function outside its %d checked .rela.text fields'
+                           % len(r['relocations']),
+            evidence=evidence, relocations=dict(path=evidence, pointer=['records', i, 'relocations'])))
+    return dict(windows=windows, evidence_sha256={binary: bodies_sha, evidence: census_sha})
 
 
 def main():
@@ -212,24 +263,26 @@ def main():
     node = node_image()
     fde = node_fde(node)
     if a.recorded:
-        result, flips, dropped = recorded(node, fde)
-        print('recorded: %#x..%#x %d bytes, %d raw-equal, 0 differences outside %d relocation bytes'
-              % (START, END, SIZE, result['raw_equal_bytes'], result['relocation_bytes']))
-        print('negative controls: %d single-bit flips outside relocations rejected, %d differing fields each needed'
-              % (flips, dropped))
+        for start, end, result, n, flips, needed in recorded(node, fde):
+            print('recorded: %#x..%#x %d bytes, %d raw-equal, 0 differences outside %d relocation bytes (%d fields)'
+                  % (start, end, end - start, result['raw_equal_bytes'], result['relocation_bytes'], n))
+            print('  negative controls: %d single-bit flips outside relocations rejected, %d differing fields each needed'
+                  % (flips, needed))
         return
-    body, doc = from_build(a.build or a.write, node, fde)
+    bodies, doc = from_build(a.build or a.write, node, fde)
     text = (json.dumps(doc, indent=2) + '\n').encode()
-    for name, data in (('bodies.bin', body), ('census.json', text)):
+    for name, data in (('bodies.bin', bodies), ('census.json', text)):
         if a.write:
             (HERE / name).write_bytes(data)
         need((HERE / name).read_bytes() == data, 'drift in ' + name)
-    r = doc['records'][0]
-    print('build: %s at %s, %d bytes' % (r['symbol'][:60], r['source_va'], SIZE))
-    print('compare: %d / %d raw-equal, 0 differences outside %d relocation bytes'
-          % (r['raw_equal_bytes'], SIZE, r['relocation_bytes']))
-    for x in r['relocations']:
-        print('  +%d kind %d %s -> %s: %s' % (x['offset'], x['kind'], x['symbol'][:50], x['target'], x['check']))
+    for r in doc['records']:
+        size = r['end'] - r['start']
+        print('%#x: %s' % (r['start'], r['function']))
+        print('  build: %s at %s, %d bytes' % (r['symbol'][:60], r['source_va'], size))
+        print('  compare: %d / %d raw-equal, 0 differences outside %d relocation bytes'
+              % (r['raw_equal_bytes'], size, r['relocation_bytes']))
+        for x in r['relocations']:
+            print('    +%d kind %d %s -> %s: %s' % (x['offset'], x['kind'], x['symbol'][:50], x['target'], x['check']))
 
 
 if __name__ == '__main__':
