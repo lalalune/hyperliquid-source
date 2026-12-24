@@ -1,0 +1,715 @@
+build value, two builds: 2170 named functions identical
+build objects, two builds: 2310 named functions identical
+build arrays, two builds: 2327 named functions identical
+build drops, two builds: 2279 named functions identical
+0x157d160..0x157e4c7 4967 B serde_json 1.0.152 <Value as Deserialize>::deserialize::<&mut Deserializer<StrRead>>: 4571/4571 non-relocation bytes equal, 99 relocations bound (24 by identified callee)
+    +139 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +165 jump table, first 33 entries equal
+    +426 0x158f760 body equal to rde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+    +573 slot 0x5c57c90 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +627 0x1575d40 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer
+    +719 0x1575d40 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer
+    +1247 0x158f530 body equal to 0_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+    +1322 slot 0x5c56b60 identified callee _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str [body differs; registered window: serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrR]
+    +1420 0x15766c0 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$5error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$5error17hffb90492f3ae96ceE]
+    +1503 slot 0x5c56b60 identified callee _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str [body differs; registered window: serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrR]
+    +1561 constant 16 B equal
+    +1569 constant 16 B equal
+    +1601 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1629 slot import memcpy
+    +1636 function pointer to 0x15889b0 body equal to _ZN4core3ops8function6FnOnce9call_once
+    +1641 0x15d39e0 body equal to _ZN3std6thread5local17LocalKey$LT$T$GT$4with
+    +1684 constant 16 B equal (pointer to equal 16 bytes)
+    +1700 constant 16 B equal
+    +1771 0x158f6a0 body equal to _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$15next_value_seed
+    +1806 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1839 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +1902 0x1538720 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1947 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2037 0x15767d0 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+    +2155 0x158a3f0 body equal to _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+    +2208 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +2253 constant 16 B equal (pointer to equal 16 bytes)
+    +2265 constant 16 B equal
+    +2328 0x1576710 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+    +2466 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2486 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2509 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +2541 slot import memcpy
+    +2744 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2771 0x158a3f0 body equal to _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+    +2787 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2940 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2977 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +3089 0x1570d50 body equal to _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full
+    +3181 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3214 0x158f530 body equal to 0_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+    +3255 0x14fce70 identified callee de_core2de5impls79_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..string..String$GT$11deserialize [body differs; registered window: serde_core (1.0.229) _ZN10serde_core2de5impls79_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..st]
+    +3542 0x1570d50 body equal to _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full
+    +3637 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3735 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +3780 0x1596470 body equal to $RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_str
+    +3821 0x15768d0 body equal to _ZN10serde_json2de8from_str
+    +3842 0x15b0c90 identified callee _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom [body differs; registered window: serde_json (1.0.120) _ZN61_$LT$serde_json..error..Error$u20$as$u20$serde..de..Error$GT$6custom17h6d21e4bf08d8b]
+    +3885 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +3908 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3952 0x1556c10 body equal to _ZN9hashbrown3raw13RawTableInner16drop_inner_table
+    +3965 0x153dfa0 body equal to _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +4130 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4290 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +4304 0x159ce10 body equal to _ZN10serde_json5error5Error12fix_position
+    +4339 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +4346 0x15d2e70 body equal to _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow
+    +4379 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +4405 Location serde_json/src/read.rs:570:9
+    +4411 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +4418 Location serde_json/src/de.rs:1434:17
+    +4424 slot 0x1681e40 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+    +4431 Location serde_json/src/de.rs:1445:17
+    +4437 slot 0x1681e40 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+    +4444 Location serde_json/src/de.rs:1434:17
+    +4450 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +4459 Location serde_json/src/de.rs:1445:17
+    +4465 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +4481 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +4488 Location serde_json/src/read.rs:570:9
+    +4494 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +4511 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +4537 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4545 import _Unwind_Resume
+    +4590 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4598 import _Unwind_Resume
+    +4614 0x1588ed0 body equal to n_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$
+    +4625 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +4656 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4664 import _Unwind_Resume
+    +4691 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4714 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4722 import _Unwind_Resume
+    +4738 0x158c490 body equal to ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +4749 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +4762 0x15889f0 body equal to ore3ptr100drop_in_place$LT$core..result..Result$LT$serde_json..value..Value$C$serde_json..error..Error$GT$$GT$
+    +4783 0x15889f0 body equal to ore3ptr100drop_in_place$LT$core..result..Result$LT$serde_json..value..Value$C$serde_json..error..Error$GT$$GT$
+    +4801 0x15889f0 body equal to ore3ptr100drop_in_place$LT$core..result..Result$LT$serde_json..value..Value$C$serde_json..error..Error$GT$$GT$
+    +4822 0x15889f0 body equal to ore3ptr100drop_in_place$LT$core..result..Result$LT$serde_json..value..Value$C$serde_json..error..Error$GT$$GT$
+    +4833 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +4849 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +4857 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +4877 0x1538720 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +4919 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +4927 import _Unwind_Resume
+    +4933 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +4949 0x158ba40 body equal to _ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$serde_json..value..Value$GT$$GT$
+    +4957 import _Unwind_Resume
+    +4963 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x15714a0..0x157238c 3820 B serde 1.0.229 ContentRefDeserializer<serde_json::Error>::deserialize_any::<serde_json ValueVisitor>: 3488/3488 non-relocation bytes equal, 83 relocations bound (15 by identified callee)
+    +26 jump table, first 26 entries equal
+    +337 jump table, first 4 entries equal
+    +390 constant 16 B equal
+    +398 constant 16 B equal
+    +426 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +449 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +483 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +569 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +866 0x15714a0 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +983 slot 0x5c57c90 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +1058 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1088 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +1129 constant 16 B equal (pointer to equal 16 bytes)
+    +1151 constant 16 B equal
+    +1281 data 0x63ff1f0, first 16 bytes equal
+    +1291 0x159ab60 body equal to _ZN10serde_core2de5Error14invalid_length
+    +1311 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1367 0x153e170 body equal to _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1404 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1688 data 0x63fece0, first 16 bytes equal
+    +1737 constant 16 B equal
+    +1745 constant 16 B equal
+    +1773 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1802 slot import memcpy
+    +1809 function pointer to 0x15889b0 body equal to _ZN4core3ops8function6FnOnce9call_once
+    +1814 0x15d39e0 body equal to _ZN3std6thread5local17LocalKey$LT$T$GT$4with
+    +1862 constant 16 B equal (pointer to equal 16 bytes)
+    +1878 constant 16 B equal
+    +1943 0x15714a0 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +1983 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2043 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +2072 slot import memcpy
+    +2145 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +2246 0x1570d50 body equal to _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full
+    +2329 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2389 data 0x63fed40, first 16 bytes equal
+    +2405 slot 0x5c54bd0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type
+    +2456 0x1572d20 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_str
+    +2491 0x15768d0 body equal to _ZN10serde_json2de8from_str
+    +2525 0x15b0c90 identified callee _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom [body differs; registered window: serde_json (1.0.120) _ZN61_$LT$serde_json..error..Error$u20$as$u20$serde..de..Error$GT$6custom17h6d21e4bf08d8b]
+    +2619 0x1572e20 body equal to ..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_string
+    +2663 0x15714a0 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +2811 0x1570d50 body equal to _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full
+    +2907 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3008 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3067 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3127 0x1556c10 body equal to _ZN9hashbrown3raw13RawTableInner16drop_inner_table
+    +3140 0x153dfa0 body equal to _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +3177 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3300 data 0x63ff240, first 16 bytes equal
+    +3313 0x159ab60 body equal to _ZN10serde_core2de5Error14invalid_length
+    +3348 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3369 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +3376 0x15d2e70 body equal to _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow
+    +3388 data 0x63fece0, first 16 bytes equal
+    +3401 0x158cd10 body equal to _ZN5serde7private2de7content31ContentRefDeserializer$LT$E$GT$12invalid_type
+    +3420 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +3427 Location serde/src/private/de.rs:2490:21
+    +3433 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3442 Location serde/src/private/de.rs:2576:21
+    +3448 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3466 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3477 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3493 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3504 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3530 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3538 import _Unwind_Resume
+    +3578 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3586 import _Unwind_Resume
+    +3602 0x1588ed0 body equal to n_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$
+    +3613 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3661 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3669 import _Unwind_Resume
+    +3709 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3717 import _Unwind_Resume
+    +3739 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3757 0x158c490 body equal to ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +3765 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3778 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3786 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3802 0x158ba40 body equal to _ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$serde_json..value..Value$GT$$GT$
+    +3810 import _Unwind_Resume
+    +3816 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x157e4d0..0x157ef6d 2717 B serde_json 1.0.152 ValueVisitor::visit_map::<&mut serde MapRefDeserializer<rmp_serde decode::Error>>: 2477/2477 non-relocation bytes equal, 60 relocations bound (10 by identified callee)
+    +111 jump table, first 4 entries equal
+    +165 constant 16 B equal
+    +173 constant 16 B equal
+    +207 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +236 slot import memcpy
+    +319 data 0x63fece0, first 16 bytes equal
+    +347 slot 0x5c4f380 body equal to _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt
+    +372 function address 0x15ebb90 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +384 fmt template 'invalid type: {}, expected {}'
+    +402 0x14a9620 body equal to _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +479 0x1572c40 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_str
+    +516 0x15768d0 body equal to _ZN10serde_json2de8from_str
+    +555 0x14a9940 body equal to _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +639 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +706 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +748 constant 16 B equal (pointer to equal 16 bytes)
+    +759 constant 16 B equal
+    +808 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +864 constant 16 B equal (pointer to equal 16 bytes)
+    +879 constant 16 B equal
+    +958 0x1572390 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +997 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1143 0x1570d50 body equal to _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full
+    +1245 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1336 0x1572fb0 body equal to ..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_string
+    +1379 0x1572390 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +1638 0x1570d50 body equal to _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full
+    +1748 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1979 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2102 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2128 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2156 0x1538720 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2217 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2238 thread-local offset -1104 (one harness slot maps to one slot in all bodies)
+    +2245 0x15d2e70 body equal to _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow
+    +2257 data 0x63fece0, first 16 bytes equal
+    +2275 0x158cd50 body equal to _ZN5serde7private2de7content31ContentRefDeserializer$LT$E$GT$12invalid_type
+    +2390 0x15d2e70 body equal to _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow
+    +2402 Location serde/src/private/de.rs:2587:21
+    +2408 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2415 Location serde/src/private/de.rs:2587:21
+    +2421 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2437 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +2444 Location hashbrown-0.15.2/src/raw/mod.rs:2489:9
+    +2453 Location hashbrown-0.15.2/src/raw/mod.rs:169:43
+    +2459 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2489 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2497 import _Unwind_Resume
+    +2523 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2531 import _Unwind_Resume
+    +2547 0x1588ed0 body equal to n_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$
+    +2555 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2592 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2612 0x158c490 body equal to ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +2620 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2653 0x1539960 body equal to _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +2679 import _Unwind_Resume
+    +2699 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2707 import _Unwind_Resume
+    +2713 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x1572390..0x1572c38 2216 B serde 1.0.229 ContentRefDeserializer<rmp_serde decode::Error>::deserialize_any::<serde_json ValueVisitor>: 2064/2064 non-relocation bytes equal, 38 relocations bound (4 by identified callee)
+    +23 jump table, first 22 entries equal
+    +322 0x157e4d0 body equal to r$u20$serde_json..value..Value$GT$..deserialize..ValueVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_map
+    +487 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +576 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +891 0x1572390 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +1016 slot 0x5c57c90 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +1087 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1184 0x153e170 body equal to _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1225 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1555 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1584 slot import memcpy
+    +1699 data 0x63fed40, first 16 bytes equal
+    +1727 slot 0x5c4f380 body equal to _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1752 function address 0x15ebb90 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1764 fmt template 'invalid type: {}, expected {}'
+    +1774 0x14a9620 body equal to _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1827 data 0x63ff240, first 16 bytes equal
+    +1848 0x14a1910 body equal to _ZN10serde_core2de5Error14invalid_length
+    +1908 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1950 data 0x63ff1f0, first 16 bytes equal
+    +1968 0x14a1910 body equal to _ZN10serde_core2de5Error14invalid_length
+    +2025 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2047 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +2054 Location serde/src/private/de.rs:2490:21
+    +2060 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2069 Location serde/src/private/de.rs:2576:21
+    +2075 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2090 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2098 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2111 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2119 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2153 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2161 import _Unwind_Resume
+    +2177 0x158ab60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2185 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2198 0x158ba40 body equal to _ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$serde_json..value..Value$GT$$GT$
+    +2206 import _Unwind_Resume
+    +2212 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x1591720..0x159253f 3615 B serde_json 1.0.152 Deserializer<StrRead>::deserialize_any::<serde ContentVisitor>: 3307/3307 non-relocation bytes equal, 77 relocations bound (16 by identified callee)
+    +123 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +149 jump table, first 33 entries equal
+    +359 0x158f760 body equal to rde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+    +479 slot 0x16a0730 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +530 0x1575d40 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer
+    +600 0x1575d40 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer
+    +1230 0x158f530 body equal to 0_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+    +1314 slot 0x5c56b60 identified callee _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str [body differs; registered window: serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrR]
+    +1380 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1407 slot import memcpy
+    +1703 slot 0x16a06c0 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +1770 slot 0x5c56b60 identified callee _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str [body differs; registered window: serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrR]
+    +1870 0x1539070 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +1905 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1943 0x15766c0 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$5error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$5error17hffb90492f3ae96ceE]
+    +1990 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +2097 0x15767d0 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+    +2178 0x158a3f0 body equal to _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+    +2281 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +2297 0x158b640 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2338 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +2365 slot import memcpy
+    +2432 0x1539070 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2445 0x1539070 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2477 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2511 0x1576710 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+    +2617 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2637 0x158b640 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2816 0x158a3f0 body equal to _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+    +2832 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2963 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +2977 0x159ce10 body equal to _ZN10serde_json5error5Error12fix_position
+    +3010 0x1575390 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +3036 Location serde_json/src/read.rs:570:9
+    +3042 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3049 Location serde_json/src/read.rs:570:9
+    +3055 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3064 Location serde_json/src/read.rs:570:9
+    +3070 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3079 Location serde_json/src/de.rs:1434:17
+    +3085 slot 0x1681e40 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+    +3092 Location serde_json/src/de.rs:1445:17
+    +3098 slot 0x1681e40 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+    +3105 Location serde_json/src/de.rs:1434:17
+    +3111 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3156 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +3165 Location serde_json/src/de.rs:1445:17
+    +3171 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3187 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +3208 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3216 import _Unwind_Resume
+    +3232 0x1588e50 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3253 0x1588e50 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3274 0x1588e50 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3292 0x1588cb0 body equal to r106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$
+    +3303 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3319 0x1588e50 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3330 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3348 0x158b640 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3359 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3380 0x158b640 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3391 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3403 0x1539070 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3411 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3437 0x1537020 body equal to r106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$
+    +3473 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3481 import _Unwind_Resume
+    +3487 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3517 0x1539070 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3549 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3557 import _Unwind_Resume
+    +3563 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3576 0x158bff0 body equal to _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$serde_core..private..content..Content$GT$$GT$
+    +3584 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3597 0x15894a0 body equal to loc..vec..Vec$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$$GT$
+    +3605 import _Unwind_Resume
+    +3611 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x17061f0..0x170700f 3615 B serde_json 1.0.152 Deserializer<StrRead>::deserialize_any::<serde ContentVisitor>, second copy: 3307/3307 non-relocation bytes equal, 77 relocations bound (16 by identified callee)
+    +123 0x16ffc80 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +149 jump table, first 33 entries equal
+    +359 0x1705620 body equal to rde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+    +479 slot 0x16a0730 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +530 0x1700040 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer
+    +600 0x1700040 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer
+    +1230 0x17053a0 body equal to 0_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+    +1314 slot 0x5c56b60 identified callee _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str [body differs; registered window: serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrR]
+    +1380 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +1407 slot import memcpy
+    +1703 slot 0x16a06c0 body equal to _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one
+    +1770 slot 0x5c56b60 identified callee _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str [body differs; registered window: serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrR]
+    +1870 0x171a970 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +1905 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1943 0x17009c0 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$5error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$5error17hffb90492f3ae96ceE]
+    +1990 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +2097 0x1700ad0 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+    +2178 0x1704360 body equal to _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+    +2281 0x16ffc80 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +2297 0x1704700 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2338 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc]
+    +2365 slot import memcpy
+    +2432 0x171a970 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2445 0x171a970 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2477 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2511 0x1700a10 body equal to _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+    +2617 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2637 0x1704700 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +2816 0x1704360 body equal to _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+    +2832 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2963 0x16ffc80 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +2977 0x173ed60 body equal to _ZN10serde_json5error5Error12fix_position
+    +3010 0x16ffc80 identified callee _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error [body differs; registered window: serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE]
+    +3036 Location serde_json/src/read.rs:570:9
+    +3042 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3049 Location serde_json/src/read.rs:570:9
+    +3055 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3064 Location serde_json/src/read.rs:570:9
+    +3070 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3079 Location serde_json/src/de.rs:1434:17
+    +3085 slot 0x1681e40 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+    +3092 Location serde_json/src/de.rs:1445:17
+    +3098 slot 0x1681e40 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+    +3105 Location serde_json/src/de.rs:1434:17
+    +3111 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3156 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +3165 Location serde_json/src/de.rs:1445:17
+    +3171 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +3187 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +3208 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3216 import _Unwind_Resume
+    +3232 0x1703c40 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3253 0x1703c40 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3274 0x1703c40 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3292 0x1703ad0 body equal to r106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$
+    +3303 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3319 0x1703c40 body equal to p_in_place$LT$core..result..Result$LT$serde_core..private..content..Content$C$serde_json..error..Error$GT$$GT$
+    +3330 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3348 0x1704700 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3359 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3380 0x1704700 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3391 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3403 0x171a970 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3411 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3437 0x1717fe0 body equal to r106drop_in_place$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$
+    +3473 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3481 import _Unwind_Resume
+    +3487 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3517 0x171a970 body equal to _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$
+    +3549 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +3557 import _Unwind_Resume
+    +3563 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3576 0x1704ab0 body equal to _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$serde_core..private..content..Content$GT$$GT$
+    +3584 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3597 0x1703fc0 body equal to loc..vec..Vec$LT$$LP$serde_core..private..content..Content$C$serde_core..private..content..Content$RP$$GT$$GT$
+    +3605 import _Unwind_Resume
+    +3611 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x15e8fd0..0x15e92d6 774 B serde 1.0.229 FlatMapDeserializer<rmp_serde decode::Error>::deserialize_map: 734/734 non-relocation bytes equal, 10 relocations bound (3 by identified callee)
+    +141 0x1572fb0 body equal to ..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_string
+    +214 0x1572390 body equal to ate..de..content..ContentRefDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any
+    +433 0x1539eb0 identified callee _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert [body differs; registered window: alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h6f1e383e76ba]
+    +467 0x15dda60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +633 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +712 0x1542210 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +741 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +756 0x1542210 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +764 import _Unwind_Resume
+    +770 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x157a6a0..0x157af2e 2190 B serde_json 1.0.152 Map::deserialize_any::<node_artifacts::IndexedArtifactSerde visitor>: 1982/1982 non-relocation bytes equal, 52 relocations bound (4 by identified callee)
+    +109 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +314 0x14ff0c0 body equal to value2de83_$LT$impl$u20$serde_core..de..Deserializer$u20$for$u20$serde_json..value..Value$GT$15deserialize_u64
+    +467 constant 16 B equal
+    +483 constant 16 B equal
+    +532 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +673 0x1506410 identified callee _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize [body differs; registered window: node_artifacts::_::<impl serde_core::de::Deserialize for node_artifacts::IndexedArtifactContentSerde>::deseria]
+    +731 slot import memcpy
+    +801 data 0x456370, first 16 bytes equal
+    +806 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +941 0x150c770 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1042 data 0x46834c, first 16 bytes equal
+    +1085 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1105 fmt template 'missing field `{}`'
+    +1118 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1140 data 0x46833b, first 16 bytes equal
+    +1183 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1198 fmt template 'missing field `{}`'
+    +1211 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1273 0x1541410 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1302 slot import memcpy
+    +1367 0x153e480 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1405 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1446 data 0x456370, first 16 bytes equal
+    +1456 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1512 data 0x456370, first 16 bytes equal
+    +1522 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1647 0x153e480 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1664 0x158ab60 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1721 data 0x46833b, first 16 bytes equal
+    +1764 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1779 fmt template 'duplicate field `{}`'
+    +1792 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1853 data 0x46834c, first 16 bytes equal
+    +1896 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1911 fmt template 'duplicate field `{}`'
+    +1924 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1967 &str constant 'fewer elements in map'
+    +1974 data 0x63fee40, first 16 bytes equal
+    +1987 0x159ab60 body equal to _ZN10serde_core2de5Error14invalid_length
+    +2016 0x1588b30 body equal to _ZN4core3ptr58drop_in_place$LT$base..artifacts..IndexedArtifactSerde$GT$
+    +2033 Location hashbrown-0.15.2/src/raw/mod.rs:2489:9
+    +2039 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2046 Location hashbrown-0.15.2/src/raw/mod.rs:169:43
+    +2052 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2065 0x1588b30 body equal to _ZN4core3ptr58drop_in_place$LT$base..artifacts..IndexedArtifactSerde$GT$
+    +2097 0x158ab60 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2105 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2156 0x1588d40 body equal to _ZN4core3ptr65drop_in_place$LT$base..artifacts..IndexedArtifactContentSerde$GT$
+    +2166 0x158b880 body equal to _ZN4core3ptr59drop_in_place$LT$serde_json..value..de..MapDeserializer$GT$
+    +2174 import _Unwind_Resume
+    +2180 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2186 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x157bf20..0x157cbb4 3220 B serde_json 1.0.152 Map::deserialize_any::<node_artifacts::NodeArtifact visitor>: 2932/2932 non-relocation bytes equal, 72 relocations bound (5 by identified callee)
+    +109 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +284 constant 16 B equal
+    +292 constant 16 B equal
+    +551 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +562 jump table, first 4 entries equal
+    +685 0x1506ba0 identified callee _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize [body differs; registered window: <node_artifacts::L1Map<K, V> as serde_core::de::Deserialize>::deserialize, type name not confirmed (0x1506ba0)]
+    +882 0x15dda60 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1002 0x150c770 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1353 constant 16 B equal
+    +1361 constant 16 B equal
+    +1489 data 0x4682e1, first 16 bytes equal
+    +1532 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1549 fmt template 'missing field `{}`'
+    +1565 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1794 0x153e480 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1809 data 0x4682e4, first 16 bytes equal
+    +1852 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1867 fmt template 'missing field `{}`'
+    +1880 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1924 0x1541410 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1964 data 0x456370, first 16 bytes equal
+    +1974 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2029 data 0x456370, first 16 bytes equal
+    +2042 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2100 data 0x456370, first 16 bytes equal
+    +2110 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2158 data 0x456370, first 16 bytes equal
+    +2168 0x15b0ec0 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2239 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2251 0x1541410 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +2281 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2330 0x153e480 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +2358 0x158ab60 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2419 data 0x4682e4, first 16 bytes equal
+    +2459 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +2473 fmt template 'duplicate field `{}`'
+    +2483 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2534 data 0x4682e6, first 16 bytes equal
+    +2574 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +2588 fmt template 'duplicate field `{}`'
+    +2598 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2646 data 0x4682e1, first 16 bytes equal
+    +2686 function address 0x15ebba0 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +2700 fmt template 'duplicate field `{}`'
+    +2713 0x15b0e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2764 data 0x63fbde0, first 16 bytes equal
+    +2779 0x14fefc0 body equal to _ZN10serde_json5value2de42_$LT$impl$u20$serde_json..value..Value$GT$12invalid_type
+    +2792 0x150c770 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2843 data 0x63fbde0, first 16 bytes equal
+    +2858 0x14fefc0 body equal to _ZN10serde_json5value2de42_$LT$impl$u20$serde_json..value..Value$GT$12invalid_type
+    +2871 0x150c770 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2896 &str constant 'fewer elements in map'
+    +2903 data 0x63fee40, first 16 bytes equal
+    +2916 0x159ab60 body equal to _ZN10serde_core2de5Error14invalid_length
+    +2947 0x158c370 body equal to _ZN4core3ptr50drop_in_place$LT$base..artifacts..NodeArtifact$GT$
+    +2967 Location hashbrown-0.15.2/src/raw/mod.rs:2489:9
+    +2973 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2980 Location hashbrown-0.15.2/src/raw/mod.rs:169:43
+    +2986 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2999 0x158c370 body equal to _ZN4core3ptr50drop_in_place$LT$base..artifacts..NodeArtifact$GT$
+    +3017 0x150c770 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3028 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3041 0x150c770 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3049 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3072 0x1588b00 body equal to e3ptr102drop_in_place$LT$base..artifacts..L1Map$LT$base..artifacts..Address$C$base..artifacts..Address$GT$$GT$
+    +3118 0x158ab60 body equal to another harness copy of _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +3126 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3183 0x1588b00 body equal to e3ptr102drop_in_place$LT$base..artifacts..L1Map$LT$base..artifacts..Address$C$base..artifacts..Address$GT$$GT$
+    +3196 0x158b880 body equal to _ZN4core3ptr59drop_in_place$LT$serde_json..value..de..MapDeserializer$GT$
+    +3204 import _Unwind_Resume
+    +3210 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +3216 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x4e28be0..0x4e296a2 2754 B serde_json 1.0.152 Map::deserialize_any::<node_artifacts::NodeArtifact visitor>: 2486/2486 non-relocation bytes equal, 67 relocations bound (13 by identified callee)
+    +109 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +276 0x5245460 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +519 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +530 jump table, first 4 entries equal
+    +655 0x4dab700 identified callee _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize [body differs; registered window: serde_json Value dispatch in L1Map::deserialize with visit_string inlined (0x4dab700)]
+    +763 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +893 0x4d444c0 body equal to de5impls87_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize
+    +1036 0x4df4ca0 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window: same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data refere]
+    +1226 constant 16 B equal
+    +1234 constant 16 B equal
+    +1329 data 0x91867d, first 16 bytes equal
+    +1360 function address 0x5616320 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1375 fmt template 'missing field `{}`'
+    +1385 0x4fb3e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1440 0x5245460 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1468 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +1481 0x59d3d30 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1504 0x4e50b60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +1730 0x59d3d30 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1742 data 0x918680, first 16 bytes equal
+    +1773 function address 0x5616320 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +1785 fmt template 'missing field `{}`'
+    +1795 0x4fb3e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +1845 0x5245460 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1868 data 0x456370, first 16 bytes equal
+    +1878 0x4fb4000 identified callee _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom [body differs; registered window: serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h561403e8]
+    +1903 data 0x456370, first 16 bytes equal
+    +1913 0x4fb4000 identified callee _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom [body differs; registered window: serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h561403e8]
+    +1938 data 0x456370, first 16 bytes equal
+    +1948 0x4fb4000 identified callee _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom [body differs; registered window: serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h561403e8]
+    +1984 data 0x456370, first 16 bytes equal
+    +1994 0x4fb4000 identified callee _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom [body differs; registered window: serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h561403e8]
+    +2035 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +2111 data 0x91867d, first 16 bytes equal
+    +2145 function address 0x5616320 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +2163 fmt template 'duplicate field `{}`'
+    +2176 0x4fb3e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2201 data 0x918680, first 16 bytes equal
+    +2235 function address 0x5616320 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +2253 fmt template 'duplicate field `{}`'
+    +2266 0x4fb3e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2291 data 0x918682, first 16 bytes equal
+    +2325 function address 0x5616320 body equal to _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+    +2343 fmt template 'duplicate field `{}`'
+    +2356 0x4fb3e30 body equal to _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+    +2381 data 0x649b858, first 16 bytes equal
+    +2399 0x4d516e0 body equal to _ZN10serde_json5value2de42_$LT$impl$u20$serde_json..value..Value$GT$12invalid_type
+    +2415 0x4df4ca0 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window: same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data refere]
+    +2432 &str constant 'fewer elements in map'
+    +2439 data 0x649d5d0, first 16 bytes equal
+    +2452 0x4eff9e0 body equal to _ZN10serde_core2de5Error14invalid_length
+    +2483 0x4e52310 body equal to _ZN4core3ptr50drop_in_place$LT$base..artifacts..NodeArtifact$GT$
+    +2495 Location hashbrown-0.15.2/src/raw/mod.rs:2489:9
+    +2501 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2508 Location hashbrown-0.15.2/src/raw/mod.rs:169:43
+    +2514 slot 0x1681da0 body equal to _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+    +2530 0x4e52310 body equal to _ZN4core3ptr50drop_in_place$LT$base..artifacts..NodeArtifact$GT$
+    +2559 0x4df4ca0 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window: same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data refere]
+    +2567 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2588 0x4e4db50 body equal to e3ptr102drop_in_place$LT$base..artifacts..L1Map$LT$base..artifacts..Address$C$base..artifacts..Address$GT$$GT$
+    +2665 0x4e50b60 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +2673 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2717 0x4e4db50 body equal to e3ptr102drop_in_place$LT$base..artifacts..L1Map$LT$base..artifacts..Address$C$base..artifacts..Address$GT$$GT$
+    +2730 0x4e51520 body equal to _ZN4core3ptr59drop_in_place$LT$serde_json..value..de..MapDeserializer$GT$
+    +2738 import _Unwind_Resume
+    +2744 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +2750 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x4e249e0..0x4e24dd4 1012 B serde_json 1.0.152 value::de::visit_array::<node_artifacts::NodeArtifact visitor>: 900/900 non-relocation bytes equal, 28 relocations bound (4 by identified callee)
+    +93 &str constant 'struct NodeArtifact with 3 elements'
+    +100 data 0x649d5d0, first 16 bytes equal
+    +107 0x4eff9e0 body equal to _ZN10serde_core2de5Error14invalid_length
+    +128 0x59d1c50 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +217 0x4dab700 identified callee _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize [body differs; registered window: serde_json Value dispatch in L1Map::deserialize with visit_string inlined (0x4dab700)]
+    +321 &str constant 'struct NodeArtifact with 3 elements'
+    +328 data 0x649d5d0, first 16 bytes equal
+    +333 0x4eff9e0 body equal to _ZN10serde_core2de5Error14invalid_length
+    +377 0x5245460 body equal to _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +415 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +533 constant 16 B equal
+    +541 constant 16 B equal
+    +694 0x4d444c0 body equal to de5impls87_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize
+    +840 &str constant 'fewer elements in array'
+    +847 data 0x649d5d0, first 16 bytes equal
+    +855 0x4eff9e0 body equal to _ZN10serde_core2de5Error14invalid_length
+    +876 0x4e52310 body equal to _ZN4core3ptr50drop_in_place$LT$base..artifacts..NodeArtifact$GT$
+    +888 data 0x649b858, first 16 bytes equal
+    +903 0x4d516e0 body equal to _ZN10serde_json5value2de42_$LT$impl$u20$serde_json..value..Value$GT$12invalid_type
+    +916 0x4df4ca0 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window: same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data refere]
+    +934 0x4e52310 body equal to _ZN4core3ptr50drop_in_place$LT$base..artifacts..NodeArtifact$GT$
+    +949 0x4df4ca0 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window: same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data refere]
+    +957 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +973 0x4e4db50 body equal to e3ptr102drop_in_place$LT$base..artifacts..L1Map$LT$base..artifacts..Address$C$base..artifacts..Address$GT$$GT$
+    +981 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +994 0x59d1c50 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +1002 import _Unwind_Resume
+    +1008 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x4e253d0..0x4e255e0 528 B serde_json 1.0.152 value::de::visit_array::<node_artifacts::IndexedArtifactSerde visitor>: 468/468 non-relocation bytes equal, 15 relocations bound (1 by identified callee)
+    +96 &str constant 'struct IndexedArtifactSerde with 2 elements'
+    +103 data 0x649d5d0, first 16 bytes equal
+    +108 0x4eff9e0 body equal to _ZN10serde_core2de5Error14invalid_length
+    +129 0x59d1c50 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +214 0x4d517e0 body equal to value2de83_$LT$impl$u20$serde_core..de..Deserializer$u20$for$u20$serde_json..value..Value$GT$15deserialize_u64
+    +338 0x57d3a40 identified callee _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize [body differs; registered window: node_artifacts::_::<impl serde_core::de::Deserialize for node_artifacts::IndexedArtifactContentSerde>::deseria]
+    +380 slot import memcpy
+    +441 &str constant 'fewer elements in array'
+    +448 data 0x649d5d0, first 16 bytes equal
+    +456 0x4eff9e0 body equal to _ZN10serde_core2de5Error14invalid_length
+    +477 0x4e4db80 body equal to _ZN4core3ptr58drop_in_place$LT$base..artifacts..IndexedArtifactSerde$GT$
+    +495 0x4e4db80 body equal to _ZN4core3ptr58drop_in_place$LT$base..artifacts..IndexedArtifactSerde$GT$
+    +510 0x59d1c50 body equal to _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+    +518 import _Unwind_Resume
+    +524 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x23243d0..0x232457b 427 B alloc 1.95.0 <Vec<T> as Drop>::drop, JSON object entries: 387/387 non-relocation bytes equal, 10 relocations bound (3 by identified callee)
+    +53 0x22fb7c0 body equal to drop_in_place$LT$indexmap..map..core..IndexMapCore$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +109 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +206 0x2309610 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +273 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +334 0x2309610 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +369 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +397 0x2314c40 body equal to _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +411 import _Unwind_Resume
+    +417 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +423 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x2314c40..0x2314d61 289 B core 1.95.0 drop_in_place::<indexmap Bucket<String, Value>>: 257/257 non-relocation bytes equal, 8 relocations bound (3 by identified callee)
+    +30 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +126 0x2309610 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +165 0x22fb7c0 body equal to drop_in_place$LT$indexmap..map..core..IndexMapCore$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$
+    +207 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +238 0x2309610 body equal to _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$
+    +271 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx]
+    +279 import _Unwind_Resume
+    +285 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+PASS 14 windows, 32144 B; 0 rejected
