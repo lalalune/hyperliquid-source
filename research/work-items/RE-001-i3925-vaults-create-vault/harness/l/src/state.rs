@@ -58,11 +58,11 @@ pub fn dex_at(d: &Vec<Dex>, i: usize) -> &Dex {
     &black_box(d)[i]
 }
 pub struct Done(pub User);
-#[repr(u64)]
+/// 0x2a84990 decodes the tag as `tag - 2` with 0 and 1 meaning the middle variant.
 pub enum Kind {
-    K0,
-    K1(u64),
-    K2(u64, u64),
+    A,
+    B(Option<(u64, u64)>),
+    C,
 }
 
 impl State {
@@ -85,7 +85,7 @@ impl State {
         if self.has_user_state(vault) {
             return Err(L1Err::UserHasState);
         }
-        let kind = Kind::K0;
+        let kind = Kind::B(None);
         self.with(user, &kind, |s: &mut Self| {
             // Stand-in for 0x2c3d6a0: captures only, the real body is not reconstructed.
             let (req, name) = (req, name);
@@ -107,7 +107,7 @@ impl State {
         self.dexs.iter().any(|d| d.users.has(vault)) || self.spot.has_user_state(vault)
     }
 
-    /// 0x2c3c800, near: 874 of 891 B, see README. Not a match.
+    /// 0x2c3c800 (891 B).
     #[inline(never)]
     fn with<R, F: FnOnce(&mut Self) -> Result<R, L1Err>>(
         &mut self,
@@ -135,21 +135,21 @@ impl State {
             if self.f7b9.0 & 1 != 0 {
                 return f(self);
             }
-            match class {
-                Class::C0 | Class::C1 => return f(self),
-                Class::C2 => {
-                    if matches!(kind, Kind::K0 | Kind::K1(_)) {
-                        return f(self);
+            // Read before the class test, and one shared exit: both are needed for the 0x2c3c941 block.
+            let skip = matches!(kind, Kind::B(_));
+            'main: {
+                match class {
+                    Class::C0 | Class::C1 => {}
+                    Class::C2 => {
+                        if !skip && self.f42af {
+                            if let Asset::Dex(dex) = asset {
+                                return self.third(&user, dex, f);
+                            }
+                        }
                     }
-                    let Asset::Dex(dex) = asset else {
-                        return f(self);
-                    };
-                    if !self.f42af {
-                        return f(self);
-                    }
-                    return self.third(&user, dex, f);
+                    _ => break 'main,
                 }
-                _ => {}
+                return f(self);
             }
         }
         check_rate(user, self)?;
