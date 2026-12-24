@@ -8,6 +8,8 @@ pub use row_map::{Entry, RowMap};
 pub use user_to_data::write_user_to_data;
 pub type Address = [u8; 20];
 /// The resting-margin index: one row per user, in #115's row order.
+/// `==` on the index, a `User` or its `assets` ignores row order; compare
+/// `rows()` where the order matters.
 pub type Users = RowMap<Address, User>;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Row {

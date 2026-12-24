@@ -123,9 +123,11 @@ impl<'a, K: Ord + Clone, V> Entry<'a, K, V> {
         let i = match self.map.at.get(&self.key) {
             Some(&i) => i,
             None => {
+                // The value first: if `value` panics the map is unchanged.
+                let value = value();
                 let i = self.map.rows.len();
                 self.map.at.insert(self.key.clone(), i);
-                self.map.rows.push((self.key, value()));
+                self.map.rows.push((self.key, value));
                 i
             }
         };

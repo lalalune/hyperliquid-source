@@ -135,10 +135,13 @@ for `funding/leverage-reset/stale.rs`, whose one `BTreeMap::from` became
 - Row order is validated for the rest and release paths. Other writers of
   the index in `src/` (fills, leverage updates, hl-node's ledger loader)
   now append and swap-remove too, without a #115 replay of their own.
-- hl-node is not built on the host used here (its vendored `openssl-sys`
-  needs headers that are not installed); its four changed lines were
-  checked by reading only. hl-node's own ledger encoding now lists margin
-  rows in row order.
+- hl-node was built and its tests run with OpenSSL 3.5.5 headers unpacked
+  beside the tree and `CXXFLAGS="-include cstdint"` for the vendored
+  RocksDB: 879 tests pass and one fails,
+  `evm_rpc_synchronized_ops_w2::full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging`,
+  which fails the same way on main without this change. hl-node's own
+  ledger encoding now lists margin rows in row order; its golden ledger
+  test has a single margin user, so it cannot see the order.
 - Of the eleven packet comparators that read the index, nine compile
   against the changed library. The verifiers of perp-rest-risk,
   perp-trade-limits, perp-fill-positions and order-consumption were run in

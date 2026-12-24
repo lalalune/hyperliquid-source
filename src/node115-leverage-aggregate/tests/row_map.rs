@@ -83,3 +83,19 @@ fn field_bytes_of_small_states() {
     ];
     assert_eq!(bytes(&users, true), [&head[..], &named].concat());
 }
+
+/// A value closure that panics leaves no key behind.
+#[test]
+fn a_panicking_value_leaves_the_map_as_it_was() {
+    let mut map = RowMap::from([(5, 'a')]);
+    let hit = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        map.entry(7).or_insert_with(|| panic!("no value"));
+    }));
+    assert!(hit.is_err());
+    assert_eq!(
+        (map.len(), map.get(&7), map.contains_key(&7)),
+        (1, None, false)
+    );
+    map.insert(7, 'b');
+    assert_eq!(keys(&map), [5, 7]);
+}
