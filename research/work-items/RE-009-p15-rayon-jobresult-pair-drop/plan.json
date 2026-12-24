@@ -1,0 +1,16 @@
+{
+ "windows": [
+  {
+   "start": "0x36da950",
+   "key": "pair_drop",
+   "what": "rayon 1.10.0 / rayon-core 1.12.1 (rustc 1.95.0) drop glue of UnsafeCell<JobResult<(CollectResult<T>, CollectResult<T>)>>: None / Ok pair (each initialized Vec<Option<E>> element dropped, element drop out of line) / Panic(Box<dyn Any + Send>) [T = Vec<Option<E>>, E: layout stand-in, a 0x70-byte u16-tagged enum with an out-of-line drop]",
+   "symbol_parts": [
+    "drop_in_place",
+    "JobResult",
+    "CollectResult"
+   ],
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
