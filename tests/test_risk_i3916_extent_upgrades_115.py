@@ -12,7 +12,8 @@ import byte_progress as bp  # noqa: E402
 ELF = ROOT / "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 # Packet, compiler relocation count.
-PACKETS = {"RE-007-risk-spot-pools": 39, "RE-007-risk-spot-debit": 35}
+PACKETS = {"RE-007-risk-spot-pools": 39, "RE-007-risk-spot-debit": 35,
+           "RE-007-risk-spot-keyed-debit": 38}
 
 
 class ExtentUpgrades(unittest.TestCase):
