@@ -383,6 +383,18 @@ fn action_with_format(
             return Some(out);
         }
         0xce => b"agentEnableDexAbstraction",
+        0xe1 => {
+            // 0x29aa7fe reads just the wei word, unlike cDeposit (0xc4).
+            let mut out = prefix.to_vec();
+            out.push(if mode == ContainerMode::Map {
+                0x82
+            } else {
+                0x92
+            });
+            field_str(&mut out, mode, "type", b"cDeposit2");
+            field_u64(&mut out, mode, "wei", word(8)?);
+            return Some(out);
+        }
         _ => {
             return match FourFieldAction::from_record(record) {
                 Some(action) => Some(encode_body(prefix, mode, action)),
