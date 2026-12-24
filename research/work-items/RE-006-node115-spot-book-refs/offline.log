@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-006-node115-spot-book-refs/verify.py --rebuild
+PASS 0x2360700..0x2360833: {'bytes': 307, 'raw_equal_bytes': 275, 'relocation_bytes': 32, 'non_relocation_differences': 0}; 8 destinations
+PASS rebuild 1: 307 bytes, sha256 addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4
+PASS rebuild 2: 307 bytes, sha256 addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4
+PASS control without the alignment fact: 315 bytes, no match
+
+$ # again on Linux x86-64 (container, no network)
+$ python3 -B research/work-items/RE-006-node115-spot-book-refs/verify.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14)
+PASS 0x2360700..0x2360833: {'bytes': 307, 'raw_equal_bytes': 275, 'relocation_bytes': 32, 'non_relocation_differences': 0}; 8 destinations
+PASS rebuild 1: 307 bytes, sha256 addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4
+PASS rebuild 2: 307 bytes, sha256 addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4
+PASS control without the alignment fact: 315 bytes, no match
