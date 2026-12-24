@@ -1,11 +1,11 @@
-# RE-002 node 115: Cloned fold and try_fold for seven VecDeque element types (p05, issue #11390)
+# RE-002 node 115: Cloned fold and try_fold for seven VecDeque element types, and one VecDeque clone (p05, issue #11390)
 
 Node 115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static analysis and
 locked rustc 1.95.0 builds only; nothing from the node is run.
 
 ## Result
 
-Ten windows, 8,173 bytes, compiled from source. Every byte outside the 76 relocation fields is equal (7,889 bytes
+Eleven windows, 9,376 bytes, compiled from source (the eleventh, `0x5845e40`, is described in its own section below; the counts in this paragraph cover the first ten). Every byte outside the 76 relocation fields is equal (7,889 bytes
 are equal before relocation). In the five windows of the first table all 36 fields resolve to equal references in node memory (`_rjem_malloc` and
 `memcpy` GOT calls, `raw_vec::handle_error`, `panic_const_add_overflow` and the overflow-panic `Location`
 in `/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs`):
@@ -62,6 +62,40 @@ copies them as 16 + 4 bytes) and a `String` or a `Vec` of 8-byte elements (capac
 after it. Which tuple types are pinned changes the result: with six or more pinned tuple types the `(User, String)`
 `fold` came out 670 bytes, because the key load moved before the allocation. Those sweep builds are scratch work and
 not in the log.
+
+## VecDeque clone 0x5845e40 (harness-h, added 2026-12-23)
+
+`harness-h` is crate `l1map_rows_ua` of RE-010-i3919-exchange-l1map-row-clones (its `types.rs` inlined, its pins and
+`pad()` kept, library codegen-units 3) plus one more pin, `VecDeque<R192>::clone`, and `bytes = "=1.11.1"`.
+`<VecDeque<R192> as Clone>::clone` is 1,203 bytes and equal to the node FDE `0x5845e40` outside its 14 relocation
+fields. Eight fields resolve to equal references (`_rjem_malloc`, `memcpy`, `memmove`, `raw_vec::handle_error`,
+`do_reserve_and_handle`, `_Unwind_Resume`, `panic_in_cleanup`). The other six are **differing callees**: the
+three row-type helpers it calls are other bodies in the node than in the probe.
+
+| Field target in node 115 | Node bytes | Probe bytes | What it is |
+| --- | ---: | ---: | --- |
+| `0x4fdbd10` (1 call) | 1,290 | 1,192 | slice `try_fold` of the row copy |
+| `0x561b850` (4 calls) | 481 | 464 | row-copy closure (`map_fold` `call_mut`) |
+| `drop_in_place<VecDeque<R>>` (1 call) | 94 | 564 | unwind cleanup |
+
+Observations (node bytes of the closure `0x561b850` and try_fold `0x4fdbd10`): rows are 192 bytes; a 32-byte Copy
+field at +0, a u64 at +0x20, an `Option` at +0x28 whose niche is the `bytes::Bytes` vtable pointer (the clone
+calls `vtable.clone(&data, ptr, len)`), holding a 32-byte field at +0x48 and a 20-byte field at +0x68, and three
+20-byte fields at +0x80, +0x94 and +0xa8. The node copies the fields in the order +0x20, +0x80, +0x94, +0, +0xa8,
+then the `Option`. Stand-in: `R192 { n: u64, a: A, b: A, k: [u64; 4], c: A, o: Option<Blob> }`,
+`Blob { h: [u8; 32], a: A, b: bytes::Bytes }`. Inference: the 20-byte fields are addresses and the 32-byte ones
+hashes or 256-bit integers; the real type and the map that holds it are not identified. Its only caller is the
+40,220-byte clone `0x55ea030`.
+
+Not matched (negative results in `offline.log`): no stand-in tried gives the node's closure or try_fold. The best
+(`Blob { h, b, a }`) gives 473 and 1,233 bytes. The node loads `Blob`'s 20-byte field before the `Bytes` clone and keeps
+it in registers across the call; every stand-in either stores it into the `Blob` temporary or loads it after the
+call. Tried and not closer: a `(key, value)` tuple row, all four other `Blob` field orders, a nested Copy `{h, a}`,
+a Copy newtype for the 20-byte fields, `Option<(Meta, Bytes)>`, `Option<([u8; 32], A, Bytes)>` and an alloy-style
+`NB(bytes::Bytes)` newtype. Pinning more than one new row type in the crate changes the codegen-unit split, and
+the clone then takes the `Cloned` fold form (914 bytes).
+
+Attribution: dependency `rust-alloc` (`VecDeque::clone`), component `foundation` like the RE-010 clone windows.
 
 ## Attribution and unknowns
 
