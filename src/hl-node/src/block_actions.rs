@@ -1035,9 +1035,9 @@ impl Planned {
         // makes first cannot be made. Only this account's own trigger orders
         // refuse the block, as cancelling or modifying them is not implemented.
         let own_trigger = |id: &OrderId| match id {
-            OrderId::Numeric(oid) => state.triggers.get(*oid).is_some_and(|order| order.user == who),
+            OrderId::Numeric(oid) => state.triggers.get(*oid).is_some_and(|order| order.user == signer),
             OrderId::Client(id) => {
-                state.triggers.iter().any(|order| order.user == who && order.cloid == Some(*id))
+                state.triggers.iter().any(|order| order.user == signer && order.cloid == Some(*id))
             }
         };
         if matches!(&self.step, Step::Cancel(rows) if rows.iter().any(|(_, id)| own_trigger(id))) {
