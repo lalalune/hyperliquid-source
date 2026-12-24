@@ -54,15 +54,17 @@ table. The phases, in order:
    the filter state is null.
 7. The +0xc18/+0xc20 min-install (this packet closes the
    open unknown from #3322, which recorded the writer of
-   owner+0xc18 as unknown): the two CAS loops install the
+   owner+0xc18 as unknown), one rule per path. flag != 0
+   (0x5f0ec22..0x5f0ec64): the two CAS loops install the
    key-part as the new minimum — block A when (old-1) >=
    the key-part unsigned, block B when +0xc20 is the
    sentinel or the key-part is below +0xc20 and +0xc18
    equals +0xc20, is the sentinel, or is above the
-   key-part. When +0xc18 is still 0 afterwards — exactly
-   when the key-part is 0 — the first-install path stores
-   it and, when +0xc20 is still the sentinel, copies it
-   there too.
+   key-part; +0xc20 is never written. flag == 0
+   (0x5f0ef33..0x5f0ef3d, 0x5f0f188..0x5f0f1b7): only when
+   +0xc18 is 0 is the key-part stored there and, when
+   +0xc20 is still the sentinel, copied to +0xc20 too; a
+   nonzero +0xc18 is left alone, even above the key-part.
 8. Tail, by type: type 0xf allocates the 0x48-byte control
    and installs one shared_ptr per table entry (N = 1 <<
    *(owner+0xd18)), under the +0xce8 mutex when the flag is
@@ -360,17 +362,24 @@ def _cas_min_install(c18, c20, rbx):
     return c18
 
 
-def min_install(c18, c20, rbx):
-    """The full +0xc18/+0xc20 install of 0x5f0e890: the CAS
-    loops, then the first-install path at 0x5f0f188 when
-    +0xc18 is still 0 (store rbx, and copy it to +0xc20
-    when +0xc20 is still the sentinel). Returns (c18, c20)."""
-    c18 = _cas_min_install(c18, c20, rbx)
+def first_install(c18, c20, rbx):
+    """The flag==0 install (0x5f0ef33..0x5f0ef3d, 0x5f0f188..
+    0x5f0f1b7): a nonzero +0xc18 is left alone; a zero one
+    takes rbx, which is also copied to +0xc20 when that is
+    still the sentinel. Returns (c18, c20)."""
     if c18 == 0:
         c18 = rbx
         if c20 == C20_SENTINEL:
             c20 = rbx
     return (c18, c20)
+
+
+def min_install(c18, c20, rbx):
+    """The CAS loops followed by the first-install rule.
+    Returns (c18, c20). No single call of 0x5f0e890 runs both
+    (see record_insert); this composition is kept for the
+    packet's verify.py, which pins two of its values."""
+    return first_install(_cas_min_install(c18, c20, rbx), c20, rbx)
 
 
 def fresh_owner(width=8, table_bits=0):
@@ -627,9 +636,16 @@ def record_insert(owner, out, part1, part2, keypart, typ,
                          state["probes"],
                          pair2[0][:pair2[1]])
             events.append("bloom2")
-    # The +0xc18/+0xc20 min-install (0x5f0ec22..0x5f0f1b7).
-    owner["c18"], owner["c20"] = min_install(
-        owner["c18"], owner["c20"], keypart)
+    # The +0xc18/+0xc20 install. Every flag!=0 exit of the bloom
+    # block goes to the CAS loops at 0x5f0ec22, which only write
+    # +0xc18; every flag==0 exit goes to 0x5f0ef33, which tests
+    # +0xc18 for zero and never runs the CAS loops.
+    if flag != 0:
+        owner["c18"] = _cas_min_install(
+            owner["c18"], owner["c20"], keypart)
+    else:
+        owner["c18"], owner["c20"] = first_install(
+            owner["c18"], owner["c20"], keypart)
     events.append("min_install")
     # Tail by type.
     if typ == TYPE_TABLE:
