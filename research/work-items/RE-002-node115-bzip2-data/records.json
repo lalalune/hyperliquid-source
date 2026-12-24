@@ -1,0 +1,509 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "prior_linked_comparison_sha256": "3f10b461cbc631adcf1d2296ec065f3f3a58f3cd4f99385b58ef848dc656f092",
+ "pieces": 38,
+ "sentinels": {
+  "0x987ffc": "lea of incs - 4 at 0x6317322, only compared with a decremented pointer (loop end), never loaded"
+ },
+ "already_registered": [
+  {
+   "va": "0x4503b0",
+   "windows": [
+    "node115-i11363-dobj-w1-4503b0"
+   ]
+  },
+  {
+   "va": "0x451220",
+   "windows": [
+    "node115-native-secp-rodata-451220"
+   ]
+  },
+  {
+   "va": "0x451af0",
+   "windows": [
+    "node115-lz4-rodata-451af0"
+   ]
+  },
+  {
+   "va": "0x451ea0",
+   "windows": [
+    "node115-lz4-rodata-451ea0"
+   ]
+  },
+  {
+   "va": "0x4524a0",
+   "windows": [
+    "node115-zstd-merged-4524a0"
+   ]
+  },
+  {
+   "va": "0x452930",
+   "windows": [
+    "node115-rocksdb-452930"
+   ]
+  },
+  {
+   "va": "0x458e90",
+   "windows": [
+    "node115-zstd-merged-458e90"
+   ]
+  }
+ ],
+ "bzip2_targets": 39,
+ "bzip2_uncovered_after": [],
+ "unreferenced_by_registered_native_code": [],
+ "shared_with_other_crates": [
+  {
+   "va": "0x451220",
+   "crates": [
+    "bzip2-sys",
+    "secp256k1-sys",
+    "zstd-sys"
+   ]
+  },
+  {
+   "va": "0x451af0",
+   "crates": [
+    "bzip2-sys",
+    "lz4-sys"
+   ]
+  },
+  {
+   "va": "0x451ea0",
+   "crates": [
+    "bzip2-sys",
+    "lz4-sys"
+   ]
+  },
+  {
+   "va": "0x4524a0",
+   "crates": [
+    "bzip2-sys",
+    "zstd-sys"
+   ]
+  },
+  {
+   "va": "0x452930",
+   "crates": [
+    "bzip2-sys",
+    "librocksdb-sys",
+    "lz4-sys",
+    "tikv-jemalloc-sys",
+    "zstd-sys"
+   ]
+  },
+  {
+   "va": "0x458e90",
+   "crates": [
+    "bzip2-sys",
+    "zstd-sys"
+   ]
+  }
+ ],
+ "pool_bin_sha256": "bd3dc04fdccd1bc89e4ef4d0de7e1d74f1612d94e7576d9db52a4baa056f8478",
+ "registered": [
+  {
+   "va": 4522912,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "202122232425262728292a2b2c2d2e2f",
+   "offset": 0,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4524800,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "08000000080000000800000008000000",
+   "offset": 16,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4527312,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "000f0000100f0000200f0000300f0000",
+   "offset": 32,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4529840,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "303132333435363738393a3b3c3d3e3f",
+   "offset": 48,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4529856,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "606162636465666768696a6b6c6d6e6f",
+   "offset": 64,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4534256,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "400f0000500f0000600f0000700f0000",
+   "offset": 80,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4535904,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "909192939495969798999a9b9c9d9e9f",
+   "offset": 96,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4538112,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "e0e1e2e3e4e5e6e7e8e9eaebecedeeef",
+   "offset": 112,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4538128,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "00010000000100000001000000010000",
+   "offset": 128,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4538944,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "800f0000900f0000a00f0000b00f0000",
+   "offset": 144,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4539760,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "707172737475767778797a7b7c7d7e7f",
+   "offset": 160,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4539776,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "c00f0000d00f0000e00f0000f00f0000",
+   "offset": 176,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4540688,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "d0d1d2d3d4d5d6d7d8d9dadbdcdddedf",
+   "offset": 192,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4540704,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "0c0000000c0000000c0000000c000000",
+   "offset": 208,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4541408,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "10000000100000001000000010000000",
+   "offset": 224,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4542304,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "20000000200000002000000020000000",
+   "offset": 240,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4543248,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "404142434445464748494a4b4c4d4e4f",
+   "offset": 256,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4543264,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+   "offset": 272,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4544176,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "7cb1000000000000acc9000000000000",
+   "offset": 288,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 4544912,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "505152535455565758595a5b5c5d5e5f",
+   "offset": 304,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4544928,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+   "offset": 320,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4545824,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+   "offset": 336,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4546480,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf",
+   "offset": 352,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4547360,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "808182838485868788898a8b8c8d8e8f",
+   "offset": 368,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4548128,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "101112131415161718191a1b1c1d1e1f",
+   "offset": 384,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4549184,
+   "size": 16,
+   "kind": "merged constant",
+   "name": ".rodata.cst16",
+   "section": ".rodata",
+   "hex": "000102030405060708090a0b0c0d0e0f",
+   "offset": 400,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  },
+  {
+   "va": 4561488,
+   "size": 8,
+   "kind": "merged constant",
+   "name": ".rodata.cst8",
+   "section": ".rodata",
+   "hex": "0600000006000000",
+   "offset": 416,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 9994240,
+   "size": 56,
+   "kind": "table",
+   "name": "incs",
+   "section": ".rodata",
+   "hex": "01000000040000000d00000028000000790000006c01000045040000d00c00007126000054730000fd590100f80d0400e9290c00bc7d2400",
+   "offset": 424,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 9994296,
+   "size": 160,
+   "kind": "table",
+   "name": "BZ2_decompress",
+   "section": ".rodata",
+   "hex": "28359905b834990548339905080c9905482f9905d02e9905602e9905e02d9905602c9905e02b9905602d9905e02c9905602b9905b82f9905403b9905c83a99059027990518319905e8289905d82999050837990598359905b8249905080d9905880c99054024990530399905e82a99058838990518279905983199052831990530309905a8309905583a9905d83999050838990588379905c832990540329905",
+   "offset": 480,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 1
+  },
+  {
+   "va": 105901728,
+   "size": 1024,
+   "kind": "table",
+   "name": "BZ2_crc32Table",
+   "section": ".data",
+   "hex": "00000000b71dc1046e3b8209d926430ddc7604136b6bc517b24d861a0550471eb8ed08260ff0c922d6d68a2f61cb4b2b649b0c35d386cd310aa08e3cbdbd4f3870db114cc7c6d0481ee09345a9fd5241acad155f1bb0d45bc2969756758b5652c836196a7f2bd86ea60d9b6311105a6714401d79a35ddc7d7a7b9f70cd665e74e0b6239857abe29c8e8da191399060953cc0278b8bdde68f52fba582e5e66486585b2bbeef46eaba3660a9b7817d68b3842d2fad3330eea9ea16ada45d0b6ca0906d32d42770f3d0fe56b0dd494b71d94c1b36c7fb06f7c32220b4ce953d75ca28803af29f9dfbf646bbb8fbf1a679fff4f63ee143ebffe59acdbce82dd07dec77708634c06d4730194b043dae56c539ab0682271c1b4323c53d002e7220c12acf9d8e1278804f16a1a60c1b16bbcd1f13eb8a01a4f64b057dd00808cacdc90c07ab9778b0b6567c69901571de8dd475dbdd936b6cc0526fb5e6116202fbd066bf469f5e085b5e5ad17d1d576660dc5363309b4dd42d5a490d0b1944ba16d84097c6a5ac20db64a8f9fd27a54ee0e6a14bb0a1bffcad60bb258b23b69296e2b22f2bad8a98366c8e41102f83f60dee87f35da9994440689d9d662b902a7bea94e71db4e0500075e4892636e93e3bf7ed3b6bb0f38c7671f7555032fae24df3fe5ff0bcc6e8ed7dc231cb3ecf86d6ffcb8386b8d5349b79d1edbd3adc5aa0fbd8eee00c6959fdcd6d80db8e6037c64f643296087a858bc97e5cad8a73ebb04b77560d044fe110c54b383686468f2b47428a7b005c3d66c158e4408255535d43519e3b1d252926dc21f0009f2c471d5e28424d1936f550d8322c769b3f9b6b5a3b26d6150391cbd40748ed970afff0560efaa011104dbdd014949b93192386521d0e562ff1b94beef5606dadf8d7706cfcd2202be2653deae6bc1ba9eb0b0668efb6bb27d701a6e6d3d880a5de6f9d64da6acd23c4ddd0e2c004f6a1cdb3eb60c97e8d3ebdc990ffb910b6bcb4a7ab7db0a2fb3aae15e6fbaaccc0b8a77bdd79a3c660369b717df79fa85bb4921f4675961a163288ad0bf38c742db081c330718599908a5d2e8d4b59f7ab085440b6c95045e68e4ef2fb4f4a2bdd0c479cc0cd43217d827b9660437f4f460072f85bc176fd0b86684a16476c93300461242dc565e94b9b115e565a1587701918306dd81c353d9f0282205e065b061d0bec1bdc0f51a69337e6bb52333f9d113e8880d03a8dd097243acd5620e3eb152d54f6d4297926a9c5ce3b68c1171d2bcca000eac8a550add6124d6cd2cb6b2fdf7c76eedbc1cba1e376d660e7aff023ea18ede2ee1dbda5f0aaa064f4738627f9c49be6fd09fdb889bee0798d67c63a80d0dbfb84d58bbc9a62967d9ebbb03e930cadff97b110b0af060d71abdf2b32a66836f3a26d66b4bcda7b75b8035d36b5b440f7b1",
+   "offset": 640,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 3
+  },
+  {
+   "va": 105902752,
+   "size": 2048,
+   "kind": "table",
+   "name": "BZ2_rNums",
+   "section": ".data",
+   "hex": "6b020000d00200007f000000e1010000a3030000300300002d030000e900000036020000f7000000d9030000d4020000cd000000c60100005f030000eb010000e5020000f2000000b5030000d6000000dd0200005b0300004f010000c40200006d0200003e020000490000008e020000da020000d8010000a3010000b401000016010000f001000063030000d20000008f010000a8020000e0010000330000006e030000d10100002b030000a900000065030000a302000063020000b902000063030000310200005e030000af020000fb0100001b010000e201000081000000270300004f020000dd0200006f02000096000000ee0000003b0000007b010000ac0200006d03000071020000a90000008302000069000000aa0000005f02000008020000a4030000d7020000dc010000b5020000a9010000ae00000087020000490000007a0000004f01000012020000ba01000055030000b7020000f9000000bd010000030200008d03000021020000bf020000970300006a030000da01000072030000f401000052020000640200008102000021030000dc000000a200000033030000d80300004d02000001020000ef0100001f030000a10000005c020000be03000015020000dd000000900100008201000063030000580200000e0300007e010000540200009e010000ab0000000402000077010000aa020000e50100008f030000140100006200000029020000a3000000620100009a020000a5030000a8010000550100001502000066030000e3000000da020000db010000ba000000070100008702000019020000ae02000058020000e0000000d5010000440000000203000097030000be00000075010000260100003603000028030000ce000000b8000000af0300001b030000800100007f010000cd01000094010000f60200004703000077030000cb020000430000006a02000014010000cc0000009603000069030000090300005c02000030020000b7030000a000000042020000d20200004f000000240300006000000099010000c9020000ac0300008c020000a6030000ca030000bf0100003e010000610100005b030000a00200007000000011030000850200005f030000230300005e0100008b0000005d0000006201000063000000340300008c03000061020000040300009a0000001201000044020000b80000004f0000007202000076020000e60200008d0200001a010000fa0200006f020000a8020000510000009f03000072020000150300007d0000009b01000009020000aa0300002c010000350300004e00000057010000af00000080000000fa000000aa00000006030000cc03000013010000e70300007f020000ef0100004e000000600100007e00000059030000bc030000660100006b020000440200007c000000e102000052020000bd020000640200009d0200007000000086000000b60200006b010000e003000029030000e7020000a8000000ce030000b003000077010000ec0200003400000058020000eb02000082020000b60000005e030000510000005801000025030000dc030000e3020000ff0100008f0200002e0300004e010000f90000000302000081030000bb03000098020000d50300008902000071000000ce030000cb0100007d030000e4000000b101000045030000290200000c0100009e030000f0000000660000008e020000cb01000033000000ae020000f202000026030000f8020000ed010000930100009f0100008a010000af020000bc020000b20300009e0200009002000062020000e202000088010000f80200001f030000770300008d020000d203000041010000400200006902000072020000f60100007e030000a7020000f3000000b8010000a80200006f030000c20000003c02000080020000d40200009e03000038000000cc000000bc020000c302000097000000c9010000c10100001d030000c3000000170300002e020000b1030000a7020000290100003b0000005700000038030000c9020000970200009c010000b5020000560100005e020000860000006c0000003b0200006c01000077020000d4000000ae0000008302000030010000490100005701000061000000ae010000ef020000f10100003a010000d70300007601000036030000a00300008c000000ce0000004900000007010000d4030000e00200006c030000de010000ae01000031010000aa000000020200006c010000b40200003d0300005200000057030000b9030000a4020000f600000071010000ca03000026010000ee020000270300003b0300009600000016030000200100009b030000240300007a010000d70000003c0300005002000019010000350200002b020000c602000052000000800300003f03000023020000050100000c020000ce01000025010000d1010000f6010000380000009502000035030000d0030000df030000920200006503000089030000f6020000e9020000c1000000000300002602000060020000a50300007a0100001e010000d7000000d303000018030000c10300003d000000b00200001903000084020000da030000930100006a0000006e01000089030000840200007401000037020000d2010000b201000085020000d2000000850100002602000097030000870000000c030000050300007b02000085010000c30200006400000072020000be030000a5000000f801000098030000b0000000c1000000c90200005903000009010000cb000000320000009c0200006c00000085020000de03000072020000c5000000fe0100006501000066010000520300005a0300006c010000a80300007e020000",
+   "offset": 1664,
+   "referencing_crates": [
+    "bzip2-sys"
+   ],
+   "referencing_windows": 2
+  }
+ ]
+}
