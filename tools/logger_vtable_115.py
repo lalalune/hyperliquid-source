@@ -179,8 +179,26 @@ def level_gate(log_level, level):
     return _byte(level, "level") >= _byte(log_level, "log level")
 
 
+def _pinned(name, expected):
+    # HEADER_LEVEL/INFO_LEVEL are the EnvLogger levels the emission gate
+    # re-gates HEADER dispatch at, SIZE_REFRESH_THRESHOLD is the
+    # 0x4c4b3f cached-size refresh bound in Logv 0x5fce280, and MASK64
+    # the qword width that difference wraps at: rebound or deleted,
+    # another gate or bound passed as the recorded logger.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('INFO_LEVEL', 0x1)
+    _pinned('HEADER_LEVEL', 0x5)
+    _pinned('SIZE_REFRESH_THRESHOLD', 0x4c4b3f)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def envlogger_emission_gate(log_level, level):
     """The two established level gates for EnvLogger, before file I/O."""
+    _pinned_constants()
     return level_gate(log_level, level) and (
         _byte(level, "level") != HEADER_LEVEL
         or level_gate(log_level, INFO_LEVEL))
@@ -228,6 +246,7 @@ def size_refresh_needed(size, last_size):
     """EnvLogger Logv refreshes [+0x130] iff (size - [+0x130]) >
     0x4c4b3f.  (size and last_size are u64; the subtraction is the
     unsigned difference as the binary computes it.)"""
+    _pinned_constants()
     diff = (_exact(size, "size")
             - _exact(last_size, "last size")) & MASK64
     return diff > SIZE_REFRESH_THRESHOLD
