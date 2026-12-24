@@ -54,3 +54,7 @@ python3 -B census.py --generate OUT1/release/deps OUT2/release/deps
 python3 -B census.py
 python3 tools/run_tests.py --only tests/test_i11389_p18_staking_link_115.py
 ```
+
+Owner (2026-12-23, abci lead): the four windows are registered under staking, not abci. StakingLink is a staking type
+(type-owners.tsv in RE-001-node115-function-owners, basis reviewed) and each body is its derived Serialize, called once from a
+generic rmp-serde helper. census.py now writes component staking; see RE-001-node115-function-owners/abci_moves.py (TYPE_BODIES).

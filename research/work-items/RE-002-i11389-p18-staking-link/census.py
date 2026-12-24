@@ -208,9 +208,9 @@ def windows(doc):
         m = doc['models'][r['model']]
         name = re.sub(r'17h[0-9a-f]{16}E$', '', m['symbol'])
         out.append(dict(id='%s%x' % (PREFIX, r['start']),
-                        label='abci <StakingLink as Serialize>::serialize, derived (staking_link_tracker / user_to_staking_link2 '
+                        label='staking <StakingLink as Serialize>::serialize, derived (staking_link_tracker / user_to_staking_link2 '
                               'value; %s, #115 %s)' % (config(m), COPY[r['start']]),
-                        component='abci', target='node115', start=r['start'], end=r['end'],
+                        component='staking', target='node115', start=r['start'], end=r['end'],
                         target_body_sha256=r['target_sha256'],
                         source=dict(path=REL + '/bodies.bin', encoding='binary', offset=m['offset'], length=m['length'],
                                     body_sha256=m['body_sha256']),
