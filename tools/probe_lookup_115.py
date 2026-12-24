@@ -88,7 +88,28 @@ def _bytes_like(value, name):
     raise ValueError("%s must be a bytes-like buffer" % name)
 
 
+def _pinned(name, expected):
+    # HASH_MULT is the 0xc6a4a793 multiplier hash115 seeds and steps
+    # with, MASK_CONST the golden-ratio constant probe_check derives its
+    # two-bit mask from, SEED and MISS_LITERAL the recorded probe
+    # seed/miss values, and MASK32/MASK64 the widths each step wraps at:
+    # rebound or deleted, another multiplier or mask passed as the
+    # recorded probe lookup.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SEED', 0xbc9f1d34)
+    _pinned('MASK_CONST', 0x9e3779b97f4a7c13)
+    _pinned('HASH_MULT', 0xc6a4a793)
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MISS_LITERAL', 0xffffffffffffff)
+
 def ror64(value, bits):
+    _pinned_constants()
     value = _exact(value, "value")
     bits = _exact(bits, "rotate count", 0xFF) & 63
     if bits == 0:
@@ -98,6 +119,7 @@ def ror64(value, bits):
 
 def hash115(data, seed):
     """Node #115 hash 0x61c34a0: (bytes, seed) -> 32-bit hash."""
+    _pinned_constants()
     data = _bytes_like(data, "hash input")
     eax = ((len(data) * HASH_MULT) & MASK32) ^ _exact(
         seed, "hash seed", MASK32)
@@ -135,6 +157,7 @@ def probe_check(words, count, rounds, hash32):
     # The probe table words are an exact list/tuple of qwords:
     # a dict would alias slots by key and a list subclass can
     # spell a different word on each round's read.
+    _pinned_constants()
     if type(words) not in (list, tuple):
         raise ValueError("probe words must be an exact list/tuple")
     count = _exact(count, "probe count", MASK32)
