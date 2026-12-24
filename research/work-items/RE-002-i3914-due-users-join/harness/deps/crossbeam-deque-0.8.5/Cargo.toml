@@ -1,0 +1,17 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "crossbeam-deque"
+version = "0.8.5"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5/src/lib.rs"
+
+[dependencies]
+crossbeam-epoch = { path = "../../../../RE-001-i3914-due-users-collect/harness/deps/crossbeam-epoch-0.9.21", default-features = false, features = ["alloc", "std"] }
+crossbeam-utils = { path = "../../../../RE-001-i3914-due-users-collect/harness/deps/crossbeam-utils-0.8.23", default-features = false, features = ["std"] }
+
+[features]
+std = []

@@ -1,0 +1,16 @@
+# Workspace of the three "logic" packets. verify.py copies it to a scratch folder, fills in the repository path and
+# writes the sources that those packets carry in their verify.py.
+[workspace]
+members = ["base_crate", "logic", "app"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+anyhow = { path = "@ROOT@/src/node115-base/vendor/anyhow-1.0.86" }
+libc = { path = "@ROOT@/src/net-utils/vendor/libc-0.2.191" }
+tikv-jemalloc-sys = { path = "@ROOT@/research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "@ROOT@/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

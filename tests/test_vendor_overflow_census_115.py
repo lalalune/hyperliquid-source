@@ -43,7 +43,13 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 128)
+        # Later layout links of the alloy-trie callers also equal every byte of these rows.
+        linked = [r for r in rows if '/RE-002-node115-tokio-alloy-trie-' in r['evidence']]
+        for row in linked:
+            self.assertTrue(row['raw_equal'])
+            self.assertIsNone(row.get('relocations'))
+            self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], row['source']['body_sha256'])
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 128 + len(linked))
         bound = {}
         for name in (
             'json-read-positions-link',
@@ -120,7 +126,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
             self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
-        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 8)
+        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 8 + len(linked))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertTrue(all(r.get('dependency') == 'vendored-crates' for r in rows))
         self.assertTrue(all(r['component'] == 'foundation' for r in rows))

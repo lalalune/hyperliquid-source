@@ -83,8 +83,8 @@ impl Sc {
         }
     }
     #[inline]
-    fn total(&self, user: &Address, token: u64) -> u64 {
-        self.user_states.get(user).unwrap_or(&EMPTY_USER).balance(token).total
+    fn total(&self, user: Address, token: u64) -> u64 {
+        self.user_states.get(&user).unwrap_or(&EMPTY_USER).balance(token).total
     }
 }
 
@@ -118,7 +118,7 @@ impl Exch {
             if self.usdc_evm_locked != 0 {
                 return Err(Error::Msg("must unset usdc evm contract first"));
             }
-            let bal = self.sc.total(&sys, 0);
+            let bal = self.sc.total(sys, 0);
             self.sc.tokens.first_mut().unwrap().evm_contract = Some(EvmContract { address: addr, evm_extra_wei_decimals: -2 });
             self.totals.entry(sys).or_default();
             apply_delta(&mut self.sc, sys, 0, true, bal, 0);
@@ -139,7 +139,7 @@ impl Exch {
 
 pub fn anchor_ev(e: &mut Exch) {
     black_box(e.set_usdc_evm_contract(black_box(Address([9; 20]))));
-    black_box(e.sc.total(black_box(&Address([3; 20])), black_box(4)));
+    black_box(e.sc.total(black_box(Address([3; 20])), black_box(4)));
     black_box(hold_fits_total(&e.sc, black_box(Address([4; 20])), black_box(1), black_box(2)));
     apply_delta(&mut e.sc, black_box(Address([5; 20])), black_box(2), black_box(false), black_box(3), black_box(4));
 }

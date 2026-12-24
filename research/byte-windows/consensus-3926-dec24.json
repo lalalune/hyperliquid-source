@@ -15,7 +15,9 @@
     "research/work-items/RE-008-node115-c3926-round-advance/records.json": "5598f243a91603fdec336ae33257919b8b879990af51fc4f27fc1cbdcb0faa66",
     "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex": "d26492497d2b51862cc0f5bc22d6a1baa971f1e67f2a5c55f990ae25b19b7f72",
     "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json": "2f5e89cf814a6a07bb4d6c8191856907c8a145e83c29fc97ec7de6bb6cd08e5c",
-    "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex": "4dcb75989a8d7c3d8e2dbed535ac37fb9feb9b44520284e8ebc9423343fd0b2f"
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex": "4dcb75989a8d7c3d8e2dbed535ac37fb9feb9b44520284e8ebc9423343fd0b2f",
+    "research/work-items/RE-008-node115-c3926-outbound-worker/records.json": "694464b2ff157e67cc5bc5e4e652b12bc5453ace46fc67ee324bc98d4ea60d4f",
+    "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex": "0bd32ec3737d9f0700c5156d60e85865972450b774cc8573614063fb58912a8d"
   },
   "schema_version": 1,
   "windows": [
@@ -250,6 +252,60 @@
       "start": 48304880,
       "target": "node115",
       "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 94896715,
+      "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+      "id": "node115-c3926-outbound-worker-5a7f6f0",
+      "label": "Consensus: outbound worker poll (0x5a7f6f0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "cbc6fce9ade8fc17993e18d77dd167ccea9b4c73b9e4eea217540c6e81bbfa26",
+        "encoding": "hex",
+        "length": 2907,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 94893808,
+      "target": "node115",
+      "target_body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 94738419,
+      "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+      "id": "node115-c3926-outbound-worker-drop-5a59630",
+      "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "6515c3d7254657a691c9ca9bd230e76fb3510b4556597ad02824dc006ff545d0",
+        "encoding": "hex",
+        "length": 451,
+        "offset": 2907,
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 94737968,
+      "target": "node115",
+      "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad"
     }
   ]
 }

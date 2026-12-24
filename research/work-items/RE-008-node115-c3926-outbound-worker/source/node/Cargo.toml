@@ -1,0 +1,16 @@
+[package]
+name = "node"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+anyhow = "=1.0.86"
+lu = { path = "../lu" }
+wire = { path = "../wire" }
+node115-base = { path = "../../../../../src/node115-base" }
+tokio = { version = "=1.53.1", features = ["full"] }

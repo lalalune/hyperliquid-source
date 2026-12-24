@@ -1,23 +1,48 @@
-$ rebuild.py INDEX, one process per harness, 2026-12-24. Indexes are those of harnesses.tsv; some harnesses had another one
-  when they ran. Harnesses 0-3 ran before a speed fix in match.py (Matcher.equal); harness 0 was matched again after it
-  with the same result (32,697 functions, 383 ranges, 23,588 bytes).
+$ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7 8 9 11 13 15 16 17 24: later rebuild.py --match
+  on the kept objects of their two equal builds, after the object digest was changed.
 0 research/work-items/RE-002-node115-deps-wave-deployments (-): two equal builds, 77 objects, 32697 functions bound, 383 data ranges, 23588 bytes
-1 research/work-items/RE-002-node115-elf-json-struct-readers (-): two equal builds, 87 objects, 4081 functions bound, 155 data ranges, 3950 bytes
+1 research/work-items/RE-002-node115-elf-json-struct-readers (-): two equal builds, 87 objects, 4081 functions bound, 153 data ranges, 3918 bytes
 2 research/work-items/RE-001-node115-foundation-small-map-json-wave4 (-): two equal builds, 48 objects, 5238 functions bound, 36 data ranges, 3362 bytes
 3 research/work-items/RE-010-alt-action-serializers/harness (-): two equal builds, 495 objects, 6790 functions bound, 237 data ranges, 3145 bytes
-4 research/work-items/RE-010-i3919-exchange-state-readers/harness (-): two equal builds, 78 objects, 46509 functions bound, 1005 data ranges, 38087 bytes
-5 research/work-items/RE-008-alt-token-info-decoders/harness (-): two equal builds, 51 objects, 52846 functions bound, 919 data ranges, 36214 bytes
-6 research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/harness (-): two equal builds, 324 objects, 55077 functions bound, 974 data ranges, 31192 bytes
+4 research/work-items/RE-010-i3919-exchange-state-readers/harness (-): two equal builds, 78 objects, 46509 functions bound, 1017 data ranges, 49967 bytes
+5 research/work-items/RE-008-alt-token-info-decoders/harness (-): two equal builds, 51 objects, 52846 functions bound, 958 data ranges, 80330 bytes
+6 research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/harness (-): two equal builds, 324 objects, 55077 functions bound, 982 data ranges, 38968 bytes
 7 research/work-items/RE-002-node115-rayon-bridge-jobs (-): two equal builds, 53 objects, 2847 functions bound, 189 data ranges, 9965 bytes
 8 research/work-items/RE-002-node115-vendored-p16-json-readers (-): two equal builds, 92 objects, 5179 functions bound, 206 data ranges, 7495 bytes
 9 research/work-items/RE-001-node115-alt-vote-ordering (-): two equal builds, 27 objects, 1535 functions bound, 62 data ranges, 6288 bytes
+10 research/work-items/RE-005-node115-vote-msgpack-serializers/third (-): two equal builds, 264 objects, 4732 functions bound, 267 data ranges, 9202 bytes
+11 research/work-items/RE-008-alt-state-type-decoders/harness/evm (-): two equal builds, 45 objects, 41877 functions bound, 323 data ranges, 8901 bytes
+12 research/work-items/RE-002-node115-alloc-p03-unit-splits (-): two equal builds, 225 objects, 8680 functions bound, 191 data ranges, 8890 bytes
+13 research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness (-): two equal builds, 51 objects, 51887 functions bound, 397 data ranges, 15786 bytes
+14 research/work-items/RE-001-node115-alt-vote-clones (-): two equal builds, 220 objects, 3889 functions bound, 84 data ranges, 5400 bytes
+15 research/work-items/RE-008-alt-state-type-decoders/harness/artifacts (-): two equal builds, 53 objects, 2981 functions bound, 159 data ranges, 4249 bytes
+16 research/work-items/RE-002-node115-deps-wave-join-owners (-): two equal builds, 41 objects, 2531 functions bound, 103 data ranges, 5149 bytes
+17 research/work-items/RE-008-alt-state-type-decoders/harness/state (-): two equal builds, 70 objects, 38048 functions bound, 142 data ranges, 5640 bytes
+18 research/work-items/RE-002-node115-btree-owned-values (-): two equal builds, 266 objects, 4269 functions bound, 145 data ranges, 5345 bytes
+19 research/work-items/RE-001-node115-p06-l1map-readers/harness (-): two equal builds, 246 objects, 39420 functions bound, 150 data ranges, 5075 bytes
+20 research/work-items/RE-001-node115-state-rmp-readers/harness (-): two equal builds, 252 objects, 53299 functions bound, 512 data ranges, 29510 bytes
+21 research/work-items/RE-008-node115-vendored-p02-decoders/harness (-): two equal builds, 241 objects, 53804 functions bound, 736 data ranges, 37578 bytes
+22 research/work-items/RE-010-alt-action-deserializers/harness (-): two equal builds, 437 objects, 45252 functions bound, 102 data ranges, 9315 bytes
+23 research/work-items/RE-001-node115-state-json-readers/harness (-): two equal builds, 256 objects, 17823 functions bound, 586 data ranges, 17688 bytes
+24 research/work-items/RE-008-alt-user-state-rows/harness (-): two equal builds, 51 objects, 52817 functions bound, 895 data ranges, 71893 bytes
+25 research/work-items/RE-008-alt-userdata-reader-p02/harness (-): two equal builds, 236 objects, 49162 functions bound, 33 data ranges, 7268 bytes
+26 research/work-items/RE-008-alt-pair-contexts/harness (-): two equal builds, 51 objects, 52144 functions bound, 495 data ranges, 24825 bytes
+27 research/work-items/RE-008-node115-p02-px-level-pairs/harness (-): two equal builds, 323 objects, 55015 functions bound, 995 data ranges, 45358 bytes
+28 research/work-items/RE-008-node115-container-instances/harness (-): two equal builds, 67 objects, 45807 functions bound, 691 data ranges, 35212 bytes
+29 research/work-items/RE-001-node115-l1map-hinted-rows/harness (-): two equal builds, 51 objects, 51644 functions bound, 377 data ranges, 10703 bytes
+30 research/work-items/RE-002-node115-contract-address-overlay-reader/harness (-): two equal builds, 53 objects, 21472 functions bound, 15 data ranges, 6368 bytes
+31 research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/harness (-): two equal builds, 51 objects, 51834 functions bound, 336 data ranges, 8604 bytes
+32 research/work-items/RE-007-node115-serde-field-visitors-2/harness (-): two equal builds, 1 objects, 32 functions bound, 11 data ranges, 1488 bytes
 $ verify.py --self-test --built
-3070 records, 131897 bytes, 3044 windows equal to node #115; 0 owners changed since registration
+4910 records, 325443 bytes, 4877 windows equal to node #115; 0 owners changed since registration
 control ok: jump: intact record accepted
 control ok: jump: every byte, one bit
 control ok: jump: address moved by one
 control ok: jump: function window gone
 control ok: jump: one bit in each case offset
+control ok: jump: several tables accepted
+control ok: jump: cells relative to the section start
+control ok: jump: several tables recorded as one
 control ok: jump: reference field moved by one
 control ok: literal: intact record accepted
 control ok: literal: every byte, one bit
@@ -44,9 +69,32 @@ harness 0: 383 records reproduced
 harness 1: 152 records reproduced
 harness 2: 36 records reproduced
 harness 3: 237 records reproduced
-harness 4: 966 records reproduced
-harness 5: 502 records reproduced
-harness 6: 481 records reproduced
+harness 4: 978 records reproduced
+harness 5: 529 records reproduced
+harness 6: 489 records reproduced
 harness 7: 189 records reproduced
 harness 8: 62 records reproduced
 harness 9: 62 records reproduced
+harness 10: 150 records reproduced
+harness 11: 242 records reproduced
+harness 12: 144 records reproduced
+harness 13: 72 records reproduced
+harness 14: 40 records reproduced
+harness 15: 153 records reproduced
+harness 16: 77 records reproduced
+harness 17: 125 records reproduced
+harness 18: 77 records reproduced
+harness 19: 68 records reproduced
+harness 20: 61 records reproduced
+harness 21: 217 records reproduced
+harness 22: 42 records reproduced
+harness 23: 132 records reproduced
+harness 24: 0 records reproduced
+harness 25: 6 records reproduced
+harness 26: 84 records reproduced
+harness 27: 20 records reproduced
+harness 28: 14 records reproduced
+harness 29: 42 records reproduced
+harness 30: 8 records reproduced
+harness 31: 8 records reproduced
+harness 32: 11 records reproduced

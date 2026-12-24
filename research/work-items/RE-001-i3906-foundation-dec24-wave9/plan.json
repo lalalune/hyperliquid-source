@@ -1,0 +1,53 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w9-",
+ "data": {
+  "_ZN4base3log5state9LOG_STATE": "0x64efd00",
+  "_ZN4base3log5state4MODE": "0x64f01b0",
+  "_ZN4base2lu30TOKIO_SCHEDULED_OBSERVERS_INIT": "0x64f03d8",
+  "_ZN4base3log7PROGRAM": "0x64f0190"
+ },
+ "cases": [
+  {
+   "name": "enable_log",
+   "symbol": "base3log5state10enable_log",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base/src/log/state.rs: enable_log",
+   "starts": [
+    "0x1506840"
+   ]
+  },
+  {
+   "name": "gossip",
+   "symbol": "8Listener13listen_gossip",
+   "component": "foundation",
+   "dependency": null,
+   "label": "launch of the \"gossip connection listener\" worker",
+   "starts": [
+    "0x2ad5280"
+   ]
+  },
+  {
+   "name": "validator",
+   "symbol": "8Listener16listen_validator",
+   "component": "foundation",
+   "dependency": null,
+   "label": "launch of the \"validator connection listener\" worker",
+   "starts": [
+    "0x2ad5600"
+   ]
+  },
+  {
+   "name": "crasher",
+   "symbol": "base2lu7crasher.*closure",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base/src/lu.rs: watcher that reports a supervised worker, waits 20 s and exits",
+   "starts": [
+    "0x15ebfa0"
+   ]
+  }
+ ]
+}

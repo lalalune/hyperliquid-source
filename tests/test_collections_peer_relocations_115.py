@@ -62,7 +62,7 @@ class CollectionReferences(unittest.TestCase):
                 self.assertEqual(w["evidence"], str(claim))
                 self.assertEqual(w["source"]["body_sha256"], row["sha256"])
                 self.assertEqual(w["target_body_sha256"], row["sha256"])
-                self.assertIsNone(w["relocations"])
+                self.assertIsNone(w.get("relocations"))
                 for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
                     if key == "dependency" and w["id"] in retags:
                         c = retags[w["id"]]
@@ -91,7 +91,7 @@ class CollectionReferences(unittest.TestCase):
             for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
                 self.assertEqual(w[key], RELABELLED.get(a, prior[key]) if key == "label" else prior[key])
             self.assertTrue(prior["relocations"])
-            self.assertIsNone(w["relocations"])
+            self.assertIsNone(w.get("relocations"))
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
             superseded.append(a)
             live[a] = prior
@@ -111,7 +111,7 @@ class CollectionReferences(unittest.TestCase):
             prior = w.get("prior_candidate", {})
             if prior.get("evidence") in report["sources"]:
                 self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
-                self.assertIsNone(w["relocations"])
+                self.assertIsNone(w.get("relocations"))
                 unlinked = w.copy()
                 unlinked.update(unlinked.pop("prior_candidate"))
                 self.assertEqual(unlinked["start"], a)
