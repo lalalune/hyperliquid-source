@@ -1,0 +1,29 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD (base)
+cb67a97b623df277f9126af5a05d02b759f52aa9
+$ bash research/work-items/RE-002-node115-alloc-p03-shunt-rows/build.sh BUILD_A ; bash research/work-items/RE-002-node115-alloc-p03-shunt-rows/build.sh BUILD_B   (fresh directories)
+$ diff BUILD_A/shunt.sha256 BUILD_B/shunt.sha256
+  identical (exit 0, 23 objects)
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/verify.py --objects BUILD_A/rows
+window 2354d60..235503c 732 B: 0 differing bytes outside 44 relocation bytes; raw-equal 690; operands {'function': 7, 'got': 4, 'data': 0}
+body sha256 4dfe14a9f2763fa7bbefc23421281b6daa2aaad1abe7829bfc4c2579fc47e316
+  exit 0
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/verify.py --objects BUILD_B/rows
+window 2354d60..235503c 732 B: 0 differing bytes outside 44 relocation bytes; raw-equal 690; operands {'function': 7, 'got': 4, 'data': 0}
+body sha256 4dfe14a9f2763fa7bbefc23421281b6daa2aaad1abe7829bfc4c2579fc47e316
+  exit 0
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/verify.py --objects BUILD_A/changed   (negative control: element (String, L1Map<String, u64>))
+FAIL: call _ZN4core3ptr99drop_in_place$LT$$LP$alloc..string..String$C$rows..L1Map$LT$alloc..string..String$C$u64$GT$$RP$$GT$17h2bcdd467b080fa3dE.llvm.4162308646453073545 at 678 -> 23149d0
+  exit 1
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/verify.py --check
+check ok: 11 relocation fields, 0 other differences, caller 0x2784d06
+  exit 0
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/same_size.py 23149d0 138 BUILD_A/rows/top.rows*.o | grep SAME-SIZE
+SAME-SIZE top.rows.rows.228848f345f7a5ab-cgu.01.rcgu.o.rcgu.o _ZN4core3ptr117drop_in_place$LT$$LP$alloc..string..String$C$rows..L1Map$LT$alloc..string.. masked 24 diff 0 first []
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/same_size.py 22fd260 172 BUILD_A/rows/top.rows*.o | grep SAME-SIZE
+SAME-SIZE top.rows.rows.228848f345f7a5ab-cgu.01.rcgu.o.rcgu.o _ZN4core3ptr140drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$rows..L1Map masked 24 diff 0 first []
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/same_size.py 231e050 142 BUILD_A/rows/top.rows*.o | grep SAME-SIZE
+SAME-SIZE top.rows.rows.228848f345f7a5ab-cgu.00.rcgu.o.rcgu.o _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd2b2124dd8c00965E masked 12 diff 0 first []
+$ python3 research/work-items/RE-002-node115-alloc-p03-shunt-rows/same_size.py 23149d0 138 BUILD_A/changed/top.rows*.o | grep -c SAME-SIZE
+0
