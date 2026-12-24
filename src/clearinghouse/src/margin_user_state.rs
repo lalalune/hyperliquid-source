@@ -60,7 +60,9 @@ pub enum MarginStateError {
 }
 
 /// Tiered margin table matching node #115 (`0x38b4e20`, `0x38b54b0`, `0x38b5300`).
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The default has no tiers. #115 stops at `margin_table.rs:145:105` when it needs the
+/// maintenance margin of such a table, which is [`MarginStateError::NoMatchingTier`] here.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MarginTable {
     tiers: BTreeMap<u64, (u64, u8)>,
 }

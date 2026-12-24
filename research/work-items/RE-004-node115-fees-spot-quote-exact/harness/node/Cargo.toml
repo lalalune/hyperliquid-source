@@ -1,0 +1,10 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+base = { path = "../base" }
+fees = { path = "../fees" }
+tikv-jemallocator = "0.6"

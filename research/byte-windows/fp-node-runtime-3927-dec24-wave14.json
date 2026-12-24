@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec24-w14-5acbae0",
+   "label": "alloc Vec from_iter: IPv4 keys of the flagged entries of a small-or-large map (layout stand-in) (0x5acbae0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 95206112,
+   "end": 95206886,
+   "target_body_sha256": "33b25d2b8c9d4b8909e8b5bc4205275ef051e0f62579b740750c3d43f873abac",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave14/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 774,
+    "body_sha256": "791b110854c5f2863dd2b4d3bc55880b415199af253947e81fcb13fd55d48701"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave14/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave14/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-nr-dec24-w14-5b968e0",
+   "label": "alloc Vec from_iter: 20-byte key and value pairs of a small-or-large map (layout stand-in) (0x5b968e0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 96037088,
+   "end": 96038083,
+   "target_body_sha256": "7c4d1d1b8093499017e555a9ed3db4eea466942d539ff028f5da03f7af1e559f",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave14/bodies.bin",
+    "encoding": "binary",
+    "offset": 774,
+    "length": 995,
+    "body_sha256": "4acdf3c12bdcf4897459109cf83506d50fcb2b1ab3d96d2811437f744e29ea27"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave14/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave14/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  }
+ ]
+}
