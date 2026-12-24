@@ -15,7 +15,7 @@ use info_api::position::{
 use node115_quantity_source as quantity_source;
 use serde::Serialize;
 
-use crate::leverage::Choice;
+use crate::leverage::{Choice, MAX_WITHOUT_TIERS};
 use crate::perp_ledger::{PerpLedger, PerpMarket};
 use crate::spot_state::decimal;
 use crate::trades::Held;
@@ -188,7 +188,18 @@ impl Row<'_> {
             [(0, tier)].into()
         } else {
             let tiers = ledger.margin_tables.get(&choice.margin_table).ok_or("a margin table is not stored")?;
-            tiers.iter().map(|tier| (tier.margin.lower_bound, tier.margin)).collect()
+            if tiers.is_empty() {
+                // A table without tiers is the simple table of
+                // `MAX_WITHOUT_TIERS`, as in `leverage::available`.
+                let tier = MarginTier {
+                    lower_bound: 0,
+                    max_leverage: MAX_WITHOUT_TIERS,
+                    maintenance_deduction: 0,
+                };
+                [(0, tier)].into()
+            } else {
+                tiers.iter().map(|tier| (tier.margin.lower_bound, tier.margin)).collect()
+            }
         };
         let leverages = tiers.iter().map(|(&lower, tier)| (lower, tier.max_leverage)).collect();
         let ends = tiers.keys().skip(1).map(|&lower| Some(lower)).chain([None]);
@@ -288,7 +299,15 @@ pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Res
 
     let mut tables = MarginTableStore::new();
     for (&id, tiers) in &ledger.margin_tables {
-        let table = MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin));
+        // A table without tiers is the simple table of
+        // `MAX_WITHOUT_TIERS`, as in `leverage::available`; building it
+        // with `from_tiers` made every reply fail with
+        // `EmptyMarginTable`, even for an account without positions.
+        let table = if tiers.is_empty() {
+            MarginTable::simple(MAX_WITHOUT_TIERS)
+        } else {
+            MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin))
+        };
         tables.insert_custom(id, table.map_err(|e| format!("{e:?}"))?);
     }
     let cross = || rows.iter().filter(|row| row.choice.is_cross);
@@ -421,6 +440,27 @@ mod tests {
         assert!(reply.contains(r#""crossMaintenanceMarginUsed":"0.0525""#), "{reply}");
         assert!(reply.contains(r#""coin":"A\"B","szi":"1.0","leverage":{"type":"cross","value":5}"#), "{reply}");
         assert!(reply.contains(r#""maxLeverage":10"#), "{reply}");
+    }
+
+    #[test]
+    fn a_position_on_a_table_without_tiers_is_answered() {
+        // A custom table without tiers is the simple table of
+        // `MAX_WITHOUT_TIERS` (3), as `leverage::available` treats it:
+        // the reply must not fail with `EmptyMarginTable`, maintenance
+        // is `ntl / (2 * 3)`, and the row reports `maxLeverage` 3.
+        let mut perps = ledger();
+        perps.markets[1].margin_table = 52;
+        perps.margin_tables.insert(52, vec![]);
+        perps.balances.insert(A, 10_000_000);
+        let held = Held { size: 4, entry_value: 9_000_000, ..Held::default() };
+        hold(&mut perps, A, 1, true, 3, held);
+        let reply = json(&perps, &A, "", TIME).unwrap();
+        assert!(reply.contains(r#""crossMaintenanceMarginUsed":"1.666666""#), "{reply}");
+        assert!(reply.contains(r#""coin":"XYZ","szi":"4.0""#), "{reply}");
+        assert!(reply.contains(r#""maxLeverage":3"#), "{reply}");
+        // An account without positions is answered too, although the
+        // ledger holds the tierless table.
+        assert!(json(&perps, &B, "", TIME).is_ok());
     }
 
     #[test]
