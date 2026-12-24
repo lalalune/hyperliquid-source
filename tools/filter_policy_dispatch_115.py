@@ -454,7 +454,17 @@ def dispatch(registry, name, out_slot, invokers,
     raw_slot = [None]
     message_slot = [""]
     raw = invokers[record.invoker](record, name, raw_slot, message_slot)
+    # 0x6136c2d..0x6136c42: manager op 3 destroys the cloned std::function
+    # record on both the raw == NULL error path (via 0x6136e50) and success.
+    record.destroy()
     if raw is None:
+        # 0x6136cd3..0x6136ce4: epilogue destroys any raw pointer left in
+        # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
+        if raw_slot[0] is not None:
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
         # 0x6136e50..0x6136e7b: the factory's string arg size (0x88(%rsp))
         # decides the message. Empty (None or "") -> "Could not load
         # FilterPolicy: <name>"; non-empty -> "<factory message>: <name>".
@@ -465,7 +475,6 @@ def dispatch(registry, name, out_slot, invokers,
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    record.destroy()  # manager op 3 (no-op for these lambdas)
     if raw_slot[0] is None:
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
