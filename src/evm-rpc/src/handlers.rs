@@ -485,6 +485,14 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
+        // An explicit null block is the absent/default selector, as the
+        // named eth_getStorageAt form already treats it (handle_storage_named
+        // filters JsonVal::Null before resolving) and as Option<BlockId>
+        // clients encode "latest". Positional account-state reads and
+        // eth_call must not reject it with -32602 while the named form works.
+        if matches!(param, JsonVal::Null) {
+            return Ok(self.latest_block_number());
+        }
         let Some(text) = param.as_str() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
@@ -630,9 +638,66 @@ impl EvmRpcServer {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
+            let mut owned_params: Vec<JsonVal> = Vec::new();
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                // The #115 callbacks of the zero-argument methods release the
+                // params without reading them (RE-011-i3922-static-replies,
+                // RE-011-i3922-quantity-replies, RE-011-i3922-chain-id).
+                Some(JsonVal::Object(_))
+                    if matches!(
+                        canonical_method,
+                        "eth_blockNumber"
+                            | "eth_chainId"
+                            | "net_version"
+                            | "web3_clientVersion"
+                            | "eth_syncing"
+                            | "eth_gasPrice"
+                            | "eth_bigBlockGasPrice"
+                            | "eth_maxPriorityFeePerGas"
+                    ) =>
+                {
+                    &[]
+                }
+                Some(JsonVal::Object(fields))
+                    if matches!(
+                        canonical_method,
+                        "eth_getBalance" | "eth_getTransactionCount" | "eth_getCode"
+                    ) =>
+                {
+                    // Same #115 named visitor shape as eth_getStorageAt
+                    // (storage_named): required `address`, optional
+                    // `blockId`/`block_id` (null counts as absent), unknown
+                    // fields skipped, duplicates rejected.
+                    let (mut address, mut block) = (None, None);
+                    for (name, value) in fields {
+                        let slot = match name.as_str() {
+                            "address" => &mut address,
+                            "blockId" | "block_id" => &mut block,
+                            _ => continue,
+                        };
+                        if slot.replace(value).is_some() {
+                            return error_envelope(
+                                &id_json,
+                                JSONRPC_INVALID_PARAMS,
+                                MSG_INVALID_PARAMS,
+                            );
+                        }
+                    }
+                    let Some(address) = address else {
+                        return error_envelope(
+                            &id_json,
+                            JSONRPC_INVALID_PARAMS,
+                            MSG_INVALID_PARAMS,
+                        );
+                    };
+                    owned_params.push(address.clone());
+                    if let Some(block) = block.filter(|v| !matches!(v, JsonVal::Null)) {
+                        owned_params.push(block.clone());
+                    }
+                    owned_params.as_slice()
+                }
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
@@ -2574,6 +2639,50 @@ mod unknown_method_tests {
         assert_eq!(
             body,
             error_envelope("2", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
+        );
+    }
+}
+
+#[cfg(test)]
+mod zero_arg_named_params_tests {
+    use super::*;
+
+    #[test]
+    fn zero_arg_methods_ignore_named_params() {
+        let mut server = EvmRpcServer::new(
+            InMemoryEvmRpcBackend::new(ChainName::Mainnet),
+            ExpensiveCallLimiter::new(2, 2, 5.0, 5.0),
+        );
+        for (id, method, result) in [
+            (1, "eth_blockNumber", r#""0x0""#),
+            (2, "eth_chainId", r#""0x3e7""#),
+            (3, "net_version", r#""999""#),
+            (4, "web3_clientVersion", r#""hyperliquid evm Mainnet""#),
+            (5, "eth_syncing", "false"),
+            (6, "eth_gasPrice", r#""0x5f5e100""#),
+            (7, "eth_bigBlockGasPrice", r#""0x5f5e100""#),
+            (8, "eth_maxPriorityFeePerGas", r#""0x0""#),
+        ] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":{id},"method":"{method}","params":{{}}}}"#
+            );
+            let (status, body) = server.handle_http_body(request.as_bytes());
+            assert_eq!(status, 200, "{method}");
+            assert_eq!(
+                body,
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":{result}}}"#),
+                "{method}"
+            );
+        }
+
+        // The params are never read, so their contents do not matter.
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":9,"method":"eth_blockNumber","params":{"number":"0x1"}}"#,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            r#"{"jsonrpc":"2.0","id":9,"result":"0x0"}"#
         );
     }
 }
