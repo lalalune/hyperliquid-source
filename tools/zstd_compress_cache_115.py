@@ -138,7 +138,14 @@ def free_cdict(cdict):
         raise ValueError('free_cdict requires an exact CDict or None')
     if cdict.freed:
         raise ValueError('CDict already freed')
+    if cdict.custom_free is not None and not callable(cdict.custom_free):
+        raise ValueError('CDict custom_free must be callable or None')
     cdict.zeroed = True
+    # 0x6218830..0x6218862 / 0x62187fb: invoke custom_free(opaque, ptr) when set.
+    if cdict.custom_free is not None:
+        if cdict.backing is not None:
+            cdict.custom_free(cdict.opaque, cdict.backing)
+        cdict.custom_free(cdict.opaque, cdict)
     cdict.freed = True
     return 0
 
@@ -165,10 +172,10 @@ def reset_cctx(ctx, free=_default_free):
     # The zeroed region reads back as 0, which is the null pointer
     # the binary's second reset sees: it must free nothing.
     workspace = ctx.get(0xE48)
-    if workspace == 0:
+    if type(workspace) is int and (workspace & ((1 << 64) - 1)) == 0:
         workspace = None
     cdict = ctx.get(0xE68)
-    if cdict == 0:
+    if type(cdict) is int and (cdict & ((1 << 64) - 1)) == 0:
         cdict = None
     if cdict is not None and (type(cdict) is not CDict or cdict.freed):
         raise ValueError('reset CDict slot must hold a live exact CDict or null')
@@ -185,7 +192,7 @@ def reset_cctx(ctx, free=_default_free):
         freed.append(workspace)
     # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
     cdict = ctx.get(0xE68)
-    if cdict == 0:
+    if type(cdict) is int and (cdict & ((1 << 64) - 1)) == 0:
         cdict = None
     if cdict is not None:
         if type(cdict) is not CDict or cdict.freed:
@@ -422,7 +429,8 @@ def set_parameter(ctx, param, value):
         ctx[0x04] = 1
         return apply_param(ctx.setdefault("params", {}), param, value)
     if param == 400:
-        if value != 0 and _exact_word(ctx.get(0x388, 0), 'ctx +0x388 guard') != 0:
+        # 0x6212074: cmpq $0x0,0x388(%rdi) (64-bit qword)
+        if value != 0 and (_exact_word(ctx.get(0x388, 0), 'ctx +0x388 guard') & ((1 << 64) - 1)) != 0:
             return ERR_PARAM_OUT_OF_BOUND
     elif param not in _UNFLAGGED_ACCEPT:
         return ERR_PARAM_OUT_OF_BOUND

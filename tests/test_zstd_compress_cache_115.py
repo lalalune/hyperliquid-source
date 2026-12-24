@@ -214,6 +214,19 @@ def main():
     n += check("unflagged 400 nonzero no guard", set_parameter(ctx2, 400, 5) == -40)
     ctx3 = {0xE18: 0, 0x388: 1, "params": {}}
     n += check("unflagged 400 nonzero guard", set_parameter(ctx3, 400, 5) == -40)
+    # 0x6212074: +0x388 guard is a 64-bit qword (1<<64 masks to 0 -> passes gate into apply_param/setdefault).
+    ctx_q_blocked = {0xE18: 0, 0x388: 1}
+    n += check("0x388 nonzero short-circuits before setdefault", set_parameter(ctx_q_blocked, 400, 5) == -40 and "params" not in ctx_q_blocked)
+    ctx_q = {0xE18: 0, 0x388: 1 << 64}
+    n += check("0x388 qword zero passes gate to apply_param", set_parameter(ctx_q, 400, 5) == -40 and "params" in ctx_q)
+    # 0x6218830..0x6218862 / 0x62187fb: free_cdict invokes custom_free(opaque, backing) then custom_free(opaque, cdict).
+    cf_calls = []
+    cd_cf = CDict(backing="buf", custom_free=lambda op, ptr: cf_calls.append((op, ptr)), opaque="op")
+    n += check("free_cdict custom_free ok", free_cdict(cd_cf) == 0)
+    n += check("free_cdict custom_free order", cf_calls == [("op", "buf"), ("op", cd_cf)])
+    # 64-bit null pointer masking in reset_cctx (1<<64 treated as null, False is not null).
+    ctx_null64 = {0xE48: 1 << 64, 0xE68: 1 << 64}
+    n += check("reset_cctx 1<<64 treated as null", reset_cctx(ctx_null64) == [])
 
     # --- make_holder: kind gate and the built product.
     def mk_create(max_leaf=7, ebx=0x108):
