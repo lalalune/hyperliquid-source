@@ -202,3 +202,9 @@ scheduling and exact producer identity remain open. No captured execution,
 private inputs, network or hosting queries. Shared repository checks belong
 to the coordinator. Next test the singleton override at `0x44d914d` with
 the same physical return boundary and two different impact thresholds.
+
+Records note (2026-12-24): hashed symbol names and object digests in
+[records.json](records.json) depend on the checkout path, because Cargo hashes path
+dependencies by absolute path. verify.py therefore checks records.json without the
+symbol and object_sha256 fields; every other field, including source bytes and
+placed bytes, must reproduce, and offline.log must still compare equal.

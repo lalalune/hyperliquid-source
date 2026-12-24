@@ -32,6 +32,14 @@ FLAGS = ["--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
 check = bp.require
 
 
+def stable(value):
+    if isinstance(value, dict):
+        return {k: stable(v) for k, v in value.items() if k not in ("symbol", "object_sha256")}
+    if isinstance(value, list):
+        return [stable(v) for v in value]
+    return value
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -533,7 +541,10 @@ def main():
     print("FDE 84 B and shared CIE 32 B placed, LSDA 33 B raw")
     (W/"records.json").write_bytes(payload)
     if sys.argv[1:] != ["--emit"]:
-        check((P/"records.json").read_bytes() == payload, "records.json drift")
+        # Hashed symbol names and object digests depend on the checkout path (Cargo
+        # path-dependency metadata); every other field, including source bytes, must reproduce.
+        check(stable(json.loads((P/"records.json").read_bytes())) == stable(json.loads(payload)),
+              "records.json drift")
     print("PASS 0x24e5e57 -> 0x44d9060 return ABI, prior fold retained, zero new windows")
 
 
