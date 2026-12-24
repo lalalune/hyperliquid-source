@@ -117,5 +117,69 @@ class ChecksumTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+def _pinned_constants_refused_1315():
+    # MASK_CONST rebound shifted masked CRCs, POLY rebound folded
+    # another CRC, xxhash primes/secret rebound changed digests,
+    # MASK32/MASK64 rebound moved word bounds, arm/dispatch extents
+    # rebound attested other bodies, DIGEST rebound moved the identity;
+    # any name deleted crashed raw or passed unchecked.
+    from tools import checksum115 as mod
+    names = ('DIGEST', 'POLY', 'MASK_CONST', 'MASK_SUB_IMMEDIATE',
+             'MASK_SUB_SITE', 'MULMIX_IMUL', 'FUNCTION_START',
+             'FUNCTION_END', 'CRC32C_ARM_START', 'CRC32C_ARM_END',
+             'XXHASH_ARM_START', 'XXHASH_ARM_END', 'MULMIX_ARM_START',
+             'MULMIX_ARM_END', 'XXHASH64_ARM_START', 'XXHASH64_ARM_END',
+             'DEFAULT_ARM_START', 'DEFAULT_ARM_END', 'EXTEND_STUB',
+             'EXTEND_STUB_END', 'FNPTR_SLOT', 'XXH32_START', 'XXH32_END',
+             'XXH64_START', 'XXH64_END', 'XXH3_START', 'XXH3_END',
+             'CASE_COUNT', 'CASE_SEED', 'MAX_MULMIX_LEN', 'MASK32',
+             'MASK64', 'P1_32', 'P2_32', 'P3_32', 'P4_32', 'P5_32',
+             'P1_64', 'P2_64', 'P3_64', 'P4_64', 'P5_64', 'AVALANCHE_MUL',
+             'RRMXMX_MUL', 'EMPTY_HASH', 'SECRET_WORDS', 'C1_9TO16',
+             'C2_9TO16', 'BITFLIP_4TO8', 'BITFLIP_1TO3', 'CENSUS_BODY',
+             'XXH32_BODY', 'XXH64_BODY', 'XXH3_BODY', 'WINDOWS',
+             'DISPATCH', 'BOUNDARY_LENGTHS', 'BOUNDARY_LENGTHS_MULMIX')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.mask(0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.DISPATCH = ()
+        try:
+            refused()
+        finally:
+            mod.DISPATCH = saved['DISPATCH']
+        del mod.MASK_CONST
+        try:
+            refused()
+        finally:
+            mod.MASK_CONST = saved['MASK_CONST']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.mask(0) == 0xA282EAD8
+    assert mod.extend_bitwise(0, b'123456789') == 0xE3069283
+    assert mod.xxh32_oneshot(b'abc', 0) == 0x32D153FF
+    assert mod.xxh64_oneshot(b'', 0) & 0xFFFFFFFF == 0x51D8E999
+    assert mod.compute_checksum(1, b'123456789') == 0xC78AB0E5
+    assert mod.compute_checksum(0, b'abc') == 0
+    assert mod.rol32(0x80000000, 1) == 1
+
+
+class PinnedConstantsRefused1315(unittest.TestCase):
+    def test_pinned_constants_refused_1315(self):
+        _pinned_constants_refused_1315()
+
 if __name__ == '__main__':
     unittest.main()
