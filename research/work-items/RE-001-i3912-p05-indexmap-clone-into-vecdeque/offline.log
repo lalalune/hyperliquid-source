@@ -1,0 +1,17 @@
+$ git rev-parse origin/main
+e04d2f12970d9ed8b0e504ad8617fc3d302eca80
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cd research/work-items/RE-001-i3912-p05-indexmap-clone-into-vecdeque/harness && RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/cvd cargo +1.95.0 build --release --offline  (first build, done before this log)
+$ python3 research/work-items/RE-001-i3912-p05-indexmap-clone-into-vecdeque/clonevd.py --write $TMPDIR/cvd/release/deps
+1 windows 543 bytes 522 raw-equal 1 bodies ['0x5b51ee0'] {'registered': [], 'operand': [], 'other function': 97}
+$ second build in a fresh target dir: cd research/work-items/RE-001-i3912-p05-indexmap-clone-into-vecdeque/harness && RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/cvd2 cargo +1.95.0 build --release --offline
+   Compiling aw_clonevd v0.0.0 (~/w/action-wire-p05/research/work-items/RE-001-i3912-p05-indexmap-clone-into-vecdeque/harness)
+    Finished `release` profile [optimized] target(s) in 31.47s
+$ python3 research/work-items/RE-001-i3912-p05-indexmap-clone-into-vecdeque/clonevd.py --verify --rebuild $TMPDIR/cvd2/release/deps
+rebuild reproduces 1 windows
+1 windows 543 bytes 522 raw-equal 1 bodies ['0x5b51ee0'] {'registered': [], 'operand': [], 'other function': 97}
+$ diagnostic build with v0 symbol names (RUSTFLAGS="-C symbol-mangling-version=v0", CARGO_TARGET_DIR=$TMPDIR/cvdv): clone_into instances and sizes
+    Finished `release` profile [optimized] target(s) in 27.48s
+0000000000028740 000000000000026f t <[indexmap::Bucket<aw_clonevd::Key20, alloc::collections::vec_deque::VecDeque<u64>>] as alloc::slice::SpecCloneIntoVec<indexmap::Bucke
+00000000000289b0 000000000000021f t <[indexmap::Bucket<aw_clonevd::Key20, aw_clonevd::Queue>] as alloc::slice::SpecCloneIntoVec<indexmap::Bucket<aw_clonevd::Key20, aw_clo
