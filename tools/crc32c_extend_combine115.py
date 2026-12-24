@@ -133,8 +133,26 @@ def _step(state):
     return (state >> 1) ^ (POLY if state & 1 else 0)
 
 
+def _pinned(name, expected):
+    # POLY is the reflected CRC-32C polynomial every bit step xors in
+    # and MASK32 the dword width each state wraps at;
+    # TABLE_VAS/COMBINE_TABLE_VA pin the recorded table addresses:
+    # rebound or deleted, another polynomial or width passed as the
+    # recorded CRC.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('POLY', 0x82f63b78)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('TABLE_VAS', {'t3': 9948896, 't2': 9949920, 't1': 9950944, 't0': 9951968})
+    _pinned('COMBINE_TABLE_VA', 0x97cde0)
+
 def advance_raw(state, n_bits):
     """Advance the raw (pre/post-inversion-free) CRC state by n_bits."""
+    _pinned_constants()
     state = _dword(state, "crc state")
     for _ in range(_count(n_bits, "bit count")):
         state = _step(state)
@@ -237,6 +255,7 @@ def extend(crc, data, data_addr=0x1000):
     alignment matters (the prologue runs byte-at-a-time up to the next
     16-byte boundary). The observable result is alignment-independent.
     """
+    _pinned_constants()
     crc = _dword(crc, "crc")
     data = _bytes_like(data, "data")
     data_addr = _exact(data_addr, "data address")
@@ -334,6 +353,7 @@ def combine(crc1, crc2, len2):
     operator squaring (checked against the one-bit-step advance in the
     tests); the naive loop is infeasible for large len2.
     """
+    _pinned_constants()
     crc1 = _dword(crc1, "crc1")
     crc2 = _dword(crc2, "crc2")
     # len2 is a size_t: a negative spelling wraps to the qword
