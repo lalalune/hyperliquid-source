@@ -121,6 +121,8 @@ def check(image):
                                 (None, "type"), (1, "type")):
             fields = [] if value is ABSENT else [(key, value)]
             assert replay(image, entry, fields + sibling) == expected
+        for first, second in ((True, False), (False, True), (True, True)):
+            assert replay(image, entry, [(key, first), (key, second)] + sibling) == ("duplicate", key)
     root = dex.request(image, 0)
     assert root == 0x1FB58F0
     ref = [(b"type", b"referrerStates")]

@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
+from registry_history import packet_row
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i11389-alloy-trie-root"
 spec = importlib.util.spec_from_file_location("alloy_trie_root", PACKET / "census.py")
@@ -26,6 +28,7 @@ class AlloyTrieRootTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (1, 342, 311, 8, 0))
         self.assertEqual(len(self.doc["models"]), 1)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        shard["windows"] = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):

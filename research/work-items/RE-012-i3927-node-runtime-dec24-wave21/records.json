@@ -1,0 +1,304 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave21",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "6326a47da2005b0554be68931108c8e0d2533c3aad2bedd99f48788cf734a1bd",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w21-2502450",
+   "key": "default",
+   "label": "profiled mutex default constructor named after its construction site, empty value (0x2502450)",
+   "component": "evm-rpc",
+   "dependency": null,
+   "start": 38806608,
+   "end": 38807360,
+   "compiled_symbol": "_ZN102_$LT$node_runtime_dec24_wave21..profiled..ProfiledMutex$LT$T$GT$$u20$as$u20$core..default..Default$GT$7defaultE",
+   "source_offset": 0,
+   "length": 752,
+   "source_body_sha256": "6326a47da2005b0554be68931108c8e0d2533c3aad2bedd99f48788cf734a1bd",
+   "target_body_sha256": "3a1847079026ccc9b5080808b6d9b4fba9fc603dfe307fec0c0f695a7fea64f3",
+   "raw_equal_bytes": 652,
+   "relocation_bytes": 100,
+   "relocations": [
+    {
+     "offset": 56,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 80,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 107,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 152,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 167,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 201,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 239,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 315,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 341,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 384,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 399,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 411,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 460,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 555,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 592,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 608,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 661,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 674,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 695,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 706,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 734,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 742,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 748,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 56,
+     "symbol": "_ZN10foundation9site_nameE",
+     "destination": "1508b00"
+    },
+    {
+     "offset": 80,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 107,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 152,
+     "symbol": "lock_id_new",
+     "destination": "154c700"
+    },
+    {
+     "offset": 167,
+     "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+     "destination": "2485330"
+    },
+    {
+     "offset": 182,
+     "symbol": "anon.0",
+     "destination": "438af2"
+    },
+    {
+     "offset": 201,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "destination": "141e3a0"
+    },
+    {
+     "offset": 239,
+     "symbol": ".LCPI1_0",
+     "destination": "4592b0"
+    },
+    {
+     "offset": 250,
+     "symbol": "observer_create",
+     "destination": "1548bb0"
+    },
+    {
+     "offset": 315,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 341,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 384,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 399,
+     "symbol": "section+748",
+     "destination": "6431848"
+    },
+    {
+     "offset": 411,
+     "symbol": "section+758",
+     "destination": "6431858"
+    },
+    {
+     "offset": 460,
+     "symbol": "section+718",
+     "destination": "6431ac8"
+    },
+    {
+     "offset": 555,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 592,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "141e251"
+    },
+    {
+     "offset": 608,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 661,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 674,
+     "symbol": "_ZN87_$LT$node_runtime_dec24_wave21..profiled..Observer$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": "24b4310"
+    },
+    {
+     "offset": 695,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 706,
+     "symbol": "lock_id_drop",
+     "destination": "15516f0"
+    },
+    {
+     "offset": 734,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 742,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 748,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}

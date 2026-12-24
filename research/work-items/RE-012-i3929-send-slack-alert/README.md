@@ -91,6 +91,15 @@ The loader does not reread the file, so the tracker holds the default.
 | writing a default fails | unwrap panic at `crit_msg.rs:766/767` | refused, exit 4 |
 | ignore rules, undecodable trackers | `0x15550f0` path or a report while the state lock is held (not mapped) | refused, exit 4 |
 
+Update: [RE-012-i3929-send-slack-alert-ignores](../RE-012-i3929-send-slack-alert-ignores/README.md)
+maps the `0x15550f0` branch. A decodable ignore list is now silent, and only
+undecodable trackers are refused. [offline.log](offline.log) records the code as
+it was before that change. The manifest pins the current sources.
+
+Update: [RE-012-i3929-send-slack-alert-default-write-panic](../RE-012-i3929-send-slack-alert-default-write-panic/README.md)
+maps the failed-write row. The writer prepares the tracker directory before staging, and
+the grounded anyhow errors panic at `crit_msg.rs:766:13`/`767:13` with exit 101.
+
 Only an empty JSON array is accepted. That is the default value of both
 trackers. With no rule, the ignore check `0x1507f10` cannot match. The
 handler strings, tracker paths and the 10,000-byte message limit are

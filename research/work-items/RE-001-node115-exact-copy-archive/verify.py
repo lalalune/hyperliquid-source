@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Recheck the archived #115 copies here, and every archived row that still points into the live copy tables."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import compare, load_registry  # noqa: E402
+from elf_index import sections  # noqa: E402
+
+TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+REL = HERE.relative_to(ROOT).as_posix()
+LIVE = "research/work-items/RE-001-node115-exact-copy-registration/"
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def archived(registry):
+    """Every row kept below a registered row, at any depth."""
+    for window in registry["windows"]:
+        row = window.get("prior_candidate")
+        while row:
+            yield window, row
+            row = row.get("prior_candidate")
+
+
+def stale(registry, tables, bodies):
+    """Archived rows whose numeric record index or body slice no longer belongs to their function."""
+    bad = []
+    for window, row in archived(registry):
+        ref = row.get("relocations")
+        if not isinstance(ref, dict) or not ref["path"].startswith((LIVE, REL + "/")):
+            continue
+        records, index = tables(ref["path"]), ref["pointer"][1]
+        source = row["source"]
+        size = row["end"] - row["start"]
+        ok = index < len(records) and (records[index]["start"], records[index]["end"]) == (row["start"], row["end"])
+        if ok and source["encoding"] == "binary":
+            ok = sha(bodies(source["path"])[source["offset"]:source["offset"] + size]) == source["body_sha256"]
+        if not ok:
+            bad.append(window["id"])
+    return bad
+
+
+def check(node, blob, doc):
+    if sha(node) != TARGET or doc["target_sha256"] != TARGET or sha(blob) != doc["bodies_sha256"]:
+        raise ValueError("input digest")
+    text = next(s for s in sections(node) if s["name"] == ".text")
+    shift = text["offset"] - text["address"]
+    size = raw = 0
+    for r in doc["records"]:
+        body = blob[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]]
+        code = node[r["start"] + shift:r["end"] + shift]
+        if (sha(body), sha(code)) != (r["source_body_sha256"], r["target_body_sha256"]):
+            raise ValueError(f"{r['id']}: body digest")
+        result = compare(body, code, r["relocations"])
+        if not result["relocation_qualified"] or result["raw_equal_bytes"] != r["raw_equal_bytes"]:
+            raise ValueError(f"{r['id']}: comparison")
+        size += len(body)
+        raw += result["raw_equal_bytes"]
+    return len(doc["records"]), size, raw
+
+
+def main():
+    registry = load_registry(ROOT)
+    doc = json.loads((HERE / "records.json").read_text())
+    print("%d archived copies, %d bytes, %d raw-equal, 0 other differences"
+          % check((ROOT / "artifacts/node/115/hl-node").read_bytes(), (HERE / "bodies.bin").read_bytes(), doc))
+    cache, files = {}, {}
+
+    def tables(path):
+        if path not in cache:
+            cache[path] = json.loads((ROOT / path).read_text())["records"]
+        return cache[path]
+
+    def bodies(path):
+        if path not in files:
+            files[path] = (ROOT / path).read_bytes()
+        return files[path]
+
+    bad = stale(registry, tables, bodies)
+    if bad:
+        raise SystemExit("archived rows with a stale record or body: " + ", ".join(bad))
+    print("every archived copy resolves to its own record and body")
+
+
+if __name__ == "__main__":
+    main()
