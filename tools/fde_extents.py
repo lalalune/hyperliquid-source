@@ -71,7 +71,25 @@ def pcrel(data, pos, end, base_va, offset_base):
     return (None if raw == 0 else base_va + pos - offset_base + raw), after
 
 
+def _pinned(name, expected):
+    # PCREL_SDATA4/INDIRECT_PCREL_SDATA4 are the only FDE/LSDA and
+    # personality pointer encodings parse_cie accepts,
+    # AUGMENTATION_CHARS the augmentation letters it admits, and INT3
+    # the fill byte is_int3_fill counts: rebound or deleted, another
+    # encoding or fill byte passed as the recorded .eh_frame reading.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('PCREL_SDATA4', 0x1b)
+    _pinned('INDIRECT_PCREL_SDATA4', 0x9b)
+    _pinned('AUGMENTATION_CHARS', {'R', 'L', 'S', 'z', 'P'})
+    _pinned('INT3', 0xcc)
+
 def parse_cie(data, start, body, end, va, base):
+    _pinned_constants()
     if body >= end:
         raise ValueError(f'Truncated CIE record at {va + start - base:#x}')
     version = data[body]
@@ -194,6 +212,7 @@ def eh_frame_records(data, secs=None):
 
 
 def is_int3_fill(data, section, start, end):
+    _pinned_constants()
     offset = section['offset'] + start - section['address']
     return data[offset:offset + end - start].count(INT3) == end - start
 
