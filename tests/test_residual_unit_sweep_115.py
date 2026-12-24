@@ -77,5 +77,9 @@ class InfoServer(Shared.Packet, unittest.TestCase):
     name = "RE-001-node115-info-server-bodies"
 
 
+class PairPrefix(Shared.Packet, unittest.TestCase):
+    name = "RE-002-node115-btree-bulk-push-pair-prefix"
+
+
 if __name__ == "__main__":
     unittest.main()
