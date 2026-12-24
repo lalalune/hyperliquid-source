@@ -1016,7 +1016,262 @@ def _check_case(c, bodies, ser_size, flag_at):
     return c
 
 
+def _pinned(name, expected):
+    # ROLES/FAMILY_ROLE are the rmp writer role addresses per family,
+    # HEADER_TERMS the block-header count terms header_count sums,
+    # BODIES/INLINE_BODIES the serializer body addresses,
+    # FLAG_AT/VFLAG_AT the presence-flag offsets,
+    # INLINE_ROLES/INLINE_ROLE/INLINE_ROLE_OF/INLINE_FIELDS the inline
+    # destination-call writers and fields, ERR_TAG/OK_TAG/WRITER_OK the
+    # result words plan_words spells, M64/M128/M256 the word widths, the
+    # STACK_TOP/RETURN_MARK/SENTINEL/IMPORT_BASE/SER_AT/ST_AT/OUT_AT/VEC
+    # _AT/BUF_AT model bases with ST_SIZE/BUF_SIZE/SAVED_REGS/SAVED/PER_
+    # BODY/FLAGS/MODEL_MUTANTS/INLINE_SLACK/INLINE_MUTANTS/SAMPLE_STEP/U
+    # NWIND_RESUME the case plan and SHA256 the node #115 identity:
+    # rebound or deleted, another writer, count or word passed as the
+    # recorded serializers.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('M128', (1 << 128) - 1)
+    _pinned('M256', (1 << 256) - 1)
+    _pinned('STACK_TOP', 0x7ff000000000)
+    _pinned('RETURN_MARK', 0x7e00dead0000)
+    _pinned('SENTINEL', 0xa5a5a5a5a5a5a5a5)
+    _pinned('IMPORT_BASE', 0x7c0000000000)
+    _pinned('ERR_TAG', 0x8000000000000000)
+    _pinned('OK_TAG', 0x8000000000000004)
+    _pinned('WRITER_OK', 0x2)
+    _pinned('FLAG_AT', 0xb)
+    _pinned('ROLES', (('hdr_map', 'slot_writer', 39745136, 64288464),
+ ('hdr_seq', 'slot_writer', 39745856, 64291440),
+ ('str', 'rax_writer', 39749456, 68968720),
+ ('uint', 'slot_writer', 39754864, 64296928),
+ ('b256', 'nested', 43566656, 64223776),
+ ('opt_chain', 'nested', 43416064, 64220784),
+ ('u64', 'nested', 44034496, 71058032),
+ ('u128', 'nested', 43417984, 71056912),
+ ('tx_kind', 'nested', 40785424, 66351120),
+ ('kf_value', 'keyed', 36942704, 72328640),
+ ('kf_bytes', 'keyed', 36939808, 72316608),
+ ('if_to_1559', 'inner', 36941616, 72335024),
+ ('if_access_list', 'inner', 36937952, 72317872),
+ ('if_to_addr', 'inner', 36937152, 72328896),
+ ('if_blob_hashes', 'inner', 36937856, 72319872),
+ ('if_blob_fee', 'inner', 36944032, 72335792),
+ ('if_auth_list', 'inner', 36944960, 72322976),
+ ('b160', 'nested', 43559984, None),
+ ('kf_b256', 'keyed', 36943936, None),
+ ('if_bloom', 'inner', 36944128, None),
+ ('if_number', 'inner', 36938880, None),
+ ('if_gas_limit', 'inner', 36937744, None),
+ ('if_gas_used', 'inner', 36939696, None),
+ ('if_timestamp', 'inner', 36941088, None),
+ ('if_nonce', 'inner', 36941712, None),
+ ('if_opt_base_fee', 'inner', 36939280, None),
+ ('kf_opt_b256', 'keyed', 36942800, None),
+ ('if_opt_blob_gas_used', 'inner', 36939184, None),
+ ('if_opt_excess_blob_gas', 'inner', 36940992, None),
+ ('if_opt_tail', 'inner', 36937648, None)))
+    _pinned('FAMILY_ROLE', {'a': {'hdr_map': 39745136,
+       'hdr_seq': 39745856,
+       'str': 39749456,
+       'uint': 39754864,
+       'b256': 43566656,
+       'opt_chain': 43416064,
+       'u64': 44034496,
+       'u128': 43417984,
+       'tx_kind': 40785424,
+       'kf_value': 36942704,
+       'kf_bytes': 36939808,
+       'if_to_1559': 36941616,
+       'if_access_list': 36937952,
+       'if_to_addr': 36937152,
+       'if_blob_hashes': 36937856,
+       'if_blob_fee': 36944032,
+       'if_auth_list': 36944960,
+       'b160': 43559984,
+       'kf_b256': 36943936,
+       'if_bloom': 36944128,
+       'if_number': 36938880,
+       'if_gas_limit': 36937744,
+       'if_gas_used': 36939696,
+       'if_timestamp': 36941088,
+       'if_nonce': 36941712,
+       'if_opt_base_fee': 36939280,
+       'kf_opt_b256': 36942800,
+       'if_opt_blob_gas_used': 36939184,
+       'if_opt_excess_blob_gas': 36940992,
+       'if_opt_tail': 36937648},
+ 'b': {'hdr_map': 64288464,
+       'hdr_seq': 64291440,
+       'str': 68968720,
+       'uint': 64296928,
+       'b256': 64223776,
+       'opt_chain': 64220784,
+       'u64': 71058032,
+       'u128': 71056912,
+       'tx_kind': 66351120,
+       'kf_value': 72328640,
+       'kf_bytes': 72316608,
+       'if_to_1559': 72335024,
+       'if_access_list': 72317872,
+       'if_to_addr': 72328896,
+       'if_blob_hashes': 72319872,
+       'if_blob_fee': 72335792,
+       'if_auth_list': 72322976}})
+    _pinned('HEADER_TERMS', (('w0', 0),
+ ('u8', 636),
+ ('lo32', 16),
+ ('lo32', 32),
+ ('u8', 669),
+ ('u8', 702),
+ ('u8', 735),
+ ('lo32', 48)))
+    _pinned('BODIES', {36548352: ('a', 'block_header'),
+ 36645408: ('a', 'destination_call'),
+ 72199552: ('b', 'destination_call'),
+ 36903920: ('a', 'legacy'),
+ 72272368: ('b', 'legacy'),
+ 36908720: ('a', 'eip2930'),
+ 72276400: ('b', 'eip2930'),
+ 36906032: ('a', 'eip1559'),
+ 72274688: ('b', 'eip1559'),
+ 36909392: ('a', 'eip4844'),
+ 72279120: ('b', 'eip4844'),
+ 36912176: ('a', 'eip7702'),
+ 72280912: ('b', 'eip7702')})
+    _pinned('UNWIND_RESUME', 0x63f0a50)
+    _pinned('SER_AT', 0x710000000000)
+    _pinned('ST_AT', 0x730000000000)
+    _pinned('ST_SIZE', 0x300)
+    _pinned('OUT_AT', 0x750000000000)
+    _pinned('SAVED_REGS', (3, 5, 12, 13, 14, 15))
+    _pinned('SAVED', (5859183115209016064,
+ 5859183115209016576,
+ 5859183115209018368,
+ 5859183115209018624,
+ 5859183115209018880,
+ 5859183115209019136))
+    _pinned('PER_BODY', 0x3e8)
+    _pinned('FLAGS', (0, 1, 1, 1, 0, 2, 128, 255, 1, 0))
+    _pinned('MODEL_MUTANTS', ('count-presence-only',
+ 'opt-byte-nonzero',
+ 'keys-when-nonzero',
+ 'map-when-one',
+ 'opt-always',
+ 'opt-when-one',
+ 'count-plus-one',
+ 'swap-first-two',
+ 'str-error-three-words',
+ 'slot-error-raw',
+ 'nested-error-wrapped',
+ 'continue-after-error',
+ 'u64-copy-16',
+ 'u128-pointer',
+ 'chain-id-u64',
+ 'ok-writes-all-words',
+ 'keyed-key-in-body',
+ 'value-off-plus-8'))
+    _pinned('INLINE_BODIES', {36645920: 'a', 72198016: 'b'})
+    _pinned('INLINE_ROLES', (('vec_reserve', 'reserve', 36823120, 71031056),
+ ('vec_b256', 'nested', 43563728, 64226896),
+ ('vec_uint', 'slot_writer', 39755536, 64296016),
+ ('vec_str', 'rax_writer', 39750640, 68970000),
+ ('vec_kf_bytes', 'keyed', 36944224, 72334160)))
+    _pinned('INLINE_ROLE', {'a': {'vec_reserve': 36823120,
+       'vec_b256': 43563728,
+       'vec_uint': 39755536,
+       'vec_str': 39750640,
+       'vec_kf_bytes': 36944224},
+ 'b': {'vec_reserve': 71031056,
+       'vec_b256': 64226896,
+       'vec_uint': 64296016,
+       'vec_str': 68970000,
+       'vec_kf_bytes': 72334160}})
+    _pinned('INLINE_ROLE_OF', {36823120: ('a', 'vec_reserve'),
+ 43563728: ('a', 'vec_b256'),
+ 39755536: ('a', 'vec_uint'),
+ 39750640: ('a', 'vec_str'),
+ 36944224: ('a', 'vec_kf_bytes'),
+ 71031056: ('b', 'vec_reserve'),
+ 64226896: ('b', 'vec_b256'),
+ 64296016: ('b', 'vec_uint'),
+ 68970000: ('b', 'vec_str'),
+ 72334160: ('b', 'vec_kf_bytes')})
+    _pinned('VFLAG_AT', 0x1b)
+    _pinned('VEC_AT', 0x718000000000)
+    _pinned('BUF_AT', 0x720000000000)
+    _pinned('BUF_SIZE', 0x400)
+    _pinned('INLINE_FIELDS', (('destination_recipient', 'inline', 'vec_b256', 32),
+ ('destination_chain_id', 'inline', 'vec_uint32', 80),
+ ('gas_limit', 'inline', 'vec_uint', 64),
+ ('nonce', 'str', 'vec_uint', 72),
+ ('data', 'keyed', 'vec_kf_bytes', 0)))
+    _pinned('INLINE_SLACK', (0,
+ 1,
+ 2,
+ 3,
+ 4,
+ 5,
+ 6,
+ 7,
+ 8,
+ 9,
+ 10,
+ 11,
+ 12,
+ 13,
+ 14,
+ 15,
+ 16,
+ 17,
+ 18,
+ 19,
+ 20,
+ 21,
+ 22,
+ 23,
+ 24,
+ 25,
+ 26,
+ 27,
+ 28,
+ 29,
+ 30,
+ 31,
+ 32,
+ 33,
+ 34,
+ 35,
+ 36,
+ 37,
+ 38,
+ 39,
+ 40,
+ 41,
+ 42,
+ 43,
+ 44,
+ 45,
+ 46,
+ 47,
+ 48,
+ 120))
+    _pinned('INLINE_MUTANTS', ('inline-header-bool',
+ 'inline-reserve-lt',
+ 'inline-error-raw',
+ 'keys-when-nonzero',
+ 'chain-id-u64'))
+    _pinned('SAMPLE_STEP', 0x4)
+
 def put(buf, off, size, value):
+    _pinned_constants()
     if type(buf) is not bytearray:
         raise ValueError(f"buf out of domain: {type(buf).__name__}")
     _check_int("size", size, 1, 8)
@@ -1028,6 +1283,7 @@ def put(buf, off, size, value):
 
 
 def u(buf, off, size):
+    _pinned_constants()
     if type(buf) not in (bytes, bytearray):
         raise ValueError(f"buf out of domain: {type(buf).__name__}")
     _check_int("size", size, 1, 8)
@@ -1191,6 +1447,7 @@ HEADER_TERMS = (("w0", 0x0), ("u8", 0x27c), ("lo32", 0x10), ("lo32", 0x20), ("u8
 def header_count(st, mut=frozenset()):
     """Block header map/array length: 16 - (word 0 == 0) + every optional field's RAW tag (byte or low 32 bits),
     wrapping at 2^32. Presence itself is tested with `!= 0` / `== 1`, so non-canonical tags disagree with it."""
+    _pinned_constants()
     _check_buf("st", st, ST_SIZE)
     _check_mut(mut, MODEL_MUTANTS)
     n = 0x10
@@ -1457,6 +1714,7 @@ FLAGS = (0, 1, 1, 1, 0, 2, 0x80, 0xff, 1, 0)
 
 def plan_words(stream, kind, fault):
     """Return words for one call: ok words, or (when it is the faulting call) an error triple."""
+    _pinned_constants()
     if kind not in ("rax_writer", "slot_writer", "nested", "keyed", "inner"):
         raise ValueError(f"kind out of domain: {kind!r}")
     if type(fault) is not bool:
@@ -1715,6 +1973,7 @@ INLINE_FIELDS = (
 def inline_header_byte(flag, mut=frozenset()):
     """`movzbl 0x1b; xor $1; shl $4; or $0x85` on an 8-bit register: 0x85 (fixmap 5) for flag 1, 0x95 (fixarray 5)
     for flag 0, and other marker bytes for non-boolean flags (2 -> 0xb5, a fixstr marker)."""
+    _pinned_constants()
     _check_int("flag", flag, 0, 255)
     _check_mut(mut, INLINE_MUTANTS)
     if "inline-header-bool" in mut:
