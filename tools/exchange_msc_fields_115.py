@@ -104,7 +104,76 @@ REFERENCES = (
 )
 
 
+def _pinned(name, expected):
+    # EXCHANGE_VISITOR/ELEMENT_DECODE/MSC_DESER/FIELD_DECODER_I are the
+    # visitor, element-58 decode, msc deserializer and field decoder
+    # addresses, FIELDS the 12 msc field cases with jump-table targets,
+    # duplicate-branch blocks and name witnesses,
+    # JUMP_TABLE/IDENT_SLOT/MSC_BOX_A the table, identifier slot and box
+    # offset, EXPECTING_RECORD/EXPECTING_STR the "struct ExchangeMisc
+    # with 12 elements" witness, FIXED the pinned instruction bytes,
+    # REFERENCES the rip-relative reference targets and RELATIVE/SHA256
+    # the node #115 identity: rebound or deleted, substituted sites
+    # passed as the recorded msc fields.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('EXCHANGE_VISITOR', 0x49da420)
+    _pinned('ELEMENT_DECODE', 0x488f5c0)
+    _pinned('MSC_DESER', 0x490d9b0)
+    _pinned('FIELD_DECODER_I', 0x47922c0)
+    _pinned('EXPECTING_RECORD', 0x6497dc8)
+    _pinned('EXPECTING_STR', (9499939, b'struct ExchangeMisc with 12 elements'))
+    _pinned('IDENT_SLOT', 0x64e3a28)
+    _pinned('JUMP_TABLE', 0x825408)
+    _pinned('MSC_BOX_A', 0x3908)
+    _pinned('FIELDS', ((0, 76602449, 76602467, '0f8566250000', 76612047, 9499909, 3),
+ (1, 76603358, 76603377, '0f85d7220000', 76612302, 9499912, 3),
+ (2, 76603087, 76603096, '0f8545240000', 76612387, 9499915, 3),
+ (3, 76603175, 76603184, '0f85ef210000', 76611877, 9499918, 3),
+ (4, 76602823, 76602831, '0f8551220000', 76611622, 9499921, 3),
+ (5, 76603532, 76603540, '0f85e11f0000', 76611707, 9499924, 3),
+ (6, 76603600, 76603608, '0f859b210000', 76612217, 9496883, 1),
+ (7, 76603273, 76603279, '0f84e5210000', 76611962, 4562532, 4),
+ (8, 76603848, 76603856, '0f854e200000', 76612132, 9499927, 3),
+ (9, 76602931, 76602937, '0f8540210000', 76611455, 9499930, 3),
+ (10, 76603684, 76603699, '0f85971f0000', 76611792, 9499933, 3),
+ (11, 76602753, 76602762, '0f85e5250000', 76612469, 9499936, 3)))
+    _pinned('FIXED', {77460300: '4883f903',
+ 77460337: '83bc245001000002',
+ 77461865: 'be3a000000',
+ 76603600: '80bc243802000003',
+ 76603648: '488b842430010000',
+ 76603656: '4889842408040000',
+ 76603664: '0fb6842438010000',
+ 76603672: '88842438020000',
+ 75047871: '3cc0',
+ 75047875: 'c6431002',
+ 75047948: '48894308',
+ 75047952: '884b10',
+ 76607671: '80f903',
+ 76607677: 'ba02000000',
+ 76607682: '0f45d1',
+ 76608136: '488bb42408040000',
+ 76608144: '4889b42488030000',
+ 76608152: '88942490030000',
+ 76608314: '488db424e8020000',
+ 76608322: 'baf8000000',
+ 76608327: '4889df'})
+    _pinned('REFERENCES', ((77460218, b'\xe8', 5, 76084672),
+ (76084707, b'\xe8', 5, 76601776),
+ (76602409, b'\xff\x15', 6, 105789992),
+ (76602433, b'H\x8d\r', 7, 8541192),
+ (76603625, b'\xe8', 5, 75047616),
+ (76608330, b'\xff\x15', 6, 105772296)))
+
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -211,6 +280,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
         raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
