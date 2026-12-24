@@ -257,8 +257,80 @@ def certify_body(body):
     return rows, graph, rule_from_instructions(rows)
 
 
+def _pinned(name, expected):
+    # U64 is the word bound model saturates the threshold to, CONTRACT
+    # the recorded instruction contract the tuple rule transliterates,
+    # START/END the leaf extent, TEXT_START/TEXT_END the text mapping,
+    # CALL_SITES/CONTEXTS/SOURCE_CALLER/SOURCE_LEA/LOCATION the caller
+    # census and source association, EXPECTED_FDE the unwind record,
+    # DEPENDENCIES/PACKET_FILES the packet manifest and
+    # SHA/BASE/BODY_SHA the node #115 identities: rebound or deleted,
+    # another bound, contract or caller set passed as the recorded tuple
+    # threshold.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('BASE', '8fd8db680ec4bfef40996e5616bce3d5156d0b86')
+    _pinned('START', 0x2c6f290)
+    _pinned('END', 0x2c6f2f4)
+    _pinned('TEXT_START', 0x1419300)
+    _pinned('TEXT_END', 0x63f0a00)
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('BODY_SHA', 'c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0')
+    _pinned('CALL_SITES', (36592571, 36593872, 42552824, 42554989))
+    _pinned('CONTEXTS', ((36592566, 36592580),
+ (36593869, 36593881),
+ (42552819, 42552833),
+ (42554986, 42554994)))
+    _pinned('SOURCE_CALLER', 0x28946b0)
+    _pinned('SOURCE_LEA', 0x2894cd0)
+    _pinned('LOCATION', 0x64768a8)
+    _pinned('EXPECTED_FDE', {'fde': 14182924,
+ 'cie': 13266648,
+ 'start': 46592656,
+ 'end': 46592756,
+ 'lsda': None})
+    _pinned('DEPENDENCIES', ('../../../tools/node115_tuple_threshold.py',
+ '../../../tests/test_node115_tuple_threshold.py',
+ '../../../tools/elf_index.py',
+ '../../../tools/fde_extents.py'))
+    _pinned('PACKET_FILES', ('README.md', 'records.json', 'verify.py'))
+    _pinned('CONTRACT', ((0, 'mov', 'eax', 'mem32[rdi+0x60]'),
+ (3, 'mov', 'rcx', 'mem64[rdi+0x28]'),
+ (7, 'cmp', 'eax', 'mem32[rdi+0x4294]'),
+ (13, 'setl', 'al'),
+ (16, 'jne', '0x2c6f2bd'),
+ (18, 'mov', 'eax', 'mem32[rdi+0x64]'),
+ (21, 'cmp', 'eax', 'mem32[rdi+0x4298]'),
+ (27, 'setb', 'al'),
+ (30, 'jne', '0x2c6f2bd'),
+ (32, 'mov', 'eax', 'mem32[rdi+0x68]'),
+ (35, 'cmp', 'eax', 'mem32[rdi+0x429c]'),
+ (41, 'jae', '0x2c6f2c1'),
+ (43, 'jmp', '0x2c6f2cc'),
+ (45, 'test', 'al', 'al'),
+ (47, 'jne', '0x2c6f2cc'),
+ (49, 'mov', 'al', '0x2'),
+ (51, 'cmp', 'rcx', 'mem64[rdi+0x4228]'),
+ (58, 'jae', '0x2c6f2f3'),
+ (60, 'mov', 'rax', 'mem64[rdi+0x10]'),
+ (64, 'mov', 'rdx', 'rax'),
+ (67, 'sub', 'rdx', '-5000'),
+ (74, 'jb', '0x2c6f2ed'),
+ (76, 'add', 'rax', '5000'),
+ (82, 'mov', 'rdx', '-1'),
+ (89, 'cmovae', 'rdx', 'rax'),
+ (93, 'cmp', 'rcx', 'rdx'),
+ (96, 'setae', 'al'),
+ (99, 'ret')))
+
 def model(left, right, current, reference, base, *, rule=None):
     """Independent scalar rule; inputs are raw integer words, never native pointers."""
+    _pinned_constants()
     if rule is None:
         first_signed, delta, gate, threshold_condition = True, 5000, 2, 'setae'
     else:
