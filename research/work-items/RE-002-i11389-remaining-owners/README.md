@@ -51,8 +51,23 @@ component foundation with the dependency tag, which fits generic crate code with
 No registered vendored-crates window has only first-party Locations, so this check finds no wrong owner. Windows with
 no Location at all are not checked by this method.
 
+## revm instruction tables (address-taken-only rows)
+
+12 of the 29 address-taken-only functions are pointed at only from one of three 256-slot runs of RELATIVE pointers:
+0x6441210, 0x6441f00 and 0x649eea0. These are revm-interpreter instruction tables: the slot index is the opcode (slot 0xfd of
+the first two points at the registered REVERT window 0x29996d0; unassigned opcodes share one handler). optables.py writes
+optables.tsv (table, opcode, name, handler, which other tables share the handler, registered window). The first two tables
+share every handler except 13 host-dependent opcodes (BALANCE, EXTCODESIZE, EXTCODECOPY, EXTCODEHASH, BLOCKHASH,
+SELFBALANCE, SLOAD, SSTORE, CALL, CALLCODE, DELEGATECALL, STATICCALL, SELFDESTRUCT), which fits two instantiations over different host or context types; the third table is a separate copy. Observed at main
+f100f1d419: 70 distinct assigned-opcode handlers are uncompared (41,063 B), 20 of them (26,055 B) on the vendored lead list;
+the others are on other lists. The lead-list rows identified this way: 0xf1 CALL 0x299a8f0/0x299b050, 0xf2 CALLCODE
+0x299aca0/0x299a1d0, 0xf4 DELEGATECALL 0x299a580/0x2999b00, 0xfa STATICCALL 0x299b400/0x2999e70, 0x54 SLOAD
+0x2993ff0/0x2993bd0, 0x40 BLOCKHASH 0x2995350, 0x0a EXP 0x546a690 (third table). Which host type each table uses is not
+recovered here.
+
 ## Reproduce
 
     python3 -B owners.py --check
     python3 -B review_registered.py   (registry-dependent; output at f100f1d419 is in offline.log)
+    python3 -B optables.py --check
     sha256sum -c MANIFEST.sha256

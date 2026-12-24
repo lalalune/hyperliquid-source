@@ -3,16 +3,20 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    228,
-    763278
+    226,
+    760924
    ],
    "dependency": [
-    14,
-    19860
+    13,
+    18087
    ],
    "registered:abci": [
     2,
     654
+   ],
+   "registered:action-dispatch": [
+    1,
+    1557
    ],
    "registered:action-dispatch/dependency": [
     2,
@@ -35,16 +39,16 @@
     721
    ],
    "registered:dex-registry": [
-    582,
-    706644
+    576,
+    673524
    ],
    "registered:dex-registry/dependency": [
     142,
     75191
    ],
    "registered:exchange": [
-    37,
-    32149
+    38,
+    32946
    ],
    "registered:exchange/dependency": [
     14,
@@ -95,12 +99,12 @@
     27325
    ]
   },
-  "registered_first_party": 582,
+  "registered_first_party": 576,
   "open_registry": 3,
   "undecided": 0,
   "total_function_windows": [
-   585,
-   585
+   579,
+   579
   ]
  },
  "rows": [
@@ -252,13 +256,6 @@
    "owners": "proved:registered-component"
   },
   {
-   "start": 25611904,
-   "end": 25612518,
-   "decision": "registered:dex-registry",
-   "why": "<<family_b::oracle_hip3::MedianStreamTracker<_> as serde_core::de::Deserialize>:",
-   "owners": "lead:type-unsettled"
-  },
-  {
    "start": 25614384,
    "end": 25614584,
    "decision": "registered:foundation/dependency",
@@ -271,13 +268,6 @@
    "decision": "registered:dex-registry",
    "why": "dex-registry serde helper (0x26aab90) [FDE twin of 0x26aab90; every relocation d",
    "owners": "lead:registered-claim"
-  },
-  {
-   "start": 26013216,
-   "end": 26018377,
-   "decision": "registered:dex-registry",
-   "why": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<Px>",
-   "owners": "lead:type-unsettled"
   },
   {
    "start": 26097728,
@@ -298,13 +288,6 @@
    "end": 26839945,
    "decision": "registered:foundation",
    "why": "MessagePack action reader family (0x19968d0)",
-   "owners": "lead:type-unsettled"
-  },
-  {
-   "start": 26925616,
-   "end": 26930456,
-   "decision": "registered:dex-registry",
-   "why": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<f64>",
    "owners": "lead:type-unsettled"
   },
   {
@@ -2893,8 +2876,8 @@
   {
    "start": 46589920,
    "end": 46590717,
-   "decision": "callers:action-dispatch",
-   "why": "callers 0x262aa00",
+   "decision": "registered:exchange",
+   "why": "user link chain search, wider exchange state (0x2c6e7e0)",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3348,8 +3331,8 @@
   {
    "start": 49198944,
    "end": 49200717,
-   "decision": "dependency",
-   "why": "scope-split body: library Locations of alloc",
+   "decision": "registered:dex-registry",
+   "why": "dex-registry per-perp record builder (0x2f14cd0, ext::mk of perp_dex.rs fold 0x2",
    "owners": "lead:library-location"
   },
   {
@@ -3689,13 +3672,6 @@
    "owners": "proved:own-type"
   },
   {
-   "start": 51318496,
-   "end": 51323657,
-   "decision": "registered:dex-registry",
-   "why": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<Px>",
-   "owners": "lead:type-unsettled"
-  },
-  {
    "start": 51376000,
    "end": 51386103,
    "decision": "registered:dex-registry",
@@ -3735,13 +3711,6 @@
    "end": 53164777,
    "decision": "registered:foundation",
    "why": "MessagePack action reader family (0x32b1830)",
-   "owners": "lead:type-unsettled"
-  },
-  {
-   "start": 53793136,
-   "end": 53798205,
-   "decision": "registered:dex-registry",
-   "why": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<f64>",
    "owners": "lead:type-unsettled"
   },
   {
@@ -4324,13 +4293,6 @@
    "decision": "registered:dex-registry",
    "why": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de:",
    "owners": "proved:own-type"
-  },
-  {
-   "start": 67979264,
-   "end": 67983866,
-   "decision": "registered:dex-registry",
-   "why": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de:",
-   "owners": "lead:type-unsettled"
   },
   {
    "start": 68000272,
@@ -5012,6 +4974,13 @@
    "owners": "unknown:none"
   },
   {
+   "start": 71880016,
+   "end": 71880838,
+   "decision": "registered:dex-registry",
+   "why": "HIP-3 DEX user switch: Main row or absent user map gives error 0x19e; enable ref",
+   "owners": "unknown:none"
+  },
+  {
    "start": 71880848,
    "end": 71881199,
    "decision": "registered:dex-registry",
@@ -5052,6 +5021,13 @@
    "decision": "registered:dex-registry",
    "why": "dex-registry enum serialize Fam43 (0x448f2b0)",
    "owners": "lead:registered-claim"
+  },
+  {
+   "start": 71948272,
+   "end": 71948619,
+   "decision": "registered:dex-registry",
+   "why": "dex-registry per-dex asset setting lookup (0x449d7f0): Option<AssetSetting> from",
+   "owners": "lead:library-location"
   },
   {
    "start": 71948624,
@@ -5880,13 +5856,6 @@
    "owners": "proved:registered-component"
   },
   {
-   "start": 75764928,
-   "end": 75765542,
-   "decision": "registered:dex-registry",
-   "why": "<<family_b::oracle_hip3::MedianStreamTracker<_> as serde_core::de::Deserialize>:",
-   "owners": "lead:type-unsettled"
-  },
-  {
    "start": 75768320,
    "end": 75768520,
    "decision": "registered:foundation/dependency",
@@ -5985,13 +5954,6 @@
    "owners": "proved:own-type"
   },
   {
-   "start": 79071616,
-   "end": 79076456,
-   "decision": "registered:dex-registry",
-   "why": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<f64>",
-   "owners": "lead:type-unsettled"
-  },
-  {
    "start": 79271824,
    "end": 79277427,
    "decision": "registered:dex-registry",
@@ -6004,13 +5966,6 @@
    "decision": "registered:dex-registry",
    "why": "<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::de",
    "owners": "lead:registered-claim"
-  },
-  {
-   "start": 79789408,
-   "end": 79794569,
-   "decision": "registered:dex-registry",
-   "why": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<Px>",
-   "owners": "lead:type-unsettled"
   },
   {
    "start": 81078528,
@@ -7338,8 +7293,8 @@
   {
    "start": 89055344,
    "end": 89056901,
-   "decision": "callers:abci+action-dispatch",
-   "why": "callers 0x54cae80 0x5869820 0x58c32f0",
+   "decision": "registered:action-dispatch",
+   "why": "Action dispatch bridge deposit credit after a decided deposit vote (timed copy) ",
    "owners": "lead:inlined-location"
   },
   {
