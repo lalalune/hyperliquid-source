@@ -31,10 +31,12 @@ use node115_block_number_text::{parse_number_text, NumberSelector};
 use node115_raw_response_translation::{encode_selected, select::SelectionError, Data, Finished};
 
 use crate::block_id::{parse_block_id_text, BlockIdText};
-use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles, FeeHistoryError};
+use crate::fee_history::{
+    compute_fee_history_range, select_weighted_rewards, validate_reward_percentiles,
+    FeeHistoryError, RewardRow,
+};
 use crate::fee_history_block::{
-    block_fee_entry, block_reward_percentiles, next_block_fees, BaseFeeParamsKind, ForkCondition,
-    HeaderFeeFields, RewardTxFields,
+    block_fee_entry, next_block_fees, BaseFeeParamsKind, ForkCondition, HeaderFeeFields,
 };
 use crate::fee_history_result::FeeHistoryResult;
 use crate::system_tx::{
@@ -1980,36 +1982,48 @@ fn fee_history_error(error: FeeHistoryError) -> RpcError {
 /// `receipt_price` ignore for such rows -- so it is supplied as a prefix-2 row: the reward
 /// is `min(max_priority_fee_per_gas, max_fee_per_gas - base_fee)` (saturating). Receipts
 /// supply cumulative gas in block order; a decrease panics natively and is an internal error here.
+///
+/// Transactions and receipts are paired by hash, as in `eth_getBlockReceipts`: a hash
+/// missing either record is skipped in place. Collecting the two maps independently
+/// would shift every later pairing, so a transaction without a receipt would steal the
+/// next receipt's cumulative gas (and the last transaction would drop out of the zip).
 fn fee_history_rewards(
     backend: &InMemoryEvmRpcBackend,
     block: &RpcBlock,
     percentiles: &[f64],
 ) -> Result<Vec<u128>, RpcError> {
-    let tx: Vec<RewardTxFields> = block
-        .tx_hashes
-        .iter()
-        .filter_map(|hash| backend.transactions.get(hash))
-        .map(|tx| match tx.dynamic_fee {
-            None => RewardTxFields {
-                zero_cap: tx.gas_price,
-                ..RewardTxFields::default()
-            },
-            Some(fee) => RewardTxFields {
-                prefix: 2,
-                other_cap: fee.max_fee_per_gas,
-                priority_cap: fee.max_priority_fee_per_gas,
-                ..RewardTxFields::default()
-            },
-        })
-        .collect();
-    let cumulative: Vec<u64> = block
-        .tx_hashes
-        .iter()
-        .filter_map(|hash| backend.receipts.get(hash))
-        .map(|receipt| receipt.cumulative_gas_used)
-        .collect();
-    block_reward_percentiles(&tx, &cumulative, block.base_fee_per_gas, percentiles)
-        .map_err(|_| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))
+    let internal = || RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR);
+    let base_fee = u128::from(block.base_fee_per_gas);
+    let mut rows = Vec::new();
+    let mut previous_cumulative = 0u64;
+    let mut total_gas_used = 0u64;
+    for hash in &block.tx_hashes {
+        let Some(receipt) = backend.receipts.get(hash) else {
+            continue;
+        };
+        let cumulative = receipt.cumulative_gas_used;
+        let gas_used = cumulative
+            .checked_sub(previous_cumulative)
+            .ok_or_else(internal)?;
+        previous_cumulative = cumulative;
+        total_gas_used = cumulative;
+        let Some(tx) = backend.transactions.get(hash) else {
+            continue;
+        };
+        let effective_priority_fee = match tx.dynamic_fee {
+            None => tx.gas_price.saturating_sub(base_fee),
+            Some(fee) => fee
+                .max_fee_per_gas
+                .saturating_sub(base_fee)
+                .min(fee.max_priority_fee_per_gas),
+        };
+        rows.push(RewardRow {
+            effective_priority_fee,
+            gas_used,
+        });
+    }
+    rows.sort_by_key(|row| row.effective_priority_fee);
+    select_weighted_rewards(&rows, total_gas_used, percentiles).map_err(|_| internal())
 }
 
 fn format_system_transactions(block: &RpcBlock) -> String {
