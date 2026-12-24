@@ -201,6 +201,10 @@ class IdentityTests(unittest.TestCase):
             ('test_with_setup.py',
              "with open(__file__, 'rb') as f:\n    data = f.read()\n" + UNIT,
              discover),
+            ('test_load_tests_assert.py',
+             "import unittest\nassert True\n"
+             "def load_tests(loader, suite, pattern):\n"
+             "    return suite\n", discover),
         ]
         for name, source, expected in cases:
             with self.subTest(name=name):
