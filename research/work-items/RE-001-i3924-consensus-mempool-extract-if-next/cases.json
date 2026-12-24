@@ -1,0 +1,23 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x239ad30",
+   "build": "main",
+   "symbol": "ExtractIf.*4next",
+   "component": "consensus",
+   "dependency": "rust-alloc",
+   "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Entry 0x178 B> retain [stand-in type arguments]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962b60",
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCs[0-9A-Za-z]+_18mempool_extract_if5EntryNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3v_14ExtractIfInnerB1J_B1P_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3v_INtB3v_8BTreeMapB1J_B1P_E6retainNCNvB1R_5prune0E0NtNtB9_5alloc6GlobalE0B5Y_EB1R_(\\.llvm\\.\\d+)?$": "0x1d61d30",
+    "^memcpy(\\.llvm\\.\\d+)?$": "memcpy"
+   }
+  }
+ ]
+}
