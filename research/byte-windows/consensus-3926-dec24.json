@@ -13,7 +13,9 @@
     "research/work-items/RE-008-node115-c3926-home-validator-read/records.json": "be25a2995de3e41d9cf3fedfbf471ffa7205ec86fa217ee9827f13e3b1b3d9ca",
     "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex": "42690ff55d32e19a09a8e1d20fd01f273d1422cf2955fca987fdc80bf8e8e789",
     "research/work-items/RE-008-node115-c3926-round-advance/records.json": "5598f243a91603fdec336ae33257919b8b879990af51fc4f27fc1cbdcb0faa66",
-    "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex": "d26492497d2b51862cc0f5bc22d6a1baa971f1e67f2a5c55f990ae25b19b7f72"
+    "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex": "d26492497d2b51862cc0f5bc22d6a1baa971f1e67f2a5c55f990ae25b19b7f72",
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json": "2f5e89cf814a6a07bb4d6c8191856907c8a145e83c29fc97ec7de6bb6cd08e5c",
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex": "4dcb75989a8d7c3d8e2dbed535ac37fb9feb9b44520284e8ebc9423343fd0b2f"
   },
   "schema_version": 1,
   "windows": [
@@ -222,6 +224,32 @@
       "start": 48339232,
       "target": "node115",
       "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 48306939,
+      "evidence": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+      "id": "node115-c3926-timeout-quorum-2e112f0",
+      "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "5243fd4a597b632e2e8d72f006309d4db513d150e29d10b5812b50ef7efb8745",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48304880,
+      "target": "node115",
+      "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
     }
   ]
 }

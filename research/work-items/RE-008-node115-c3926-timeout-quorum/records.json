@@ -1,0 +1,418 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vendors": [
+  "src/net-utils/vendor",
+  "src/node-runtime/vendor",
+  "src/node115-base/vendor/chrono-0.4.38"
+ ],
+ "manifest": "[workspace]\n[package]\nname = \"tk\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[dependencies]\nchrono = { version = \"=0.4.38\", default-features = false, features = [\"std\"] }\nparking_lot = \"=0.12.3\"\ntokio = { version = \"=1.53.1\", features = [\"sync\", \"rt\", \"macros\", \"parking_lot\", \"time\", \"net\", \"rt-multi-thread\"] }\n[profile.release]\noverflow-checks = true\nlto = \"thin\"\n[patch.crates-io]\n",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Lcrate=DEPS",
+    "--extern=parking_lot",
+    "--out-dir=out",
+    "-Cembed-bitcode=yes",
+    "-Ccodegen-units=16",
+    "--crate-type=rlib",
+    "--crate-name=server",
+    "server.rs",
+    "-Lcrate=DEPS",
+    "--extern=chrono"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Lcrate=DEPS",
+    "--extern=parking_lot",
+    "--out-dir=out",
+    "-Ccodegen-units=1",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "--extern=server=out/libserver.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs",
+    "-Lcrate=DEPS",
+    "--extern=chrono"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "a968d145f982688c0979592f654adec305e04e818ca445e4359f3de90020912e",
+  "server.rs": "e8968aa0e4be24ee4949d4e9420e8ba25b5b20c8409235e2d175fa5be23e89a1"
+ },
+ "got": {
+  "0x64df4c0": "0x1680cab",
+  "0x64e64b0": "0x595e5c0",
+  "0x64e8780": "0x595bc40",
+  "0x64e8788": "0x5960010"
+ },
+ "imports": {
+  "0x64df508": "memcpy"
+ },
+ "locations": {
+  "0x6451b58": "node/src/consensus/state.rs:1193:32",
+  "0x649cd70": "node/src/consensus/validator_stakes.rs:30:15",
+  "0x649cd58": "node/src/consensus/validator_stakes.rs:26:15"
+ },
+ "controls": {
+  "voters collected in place": {
+   "edit": [
+    "stakes.known(&self.timeouts.votes)",
+    "self.timeouts.votes.iter().filter_map(|(key, _)| stakes.get(key).map(|_| *key)).collect::<BTreeSet<_>>()"
+   ],
+   "size": 2059
+  },
+  "epoch read in the call": {
+   "edit": [
+    "let epoch = best.epoch;\n        let stakes = self.selector.stakes(epoch)?;",
+    "let stakes = self.selector.stakes(best.epoch)?;"
+   ],
+   "size": 2059
+  },
+  "certificate passed in place": {
+   "edit": [
+    "{ self.enter(tc); }",
+    "{ if self.advance(tc.round, Some(tc)) { self.propose(); } }"
+   ],
+   "size": 1957
+  },
+  "visible outside the crate": {
+   "edit": [
+    "    fn on_timeouts(",
+    "    pub fn on_timeouts("
+   ],
+   "size": 2062
+  },
+  "map iterator without its own step": {
+   "edit": [
+    "fn next(&mut self) -> Option<Self::Item> { self.0.next() }",
+    "#[inline]\n        fn next(&mut self) -> Option<Self::Item> { self.0.next() }"
+   ],
+   "size": 2143
+  },
+  "twice the signed stake": {
+   "edit": [
+    "saturating_mul(3)",
+    "saturating_mul(2)"
+   ],
+   "size": 2043
+  }
+ },
+ "records": [
+  {
+   "start": 48304880,
+   "end": 48306939,
+   "role": "act on the timeouts of a round",
+   "symbol": "_ZN6server5State11on_timeouts",
+   "source_body_sha256": "5243fd4a597b632e2e8d72f006309d4db513d150e29d10b5812b50ef7efb8745",
+   "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b",
+   "prediction_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b",
+   "comparison": {
+    "bytes": 2059,
+    "raw_equal_bytes": 1986,
+    "relocation_bytes": 80,
+    "non_relocation_bytes": 1979,
+    "equal_non_relocation_bytes": 1979,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     363,
+     364,
+     365,
+     366,
+     692,
+     693,
+     694,
+     695,
+     755,
+     756,
+     757,
+     758,
+     1103,
+     1104,
+     1105,
+     1106,
+     1225,
+     1226,
+     1227,
+     1228,
+     1233,
+     1234,
+     1235,
+     1236,
+     1431,
+     1432,
+     1433,
+     1434,
+     1439,
+     1440,
+     1441,
+     1442,
+     1456,
+     1457,
+     1458,
+     1459,
+     1486,
+     1487,
+     1488,
+     1489,
+     1534,
+     1535,
+     1742,
+     1743,
+     1744,
+     1745,
+     1771,
+     1772,
+     1773,
+     1774,
+     1809,
+     1810,
+     1811,
+     1812,
+     1837,
+     1848,
+     1849,
+     1975,
+     1976,
+     1977,
+     1978,
+     2041,
+     2042,
+     2043,
+     2044,
+     2049,
+     2050,
+     2051,
+     2052,
+     2055,
+     2056,
+     2057,
+     2058
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 363,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 692,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1103,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1225,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1233,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1431,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1439,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1456,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1486,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1534,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1742,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1771,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1809,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1836,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1848,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1975,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2041,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2049,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2055,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next",
+     "destination": 37283920
+    },
+    {
+     "role": "btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next",
+     "destination": 37283920
+    },
+    {
+     "role": "Selector6stakes",
+     "destination": 105800880
+    },
+    {
+     "role": "BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 36425296
+    },
+    {
+     "role": "anon.",
+     "destination": 105500016
+    },
+    {
+     "role": "server6weight3sum",
+     "destination": 82070528
+    },
+    {
+     "role": "anon.",
+     "destination": 105499992
+    },
+    {
+     "role": "server6weight3sum",
+     "destination": 82052848
+    },
+    {
+     "role": "anon.",
+     "destination": 105192280
+    },
+    {
+     "role": "Selector6quorum",
+     "destination": 105809792
+    },
+    {
+     "role": "State12send_timeout",
+     "destination": 48321760
+    },
+    {
+     "role": "spec_from_iter_nested",
+     "destination": 37035360
+    },
+    {
+     "role": "server2Tc3new",
+     "destination": 105809800
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "State7advance",
+     "destination": 48339232
+    },
+    {
+     "role": "State7propose",
+     "destination": 48316064
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38043536
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop",
+     "destination": 38200224
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}
