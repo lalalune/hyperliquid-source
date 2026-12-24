@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-storage-3910-dec24-2698000",
+   "label": "block table range scan over (height, archive row) pairs (0x2698000)",
+   "component": "storage",
+   "target": "node115",
+   "start": 40468480,
+   "end": 40469964,
+   "target_body_sha256": "ef4bd70caf1422fb2f31423bb721595dbf3e45258f986349057b98b84816bd29",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-range-scan/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1484,
+    "body_sha256": "b8e8b2da096672f304d6b1efc403e323ae08ed3ed72af3221ec56cc8392f9405"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-009-i3910-storage-dec24-range-scan/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-dec24-range-scan/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
