@@ -19,7 +19,7 @@ class JsonrpseeBatch(unittest.TestCase):
     def test_replay_and_registry(self):
         run = subprocess.run([sys.executable, str(PACKET / "packet.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("2 functions, 1389 bytes, 1253 raw-equal, from 2 compiled bodies", run.stdout)
+        self.assertIn("4 functions, 2745 bytes, 2597 raw-equal, from 4 compiled bodies", run.stdout)
         self.assertIn("negative controls rejected: 4/4", run.stdout)
         plan = json.loads((PACKET / "plan.json").read_text())
         records = json.loads((PACKET / "records.json").read_text())["records"]
