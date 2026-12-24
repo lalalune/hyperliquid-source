@@ -153,7 +153,60 @@ def naive_date(v):
     return v >> 13, (v >> 4) & 0x1ff
 
 
+def _pinned(name, expected):
+    # MISC_A/MISC_B are the two ExchangeMisc layout bases 14600 and
+    # 17528, FIELDS the aci/mtpt/pmc/tde/tce offsets 192/200/232/244/245
+    # the census scans, EPOCH_DATE the pmc date dword encoding (1970,
+    # 1), F600 the 600.0 constant site, FIXED the pinned reader
+    # instruction bytes, GATE_HANDLERS the tce gate handler addresses
+    # and RELATIVE/SHA256 the node #115 identity: rebound or deleted,
+    # the census scanned substituted displacements or substituted sites
+    # passed as the recorded readers.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MISC_A', 0x3908)
+    _pinned('MISC_B', 0x4478)
+    _pinned('FIELDS', {'aci': 192, 'mtpt': 200, 'pmc': 232, 'tde': 244, 'tce': 245})
+    _pinned('EPOCH_DATE', 0xf6401a)
+    _pinned('F600', (4560232, 600.0))
+    _pinned('FIXED', {94404485: '488b8ec8390000',
+ 94404509: '48f7f1',
+ 94406629: '488b8e38450000',
+ 94406653: '48f7f1',
+ 94291618: '488bb1c8390000',
+ 94293867: '488bb0c8390000',
+ 88358290: '488bb1c8390000',
+ 94816536: '4c8b80c8390000',
+ 47339452: '488b8ec8390000',
+ 87634812: '49898dc8390000',
+ 87679388: '49898d38450000',
+ 87630952: '498b4710',
+ 87630975: '498985d0390000',
+ 87675551: '49898540450000',
+ 95346016: '498b87d0390000',
+ 95363140: '498b8ed0390000',
+ 92053361: '80b9fd39000000',
+ 92053374: '4c8d809fd8ffff',
+ 92053381: '4981f8a4d8ffff',
+ 92053390: '66c707d100',
+ 92053404: '66c707dd00',
+ 92054140: '80b8fc39000000',
+ 92054553: '66c707dc00',
+ 88866364: '41c787f839000000000000',
+ 88866375: '49c787f03900001a40f600',
+ 88867213: '8b99f0390000',
+ 88867233: '81f21a40f600',
+ 88867270: 'f20f10059a93f9fa'})
+    _pinned('GATE_HANDLERS', (92053344, 92054864, 92056128, 92057392))
+
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -222,6 +275,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
         raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
