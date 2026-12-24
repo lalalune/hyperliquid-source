@@ -138,10 +138,31 @@ def _rd64(mem, addr):
     return int.from_bytes(mem[addr:addr + 8], "little")
 
 
+def _pinned(name, expected):
+    # DESCRIPTOR_ID/DESCRIPTOR_THUNK/DESCRIPTOR_FN are the 0x44e417 id
+    # and the thunk/function qwords the 0x50df400 dispatch builds into
+    # its 32-byte descriptor, SIGN_BIT the tag bit whose flip is the
+    # effective discriminant, and MASK64 the qword width every word is
+    # read at: rebound or deleted, the wrap callee received a
+    # substituted descriptor, or a discriminant 1..3 tag fell through to
+    # the drop path.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('DESCRIPTOR_ID', 0x44e417)
+    _pinned('DESCRIPTOR_THUNK', 0x5616320)
+    _pinned('DESCRIPTOR_FN', 0x5c3f000)
+    _pinned('SIGN_BIT', 0x8000000000000000)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def discriminant(tag):
     """The routine's effective discriminant for a tag word:
     the tag with its sign bit flipped when the tag is
     negative as a signed qword, else the constant 4."""
+    _pinned_constants()
     tag = _exact_qword(tag, "tag")
     if tag & SIGN_BIT:
         return tag ^ SIGN_BIT
@@ -151,6 +172,7 @@ def discriminant(tag):
 def build_descriptor(out, value):
     """The 32-byte stack descriptor the routine passes to
     the wrap callee, as a tuple of four qwords."""
+    _pinned_constants()
     return (_exact_qword(out, "out"), DESCRIPTOR_THUNK,
             _exact_qword(value, "value"), DESCRIPTOR_FN)
 
@@ -168,6 +190,7 @@ def error_wrap(mem, out, value, env):
     drop calls. If `env.wrap` throws, `env.cleanup(value)`
     runs and the exception propagates.
     """
+    _pinned_constants()
     if type(mem) is not bytearray:
         # `mem` is the documented bytearray memory: a list of byte
         # values would be read as the value's words, and a bytes
