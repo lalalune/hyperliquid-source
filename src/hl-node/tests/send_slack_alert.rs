@@ -3,6 +3,8 @@
 //! state unconfigured. With default tracker files the process prints nothing,
 //! waits five seconds and succeeds. A fresh HOME first gets both default
 //! tracker files (`[]`, writers 0x1504c10/0x1504330 through 0x15024a0).
+//! A decodable ignore list is silent too, whether or not a rule matches,
+//! and so is any decodable acknowledgement list (state +0x90 is not read).
 //! Other chains would look up the public address and are refused before
 //! anything is written.
 //! See RE-012-i3929-send-slack-alert.
@@ -114,17 +116,45 @@ fn a_directory_in_place_of_a_tracker_is_not_a_regular_file() {
 }
 
 #[test]
-fn non_default_trackers_are_refused() {
+fn a_matching_ignore_rule_is_as_silent_as_a_miss() {
+    // 0x1507f10 matches; 0x150a399 -> 0x15550f0 ends at 0x150a8f1 (i64::MIN).
+    let home = home("ignored");
+    for rule in ["disk full", "no such text"] {
+        trackers(&home, &format!(r#"[{{"until":"9999-12-31T23:59:59","required_matches":["{rule}"]}}]"#), "[]");
+        let (out, elapsed) = run(&home, "Local");
+        assert_eq!(out.status.code(), Some(0), "{rule}: {out:?}");
+        assert!(out.stdout.is_empty() && out.stderr.is_empty(), "{rule}: {out:?}");
+        assert!(elapsed >= Duration::from_secs(5), "{elapsed:?}");
+    }
+    fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn undecodable_or_non_default_trackers_are_refused() {
     let home = home("nondefault");
-    trackers(&home, r#"[{"until":"2030-01-01T00:00:00","required_matches":["disk"]}]"#, "[]");
+    trackers(&home, r#"[{"until":"2030-02-30T00:00:00","required_matches":["disk"]}]"#, "[]");
     let (out, elapsed) = run(&home, "Local");
     assert_eq!(out.status.code(), Some(4), "{out:?}");
-    assert!(String::from_utf8_lossy(&out.stderr).contains("crit_msg_ignore.json is not an empty list"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("crit_msg_ignore.json does not decode as CritMsgIgnores"));
     assert!(elapsed < Duration::from_secs(5), "{elapsed:?}");
 
     trackers(&home, "[]", "not json");
     let (out, _) = run(&home, "Local");
     assert_eq!(out.status.code(), Some(4), "{out:?}");
-    assert!(String::from_utf8_lossy(&out.stderr).contains("bug_alert_ack.json is not an empty list"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("bug_alert_ack.json does not decode as BugAlertAcks"));
+    fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn local_with_decodable_acknowledgements_is_silent() {
+    let home = home("acks");
+    let acks = r#"[{"code_location":"crit_msg.rs:1:1","last_seen_before":"9999-12-31T23:59:59"},["b.rs:2:3","2001-01-01T00:00:00"]]"#;
+    trackers(&home, "[]", acks);
+    let (out, elapsed) = run(&home, "Local");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(out.stdout.is_empty() && out.stderr.is_empty(), "{out:?}");
+    assert!(elapsed >= Duration::from_secs(5), "{elapsed:?}");
+    let dir = home.join("hl/file_mod_time_tracker");
+    assert_eq!(fs::read_to_string(dir.join("bug_alert_ack.json")).unwrap(), acks);
     fs::remove_dir_all(home).unwrap();
 }

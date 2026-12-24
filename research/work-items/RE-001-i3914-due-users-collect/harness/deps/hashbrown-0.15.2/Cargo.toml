@@ -1,0 +1,18 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "hashbrown"
+version = "0.15.2"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/lib.rs"
+
+[features]
+inline-more = []
+raw-entry = []
+allocator-api2 = []
+nightly = []
+rayon = []
+serde = []
