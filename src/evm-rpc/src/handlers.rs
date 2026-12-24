@@ -875,6 +875,9 @@ impl EvmRpcServer {
     ) -> Result<String, RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let value = match params {
+            // One declared argument; a surplus positional must not be
+            // ignored while the transaction is forwarded.
+            Some(JsonVal::Array(args)) if args.len() > 1 => return Err(invalid()),
             Some(JsonVal::Array(args)) => args.first().ok_or_else(invalid)?,
             Some(JsonVal::Object(fields)) => {
                 let Some((_, first)) = fields.iter().find(|(key, _)| key == "bytes") else {
@@ -1298,6 +1301,9 @@ impl EvmRpcServer {
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let [count, newest, rewards] = match params {
+            // The typed visitor rejects a fourth positional argument
+            // ("too many parameters"), like the read methods in #19157.
+            Some(JsonVal::Array(args)) if args.len() > 3 => return Err(invalid()),
             Some(JsonVal::Array(args)) => [args.first(), args.get(1), args.get(2)],
             Some(JsonVal::Object(fields)) => {
                 // #115 0x1e52a73 checks for a duplicate before 0x1e52d54 folds
@@ -1776,6 +1782,11 @@ impl EvmRpcServer {
     /// `research/work-items/RE-011-i3922-get-logs-limits`): [`admit_log_filter`], then the range
     /// charge for spans of 10 or more and the filter permit only for spans above 4.
     fn handle_eth_get_logs(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        // One declared argument; a surplus positional is invalid params,
+        // not silently ignored (typed visitor "too many parameters").
+        if params.len() > 1 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
         let Some(filter) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
