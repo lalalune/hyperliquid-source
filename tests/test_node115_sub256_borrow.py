@@ -285,5 +285,54 @@ class Sub256ModelBitsTests(unittest.TestCase):
         self.assertEqual(subject.model(1 << 64, 1), ((1 << 64) - 1, 0))
 
 
+
+def _pinned_constants_refused_1345():
+    # SITES/CONTEXT_STARTS rebound substituted the caller contexts,
+    # FRAME_PINS rebound moved the unwind frames, START/END rebound
+    # moved the leaf extent, SHA/BASE rebound moved the identities; any
+    # name deleted passed unchecked.
+    import node115_sub256_borrow as mod
+    names = ('SLUG', 'SHA', 'BASE', 'START', 'END', 'NEXT', 'CALLER_START',
+             'CALLER_END', 'SITES', 'CONTEXT_STARTS', 'SOURCE_SITE',
+             'LOCATION', 'FRAME_PINS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model(5, 3)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SITES = ()
+        try:
+            refused()
+        finally:
+            mod.SITES = saved['SITES']
+        del mod.SHA
+        try:
+            refused()
+        finally:
+            mod.SHA = saved['SHA']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model(5, 3) == (2, 0)
+    assert mod.model(0, 1) == ((1 << 256) - 1, 1)
+    assert mod.model(0, 1, 8) == (255, 1)
+    assert mod.model(1 << 255, 1 << 255) == (0, 0)
+    assert len(mod.SITES) == 3
+
+
+class PinnedConstantsRefused1345(unittest.TestCase):
+    def test_pinned_constants_refused_1345(self):
+        _pinned_constants_refused_1345()
+
 if __name__ == '__main__':
     unittest.main()
