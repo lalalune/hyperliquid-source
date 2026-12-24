@@ -139,11 +139,121 @@ def load_image(path=BINARY, expected=SHA256):
     return Image(blob)
 
 
+def _pinned(name, expected):
+    # MASK/SIGN are the operand widths to_float masks to,
+    # SIGN64/QUIET/INDEFINITE/MAX_FINITE_ABS the f64 sign, quiet-NaN,
+    # indefinite and largest-finite words arith and is_finite classify
+    # by, MAPS/MAP_NAME the interest/clamp/multiplier map offsets
+    # F_INTEREST/F_CLAMP/F_MULT with F_STORE/F_DEFAULT_CLAMP,
+    # RATE/BSEARCH/HASH/FIND the funding-rate body and lookup helpers,
+    # CONSTANTS the rodata constant addresses, SLOT_BOUNDS/SLOT_ASSERT
+    # the panic slots, GROUP1/SHIFTS the decoder opcode tables,
+    # SPECIALS/VARIANTS the case plan, the STACK/HEAP/SELF/RING/ARENA
+    # model bases and limits and SHA256 the node #115 identity: rebound
+    # or deleted, another rate, map or classification passed as the
+    # recorded funding rate.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_MARK', 0xa5)
+    _pinned('STACK_TOP', 0x7ff000000)
+    _pinned('STACK_SIZE', 0x8000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x20000)
+    _pinned('RETURN_SENTINEL', 0xdead0000)
+    _pinned('POISON', 0xa5a5a5a5a5a5a5a5)
+    _pinned('STEP_LIMIT', 0x30d40)
+    _pinned('MUTANT_STEP_LIMIT', 0x4e20)
+    _pinned('GROUP1', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('SHIFTS', {1: 'ror', 4: 'shl', 5: 'shr', 7: 'sar'})
+    _pinned('RATE', 0x44d8590)
+    _pinned('BSEARCH', 0x45562e0)
+    _pinned('HASH', 0x47172c0)
+    _pinned('FIND', 0x3ed2810)
+    _pinned('SLOT_BOUNDS', 0x64df620)
+    _pinned('SLOT_ASSERT', 0x64df6b8)
+    _pinned('MARK_BASE', 0x7700000000)
+    _pinned('SELF', 0x600001000)
+    _pinned('SELF_SIZE', 0x150)
+    _pinned('RING', 0x600001200)
+    _pinned('ARENA', 0x600002000)
+    _pinned('USED', 0x12000)
+    _pinned('FILL', 0x37)
+    _pinned('F_MULT', 0x48)
+    _pinned('F_INTEREST', 0x90)
+    _pinned('F_CLAMP', 0xd8)
+    _pinned('F_STORE', 0x120)
+    _pinned('F_DEFAULT_CLAMP', 0x140)
+    _pinned('TREE_NICHE', 0x8000000000000000)
+    _pinned('MAPS', (('interest', 144), ('clamp', 216), ('multiplier', 72)))
+    _pinned('MAP_NAME', {144: 'interest', 216: 'clamp', 72: 'multiplier'})
+    _pinned('SIGN64', 0x8000000000000000)
+    _pinned('QUIET', 0x8000000000000)
+    _pinned('INDEFINITE', 0xfff8000000000000)
+    _pinned('MAX_FINITE_ABS', 0x7fefffffffffffff)
+    _pinned('CONSTANTS', ((4559960, 'sum_start', 8),
+ (4561744, 'default_interest', 8),
+ (4559536, 'default_multiplier', 8),
+ (4544960, 'sign_mask', 16),
+ (4561528, 'rate_floor', 8),
+ (4559056, 'rate_ceiling', 8),
+ (4559408, 'output_scale', 8)))
+    _pinned('SPECIALS', (0,
+ 9223372036854775808,
+ 4607182418800017408,
+ 13830554455654793216,
+ 9218868437227405312,
+ 18442240474082181120,
+ 9221120237041090560,
+ 18444492273895866368,
+ 9219994337134247937,
+ 9218868437227405311,
+ 18442240474082181119,
+ 1,
+ 4503599627370495,
+ 4547007122018943789,
+ 4585925428558828667,
+ 13809297465413604475,
+ 4576918229304087675,
+ 4611686018427387904))
+    _pinned('VARIANTS', ('average_skipped',
+ 'sum_reversed',
+ 'sum_two_lanes',
+ 'divide_by_len_plus_one',
+ 'no_output_scale',
+ 'no_ceiling',
+ 'no_floor',
+ 'clamp_asymmetric',
+ 'swap_difference',
+ 'clamp_nonfinite_too',
+ 'interest_default_zero',
+ 'multiplier_default_zero',
+ 'multiplier_on_average_only',
+ 'multiplier_looked_up_first',
+ 'single_entry_ignores_key',
+ 'empty_vector_is_zero',
+ 'absent_key_is_zero',
+ 'second_nan_wins',
+ 'nan_not_quieted',
+ 'indefinite_positive',
+ 'min_max_keep_first_on_equal',
+ 'single_entry_probes',
+ 'clamp_default_ignored',
+ 'interest_and_clamp_swapped'))
+
 def to_float(bits):
+    _pinned_constants()
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    _pinned_constants()
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1054,12 +1164,14 @@ def constant_bits(image):
 # --- written rule list (bit level, no instruction decoding) ---------------------------------------------------------------
 
 def is_nan(bits):
+    _pinned_constants()
     if type(bits) is not int:
         raise ValueError("is_nan requires exact int bits")
     return (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1) != 0
 
 
 def is_finite(bits):
+    _pinned_constants()
     if type(bits) is not int:
         raise ValueError("is_finite requires exact int bits")
     return bits & ~SIGN64 <= MAX_FINITE_ABS
@@ -1067,6 +1179,7 @@ def is_finite(bits):
 
 def arith(op, a, b):
     """x86 scalar double arithmetic on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    _pinned_constants()
     if type(op) is not str or op not in ("add", "sub", "mul", "div") or type(a) is not int or type(b) is not int:
         raise ValueError("arith requires an exact op name and exact int bit operands")
     if is_nan(a):
@@ -1089,12 +1202,14 @@ def arith(op, a, b):
 
 def smin(a, b):
     """minsd a, b: a when a < b, otherwise b (NaN and equal zeros give b)."""
+    _pinned_constants()
     if type(a) is not int or type(b) is not int:
         raise ValueError("smin requires exact int bit operands")
     return a if to_float(a) < to_float(b) else b
 
 
 def smax(a, b):
+    _pinned_constants()
     if type(a) is not int or type(b) is not int:
         raise ValueError("smax requires exact int bit operands")
     return a if to_float(a) > to_float(b) else b
