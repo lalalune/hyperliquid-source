@@ -1,0 +1,96 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 36819392,
+   "end": 36819679,
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17he9d9094a21b9e692E",
+   "source_offset": 0,
+   "source_body_sha256": "b62a1ca48b96004fddecf81dbb4d3a21bfa5ca8b251851e02b762da485614950",
+   "target_body_sha256": "3eb019fcb3b7a6a9e99fd1fd54bc2444f39b332c3df6f4b11868596f12ccdaf4",
+   "unproven": 3,
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df498",
+     "operand": "call",
+     "rebuilt": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "proof": "got-callee-body-equal"
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df480",
+     "operand": "call",
+     "rebuilt": "_rjem_je_malloc",
+     "proof": null
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2704e50",
+     "operand": "call",
+     "rebuilt": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h709aa44d26970fe8E",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x22fc7f0",
+     "operand": "call",
+     "rebuilt": "_ZN4core3ptr86drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$collect..Error$GT$$GT$$GT$17h02b9c35b8b5022ddE.llvm.4496953454294756773",
+     "proof": null
+    },
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4c0",
+     "operand": "call",
+     "rebuilt": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "proof": "got-callee-body-equal"
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "call",
+     "rebuilt": "_rjem_je_sdallocx",
+     "proof": null
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    }
+   ]
+  }
+ ]
+}
