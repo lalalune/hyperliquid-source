@@ -861,9 +861,14 @@ class Machine:
                 n = self.rd(ops[1]) & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
                 if op == 'rol':
-                    n %= ins.width
-                    res = (a << n | a >> (ins.width - n)) & ((1 << ins.width) - 1)
-                    self.cf = bool(res & 1) if n else self.cf
+                    rotate = n % ins.width
+                    res = (a << rotate | a >> (ins.width - rotate)) & ((1 << ins.width) - 1) if rotate else a
+                    if n:
+                        # CF is the last bit rotated (a full turn still sets
+                        # it); OF is defined for count 1. SF/ZF/PF untouched.
+                        self.cf = bool(res & 1)
+                        if n == 1:
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
                     self.wr(ops[0], res)
                     rip = nxt
                     continue
