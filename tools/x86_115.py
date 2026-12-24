@@ -895,9 +895,12 @@ class Machine:
         elif op == "btr":
             if row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
                 raise Halt("unmodeled memory bit-string offset")
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
             self.unsupported_flags.discard("cf")
             self.unsupported_flags.update(("of", "sf", "pf"))
+            self.put(row.a, width, value & ~(1 << bit))
         elif op == "movsx":
             if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
                 raise Halt("unmodeled high-byte sign-extension source")
