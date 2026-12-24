@@ -97,11 +97,27 @@ def _signed32(value, field="count"):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width every rate field
+    # (+0xf88/+0xf90/+0xf98/+0xfa0), element qword and the wrapping
+    # dividend sum are read at: rebound or deleted, fields differing
+    # only above the rebound width truncated, the +0xf98 + +0xf90 total
+    # wrapped early (including a spurious divide-by-zero trap), and the
+    # stored rate differed from the binary.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def compute_rate(f88, f90, f98, fa0):
     """The rate from the four object fields, in native order."""
     # +0xfa0 gates the rate block: on the zero arm the rate is 0
     # and +0xf88/+0xf90/+0xf98 are never read, so they are not
     # validated (or required) there either.
+    _pinned_constants()
     fa0 = _u64(fa0, "+0xfa0")
     if fa0 == 0:
         return 0
@@ -117,6 +133,7 @@ def compute_rate(f88, f90, f98, fa0):
 
 def make_element(e10=0, e80=0, e88=0, ea0=0, ea8=0, e78=0):
     """Build an element dict in the layout above."""
+    _pinned_constants()
     return {
         "e10": _u64(e10, "+0x10"),
         "e80": _u64(e80, "+0x80"),
@@ -132,6 +149,7 @@ def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
     # Exact list/tuple only, as apply_element_rate_pass requires:
     # list(groups) alone laundered a str/dict/set/bytes/generator
     # or list subclass into an exact list, bypassing that guard.
+    _pinned_constants()
     if groups is not None and type(groups) not in (list, tuple):
         raise ElementRatePassError("groups is not a sequence of groups")
     return {
@@ -180,6 +198,7 @@ def apply_element_rate_pass(obj):
     # rate field can only refuse the pass on the arm that reads it.
     # The divide-by-zero trap therefore fires before any count or
     # group guard, exactly as in the native ordering.
+    _pinned_constants()
     fa0 = _u64(_obj_field(obj, "fa0"), "+0xfa0")
     if fa0 == 0:
         rate = 0
