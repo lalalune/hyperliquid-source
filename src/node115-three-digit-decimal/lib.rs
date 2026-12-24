@@ -217,3 +217,37 @@ mod tests {
         }
     }
 }
+
+/// Transfer the :method result through the caller at 0x1798827.
+/// Scratch models the helper's preexisting stack bytes, including padding
+/// copied to the result. The allocation address is an opaque token supplied
+/// for a successful long allocation. No memory at that address is accessed.
+/// Returns false for a rejected value. Cleanup is outside this projection.
+pub fn write_method_header(
+    value: &[u8],
+    mut scratch: [u8; 24],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> bool {
+    let method = method_value(value);
+    scratch[0] = method.tag();
+    match method {
+        MethodValue::Invalid => {
+            SevenByteHeader::InvalidValue.write_fields(out);
+            return false;
+        }
+        MethodValue::Standard(_) => {}
+        MethodValue::Inline(bytes) => {
+            scratch[1..16].fill(0);
+            scratch[1..=bytes.len()].copy_from_slice(bytes);
+            scratch[16] = bytes.len() as u8;
+        }
+        MethodValue::Allocated(bytes) => {
+            scratch[8..16].copy_from_slice(&allocation.get().to_le_bytes());
+            scratch[16..24].copy_from_slice(&(bytes.len() as u64).to_le_bytes());
+        }
+    }
+    out[..24].copy_from_slice(&scratch);
+    out[64] = 3;
+    true
+}
