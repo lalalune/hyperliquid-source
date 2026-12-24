@@ -29,12 +29,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 671,328 | 575 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 837,965 | 578 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 324,107 | 613 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 192,319 | 169 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 199,247 | 171 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 38,732 | 48 |
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15531 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15534 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,931,067/83,719,936 | 90.69652% |
-| Target .text bytes raw-equal | 72,630,066/83,719,936 | 86.75361% |
-| Target .text bytes relocation-qualified | 75,854,068/83,719,936 | 90.60455% |
+| Target .text bytes compared | 75,937,995/83,719,936 | 90.70479% |
+| Target .text bytes raw-equal | 72,636,406/83,719,936 | 86.76118% |
+| Target .text bytes relocation-qualified | 75,860,996/83,719,936 | 90.61282% |
 | Non-.text file-backed bytes compared | 13,201,225/22,176,096 | 59.52908% |
 | Non-.text file-backed bytes raw-equal | 13,201,225/22,176,096 | 59.52908% |
-| Whole-ELF bytes compared | 89,132,292/105,896,032 | 84.16962% |
-| Whole-ELF bytes raw-equal | 85,831,291/105,896,032 | 81.05241% |
-| First-party .text bytes compared | 23,268,453/83,719,936 | 27.79320% |
-| Indexed unwind starts with a comparison window at the same address | 132,742/135,313 | 98.09996% |
+| Whole-ELF bytes compared | 89,139,220/105,896,032 | 84.17617% |
+| Whole-ELF bytes raw-equal | 85,837,631/105,896,032 | 81.05840% |
+| First-party .text bytes compared | 23,275,381/83,719,936 | 27.80148% |
+| Indexed unwind starts with a comparison window at the same address | 132,744/135,313 | 98.10144% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,403/15,531 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,406/15,534 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -192,11 +192,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,931,067/83,719,936 bytes (90.69652%). Raw-equal positions: 72,630,066/83,719,936 (86.75361%). Whole ELF reproduced: no.
+Compared .text: 75,937,995/83,719,936 bytes (90.70479%). Raw-equal positions: 72,636,406/83,719,936 (86.76118%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 13,201,225/22,176,096 bytes (59.52908%). Raw-equal positions: 13,201,225/22,176,096 (59.52908%).
 
-Of 135,313 node #115 unwind-index entries, 132,742 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,744 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127741,6 +127741,8 @@ Of 135,313 node #115 unwind-index entries, 132,742 start at the address of a com
 | [rmp-serde 1.3.0 Compound::serialize_field (struct-as-map) for the cloid field of the L4 order MessagePack writer 0x25ddf30: Option<Cloid([u8; 16])>, impl-serde 0.4.0 serialize_raw](../research/work-items/RE-002-node115-p11-l4-rmp-field-writers/comparison.json) | `0x260ee30..0x260eee9` | published-crate rebuild (rmp-serde 1.3.0, serde 1.0.229, rustc 1.95.0) | 169/185 (91.35%) |
 | [rmp-serde 1.3.0 Compound::serialize_field (struct-as-map) for the children field of the L4 order MessagePack writer 0x25ddf30: Vec of the order record (collect_seq)](../research/work-items/RE-002-node115-p11-l4-rmp-field-writers/comparison.json) | `0x260fa80..0x260fb40` | published-crate rebuild (rmp-serde 1.3.0, serde 1.0.229, rustc 1.95.0) | 176/192 (91.67%) |
 | [serde_json::de::from_trait::<serde_json::read::StrRead, json_small_map::FirewallIps> (0x1d743e0)](../research/work-items/RE-001-node115-p05-firewall-from-trait/census.json) | `0x1d743e0..0x1d7471b` | sysroot and published-crate rebuild | 780/827 (94.32%) |
+| [evm-rpc eth_getLogs request poll (0x2d06f90)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-12/records.json) | `0x2d06f90..0x2d07e0a` | first-party clean-room rebuild | 3,385/3,706 (91.34%) |
+| [evm-rpc eth_estimateGas request poll (0x2d062f0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-13/records.json) | `0x2d062f0..0x2d06f86` | first-party clean-room rebuild | 2,955/3,222 (91.71%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
