@@ -68,3 +68,72 @@ fn rolling_ledger() {
         }
     }
 }
+
+#[test]
+fn preparation_precedes_replacement() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    let mut writer = ImmediateWriter {
+        slot: Some(WriterSlot {
+            backend: LedgerBackend {
+                name: "previous".into(),
+                buffer: Some(17),
+                interval: 4.0,
+                last_flush: Some([3; 12]),
+            },
+            period: 0,
+            flags: [1, 0],
+        }),
+        last: [7; 12],
+        post_enabled: true,
+    };
+    let mut sample = [0; 12];
+    sample[..4].copy_from_slice(&((2024u32 << 13) | 960).to_le_bytes());
+    let mut event = record(1);
+    event.state_bytes = sample;
+    for failed in [true, false] {
+        let mut steps = vec![];
+        let outcome = catch_unwind(AssertUnwindSafe(|| {
+            writer.write_rolling(
+                "α/",
+                sample,
+                &event,
+                |name| {
+                    LedgerBackend::prepare(
+                        name.into(),
+                        |path| {
+                            steps.push(path.to_owned());
+                            if failed { Err(1) } else { Ok(()) }
+                        },
+                        || {
+                            assert!(!failed);
+                            60.0
+                        },
+                    )
+                },
+                |slot, _, _| {
+                    let backend = &slot.as_ref().unwrap().backend;
+                    assert_eq!(backend.name, "α//hourly/20240229/0");
+                    assert_eq!(backend.buffer, None);
+                    assert_eq!(backend.last_flush, None);
+                    assert_eq!(backend.interval, 60.0);
+                },
+                || true,
+                |b| b.buffer = Some(8),
+            )
+        }));
+        assert_eq!(steps, ["α//hourly/20240229/0"]);
+        let slot = writer.slot.as_ref().unwrap();
+        if failed {
+            assert!(outcome.is_err());
+            assert_eq!(writer.last, [7; 12]);
+            assert_eq!(slot.period, 0);
+            assert_eq!(slot.backend.name, "previous");
+            assert_eq!(slot.backend.buffer, Some(17));
+            assert_eq!(slot.backend.last_flush, Some([3; 12]));
+        } else {
+            assert!(outcome.unwrap());
+            assert_eq!(writer.last, sample);
+            assert_eq!(slot.backend.buffer, Some(8));
+        }
+    }
+}

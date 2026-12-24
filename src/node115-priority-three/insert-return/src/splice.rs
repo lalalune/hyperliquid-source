@@ -108,3 +108,65 @@ fn bad_neighbor_and_growth_leave_state_intact() {
         assert_eq!((rows, header, level, total), original);
     }
 }
+
+/// Full append through the 272-byte growth helper. The caller supplies
+/// replacement storage for a successful move. On rejection the old slab,
+/// header, level and total stay intact, but scratch may have been written.
+pub fn insert_relocated(
+    old: &[Slot],
+    replacement: &mut [Slot],
+    header: &mut SlabHeader,
+    level: &mut Level,
+    order: Slot,
+    carry: (u64, u64),
+    context: u64,
+    total: &mut u64,
+) -> Option<(u64, Prepared)> {
+    let n = old.len();
+    if header.capacity != n as u64
+        || header.length != header.capacity
+        || header.head != header.length
+    {
+        return None;
+    }
+    let capacity = n.checked_mul(2)?.max(4);
+    let storage = replacement.get_mut(..capacity)?;
+    storage[..n].copy_from_slice(old);
+    let mut grown = SlabHeader {
+        capacity: capacity as u64,
+        ..*header
+    };
+    let result = insert(storage, &mut grown, level, order, carry, context, total)?;
+    *header = grown;
+    Some(result)
+}
+
+#[test]
+fn relocation_requires_full_append_and_sufficient_space() {
+    let mut level = [0; 128];
+    let mut total = 5;
+    let mut scratch = [[0; 272]; 4];
+    for (head, capacity, space) in [(0, 1, 4), (1, 2, 4), (1, 1, 3)] {
+        let mut h = SlabHeader {
+            capacity,
+            length: 1,
+            counter: 1,
+            head,
+        };
+        let before = (h, level, total);
+        assert!(
+            insert_relocated(
+                &[[0; 272]],
+                &mut scratch[..space],
+                &mut h,
+                &mut level,
+                [0; 272],
+                (0, 0),
+                0,
+                &mut total
+            )
+            .is_none()
+        );
+        assert_eq!((h, level, total), before);
+    }
+}

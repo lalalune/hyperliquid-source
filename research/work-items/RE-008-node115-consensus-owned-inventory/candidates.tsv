@@ -30,16 +30,10 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x29f5f00	0x29f6229	809	ancestors-elsewhere		0	1
 0x2a96f10	0x2a97398	1160	caller-only		1	0
 0x2a9a390	0x2a9a9d0	1600	lead-library		0	13
-0x2aa6250	0x2aa6405	437	ancestors-elsewhere		0	2
-0x2aba920	0x2abaab3	403	caller-only		1	0
 0x2ac07c0	0x2ac08af	239	ancestors-elsewhere		0	5
-0x2ac24f0	0x2ac25e5	245	ancestors-elsewhere		0	2
 0x2af0660	0x2af45e1	16257	inlined-into-other	base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs	0	1
 0x2af6580	0x2af714c	3020	lead		1	1
-0x2c94910	0x2c94a9a	394	caller-only		1	0
 0x2ca4090	0x2ca427d	493	lead		1	4
-0x2ca6090	0x2ca6185	245	ancestors-elsewhere		0	1
-0x2cad330	0x2cad58a	602	base-instance	base/src/l1_map/entry.rs	1	0
 0x2cad9b0	0x2cb1dff	17487	other-source	base/src/fu.rs,base/src/lu.rs,net_utils/src/tcp/read.rs,net_utils/src/tcp/tcp_stream.rs,node/src/evm_kvs.rs,node/src/gossip_config.rs	0	1
 0x2cb2570	0x2cb37c4	4692	other-source	node/src/hl_node.rs	0	1
 0x2cb37d0	0x2cb64f1	11553	other-source	base/src/http_client.rs,base/src/lu.rs,node/src/hl_node.rs	0	1
@@ -47,21 +41,15 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2cbbbe0	0x2cbfc3f	16479	inlined-into-other	node/src/consensus/server.rs,node/src/startup.rs	0	1
 0x2cc00c0	0x2cc02cd	525	library-instance		1	0
 0x2cde430	0x2ce0dd1	10657	other-source	l1/src/abci/state.rs,node/src/hl_node.rs	0	1
-0x2ceda40	0x2cedc4d	525	caller-only		1	0
-0x2cedc50	0x2ceddf8	424	caller-only		1	0
-0x2cedf60	0x2cee106	422	caller-only		3	0
 0x2dd3fb0	0x2dd4310	864	caller-only		1	0
 0x2dd4310	0x2dd452d	541	caller-only		1	0
 0x2dd9aa0	0x2dd9f28	1160	caller-only		2	0
-0x2e08b90	0x2e098d2	3394	library-instance	base/src/l1_map/entry.rs	1	0
 0x2e1f9b0	0x2e1fe27	1143	caller-only		2	0
 0x2e38640	0x2e3941e	3550	other-source	evm_rpc/src/method_router.rs	0	1
 0x2ed6590	0x2ed6908	888	ancestors-elsewhere		0	1
 0x36ac200	0x36ac41c	540	caller-only		1	0
 0x38d8980	0x38d91a8	2088	caller-only		1	0
 0x480e170	0x480e41e	686	library-instance		1	0
-0x4d6d450	0x4d6d5b2	354	ancestors-elsewhere		1	0
-0x4d6d890	0x4d6dbcc	828	callers-elsewhere		0	1
 0x4d99670	0x4d99a35	965	callers-elsewhere		0	1
 0x4da74b0	0x4da774f	671	library-instance	base/src/l1_map/entry.rs	1	0
 0x4dda030	0x4dda626	1526	base-instance	base/src/l1_map/entry.rs	1	0
@@ -79,7 +67,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x4fbba00	0x4fbbdb5	949	callers-elsewhere		0	1
 0x4fbbf50	0x4fbc3b1	1121	callers-elsewhere		0	2
 0x514ef40	0x51506d0	6032	library-instance		1	0
-0x53485b0	0x534874a	410	ancestors-elsewhere		0	3
+0x53485b0	0x534874a	410	callers-elsewhere		0	3
 0x5348950	0x5348aef	415	caller-only		1	0
 0x5349620	0x53497e6	454	ancestors-elsewhere		0	1
 0x564b740	0x564b8fe	446	lead-library		0	1
@@ -89,8 +77,6 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x57d1630	0x57d1839	521	callers-elsewhere		0	1
 0x57d4af0	0x57d557c	2700	library-instance		1	0
 0x57e22a0	0x57e2585	741	caller-only		1	0
-0x57e69b0	0x57e6d3e	910	lead	base/src/l1_map/entry.rs	1	1
-0x57e6d40	0x57e70f4	948	base-instance	base/src/l1_map/entry.rs	1	0
 0x57e7100	0x57e71ad	173	caller-only		4	0
 0x57e77f0	0x57e7af3	771	callers-elsewhere		0	1
 0x57e7b00	0x57e7f1a	1050	ancestors-elsewhere		0	1
@@ -101,19 +87,14 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x59404e0	0x59406ca	490	ancestors-elsewhere		0	1
 0x5941250	0x594143a	490	ancestors-elsewhere		0	1
 0x59450a0	0x59450a3	3	caller-only		1	0
-0x595a6b0	0x595ac25	1397	lead-library		0	2
-0x595ac30	0x595afec	956	lead-library		0	1
 0x595b1a0	0x595b512	882	other-source	node/src/startup.rs	0	1
-0x595b520	0x595bc3a	1818	other-source	node/src/startup.rs	0	1
 0x595c600	0x595cb29	1321	lead		0	4
 0x595ec00	0x595f2d7	1751	base-instance	base/src/file_mod_time_tracker.rs	2	0
-0x5961a30	0x5961e32	1026	other-source	node/src/visor_time_lock.rs	0	2
 0x5961e40	0x596203d	509	lead		0	1
 0x59664c0	0x596676b	683	ancestors-elsewhere		0	2
 0x59678c0	0x5967b7f	703	callers-elsewhere		0	2
 0x5a3a8d0	0x5a3aae4	532	ancestors-elsewhere		0	2
 0x5a3ae50	0x5a3b0a4	596	ancestors-elsewhere		0	5
-0x5a3c400	0x5a3c554	340	lead		0	5
 0x5a40ae0	0x5a40ff3	1299	ancestors-elsewhere		0	4
 0x5a49fd0	0x5a4a25e	654	lead		1	1
 0x5a59b10	0x5a59cd7	455	callers-elsewhere		0	1
@@ -132,9 +113,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5acab10	0x5acae25	789	ancestors-elsewhere		0	2
 0x5acae30	0x5acb4ee	1726	caller-only		1	0
 0x5acb4f0	0x5acbad5	1509	ancestors-elsewhere		0	1
-0x5acbae0	0x5acbde6	774	ancestors-elsewhere		0	3
 0x5acbdf0	0x5acc192	930	caller-only		1	0
-0x5acc1a0	0x5acc36f	463	callers-elsewhere		0	1
 0x5acc6d0	0x5acc8b3	483	caller-only		1	0
 0x5acca00	0x5accc71	625	ancestors-elsewhere		0	1
 0x5acd160	0x5ace322	4546	lead-library		0	5

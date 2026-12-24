@@ -39,7 +39,8 @@ Each choice is needed by this model; other spellings may give the same code.
   row and its decoder have only their size and signature here. `harness/rocksdb.rs` follows the published 0.21.0
   iterator. All names are inferred.
 - The panic Location of the null-iterator check is listed as `unchecked_data`. Bodies are unlinked: destinations are
-  checked, not placed. Unwind tables are not compared. `src/node115-db` is unchanged. No gate changes.
+  checked, not placed. Unwind records are compared in
+  [RE-009-i3910-storage-dec24-unwind](../RE-009-i3910-storage-dec24-unwind/README.md). `src/node115-db` is unchanged. No gate changes.
 
 ## Reproduce
 

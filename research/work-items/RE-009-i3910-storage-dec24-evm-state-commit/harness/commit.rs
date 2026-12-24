@@ -53,13 +53,6 @@ struct Db {
 }
 
 impl Db {
-    /// 0x3c27ba0
-    #[inline(never)]
-    fn remove_account(&mut self, who: &Address) -> bool {
-        black_box((self as *mut Self, who));
-        false
-    }
-
     #[inline(never)]
     pub fn commit(&mut self, state: State) {
         #[cfg(not(neg_no_unwind))]
@@ -113,6 +106,18 @@ impl Db {
                 }
             }
         }
+    }
+}
+
+// A block of its own: its symbol sorts after `commit`, whose unwind record is then not the last of the object.
+impl Db {
+    /// 0x3c27ba0
+    #[inline(never)]
+    fn remove_account(&mut self, who: &Address) -> bool {
+        black_box((self as *mut Self, who));
+        // #115 0x3c27ba0 drops the removed row through a pointer, which may unwind.
+        drop(black_box(None::<Box<dyn Send>>));
+        false
     }
 }
 

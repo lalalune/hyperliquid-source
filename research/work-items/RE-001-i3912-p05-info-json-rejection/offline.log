@@ -1,0 +1,27 @@
+$ git rev-parse origin/main
+3ec973d625a1aced38545d4d46000651ed099323
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cd research/work-items/RE-001-i3912-p05-info-json-rejection/harness && rm -rf $TMPDIR/jrp && RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/jrp cargo +1.95.0 build --release --locked 2>&1 | grep -v '^ *Compiling\|Download'
+    Finished `release` profile [optimized] target(s) in 37.34s
+$ cd research/work-items/RE-001-i3912-p05-info-json-rejection/harness && rm -rf $TMPDIR/jrq && RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/jrq cargo +1.95.0 build --release --locked 2>&1 | grep -v '^ *Compiling\|Download'
+    Finished `release` profile [optimized] target(s) in 44.25s
+$ nm -S --demangle $TMPDIR/jrp/release/jsonrej | grep -E 'rejection_response|drop_in_place<axum::extract::rejection::JsonRejection>'
+000000000003f690 0000000000000145 T aw_jsonrej::rejection_response
+0000000000040250 00000000000000f1 t core::ptr::drop_in_place<axum::extract::rejection::JsonRejection>
+$ python3 research/work-items/RE-001-i3912-p05-info-json-rejection/jsonrej.py --write $TMPDIR/jrp/release/deps
+1 windows 325 bytes 277 raw-equal 1 bodies ['0x2f07400'] {'registered': [], 'operand': [], 'other function': 464}
+$ python3 research/work-items/RE-001-i3912-p05-info-json-rejection/jsonrej.py --verify --rebuild $TMPDIR/jrq/release/deps
+rebuild reproduces 1 windows
+1 windows 325 bytes 277 raw-equal 1 bodies ['0x2f07400'] {'registered': [], 'operand': [], 'other function': 464}
+$ cd research/work-items/RE-001-i3912-p05-info-json-rejection/harness && rm -rf $TMPDIR/jr-bare && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/jr-bare cargo +1.95.0 build --release --locked --features bare 2>&1 | grep -v '^ *Compiling\|Download\|warning\|^ *|\|^ *=\|-->\|^$'; nm -S --demangle $TMPDIR/jr-bare/release/jsonrej | grep rejection_response
+    Finished `release` profile [optimized] target(s) in 39.62s
+0000000000028e10 0000000000000146 T aw_jsonrej::rejection_response
+$ cd research/work-items/RE-001-i3912-p05-info-json-rejection/harness && rm -rf $TMPDIR/jr-direct && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/jr-direct cargo +1.95.0 build --release --locked --features direct 2>&1 | grep -v '^ *Compiling\|Download\|warning\|^ *|\|^ *=\|-->\|^$'; nm -S --demangle $TMPDIR/jr-direct/release/jsonrej | grep rejection_response
+    Finished `release` profile [optimized] target(s) in 36.55s
+000000000003f690 0000000000000135 T aw_jsonrej::rejection_response
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x2f08cc0 --stop-address=0x2f08dbc artifacts/node/115/hl-node | grep -c '^ *[0-9a-f]*:'
+84
+$ echo 'drop_in_place<JsonRejection> in #115 is 0x2f08cc0..0x2f08dbc (252 bytes); the build above has 0xf1 = 241 bytes: not matched, not registered'
+drop_in_place<JsonRejection> in #115 is 0x2f08cc0..0x2f08dbc (252 bytes); the build above has 0xf1 = 241 bytes: not matched, not registered

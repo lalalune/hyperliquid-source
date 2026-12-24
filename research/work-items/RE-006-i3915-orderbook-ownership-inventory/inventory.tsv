@@ -1,4 +1,6 @@
 start	end	bytes	class	owner	files	callers	sources
+0x17deff0	0x17e0a68	6776	reviewed-first-party	orderbook	-	1	registry
+0x17ef280	0x17f0cf8	6776	reviewed-first-party	orderbook	-	1	registry
 0x17fbc30	0x17fbc77	71	reviewed-first-party	orderbook	-	1	registry
 0x17fbd40	0x17fbd99	89	reviewed-first-party	orderbook	-	1	registry
 0x17fbf20	0x17fbf53	51	reviewed-first-party	orderbook	-	1	registry
@@ -96,18 +98,22 @@ start	end	bytes	class	owner	files	callers	sources
 0x1ebf600	0x1ec1706	8454	reviewed-first-party	orderbook	-	1	registry
 0x1ec79d0	0x1ec88ed	3869	reviewed-first-party	orderbook	-	1	registry
 0x1ec88f0	0x1ec9a16	4390	reviewed-first-party	orderbook	-	2	registry
+0x1ecbce0	0x1ecccd3	4083	reviewed-first-party	orderbook	-	2	registry
 0x1eccce0	0x1ecd45a	1914	reviewed-first-party	orderbook	-	1	registry
 0x1ed9550	0x1eda46d	3869	reviewed-first-party	orderbook	-	1	registry
 0x1edd2f0	0x1eddfbd	3277	reviewed-first-party	orderbook	-	2	registry
 0x1ee9dc0	0x1eea9a4	3044	reviewed-first-party	orderbook	-	1	registry
 0x1f04c50	0x1f053ca	1914	reviewed-first-party	orderbook	-	1	registry
 0x1f07e50	0x1f08a8c	3132	reviewed-first-party	orderbook	-	3	registry
+0x1f18c40	0x1f1c05e	13342	reviewed-first-party	orderbook	-	1	registry
 0x1f1c060	0x1f1ce41	3553	reviewed-first-party	orderbook	-	2	registry
 0x1f1e190	0x1f1ee5d	3277	reviewed-first-party	orderbook	-	2	registry
 0x1f21030	0x1f228b9	6281	reviewed-first-party	orderbook	-	2	registry
 0x1f268b0	0x1f28656	7590	reviewed-first-party	orderbook	-	4	registry
 0x1f34d10	0x1f354ac	1948	reviewed-first-party	orderbook	-	1	registry
+0x1f4b070	0x1f4c063	4083	reviewed-first-party	orderbook	-	2	registry
 0x1f54af0	0x1f551e8	1784	reviewed-first-party	orderbook	-	1	registry
+0x1f71600	0x1f74a1e	13342	reviewed-first-party	orderbook	-	1	registry
 0x1f76370	0x1f76fac	3132	reviewed-first-party	orderbook	-	3	registry
 0x1f85720	0x1f87826	8454	reviewed-first-party	orderbook	-	1	registry
 0x1f93130	0x1f93b91	2657	reviewed-first-party	orderbook	-	1	registry
@@ -139,6 +145,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x22b4eb0	0x22b5309	1113	reviewed-first-party	orderbook	-	1	registry
 0x22b5530	0x22b5989	1113	reviewed-first-party	orderbook	-	1	registry
 0x22e4810	0x22e4c7f	1135	reviewed-first-party	risk	l1/src/books.rs,l1/src/clearinghouse/oracle/oracle.rs,l1/src/perp_meta.rs	1	books.rs
+0x22e56a0	0x22e5c8e	1518	reviewed-first-party	orderbook	l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/perp_dex.rs,l1/src/perp_meta.rs	1	registry
 0x22e5c90	0x22e617a	1258	reviewed-first-party	orderbook	-	1	registry
 0x22e7590	0x22e761a	138	reviewed-first-party	orderbook	l1/src/books.rs	1	registry,books.rs,old-inventory
 0x22e7620	0x22e7ace	1198	other-file	risk	l1/src/spot_clearinghouse/cl_trait.rs,l1/src/spot_meta.rs	2	work-list
@@ -151,6 +158,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x22eef90	0x22ef4b4	1316	reviewed-first-party	orderbook	l1/src/book/book/mod.rs	1	registry,core-file,old-inventory
 0x22ef4c0	0x22ef790	720	reviewed-first-party	info-api	-	1	work-list
 0x22ef790	0x22efa60	720	reviewed-first-party	info-api	-	1	work-list
+0x22efa60	0x22efec0	1120	reviewed-first-party	orderbook	l1/src/spot_meta.rs	1	registry
 0x22efec0	0x22f0275	949	reviewed-first-party	orderbook	-	1	registry
 0x22f2000	0x22f215c	348	reviewed-first-party	orderbook	l1/src/books.rs	2	registry,books.rs,old-inventory
 0x22f2160	0x22f229e	318	reviewed-first-party	orderbook	l1/src/books.rs	1	registry,books.rs,old-inventory
@@ -188,6 +196,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x233c7d0	0x233c96b	411	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x233c970	0x233ca5d	237	reviewed-first-party	orderbook	-	1	registry,work-list
 0x233ca60	0x233cbfb	411	reviewed-first-party	orderbook	-	1	registry
+0x23502e0	0x235078b	1195	reviewed-first-party	orderbook	-	1	registry
+0x23537f0	0x2353c9b	1195	reviewed-first-party	orderbook	-	1	registry
 0x2360700	0x2360833	307	accessor-file	unresolved	l1/src/books.rs	1	books.rs
 0x2399bb0	0x2399ced	317	reviewed-first-party	orderbook	-	4	registry
 0x2399cf0	0x2399e2d	317	reviewed-first-party	orderbook	-	4	registry
@@ -284,6 +294,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x23f8f90	0x23f91bd	557	reviewed-first-party	orderbook	-	1	registry,work-list
 0x23f91c0	0x23f93c6	518	reviewed-first-party	orderbook	-	1	registry,work-list
 0x23f93d0	0x23f95d6	518	reviewed-first-party	orderbook	-	1	registry,work-list
+0x23f9980	0x23f9dee	1134	reviewed-first-party	orderbook	-	1	registry
+0x23fa1f0	0x23fa65e	1134	reviewed-first-party	orderbook	-	1	registry
+0x23faa60	0x23fac1d	445	reviewed-first-party	orderbook	-	1	registry
+0x23fac20	0x23faddd	445	reviewed-first-party	orderbook	-	1	registry
 0x23fae40	0x23faedc	156	reviewed-first-party	orderbook	-	1	registry
 0x23faee0	0x23faf7c	156	reviewed-first-party	orderbook	-	1	registry
 0x23fafe0	0x23fb1d0	496	reviewed-first-party	orderbook	-	1	registry
@@ -314,6 +328,12 @@ start	end	bytes	class	owner	files	callers	sources
 0x2402170	0x2402249	217	reviewed-first-party	orderbook	-	3	registry,old-inventory
 0x2402560	0x240282b	715	reviewed-first-party	orderbook	-	1	registry
 0x2402830	0x2402afb	715	reviewed-first-party	orderbook	-	1	registry
+0x2402c00	0x2402ec7	711	reviewed-first-party	orderbook	-	2	registry
+0x2402ed0	0x2403214	836	reviewed-first-party	orderbook	-	2	registry
+0x2403220	0x24035c2	930	reviewed-first-party	orderbook	-	2	registry
+0x24035d0	0x2403972	930	reviewed-first-party	orderbook	-	2	registry
+0x2403980	0x2403cc4	836	reviewed-first-party	orderbook	-	2	registry
+0x2403cd0	0x2403f97	711	reviewed-first-party	orderbook	-	2	registry
 0x24040a0	0x240421f	383	reviewed-first-party	orderbook	-	1	registry
 0x2404220	0x240439f	383	reviewed-first-party	orderbook	-	1	registry
 0x24043a0	0x2404640	672	reviewed-first-party	orderbook	-	1	registry
@@ -326,7 +346,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x2405580	0x24056b3	307	reviewed-first-party	orderbook	-	1	registry,work-list
 0x24056c0	0x2405a95	981	reviewed-first-party	orderbook	-	1	registry
 0x2405b20	0x2405ef5	981	reviewed-first-party	orderbook	-	1	registry
-0x2415580	0x24157fb	635	accessor-file	unresolved	l1/src/books.rs	1	books.rs
+0x2415580	0x24157fb	635	reviewed-first-party	orderbook	l1/src/books.rs	1	registry,books.rs
 0x241c0b0	0x241c154	164	reviewed-first-party	orderbook	-	1	registry,work-list
 0x241c160	0x241c208	168	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x241e3b0	0x241e4ad	253	reviewed-first-party	orderbook	-	0	registry,old-inventory
@@ -409,6 +429,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x25da920	0x25da9c5	165	reviewed-first-party	orderbook	-	2	registry,old-inventory
 0x25da9d0	0x25daaaa	218	reviewed-first-party	orderbook	-	2	registry,work-list
 0x25dc2b0	0x25dca09	1881	reviewed-first-party	orderbook	-	2	registry
+0x25dd560	0x25ddaa8	1352	reviewed-first-party	orderbook	-	3	registry
 0x25eae10	0x25eb0cb	699	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x25eb0d0	0x25eb38b	699	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x25eb740	0x25eb759	25	reviewed-first-party	orderbook	-	0	registry,old-inventory
@@ -437,6 +458,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x26a6d60	0x26a6ea2	322	reviewed-first-party	orderbook	-	4	registry
 0x2742440	0x274252c	236	reviewed-first-party	orderbook	-	1	registry
 0x2753750	0x2753838	232	reviewed-first-party	dex-registry	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	1	books.rs
+0x2753840	0x2753a6a	554	reviewed-first-party	orderbook	-	3	registry
 0x2753ed0	0x2753f90	192	reviewed-first-party	dex-registry	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	1	books.rs
 0x27639f0	0x2763c4f	607	reviewed-first-party	orderbook	-	2	registry
 0x2763c50	0x2763dae	350	reviewed-first-party	orderbook	-	2	registry
@@ -509,7 +531,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x2bc5140	0x2bc540f	719	reviewed-first-party	orderbook	-	1	registry
 0x2bdf8f0	0x2beafa1	46769	other-file	dex-registry/exchange/foundation/risk	base/src/bucket_guard.rs,l1/src/asset/pdi.rs,l1/src/books.rs,l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/dex_registry.rs,l1/src/dex_registry/perp_dex.rs,l1/src/exchange/begin_block.rs,l1/src/qtys/impl_ntl.rs,l1/src/qtys/mod.rs,l1/src/spot_meta.rs	1	books.rs
 0x2bec9d0	0x2becfc8	1528	accessor-file	unresolved	l1/src/spot_meta.rs	2	work-list
-0x2becfd0	0x2bed266	662	no-file	unresolved	-	2	work-list
+0x2becfd0	0x2bed266	662	reviewed-first-party	exchange	-	2	work-list
 0x2bed270	0x2bedca2	2610	accessor-file	unresolved	l1/src/qtys/impl_ntl.rs,l1/src/qtys/mod.rs	4	work-list
 0x2bedf20	0x2bee524	1540	reviewed-first-party	orderbook	l1/src/books.rs,l1/src/qtys/mod.rs	2	registry,books.rs,old-inventory
 0x2bee760	0x2beecce	1390	accessor-file	unresolved	l1/src/books.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/perp_dex.rs	3	books.rs
@@ -588,6 +610,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x2d13840	0x2d13926	230	reviewed-first-party	orderbook	-	1	registry
 0x2d13930	0x2d13a16	230	reviewed-first-party	orderbook	-	1	registry
 0x2d14cc0	0x2d14d73	179	reviewed-first-party	orderbook	-	1	registry
+0x2d16080	0x2d164e2	1122	reviewed-first-party	orderbook	-	1	registry
+0x2d164f0	0x2d16740	592	reviewed-first-party	orderbook	-	1	registry
 0x2d16740	0x2d16935	501	reviewed-first-party	orderbook	-	1	registry
 0x2d16940	0x2d16c93	851	reviewed-first-party	orderbook	-	1	registry
 0x2d16ca0	0x2d16dee	334	reviewed-first-party	orderbook	-	1	registry
@@ -602,7 +626,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x2d1f390	0x2d1f58b	507	reviewed-first-party	orderbook	-	1	registry,work-list
 0x2d1f590	0x2d1f7cd	573	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x2d1f7d0	0x2d1f8fd	301	reviewed-first-party	orderbook	-	1	registry,work-list
-0x2d21c80	0x2d22651	2513	accessor-file	unresolved	l1/src/books.rs,l1/src/spot_meta.rs	1	books.rs
+0x2d21c80	0x2d22651	2513	caller-component	elsewhere	l1/src/books.rs,l1/src/spot_meta.rs	1	books.rs
 0x2d27b80	0x2d27ec8	840	reviewed-first-party	orderbook	-	1	registry
 0x2d27ed0	0x2d28218	840	reviewed-first-party	orderbook	-	1	registry
 0x2d28220	0x2d28475	597	reviewed-first-party	orderbook	-	1	registry
@@ -625,9 +649,11 @@ start	end	bytes	class	owner	files	callers	sources
 0x2d2ba60	0x2d2bcc5	613	reviewed-first-party	orderbook	-	2	registry
 0x2d2be70	0x2d2c01f	431	reviewed-first-party	orderbook	-	1	registry
 0x2d2c350	0x2d2c655	773	reviewed-first-party	orderbook	-	2	registry
+0x2d2c6e0	0x2d2d019	2361	reviewed-first-party	orderbook	-	3	registry
 0x2d31530	0x2d319bd	1165	reviewed-first-party	orderbook	-	1	registry
 0x2d319c0	0x2d31e4d	1165	reviewed-first-party	orderbook	-	1	registry
-0x2d32de0	0x2d3319b	955	accessor-file	unresolved	l1/src/dex_registry/clearinghouses.rs	5	old-inventory
+0x2d32af0	0x2d32dde	750	reviewed-first-party	orderbook	-	5	registry
+0x2d32de0	0x2d3319b	955	reviewed-first-party	orderbook	l1/src/dex_registry/clearinghouses.rs	5	registry,old-inventory
 0x2d331a0	0x2d33e4c	3244	caller-file	elsewhere	l1/src/dex_registry/clearinghouses.rs	1	old-inventory
 0x2d33e50	0x2d34a56	3078	no-file	unresolved	-	1	old-inventory
 0x2d34a60	0x2d34fba	1370	reviewed-first-party	orderbook	-	2	registry,old-inventory
@@ -635,6 +661,12 @@ start	end	bytes	class	owner	files	callers	sources
 0x2d37650	0x2d37a00	944	reviewed-first-party	orderbook	-	2	registry
 0x2d37a80	0x2d37cf2	626	reviewed-first-party	orderbook	-	1	registry
 0x2d37d00	0x2d37f72	626	reviewed-first-party	orderbook	-	1	registry
+0x2d38000	0x2d38309	777	reviewed-first-party	orderbook	-	1	registry
+0x2d38310	0x2d387df	1231	reviewed-first-party	orderbook	-	1	registry
+0x2d387e0	0x2d38a3e	606	reviewed-first-party	orderbook	-	1	registry
+0x2d38a40	0x2d38c9e	606	reviewed-first-party	orderbook	-	1	registry
+0x2d38ca0	0x2d38fa9	777	reviewed-first-party	orderbook	-	1	registry
+0x2d38fb0	0x2d3947f	1231	reviewed-first-party	orderbook	-	1	registry
 0x2d39480	0x2d39aca	1610	reviewed-first-party	orderbook	l1/src/perp_meta.rs	1	registry
 0x2d39ad0	0x2d3a15b	1675	reviewed-first-party	orderbook	l1/src/spot_meta.rs	1	registry
 0x2d3a160	0x2d3ab3b	2523	other-file	risk	l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/perp_dex.rs	1	old-inventory
@@ -670,7 +702,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x2ddc1d0	0x2ddc26f	159	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x2e21f80	0x2e21faa	42	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x2e32d60	0x2e32e5d	253	reviewed-first-party	orderbook	-	0	registry,old-inventory
-0x2e32e60	0x2e332cd	1133	no-file	unresolved	-	2	work-list
+0x2e32e60	0x2e332cd	1133	reviewed-first-party	consensus	-	2	work-list
 0x2e33480	0x2e336c6	582	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x2e338e0	0x2e33b5c	636	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x2e33b60	0x2e33ddc	636	reviewed-first-party	orderbook	-	0	registry,old-inventory
@@ -853,6 +885,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x38cb230	0x38cb5e0	944	reviewed-first-party	orderbook	-	2	registry
 0x38cb5e0	0x38cb852	626	reviewed-first-party	orderbook	-	1	registry
 0x38cb860	0x38cbad2	626	reviewed-first-party	orderbook	-	1	registry
+0x38cbbe0	0x38cbe3e	606	reviewed-first-party	orderbook	-	1	registry
+0x38cbe40	0x38cc09e	606	reviewed-first-party	orderbook	-	1	registry
+0x38cc0a0	0x38cc56f	1231	reviewed-first-party	orderbook	-	1	registry
+0x38cc570	0x38cca3f	1231	reviewed-first-party	orderbook	-	1	registry
 0x38ccc20	0x38ccc31	17	reviewed-first-party	orderbook	-	1	registry
 0x38ccc40	0x38ccc51	17	reviewed-first-party	orderbook	-	2	registry
 0x38ccce0	0x38ccfcc	748	reviewed-first-party	orderbook	-	1	registry
@@ -867,6 +903,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x38ce5f0	0x38ce81d	557	reviewed-first-party	orderbook	-	1	registry,work-list
 0x38ce820	0x38ce9db	443	reviewed-first-party	orderbook	-	1	registry,work-list
 0x38ce9e0	0x38ceb9b	443	reviewed-first-party	orderbook	-	1	registry,work-list
+0x38cef40	0x38cf3ae	1134	reviewed-first-party	orderbook	-	1	registry
+0x38cf7b0	0x38cf96d	445	reviewed-first-party	orderbook	-	1	registry
+0x38cfd70	0x38d01de	1134	reviewed-first-party	orderbook	-	1	registry
+0x38d01e0	0x38d039d	445	reviewed-first-party	orderbook	-	1	registry
 0x38d0400	0x38d049c	156	reviewed-first-party	orderbook	-	1	registry
 0x38d04a0	0x38d053c	156	reviewed-first-party	orderbook	-	1	registry
 0x38d05a0	0x38d0681	225	reviewed-first-party	orderbook	-	1	registry
@@ -896,6 +936,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x38e0100	0x38e0693	1427	reviewed-first-party	evm	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	0	books.rs
 0x3916060	0x39161d3	371	reviewed-first-party	orderbook	-	5	registry
 0x39161e0	0x3916353	371	reviewed-first-party	orderbook	-	5	registry
+0x3916cd0	0x391727a	1450	reviewed-first-party	orderbook	-	6	registry
 0x3918950	0x3918a8a	314	reviewed-first-party	orderbook	-	2	registry
 0x3918a90	0x3918b21	145	reviewed-first-party	orderbook	-	2	registry
 0x3918b30	0x3918c32	258	reviewed-first-party	orderbook	-	2	registry
@@ -967,8 +1008,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x3be4530	0x3be47d5	677	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x3be47e0	0x3be4a1c	572	reviewed-first-party	action-wire	-	2	work-list
 0x3be4a20	0x3be4b9b	379	reviewed-first-party	action-wire	-	1	work-list
-0x3be4ba0	0x3be502b	1163	no-file	unresolved	-	14	work-list
-0x3be5030	0x3be5338	776	caller-component	elsewhere	-	1	work-list
+0x3be4ba0	0x3be502b	1163	reviewed-first-party	orderbook	-	14	registry,work-list
+0x3be5030	0x3be5338	776	reviewed-first-party	action-wire	-	1	work-list
 0x3bf0420	0x3bf0626	518	reviewed-first-party	orderbook	-	1	registry
 0x3bf0630	0x3bf09b3	899	reviewed-first-party	action-wire	-	7	old-inventory
 0x3c059f0	0x3c05be3	499	reviewed-first-party	orderbook	l1/src/spot_meta.rs	1	registry,old-inventory
@@ -1012,6 +1053,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x4077030	0x4077e5d	3629	reviewed-first-party	orderbook	-	2	registry
 0x4086e20	0x4087d73	3923	reviewed-first-party	orderbook	-	1	registry
 0x408fc50	0x40908d4	3204	reviewed-first-party	orderbook	-	3	registry
+0x4095ef0	0x409939e	13486	reviewed-first-party	orderbook	-	1	registry
 0x409a820	0x409c984	8548	reviewed-first-party	orderbook	-	1	registry
 0x409e0a0	0x409edb3	3347	reviewed-first-party	orderbook	-	2	registry
 0x409f820	0x40a0892	4210	reviewed-first-party	orderbook	-	2	registry
@@ -1021,6 +1063,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x40cf020	0x40d0521	5377	reviewed-first-party	orderbook	-	2	registry
 0x40e2460	0x40e35d5	4469	reviewed-first-party	orderbook	-	2	registry
 0x40f9950	0x40fa5d4	3204	reviewed-first-party	orderbook	-	3	registry
+0x41177d0	0x411ac7e	13486	reviewed-first-party	orderbook	-	1	registry
 0x411b270	0x411bc80	2576	reviewed-first-party	orderbook	-	1	registry
 0x411d6c0	0x411e5c7	3847	reviewed-first-party	orderbook	-	1	registry
 0x4124330	0x4124de2	2738	reviewed-first-party	orderbook	-	1	registry
@@ -1085,6 +1128,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x44507f0	0x4450a20	560	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x4460a80	0x4460b33	179	reviewed-first-party	orderbook	-	1	registry
 0x4479c90	0x447ab79	3817	accessor-file	unresolved	l1/src/asset/pdi.rs,l1/src/books.rs	1	books.rs
+0x44847b0	0x4484a00	592	reviewed-first-party	orderbook	-	1	registry
+0x4484a00	0x4484e62	1122	reviewed-first-party	orderbook	-	1	registry
 0x4484e70	0x4484fbe	334	reviewed-first-party	orderbook	-	1	registry
 0x4484fc0	0x44851b5	501	reviewed-first-party	orderbook	-	1	registry
 0x44851c0	0x448548c	716	reviewed-first-party	orderbook	-	1	registry
@@ -1092,6 +1137,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x4494a20	0x4494bee	462	reviewed-first-party	orderbook	-	2	registry
 0x4494bf0	0x4494d04	276	reviewed-first-party	orderbook	-	2	registry
 0x4494d10	0x4494ff2	738	reviewed-first-party	orderbook	-	2	registry
+0x4495000	0x449577f	1919	reviewed-first-party	orderbook	-	2	registry
+0x4495780	0x4495c6f	1263	reviewed-first-party	orderbook	-	2	registry
 0x4495c70	0x449605a	1002	reviewed-first-party	orderbook	-	1	registry,work-list
 0x4496060	0x449644a	1002	reviewed-first-party	orderbook	-	1	registry,work-list
 0x4496550	0x449684c	764	reviewed-first-party	orderbook	-	1	registry
@@ -1104,8 +1151,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x44973b0	0x4497586	470	reviewed-first-party	orderbook	-	2	registry,old-inventory
 0x4497590	0x44978ef	863	reviewed-first-party	orderbook	-	2	registry,old-inventory
 0x44988a0	0x4498bcb	811	reviewed-first-party	orderbook	-	2	registry
+0x4498c50	0x44992d6	1670	reviewed-first-party	orderbook	-	2	registry
 0x4499740	0x4499a9e	862	reviewed-first-party	orderbook	-	1	registry
 0x449a510	0x449a86e	862	reviewed-first-party	orderbook	-	1	registry
+0x449add0	0x449b1f6	1062	reviewed-first-party	orderbook	-	4	registry
 0x449b200	0x449b65e	1118	reviewed-first-party	orderbook	-	3	registry
 0x449b660	0x449babe	1118	reviewed-first-party	orderbook	-	3	registry
 0x449bbc0	0x449bd41	385	reviewed-first-party	assets	-	1	work-list
@@ -1115,6 +1164,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x449c470	0x449c73b	715	reviewed-first-party	orderbook	-	1	registry
 0x449c740	0x449ca0b	715	reviewed-first-party	orderbook	-	1	registry
 0x449ca10	0x449ccfc	748	reviewed-first-party	orderbook	-	2	registry
+0x449cd00	0x449d0a2	930	reviewed-first-party	orderbook	-	4	registry
+0x449d0b0	0x449d3f4	836	reviewed-first-party	orderbook	-	4	registry
 0x449d400	0x449d6ec	748	reviewed-first-party	orderbook	-	2	registry
 0x44a1ab0	0x44a1d7f	719	reviewed-first-party	orderbook	-	1	registry
 0x44d9060	0x44d9504	1188	caller-file	elsewhere	l1/src/perp_meta.rs	3	old-inventory
@@ -1136,6 +1187,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x452a1a0	0x452a1b9	25	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x4641d80	0x464212f	943	reviewed-first-party	orderbook	-	1	registry
 0x4642c50	0x4642fff	943	reviewed-first-party	orderbook	-	1	registry
+0x4667d20	0x46683ca	1706	reviewed-first-party	orderbook	-	1	registry
 0x468ded0	0x468dee9	25	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x468e160	0x468e26f	271	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x468e270	0x468e36d	253	reviewed-first-party	orderbook	-	1	registry,old-inventory
@@ -1301,8 +1353,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x50ba3a0	0x50ba3e0	64	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x50bcc80	0x50bd235	1461	reviewed-first-party	orderbook	l1/src/book/book/mod.rs	1	registry,core-file,old-inventory
 0x50bd240	0x50bd7f5	1461	reviewed-first-party	orderbook	l1/src/book/book/mod.rs	1	registry,core-file,old-inventory
+0x50bd800	0x50bdccf	1231	reviewed-first-party	orderbook	l1/src/spot_meta.rs	1	registry
 0x50bdcd0	0x50be0e8	1048	reviewed-first-party	orderbook	-	1	registry
 0x50be0f0	0x50be508	1048	reviewed-first-party	orderbook	-	1	registry
+0x50be510	0x50be9df	1231	reviewed-first-party	orderbook	l1/src/spot_meta.rs	1	registry
 0x50d71d0	0x50d739c	460	reviewed-first-party	action-dispatch	-	1	work-list
 0x50d73a0	0x50d750b	363	reviewed-first-party	action-dispatch	-	1	work-list
 0x50d7510	0x50d76dc	460	reviewed-first-party	action-dispatch	-	1	work-list
@@ -1381,14 +1435,17 @@ start	end	bytes	class	owner	files	callers	sources
 0x517b760	0x517c03d	2269	other-file	risk	l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/perp_meta.rs	2	old-inventory,work-list
 0x517c040	0x517c84d	2061	no-file	unresolved	-	2	old-inventory,work-list
 0x517d1f0	0x517d652	1122	reviewed-first-party	orderbook	-	1	registry
+0x517d660	0x517d8b0	592	reviewed-first-party	orderbook	-	1	registry
 0x517dbf0	0x517df43	851	reviewed-first-party	orderbook	-	1	registry
 0x517df50	0x517e09e	334	reviewed-first-party	orderbook	-	1	registry
 0x517e0a0	0x517e295	501	reviewed-first-party	orderbook	-	1	registry
 0x517e3b0	0x517e507	343	reviewed-first-party	orderbook	-	1	registry
 0x517e510	0x517e76f	607	reviewed-first-party	orderbook	-	1	registry
 0x517e770	0x517e84e	222	reviewed-first-party	orderbook	-	1	registry
-0x5182640	0x5182b58	1304	reviewed-first-party	assets	l1/src/spot_meta.rs	7	old-inventory
-0x5182b60	0x5183012	1202	accessor-file	unresolved	l1/src/perp_meta.rs	7	old-inventory
+0x5181da0	0x51821a5	1029	reviewed-first-party	orderbook	l1/src/perp_meta.rs	5	registry
+0x51821b0	0x518263f	1167	reviewed-first-party	orderbook	l1/src/spot_meta.rs	5	registry
+0x5182640	0x5182b58	1304	reviewed-first-party	orderbook	l1/src/spot_meta.rs	7	registry,old-inventory
+0x5182b60	0x5183012	1202	reviewed-first-party	assets	l1/src/perp_meta.rs	7	old-inventory
 0x5183020	0x51832c5	677	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x51832d0	0x51833ec	284	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x51833f0	0x51837c5	981	reviewed-first-party	exchange	-	1	work-list
@@ -1430,6 +1487,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x5194cf0	0x5195067	887	reviewed-first-party	orderbook	-	1	registry
 0x5195070	0x51953e7	887	reviewed-first-party	orderbook	-	1	registry
 0x51953f0	0x5195867	1143	reviewed-first-party	orderbook	-	2	registry
+0x5195dd0	0x51961f6	1062	reviewed-first-party	orderbook	-	5	registry
 0x5196200	0x519665e	1118	reviewed-first-party	orderbook	-	3	registry
 0x5196660	0x5196abe	1118	reviewed-first-party	orderbook	-	3	registry
 0x5196bc0	0x5196f25	869	reviewed-first-party	orderbook	-	2	registry,old-inventory
@@ -1470,7 +1528,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x51ccfc0	0x51cd151	401	reviewed-first-party	orderbook	-	3	registry,old-inventory
 0x51cd160	0x51cd2dd	381	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x51d10a0	0x51d10ca	42	reviewed-first-party	orderbook	-	0	registry,old-inventory
-0x51d10d0	0x51d1402	818	no-file	unresolved	-	1	work-list
+0x51d10d0	0x51d1402	818	reviewed-library	foundation	-	1	work-list
 0x51f6cc0	0x51f6e99	473	reviewed-first-party	foundation	-	1	work-list
 0x51f7a30	0x51f7b2d	253	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x51f7b30	0x51f7d29	505	reviewed-first-party	assets	-	1	old-inventory
@@ -1483,6 +1541,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x51f91e0	0x51f9353	371	reviewed-first-party	orderbook	-	1	registry
 0x51f9480	0x51f9673	499	reviewed-library	foundation	-	1	work-list
 0x51f9c70	0x51fa79a	2858	reviewed-first-party	assets	l1/src/dex_registry/clearinghouses.rs,l1/src/perp_meta.rs	1	work-list
+0x5205190	0x520573a	1450	reviewed-first-party	orderbook	-	2	registry
 0x520a530	0x520a6ca	410	reviewed-first-party	risk	-	1	work-list
 0x520a6d0	0x520a85b	395	reviewed-first-party	risk	-	1	work-list
 0x520a860	0x520b0e7	2183	reviewed-first-party	orderbook	-	1	registry
@@ -1493,6 +1552,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x520ca90	0x520cb21	145	reviewed-first-party	orderbook	-	1	registry
 0x520cb30	0x520cc48	280	reviewed-first-party	risk	-	1	work-list
 0x5274c90	0x52753b7	1831	reviewed-first-party	orderbook	-	1	registry
+0x5298230	0x5298640	1040	reviewed-first-party	orderbook	-	1	registry
 0x529c7b0	0x529cebf	1807	reviewed-first-party	orderbook	-	1	registry
 0x52b9960	0x52ba087	1831	reviewed-first-party	orderbook	-	1	registry
 0x52ba3e0	0x52ba85d	1149	reviewed-first-party	orderbook	-	1	registry
@@ -1501,6 +1561,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x52d8470	0x52d89ea	1402	reviewed-first-party	orderbook	-	1	registry
 0x52dac60	0x52db1df	1407	reviewed-first-party	orderbook	-	1	registry
 0x52dea10	0x52ded09	761	reviewed-first-party	orderbook	-	1	registry
+0x52e5a50	0x52e5e60	1040	reviewed-first-party	orderbook	-	1	registry
 0x53548e0	0x53549d8	248	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x5357640	0x535774f	271	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x535e4b0	0x535e554	164	reviewed-first-party	orderbook	-	2	registry,old-inventory
@@ -1658,6 +1719,7 @@ start	end	bytes	class	owner	files	callers	sources
 0x579e240	0x579e362	290	reviewed-first-party	orderbook	-	1	registry
 0x57c1ad0	0x57c1bc7	247	reviewed-first-party	orderbook	-	1	registry,old-inventory
 0x57c1bd0	0x57c1c3e	110	reviewed-first-party	orderbook	-	1	registry,old-inventory
+0x57c9f60	0x57ca54e	1518	reviewed-first-party	orderbook	l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/perp_dex.rs,l1/src/perp_meta.rs	1	registry
 0x57ca550	0x57caa3a	1258	reviewed-first-party	orderbook	-	1	registry
 0x57caa40	0x57caf2a	1258	reviewed-first-party	orderbook	-	1	registry,work-list
 0x57caf30	0x57cb51e	1518	reviewed-first-party	orderbook	l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/perp_dex.rs,l1/src/perp_meta.rs	1	registry,work-list
@@ -1781,6 +1843,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x5912740	0x59130af	2415	core-file	orderbook	l1/src/book/book/impl_insert_order.rs,l1/src/dex_registry/clearinghouses.rs	1	core-file,old-inventory,work-list
 0x59130b0	0x5913261	433	reviewed-first-party	orderbook	-	2	registry
 0x5913270	0x5913421	433	reviewed-first-party	orderbook	-	2	registry
+0x5913430	0x591367a	586	reviewed-first-party	orderbook	base/src/l1_map/entry.rs	1	registry
+0x5913680	0x59138c7	583	reviewed-first-party	orderbook	base/src/l1_map/entry.rs	2	registry
+0x59138d0	0x5913b17	583	reviewed-first-party	orderbook	base/src/l1_map/entry.rs	2	registry
+0x5913b20	0x5913d6a	586	reviewed-first-party	orderbook	base/src/l1_map/entry.rs	1	registry
 0x5913df0	0x5913e01	17	reviewed-first-party	orderbook	-	2	registry
 0x5913e10	0x591408e	638	reviewed-first-party	orderbook	-	1	registry
 0x5914090	0x5914381	753	reviewed-first-party	orderbook	-	1	registry,old-inventory
@@ -1820,8 +1886,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x591e1a0	0x591e517	887	reviewed-first-party	orderbook	-	1	registry,work-list
 0x59316a0	0x5932485	3557	no-file	unresolved	-	1	old-inventory
 0x5932490	0x5933007	2935	no-file	unresolved	-	1	old-inventory
-0x5938ac0	0x5938d3b	635	accessor-file	unresolved	l1/src/books.rs	1	books.rs
-0x5938d40	0x5938fbb	635	accessor-file	unresolved	l1/src/books.rs	1	books.rs
+0x5938ac0	0x5938d3b	635	reviewed-first-party	orderbook	l1/src/books.rs	1	registry,books.rs
+0x5938d40	0x5938fbb	635	reviewed-first-party	orderbook	l1/src/books.rs	1	registry,books.rs
 0x5940be0	0x5940cdd	253	reviewed-first-party	orderbook	-	3	registry
 0x5940ce0	0x5940e0b	299	reviewed-first-party	orderbook	-	0	registry,old-inventory
 0x5941950	0x5941a7b	299	reviewed-first-party	orderbook	-	0	registry,old-inventory
@@ -1900,6 +1966,10 @@ start	end	bytes	class	owner	files	callers	sources
 0x5a16b10	0x5a1714a	1594	reviewed-first-party	orderbook	-	2	registry
 0x5a17150	0x5a1778a	1594	reviewed-first-party	orderbook	-	1	registry
 0x5a17790	0x5a17dca	1594	reviewed-first-party	orderbook	-	2	registry
+0x5a17dd0	0x5a1818b	955	reviewed-first-party	orderbook	l1/src/dex_registry/clearinghouses.rs	5	registry
+0x5a18190	0x5a1854b	955	reviewed-first-party	orderbook	l1/src/dex_registry/clearinghouses.rs	5	registry
+0x5a18550	0x5a1883e	750	reviewed-first-party	orderbook	-	5	registry
+0x5a18840	0x5a18b2e	750	reviewed-first-party	orderbook	-	5	registry
 0x5a1bcb0	0x5a1c20a	1370	reviewed-first-party	orderbook	-	2	registry
 0x5a1c210	0x5a1c76a	1370	reviewed-first-party	orderbook	-	1	registry
 0x5a1c770	0x5a1ccca	1370	reviewed-first-party	orderbook	-	2	registry
@@ -1908,7 +1978,11 @@ start	end	bytes	class	owner	files	callers	sources
 0x5a1d500	0x5a1d7c9	713	reviewed-first-party	orderbook	-	5	registry
 0x5a1ee60	0x5a1f210	944	reviewed-first-party	orderbook	-	2	registry
 0x5a1f310	0x5a1f664	852	reviewed-first-party	orderbook	-	1	registry
+0x5a1f670	0x5a1fb3f	1231	reviewed-first-party	orderbook	-	1	registry
+0x5a1fb40	0x5a1fd9e	606	reviewed-first-party	orderbook	-	1	registry
 0x5a1fda0	0x5a200f4	852	reviewed-first-party	orderbook	-	1	registry
+0x5a20100	0x5a2035e	606	reviewed-first-party	orderbook	-	1	registry
+0x5a20360	0x5a2082f	1231	reviewed-first-party	orderbook	-	1	registry
 0x5a20830	0x5a20e7a	1610	reviewed-first-party	orderbook	l1/src/perp_meta.rs	1	registry
 0x5a20e80	0x5a2150b	1675	reviewed-first-party	orderbook	l1/src/spot_meta.rs	1	registry
 0x5a21510	0x5a21ed0	2496	other-file	risk	l1/src/clearinghouse/oracle/oracle.rs,l1/src/dex_registry/clearinghouses.rs,l1/src/dex_registry/perp_dex.rs	1	old-inventory
@@ -1919,7 +1993,11 @@ start	end	bytes	class	owner	files	callers	sources
 0x5a23250	0x5a23329	217	reviewed-first-party	orderbook	-	3	registry,old-inventory
 0x5a233b0	0x5a2367b	715	reviewed-first-party	orderbook	-	1	registry
 0x5a23680	0x5a2394b	715	reviewed-first-party	orderbook	-	1	registry
+0x5a23a50	0x5a23df2	930	reviewed-first-party	orderbook	-	2	registry
 0x5a23e00	0x5a240ec	748	reviewed-first-party	orderbook	-	2	registry
+0x5a240f0	0x5a24434	836	reviewed-first-party	orderbook	-	2	registry
+0x5a24440	0x5a247e2	930	reviewed-first-party	orderbook	-	2	registry
+0x5a247f0	0x5a24b34	836	reviewed-first-party	orderbook	-	2	registry
 0x5a24b40	0x5a24e2c	748	reviewed-first-party	orderbook	-	2	registry
 0x5a25f90	0x5a26732	1954	reviewed-first-party	orderbook	-	1	registry
 0x5a2e210	0x5a2e338	296	reviewed-first-party	orderbook	-	3	registry
@@ -1956,7 +2034,8 @@ start	end	bytes	class	owner	files	callers	sources
 0x5acf070	0x5acf4c9	1113	reviewed-first-party	orderbook	-	1	registry
 0x5aed090	0x5aed178	232	reviewed-first-party	dex-registry	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	1	books.rs
 0x5aed180	0x5aed268	232	reviewed-first-party	dex-registry	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	1	books.rs
-0x5aed4a0	0x5aed6ca	554	caller-file	elsewhere	-	3	old-inventory
+0x5aed270	0x5aed49a	554	reviewed-first-party	orderbook	-	3	registry
+0x5aed4a0	0x5aed6ca	554	reviewed-first-party	orderbook	-	3	registry,old-inventory
 0x5aedf90	0x5aee050	192	reviewed-first-party	dex-registry	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	1	books.rs
 0x5aee050	0x5aee110	192	reviewed-first-party	dex-registry	l1/src/books.rs,l1/src/dex_registry/perp_dex.rs	1	books.rs
 0x5af02c0	0x5af0639	889	reviewed-first-party	exchange	-	2	work-list

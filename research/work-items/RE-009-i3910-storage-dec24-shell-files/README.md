@@ -35,6 +35,8 @@ and a tail call that #115 does not have, and used a stand-in for the shell runne
   standalone `0x15020f0` but swaps two registers in each inlined copy. Other spellings may give the same code.
 - The unread argument is a `#[track_caller]` Location. It survives in `0x1505a50` only if the shell wrapper passes one too.
 - `0x1505a50` passes `&Vec::new()`; a literal empty slice adds a tail call (295 B).
+- `wait_inner` binds the argument vector before the block that runs the command. Inside the block the code is the same,
+  but the last error call then gets another landing pad than in #115.
 - `Shell::new` is not `#[inline]`; the exit status test is bound to a local before the branch on it.
 - The allocator shim must call `_rjem_*` symbols. With `malloc`, which LLVM knows, the runner keeps a value in a
   register that #115 reloads from the stack.
@@ -56,4 +58,5 @@ Their windows are registered elsewhere, `0x1502f90` as an unmatched candidate; t
 `--self-test` rejects 32 one-bit changes and one shifted relocation, and checks E8/E9 destinations and FDE extents.
 `--rebuild` makes two builds under an empty `CARGO_HOME`, which stays empty, and requires identical output; the
 source controls must not match. `offline.log` is one run. Bodies are unlinked: destinations are checked, not placed.
-Unwind tables are not compared. No gate changes.
+Unwind records are compared in [RE-009-i3910-storage-dec24-unwind](../RE-009-i3910-storage-dec24-unwind/README.md) and
+[wave 3](../RE-009-node115-storage-4of4-dec24-unwind-wave3/README.md). No gate changes.

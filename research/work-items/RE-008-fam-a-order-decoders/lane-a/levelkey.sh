@@ -1,5 +1,5 @@
 #!/bin/bash
-# levelkey.sh NAME EDIT [UNITS]: build the state harness with a Python edit of book.rs (EDIT = file, or "none"),
+# levelkey.sh NAME EDIT [UNITS]: build the state harness with a Python edit (EDIT = file, or "none"; s = book.rs, t = lib.rs),
 # the library at UNITS codegen units if given, then first-diff.py for the L1Map MessagePack map readers 0x5990340,
 # 0x5980c10 (shape 980) and 0x5984e20, 0x5982040 (shape 889). Run at the repository root; the copy and the target
 # folder are removed afterwards.
@@ -10,7 +10,8 @@ rm -rf "$c" "$o"; mkdir -p "$c" work/levelkey
 cp -R "$p/state" "$p/build.sh" "$c/"
 [ "$e" = none ] || python3 - "$c/state/l/src/book.rs" "$e" <<'PY'
 import sys
-s = open(sys.argv[1]).read(); exec(open(sys.argv[2]).read()); open(sys.argv[1], 'w').write(s)
+b = sys.argv[1]; l = b.replace('book.rs', 'lib.rs'); s = open(b).read(); t = open(l).read()
+exec(open(sys.argv[2]).read()); open(b, 'w').write(s); open(l, 'w').write(t)
 PY
 ca=; [ -z "$u" ] || ca="--config profile.release.package.fam_a_decode.codegen-units=$u"
 d=$(CARGO_ARGS="$ca" JOBS=${JOBS:-5} LOG=$PWD/work/levelkey/$n.build.log "$c/build.sh" state "$o")
