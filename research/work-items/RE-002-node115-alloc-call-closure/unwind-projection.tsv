@@ -1326,6 +1326,7 @@ start	end	id
 0x2317db0	0x23180b7	node115-i3929-hse-2317db0
 0x2318520	0x2318713	node115-xcopy-2318520
 0x2318720	0x2318858	node115-fp-consensus-2318720
+0x2318860	0x2318c4a	node115-l1map-row208-dedup-2318860
 0x2318c50	0x2318d88	node115-xcopy-2318c50
 0x2318d90	0x2319061	node115-re008-l1map-row128-dedup-2318d90
 0x2319070	0x2319239	node115-xcopy-2319070
@@ -1343,6 +1344,7 @@ start	end	id
 0x231b030	0x231b205	node115-i3919-child-register-231b030
 0x231b820	0x231b9bb	node115-fp-abci-parallel-runner-231b820
 0x231b9c0	0x231bac6	node115-fp-abci-parallel-runner-231b9c0
+0x231bc30	0x231be32	node115-storage-archive-projection-231bc30
 0x231bf90	0x231c0b3	node115-fp-abci-pending-receipts-231bf90
 0x231c200	0x231c57e	node115-i3922-receipt-projection-231c200
 0x231c580	0x231c6ac	node115-cancel-oid-conversion-231c580
@@ -1583,6 +1585,7 @@ start	end	id
 0x235c070	0x235c311	node115-fde-twin-235c070
 0x235c320	0x235c5a1	node115-fde-twin-235c320
 0x235c5b0	0x235c98b	node115-unit-sweep-235c5b0
+0x235ccf0	0x235cf81	node115-bytes-1111-b-235ccf0
 0x235cf90	0x235d324	node115-node115-ring-row-collectors-235cf90
 0x235d330	0x235d839	node115-wide-collect-235d330
 0x235e650	0x235e971	node115-node115-alt-l1map-rows-units-235e650
@@ -1645,6 +1648,7 @@ start	end	id
 0x23714e0	0x23718c3	node115-alloc-unit-split-23714e0
 0x23718d0	0x2371d9f	node115-deque-collect-23718d0
 0x2372050	0x23722d4	node115-alloc-unit-split-2372050
+0x23722e0	0x237264b	node115-l1map-demote-collect-23722e0
 0x2372650	0x23729ee	node115-fp-abci-outcome-conversions-2372650
 0x23729f0	0x2372de0	node115-fp-abci-outcome-conversions-23729f0
 0x2372de0	0x2373064	node115-alloc-unit-split-2372de0
@@ -2035,6 +2039,7 @@ start	end	id
 0x23b5550	0x23b56e3	node115-fde-twin-23b5550
 0x23b56f0	0x23b5876	node115-alt-decode2-23b56f0
 0x23b5880	0x23b5a0a	node115-coll-w12-23b5880
+0x23b5a10	0x23b5bde	node115-snapshot-tree-23b5a10
 0x23b5be0	0x23b5d67	node115-coll-w12-23b5be0
 0x23b5d70	0x23b5f53	node115-dex-decode9-23b5d70
 0x23b5f60	0x23b60f3	node115-deploy-action-content-23b5f60
@@ -4262,6 +4267,7 @@ start	end	id
 0x355d660	0x355e0eb	node115-rsc-355d660
 0x355e0f0	0x355eafc	node115-foundation-map-promotion-355e0f0
 0x355eb00	0x355f379	node115-p02-decode-355eb00
+0x355f380	0x35600ca	node115-map-pair-bulk-push-355f380
 0x35600d0	0x3560723	node115-alloc-p03-splits-35600d0
 0x3560730	0x35611de	node115-rsc-3560730
 0x35611e0	0x35617e1	node115-rsc-35611e0
@@ -4275,6 +4281,7 @@ start	end	id
 0x3565200	0x3565b30	node115-alt-l1map-library-3565200
 0x3565b30	0x3566190	node115-rust-vendor-w7-rust-alloc-3565b30
 0x3566190	0x3566f23	node115-bridge-digest-rows-3566190
+0x3566f30	0x3567c7a	node115-map-pair-bulk-push-3566f30
 0x3567c80	0x35682e3	node115-rust-vendor-w7-rust-alloc-3567c80
 0x35682f0	0x3568e2c	node115-btl-35682f0
 0x3568e30	0x3569696	node115-rsc-3568e30
@@ -4286,6 +4293,7 @@ start	end	id
 0x356bdf0	0x356c5ed	node115-rsc-356bdf0
 0x356c5f0	0x356cf2a	node115-alt-decode3-356c5f0
 0x356cf30	0x356d9bb	node115-rsc-356cf30
+0x356d9c0	0x356e99f	node115-map-pair-bulk-push-356d9c0
 0x356e9a0	0x356f1ba	node115-rsc-356e9a0
 0x356f1c0	0x356fbe4	node115-p02-decode-356f1c0
 0x356fbf0	0x3570456	node115-rust-vendor-w7-rust-alloc-356fbf0
@@ -4488,6 +4496,7 @@ start	end	id
 0x35bf830	0x35bf923	node115-w3-thinlto-rust-alloc-35bf830
 0x35bf930	0x35bfa82	node115-tree-value32-35bf930
 0x35bfa90	0x35bfc15	node115-storage-slot-tree-35bfa90
+0x35bfc20	0x35c0820	node115-vote-key-search-35bfc20
 0x35c0820	0x35c0a06	node115-i3917-bridge-b24-35c0820
 0x35c0a10	0x35c0bc5	node115-i3917-bridge-lower-bound-35c0a10
 0x35c0bd0	0x35c0cef	node115-i3917-bridge-lower-bound-35c0bd0
@@ -5602,6 +5611,7 @@ start	end	id
 0x3d71740	0x3d71a56	node115-l1-quote-keys-3d71740
 0x3d71e00	0x3d72163	node115-w4-thinlto-rust-alloc-3d71e00
 0x3d724e0	0x3d72656	node115-w4-thinlto-rust-alloc-3d724e0
+0x3d72660	0x3d7298c	node115-foundation-compact-map-rows-3d72660
 0x3d72990	0x3d72a98	node115-alloc-p04-collect16-3d72990
 0x3d73330	0x3d7342c	node115-alloc-p04-collect16-3d73330
 0x3d742a0	0x3d74441	node115-coll-w12-3d742a0
@@ -5771,6 +5781,7 @@ start	end	id
 0x3d9a120	0x3d9a219	node115-l1-margin-closure-3d9a120
 0x3d9a220	0x3d9a6f7	node115-staking-l1map-row224-enum-dedup-3d9a220
 0x3d9a700	0x3d9a9bb	node115-re008-perp-rows-dedup-3d9a700
+0x3d9a9c0	0x3d9adaa	node115-l1map-row208-dedup-3d9a9c0
 0x3d9adb0	0x3d9af7d	node115-asset-map-rows-3d9adb0
 0x3d9af80	0x3d9b0ba	node115-re008-vote-dedup-3d9af80
 0x3d9b0c0	0x3d9b27a	node115-re008-oracle-dedup-3d9b0c0
@@ -5787,6 +5798,7 @@ start	end	id
 0x3d9eb60	0x3d9ec1b	node115-w4-thinlto-rust-alloc-3d9eb60
 0x3d9ec20	0x3d9eeeb	node115-alt-vote-clones-3d9ec20
 0x3d9eef0	0x3d9f091	node115-rsc-3d9eef0
+0x3d9f0a0	0x3d9fcfd	node115-token-info-vec-clone-3d9f0a0
 0x3d9fd00	0x3d9fda6	node115-w4-thinlto-rust-alloc-3d9fd00
 0x3d9fdb0	0x3d9ff48	node115-rust-vendor-w7-rust-alloc-3d9fdb0
 0x3d9ff50	0x3d9ffef	node115-w4-thinlto-rust-alloc-3d9ff50
@@ -6448,7 +6460,6 @@ start	end	id
 0x4530780	0x4530801	node115-xcopy-4530780
 0x4532b50	0x4532cb4	node115-slice-byte-map40-4532b50
 0x4532f20	0x4532fa1	node115-xcopy-4532f20
-0x45339a0	0x4533a54	node115-p07drop-45339a0
 0x4533bc0	0x4533c34	node115-xcopy-4533bc0
 0x45360e0	0x453616b	node115-coll-w12-45360e0
 0x4545820	0x4545a25	node115-xcopy-4545820
@@ -8467,6 +8478,7 @@ start	end	id
 0x51d9930	0x51d9a97	node115-rsc-51d9930
 0x51d9aa0	0x51d9c4f	node115-rsc-51d9aa0
 0x51d9c50	0x51d9dfd	node115-client-cache-51d9c50
+0x51d9e00	0x51d9fe9	node115-alloc-p04-tree-remove-51d9e00
 0x51d9ff0	0x51da39a	node115-w20-sysroot-mono-51d9ff0
 0x51da3a0	0x51da74a	node115-w20-sysroot-mono-51da3a0
 0x51da750	0x51daafa	node115-w20-sysroot-mono-51da750
@@ -8540,6 +8552,7 @@ start	end	id
 0x51ea0f0	0x51ea49a	node115-w20-sysroot-mono-51ea0f0
 0x51ea4a0	0x51ea84a	node115-w20-sysroot-mono-51ea4a0
 0x51ea850	0x51eab44	node115-alloc-l1map-set-retain-51ea850
+0x51eab50	0x51eacea	node115-alloc-p04-firewall-retain-51eab50
 0x51eacf0	0x51eafe4	node115-alloc-l1map-set-retain-51eacf0
 0x51eaff0	0x51eb18b	node115-foundation-bucket-run-51eaff0
 0x51ec330	0x51ec523	node115-rsc-51ec330
@@ -8585,6 +8598,7 @@ start	end	id
 0x51efd90	0x51eff08	node115-w5-thinlto-rust-alloc-51efd90
 0x51eff10	0x51f0034	node115-coll-w12-51eff10
 0x51f0040	0x51f01bc	node115-rsc-51f0040
+0x51f01c0	0x51f033f	node115-alloc-p04-arc-entry-51f01c0
 0x51f0340	0x51f0482	node115-coll-w12-51f0340
 0x51f0490	0x51f0605	node115-sysroot-btree-sort-w1-51f0490
 0x51f0610	0x51f075a	node115-coll-w12-51f0610
@@ -10359,6 +10373,7 @@ start	end	id
 0x5b2d650	0x5b2d7b5	node115-fde-twin-5b2d650
 0x5b2d7c0	0x5b2d9b3	node115-dep-alloc-re005-l1map-dedup-by-5b2d7c0
 0x5b2d9c0	0x5b2dd6b	node115-abci-filtered-map-5b2d9c0
+0x5b2dd70	0x5b2e15a	node115-l1map-row208-dedup-5b2dd70
 0x5b2e160	0x5b2e32c	node115-reassess-rows-5b2e160
 0x5b2e330	0x5b2e5af	node115-fp-consensus-5b2e330
 0x5b2e870	0x5b2e992	node115-fp-consensus-5b2e870
@@ -10372,7 +10387,9 @@ start	end	id
 0x5b2fbd0	0x5b2fd12	node115-fp-action-dispatch-handler-batch_from_iter-recording-5b2fbd0
 0x5b2fd20	0x5b30155	node115-twap-slice-collect-5b2fd20
 0x5b30160	0x5b302b6	node115-fromiter-rows-5b30160
+0x5b302c0	0x5b304c3	node115-fp-alloc-in-place-collect-vec-u64-5b302c0
 0x5b304d0	0x5b3061d	node115-fromiter-rows-5b304d0
+0x5b30620	0x5b30823	node115-fp-alloc-in-place-collect-vec-u64-5b30620
 0x5b30830	0x5b3097d	node115-fromiter-rows-5b30830
 0x5b30980	0x5b30ac2	node115-fp-action-dispatch-handler-batch_from_iter-timed-5b30980
 0x5b30ad0	0x5b30c05	node115-risk-row-collect-5b30ad0
@@ -10393,7 +10410,9 @@ start	end	id
 0x5b3e7b0	0x5b3e87d	node115-w20-unattributed-b-5b3e7b0
 0x5b3e880	0x5b3e94d	node115-revm-w18-5b3e880
 0x5b3e950	0x5b3ea1d	node115-revm-w18-5b3e950
+0x5b40120	0x5b404d6	node115-erc20-transfer-vec-clone-5b40120
 0x5b404e0	0x5b4064e	node115-w4-thinlto-rust-alloc-5b404e0
+0x5b40650	0x5b4104f	node115-token-info-vec-clone-strings-5b40650
 0x5b41050	0x5b4137c	node115-l1map-pair-vec-clone-5b41050
 0x5b43410	0x5b435e8	node115-w4-thinlto-rust-alloc-5b43410
 0x5b435f0	0x5b43697	node115-w2-thinlto-5b435f0
