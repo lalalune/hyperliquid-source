@@ -2754,10 +2754,13 @@ fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
             [(name, JsonVal::Str(text))] if name == "blockNumber" => parse_number_text(text).is_ok(),
             _ => {
                 let canonical = value.get_field("requireCanonical");
-                let hash = value.get_field("blockHash").and_then(JsonVal::as_str);
+                let hash = value.get_field("blockHash");
                 fields.len() == 1 + usize::from(canonical.is_some())
                     && matches!(canonical, None | Some(JsonVal::Bool(_)))
-                    && hash.and_then(parse_hash32_str).is_some()
+                    // The BlockId reader 0x26e32c0 reads the hash through
+                    // 0x298e150 (as in eth_getBlockReceipts above), so the
+                    // 32-byte array form is accepted, not only hex text.
+                    && hash.is_some_and(|v| parse_single_hash_param(Some(v)).is_ok())
             }
         },
         _ => false,
