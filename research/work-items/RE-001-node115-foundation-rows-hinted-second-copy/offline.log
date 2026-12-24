@@ -1,0 +1,68 @@
+$ bash research/work-items/RE-001-node115-foundation-rows-hinted-second-copy/build.sh $OUT
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 1m 33s
+verified 4 windows 4954 bytes 4696 raw-equal
+$ mkdir $SCRATCH && cp research/work-items/RE-001-node115-foundation-rows-hinted-second-copy/plan.json $SCRATCH/ && python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $SCRATCH --write $OUT/release/deps
+('foundation', '') 4 4954
+windows 4 bytes 4954 {'already registered': 42070}
+$ cmp $SCRATCH/bodies.bin research/work-items/RE-001-node115-foundation-rows-hinted-second-copy/bodies.bin && echo bodies-identical
+bodies-identical
+(census.json in the packet = that output with the four symbols replaced by the README labels)
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $N --register
+registered {'research/byte-windows/fp-foundation.json': 4}
+
+== Experiments (bc.py: probe size, target size, bytes differing outside relocations; rows: 0x5981140 Unvalidated u64 rows, 0x5982040 User/Kinds visit_map, 0x5980c10 level map)
+== no walks, import limit default, CARGO_PROFILE_RELEASE_CODEGEN_UNITS sweep (bc.py lines transcribed to one line per build)
+cgu 8: 814/814 diff 14; 1230/1427 diff 986; 1260/1321 diff 137
+cgu 12: 814/814 diff 14; 1230/1427 diff 986; 1321/1321 diff 0
+cgu 24: 814/814 diff 14; 1230/1427 diff 986; 1321/1321 diff 0
+cgu 32: 814/814 diff 14; 1230/1427 diff 986; 1321/1321 diff 0
+cgu 16 (default): 814/814 diff 14; 1230/1427 diff 986
+== walk and walk_set, default limit: 1164/1427 diff 930 (cgu 16)
+== walk_set only and walk only, cgu 16 (raw output):
+var setonly
+1164 1427 diff 930 first 0xd alt_state_decode_bin-
+838 814 diff 561 first 0xb alt_state_decode_bin-6e
+814 814 diff 14 first 0x58 alt_state_decode_bin-6e
+var maponly
+1230 1427 diff 986 first 0xd alt_state_decode_bin-
+838 814 diff 561 first 0xb alt_state_decode_bin-6e
+814 814 diff 14 first 0x58 alt_state_decode_bin-6e
+VARDONE
+== walk and walk_set, cgu sweep (raw output):
+cgu 4
+838 814 diff 567 first 0xb alt_state_decode_bin-2c
+814 814 diff 146 first 0x58 alt_state_decode_bin-2
+1169 1427 diff 940 first 0xd alt_state_decode_bin-
+cgu 8
+838 814 diff 561 first 0xb alt_state_decode_bin-3c
+814 814 diff 14 first 0x58 alt_state_decode_bin-3c
+1169 1427 diff 940 first 0xd alt_state_decode_bin-
+cgu 32
+838 814 diff 561 first 0xb alt_state_decode_bin-f5
+814 814 diff 14 first 0x58 alt_state_decode_bin-f5
+1164 1427 diff 930 first 0xd alt_state_decode_bin-
+cgu 64
+838 814 diff 561 first 0xb alt_state_decode_bin-64
+814 814 diff 14 first 0x58 alt_state_decode_bin-64
+1164 1427 diff 930 first 0xd alt_state_decode_bin-
+SWEEPDONE
+== -Cllvm-args=-import-instr-limit=60, cgu 16 (raw output):
+var both l60
+1427 1427 diff 0 first None alt_state_decode_bin-1
+838 814 diff 561 first 0xb alt_state_decode_bin-1e
+814 814 diff 14 first 0x58 alt_state_decode_bin-1e
+1236 1321 diff 1021 first 0x16 alt_state_decode_bi
+var none l60
+1230 1427 diff 986 first 0xd alt_state_decode_bin-
+838 814 diff 561 first 0xb alt_state_decode_bin-1e
+814 814 diff 14 first 0x58 alt_state_decode_bin-1e
+1236 1321 diff 1021 first 0x16 alt_state_decode_bi
+VARDONE
+== final packet build, 0x5981140:
+838 814 diff 561 first 0xb alt_state_decode_bin-1e
+814 814 diff 14 first 0x58 alt_state_decode_bin-1e
+0x57 mov rax, qword ptr [rsp + 0x48]  |  0x57 mov qword ptr [rsp + 0x10], 0
+0x5c mov r15, qword ptr [rax]  |  0x60 mov rax, qword ptr [rsp + 0x48]
+0x5f mov qword ptr [rsp + 0x10], 0  |  0x65 mov r15, qword ptr [rax]
