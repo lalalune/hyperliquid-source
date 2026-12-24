@@ -159,8 +159,44 @@ def _merge(acc, start):
     return _avalanche(total)
 
 
+def _pinned(name, expected):
+    # PRIME64_1 is the length multiplier body 0x61c2890 seeds its merge
+    # with, PRIME32_1 the scramble multiplier, PRIME_MIX the avalanche
+    # multiplier, INIT the eight opening accumulator lanes, SECRET the
+    # 192-byte .rodata table its stripes read, and MASK the qword width
+    # every lane wraps at: rebound or deleted, another seed, lane or
+    # table passed as the recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 0xffffffffffffffff)
+    _pinned('PRIME32_1', 0x9e3779b1)
+    _pinned('PRIME64_1', 0x9e3779b185ebca87)
+    _pinned('PRIME_MIX', 0x165667b19e3779f9)
+    _pinned('INIT', [3266489917,
+         11400714785074694791,
+         14029467366897019727,
+         1609587929392839161,
+         9650029242287828579,
+         2246822519,
+         2870177450012600261,
+         2654435761])
+    _pinned('SECRET', bytes.fromhex(
+            'b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db'
+            '7240a4a4b7b3671fcb79e64eccc0e578825ad07dccff7221'
+            'b8084674f743248ee03590e6813a264c3c2852bb91c300cb'
+            '88d0658b1b532ea371644897a20df94e3819ef46a9deacd8'
+            'a8fa763fe39c343ff9dcbbc7c70b4f1d8a51e04bcdb45931'
+            'c89f7ec9d9787364eac5ac8334d3ebc3c581a0fffa1363eb'
+            '170ddd51b7f0da49d316552629d4689e2b16be587d47a1fc'
+            '8ff8b8d17ad031ce45cb3a8f95160428afd7fbcabb4b407e'))
+
 def final_acc(data):
     """The accumulator array after all stripes, before the merge."""
+    _pinned_constants()
     _require_fields('INIT', '_accumulate', '_bytes_like', '_scramble')
     data = _bytes_like(data, "data")
     n = len(data)
@@ -186,6 +222,7 @@ def final_acc(data):
 
 def hash_seedless(data):
     """Hash `data` (contract: len >= 241) with the body at 0x61c2890."""
+    _pinned_constants()
     _require_fields('MASK', 'PRIME64_1', '_bytes_like', '_merge', 'final_acc')
     data = _bytes_like(data, "data")
     return _merge(final_acc(data), (len(data) * PRIME64_1) & MASK)
