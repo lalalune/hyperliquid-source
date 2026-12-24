@@ -1,0 +1,550 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "configure",
+   "start": 22064384,
+   "end": 22065925,
+   "symbol": "_ZN4base8crit_msg9configure",
+   "source_offset": 0,
+   "source_body_sha256": "f5466c25b40a9f43493d5e11f4c1279e2e22727c3be7db5a639675dd421d4712",
+   "target_body_sha256": "c01b4b7405fad32a62db8e4df88040ad03075d91fee1edcb44f8c4b61a581cc7",
+   "raw_equal_bytes": 1305,
+   "relocation_bytes": 236,
+   "relocations": [
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base1u5START+16",
+     "target": "0x64f0100",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 68,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "table:1289,81,124,183",
+     "target": "0x465704",
+     "check": "the node has a jump table with the same 4 cases there"
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6config6CONFIG",
+     "target": "0x64f0210",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6config6CONFIG",
+     "target": "0x64f0210",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6config6CONFIG",
+     "target": "0x64f0210",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6config6CONFIG",
+     "target": "0x64f0210",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base1u5START+0",
+     "target": "0x64f00f0",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base1u5START+16",
+     "target": "0x64f0100",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fdb10",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fdad0",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fc048",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 352,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fc008",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 368,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 415,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fc048",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 422,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fc008",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 438,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 479,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6config6CONFIG",
+     "target": "0x64f0210",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 543,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6config6CONFIG",
+     "target": "0x64f0210",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 627,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 675,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fc048",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 682,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fc008",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 698,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 732,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fc048",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 739,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fc008",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 755,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 796,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 823,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 861,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 888,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 902,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base1u9addresses",
+     "target": "0x1562670",
+     "check": "NOT PROVEN: compiled callee has [42] bytes, destination 5100 (unregistered)"
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base8crit_msg5STATE+0",
+     "target": "0x64efeb8",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 1041,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base10lazy_mutex18LazyMutex$LT$T$GT$4with",
+     "target": "0x14c2b50",
+     "check": "NOT PROVEN: compiled callee has [403] bytes, destination 247 (base/src/lazy_mutex.rs:46:17 LazyLockId::run (2-Option<String> closure))"
+    },
+    {
+     "offset": 1056,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:626173652f7372632f637269745f6d73672e7273",
+     "target": "0x43fea4",
+     "check": "the node has the same constant b'base/src/crit_msg.rs' there"
+    },
+    {
+     "offset": 1097,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now",
+     "target": "0x5c842e0",
+     "check": "compiled callee equals the 201-byte destination outside its operands"
+    },
+    {
+     "offset": 1114,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base11occurrences10occurrence",
+     "target": "0x1563d10",
+     "check": "NOT PROVEN: compiled callee has [49] bytes, destination 677 (foundation diagnostic occurrence (0x1563d10))"
+    },
+    {
+     "offset": 1135,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:63726974206d736720696e697469616c697a6174696f6e206e6f74206170706c696564",
+     "target": "0x465b90",
+     "check": "the node has the same constant b'crit msg initialization not applied' there"
+    },
+    {
+     "offset": 1175,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 1200,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt",
+     "target": "0x1689420",
+     "check": "compiled callee equals the 266-byte destination outside its operands"
+    },
+    {
+     "offset": 1212,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:085b6572726f725d20c00f206e5f6f6363757272656e6365733dc0010a00",
+     "target": "0x448b05",
+     "check": "the node has the same constant b'\\x08[error] \\xc0\\x0f n_occurrences=\\xc0\\x01\\n\\x00' there"
+    },
+    {
+     "offset": 1223,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint",
+     "target": "0x5c9b900",
+     "check": "compiled callee equals the 188-byte destination outside its operands"
+    },
+    {
+     "offset": 1229,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base8crit_msg4POLL+8",
+     "target": "0x64efe40",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 1256,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1309,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base8crit_msg4POLL+0",
+     "target": "0x64efe38",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 1337,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "static:_ZN4base8crit_msg4POLL+8",
+     "target": "0x64efe40",
+     "check": "the static variable named in plan.json, at the same offset"
+    },
+    {
+     "offset": 1344,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fbfe0",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 1351,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fc008",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 1367,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 1386,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1400,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1416,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1453,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1500,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1529,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1537,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}

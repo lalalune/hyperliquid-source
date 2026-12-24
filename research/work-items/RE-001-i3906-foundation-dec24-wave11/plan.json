@@ -1,0 +1,23 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w11-",
+ "data": {
+  "_ZN4base8crit_msg5STATE": "0x64efeb8",
+  "_ZN4base8crit_msg4POLL": "0x64efe38",
+  "_ZN4base1u5START": "0x64f00f0",
+  "_ZN4base6config6CONFIG": "0x64f0210"
+ },
+ "cases": [
+  {
+   "name": "configure",
+   "symbol": "base8crit_msg9configure17h",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base/src/crit_msg.rs: configure the critical-message state for a chain",
+   "starts": [
+    "0x150ad00"
+   ]
+  }
+ ]
+}

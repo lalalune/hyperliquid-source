@@ -1,0 +1,71 @@
+two builds agree with bodies.bin and records.json
+0x150ad00..0x150b305 1541 bytes, 1305 raw-equal, 0 differences outside 236 operand bytes
+  +39 kind 2 static:_ZN4base1u5START+16 -> 0x64f0100: the static variable named in plan.json, at the same offset
+  +68 kind 2 table:1289,81,124,183 -> 0x465704: the node has a jump table with the same 4 cases there
+  +84 kind 9 _ZN4base6config6CONFIG -> 0x64f0210: the static variable named in plan.json
+  +127 kind 9 _ZN4base6config6CONFIG -> 0x64f0210: the static variable named in plan.json
+  +186 kind 9 _ZN4base6config6CONFIG -> 0x64f0210: the static variable named in plan.json
+  +224 kind 9 _ZN4base6config6CONFIG -> 0x64f0210: the static variable named in plan.json
+  +252 kind 2 static:_ZN4base1u5START+0 -> 0x64f00f0: the static variable named in plan.json, at the same offset
+  +274 kind 2 static:_ZN4base1u5START+16 -> 0x64f0100: the static variable named in plan.json, at the same offset
+  +281 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fdb10: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +288 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fdad0: the node has the same panic location there
+  +309 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +345 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc048: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +352 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +368 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +415 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc048: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +422 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +438 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +479 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +506 kind 9 memcpy -> memcpy: same import
+  +513 kind 9 _ZN4base6config6CONFIG -> 0x64f0210: the static variable named in plan.json
+  +543 kind 9 _ZN4base6config6CONFIG -> 0x64f0210: the static variable named in plan.json
+  +600 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +627 kind 9 memcpy -> memcpy: same import
+  +675 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc048: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +682 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +698 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +732 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc048: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +739 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +755 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +796 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +823 kind 9 memcpy -> memcpy: same import
+  +861 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +888 kind 9 memcpy -> memcpy: same import
+  +902 kind 9 _ZN4base1u9addresses -> 0x1562670: NOT PROVEN: compiled callee has [42] bytes, destination 5100 (unregistered)
+  +1031 kind 2 static:_ZN4base8crit_msg5STATE+0 -> 0x64efeb8: the static variable named in plan.json, at the same offset
+  +1041 kind 4 _ZN4base10lazy_mutex18LazyMutex$LT$T$GT$4with -> 0x14c2b50: NOT PROVEN: compiled callee has [403] bytes, destination 247 (base/src/lazy_mutex.rs:46:17 LazyLockId::run (2-Option<String> closure))
+  +1056 kind 2 const:626173652f7372632f637269745f6d73672e7273 -> 0x43fea4: the node has the same constant b'base/src/crit_msg.rs' there
+  +1097 kind 4 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Times -> 0x5c842e0: compiled callee equals the 201-byte destination outside its operands
+  +1114 kind 9 _ZN4base11occurrences10occurrence -> 0x1563d10: NOT PROVEN: compiled callee has [49] bytes, destination 677 (foundation diagnostic occurrence (0x1563d10))
+  +1135 kind 2 const:63726974206d736720696e697469616c697a6174696f6e206e6f74 -> 0x465b90: the node has the same constant b'crit msg initialization not applied' there
+  +1175 kind 2 _ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$ -> 0x14ce760: compiled callee equals the 120-byte destination outside its operands
+  +1200 kind 9 _RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3 -> 0x1689420: compiled callee equals the 266-byte destination outside its operands
+  +1212 kind 2 const:085b6572726f725d20c00f206e5f6f6363757272656e6365733dc0 -> 0x448b05: the node has the same constant b'\x08[error] \xc0\x0f n_occurrences=\xc0\x01\n\x00' there
+  +1223 kind 9 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint -> 0x5c9b900: compiled callee equals the 188-byte destination outside its operands
+  +1229 kind 2 static:_ZN4base8crit_msg4POLL+8 -> 0x64efe40: the static variable named in plan.json, at the same offset
+  +1256 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1285 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1309 kind 2 static:_ZN4base8crit_msg4POLL+0 -> 0x64efe38: the static variable named in plan.json, at the same offset
+  +1337 kind 2 static:_ZN4base8crit_msg4POLL+8 -> 0x64efe40: the static variable named in plan.json, at the same offset
+  +1344 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fbfe0: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +1351 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +1367 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +1386 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1400 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1416 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1453 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1500 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1529 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1537 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (27)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (59)
+rejected: one-bit code changes (1305)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)
