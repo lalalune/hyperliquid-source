@@ -1,0 +1,16 @@
+# two clean runs: env -i, empty CARGO_HOME per run, cargo --offline --locked
+## run 1
+0x2c75420 aux 0x3ad8 target 501 built 501 relocations 11 raw_equal False non-relocation differences 87 0xe-0x19c
+0x560b5f0 aux 0x3ad8 target 501 built 501 relocations 11 raw_equal False non-relocation differences 87 0xe-0x19c
+0x560b7f0 aux 0x4648 target 501 built 501 relocations 11 raw_equal False non-relocation differences 87 0xe-0x19c
+bodies.bin 2d952700afde6594d282fc580b8ae61fdf66446be35ee0f92b404cb90ece1871
+records.json ed03facdb1cceaf21b4aff0b300d2272334632ffb9a0ddd66668280bc2edcacc
+## run 2
+0x2c75420 aux 0x3ad8 target 501 built 501 relocations 11 raw_equal False non-relocation differences 87 0xe-0x19c
+0x560b5f0 aux 0x3ad8 target 501 built 501 relocations 11 raw_equal False non-relocation differences 87 0xe-0x19c
+0x560b7f0 aux 0x4648 target 501 built 501 relocations 11 raw_equal False non-relocation differences 87 0xe-0x19c
+bodies.bin 2d952700afde6594d282fc580b8ae61fdf66446be35ee0f92b404cb90ece1871
+records.json ed03facdb1cceaf21b4aff0b300d2272334632ffb9a0ddd66668280bc2edcacc
+## Cargo.lock registry+ entries: 0
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
