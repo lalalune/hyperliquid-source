@@ -158,6 +158,29 @@ class ValidateBinarySessionTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             validate_binary_session(missing_open, VERSION)
 
+    def test_duplicate_provider_candidates_refused(self):
+        # Two ghidra candidates with different availability used to be
+        # resolved silently by record order (last one won), so the
+        # --require-ghidra verdict depended on ordering alone.
+        for statuses in (('unavailable', 'available'),
+                         ('available', 'unavailable')):
+            dup = state(analysis_provider_candidates=[
+                {'provider': {'id': 'ghidra'},
+                 'availability': {'status': status}} for status in statuses])
+            with self.assertRaisesRegex(
+                    RuntimeError, 'duplicate analysis provider'):
+                validate_binary_session(dup, VERSION)
+        dup_native = state(analysis_provider_candidates=[
+            {'provider': {'id': 'native'},
+             'availability': {'status': 'available'}},
+            {'provider': {'id': 'native'},
+             'availability': {'status': 'available'}},
+            {'provider': {'id': 'ghidra'},
+             'availability': {'status': 'available'}}])
+        with self.assertRaisesRegex(
+                RuntimeError, 'duplicate analysis provider'):
+            validate_binary_session(dup_native, VERSION)
+
 
 class ValidateNativeRecordTests(unittest.TestCase):
     def test_valid_unchanged(self):

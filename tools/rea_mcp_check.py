@@ -130,10 +130,16 @@ def validate_binary_session(state, expected_version):
     if type(candidates) is not list:
         raise RuntimeError('binary_session state carries no provider candidates')
     ghidra = None
+    seen_provider_ids = set()
     for candidate in candidates:
         provider = candidate.get('provider') if type(candidate) is dict else None
         if type(provider) is not dict or type(provider.get('id')) is not str:
             raise RuntimeError('analysis provider candidate is malformed')
+        if provider['id'] in seen_provider_ids:
+            raise RuntimeError(
+                'binary_session state carries duplicate analysis provider '
+                f"candidate {provider['id']!r}")
+        seen_provider_ids.add(provider['id'])
         if provider['id'] == 'ghidra':
             ghidra = candidate
     if ghidra is None:
