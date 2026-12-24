@@ -695,7 +695,7 @@ impl Plan {
                 funding.begin_block(venue, &decimals, due, time_ms)?;
             }
             if new_bucket {
-                schedule_cancel::expire(scheduled_cancels, venue, books, previous_ms, time_ms)?;
+                schedule_cancel::expire(scheduled_cancels, venue, books, triggers, previous_ms, time_ms)?;
             }
             // A registration sees fee credits from earlier fills in this very block.
             std::mem::swap(venue.live.referrals(), referrals);
@@ -2646,29 +2646,42 @@ mod tests {
         let rejected = ActionResult::Rejected;
         let results = [rejected(0x11b), APPLIED, rejected(0x89), rejected(0x11d), rejected(0x11d)];
         assert_eq!(at(&mut ledgers, now, rows), results);
-        ledgers.triggers.insert(TriggerOrder {
-            oid: 7,
-            user: OWNER,
-            side: Side::Ask,
-            limit_px: Px(9_000),
-            sz: Sz(100),
-            reduce_only: true,
-            is_position_tpsl: false,
-            trigger: TriggerCondition { is_market: true, trigger_px: Px(9_500), tpsl: Tpsl::Sl },
-            timestamp: START,
-            cloid: None,
-            peer_oid: None,
-        });
+        // Orders 6 and 7 use one client ID, which names the newer of them.
+        let cloids = [[6; 16], [6; 16], [8; 16]];
+        for ((oid, user), cloid) in [(6, OWNER), (7, OWNER), (8, USER)].into_iter().zip(cloids) {
+            ledgers.triggers.insert(TriggerOrder {
+                oid,
+                user,
+                side: Side::Ask,
+                limit_px: Px(9_000),
+                sz: Sz(100),
+                reduce_only: true,
+                is_position_tpsl: false,
+                trigger: TriggerCondition { is_market: true, trigger_px: Px(9_500), tpsl: Tpsl::Sl },
+                timestamp: START,
+                cloid: Some(cloid),
+                peer_oid: None,
+            });
+            ledgers.books.get_mut(&0).unwrap().track_cloid(user, cloid, oid);
+            *ledgers.perps.open_orders_mut().entry(user).or_default() += 1;
+        }
+        let named = |ledgers: &Ledgers, user, cloid| ledgers.books.get(&0).unwrap().cloid_oid(&user, cloid);
+        assert_eq!(ledgers.perps.open_orders_mut()[&OWNER], 3);
         // The time has passed, but no period began.
         at(&mut ledgers, START + 19_999, vec![]);
         assert_eq!(open(&ledgers), before);
+        assert_eq!(ledgers.triggers.len(), 3);
         // It comes before the actions of the block.
         let results = at(&mut ledgers, START + 20_000, vec![(OWNER, START + 20_000, order(false, 11_000, 3_000))]);
         let [ActionResult::Placed(placed)] = &results[..] else { panic!("{results:?}") };
         assert_eq!(open(&ledgers), [before[1], (OWNER, placed[0].unwrap())]);
         assert_eq!(ledgers.perps.reserved_margin(&OWNER), 3_300_000);
-        // Trigger orders stay.
-        assert_eq!(ledgers.triggers.len(), 1);
+        // The trigger orders of the account are gone too, but not those of others.
+        assert_eq!(ledgers.triggers.iter().map(|order| order.oid).collect::<Vec<_>>(), [8]);
+        assert_eq!([named(&ledgers, OWNER, [6; 16]), named(&ledgers, USER, [8; 16])], [None, Some(8)]);
+        // Only the order of this block counts.
+        assert_eq!([OWNER, USER].map(|user| ledgers.perps.open_orders_mut()[&user]), [1, 2]);
+        assert!(Ledgers::decode(ChainName::Testnet, &ledgers.encode()).is_ok());
         at(&mut ledgers, START + 30_000, vec![]);
         assert_eq!(open(&ledgers).len(), 2);
         // Removing the time keeps the order.
