@@ -1,4 +1,4 @@
-# RE-010 #3924 · validator_l1_stream inner handler, three copies (partial: 693/712 B, no window)
+# RE-010 #3924 · validator_l1_stream inner handler, three copies (partial: 714/712 B, no window)
 
 Linux x86-64 node #115 (`artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`). Component **action-dispatch**.
@@ -10,11 +10,14 @@ Static reads, local rustc 1.95.0 builds and LLVM diagnostics only; the node was 
 | timed | 0x54ccc20..0x54ccee8 | 0x514b820, 0x55214d0 | +0xd98 | +0x37f0 |
 | recording | 0x54cc950..0x54ccc18 | 0x514b920, 0x54fd170 | +0x1908 | +0x4360 |
 
-All three are 712 B and were open in the action-dispatch inventory. **Result: the rebuild is 693 B for each copy.
-No byte window is registered and no gate changes.** With rip displacements and branch targets masked, the only
-instruction difference is that the node tail-duplicates the `rate` string drop after the vote call
-(`mov rsi,[rsp]; test rsi,rsi; je; mov rdi,r12`). Those four instructions and the branch encodings around them
-(the node has one more `jcc rel32` and one `jmp` is rel32 rather than rel8) account for the 19 B.
+All three are 712 B and were open in the action-dispatch inventory. **Result: the rebuild is 714 B for each copy.
+No byte window is registered and no gate changes.** With rip displacements and branch targets masked, every node
+instruction is reproduced in order. The rebuild has one extra instruction: a 2-byte `jmp` right after `ret`. It is
+a second landing pad that only jumps to the shared cleanup.
+
+History: the first version of this packet (commit 7898679333) was 693 B. It lacked the node's separate drop of
+the `rate` string after the vote call (`mov rsi,[rsp]; test rsi,rsi; je; mov rdi,r12`). That drop is now
+reproduced (see the Source section).
 
 ## Observations (all three bodies; masked streams are otherwise identical)
 
@@ -55,11 +58,24 @@ Forms established by the bytes, as reproduced here (inferences about the origina
   The `?` residual must live in an LLVM-inlined callee; otherwise its SROA slice has no lifetime markers and
   stack colouring cannot give it the user copy's slot (checked with `-print-before=stack-coloring`).
 
-Open: the node's vote path has its own IR drop site (load forwarded, r12), while the parse error and the length
-error share one. `if len <= 100 { let f = parse_rate(&rate)?; vote } else { return Err(E344) }` reproduces exactly
-that CFG and the duplicated drop, but then the residual's slice loses its markers (MIR shows `_16`/`_34` without
-storage statements). About 40 further spellings are recorded as negative in `work/` scratch only. This is the
-next lever for this triple.
+- The vote path's own drop. The node frees `rate` after the vote call with the pointer still in r12; GVN
+  forwarded the load made before the parse call. The error paths reload it from [rsp+8]. So the vote path must
+  reach a different IR drop block from the error paths. MIR gives `rate` one drop block for every `return` in its
+  scope and another for the fallthrough end, so the reproduced form is:
+  `if len <= 100 {} else { return Err(E344) }; let r = parse_rate(&rate); if let Ok(f) = r { vote(.., f) }
+  else { return record_rate(.., r) }`. The early return for the length error (written with the `<= 100` test
+  first) gives the node's `cmp 0x65; jae` block order. A `> 100` test lays the 0x158 block out inline. The
+  error path still goes through `record_rate`, which keeps the 92-byte payload slice's lifetime markers.
+
+Open, the last instruction: the node's LSDA has one call-site range, 0x2befec2..0x2beff5e, with one pad at
+0x2bf00b6. It covers the parse call, `to_f64`, the error drop and the vote call. In the rebuild the vote call has
+its own pad. MIR (`--emit=mir`) shows why: the `else` arm moves `r`, so `r` gets a drop flag. The vote call then
+unwinds to `switchInt(flag) -> drop(r) -> drop(rate)`, while the parse call unwinds to `drop(rate)`. LLVM removes
+the dead `drop(r)` but keeps two landing pads, which leaves the `jmp`. Every form tried that keeps `r` out of the
+vote call's cleanup loses its lifetime markers, and stack colouring then lays the frame out differently (683 B or
+716 B, frame 0x128). The forms tried were `forget`, `ManuallyDrop`, moving `r` in both arms, scoping `r` in a
+block before the vote, and a non-`Copy` Ok newtype. The full grids, about 100 spellings, are in ignored `work/`
+scratch only.
 
 ## Reproduce
 
@@ -68,6 +84,6 @@ python3 -B research/work-items/RE-010-i3924-validator-stream-inner/verify.py   #
 ```
 
 It rebuilds twice (`cargo +1.95.0 --offline --locked`, empty `CARGO_HOME`) and requires identical images. It
-requires the documented 693 B / four-instruction residual for each copy and rejects a single-bit corruption at
+requires the documented 714 B / one-instruction residual for each copy and rejects a single-bit corruption at
 every node instruction start (447 controls). `offline.log` is the raw output. `#![forbid(unsafe_code)]` is not
 applicable: the external contracts need `unsafe extern` and `#[no_mangle]`.
