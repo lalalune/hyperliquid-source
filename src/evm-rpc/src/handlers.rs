@@ -487,12 +487,30 @@ impl InMemoryEvmRpcBackend {
         // eth_call (and the sibling state reads sharing this resolver) must
         // accept it instead of replying -32602 to a spec-valid block selector.
         if let JsonVal::Object(_) = param {
+            // {"blockNumber": "0x.."} arm (mutually exclusive with blockHash).
+            if let Some(number_val) = param.get_field("blockNumber") {
+                if param.get_field("blockHash").is_some()
+                    || param.get_field("requireCanonical").is_some()
+                {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                }
+                let number_text = number_val
+                    .as_str()
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                let BlockIdText::Number(sel) = parse_block_id_text(number_text)
+                    .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?
+                else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                return Ok(self.resolve_number_selector(sel));
+            }
             let hash_text = param
                 .get_field("blockHash")
                 .and_then(JsonVal::as_str)
                 .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+            // requireCanonical is an optional boolean: null is not a bool.
             let require_canonical = match param.get_field("requireCanonical") {
-                None | Some(JsonVal::Null) => false,
+                None => false,
                 Some(v) => v
                     .as_bool()
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
