@@ -288,11 +288,34 @@ def test_serialize_options():
     wrap = m.SystemClockWrapper(target=m.PosixClock())
     status, out = wrap.call_slot(12, {}, "cfg")
     assert status.ok and out == "cfg"
-    # A wrapped clock that is not the default clock contributes its id.
+    # A wrapped clock that is not the default clock contributes its id,
+    # even when it wraps a PosixClock (0x5d2e770 does not delegate to target).
     outer = m.SystemClockWrapper(target=m.EmulatedSystemClock(target=None))
     status, out = outer.call_slot(12, {}, "cfg")
     assert status.ok
     assert out == "cfg/TimeEmulatedSystemClock"
+    outer_wrapped = m.SystemClockWrapper(
+        target=m.EmulatedSystemClock(target=m.PosixClock())
+    )
+    status, out = outer_wrapped.call_slot(12, {}, "cfg")
+    assert status.ok
+    assert out == "cfg/TimeEmulatedSystemClock"
+
+
+def test_is_instance_of_0x5d2e770():
+    # 0x5d2e770 (Customizable::IsInstanceOf): rejects "", matches slot 14
+    # (Name) and slot 18 (NickName), never matches "SystemClockWrapper"
+    # or delegates to self.target.
+    leaf = m.PosixClock()
+    emu = m.EmulatedSystemClock(target=leaf)
+    assert emu.call_slot(16, "TimeEmulatedSystemClock") is True
+    assert emu.call_slot(16, "SystemClockWrapper") is False
+    assert emu.call_slot(16, "DefaultClock") is False
+    assert emu.call_slot(16, "PosixClock") is False
+    assert emu.call_slot(16, "") is False
+    assert leaf.call_slot(16, "DefaultClock") is True
+    assert leaf.call_slot(16, "PosixClock") is True
+    assert leaf.call_slot(16, "") is False
 
 
 def test_chain_canonicals():
