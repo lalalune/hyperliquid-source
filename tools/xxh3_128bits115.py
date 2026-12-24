@@ -266,13 +266,45 @@ def _xxh3_128(data, seed, secret=KSECRET):
     return (low, high)
 
 
+def _pinned(name, expected):
+    # KSECRET is the 192-byte default secret every short arm keys with,
+    # PRIME64_1..4 and PRIME_MX1/MX2/MX2B the mixing and avalanche
+    # multipliers, and M32/M64 the widths each step wraps at: rebound or
+    # deleted, another secret or multiplier passed as the recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M64', 0xffffffffffffffff)
+    _pinned('M32', 0xffffffff)
+    _pinned('PRIME64_1', 0x9e3779b185ebca87)
+    _pinned('PRIME64_2', 0xc2b2ae3d27d4eb4f)
+    _pinned('PRIME64_3', 0x165667919e3779f9)
+    _pinned('PRIME64_4', 0x85ebca77c2b2ae63)
+    _pinned('PRIME_MX1', 0xc2b2ae3d27d4eb4f)
+    _pinned('PRIME_MX2', 0x165667b19e3779f9)
+    _pinned('PRIME_MX2B', 0x9fb21c651e98df25)
+    _pinned('KSECRET', bytes.fromhex(
+            'b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db'
+            '7240a4a4b7b3671fcb79e64eccc0e578825ad07dccff7221'
+            'b8084674f743248ee03590e6813a264c3c2852bb91c300cb'
+            '88d0658b1b532ea371644897a20df94e3819ef46a9deacd8'
+            'a8fa763fe39c343ff9dcbbc7c70b4f1d8a51e04bcdb45931'
+            'c89f7ec9d9787364eac5ac8334d3ebc3c581a0fffa1363eb'
+            '170ddd51b7f0da49d316552629d4689e2b16be587d47a1fc'
+            '8ff8b8d17ad031ce45cb3a8f95160428afd7fbcabb4b407e'))
+
 def xxh3_128bits(data):
     """ROCKSDB_XXH3_128bits(data, len), len <= 128. Returns (low64, high64)."""
+    _pinned_constants()
     return _xxh3_128(data, 0)
 
 
 def xxh3_128bits_with_seed(data, seed):
     """ROCKSDB_XXH3_128bits_withSeed(data, len, seed), len <= 128."""
+    _pinned_constants()
     return _xxh3_128(data, seed)
 
 
