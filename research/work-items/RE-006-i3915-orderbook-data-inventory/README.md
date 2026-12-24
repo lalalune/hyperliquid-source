@@ -61,13 +61,13 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
-| `.rodata` constant or text | 887 | 1,692 |
-| `.data.rel.ro` vtable | 281 | 332 |
-| `.data.rel.ro` pointer table | 202 | 208 |
-| `.data.rel.ro` panic `Location` | 152 | 182 |
+| `.rodata` constant or text | 897 | 1,692 |
+| `.data.rel.ro` vtable | 289 | 332 |
+| `.data.rel.ro` pointer table | 205 | 208 |
+| `.data.rel.ro` panic `Location` | 182 | 182 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-23 (run 17, third), the numbers in the table above: regenerated with data.tsv from the refreshed
+Snapshot of 2026-12-24 (run 18), the numbers in the table above: coverage.py now reads research/data-windows.json and every shard it lists, not only research/data-windows/*.json, so windows in other packets' registry files (for example the assets `RE-004-node115-m-assets-b/candidates.json` Location windows and the bridge candidates) count; with the 10 Location windows of [RE-006-i3915-orderbook-foreign-locations](../RE-006-i3915-orderbook-foreign-locations/README.md) every `Location` address is covered. Earlier snapshot of 2026-12-23 (run 17, third; locations 152, pointer tables 202, vtables 281, constants 887): regenerated with data.tsv from the refreshed
 inventory (2,418 addresses; covering window components as printed in [coverage.log](coverage.log)).
 Earlier snapshot of 2026-12-23 (run 17, second; 2,393 addresses, vtables 285 of 336): 26 more vtables are covered, the market
 `Px` / `Sz` / `&Px` Debug vtables of RE-006-i3915-orderbook-expected-vtables registered under assets (assets 11 -> 37);

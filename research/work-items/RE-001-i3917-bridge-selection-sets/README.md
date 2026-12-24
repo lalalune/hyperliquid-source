@@ -7,9 +7,9 @@ attributed there; the two address sets below have other callers. Linux x86-64 no
 
 ## Result
 
-Twenty-six complete #115 FDEs, 10,123 bytes, match nine probe programs outside 199 bound operands (eleven, 3,429 bytes,
+Twenty-eight complete #115 FDEs, 11,281 bytes, match nine probe programs outside 222 bound operands (eleven, 3,429 bytes,
 until 2026-12-18; the two `refs` collects were added then, the three firewall address collects, five order-id
-collects and one more address collect on 2026-12-19, and three collects of the `pairl` library and the `acopy` collect on 2026-12-22, see below). In the first program,
+collects and one more address collect on 2026-12-19, and three collects of the `pairl` library and the `acopy` collect on 2026-12-22, and the two account-deficit functions of `pairl` on 2026-12-24, see below). In the first program,
 `sets`, two compiled bodies equal nine of them, 2,579 bytes, outside their relocation operands: eight copies of
 `BTreeSet<Key>::from_iter` (244 bytes each, one per source iterator) and the insertion sort they share at 0x53e8770
 (627 bytes). No function is raw-equal: 59 operands are bound one by one in `records.json`, including the three jump
@@ -167,6 +167,29 @@ without the rust-src component writes it; `share-generics.sh` gives `acopy` the 
 Not matched: 0x5347470 (994 bytes), the same collect in the `addrs2` unit (two-argument insertion sort 0x53e5830, bulk
 push 0x4ca9730). With a second caller in `addrs2` at 3 codegen units the probe has the same instructions in a different
 block order; this scratch build is not part of the packet.
+
+## Account deficits (added 2026-12-24)
+
+`pairl::deficit_set` collects `L1Map<User, Vec<Deficit>>::into_iter().flat_map(|(_, v)| v)` into a
+`BTreeSet<Deficit>`, where `Deficit` is `{ user: [u8; 20], asset: Option<u64>, amount: i64 }` with derived order and
+`L1Map` is the two-arm map (`VecDeque<(K, V)>` or `BTreeMap<K, V>`) of `src/node115-risk-margin-table-serde`. In the
+profile build of `pairb` (16 codegen units) two of its functions equal #115:
+
+* `BTreeSet<Deficit>::from_iter` equals 0x451e9b0, 300 bytes, outside 8 operands (268 bytes equal): the 136-byte
+  iterator is copied in with `memcpy`, `Vec::from_iter` is 0x3dad900, the insertion sort is inlined and calls
+  `insert_tail` 0x4363500 (registered by another packet), `driftsort_main` 0x3701fd0 is reached through the GOT and the
+  bulk build is 0x38ffff0.
+* `Vec<Deficit>::from_iter` (the nested, non-trusted-length path) equals 0x3dad900, 858 bytes, outside 15 operands
+  (798 bytes equal). `FlatMap::next` 0x3d66a60 and its drop glue 0x3d8d720 are calls bound by address.
+
+Observations: the only caller of 0x451e9b0 is 0x4479c70, in the assets account selector 0x4479a20 (RE-004-account-selector-115).
+It builds the 136-byte iterator from the return of 0x3c6df60, which is registered as the `L1Map<User, Vec<Deficit>>` deficit
+scan: one owning map iterator (72 bytes) and two absent inner `vec::IntoIter`s. The comparator in 0x4363500 orders by
+`memcmp` of the 20 bytes at +0x18, then the `Option<u64>` at +0/+8, then the signed word at +0x10. Both windows are
+registered as `assets` with dependency `rust-alloc`.
+
+Not matched: the probe's `FlatMap::next` is 1,306 bytes, and 0x3d66a60 is 886. That function is not part of this packet.
+The names `Deficit`, `user`, `asset` and `amount` are inferred. Only the layout and the order of comparison are observed.
 
 ## What decided the shapes
 

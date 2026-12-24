@@ -1,0 +1,13 @@
+$ build.sh OUT
+$ packet.py --rebuild
+rebuild: all 1 distinct compiled bodies reproduced
+$ packet.py --check
+    2 functions    890 bytes  book user state written through its wire form, map with keys b, r, U, u; serde_json 1.0.154 PrettyFormatter into &mut Vec<u8> (layout stand-in types), perp copy
+    2 functions    890 bytes  book user state written through its wire form, map with keys b, r, U, u; serde_json 1.0.154 PrettyFormatter into &mut Vec<u8> (layout stand-in types), spot copy
+check: 4 functions, 1780 bytes, 1511 raw-equal, 0 differences outside 76 relocation fields
+operands: {'registered': 30, 'equal': 46} ; controls: 92 one-bit changes and 4 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ controls.sh SCRATCH
+as_is: 445 bytes
+no_raw_value: 372 bytes
+clone_ignores_self: 442 bytes

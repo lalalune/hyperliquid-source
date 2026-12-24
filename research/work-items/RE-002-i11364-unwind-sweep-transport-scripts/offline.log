@@ -1,0 +1,49 @@
+# Raw log. OUT is a scratch directory (UNWIND_SWEEP_WORK); the --scripts line ran detached with CARGO_BUILD_JOBS=2 and its log follows it.
+$ git rev-parse --short HEAD
+f0f08db722
+$ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py   (before: this packet results.tsv absent)
+(True, False, 'equal', False) 26
+(True, False, 'equal', True) 49
+(True, False, 'none', False) 8
+(True, False, 'none', True) 66
+(True, False, 'padding', True) 5
+(True, True, 'equal', False) 28
+(True, True, 'equal', True) 27
+(True, True, 'none', False) 9
+(True, True, 'none', True) 22
+$ CARGO_BUILD_JOBS=2 UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport-scripts/verify.py --scripts --report
+RE-001-node115-residual-stream-channels 354 objects {"name": "research/work-items/RE-001-node115-residual-stream-channels", "functions": 6005, "bound": 157, "new_windows": 60, "new_equal": 60, "seconds": 119, "note": "build.sh ok"}
+RE-012-node115-channel-forwarder-workers 578 objects {"name": "research/work-items/RE-012-node115-channel-forwarder-workers", "functions": 13556, "bound": 114, "new_windows": 51, "new_equal": 51, "seconds": 141, "note": "build.sh ok"}
+REPORT: {
+ "open.equal": {
+  "windows": 19,
+  "fde_bytes": 1024,
+  "lsda_bytes": 867,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py   (after)
+(True, False, 'equal', False) 26
+(True, False, 'equal', True) 68
+(True, False, 'none', False) 8
+(True, False, 'none', True) 47
+(True, False, 'padding', True) 5
+(True, True, 'equal', False) 28
+(True, True, 'equal', True) 27
+(True, True, 'none', False) 9
+(True, True, 'none', True) 22
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport-scripts/verify.py
+19 windows rechecked against #115 (0 no longer registered transport)
+{
+ "open.equal": {
+  "windows": 19,
+  "fde_bytes": 1024,
+  "lsda_bytes": 867,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
