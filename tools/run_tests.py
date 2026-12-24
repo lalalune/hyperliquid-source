@@ -274,25 +274,6 @@ def test_command(python, start, path):
             and not any(is_testcase_base(base) for base in node.bases)
             and has_test_methods(node)
             for node in classes)
-        load_tests = any(
-            (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-             and node.name == 'load_tests')
-            or (isinstance(node, ast.ImportFrom)
-                and any((alias.asname or alias.name) == 'load_tests'
-                        for alias in node.names))
-            or (isinstance(node, (ast.Assign, ast.AnnAssign))
-                and 'load_tests' in _assigned_names(node))
-            for node in nodes)
-        script = any(isinstance(node, ast.If) and _main_guard(node.test)
-                     for node in nodes)
-        if load_tests and not (functions or pytest_classes or plain_classes
-                               or script):
-            # Discovery imports the module, so top-level asserts/checks
-            # still run, and unittest honours the load_tests hook. The
-            # script route below would execute only those checks and
-            # silently omit the suite load_tests returns.
-            return [*python, '-m', 'unittest', 'discover', '-s', str(start),
-                    '-p', candidate.name, '-v']
         if functions or pytest_classes or plain_classes:
             return [*python, '-m', 'pytest', '-q',
                 *(['-o', 'python_classes=*'] if plain_classes else []),
@@ -310,6 +291,8 @@ def test_command(python, start, path):
                          and node.value.func.value.id == 'sys'
                          and node.value.func.attr == 'exit')))
             for node in nodes)
+        script = any(isinstance(node, ast.If) and _main_guard(node.test)
+                     for node in nodes)
         if not methods and (script or any(isinstance(node, ast.Assert)
                                           for node in nodes)
                             or (module_checks and not unittest_classes)):
