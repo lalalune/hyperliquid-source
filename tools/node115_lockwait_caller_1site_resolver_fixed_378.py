@@ -80,8 +80,9 @@ _MNEMONIC_RE = re.compile(r"[a-z][a-z0-9]*\Z")
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
     r"([a-z][a-z0-9]*)(?: +(\S(?:.*\S)?))?\Z")
-_CONT_RE = re.compile(r" *([0-9a-f]+):\t[0-9a-f]{2}(?: [0-9a-f]{2})* \Z")
-_LABEL_RE = re.compile(r"[0-9a-f]+ <.+>:\Z")
+_CONT_RE = re.compile(
+    r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) \Z")
+_LABEL_RE = re.compile(r"([0-9a-f]+) <.+>:\Z")
 _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
 _NO_DST = frozenset((
     "cmp", "cmpb", "cmpl", "cmpq", "test", "call", "jmp", "je", "jne",
@@ -433,24 +434,65 @@ def strict_lines(text):
     _text(text, "objdump text")
     out = []
     last_addr = 0
-    for line in text.split("\n"):
+    prev_end = None
+    prev_full = False
+    banner = 0
+    label_addr = None
+    lines = text.split("\n")
+    if lines and not lines[-1]:
+        lines.pop()
+    for line in lines:
         if not line:
+            if out:
+                raise ValueError(
+                    "objdump blank line after first instruction")
             continue
-        if line.endswith(":     file format elf64-x86-64") \
-                or re.match(r"Disassembly of section \S+:\Z", line) \
-                or _LABEL_RE.match(line):
-            continue
+        if not out:
+            if banner == 0 and line.endswith(
+                    ":     file format elf64-x86-64"):
+                banner = 1
+                continue
+            if banner <= 1 and re.match(
+                    r"Disassembly of section \S+:\Z", line):
+                banner = 2
+                continue
+            if banner <= 2:
+                label = _LABEL_RE.match(line)
+                if label:
+                    banner = 3
+                    label_addr = int(label.group(1), 16)
+                    continue
         cont = _CONT_RE.match(line)
         if cont:
+            if len(cont.group(1)) > 1 \
+                    and cont.group(1).startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
             addr = _va(int(cont.group(1), 16), "continuation address")
-            if addr <= last_addr:
-                raise ValueError("objdump addresses are not increasing")
+            size = len(cont.group(2).split(" "))
+            if not prev_full or addr != prev_end or size > 7:
+                raise ValueError(
+                    "objdump continuation line does not continue "
+                    "the preceding instruction: %r" % line)
             last_addr = addr
+            prev_end = addr + size
+            prev_full = size == 7
             continue
         addr, _mnemonic, _operands = _insn_line(line)
+        if not out and label_addr is not None and addr != label_addr:
+            raise ValueError(
+                "objdump label address %#x does not match "
+                "first instruction %#x" % (label_addr, addr))
         if addr <= last_addr:
             raise ValueError("objdump addresses are not increasing")
+        if prev_end is not None and addr < prev_end:
+            raise ValueError(
+                "objdump address inside preceding instruction: "
+                "%#x before %#x" % (addr, prev_end))
         last_addr = addr
+        size = len(line.split("\t")[1].split())
+        prev_end = addr + size
+        prev_full = size == 7
         out.append(line)
     return out
 
@@ -1147,7 +1189,15 @@ def main(argv=()):
           hexb == node[toff(START):toff(END)])
     objdump = _decode_text(read(os.path.join(
         PACKET, NAME + ".objdump.txt")), "objdump exhibit")
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines 187", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for f in FAILURES:
+            print(" - " + f)
+        return 1
     check("strict lines 187", len(lines) == 187, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
