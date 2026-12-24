@@ -36,6 +36,15 @@ Both functions take a state, a pointer to 20 bytes, a `u64` amount and a token n
 - Only the event's tag, the two fields and the enum size (0xb0 B) are modelled. The other variants are placeholders with no claimed meaning.
 - The boundary for `0x421dc00` may panic. Without that the compiler drops one cleanup path and the body is 531 B.
 
+## Unwind records, 2026-12-24
+
+Observation, last section of offline.log: with the harness linked, tools/unwind_compare_115.py reports the .eh_frame
+FDE, CIE, personality and LSDA of both functions as equal to node 115. Before this change the LSDA call-site table lacked
+two entries with no landing pad: start 0x0 length 0x94, and start 0xa8 length 0xf3. In node 115 they cover the calls through GOT slot
+0x64e5050 at +0x32 and the event sink at +0x162. The harness stubs token_name and Sink::send only called
+black_box, so rustc inferred them nounwind and dropped the entries. Each stub now has a panic path behind black_box of false.
+Inference: the real callees can unwind. The code bodies are unchanged: census.py --verify --rebuild reproduces bodies.bin.
+
 ## Limitations
 
 Relocation targets are not placed: calls, GOT slots, strings, constants and `Location` pointers are masked. The panic location was read separately from the target. Nothing here was executed from the captured binary.

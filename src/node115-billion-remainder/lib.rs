@@ -39,8 +39,44 @@ pub fn wait_deadline(sec: u64, usec: u64, interval_ns: u64) -> Option<(u64, u64)
         return None;
     }
     let now = timeval_ns(sec, usec);
-    let end = now.wrapping_add(interval_ns.max(100_000_000));
+    let end = now.wrapping_add(interval_ns.max(MIN_WAIT_NS));
     Some((seconds(end), remainder(end)))
+}
+
+const MIN_WAIT_NS: u64 = 100_000_000;
+
+/// Logical effects of the two wait selections. The stored flag is independent
+/// of whether the condition variable actually receives a deadline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WaitPlan {
+    /// Word stored at +0xb0.
+    pub wake_ns: u64,
+    /// Byte stored at +0xac, true if the stored word is all ones.
+    pub wake_is_max: bool,
+    /// Absolute (seconds, nanoseconds) passed only to a timed wait.
+    pub deadline: Option<(u64, u64)>,
+}
+
+/// Projects 0x6368080 and 0x63686c8. The wall sample uses microseconds.
+/// Only a finite request consumes the separate clock-id-6 sample, whose
+/// fractional word is already in nanoseconds. No system calls are made.
+#[must_use]
+pub fn wait_plan(wall: (u64, u64), clock6: (u64, u64), interval_ns: u64) -> WaitPlan {
+    let deadline = wait_deadline(wall.0, wall.1, interval_ns);
+    let wake_ns = if deadline.is_some() {
+        clock6
+            .0
+            .wrapping_mul(DIVISOR)
+            .wrapping_add(clock6.1)
+            .wrapping_add(interval_ns.max(MIN_WAIT_NS))
+    } else {
+        u64::MAX
+    };
+    WaitPlan {
+        wake_ns,
+        wake_is_max: wake_ns == u64::MAX,
+        deadline,
+    }
 }
 
 fn timeval_ns(sec: u64, usec: u64) -> u64 {
@@ -61,7 +97,30 @@ pub fn wait_total_ns(total: u64, before: (u64, u64), after: (u64, u64)) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{remainder, wait_deadline, wait_total_ns};
+    use super::{remainder, wait_deadline, wait_plan, wait_total_ns};
+
+    #[test]
+    fn stored_sentinel_does_not_cancel_a_timed_wait() {
+        let timed = wait_plan((5, 100), (0, 1), u64::MAX - 1);
+        assert!(timed.wake_is_max);
+        assert_eq!(timed.wake_ns, u64::MAX);
+        assert_eq!(timed.deadline, Some((5, 99_998)));
+        let untimed = wait_plan((5, 100), (0, 1), u64::MAX);
+        assert_eq!(untimed.wake_ns, timed.wake_ns);
+        assert!(untimed.wake_is_max);
+        assert_eq!(untimed.deadline, None);
+    }
+
+    #[test]
+    fn clock6_has_nanosecond_precision_and_wraps() {
+        let plan = wait_plan((7, 950_000), (2, 7), 0);
+        assert_eq!(plan.deadline, Some((8, 50_000_000)));
+        assert_eq!(plan.wake_ns, 2_100_000_007);
+        assert!(!plan.wake_is_max);
+        let wrapped = wait_plan((0, 0), (0, 2), u64::MAX - 1);
+        assert_eq!(wrapped.wake_ns, 0);
+        assert!(!wrapped.wake_is_max);
+    }
 
     #[test]
     fn elapsed_only_advances_on_unsigned_increase() {

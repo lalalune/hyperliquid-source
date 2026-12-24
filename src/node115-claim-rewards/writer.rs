@@ -80,3 +80,46 @@ impl<B> WriterSlot<B> {
         })
     }
 }
+
+fn destination(prefix: &str, day: u32, hour: Option<u8>) -> super::alloc::string::String {
+    use super::alloc::format;
+    // Remove just the two calendar separators, preserving a signed year.
+    let mut date = format!("{}", super::LedgerDate(day as i32));
+    date.remove(date.len() - 3);
+    date.remove(date.len() - 5);
+    match hour {
+        None => format!("{prefix}/{date}"),
+        Some(h) => format!("{prefix}/hourly/{date}/{h}"),
+    }
+}
+
+impl<B> ImmediateWriter<B> {
+    /// Deliver an immediate claim to an enabled rolling writer. The sample
+    /// selects the destination while the event carries its own ledger time.
+    /// The caller supplies backend operations. No filesystem access here.
+    pub fn write_rolling(
+        &mut self,
+        prefix: &str,
+        now: [u8; 12],
+        event: &ClaimEvent,
+        open: impl FnOnce(&str) -> B,
+        submit: impl FnOnce(&mut Option<WriterSlot<B>>, [u8; 12], &[u8]),
+        global_enabled: impl FnOnce() -> bool,
+        post: impl FnOnce(&mut B),
+    ) -> bool {
+        self.write(
+            now,
+            event,
+            |writer, sample| {
+                writer
+                    .slot
+                    .as_ref()?
+                    .rotation(sample, |day, hour| open(&destination(prefix, day, hour)))
+            },
+            ClaimEvent::encode_state_ledger,
+            submit,
+            global_enabled,
+            post,
+        )
+    }
+}

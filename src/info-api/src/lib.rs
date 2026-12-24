@@ -27,6 +27,7 @@ pub mod service;
 // RE-012-i3921-info-api-rebuild-subaccount-reader; keep its text unchanged.
 #[allow(clippy::type_complexity)]
 pub mod subaccounts;
+pub mod user_role;
 
 pub use global_constants;
 pub use node115_json_error_position;
