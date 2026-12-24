@@ -274,5 +274,47 @@ class Surrogate1145Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             tool.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+
+class XMachineStepTests(unittest.TestCase):
+    def step(self, form, regs=None, xmm=None, cf=False):
+        m = tool.XMachine.__new__(tool.XMachine)
+        m.regs, m.xmm, m.seen, m.cf = [0] * 16, [0] * 16, set(), cf
+        for i, v in (regs or {}).items():
+            m.regs[i] = v
+        for i, v in (xmm or {}).items():
+            m.xmm[i] = v
+        m.fetch = lambda va: form
+        m.step(0x1000)
+        return m
+
+    def form(self, op, reg=0, rm=("r", 0), imm=0):
+        return {"op": op, "size": 64, "len": 4, "reg": reg, "rm": rm, "imm": imm, "rex": 8}
+
+    def test_punpckhqdq_takes_high_qwords(self):
+        # 66 0f 6c is PUNPCKHQDQ; the low-qword form is 66 0f 6d.
+        m = self.step(self.form(0x0f6c, reg=1, rm=("r", 2)),
+                      xmm={1: 0x1111111111111111_2222222222222222,
+                           2: 0x3333333333333333_4444444444444444})
+        self.assertEqual(m.xmm[1], 0x3333333333333333_1111111111111111)
+
+    def test_shld_shrd_cf_is_last_bit_shifted_out(self):
+        # shld rax, rcx, 1 with rax's top bit set: CF=1 (was forced False).
+        m = self.step(self.form(0x0fa4, reg=1, rm=("r", 0), imm=1),
+                      regs={0: 0x8000000000000000, 1: 0})
+        self.assertTrue(m.cf)
+        # shrd rax, rcx, 4: CF is original bit 3.
+        m = self.step(self.form(0x0fac, reg=1, rm=("r", 0), imm=4),
+                      regs={0: 0b1000, 1: 0})
+        self.assertTrue(m.cf)
+        m = self.step(self.form(0x0fac, reg=1, rm=("r", 0), imm=4),
+                      regs={0: 0b0111, 1: 0}, cf=True)
+        self.assertFalse(m.cf)
+        # shrd by CL (0f ad) follows the same CF rule.
+        m = self.step(self.form(0x0fad, reg=2, rm=("r", 0)),
+                      regs={0: 1, 1: 1, 2: 0})
+        self.assertTrue(m.cf)
+
+
 if __name__ == "__main__":
     unittest.main()
