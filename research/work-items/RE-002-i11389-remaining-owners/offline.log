@@ -1,0 +1,43 @@
+$ git rev-parse --short=10 HEAD
+7989384408
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+$ sha256sum remaining.tsv
+c13d578d44ad7cb640902cb44dd51152303e2bfaddd4600620262b02a92107a0  remaining.tsv
+$ python3 -B owners.py --check
+owners.tsv reproduces (caller_owners column is registry-dependent and not compared)
+address-taken-only 29 functions 57738 bytes
+callers-only 225 functions 293815 bytes
+crate-location 234 functions 634452 bytes
+first-party-location 54 functions 162030 bytes
+mixed-location 8 functions 37781 bytes
+total 550 functions 1185816 bytes
+$ first-party Location files (first-party-location rows; one count per function and file)
+19 l1/src/qtys/mod.rs
+9 l1/src/dex_registry/clearinghouses.rs
+7 l1/src/spot_meta.rs
+7 base/src/l1_map/entry.rs
+7 l1/src/qtys/impl_wei.rs
+5 l1/src/exchange/exchange.rs
+4 node/src/node.rs
+4 l1/src/perp_meta.rs
+3 l1/src/bole/user_state.rs
+3 l1/src/abci/engine.rs
+1 node/src/consensus/server.rs
+1 base/src/file_mod_time_tracker.rs
+1 node/src/startup.rs
+1 l1/src/clearinghouse/oracle/oracle.rs
+1 node/src/abci_stream.rs
+$ crate-location rows by crate set (bytes functions crates)
+258947 60 serde_json
+113814 58 rmp-serde
+26275 2 h2
+18818 1 futures-util,http-0.2.12,tokio
+18122 13 serde_core
+18099 1 revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-interpreter,revm-state
+15495 7 tokio
+15139 1 hyper,tokio
+13581 3 futures-util,tokio
+13152 15 rayon
+11164 1 revm-context,revm-context-interface,revm-handler,revm-inspector
+10486 6 serde
