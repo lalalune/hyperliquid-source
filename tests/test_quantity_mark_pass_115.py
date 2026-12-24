@@ -359,5 +359,61 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+def _pinned_constants_refused_1315():
+    # SATURATE/LIMIT rebound saturated mark quantities, TABLE/BIAS
+    # rebound respaced scales, HYPE/PURR rebound changed token
+    # exemptions, subject/slot addresses rebound attested other bodies
+    # and panic sites, M64/MIN rebound moved word bounds; any name
+    # deleted crashed raw or passed unchecked.
+    import quantity_mark_pass_115 as mod
+    names = ('ENTRY', 'SINK', 'INSERT', 'GUARD', 'BTREE', 'RINGS',
+             'KERNEL', 'DROP_TMP', 'DROP_ERR', 'DRAIN', 'SLOT_DEALLOC',
+             'SLOT_FIND', 'SLOT_ROUND', 'SLOT_UNWRAP', 'SLOT_ASSERT',
+             'SLOT_ADD', 'SLOT_MUL', 'SLOT_INDEX', 'SLOTS', 'PANIC_NAMES',
+             'MIN', 'M64', 'STRIDE', 'USED', 'BIG_USED', 'OUT_UNTOUCHED',
+             'HYPE', 'PURR', 'TABLE', 'SATURATE', 'LIMIT', 'BIAS', 'REACH',
+             'FIELD_ROWS', 'PATCHES', 'MUTANTS', 'EQUIVALENT_NOTES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.u64_cast(7.0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SLOTS = ()
+        try:
+            refused()
+        finally:
+            mod.SLOTS = saved['SLOTS']
+        del mod.SATURATE
+        try:
+            refused()
+        finally:
+            mod.SATURATE = saved['SATURATE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.u64_cast(7.0) == 7
+    assert mod.round_away(2.5) == 3.0
+    assert mod.round_away(-0.5) == -1.0
+    assert mod.mark_count(5, 0.5, ())[1] == 3
+    assert mod.mark_count(1 << 62, 1.0, ())[1] == 1 << 62
+    assert mod.HYPE == b'HYPE' and mod.PURR == b'PURR'
+    assert mod.TABLE[2] == 100.0
+
+
+class PinnedConstantsRefused1315(unittest.TestCase):
+    def test_pinned_constants_refused_1315(self):
+        _pinned_constants_refused_1315()
+
 if __name__ == "__main__":
     unittest.main()
