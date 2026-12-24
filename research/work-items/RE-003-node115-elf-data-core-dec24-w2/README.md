@@ -11,10 +11,10 @@
 
 ## Result
 
-5,431 FDEs in 4,447 windows, 391,272 bytes; 135,520 bytes belong to first-party functions.
+5,424 FDEs in 4,440 windows, 390,996 bytes; 135,244 bytes belong to first-party functions.
 3,022 of the functions have an exception table.
 
-**55,536 of these bytes are computed link fields, not compiled content**; 335,736 are compiled. The windows have
+**55,480 of these bytes are computed link fields, not compiled content**; 335,516 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -49,7 +49,7 @@
 | `RE-001-node115-l1map-hinted-rows/harness` (29) | 37 | 3,108 |
 | `RE-002-node115-contract-address-overlay-reader/harness` (30) | 5 | 300 |
 | `RE-001-i3928-heartbeat-jailing-config-decode/harness` (31) | 3 | 172 |
-| `RE-007-node115-serde-field-visitors-2/harness` (32) | 25 | 500 |
+| `RE-007-node115-serde-field-visitors-2/harness` (32) | 22 | 440 |
 | `RE-002-node115-deps-wave-tasks` (33) | 36 | 2,020 |
 | `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` (34) | 15 | 1,260 |
 | `RE-008-node115-serde-json-newtype-variant/harness` (35) | 69 | 5,040 |
@@ -58,7 +58,7 @@
 | `RE-005-i3912-indexmap-clones/harness` (39) | 91 | 7,408 |
 | `RE-001-node115-alloc-l1map-set-clone-subtree/probe` (40) | 38 | 2,716 |
 | `RE-002-node115-vendored-p05-content-rows` (41) | 33 | 2,328 |
-| `RE-002-node115-trading-state-encoders/harness` (42) | 1,174 | 79,012 |
+| `RE-002-node115-trading-state-encoders/harness` (42) | 1,170 | 78,796 |
 | `RE-002-node115-vendored-p20-rmp-containers` (43) | 47 | 4,124 |
 | `RE-001-node115-state-type-drop-glue/harness` (44) | 57 | 4,316 |
 | `RE-015-node115-info-api-identity-batch-11/harness` (45) | 12 | 660 |
