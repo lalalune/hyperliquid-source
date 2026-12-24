@@ -255,19 +255,22 @@ class Histogram:
         # cumulative mod 2**64, stop when cumulative >= rank (jae
         # 0x606b2fd), interpolate (empty bucket -> float(lo)), and
         # clamp to [min, max].
-        rank = p / 100.0 * self.count
+        rank = (float(p) / 100.0) * float(self.count)
         seen = 0
         for i, c in enumerate(self.buckets):
             prev = seen
             seen = (seen + c) & _MASK64
-            if seen >= rank:
+            # 0x606b2a4..0x606b2ad / 0x606b2ee..0x606b2fb: cvtsi2sd then
+            # comisd compares (double)cumulative against threshold, not
+            # exact integer seen against float rank.
+            if float(seen) >= rank:
                 lo = 0 if i == 0 else BOUNDARIES[i - 1]
                 hi = BOUNDARIES[i]
                 if c == 0:
                     value = float(lo)
                 else:
-                    frac = (rank - prev) / c
-                    value = lo + frac * (hi - lo)
+                    frac = (rank - float(prev)) / float(c)
+                    value = float(lo) + frac * float(hi - lo)
                 return min(max(value, float(self.min)),
                            float(self.max))
         return float(self.max)
