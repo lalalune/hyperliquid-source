@@ -67,6 +67,30 @@ class SpecError(ValueError):
     """The ':' suffix is not a usable block size (empty / non-numeric)."""
 
 
+def _pinned(name, expected):
+    # DEFAULT_BLOCK_SIZE is the colon-less spec's block size, MASK64 the
+    # qword width the suffix wraps at, and GROUP_NAME/GROUP_MAP/GROUP_BA
+    # SE_OFFSET/OBJECT_SIZE/VTABLE/MAP_ENTRIES the recorded factory
+    # layout: rebound or deleted, another default or layout passed as
+    # the recorded cipher.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('DEFAULT_BLOCK_SIZE', 0x20)
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('GROUP_NAME', 'ROT13BlockCipherOptions')
+    _pinned('GROUP_MAP', 0x65052c0)
+    _pinned('GROUP_BASE_OFFSET', 0x20)
+    _pinned('OBJECT_SIZE', 0x28)
+    _pinned('VTABLE', 0x64cfea0)
+    _pinned('MAP_ENTRIES', {'block_size': {'type': 22,
+                        'verification': 1,
+                        'flags': 1024,
+                        'offset': 0}})
+
 def parse_block_size(spec: str) -> int:
     """Return the block size N for a factory spec string.
 
@@ -75,6 +99,7 @@ def parse_block_size(spec: str) -> int:
     # Exact str only: a str subclass can override find() to hide
     # the colon (defaulting N to 32) or spell a different suffix
     # through slicing than the spec it holds.
+    _pinned_constants()
     if type(spec) is not str:
         # Static refusal: %r on the rejected spec invoked its
         # __repr__, so a raising repr replaced this SpecError
@@ -173,6 +198,7 @@ def create_cipher(spec: str, out_slot):
     via its vtable slot 1 first (modelled as dropping the reference).
     Returns the new cipher.
     """
+    _pinned_constants()
     cipher = Rot13BlockCipher(parse_block_size(spec))
     # Exact list only: a list subclass can drop the replace
     # through __setitem__, leaving the old cipher in the slot
