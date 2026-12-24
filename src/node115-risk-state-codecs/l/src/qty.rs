@@ -9,33 +9,12 @@ use std::fmt;
 use std::num::NonZeroU64;
 
 const SUFFIX: &str = "";
-
-// A bare signed integer in a snapshot is the native encoding for the
-// signed quantities (Ntli/Szi), so visit_i64 must admit negative values
-// for them while still rejecting negatives for the unsigned quantities
-// and Px. Routing every type through u64 first dropped every negative
-// signed quantity on restore, even though the seq form accepted it.
-trait FromVisitedI64: Sized {
-    fn from_visited_i64(value: i64) -> Option<Self>;
-}
-impl FromVisitedI64 for i64 {
-    fn from_visited_i64(value: i64) -> Option<Self> {
-        Some(value)
-    }
-}
-impl FromVisitedI64 for u64 {
-    fn from_visited_i64(value: i64) -> Option<Self> {
-        u64::try_from(value).ok()
-    }
-}
-impl FromVisitedI64 for NonZeroU64 {
-    fn from_visited_i64(value: i64) -> Option<Self> {
-        u64::try_from(value).ok().and_then(NonZeroU64::new)
-    }
-}
-
+// `$from_i64` is the conversion of a bare signed integer. In #115 the signed
+// quantities take every i64 and the others refuse a negative one
+// (RE-008-p15-priv-qty-any-num). It is an argument and not a trait, because
+// another impl in this module would rename the functions that RE-007 compares.
 macro_rules! qty {
-    ($private:ident, $public:ident, $int:ty, $name:literal) => {
+    ($private:ident, $public:ident, $int:ty, $name:literal, $from_i64:expr) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
         pub struct $private(pub $int);
         impl<'de> Deserialize<'de> for $private {
@@ -52,7 +31,8 @@ macro_rules! qty {
                         })
                     }
                     fn visit_i64<E: de::Error>(self, v: i64) -> Result<$private, E> {
-                        <$int>::from_visited_i64(v).map($private).ok_or_else(|| {
+                        let from_i64: fn(i64) -> Option<$int> = $from_i64;
+                        from_i64(v).map($private).ok_or_else(|| {
                             E::custom(format!("invalid value {} for {} when visiting i64", v, stringify!($private)))
                         })
                     }
@@ -68,13 +48,13 @@ macro_rules! qty {
         pub struct $public(pub $private);
     };
 }
-qty!(NtliPriv, Ntli, i64, "i64");
-qty!(SziPriv, Szi, i64, "i64");
-qty!(SzPriv, Sz, u64, "u64");
-qty!(NtlPriv, Ntl, u64, "u64");
-qty!(BigNtlPriv, BigNtl, u64, "u64");
-qty!(WeiPriv, Wei, u64, "u64");
-qty!(PxPriv, Px, NonZeroU64, "NonZeroU64");
+qty!(NtliPriv, Ntli, i64, "i64", Some);
+qty!(SziPriv, Szi, i64, "i64", Some);
+qty!(SzPriv, Sz, u64, "u64", |v| u64::try_from(v).ok());
+qty!(NtlPriv, Ntl, u64, "u64", |v| u64::try_from(v).ok());
+qty!(BigNtlPriv, BigNtl, u64, "u64", |v| u64::try_from(v).ok());
+qty!(WeiPriv, Wei, u64, "u64", |v| u64::try_from(v).ok());
+qty!(PxPriv, Px, NonZeroU64, "NonZeroU64", |v| u64::try_from(v).ok().and_then(NonZeroU64::new));
 pub fn exercise(b: &[u8]) {
     de::<(Ntli, Szi)>(b);
     de::<(Sz, Ntl)>(b);
