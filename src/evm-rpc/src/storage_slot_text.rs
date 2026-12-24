@@ -20,10 +20,18 @@ fn digit(byte: u8) -> Option<u8> {
 /// Decode a string to the big-endian storage slot consumed by the read backend.
 /// A 64-digit unprefixed string is attempted as hex before decimal. Numeric
 /// prefixes accept either case; underscores do not consume digit positions.
+/// A radix-prefixed string is never the fixed hex word: at exactly 64
+/// characters `0b`/`0B` would otherwise decode as the hex bytes `0b` plus the
+/// binary digits (the sibling Quantity reader pads this case for the same
+/// reason), silently reading a different slot than the client named.
 pub fn decode_storage_slot_text(text: &str) -> Result<[u8; 32], SlotTextError> {
     let bytes = text.as_bytes();
     let fixed = bytes.strip_prefix(b"0x").unwrap_or(bytes);
-    if fixed.len() == 64 {
+    let radix_prefixed = matches!(
+        bytes.get(..2),
+        Some(b"0X" | b"0o" | b"0O" | b"0b" | b"0B")
+    );
+    if !radix_prefixed && fixed.len() == 64 {
         let mut result = [0u8; 32];
         let mut valid = true;
         for (out, pair) in result.iter_mut().zip(fixed.chunks_exact(2)) {
