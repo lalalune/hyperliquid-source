@@ -182,8 +182,23 @@ def _field(record, name):
     return record[name]
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width every pointer, key, field and running
+    # total is read at, and LEAF_ADDEND the +62 the value leaf 0x5dd3570
+    # adds: rebound or deleted, keys that differ only above the rebound
+    # width merged into one distinct key, the total wrapped at the wrong
+    # width, or every leaf summed a different addend than the binary.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('LEAF_ADDEND', 0x3e)
+
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
+    _pinned_constants()
     _exact_record(obj, "object")
     return (_u64(_field(obj, "field10")) + LEAF_ADDEND) & MASK64
 
@@ -194,6 +209,7 @@ def distinct_key_sum(head, nodes, objects):
     ``head`` is a node id in ``nodes``. Returns the total, or 0 for a
     self-loop head.
     """
+    _pinned_constants()
     if type(nodes) is not dict:
         raise ValueError("node address map must be an exact dict")
     if type(objects) is not dict:
