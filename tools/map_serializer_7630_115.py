@@ -57,11 +57,33 @@ def _text(value, name):
     return value
 
 
+def _pinned(name, expected):
+    # FLAGS_SKIP_BIT is the 0x2000 flags bit that skips an entry,
+    # TYPE_21/TYPE_22 the types admitted to block C, and
+    # SKIP/BLOCK_A/BLOCK_B/BLOCK_C/OK the outcome and status tags:
+    # rebound or deleted, another skip bit or type passed as the
+    # recorded dispatch.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('TYPE_21', 0x15)
+    _pinned('TYPE_22', 0x16)
+    _pinned('FLAGS_SKIP_BIT', 0x2000)
+    _pinned('SKIP', 'skip')
+    _pinned('BLOCK_A', 'block_a')
+    _pinned('BLOCK_B', 'block_b')
+    _pinned('BLOCK_C', 'block_c')
+    _pinned('OK', 0x0)
+
 def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
                   rec_d9_bit0, rec_d9_bit7):
     """Full dispatch including the record+0xd9 bit tests."""
     # Validate each field only on the arm that reads it, so a
     # skipped entry's unread fields stay unread.
+    _pinned_constants()
     if _dword(verification, "verification") in (4, 5):
         return SKIP, "verification in {4, 5}"
     if _dword(flags, "flags") & FLAGS_SKIP_BIT:
@@ -88,6 +110,7 @@ def emit_entry(prefix, name, value, delimiter):
     """
     # An empty value emits nothing and reads no other field, so
     # only the value itself is checked on that arm.
+    _pinned_constants()
     if _text(value, "value") == "":
         return ""
     return (_text(prefix, "prefix") + _text(name, "name") + "="
@@ -113,6 +136,7 @@ def serialize_map(entries, prefix="", delimiter="; ",
     # entry could also lie through __getitem__/get about the
     # fields dispatch reads. Refuse those shapes with ValueError
     # instead of crashing mid-serialization with TypeError.
+    _pinned_constants()
     if type(entries) not in (list, tuple):
         raise ValueError("entries must be an exact list/tuple")
     out = ""
