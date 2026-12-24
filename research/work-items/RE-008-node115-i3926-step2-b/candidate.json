@@ -4,27 +4,10 @@
     "research/work-items/RE-008-node115-i3926-step2-b/walk.hex": "1fec952f7afc74801a13c55e5b3416e61b6867310e66ced120713ab34aa43c2a"
   },
   "schema_version": 1,
-  "windows": [
-    {
-      "boundary_basis": "Whole #115 .text FDE and three callers versus complete rustc 1.95.0 STT_FUNC",
-      "comparison_mode": "extent-mismatch",
-      "component": "consensus",
-      "end": 48369903,
-      "evidence": "research/work-items/RE-008-node115-i3926-step2-b/records.json",
-      "id": "node115-consensus-ancestor-walk-2e20b00",
-      "label": "Consensus pending ancestor walk and transaction set (0x2e20b00)",
-      "relocations": null,
-      "source": {
-        "body_sha256": "eba4adb2b3774b2eac2d101f49a1fd3ac9227e74f7a4e947fba4a47e18e63dd9",
-        "encoding": "hex",
-        "length": 1517,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-i3926-step2-b/walk.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 48368384,
-      "target": "node115",
-      "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83"
-    }
-  ]
+  "superseded_by": {
+    "evidence": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+    "note": "Same id re-registered as a same-extent relocation-qualified window (1,519/1,519 placed); the 1,517-byte extent-mismatch row is retired, its walk.hex and records.json stay unchanged.",
+    "shard": "research/byte-windows/consensus-3926-dec24.json"
+  },
+  "windows": []
 }
