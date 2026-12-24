@@ -1,0 +1,43 @@
+$ python3 research/work-items/RE-012-node115-info-server-serve-poll/check.py --out $TMPDIR/sweep --register
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2ae1360 RE-012-node115-info-server-serve-poll/harness units 16: 801 B, 693 of 693 outside 27 fields equal, 698 raw; 0 of 3 panic locations equal
+fixed-byte controls passed for 1 functions
+bodies.bin 6fd2cc36f615b7bcf2d1d4e5079937eca6e768ef36064d22973bf259a7a6b7ac
+records.json fcd91ecad98b4ce154f5f5f5bf63fddd5618298cd71c487cf80bf0a850b370b0
+
+Negative control: the unchanged async fn of the source harness
+$ cargo +1.95.0 build --release --locked   (harness of RE-001-node115-info-server-bodies, unchanged: async fn serve)
+$ nm -S -C infoweb | grep serve::{{closure}} | grep -v drop_in_place
+00000000001da990 000000000000036d t infoweb::serve::{{closure}}
+$ objdump -d (normalised: displacements and addresses removed) 0x2ae1360..0x2ae1681 of #115 vs this build; diff | head -30
+5c5
+< sub rsp,0x5c8
+---
+> sub rsp,0x668
+7c7
+< movzx eax,BYTE PTR [rdi+0x278]
+---
+> movzx eax,BYTE PTR [rdi+0x298]
+13,14c13,22
+< mov BYTE PTR [rbx+0x279],0x1
+< lea rsi,[rbx+0xa0]
+---
+> mov BYTE PTR [rbx+0x299],0x1
+> lea rdi,[rsp+0x258]
+> mov edx,0xa0
+> mov rsi,rbx
+> call QWORD PTR [rip+0x]
+> lea rsi,[rbx+0xc0]
+> movups xmm0,XMMWORD PTR [rbx+0xa0]
+> movups xmm1,XMMWORD PTR [rbx+0xb0]
+> movups XMMWORD PTR [rbx+0xc0],xmm0
+> movups XMMWORD PTR [rbx+0xd0],xmm1
+58c66
+< mov BYTE PTR [rbx+0x279],0x0
+---
+> mov BYTE PTR [rbx+0x299],0x0
+59a68
+> lea rsi,[rsp+0x258]
+62d70
+< mov rsi,rbx
+diff lines: 107
