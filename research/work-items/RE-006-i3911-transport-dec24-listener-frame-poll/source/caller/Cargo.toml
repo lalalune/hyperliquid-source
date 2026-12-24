@@ -1,0 +1,15 @@
+[package]
+name = "caller"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+anyhow = "=1.0.86"
+lu = { path = "../../../../../research/work-items/RE-006-i3911-transport-dec24-frame-poll/source/lu" }
+wire = { path = "../../../../../research/work-items/RE-006-i3911-transport-dec24-frame-poll/source/wire" }
+tokio = { version = "=1.53.1", features = ["full"] }
