@@ -482,6 +482,38 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
+        // EIP-1898 object form: {"blockHash": "0x..", "requireCanonical": bool}.
+        // Alloy/reth BlockId deserializes this arm alongside the string arm, so
+        // eth_call (and the sibling state reads sharing this resolver) must
+        // accept it instead of replying -32602 to a spec-valid block selector.
+        if let JsonVal::Object(_) = param {
+            let hash_text = param
+                .get_field("blockHash")
+                .and_then(JsonVal::as_str)
+                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+            let require_canonical = match param.get_field("requireCanonical") {
+                None | Some(JsonVal::Null) => false,
+                Some(v) => v
+                    .as_bool()
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+            };
+            let BlockIdText::Hash(h) = parse_block_id_text(hash_text)
+                .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?
+            else {
+                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+            };
+            let number = self
+                .hash_to_number
+                .get(&h)
+                .copied()
+                .ok_or_else(|| RpcError::invalid_params("unknown block hash"))?;
+            if require_canonical
+                && self.blocks_by_number.get(&number).map_or(true, |b| b.hash != h)
+            {
+                return Err(RpcError::invalid_params("block is not canonical"));
+            }
+            return Ok(number);
+        }
         let Some(text) = param.as_str() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
