@@ -303,7 +303,7 @@ def test_single_threaded_flag_exact_byte():
         release_table(Table(1, [(None, c2)]), raw_zero)
         assert c2.use == 0 and c2.weak == 0
         o = Obj(array="old", log=3)
-        replace(o, 8, single_threaded=raw_zero)
+        replace(o, 9, single_threaded=raw_zero)
         assert o.log == 4
     for raw_one in (1, 257, -255):
         assert _single_threaded_flag(raw_one) is True
