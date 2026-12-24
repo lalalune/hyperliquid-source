@@ -566,10 +566,13 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # Validate, only when a protection object is present.
     # The validated length is total - width (0x5f0ea61):
     # the width-byte tail holding the resolved value is
-    # not part of the ProtectionInfo record.
+    # not part of the ProtectionInfo record. The minimum key
+    # length comes from *(*(owner+0x10)+0x28) (0x5f09b77,
+    # 0x5f09b7d), the same qword 0x5f0ea9e..0x5f0eaa6 subtracts
+    # for pair2 below: one field, "cap_offset".
     if protection is not None:
         ok, message = validate_key(
-            bytes(keybuf[:total - width]), owner.get("capacity", 0),
+            bytes(keybuf[:total - width]), owner.get("cap_offset", 0),
             protection, hash64)
         if not ok:
             events.append("validate_fail")
