@@ -1,0 +1,185 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3906,
+ "probe": "research/work-items/RE-006-i3915-pointers/probe.bin",
+ "probe_offset": 464,
+ "probe_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+ "empty_group_window": "node115-i11363-dobj-w1-450150",
+ "tables": [
+  {
+   "address": "0x63fc200",
+   "size": 32,
+   "node_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "raw_equal": true,
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4522320
+    }
+   ],
+   "foundation_referrers": 2,
+   "first_referrer": "node115-foundation-critical-builder-150c020",
+   "first_referrer_reads": [
+    {
+     "site": "0x150c13a",
+     "target_offset": 0,
+     "text": "movups xmm0, xmmword ptr [rip + 0x4ef00bf]"
+    },
+    {
+     "site": "0x150c148",
+     "target_offset": 16,
+     "text": "movups xmm1, xmmword ptr [rip + 0x4ef00c1]"
+    }
+   ]
+  },
+  {
+   "address": "0x63fdc98",
+   "size": 32,
+   "node_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "raw_equal": true,
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4522320
+    }
+   ],
+   "foundation_referrers": 1,
+   "first_referrer": "node115-i3917-foundation-lazy-lock-map-init-154d2a0",
+   "first_referrer_reads": [
+    {
+     "site": "0x154d2bc",
+     "target_offset": 0,
+     "text": "movups xmm0, xmmword ptr [rip + 0x4eb09d5]"
+    },
+    {
+     "site": "0x154d2cf",
+     "target_offset": 16,
+     "text": "movups xmm1, xmmword ptr [rip + 0x4eb09d2]"
+    }
+   ]
+  },
+  {
+   "address": "0x63ffd10",
+   "size": 32,
+   "node_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "raw_equal": true,
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4522320
+    }
+   ],
+   "foundation_referrers": 1,
+   "first_referrer": "node115-foundation-log-handle-15a6510",
+   "first_referrer_reads": [
+    {
+     "site": "0x15a6565",
+     "target_offset": 16,
+     "text": "movups xmm0, xmmword ptr [rip + 0x4e597b4]"
+    },
+    {
+     "site": "0x15a6571",
+     "target_offset": 0,
+     "text": "movups xmm0, xmmword ptr [rip + 0x4e59798]"
+    }
+   ]
+  },
+  {
+   "address": "0x644a810",
+   "size": 32,
+   "node_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "raw_equal": true,
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4522320
+    }
+   ],
+   "foundation_referrers": 83,
+   "first_referrer": "node115-alt-dupkey-w1-2b4d300",
+   "first_referrer_reads": [
+    {
+     "site": "0x2b4d34c",
+     "target_offset": 0,
+     "text": "movups xmm0, xmmword ptr [rip + 0x38fd4bd]"
+    },
+    {
+     "site": "0x2b4d358",
+     "target_offset": 16,
+     "text": "movups xmm0, xmmword ptr [rip + 0x38fd4c1]"
+    }
+   ]
+  },
+  {
+   "address": "0x648f9c8",
+   "size": 32,
+   "node_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "raw_equal": true,
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4522320
+    }
+   ],
+   "foundation_referrers": 84,
+   "first_referrer": "node115-alt-dupkey-w1-46f9e30",
+   "first_referrer_reads": [
+    {
+     "site": "0x46f9e7a",
+     "target_offset": 0,
+     "text": "movups xmm0, xmmword ptr [rip + 0x1d95b47]"
+    },
+    {
+     "site": "0x46f9e86",
+     "target_offset": 16,
+     "text": "movups xmm0, xmmword ptr [rip + 0x1d95b4b]"
+    }
+   ]
+  },
+  {
+   "address": "0x649d610",
+   "size": 32,
+   "node_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+   "raw_equal": true,
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4522320
+    }
+   ],
+   "foundation_referrers": 56,
+   "first_referrer": "node115-fx-keyed-map-4edd1e0",
+   "first_referrer_reads": [
+    {
+     "site": "0x4edd2f0",
+     "target_offset": 0,
+     "text": "movups xmm0, xmmword ptr [rip + 0x15c0319]"
+    },
+    {
+     "site": "0x4edd2fc",
+     "target_offset": 16,
+     "text": "movups xmm0, xmmword ptr [rip + 0x15c031d]"
+    }
+   ]
+  }
+ ],
+ "refused": []
+}
