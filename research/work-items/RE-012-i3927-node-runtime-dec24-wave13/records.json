@@ -1,0 +1,118 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave13",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "02b8e7c57611441938bf80c7dc0de8c91afb5b775b84971858e7a420328b2ba9",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w13-59edc50",
+   "key": "install",
+   "label": "rayon-core 1.12.1 Registry::in_worker for ThreadPool::install of a parallel map over a slice, collected into a vector (0x59edc50)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "start": 94297168,
+   "end": 94297399,
+   "compiled_symbol": "_ZN10rayon_core8registry8Registry9in_workerE",
+   "source_offset": 0,
+   "length": 231,
+   "source_body_sha256": "02b8e7c57611441938bf80c7dc0de8c91afb5b775b84971858e7a420328b2ba9",
+   "target_body_sha256": "fdbcee2c5b3207431a4ee35f799f629f500f0ea784c5e1779a1340510dbb5003",
+   "raw_equal_bytes": 200,
+   "relocation_bytes": 35,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 22,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le",
+     "width": 4
+    },
+    {
+     "offset": 118,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 172,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 185,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 198,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 213,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 221,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 19,
+     "symbol": "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VALE",
+     "destination": "fs-0x488"
+    },
+    {
+     "offset": 118,
+     "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extendE",
+     "destination": "3d9ce60"
+    },
+    {
+     "offset": 172,
+     "symbol": "anon.2",
+     "destination": "64b7070"
+    },
+    {
+     "offset": 185,
+     "symbol": "_ZN3std6thread5local17LocalKey$LT$T$GT$4withE",
+     "destination": "4f0c910"
+    },
+    {
+     "offset": 198,
+     "symbol": "_ZN10rayon_core8registry8Registry15in_worker_crossE",
+     "destination": "59e9610"
+    },
+    {
+     "offset": 213,
+     "symbol": "_ZN4core3ptr74drop_in_place$LT$alloc..vec..Vec$LT$node_runtime_dec24_wave13..Row$GT$$GT$E",
+     "destination": "452db50"
+    },
+    {
+     "offset": 221,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 227,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+  "callees": [
+    "0x41cffb0"
+  ],
+  "functions": {
+    "0x3674bc0": {
+      "end": "0x3674d9d",
+      "sha256": "b0d04afc105a51d7bbabe23b2d04602bf9c9c9901513b7170ad49d76c6ba38b6"
+    },
+    "0x37c4c80": {
+      "end": "0x37c4ea4",
+      "sha256": "66059f06dd4a2c100094946e84d4a46eb3d666b30c68d8d92a68f054fb9b0a62"
+    },
+    "0x414df50": {
+      "end": "0x414e28f",
+      "sha256": "f113737735d4d148b9c916804963740db846d208ea061ae5290020ca1ece2508"
+    },
+    "0x41b0be0": {
+      "end": "0x41b0cfe",
+      "sha256": "9f3c479bea1679633682c3a3ecbe7d09e7c5be52c7525c38c7318f4bd15c48df"
+    },
+    "0x41c29e0": {
+      "end": "0x41c2c2f",
+      "sha256": "8c73ea9a509c73fc0fa6ccb2346997d60a9b3953dca6945c74b858e3a8fecadf"
+    }
+  },
+  "list_sha256": [
+    "a3a9836528d525ead59e42389a93d398e5d57061cb893133a258f6cbb616b4c6",
+    "48558954845afe73ac372d0bad699daa95ef90c532b492107db50a8e05e02552"
+  ],
+  "mutations": [
+    {
+      "at": "0x3bea6ff",
+      "change": "0x3bea4b0: jne -> je: the test that leaves out `D`",
+      "original": 133,
+      "outcome": "changed",
+      "replacement": 132
+    },
+    {
+      "at": "0x3bea736",
+      "change": "0x3bea4b0: name byte `D` -> `E`",
+      "original": 68,
+      "outcome": "changed",
+      "replacement": 69
+    },
+    {
+      "at": "0x3bea749",
+      "change": "0x3bea4b0: jne -> je: the test that tells a tree from a ring",
+      "original": 117,
+      "outcome": "stopped: unmodelled indirect call at 0x37c4e8d",
+      "replacement": 116
+    },
+    {
+      "at": "0x3bea7cc",
+      "change": "0x3bea4b0: ja -> jbe: the test that a ring wraps",
+      "original": 119,
+      "outcome": "stopped: unmodelled indirect call at 0x1628dc9",
+      "replacement": 118
+    },
+    {
+      "at": "0x3bea7e6",
+      "change": "0x3bea4b0: lea rcx,[rcx+rcx*2] -> [rcx+rcx*4]: the 24-byte step to the ring's head",
+      "original": 73,
+      "outcome": "stopped: step limit",
+      "replacement": 137
+    },
+    {
+      "at": "0x414df6d",
+      "change": "0x414df50: jne -> je: the test of the walk's first word",
+      "original": 117,
+      "outcome": "changed",
+      "replacement": 116
+    },
+    {
+      "at": "0x41c2a1f",
+      "change": "0x41c29e0: pair header 0x92 -> 0x93",
+      "original": 146,
+      "outcome": "changed",
+      "replacement": 147
+    },
+    {
+      "at": "0x3674c30",
+      "change": "0x3674bc0: je -> jne: the test that leaves out `a`",
+      "original": 116,
+      "outcome": "changed",
+      "replacement": 117
+    },
+    {
+      "at": "0x3674c64",
+      "change": "0x3674bc0: name byte `a` -> `b`",
+      "original": 97,
+      "outcome": "changed",
+      "replacement": 98
+    },
+    {
+      "at": "0x3674c87",
+      "change": "0x3674bc0: je -> jne: the test that leaves out `c`",
+      "original": 116,
+      "outcome": "changed",
+      "replacement": 117
+    },
+    {
+      "at": "0x3674cbb",
+      "change": "0x3674bc0: name byte `c` -> `d`",
+      "original": 99,
+      "outcome": "changed",
+      "replacement": 100
+    }
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 499989,
+  "vectors": 72,
+  "vectors_sha256": "34dfcc79c74b18579b1878d8d3761dd98fa7983c85b11b0ec748cc2b0a18fd96"
+}

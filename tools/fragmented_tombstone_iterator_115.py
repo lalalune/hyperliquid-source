@@ -231,6 +231,7 @@ class FragmentedRangeTombstoneIterator:
         self.shadow_frag = self.frag
         self.shadow_seq_idx = self.seq_idx
         self.cached_key = b""
+        self._key_cache_heap = False  # +0xa8 still the inline buffer +0xb8
         self.destroyed = False
 
     # -- position helpers ------------------------------------------------
@@ -522,6 +523,10 @@ class FragmentedRangeTombstoneIterator:
         frag = self.frag_list.fragments[self.frag]
         seq = self.frag_list.seqnums[self.seq_idx]
         self.cached_key = frag.start + pack_sequence_and_type(seq, TYPE_RANGE_DELETION)
+        # 0x5eba9e0 / 0x5eba9f4 clear only the size and the first byte, so
+        # the append reuses the +0xa8 buffer: once heap, it stays heap.
+        if len(self.cached_key) > 15:
+            self._key_cache_heap = True
         self.shadow_frag = self.frag
         self.shadow_seq_idx = self.seq_idx
         return self.cached_key
@@ -565,8 +570,10 @@ class FragmentedRangeTombstoneIterator:
 
     def key_cache_is_heap(self):
         """The cached-key string is heap-allocated once it outgrows
-        the 15-byte inline buffer (libstdc++ SSO)."""
-        return len(self.cached_key) > 15
+        the 15-byte inline buffer (libstdc++ SSO). D1/D0 compare the
+        +0xa8 data pointer with the inline buffer (0x5f32a39), not the
+        current size, so a later shorter key does not undo it."""
+        return self._key_cache_heap
 
     def destroy(self, delete_self=False):
         """D1 (delete_self=False) / D0 (delete_self=True). Returns the
