@@ -450,5 +450,70 @@ class Surrogate1245Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             T.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+def _pinned_constants_refused_1145():
+    # HEADER_TERMS rebound changed the header count,
+    # ROLES/FAMILY_ROLE/BODIES/INLINE tables rebound attested other
+    # serializer bodies, FLAG_AT/VFLAG_AT rebound read presence flags at
+    # other offsets, ERR_TAG/OK_TAG/WRITER_OK rebound spelled
+    # substituted result words, model bases/sizes/mutants rebound
+    # shifted the reconstruction, SHA256 rebound moved the identity
+    # gate; any name deleted crashed raw or passed unchecked.
+    import evm_tx_rmp_structs_115 as mod
+    names = ('SHA256', 'M64', 'M128', 'M256', 'STACK_TOP', 'RETURN_MARK',
+             'SENTINEL', 'IMPORT_BASE', 'ERR_TAG', 'OK_TAG', 'WRITER_OK',
+             'FLAG_AT', 'ROLES', 'FAMILY_ROLE', 'HEADER_TERMS', 'BODIES',
+             'UNWIND_RESUME', 'SER_AT', 'ST_AT', 'ST_SIZE', 'OUT_AT',
+             'SAVED_REGS', 'SAVED', 'PER_BODY', 'FLAGS', 'MODEL_MUTANTS',
+             'INLINE_BODIES', 'INLINE_ROLES', 'INLINE_ROLE',
+             'INLINE_ROLE_OF', 'VFLAG_AT', 'VEC_AT', 'BUF_AT', 'BUF_SIZE',
+             'INLINE_FIELDS', 'INLINE_SLACK', 'INLINE_MUTANTS',
+             'SAMPLE_STEP')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.inline_header_byte(1)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.BODIES = {}
+        try:
+            refused()
+        finally:
+            mod.BODIES = saved['BODIES']
+        del mod.ST_SIZE
+        try:
+            refused()
+        finally:
+            mod.ST_SIZE = saved['ST_SIZE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.inline_header_byte(1) == 0x85
+    assert mod.inline_header_byte(0) == 0x95
+    assert mod.inline_header_byte(2) == 0xb5
+    assert mod.header_count(bytearray(mod.ST_SIZE)) == 15
+    buf = bytearray(8)
+    mod.put(buf, 0, 4, 0x12345678)
+    assert mod.u(buf, 0, 4) == 0x12345678
+    assert bytes(buf[:4]) == b'\x78\x56\x34\x12'
+    assert mod.FLAG_AT == 11 and mod.VFLAG_AT == 27
+    assert mod.WRITER_OK == 2 and mod.OK_TAG == mod.ERR_TAG | 4
+    assert mod.ROLES[0][0] == 'hdr_map'
+    assert mod.HEADER_TERMS[1] == ('u8', 636)
+
+
+class PinnedConstantsRefused1145(unittest.TestCase):
+    def test_pinned_constants_refused_1145(self):
+        _pinned_constants_refused_1145()
+
 if __name__ == "__main__":
     unittest.main()
