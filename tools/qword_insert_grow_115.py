@@ -63,12 +63,30 @@ def _exact_qword(value, name):
     return value & QWORD_MASK
 
 
+def _pinned(name, expected):
+    # MAX_ELEMENTS is the 0x0fffffffffffffff capacity ceiling helper
+    # 0x5d9ee20 caps doubling at and throws length_error on, QWORD_MASK
+    # the width sizes, elements and allocation bytes wrap at, and
+    # DWORD_MASK the width the group-append caller reads its index and
+    # refcount at: rebound or deleted, another ceiling or width passed
+    # as the recorded growth rule.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MAX_ELEMENTS', 0xfffffffffffffff)
+    _pinned('QWORD_MASK', 0xffffffffffffffff)
+    _pinned('DWORD_MASK', 0xffffffff)
+
 def new_capacity_for_size(size):
     """New element capacity for a container of `size` elements.
 
     Pure arithmetic from the native arms; usable for sizes too large
     to build as a list.
     """
+    _pinned_constants()
     if type(size) is not int:
         raise QwordInsertGrowError("size must be an exact integer")
     # Size is the qword (end - begin) >> 3 register value: read it
@@ -100,6 +118,7 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
+    _pinned_constants()
     _exact_shape(elements, list, "elements")
     if type(index) is not int:
         raise QwordInsertGrowError("index must be an exact integer")
@@ -127,6 +146,7 @@ def allocation_bytes(new_capacity_elements):
     The byte count is a qword register value, so it wraps mod
     2**64; a bool/non-integer capacity is refused.
     """
+    _pinned_constants()
     if type(new_capacity_elements) is not int:
         raise QwordInsertGrowError("capacity must be an exact integer")
     return (new_capacity_elements * 8) & QWORD_MASK
@@ -145,6 +165,7 @@ def append_group_element(groups, capacities, index, value, refcounts):
     the group had spare capacity and "grow" when the realloc-insert
     helper ran. The helper's capacity rule applies on the grow arm.
     """
+    _pinned_constants()
     _exact_shape(groups, list, "groups")
     _exact_shape(capacities, list, "capacities")
     _exact_shape(refcounts, dict, "refcounts")
