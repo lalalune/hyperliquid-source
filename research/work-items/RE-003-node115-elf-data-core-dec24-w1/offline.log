@@ -26,8 +26,15 @@ $ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7
 23 research/work-items/RE-001-node115-state-json-readers/harness (-): two equal builds, 256 objects, 17823 functions bound, 586 data ranges, 17688 bytes
 24 research/work-items/RE-008-alt-user-state-rows/harness (-): two equal builds, 51 objects, 52817 functions bound, 895 data ranges, 71893 bytes
 25 research/work-items/RE-008-alt-userdata-reader-p02/harness (-): two equal builds, 236 objects, 49162 functions bound, 33 data ranges, 7268 bytes
+26 research/work-items/RE-008-alt-pair-contexts/harness (-): two equal builds, 51 objects, 52144 functions bound, 495 data ranges, 24825 bytes
+27 research/work-items/RE-008-node115-p02-px-level-pairs/harness (-): two equal builds, 323 objects, 55015 functions bound, 995 data ranges, 45358 bytes
+28 research/work-items/RE-008-node115-container-instances/harness (-): two equal builds, 67 objects, 45807 functions bound, 691 data ranges, 35212 bytes
+29 research/work-items/RE-001-node115-l1map-hinted-rows/harness (-): two equal builds, 51 objects, 51644 functions bound, 377 data ranges, 10703 bytes
+30 research/work-items/RE-002-node115-contract-address-overlay-reader/harness (-): two equal builds, 53 objects, 21472 functions bound, 15 data ranges, 6368 bytes
+31 research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/harness (-): two equal builds, 51 objects, 51834 functions bound, 336 data ranges, 8604 bytes
+32 research/work-items/RE-007-node115-serde-field-visitors-2/harness (-): two equal builds, 1 objects, 32 functions bound, 11 data ranges, 1488 bytes
 $ verify.py --self-test --built
-4723 records, 289446 bytes, 4692 windows equal to node #115; 0 owners changed since registration
+4910 records, 325443 bytes, 4877 windows equal to node #115; 0 owners changed since registration
 control ok: jump: intact record accepted
 control ok: jump: every byte, one bit
 control ok: jump: address moved by one
@@ -84,3 +91,10 @@ harness 22: 42 records reproduced
 harness 23: 132 records reproduced
 harness 24: 0 records reproduced
 harness 25: 6 records reproduced
+harness 26: 84 records reproduced
+harness 27: 20 records reproduced
+harness 28: 14 records reproduced
+harness 29: 42 records reproduced
+harness 30: 8 records reproduced
+harness 31: 8 records reproduced
+harness 32: 11 records reproduced
