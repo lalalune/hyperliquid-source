@@ -97,9 +97,14 @@ pub struct Premium {
     pub samples: u64,
 }
 
-/// `num / den` when the sample count reaches the window and every value is finite, else 0.
+/// `num / den` when the sample count reaches a positive finite window and
+/// every value is finite, else 0. A non-positive or non-finite window is
+/// never warmed, matching `MarkAverage::value` in the reference-oracle mark
+/// computation, which carries the same numerator/denominator/window/samples.
 pub fn premium_ratio(p: &Premium) -> f64 {
-    if p.window > p.samples as f64
+    if !p.window.is_finite()
+        || p.window <= 0.0
+        || p.window > p.samples as f64
         || !p.num.is_finite()
         || !p.den.is_finite()
         || 1e-15 > p.den.abs()
