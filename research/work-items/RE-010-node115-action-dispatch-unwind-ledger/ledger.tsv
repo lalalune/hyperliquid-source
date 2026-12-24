@@ -43,6 +43,7 @@ start	end	bytes	id	status	source	open_reason
 0x25c0200	0x25c035f	351	node115-fp-action-dispatch-direct_update_isolated_margin-25c0200	equal	collect.py:RE-010-node115-margin-handlers	-
 0x25d5bb0	0x25d5d24	372	node115-fp-ad-token-spec-25d5bb0	equal	collect.py:RE-010-node115-spot-token-spec	-
 0x25e3b00	0x25e3c43	323	node115-fp-action-dispatch-asset-group-25e3b00	equal	RE-010-node115-dispatch-handler-frames	-
+0x25e3c50	0x25e4025	981	node115-fp-ad-net-child-groups-25e3c50	equal	collect.py:RE-010-node115-net-child-vault-groups	-
 0x25e4030	0x25e4254	548	node115-fp-action-dispatch-asset-group-25e4030	equal	RE-010-node115-dispatch-handler-frames	-
 0x25e4260	0x25e4484	548	node115-fp-action-dispatch-asset-group-25e4260	equal	RE-010-node115-dispatch-handler-frames	-
 0x25fa400	0x25fa482	130	node115-liquidation-drop-25fa400	padding	RE-010-node115-liquidation-drop	-
@@ -256,6 +257,7 @@ start	end	bytes	id	status	source	open_reason
 0x2d55bf0	0x2d55d2a	314	node115-reassess-central-2d55bf0	equal	collect.py:RE-010-node115-reassess-central	-
 0x2e41890	0x2e41ad9	585	node115-fp-action-dispatch-order-batch-and-vote-orders-direct-2e41890	padding	collect.py:RE-010-node115-order-batch-and-validator-vote	-
 0x3585cf0	0x3586471	1921	node115-action-dispatch-transfer-push-3585cf0	equal	RE-002-node115-unwind-comparison	-
+0x36c3030	0x36c30f0	192	node115-fp-ad-delay-selector-36c3030	equal	collect.py:RE-010-node115-dispatch-delay-selector	-
 0x36c30f0	0x36c3175	133	node115-fp-action-dispatch-classify-36c30f0	equal	RE-010-node115-dispatch-unwind	-
 0x38fff00	0x38fffeb	235	node115-action-dispatch-transfer-build-38fff00	equal	RE-002-node115-unwind-comparison	-
 0x3c48920	0x3c48b31	529	node115-fp-action-dispatch-freeze-pair-3c48920	equal	collect.py:RE-010-node115-dispatch-admission/freeze	-
@@ -270,6 +272,7 @@ start	end	bytes	id	status	source	open_reason
 0x4200d90	0x4200e89	249	node115-fp-ad-range-endpoints-4200d90	equal	RE-010-i3924-range-endpoints	-
 0x420cba0	0x420cc39	153	node115-i3917-action-dispatch-error-vec-420cba0	padding	RE-010-node115-dispatch-handler-frames	-
 0x4210fa0	0x42114d1	1329	node115-i3924-pending-guard-4210fa0	open	-	no-record
+0x421e240	0x421e4dd	669	node115-p07bfee-421e240	equal	collect.py:RE-001-node115-foundation-p07-decimal-pct	-
 0x43632b0	0x43634f7	583	node115-action-dispatch-transfer-insert-43632b0	equal	collect.py:RE-010-node115-selection-collectors	-
 0x43be790	0x43bebf7	1127	node115-xcopy-43be790	equal	collect.py:RE-010-node115-evm-action-product	-
 0x44b6f90	0x44b7012	130	node115-i3912-agent-name-trim-44b6f90	equal	collect.py:RE-010-i3912-agent-name-trim	-
