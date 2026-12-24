@@ -1,4 +1,4 @@
-# RE-011 #3917: unwind and exception records of 216 bridge windows against compiled objects
+# RE-011 #3917: unwind and exception records of 376 bridge windows against compiled objects (375 equal)
 
 - Component: bridge. Issue: #3917 (non-code records of the bridge windows: unwind and exception tables).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -13,7 +13,10 @@ RE-008-alt-bridge-records (four profiles), RE-010-i3917-bridge2-third-reader (un
 (units12), RE-010-i3917-bridge2-json-reader (units12, feature `second`), RE-010-i3917-block-event-drain,
 RE-010-i3917-bridge-event-writer, RE-002-node115-state-sequence-writers (exchange 3, exchange 10, state 6),
 RE-009-node115-cid-registry-dedup-bulk-push, RE-002-node115-contract-address-overlay-reader and -json (first run) and
-RE-002-node115-elf-json-struct-readers (first and second). For every `STT_FUNC` symbol of an object, each registered bridge node115 window of the
+RE-002-node115-elf-json-struct-readers (first and second), plus 34 packets whose own `verify.py` builds the objects: their
+recipe is [keep.py](keep.py), which runs that script unchanged but keeps its temporary build directories and copies the `.o`
+files out (98 bridge packets with a `verify.py` were run that way; the 34 listed last in objects.json are those whose objects
+pair with a window not paired before). For every `STT_FUNC` symbol of an object, each registered bridge node115 window of the
 same length whose bytes are equal outside the relocation fields of that symbol is paired with it, and the CIE, the CFA
 instructions of the FDE and the call-site table of the exception table are compared with the #115 records found through
 `.eh_frame`. Pointer values (personality, LSDA, type table entries) are not compared.
@@ -25,27 +28,33 @@ for the same start (`re002_bulk`, `null` where that packet has no row).
 
 | | Windows | Bytes | Exception tables | Call sites | Equal |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| all pairs | 216 | 260,064 | 103 | 1,144 | 216 of 216 |
-| not reported by RE-002-node115-unwind-comparison | 49 | 155,294 | 44 | 895 | 49 of 49 |
+| all pairs | 376 | 397,105 | 179 | 1,687 | 375 of 376 |
+| not reported by RE-002-node115-unwind-comparison | 144 | 230,326 | 89 | 1,240 | 143 of 144 |
 
-The 49 new windows include the four rmp Bridge2 readers `0x19c7de0`, `0x4c1a1e0` (19,727 B each), `0x1800330`,
+The one unequal record is `0x3f0e670` (682 B, RE-011-i3917-bridge-deposit-decision): CIE and CFA instructions are equal,
+but the #115 call-site table starts with an explicit no-landing-pad entry `[0, 368, 0, 0]` that the compiled object does
+not emit (the object has 4 call sites, #115 has 5; the other 4 are equal). The code bytes are equal outside relocations, so
+the difference is in how the exception table was produced, not in the code. Not explained yet.
+
+Waves 1 and 2 (216 pairs) include the four rmp Bridge2 readers `0x19c7de0`, `0x4c1a1e0` (19,727 B each), `0x1800330`,
 `0x47d7580`, the two from the third reader `0x30f5f90`, `0x2f84690`, both JSON Bridge2 readers `0x1e75780` and
-`0x40b5b20`, the block-event drain `0x51fd0d0` and the event writer `0x51cbc40`; [records.json](records.json) lists all.
-The other 167 pairs repeat windows the bulk packet already reports equal, and agree with it.
+`0x40b5b20`, the block-event drain `0x51fd0d0` and the event writer `0x51cbc40`. Wave 3 adds 160 pairs from the 34
+keep.py recipes (95 of them not in the bulk packet), among them the deposit report, deposit records, withdrawal JSON and
+FDE-wave 4 windows; [records.json](records.json) lists all. Every pair that repeats a window of the bulk packet agrees with it.
 
-Bridge windows on main at this commit: 468. With the bulk packet (279 bridge windows: 276 equal, 3 equal except for
-end-of-object padding) and these 49, 328 bridge windows now have their unwind records compared. The other 140 come
-from packets whose objects are not built here (mostly placed-operand relocation packets and exact-copy registrations).
+Bridge windows on main at this commit: 470. With the bulk packet (279 bridge windows: 276 equal, 3 equal except for
+end-of-object padding) and the 144 here, 423 bridge windows now have their unwind records compared. The other 47 come
+from packets whose objects do not pair (mostly placed-operand relocation packets and exact-copy registrations).
 
-[offline.log](offline.log) holds the per-directory object digests, a fresh rerun of the writer recipe with the same digest
-(the other recipes were run once), both modes of ue.py and [control.py](control.py): in a copy of the drain object, one
+[offline.log](offline.log) holds the per-directory object digests, fresh reruns of the writer recipe and of one keep.py recipe
+(RE-011-i3917-bridge-event-id-buffer), each with the same digest (the other recipes were run once), both modes of ue.py and [control.py](control.py): in a copy of the drain object, one
 flipped CFA byte and the first call-site action plus one are each reported unequal in exactly that field.
 
 ## Inferences and limits
 
 - A pair means an object function with the same bytes, not necessarily the same symbol: 39 pairs are 25-byte leaf
   functions whose records are short. The pairing is by code bytes and adds no evidence for a window label.
-- No program is run. The test reruns the #115 side of every record (no objects needed) and checks records.json.
+- The #115 capture is never run (keep.py runs only the packet verify scripts, which build and compare). The test reruns the #115 side of every record (no objects needed) and checks records.json.
 
 ## Replay
 
