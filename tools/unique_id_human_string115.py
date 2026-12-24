@@ -219,6 +219,29 @@ def _decimal_digit_count(n):
             return eax + 7
 
 
+def _pinned(name, expected):
+    # M64 is the qword width the decimal formatter and the human-string
+    # model read each word at, and _PAIR_TABLE the two-digit table the
+    # formatter fills its buffer from: rebound or deleted, a truncated
+    # word or another digit table passed as the recorded rendering.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M64', 0xffffffffffffffff)
+    _pinned('_PAIR_TABLE', bytes.fromhex(
+            '303030313032303330343035303630373038303931303131'
+            '313231333134313531363137313831393230323132323233'
+            '323432353236323732383239333033313332333333343335'
+            '333633373338333934303431343234333434343534363437'
+            '343834393530353135323533353435353536353735383539'
+            '363036313632363336343635363636373638363937303731'
+            '373237333734373537363737373837393830383138323833'
+            '383438353836383738383839393039313932393339343935'
+            '3936393739383939'))
+
 def format_u64_decimal(n):
     """Transliteration of the `std::to_string` inline in 0x61b0750.
 
@@ -231,6 +254,7 @@ def format_u64_decimal(n):
     # The word is one native qword: exact int only (bool/subclass
     # spellings refuse), and only its low 64 bits participate, so a
     # negative or wider spelling is its low qword.
+    _pinned_constants()
     if type(n) is not int:
         raise TypeError("word must be an int")
     n &= M64
@@ -291,6 +315,7 @@ def internal_unique_id_to_human_string(words, extended):
 
 def internal_unique_id_to_human_string_model(words, extended):
     """Independent model: plain decimal words, comma-separated."""
+    _pinned_constants()
     _check_words(words, extended)
     if extended:
         return "{%d,%d,%d}" % (words[0] & M64, words[1] & M64,
