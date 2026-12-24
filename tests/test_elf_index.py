@@ -141,6 +141,19 @@ class HardlinkedOutputTests(unittest.TestCase):
             self.assertEqual(binary.read_bytes(), data)
             self.assertEqual(tsv.read_bytes(), b'placeholder')
 
+    def test_symlink_to_missing_sibling_output_refused(self):
+        # The TSV name symlinked to the not-yet-existing summary: the
+        # TSV write creates the target and the summary overwrites it.
+        data = build([(0x400100, 0x401010)])
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'bin'
+            binary.write_bytes(data)
+            (Path(tmp) / 'out.tsv').symlink_to(Path(tmp) / 'out.json')
+            with self.assertRaisesRegex(ValueError, 'alias each other'):
+                generate(binary, Path(tmp) / 'out')
+            self.assertEqual(binary.read_bytes(), data)
+            self.assertFalse((Path(tmp) / 'out.json').exists())
+
     def test_plain_outputs_still_written(self):
         data = build([(0x400100, 0x401010)])
         with tempfile.TemporaryDirectory() as tmp:
