@@ -1,0 +1,32 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+call 0x2d0808b -> 0x2d10750  eth_getTransactionByBlockNumberAndIndex poll 0x2d07e10, positional
+call 0x2d07fa5 -> 0x1d73c80  eth_getTransactionByBlockNumberAndIndex poll 0x2d07e10, named
+call 0x2d0ae17 -> 0x2d10750  eth_getTransactionByBlockHashAndIndex poll 0x2d0ab90, positional
+call 0x2d0ad1c -> 0x1d74c50  eth_getTransactionByBlockHashAndIndex poll 0x2d0ab90, named
+call 0x2d10818 -> 0x1d6c160  positional value
+call 0x1d73cc9 -> 0x1ebbd40  named object, by number
+call 0x1d74c99 -> 0x1f1ee60  named object, by hash
+call 0x1d6c1e7 -> 0x26e6440  decoder
+call 0x1ebc1d9 -> 0x26e6440  decoder
+call 0x1f1f44b -> 0x26e6440  decoder
+1842 texts: 165 accepted, 1677 refused, sha256 b2a1309e4cb7066d0efe9d53b8b5600ad70b9e553f4544822e7491ef161b724e
+  '0x0': 0
+  '0x0000': 0
+  '0X0': refused
+  '5': 5
+  '+5': 5
+  '0x+0': 0
+  '-0': refused
+  '': refused
+  '0x': refused
+  '0x000000000000000000001': 1
+  '18446744073709551616': refused
+mutation 0x26e6601 prefix compare 0x7830 -> 0x7831: 82 texts change
+mutation 0x26e6602 prefix compare `0x` -> `0X`: 127 texts change
+mutation 0x26e6676 decimal sign `+` -> `-`: 62 texts change
+mutation 0x26e6981 hex sign `+` -> `-`: 74 texts change
+mutation 0x26e66a9 largest decimal digit 9 -> 8: 31 texts change
+mutation 0x26e69bf largest hex digit 15 -> 14: 20 texts change
+test index_text_is_read_as_115_reads_it ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+ok

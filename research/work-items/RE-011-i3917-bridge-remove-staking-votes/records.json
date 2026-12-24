@@ -1,0 +1,202 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+  ],
+  "records": [
+    {
+      "start": 57185168,
+      "end": 57186475,
+      "symbol": "_ZN6bridge11hard_quorum12remove_entry17h<path-hash>E",
+      "source_offset": 0,
+      "source_body_sha256": "234715dc3651e87370a3cf76059bc6fb041115e6b34f415f04d9242197a37321",
+      "target_sha256": "2e177133cd9edbe3ec5480666944361fd3ca84a89e461a3e32ccb0ab472bc34e",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN27bridge_remove_staking_votes3map16Map$LT$K$C$V$GT$6remove17h<path-hash>E",
+          "observed_destination": 63856624
+        },
+        {
+          "offset": 511,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h<path-hash>E",
+          "observed_destination": 58512368
+        },
+        {
+          "offset": 831,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h<path-hash>E",
+          "observed_destination": 72933632
+        },
+        {
+          "offset": 1062,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h<path-hash>E",
+          "observed_destination": 58512368
+        },
+        {
+          "offset": 1095,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h<path-hash>E",
+          "observed_destination": 59989984
+        },
+        {
+          "offset": 1110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h<path-hash>E",
+          "observed_destination": 59973040
+        },
+        {
+          "offset": 1120,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h<path-hash>E",
+          "observed_destination": 72933632
+        },
+        {
+          "offset": 1145,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "observed_destination": 105772192
+        },
+        {
+          "offset": 1217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr106drop_in_place$LT$bridge..hard_quorum..VoteEntry$LT$$LP$$RP$$C$bridge_remove_staking_votes..ByValue$GT$$GT$17h<path-hash>E",
+          "observed_destination": 57490320
+        },
+        {
+          "offset": 1230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr106drop_in_place$LT$bridge..hard_quorum..VoteEntry$LT$$LP$$RP$$C$bridge_remove_staking_votes..ByValue$GT$$GT$17h<path-hash>E",
+          "observed_destination": 57490320
+        },
+        {
+          "offset": 1238,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "observed_destination": 105772224
+        },
+        {
+          "offset": 1266,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "observed_destination": 105772192
+        },
+        {
+          "offset": 1289,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h<path-hash>E",
+          "observed_destination": 59989984
+        },
+        {
+          "offset": 1297,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "observed_destination": 104794704
+        },
+        {
+          "offset": 1303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "observed_destination": 105772224
+        }
+      ],
+      "comparison": {
+        "bytes": 1307,
+        "raw_equal_bytes": 1257,
+        "relocation_bytes": 60,
+        "non_relocation_bytes": 1247,
+        "equal_non_relocation_bytes": 1247,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          38,
+          39,
+          40,
+          511,
+          512,
+          513,
+          831,
+          832,
+          833,
+          1062,
+          1063,
+          1064,
+          1095,
+          1096,
+          1097,
+          1110,
+          1111,
+          1112,
+          1120,
+          1121,
+          1122,
+          1145,
+          1146,
+          1147,
+          1148,
+          1217,
+          1218,
+          1219,
+          1230,
+          1231,
+          1232,
+          1238,
+          1239,
+          1240,
+          1241,
+          1266,
+          1267,
+          1268,
+          1269,
+          1289,
+          1290,
+          1291,
+          1297,
+          1298,
+          1299,
+          1300,
+          1303,
+          1304,
+          1305,
+          1306
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

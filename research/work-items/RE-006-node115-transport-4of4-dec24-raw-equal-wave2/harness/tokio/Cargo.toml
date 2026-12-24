@@ -1,0 +1,36 @@
+[workspace]
+
+[package]
+name = "tokio-only"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "parking_lot"] }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 64
+
+[patch.crates-io]
+bitflags = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+bytes = { path = "../../../../../src/net-utils/vendor/bytes-1.12.2" }
+cfg-if = { path = "../../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../../src/net-utils/vendor/lock_api-0.4.14" }
+mio = { path = "../../../../../src/net-utils/vendor/mio-1.2.5" }
+parking_lot = { path = "../../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../../src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "../../../../../src/net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../../../../../src/net-utils/vendor/tokio-1.53.1" }
+windows-link = { path = "../../../../../research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-link" }
+windows-sys = { path = "../../../../../research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-sys" }

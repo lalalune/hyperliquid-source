@@ -118,16 +118,10 @@ fn parse_hash32_str(text: &str) -> Result<[u8; 32], RpcError> {
 fn parse_tx_index_value(value: &Value) -> Result<u64, RpcError> {
     match value {
         Value::Number(n) => n.as_u64().ok_or(RpcError::InvalidParams),
-        Value::String(s) => {
-            let digits = s
-                .strip_prefix("0x")
-                .or_else(|| s.strip_prefix("0X"))
-                .ok_or(RpcError::InvalidParams)?;
-            if digits.is_empty() || digits.len() > 16 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-                return Err(RpcError::InvalidParams);
-            }
-            u64::from_str_radix(digits, 16).map_err(|_| RpcError::InvalidParams)
-        }
+        // #115 reads the text with the alloy `Index` decoder `0x26e6440`.
+        Value::String(s) => JsonVal::Str(s.clone())
+            .as_u64_strict()
+            .ok_or(RpcError::InvalidParams),
         _ => Err(RpcError::InvalidParams),
     }
 }

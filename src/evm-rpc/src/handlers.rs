@@ -124,10 +124,11 @@ impl JsonVal {
         entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
     }
 
+    /// A transaction index: a JSON number or the text of one.
     pub fn as_u64_strict(&self) -> Option<u64> {
         match self {
             Self::Number(s) => s.parse::<u64>().ok(),
-            Self::Str(s) => parse_hex_u64(s),
+            Self::Str(s) => parse_index_text(s),
             _ => None,
         }
     }
@@ -2311,12 +2312,16 @@ fn json_quote(s: &str) -> String {
     out
 }
 
-fn parse_hex_u64(s: &str) -> Option<u64> {
-    let rest = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if rest.is_empty() || rest.len() > 16 || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return None;
+/// The text of a transaction index, as #115's alloy `Index` decoder
+/// `0x26e6440` reads it: hex after the two bytes `0x` (`0x26e65fe`), decimal
+/// without them. Both arms are Rust's integer parsers, so one leading `+` and
+/// any number of leading zeros are accepted and only a value past `u64` is too
+/// long. `0X1` has no `0x` prefix and is not a decimal number either.
+fn parse_index_text(s: &str) -> Option<u64> {
+    match s.strip_prefix("0x") {
+        Some(digits) => u64::from_str_radix(digits, 16).ok(),
+        None => s.parse().ok(),
     }
-    u64::from_str_radix(rest, 16).ok()
 }
 
 fn parse_address_str(s: &str) -> Option<[u8; 20]> {
