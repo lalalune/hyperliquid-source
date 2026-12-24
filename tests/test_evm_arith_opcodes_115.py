@@ -274,5 +274,59 @@ class Surrogate1145Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             tool.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+def _pinned_constants_refused_0945():
+    # GATE rebound let a fork-gated opcode run early, ARITY rebound
+    # changed operand counts and underflow, result codes rebound spelled
+    # outcomes no handler returns, M64/M256 rebound changed the
+    # gas/stack widths; any name deleted crashed raw. The names could be
+    # rebound or deleted unchecked.
+    import evm_arith_opcodes_115 as mod
+    names = ('ARITY', 'GATE', 'R_OK', 'R_OOG', 'R_NOT_ACTIVATED',
+             'R_UNDERFLOW', 'M64', 'M256')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model({'op': 0x01, 'spec': 20, 'n': 2, 'stack': [3, 4], 'gas': 1000, 'per_byte': 50})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.GATE = {}
+        try:
+            refused()
+        finally:
+            mod.GATE = saved['GATE']
+        del mod.ARITY
+        try:
+            refused()
+        finally:
+            mod.ARITY = saved['ARITY']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    _case = {'op': 0x01, 'spec': 20, 'n': 2, 'stack': [3, 4],
+             'gas': 1000, 'per_byte': 50}
+    assert mod.model(_case) == (0, 1, {0: 7}, 1000)
+    assert mod.model({'op': 0x1b, 'spec': 4, 'n': 2,
+                      'stack': [2, 1], 'gas': 1000,
+                      'per_byte': 50}) == (0x2b, 2, {}, 1000)
+    assert mod.model({'op': 0x15, 'spec': 20, 'n': 1,
+                      'stack': [0], 'gas': 1000,
+                      'per_byte': 50}) == (0, 1, {0: 1}, 1000)
+    assert mod.apply_op(0x19, [0], 20) == (1 << 256) - 1
+
+
+class PinnedConstantsRefused0945(unittest.TestCase):
+    def test_pinned_constants_refused_0945(self):
+        _pinned_constants_refused_0945()
+
 if __name__ == "__main__":
     unittest.main()
