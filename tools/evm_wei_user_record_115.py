@@ -1256,7 +1256,172 @@ def model(c, mut=frozenset()):
 
 
 # ---------------------------------------------------------------- evaluation
+def _pinned(name, expected):
+    # FIELDS are the (wei u256 at 0, user b160 at 32) record layout with
+    # RECORD/NFIELDS its size and field count,
+    # FAMILY_BODIES/KIND_OF/FAMILY_OF/BODIES/CODE/KIND_NAME/BODY_NAME
+    # the vec/ser/json encoder bodies per family,
+    # STUBS/ROLE_KIND/ROLE_VA the stubbed writer roles, HELPERS/HELPER_N
+    # AME/MEMCPY_GOT/ESCAPE_GOT/JSON_PANICS/JSON_PANIC_LOC the JSON
+    # helper and panic sites, VFLAG_AT/SFLAG_AT the presence-flag
+    # offsets, ERR_TAG/OK_TAG/WRITER_OK the result words plan_words
+    # spells, M64/M128/M256 the word widths result_bytes masks to, the V
+    # EC_AT/SVEC_AT/SER_AT/INDENT_AT/BUF_AT/ST_AT/OUT_AT/STACK_LO/STACK_
+    # TOP model bases with JSER_SIZE/BUF_SIZE/NREC/ST_SIZE/SAVED_REGS/SA
+    # VED/CASES/FLAGS/MODEL_MUTANTS/SAMPLE_STEP the case plan and SHA256
+    # the node #115 identity: rebound or deleted, another layout, body
+    # or word passed as the recorded record encoders.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('M128', (1 << 128) - 1)
+    _pinned('M256', (1 << 256) - 1)
+    _pinned('STACK_TOP', 0x7ff000000000)
+    _pinned('RETURN_MARK', 0x7e00dead0000)
+    _pinned('SENTINEL', 0xa5a5a5a5a5a5a5a5)
+    _pinned('IMPORT_BASE', 0x7c0000000000)
+    _pinned('ERR_TAG', 0x8000000000000000)
+    _pinned('OK_TAG', 0x8000000000000004)
+    _pinned('WRITER_OK', 0x2)
+    _pinned('VFLAG_AT', 0x1b)
+    _pinned('SFLAG_AT', 0xb)
+    _pinned('RECORD', 0x40)
+    _pinned('NFIELDS', 0x2)
+    _pinned('FAMILY_BODIES', {'a': {'vec': 36613664, 'ser': 36613360, 'json': 36612896},
+ 'b': {'vec': 59513216, 'ser': 59514448}})
+    _pinned('HELPERS', {'key': 39876544, 'escape': 39580464, 'end': 36876400})
+    _pinned('MEMCPY_GOT', 0x64df508)
+    _pinned('ESCAPE_GOT', 0x64e13d8)
+    _pinned('JSON_PANICS', {105772320: 'add_overflow_panic',
+ 105772848: 'unreachable_panic',
+ 105773128: 'sub_overflow_panic'})
+    _pinned('JSON_PANIC_LOC', 0x642dc18)
+    _pinned('KIND_OF', {36613664: 'vec',
+ 36613360: 'ser',
+ 36612896: 'json',
+ 59513216: 'vec',
+ 59514448: 'ser'})
+    _pinned('FAMILY_OF', {36613664: 'a',
+ 36613360: 'a',
+ 36612896: 'a',
+ 59513216: 'b',
+ 59514448: 'b'})
+    _pinned('BODIES', (36613664, 36613360, 36612896, 59513216, 59514448))
+    _pinned('CODE', (36613664,
+ 36613360,
+ 36612896,
+ 59513216,
+ 59514448,
+ 39876544,
+ 39580464,
+ 36876400))
+    _pinned('KIND_NAME', {'vec': 'wei_user_vec', 'ser': 'wei_user_ser', 'json': 'wei_user_json'})
+    _pinned('BODY_NAME', {36613664: 'wei_user_vec/a',
+ 36613360: 'wei_user_ser/a',
+ 36612896: 'wei_user_json/a',
+ 59513216: 'wei_user_vec/b',
+ 59514448: 'wei_user_ser/b'})
+    _pinned('STUBS', (('vec_reserve', 'reserve', 36823120, 71031056),
+ ('b160_vec', 'nested', 43566960, 64222448),
+ ('u256_vec', 'nested', 44034032, 71057568),
+ ('map_hdr', 'slot_writer', 39745136, 64288464),
+ ('arr_hdr', 'slot_writer', 39745856, 64291440),
+ ('ser_str', 'rax_writer', 39749456, 68968720),
+ ('b160_ser', 'nested', 43559984, 64225280),
+ ('u256_ser', 'nested', 44033696, 71058336),
+ ('u256_json', 'json_value', 44035328, None),
+ ('b160_json', 'json_value', 43561296, None)))
+    _pinned('ROLE_KIND', {'vec_reserve': 'reserve',
+ 'b160_vec': 'nested',
+ 'u256_vec': 'nested',
+ 'map_hdr': 'slot_writer',
+ 'arr_hdr': 'slot_writer',
+ 'ser_str': 'rax_writer',
+ 'b160_ser': 'nested',
+ 'u256_ser': 'nested',
+ 'u256_json': 'json_value',
+ 'b160_json': 'json_value'})
+    _pinned('ROLE_VA', {'a': {'vec_reserve': 36823120,
+       'b160_vec': 43566960,
+       'u256_vec': 44034032,
+       'map_hdr': 39745136,
+       'arr_hdr': 39745856,
+       'ser_str': 39749456,
+       'b160_ser': 43559984,
+       'u256_ser': 44033696,
+       'u256_json': 44035328,
+       'b160_json': 43561296},
+ 'b': {'vec_reserve': 71031056,
+       'b160_vec': 64222448,
+       'u256_vec': 71057568,
+       'map_hdr': 64288464,
+       'arr_hdr': 64291440,
+       'ser_str': 68968720,
+       'b160_ser': 64225280,
+       'u256_ser': 71058336}})
+    _pinned('FIELDS', (('wei', 'u256', 0), ('user', 'b160', 32)))
+    _pinned('VEC_AT', 0x718000000000)
+    _pinned('SVEC_AT', 0x719000000000)
+    _pinned('SER_AT', 0x71a000000000)
+    _pinned('INDENT_AT', 0x71c000000000)
+    _pinned('JSER_SIZE', 0x28)
+    _pinned('BUF_AT', 0x720000000000)
+    _pinned('BUF_SIZE', 0x1000)
+    _pinned('ST_AT', 0x730000000000)
+    _pinned('NREC', 0x4)
+    _pinned('ST_SIZE', 0x100)
+    _pinned('OUT_AT', 0x750000000000)
+    _pinned('SAVED_REGS', (3, 5, 12, 13, 14, 15))
+    _pinned('SAVED', (5859183115209016064,
+ 5859183115209016576,
+ 5859183115209018368,
+ 5859183115209018624,
+ 5859183115209018880,
+ 5859183115209019136))
+    _pinned('STACK_LO', 0x7fefffff0000)
+    _pinned('CASES', {'vec': 4000, 'ser': 4000, 'json': 6000})
+    _pinned('FLAGS', (0, 1, 1, 1, 0, 2, 128, 255, 1, 0, 1, 3, 16, 17, 33, 254))
+    _pinned('MODEL_MUTANTS', ('marker-map-array-only',
+ 'marker-no-mask',
+ 'marker-count-six',
+ 'no-header-reserve',
+ 'no-marker-reserve',
+ 'reserve-lt',
+ 'names-when-nonzero',
+ 'names-when-odd',
+ 'kinds-swapped',
+ 'field-offset-unbased',
+ 'user-offset-0x14',
+ 'nested-error-tag-only',
+ 'str-error-raw',
+ 'str-error-low32',
+ 'swap-fields',
+ 'map-when-one',
+ 'count-six',
+ 'header-ok-any',
+ 'header-error-raw',
+ 'json-no-byte-reserve',
+ 'json-two-reserve-lt',
+ 'indent-one-more',
+ 'escape-always-reserve',
+ 'indent-wraps',
+ 'always-newline',
+ 'indent-before-inc',
+ 'has-value-unset',
+ 'end-keeps-indent',
+ 'end-no-newline'))
+    _pinned('SAMPLE_STEP', 0x7)
+    _pinned('HELPER_NAME', {39876544: 'json_key_helper',
+ 39580464: 'json_escape_helper',
+ 36876400: 'json_end_helper'})
+
 def uses_ser(c):
+    _pinned_constants()
     return KIND_OF[c["body"]] in ("ser", "json")
 
 
@@ -1269,6 +1434,7 @@ def arg_ptr(m, v):
 
 
 def who(v):
+    _pinned_constants()
     return {VEC_AT: "vec", SVEC_AT: "vec", SER_AT: "ser"}.get(v, ("ptr", v))
 
 
@@ -1282,6 +1448,7 @@ def text_at(m, ptr, n):
 
 
 def slot_of(v):
+    _pinned_constants()
     if STACK_LO <= v < STACK_TOP:
         return "stk"
     if v == OUT_AT:
@@ -1442,6 +1609,7 @@ def match_call(want, got):
 
 
 def result_bytes(res):
+    _pinned_constants()
     if len(res) == 1:
         return res[0].to_bytes(8, "little") + b"\x5a" * 0x10
     return b"".join((x & M64).to_bytes(8, "little") for x in res)
@@ -1516,6 +1684,7 @@ SLACK = tuple(range(0, 16)) + (40, 120, 400)
 
 def plan_words(stream, kind):
     """(ok words, failing words) for one stubbed call."""
+    _pinned_constants()
     junk = (int.from_bytes(stream.take(8), "little"), int.from_bytes(stream.take(8), "little"))
     if kind == "json_value":
         return (0,) + junk, (stream.pick((1, ERR_TAG, 0x7f00_0000_0010, int.from_bytes(stream.take(8), "little")
@@ -1630,6 +1799,7 @@ def inline_names(image, insns):
 
 
 def flag_tests(insns):
+    _pinned_constants()
     out = []
     for v, f in insns:
         if f["op"] == 0x80 and f["reg"] & 7 == 7 and f["rm"][0] == "m" and f["rm"][4] in (VFLAG_AT, SFLAG_AT):
