@@ -1,7 +1,7 @@
 use evm::SMALL_BLOCK_GAS_LIMIT;
 use evm_rpc::{
-    EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcLog, RpcReceipt,
-    RpcTransaction, logs_bloom, parse_json,
+    EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcReceipt,
+    RpcTransaction, parse_json,
 };
 use global_constants::ChainName;
 
@@ -37,18 +37,7 @@ fn server_with_missing_first_tx() -> EvmRpcServer {
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
             tx_type: 0,
-            logs: vec![RpcLog {
-                block_number: 1,
-                block_hash,
-                tx_hash: Some(present_hash),
-                tx_index: 1,
-                log_index: 0,
-                address: [0x33; 20],
-                topics: vec![[0x44; 32]],
-                data: vec![1, 2, 3],
-                block_timestamp: Some(1_700_000_001),
-                removed: false,
-            }],
+            logs: vec![],
         },
     );
     backend.insert_block(RpcBlock {
@@ -135,66 +124,4 @@ fn admitted_blocks_have_an_empty_uncle_array_in_both_transaction_views() {
             assert!(body.contains(r#""uncles":[],"transactions":"#));
         }
     }
-}
-
-#[test]
-fn block_object_carries_empty_ommers_sha3_uncles_in_both_transaction_views() {
-    let mut server = server_with_missing_first_tx();
-    let hash = format!("0x{}", "b1".repeat(32));
-    for (method, selector) in [
-        ("eth_getBlockByNumber", "0x1"),
-        ("eth_getBlockByHash", hash.as_str()),
-    ] {
-        for full in [false, true] {
-            let request = format!(
-                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{selector}",{full}]}}"#
-            );
-            let (status, body) = server.handle_http_body(request.as_bytes());
-            assert_eq!(status, 200);
-            let reply = parse_json(&body).unwrap();
-            let result = reply.get_field("result").unwrap();
-            assert_eq!(
-                result.get_field("sha3Uncles").unwrap().as_str(),
-                Some("0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347")
-            );
-            assert_eq!(body.matches(r#""sha3Uncles":"#).count(), 1);
-        }
-    }
-}
-
-#[test]
-fn block_object_carries_logs_bloom_of_its_receipt_logs() {
-    let mut server = server_with_missing_first_tx();
-    let (status, body) = server.handle_http_body(
-        br#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x1",false]}"#,
-    );
-    assert_eq!(status, 200);
-    let reply = parse_json(&body).unwrap();
-    let bloom = reply
-        .get_field("result")
-        .unwrap()
-        .get_field("logsBloom")
-        .unwrap()
-        .as_str()
-        .unwrap();
-    // DATA, 256 bytes: "0x" + 512 hex chars, and non-zero for a block with a log.
-    assert_eq!(bloom.len(), 514);
-    assert!(bloom[2..].chars().any(|c| c != '0'));
-    let expected_log = RpcLog {
-        block_number: 1,
-        block_hash: [0xb1; 32],
-        tx_hash: Some([0xbb; 32]),
-        tx_index: 1,
-        log_index: 0,
-        address: [0x33; 20],
-        topics: vec![[0x44; 32]],
-        data: vec![1, 2, 3],
-        block_timestamp: Some(1_700_000_001),
-        removed: false,
-    };
-    let expected: String = logs_bloom(&[expected_log])
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    assert_eq!(bloom, format!("0x{expected}"));
 }

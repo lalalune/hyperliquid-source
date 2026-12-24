@@ -623,98 +623,35 @@ impl EvmRpcServer {
             && matches!(supplied, Some(JsonVal::Object(_)))
         {
             self.handle_storage_named(supplied.unwrap())
-        } else if matches!(
-            method,
-            Ok("eth_getTransactionByBlockNumberAndIndex"
-                | "eth_getTransactionByBlockHashAndIndex")
-        ) && matches!(supplied, Some(JsonVal::Object(_)))
+        } else if let (
+            Ok(name @ ("eth_getBlockByNumber"
+                | "eth_getBlockByHash"
+                | "eth_getTransactionByBlockNumberAndIndex"
+                | "eth_getTransactionByBlockHashAndIndex")),
+            Some(JsonVal::Object(fields)),
+        ) = (&method, supplied)
         {
-            self.handle_tx_by_block_named(method.unwrap(), supplied.unwrap())
+            self.handle_block_pair_named(name, fields)
         } else {
             let Ok(canonical_method) = method else {
                 return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
-            let mut owned_params: Vec<JsonVal> = Vec::new();
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
-                Some(JsonVal::Object(fields))
-                    if matches!(
-                        canonical_method,
-                        "eth_getBlockByNumber" | "eth_getBlockByHash"
-                    ) =>
-                {
-                    // Named parameters, like the single-argument block reads
-                    // below (`number` / `hash`) and the multi-field
-                    // `eth_feeHistory` map: retain the selector and the
-                    // optional full-transactions flag, skip unrelated keys,
-                    // and reject a repeated field. Reuse the typed
-                    // positional read, so a non-bool flag stays invalid.
-                    let selector_keys: &[&str] = if canonical_method == "eth_getBlockByNumber" {
-                        &["number", "block_number", "blockNumber"]
-                    } else {
-                        &["hash", "block_hash", "blockHash"]
-                    };
-                    let mut selector: Option<&JsonVal> = None;
-                    let mut full_txs: Option<&JsonVal> = None;
-                    for (name, value) in fields {
-                        let slot = if selector_keys.contains(&name.as_str()) {
-                            &mut selector
-                        } else if matches!(
-                            name.as_str(),
-                            "full" | "full_transactions" | "fullTransactions"
-                        ) {
-                            &mut full_txs
-                        } else {
-                            continue;
-                        };
-                        if slot.replace(value).is_some() {
-                            return error_envelope(
-                                &id_json,
-                                JSONRPC_INVALID_PARAMS,
-                                MSG_INVALID_PARAMS,
-                            );
-                        }
-                    }
-                    let Some(selector) = selector else {
-                        return error_envelope(
-                            &id_json,
-                            JSONRPC_INVALID_PARAMS,
-                            MSG_INVALID_PARAMS,
-                        );
-                    };
-                    owned_params.push(selector.clone());
-                    if let Some(full_txs) = full_txs {
-                        owned_params.push(full_txs.clone());
-                    }
-                    &owned_params
-                }
                 Some(JsonVal::Object(fields)) => {
                     // #115 single-field map visitors retain one decoded
                     // value and skip unrelated values. Reuse the typed positional read.
-                    // eth_getBlockReceipts takes the BlockId argument the
-                    // sibling named visitors spell blockId/block_id (see
-                    // storage_named.rs); both aliases share one presence.
-                    let mut values = if canonical_method == "eth_getBlockReceipts" {
-                        fields
-                            .iter()
-                            .filter(|(name, _)| name == "block_id" || name == "blockId")
-                            .collect::<Vec<_>>()
-                            .into_iter()
-                    } else {
-                        let key = match canonical_method {
-                            "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
-                            // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
-                            "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
-                            | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
-                            _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
-                        };
-                        fields
-                            .iter()
-                            .filter(|(name, _)| name == key)
-                            .collect::<Vec<_>>()
-                            .into_iter()
+                    let keys: &[&str] = match canonical_method {
+                        "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => &["number"],
+                        // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
+                        "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
+                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => &["hash"],
+                        // 0x1e64540: both spellings are one field.
+                        "eth_getBlockReceipts" => &["block_id", "blockId"],
+                        _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
                     };
+                    let mut values = fields.iter().filter(|(name, _)| keys.contains(&name.as_str()));
                     match (values.next(), values.next()) {
                         (Some((_, value)), None) => std::slice::from_ref(value),
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
@@ -1094,44 +1031,34 @@ impl EvmRpcServer {
         Ok(json_quote(&encode_0x_bytes(&value)))
     }
 
-    /// Named (object) params for the two transaction-by-block reads, like
-    /// the single-argument `number` / `hash` map visitors and the multi-field
-    /// `eth_feeHistory` / `eth_getStorageAt` maps: retain the block selector
-    /// and the transaction index, skip unrelated keys, and reject a repeated
-    /// or missing field. Reuse the typed positional read, so index and
-    /// selector validation (including `pending` -> `null`) is unchanged.
-    fn handle_tx_by_block_named(
+    /// Named parameters of the reads with two fields. The #115 readers are `0x1f8bba0`
+    /// (`number`, `full`), `0x1f4cb80` (`hash`, `full`), `0x1ebbd40` (`number`, `index`) and
+    /// `0x1f1ee60` (`hash`, `index`). Both fields are required and may not repeat, and other
+    /// keys are skipped. The typed positional read checks the values.
+    fn handle_block_pair_named(
         &mut self,
         method: &str,
-        params: &JsonVal,
+        fields: &[(String, JsonVal)],
     ) -> Result<String, RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-        let JsonVal::Object(fields) = params else {
-            return Err(invalid());
+        let keys = match method {
+            "eth_getBlockByNumber" => ["number", "full"],
+            "eth_getBlockByHash" => ["hash", "full"],
+            "eth_getTransactionByBlockNumberAndIndex" => ["number", "index"],
+            _ => ["hash", "index"],
         };
-        let selector_key = if method == "eth_getTransactionByBlockNumberAndIndex" {
-            "number"
-        } else {
-            "hash"
-        };
-        let mut selector: Option<&JsonVal> = None;
-        let mut index: Option<&JsonVal> = None;
+        let mut values = [None, None];
         for (name, value) in fields {
-            let slot = if name == selector_key {
-                &mut selector
-            } else if name == "index" {
-                &mut index
-            } else {
-                continue;
-            };
-            if slot.replace(value).is_some() {
-                return Err(invalid());
+            if let Some(slot) = keys.iter().position(|key| key == name) {
+                if values[slot].replace(value).is_some() {
+                    return Err(invalid());
+                }
             }
         }
-        let (Some(selector), Some(index)) = (selector, index) else {
+        let [Some(selector), Some(second)] = values else {
             return Err(invalid());
         };
-        self.dispatch_method(method, &[selector.clone(), index.clone()])
+        self.dispatch_method(method, &[selector.clone(), second.clone()])
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
@@ -1324,8 +1251,7 @@ impl EvmRpcServer {
         Ok(out)
     }
 
-    // #115 admits only zero ommers (0x41d5f1b), serialized before transactions (0x299e332);
-    // `sha3Uncles` is therefore always the empty-ommers hash, keccak256(RLP([])).
+    // #115 admits only zero ommers (0x41d5f1b), serialized before transactions (0x299e332).
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
@@ -1347,22 +1273,13 @@ impl EvmRpcServer {
             .blob_gas_used
             .map(|used| format!(r#","blobGasUsed":"{used:#x}""#))
             .unwrap_or_default();
-        // Block logsBloom is the OR of the receipts' blooms (the same bloom
-        // hl-node folds into the block hash); empty blocks get the zero bloom.
-        let block_logs: Vec<RpcLog> = b
-            .tx_hashes
-            .iter()
-            .filter_map(|h| self.backend.receipts.get(h))
-            .flat_map(|r| r.logs.iter().cloned())
-            .collect();
-        let bloom = logs_bloom(&block_logs);
         // #115 0x22dbc6d checks a separate option at header +0x20.
         let excess = b
             .excess_blob_gas
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"sha3Uncles":"0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347","logsBloom":"{}","uncles":[],"transactions":{}}}"#,
+            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
             b.number,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
@@ -1370,7 +1287,6 @@ impl EvmRpcServer {
             b.gas_limit,
             b.gas_used,
             b.base_fee_per_gas,
-            encode_0x_bytes(&bloom),
             txs_json
         )
     }

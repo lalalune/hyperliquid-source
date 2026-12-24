@@ -69,7 +69,7 @@ fn get_block_by_number_and_hash_accept_named_params() {
 
     // Named selector + full-transactions flag: full transaction objects.
     for request in [
-        r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":{"number":"0x1","full_transactions":true}}"#.to_string(),
+        r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":{"number":"0x1","full":true}}"#.to_string(),
         format!(
             r#"{{"jsonrpc":"2.0","id":2,"method":"eth_getBlockByHash","params":{{"hash":"{block_hash}","full":true}}}}"#
         ),
@@ -93,10 +93,10 @@ fn get_block_by_number_and_hash_accept_named_params() {
         assert_eq!(txs[0].get_field("gas").and_then(JsonVal::as_str), Some("0x5208"));
     }
 
-    // Omitting the flag keeps the hash-only view, as positional params do.
+    // Without the full objects the reply has the hashes.
     let reply = call(
         &mut server,
-        r#"{"jsonrpc":"2.0","id":3,"method":"eth_getBlockByNumber","params":{"blockNumber":"0x1"}}"#,
+        r#"{"jsonrpc":"2.0","id":3,"method":"eth_getBlockByNumber","params":{"number":"0x1","full":false,"other":1}}"#,
     );
     let txs = reply
         .get_field("result")
@@ -106,10 +106,13 @@ fn get_block_by_number_and_hash_accept_named_params() {
     assert_eq!(txs.len(), 1);
     assert_eq!(txs[0].as_str(), Some(tx_hash.as_str()));
 
-    // A repeated field, a missing selector, and a non-bool flag are invalid.
+    // #115 requires both fields (`0x1f8bba0`, `0x1f4cb80`), refuses a repeated one,
+    // and knows no other names for them.
     for request in [
-        r#"{"jsonrpc":"2.0","id":4,"method":"eth_getBlockByNumber","params":{"number":"0x1","blockNumber":"0x1"}}"#,
+        r#"{"jsonrpc":"2.0","id":4,"method":"eth_getBlockByNumber","params":{"number":"0x1","number":"0x1","full":true}}"#,
         r#"{"jsonrpc":"2.0","id":5,"method":"eth_getBlockByHash","params":{"full":true}}"#,
+        r#"{"jsonrpc":"2.0","id":7,"method":"eth_getBlockByNumber","params":{"number":"0x1"}}"#,
+        r#"{"jsonrpc":"2.0","id":8,"method":"eth_getBlockByNumber","params":{"blockNumber":"0x1","full":true}}"#,
         r#"{"jsonrpc":"2.0","id":6,"method":"eth_getBlockByNumber","params":{"number":"0x1","full":"true"}}"#,
     ] {
         let reply = call(&mut server, request);
