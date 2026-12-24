@@ -327,7 +327,102 @@ def decode_location(image, va):
 # ---------------------------------------------------------------------------
 # Independent specification, written from the listing
 # ---------------------------------------------------------------------------
+def _pinned(name, expected):
+    # TICK/LADDER/COST/ROUND/SIZES/ROUND_WINDOW are the tick rule, level
+    # generator, cost helper and libm round bodies with their extents,
+    # SPECIAL_TICK the special-tick token value spec_tick returns,
+    # GROWTH the 1.003 level multiplier, COST_LIMIT the checked-sum
+    # bound spec_cost refuses past, HASH/PROBE/GROW the stubbed callees,
+    # LOCATIONS the panic locations, U64 the word bound
+    # digits_tick/floor_to/saturate clamp to,
+    # ROWS/TOKS/ENTS/VEC/HEAP/TOKEN_STRIDE/ROW_STRIDE/ENTRY_STRIDE the
+    # harness layout,
+    # EDGE_BYTES/SPEC_MUTANTS/CASES/CONTROL_CASES/SAMPLE_EVERY the case
+    # plan and SHA/ROUND_SHA the node #115 identities: rebound or
+    # deleted, another tick, growth or cost bound passed as the recorded
+    # ladder.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('TICK', 0x3be2a50)
+    _pinned('LADDER', 0x38bddf0)
+    _pinned('COST', 0x38bcb80)
+    _pinned('ROUND', 0x63efe40)
+    _pinned('SIZES', {62794320: 807, 59497968: 569, 59493248: 110})
+    _pinned('ROUND_WINDOW', 0x71)
+    _pinned('U64', (1 << 64) - 1)
+    _pinned('SPECIAL_TICK', 0x3e8)
+    _pinned('GROWTH', 1.003)
+    _pinned('HASH', 0x47172c0)
+    _pinned('PROBE', 0x3ed2180)
+    _pinned('GROW', 0x43bbf00)
+    _pinned('LOCATIONS', {105342584: 'rows_oob',
+ 105462576: 'map_oob',
+ 105343192: 'tokens_oob',
+ 105343536: 'decimals_underflow'})
+    _pinned('COST_LIMIT', 0x7ffffffffffffffe)
+    _pinned('ROWS', 0x72100000)
+    _pinned('TOKS', 0x72110000)
+    _pinned('ENTS', 0x72120000)
+    _pinned('VEC', 0x72600000)
+    _pinned('HEAP', 0x73000000)
+    _pinned('TOKEN_STRIDE', 0x158)
+    _pinned('ROW_STRIDE', 0x20)
+    _pinned('ENTRY_STRIDE', 0x10)
+    _pinned('EDGE_BYTES', (0,
+ 1,
+ 2,
+ 3,
+ 4,
+ 5,
+ 7,
+ 8,
+ 9,
+ 15,
+ 16,
+ 17,
+ 19,
+ 20,
+ 21,
+ 31,
+ 32,
+ 33,
+ 47,
+ 48,
+ 49,
+ 63,
+ 64,
+ 255))
+    _pinned('SPEC_MUTANTS', (('rows_gt', 'row bound accepts tok == len'),
+ ('one_skip', 'single-entry shortcut removed'),
+ ('found_any', 'any non-zero probe result counts as found'),
+ ('idx_gt', 'index bound test uses > len'),
+ ('special_1001', 'special tick 1001'),
+ ('dig6', 'six significant digits'),
+ ('dl_swap', 'decimals bytes taken from the wrong rows'),
+ ('no_min', 'decimals clamp dropped'),
+ ('dl0_keep', 'equal decimals keep the digit tick'),
+ ('first_no_round', 'start price not rounded to the tick'),
+ ('min1_off', 'floor to one dropped'),
+ ('mul_1004', 'growth factor 1.004'),
+ ('no_tick_after', 'later prices not rounded to the tick'),
+ ('n_minus', 'one level fewer'),
+ ('round_trunc', 'truncation instead of round half away'),
+ ('sat_zero', 'products above the saturation bound become zero'),
+ ('cost_ge', 'cost refuses the limit itself'),
+ ('take_plus1', 'one level too many costed'),
+ ('no_add_check', 'cost accumulator overflow unchecked')))
+    _pinned('ROUND_SHA', 'dd46dae4d1f2461cfc75bdecf58b1d395710f64ea9c824a6b8e77f98b72d565f')
+    _pinned('CASES', 0x2ee0)
+    _pinned('CONTROL_CASES', 0x258)
+    _pinned('SAMPLE_EVERY', 0xa)
+
 def trunc_signed(v):
+    _pinned_constants()
     if type(v) is not float:
         raise ValueError('trunc_signed requires exact float operand')
     if v != v or not -(2.0 ** 63) <= v < 2.0 ** 63:
@@ -336,6 +431,7 @@ def trunc_signed(v):
 
 
 def saturate(x, consts, mut=()):
+    _pinned_constants()
     if type(x) is not float or type(consts) is not tuple or type(mut) is not tuple:
         raise ValueError('saturate requires exact float x, tuple consts and tuple mut')
     # The constants are the four doubles read from the image by
@@ -360,6 +456,7 @@ def saturate(x, consts, mut=()):
 
 
 def libm_round(x, mut=()):
+    _pinned_constants()
     if type(x) is not float or type(mut) is not tuple:
         raise ValueError('libm_round requires exact float x and tuple mut')
     """Round half away from zero; values at or above 2^52 and non-finite values pass through."""
@@ -373,6 +470,7 @@ def libm_round(x, mut=()):
 
 
 def digits_tick(price, mut=()):
+    _pinned_constants()
     if type(price) is not int or type(mut) is not tuple:
         raise ValueError('digits_tick requires exact int price and tuple mut')
     # Price is a u64 in the native tick rule: a negative price counted
@@ -424,6 +522,7 @@ def spec_tick(case, price, tok, calls, t, mut=()):
 
 
 def floor_to(price, tick, mut=()):
+    _pinned_constants()
     if type(price) is not int or type(tick) is not int or type(mut) is not tuple:
         raise ValueError('floor_to requires exact int price/tick and tuple mut')
     # Both operands are u64 values and the tick is at least 1: a
@@ -459,6 +558,7 @@ def spec_ladder(case, consts, mut=()):
 
 
 def spec_cost(case, mut=()):
+    _pinned_constants()
     if type(case) is not dict or type(mut) is not tuple:
         raise ValueError('spec_cost requires exact dict case and tuple mut')
     if type(case.get("take")) is not int or case["take"] < 0 \
