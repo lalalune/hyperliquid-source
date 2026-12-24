@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-ce87ef44491edbb921b9f35a1db58102e9a28d11
+5fc4bb24ea2d48d354114842390074f74a505f31
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 Objects: the build recipe of each consumers.json entry; agent-seq, hyperliquidity and json-agent were built from a tree whose top-level entries link to this checkout (work/ under $TMPDIR). json-agent-trialselc (0x40b9cd0, added 2026-12-24) was built in this checkout as work/jt40b.
@@ -12,6 +12,7 @@ a4ed41cc881b0f077c414837a1592f0fa2f38d0ec62832169aa0b4de23ae6a2c  OBJDIR/json-ag
 ce31e8d6c736467ef89aee5e3d87ac4c995f9af1150dfcdee886a74915f4455a  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.00.rcgu.o.rcgu.o
 be93db0ca59feae54eb6387d9415f9dfb5b15ac68cb2d9939db29866712f3bf2  OBJDIR/std-logic/std_logic.action_logic_std.5e690b67c3c10109-cgu.0.rcgu.o
 b8b87869494dbd7ca72459e122c9fda9a7a1d41015048678d53a194da91ad4f4  OBJDIR/stream-e2/e2.o
+f6ad0528ddd87c74149a1f5ad0e64f9fbaec39366256226b5584575e63ec0a35  OBJDIR/trading-second/db37041cf8a77e62-de_bin-8a30316ca77e989d.alt_trading_json_decode-2998908c90bb4cb5.alt_trading_json_decode.343dbb12244e3faa-cgu.00.rcgu.o.rcgu.o
 caa5c26f2ce14c32c8257be8c693b88a8bb549699c4ff86b9d8bc6437429e1a3  OBJDIR/vote/search.round.dd4953e604b3bb6c-cgu.1.rcgu.o
 
 Replay names (0x40b9cd0): inline.txt of RE-001-json-agent-1ed1180 names crates by the hashes of the tree it was built in. Without renaming, -cgscc-inline-replay applies nothing here:
@@ -21,6 +22,13 @@ $ bash research/work-items/RE-001-json-agent-1ed1180/build.sh jt40b; size of the
 $ bash research/work-items/RE-001-i3914-l1-shared-jump-table-data/trialsel_local.sh jt40b
 tokens 21 mapped 21 bad 0
 11895 seq_bin.libseq.seq.9e20c91a94c6815f-cgu.1.rcgu.o.rcgu.o
+Band 2 (0x4084aa0, added 2026-12-24): reader sizes of 3,996 and 4,055 B named deserialize_struct in the two trading builds
+$ cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin
+3996 18deserialize_struct17h1892e2b229be25bcE
+(no 4,055 B function in the default build)
+$ ... same, with --features alt_trading_json_decode/second
+4055 18deserialize_struct17h9c735825212cb7e6E
+
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDIR
 0x1a59020 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x534534 cells 492 equal True consumer non-reloc diffs 0
 0x1a5d780 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x53547c cells 468 equal True consumer non-reloc diffs 0
@@ -39,7 +47,8 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDI
 0x40f88e0 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7c153c cells 5 equal True consumer non-reloc diffs 0
 0x1ed1180 _RINvXs5_NtCs53vzif9jNTm_10serde_json2deQINtB6_12Deserialize lea 302 table 0x5d0e1c cells 18 equal True consumer non-reloc diffs 2
 0x40b9cd0 _RINvXs5_NtCskk5LeFTjg9r_10serde_json2deQINtB6_12Deserialize lea 302 table 0x7c0e9c cells 18 equal True consumer non-reloc diffs 10
-tables 17 equal 17 bytes 12072
+0x4084aa0 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$ lea 230 table 0x7c0a90 cells 30 equal True consumer non-reloc diffs 0
+tables 18 equal 18 bytes 12192
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x534534 cells 492 placed from case offsets equals #115 True
 0x53547c cells 468 placed from case offsets equals #115 True
@@ -58,4 +67,5 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x7c153c cells 5 placed from case offsets equals #115 True
 0x5d0e1c cells 18 placed from case offsets equals #115 True
 0x7c0e9c cells 18 placed from case offsets equals #115 True
-tables 17 bytes 12072
+0x7c0a90 cells 30 placed from case offsets equals #115 True
+tables 18 bytes 12192
