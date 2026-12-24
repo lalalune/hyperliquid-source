@@ -11,6 +11,11 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
     assert_eq!(JsonVal::Str("0x1a".into()).as_u64_strict(), Some(0x1a));
     assert_eq!(JsonVal::Str("0x+0".into()).as_u64_strict(), None);
     assert_eq!(JsonVal::Str("0x+1".into()).as_u64_strict(), None);
+    // QUANTITY: lowercase prefix only, no leading zeros ("0x0" is the zero).
+    assert_eq!(JsonVal::Str("0X1".into()).as_u64_strict(), None);
+    assert_eq!(JsonVal::Str("0x0001".into()).as_u64_strict(), None);
+    assert_eq!(JsonVal::Str("0x00".into()).as_u64_strict(), None);
+    assert_eq!(JsonVal::Str("0x10".into()).as_u64_strict(), Some(0x10));
 
     let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
     let block_hash = [0xb1; 32];
@@ -76,5 +81,13 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
     assert!(
         reply_by_hash.contains("-32602"),
         "expected -32602 for 0x+0 index by hash, got: {reply_by_hash}"
+    );
+
+    let (_, reply_padded) = srv.handle_http_body(
+        br#"{"jsonrpc":"2.0","id":3,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x1","0x0000"]}"#,
+    );
+    assert!(
+        reply_padded.contains("-32602"),
+        "expected -32602 for 0x0000 index, got: {reply_padded}"
     );
 }
