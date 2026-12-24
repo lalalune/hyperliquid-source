@@ -513,30 +513,6 @@ impl InMemoryEvmRpcBackend {
         self.read_block_115(selector)
     }
 
-    pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
-        // An explicit null block is the absent/default selector, as the
-        // named eth_getStorageAt form already treats it (handle_storage_named
-        // filters JsonVal::Null before resolving) and as Option<BlockId>
-        // clients encode "latest". Positional account-state reads and
-        // eth_call must not reject it with -32602 while the named form works.
-        if matches!(param, JsonVal::Null) {
-            return Ok(self.latest_block_number());
-        }
-        let Some(text) = param.as_str() else {
-            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-        };
-        let parsed =
-            parse_block_id_text(text).map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-        match parsed {
-            BlockIdText::Hash(h) => self
-                .hash_to_number
-                .get(&h)
-                .copied()
-                .ok_or_else(|| RpcError::invalid_params("unknown block hash")),
-            BlockIdText::Number(sel) => Ok(self.resolve_number_selector(sel)),
-        }
-    }
-
     pub fn resolve_number_selector(&self, sel: NumberSelector) -> u64 {
         // Node #115 0x143e0e0 tags: 0=latest, 1=finalized, 2=safe, 3=earliest, 4=pending, 5=number.
         match sel.raw_mode {
@@ -965,7 +941,7 @@ impl EvmRpcServer {
             "eth_getBalance" => {
                 let addr = parse_address_param(params.first())?;
                 if let Some(blk) = params.get(1) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let bal = self.backend.state.account(&addr).map_or(0, |a| a.balance);
                 Ok(format!(r#""{bal:#x}""#))
@@ -973,7 +949,7 @@ impl EvmRpcServer {
             "eth_getTransactionCount" => {
                 let addr = parse_address_param(params.first())?;
                 if let Some(blk) = params.get(1) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let nonce = self.backend.state.account(&addr).map_or(0, |a| a.nonce);
                 Ok(format!(r#""{nonce:#x}""#))
@@ -981,7 +957,7 @@ impl EvmRpcServer {
             "eth_getCode" => {
                 let addr = parse_address_param(params.first())?;
                 if let Some(blk) = params.get(1) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let code = self.backend.state.code_at(&addr).unwrap_or(&[]);
                 Ok(json_quote(&encode_0x_bytes(code)))
@@ -990,7 +966,7 @@ impl EvmRpcServer {
                 let addr = parse_address_param(params.first())?;
                 let slot = parse_slot_param(params.get(1))?;
                 if let Some(blk) = params.get(2) {
-                    let _ = self.backend.resolve_block_param(blk)?;
+                    decode_block_id(blk)?;
                 }
                 let val = self.backend.state.storage_peek(&addr, &slot);
                 Ok(json_quote(&encode_0x_bytes(&val)))
@@ -1229,7 +1205,7 @@ impl EvmRpcServer {
         // 0x22a8dc7 returns None (tag 2) for null; presence is retained above
         // until duplicate checking finishes, like the native tag-3 sentinel.
         if let Some(block) = block.filter(|value| !matches!(value, JsonVal::Null)) {
-            let _ = self.backend.resolve_block_param(block)?;
+            decode_block_id(block)?;
         }
         let value = self.backend.state.storage_peek(&address, &slot);
         Ok(json_quote(&encode_0x_bytes(&value)))
@@ -1643,7 +1619,7 @@ impl EvmRpcServer {
         };
         let _ = Self::call_request_data(obj)?;
         if let Some(blk) = params.get(1) {
-            let _ = self.backend.resolve_block_param(blk)?;
+            decode_block_id(blk)?;
         }
         if let Some(overrides) = params.get(2) {
             Self::validate_state_overrides(overrides)?;
@@ -2711,8 +2687,9 @@ fn parse_hash32_str(s: &str) -> Option<[u8; 32]> {
     bytes.try_into().ok()
 }
 
-/// Decode an `Option<BlockId>` argument without resolving it. #115 hands the `eth_estimateGas`
-/// block (`0x2a225c0`) to no reader, so a malformed value is invalid params and any well-formed
+/// Decode an `Option<BlockId>` argument without resolving it. #115 decodes the block of
+/// `eth_getBalance`, `eth_getCode`, `eth_getTransactionCount`, `eth_getStorageAt`, `eth_call` and
+/// `eth_estimateGas` and then ignores it, so a malformed value is invalid params and any well-formed
 /// one is accepted, whether or not the block is known (RE-012-i11361-simulation-context).
 /// The BlockId visitor reads `requireCanonical` as a plain bool (`0x26e372e` -> `0x1e3e5e0`).
 fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
