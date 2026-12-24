@@ -66,6 +66,16 @@ class TestUnwindRegistry115(unittest.TestCase):
         # 7. Non-FDE VA rejected
         with self.assertRaises(ValueError):
             ur.validate_unwind_record(base, va + 1, self.target)
+        # 8. Digest with a trailing newline is not a 16-hex digest: the
+        # $-anchored match used to accept it, so a non-equal verdict
+        # carrying one validated as strict.
+        with self.assertRaises(ValueError):
+            ur.validate_unwind_record(
+                {**base, "result": "padding", "record": bad_dig + "\n"},
+                va, self.target)
+        with self.assertRaises(ValueError):
+            ur.validate_unwind_record(
+                {**base, "record": good_digest + "\n"}, va, self.target)
 
 
 if __name__ == "__main__":
