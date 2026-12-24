@@ -393,5 +393,66 @@ class EvmTxTypeNameSurrogateRender1615Test(unittest.TestCase):
                 codec.render(bad)
 
 
+
+def _pinned_constants_refused_1115():
+    # MASK rebound truncated u64 words and vec capacities, NAMES/pools
+    # rebound accepted substituted tx-type spellings, envelope/visitor
+    # addresses and field offsets rebound dispatched and read other
+    # sites, model bases/sentinels/marks/error words rebound spelled
+    # substituted results, SHA115 rebound moved the identity gate; any
+    # name deleted crashed raw. The names could be rebound or deleted
+    # unchecked.
+    import evm_tx_type_name_codec_115 as mod
+    names = ('SHA115', 'MASK', 'NAMES', 'VARIANT_POOLS', 'CODEC_NAMES',
+             'CODEC_POOLS', 'ENVELOPES', 'PAYLOAD_OFFSET',
+             'SIGNATURE_OFFSET', 'VISITORS', 'IN_BASE', 'OUT_BASE',
+             'VEC_BASE', 'DATA_BASE', 'OWNED_BASE', 'STACK_TOP',
+             'RETURN_SENTINEL', 'ERR_SENTINEL', 'ERR_FILL', 'SIG_MARK',
+             'PAYLOAD_MARK', 'SIG_ERR', 'PAYLOAD_ERR', 'OK_WORD',
+             'BORROWED', 'CLOBBER', 'JCC8', 'JCC32', 'MUTATION_BYTES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.u64(0x1234)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.CODEC_NAMES = {}
+        try:
+            refused()
+        finally:
+            mod.CODEC_NAMES = saved['CODEC_NAMES']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.u64(0x1234) == 0x1234
+    assert mod.u64(1 << 64) == 0
+    assert mod.u64(-1) == mod.MASK
+    assert mod.grown(8, 8, 1) == 16
+    assert mod.appended_cap(8, 8, b'xy') == 10
+    assert mod.lossy(b'Legacy') == (b'Legacy', False)
+    assert mod.NAMES[0] == b'Legacy'
+    assert mod.NAMES[4] == b'Eip7702'
+    assert mod.PAYLOAD_OFFSET == 0x10
+    assert mod.SIGNATURE_OFFSET == 0xe0
+
+
+class PinnedConstantsRefused1115(unittest.TestCase):
+    def test_pinned_constants_refused_1115(self):
+        _pinned_constants_refused_1115()
+
 if __name__ == '__main__':
     unittest.main()
