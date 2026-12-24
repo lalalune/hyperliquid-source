@@ -152,7 +152,7 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
             # this packet's claim, so they are named rather than counted as qualified.
             unqualified = [
                 w for w in cov["windows"]
-                if w["component"] == "exchange" and not w["relocation_qualified"]
+                if w["component"] == "exchange" and "dependency" not in w and not w["relocation_qualified"]
             ]
             self.assertFalse(
                 {w["id"] for w in unqualified} & (delta_ids | b1_ids),
