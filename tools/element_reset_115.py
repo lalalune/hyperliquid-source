@@ -123,6 +123,20 @@ def _clear_buffer(buf, what):
     buf[0] = 0
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width every live count, tail qword, buffer
+    # pointer and delete size (other + 1) is read at: rebound or
+    # deleted, live counts truncated, a heap pointer differing only
+    # above the rebound width read as null and its buffer was never
+    # deleted, and delete sizes wrapped early.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def element_reset(obj, node_callback):
     """The 0x5f54ee0 window. Returns the delete/node-call log."""
     # Validate every field the reset will read before the first
@@ -130,6 +144,7 @@ def element_reset(obj, node_callback):
     # capacity, tail qword or buffer leaves the object untouched.
     # Elements past the live count and embedded capacities
     # stay unread.
+    _pinned_constants()
     _exact_dict(obj, "obj")
     live80 = _live(obj["array_0x80"], (None,), "array_0x80")
     livec8 = _live(obj["array_0xc8"],
