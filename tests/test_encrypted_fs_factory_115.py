@@ -418,5 +418,65 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertTrue(cb.destroyed)
 
 
+
+def _pinned_constants_refused_0945():
+    # OBJECT_SIZE/vtables/group maps rebound put a substituted layout
+    # and registrations on the built object, CALLBACKS rebound rode into
+    # the option records, MASK64 rebound read a live pointer as null,
+    # MANAGER_TYPEINFO rebound stored another typeinfo; any name deleted
+    # crashed raw or passed silently. The names could be rebound or
+    # deleted unchecked.
+    import encrypted_fs_factory_115 as mod
+    names = ('OBJECT_SIZE', 'VTABLE_IMPL', 'VTABLE_WRAPPER', 'VTABLE_FS',
+             'GROUP_NAME', 'GROUP_MAP', 'TARGET_MAP', 'CALLBACKS',
+             'MANAGER_TYPEINFO', 'MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.create_encrypted_fs(mod.SharedPtr(), mod.SharedPtr(), mod.OutSlot())
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.GROUP_NAME = ''
+        try:
+            refused()
+        finally:
+            mod.GROUP_NAME = saved['GROUP_NAME']
+        del mod.VTABLE_IMPL
+        try:
+            refused()
+        finally:
+            mod.VTABLE_IMPL = saved['VTABLE_IMPL']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    _status, _obj = mod.create_encrypted_fs(
+        mod.SharedPtr(), mod.SharedPtr(), mod.OutSlot())
+    assert _status == 0 and _obj.size == 0x40
+    assert _obj.vtable == mod.VTABLE_IMPL == 0x64cfca0
+    assert _obj.fs_vtable == mod.VTABLE_FS == 0x64cf008
+    assert _obj.groups == [('', mod.TARGET_MAP),
+                           (mod.GROUP_NAME, mod.GROUP_MAP)]
+    assert mod.build_target_record().flags == 0x2400
+    assert mod.build_provider_record().flags == 0x400
+    assert mod.build_target_record().callbacks == mod.CALLBACKS
+    _holder = [None]
+    assert mod.manager_op(0, _holder) == 0
+    assert _holder == [mod.MANAGER_TYPEINFO]
+    assert not mod.SharedPtr(0x100000000, None).is_null()
+
+
+class PinnedConstantsRefused0945(unittest.TestCase):
+    def test_pinned_constants_refused_0945(self):
+        _pinned_constants_refused_0945()
+
 if __name__ == "__main__":
     unittest.main()
