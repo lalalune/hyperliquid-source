@@ -96,7 +96,40 @@ class Reject(Exception):
     pass
 
 
+def _pinned(name, expected):
+    # NAMES is the Ok/OutOfGas/Error/UnexpectedError tag table in
+    # declaration order, MASK the u64 width,
+    # ENVELOPES/VISITORS/VARIANT_POOLS the serializer and visitor
+    # entries and name pool, GAS_OFFSET/BYTES_OFFSET the Ok field
+    # offsets, GAS_MARK/BYTES_MARK/GAS_VALUE the inner-writer marks and
+    # value, and GAS_ERR/GAS_ERR_TAG/BYTES_ERR/OK_WORD/BORROWED the
+    # result words: rebound or deleted, tags, appended marks or result
+    # words were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', (1 << 64) - 1)
+    _pinned('NAMES', (b'Ok', b'OutOfGas', b'Error', b'UnexpectedError'))
+    _pinned('VARIANT_POOLS', (105083848,))
+    _pinned('ENVELOPES', ((95376752, 1),))
+    _pinned('GAS_OFFSET', 0x8)
+    _pinned('BYTES_OFFSET', 0x10)
+    _pinned('VISITORS', ((40446032, 1, 'bytes', 'tagged', 'outcome'),
+ (40446496, 1, 'str', 'tagged', 'outcome')))
+    _pinned('GAS_MARK', b'\xc1G')
+    _pinned('BYTES_MARK', b'\xc1B')
+    _pinned('GAS_VALUE', 0x123456789abcdef)
+    _pinned('GAS_ERR', (71, 5136152271503443783))
+    _pinned('GAS_ERR_TAG', 0x8000000000000000)
+    _pinned('BYTES_ERR', (7378585039493136385, 6004234345560363859, 6076574518398440532))
+    _pinned('OK_WORD', 0x8000000000000004)
+    _pinned('BORROWED', 0x8000000000000000)
+
 def u64(x):
+    _pinned_constants()
     if type(x) is not int:
         raise ValueError('u64 requires exact int operand')
     return x & MASK
@@ -587,6 +620,7 @@ def grow_stub(machine, args):
 
 
 def grown(cap, length, additional):
+    _pinned_constants()
     if type(cap) is not int or type(length) is not int or type(additional) is not int:
         raise ValueError('grown requires exact int cap, length and additional')
     if not (0 <= cap <= MASK and 0 <= length <= MASK and 0 <= additional <= MASK
@@ -597,6 +631,7 @@ def grown(cap, length, additional):
 
 
 def appended_cap(cap, length, mark):
+    _pinned_constants()
     if type(cap) is not int or type(length) is not int or type(mark) is not bytes:
         raise ValueError('appended_cap requires exact int cap/length and bytes mark')
     if not (0 <= cap <= MASK and 0 <= length <= MASK and length + len(mark) <= MASK):
@@ -686,6 +721,7 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None, gas_k
     result words, inner calls as (role, argument)).  `fail` is None, 'gas' or
     'bytes'; the keyword arguments only exist to express the negative
     controls."""
+    _pinned_constants()
     if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
         raise ValueError('recon_envelope requires exact tuple of bytes names')
     if type(tag) is not int or not 0 <= tag < len(names):
@@ -774,6 +810,7 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None, gas_k
 
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    _pinned_constants()
     if type(text) is not bytes:
         raise ValueError('recon_classify requires exact bytes text')
     if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
@@ -793,6 +830,7 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    _pinned_constants()
     if type(kind) is not str or kind not in ('bytes', 'str'):
         raise ValueError('recon_visitor requires exact str kind bytes or str')
     if type(form) is not str or form not in ('result', 'tagged'):
