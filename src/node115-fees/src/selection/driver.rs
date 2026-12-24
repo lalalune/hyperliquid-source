@@ -194,8 +194,23 @@ impl RefreshGroup {
         collected: &mut BTreeMap<u64, u64>,
         sink: &mut impl OverflowSink,
     ) -> Result<(), Vec<Self>> {
+        if groups.len() > 20 {
+            return Err(groups);
+        }
+        Self::settle(groups, users, collected, sink);
+        Ok(())
+    }
+
+    /// Settle flattened worker groups through either stable sort path.
+    /// Replace duplicate owners before applying any record to a ledger.
+    pub fn settle(
+        groups: Vec<Self>,
+        users: &mut Vec<(UserAddress, UserEntry)>,
+        collected: &mut BTreeMap<u64, u64>,
+        sink: &mut impl OverflowSink,
+    ) {
         let mut total = 0;
-        for group in Self::reduce_small(groups)? {
+        for group in Self::reduce(groups) {
             let records: Vec<_> = group
                 .records
                 .into_iter()
@@ -204,6 +219,5 @@ impl RefreshGroup {
             total = apply_batch(users, &records, total, sink);
         }
         credit_collected(collected, total, sink);
-        Ok(())
     }
 }
