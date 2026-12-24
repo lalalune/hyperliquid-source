@@ -30,10 +30,9 @@ class BridgeUnwindObjects115(unittest.TestCase):
         self.assertEqual(len({r["window"] for r in rows}), 376)
         new = [r for r in rows if r["re002_bulk"] is None]
         self.assertEqual((len(new), sum(r["size"] for r in new)), (144, 230326))
-        odd = [r for r in rows if not all(r["equal"].values())]
-        self.assertEqual([(r["start"], r["equal"]) for r in odd],
-                         [("0x3f0e670", {"cie": True, "fde_instructions": True, "lsda": False})])
-        self.assertTrue(all(not r["object"] for r in rows if r not in odd))
+        self.assertTrue(all(all(r["equal"].values()) and not r["object"] for r in rows))
+        odd = next(r for r in rows if r["start"] == "0x3f0e670")
+        self.assertEqual(odd["objdir"], "deposit-decision-unwinding-callee")
         self.assertTrue(all(r["body_bytes_differing_outside_relocations"] == ue.KNOWN.get(r["start"], 0) for r in rows))
 
     def test_control(self):
