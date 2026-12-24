@@ -74,7 +74,7 @@ masking linked addresses. Another 3.8 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **96%** | 140 of 143 | 117 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage) | **98%** | 140 of 142 | 114 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **95%** | 250 of 252 | 169 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,610 of 4,671 | 4,982 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 419 of 431 | 475 KB |
@@ -86,7 +86,7 @@ masking linked addresses. Another 3.8 MB is not yet assigned to a module or a ma
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 702 of 715 | 1,140 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 711 of 747 | 835 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **85%** | 2,372 of 2,410 | 1,242 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 607 of 642 | 1,226 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 608 of 643 | 1,228 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 950 of 1,024 | 921 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,625 of 1,730 | 2,587 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **75%** | 178 of 188 | 292 KB |
