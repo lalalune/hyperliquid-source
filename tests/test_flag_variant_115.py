@@ -191,5 +191,52 @@ def main():
     print("%d checks passed" % count)
 
 
+
+
+import unittest as _unittest_1445
+def _pinned_constants_refused_1445():
+    # MASK32 rebound moved the field/result dword width, MASK64 rebound
+    # moved the flag qword width and its low-byte test; either name
+    # deleted crashed raw.
+    import flag_variant_115 as mod
+    names = ('MASK32', 'MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.flag_variant({0x10: 10}, 1)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK32 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK32 = saved['MASK32']
+        del mod.MASK32
+        try:
+            refused()
+        finally:
+            mod.MASK32 = saved['MASK32']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.flag_variant({0x10: 10}, 0) == 9
+    assert mod.flag_variant({0x10: 10}, 1) == 8
+    assert mod.site_disposition(8, 8, 1) == 'continue'
+    assert mod.site_disposition(8, 9, 1) == 'away'
+
+
+class PinnedConstantsRefused1445(_unittest_1445.TestCase):
+    def test_pinned_constants_refused_1445(self):
+        _pinned_constants_refused_1445()
+
 if __name__ == "__main__":
     main()
