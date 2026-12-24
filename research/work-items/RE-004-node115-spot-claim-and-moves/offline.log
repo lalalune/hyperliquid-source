@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-004-node115-spot-claim-and-moves/census.py --verify --rebuild
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling equivalent v1.0.2 (src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2)
+   Compiling hashbrown v0.15.4 (src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4)
+   Compiling hl_re004_moves_names v0.0.0 (research/work-items/RE-004-node115-spot-claim-and-moves/harness/names)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling indexmap v2.10.0 (src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling hl_re004_moves_l1 v0.0.0 (research/work-items/RE-004-node115-spot-claim-and-moves/harness/l1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling hl_re004_moves_bin v0.0.0 (research/work-items/RE-004-node115-spot-claim-and-moves/harness/bin)
+    Finished `release` profile [optimized] target(s) in 33.72s
+Verified 4 complete FDEs, 4 first-party (7556 B, raw_equal=7012 B / 92.80%)
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-spot-claim-and-moves DEPS
+0x54e2920 1798 node115-re004-spot-moves-54e2920 ok _ZN17hl_re004_moves_l15claim13claim_54e292017h0c18d52c4ac9114cE 32
+0x54e3030 1798 node115-re004-spot-moves-54e3030 ok _ZN17hl_re004_moves_l15claim13claim_54e303017h7186e10a762424e5E 32
+0x54e3740 1980 node115-re004-spot-moves-54e3740 ok _ZN17hl_re004_moves_l15moves14charge_54e374017h9ea15b9e36ef9ac7E 49
+0x54e3f00 1980 node115-re004-spot-moves-54e3f00 ok _ZN17hl_re004_moves_l15moves14charge_54e3f0017h4598f0159b1b41faE 49
+windows 4 checked 4 mismatches 0 of which panic-location file only 0
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-spot-claim-and-moves
+RE-004-node115-spot-claim-and-moves first-party locations 16 without harness code 0
