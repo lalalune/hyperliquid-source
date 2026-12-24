@@ -161,5 +161,53 @@ class BinaryGroundingTests(unittest.TestCase):
             self.assertEqual(len(result["cases"]), 2400)
 
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # KSECRET rebound to zero bytes hashed the empty input to 0;
+    # PRIME_MX2 deleted was never read on the len-0 arm.
+    import xxh3_with_secret_seed115 as mod
+    names = ('M64', 'M32', 'PRIME64_2', 'PRIME64_3', 'PRIME_MX1',
+             'PRIME_MX2', 'KSECRET',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.xxh3_with_seed(b'', 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.KSECRET = bytes(192)
+        try:
+            refused()
+        finally:
+            mod.KSECRET = saved['KSECRET']
+        del mod.PRIME_MX2
+        try:
+            refused()
+        finally:
+            mod.PRIME_MX2 = saved['PRIME_MX2']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.xxh3_with_seed(b'', 0) == \
+        0x2D06800538D394C2
+    assert mod.xxh3_with_secret(b'', mod.KSECRET) == \
+        0x2D06800538D394C2
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == "__main__":
     unittest.main()
