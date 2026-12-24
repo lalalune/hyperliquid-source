@@ -168,6 +168,26 @@ def _exact_name(name):
     return name
 
 
+def _pinned(name, expected):
+    # EXPECTED_NAME/NAME_LENGTH/WORD0/WORD1/TAIL are the
+    # 'FileChecksumCrc32c' name gate CreateFileChecksumGenerator
+    # compares word by word, and OBJECT_SIZE/VTABLE_ADDRESS_POINT are
+    # the initialised object's size and vptr: rebound or deleted,
+    # another name or object passed as the recorded factory.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('EXPECTED_NAME', b'FileChecksumCrc32c')
+    _pinned('NAME_LENGTH', 0x12)
+    _pinned('WORD0', 0x63656843656c6946)
+    _pinned('WORD1', 0x336372436d75736b)
+    _pinned('TAIL', 0x6332)
+    _pinned('OBJECT_SIZE', 0x30)
+    _pinned('VTABLE_ADDRESS_POINT', 0x64d7970)
+
 def name_matches_model(name):
     """The binary's gate, transliterated: two u64 xor/or steps + u16.
 
@@ -175,6 +195,7 @@ def name_matches_model(name):
     18 creates only when both 8-byte words and the trailing 2 bytes
     equal the immediates; any other length returns null.
     """
+    _pinned_constants()
     _require_fields('NAME_LENGTH', 'TAIL', 'WORD0', 'WORD1', '_exact_name', 'struct')
     name = _exact_name(name)
     if len(name) == 0:
@@ -191,6 +212,7 @@ def name_matches_model(name):
 
 def name_matches_reference(name):
     """Independent reference: plain length + equality check."""
+    _pinned_constants()
     _require_fields('EXPECTED_NAME', '_exact_name')
     name = _exact_name(name)
     if len(name) == 0:
@@ -200,6 +222,7 @@ def name_matches_reference(name):
 
 def create(name):
     """Model of CreateFileChecksumGenerator: True iff a generator is made."""
+    _pinned_constants()
     _require_fields('name_matches_model')
     return name_matches_model(name)
 
@@ -211,6 +234,7 @@ def init_object():
     (0x64d7960 + 0x10), crc_ = 0, string pointer = object+0x20 (SSO),
     string length = 0, first SSO byte = 0.
     """
+    _pinned_constants()
     _require_fields('OBJECT_SIZE', 'VTABLE_ADDRESS_POINT')
     return {
         'vptr': VTABLE_ADDRESS_POINT,
