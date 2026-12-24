@@ -1,0 +1,16 @@
+
+2026-12-24: IR localization
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 research/work-items/RE-012-node115-rate-buckets-new/trials/ir.py <scratch>
+LLVM version 22.1.2-rust-1.95.0-stable
+== as emitted
+rebuilt 1559 bytes 294 instructions; target 1559 bytes 294 instructions
+pairwise equal instructions outside relocation fields: 284 of 294 (1505 of 1559 bytes)
++0x0c0 rebuilt mov r13, qword ptr [rip]                     | #115 mov r13, 0xfffffffffffffbb0
++0x2e4 rebuilt lea rax, [r15 + 1]                           | #115 cmp rbx, 0x2a300
+== last KEYS add and store after the window division
+rebuilt 1559 bytes 294 instructions; target 1559 bytes 294 instructions
+pairwise equal instructions outside relocation fields: 293 of 294 (1552 of 1559 bytes)
++0x0c0 rebuilt mov r13, qword ptr [rip]                     | #115 mov r13, 0xfffffffffffffbb0
++0x0c0 in an object is the unrelocated TLS slot load; the linked probe has the thread-pointer offset there
+exit 0
