@@ -151,5 +151,55 @@ class BeginBlockKeyActionRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+def _pinned_constants_refused_1245():
+    # ACTION/ACTION_END rebound moved the action extent, GATE/GATE_SLOT
+    # rebound substituted the record gate, FIXED rebound skipped or
+    # changed instruction-byte checks, CALL_SITES rebound changed the
+    # caller census, LOCATIONS/LOCATION_LEAS rebound moved Location
+    # records; any name deleted crashed raw or passed unchecked.
+    import begin_block_key_action_115 as mod
+    names = ('ACTION', 'ACTION_END', 'GATE', 'GATE_SLOT', 'FIXED',
+             'CALL_SITES', 'LOCATIONS', 'LOCATION_LEAS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.render({'a': 1})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.LOCATIONS = {}
+        try:
+            refused()
+        finally:
+            mod.LOCATIONS = saved['LOCATIONS']
+        del mod.ACTION
+        try:
+            refused()
+        finally:
+            mod.ACTION = saved['ACTION']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.render({'a': 1}) == b'{\n  "a": 1\n}\n'
+    assert mod.ACTION == 0x5582180
+    assert mod.GATE == 0x3693030
+    assert mod.GATE_SLOT == 0x64e7190
+    assert mod.CALL_SITES[0x54c0345] == 0x54b66b0
+    assert mod.FIXED[0x54c0345] == 'e8361e0c00'
+
+
+class PinnedConstantsRefused1245(unittest.TestCase):
+    def test_pinned_constants_refused_1245(self):
+        _pinned_constants_refused_1245()
+
 if __name__ == '__main__':
     unittest.main()
