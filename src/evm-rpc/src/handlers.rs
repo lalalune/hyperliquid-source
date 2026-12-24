@@ -1209,9 +1209,21 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         self.validate_call_chain_id(obj)?;
+        // #115 simulation visitor (hl-node evm_call.rs): eth_call takes at most
+        // request/block/state-overrides/block-overrides; the override arguments
+        // are typed, so a malformed one is -32602, not silently dropped.
+        if params.len() > 4 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
         if let Some(blk) = params.get(1).filter(|blk| !matches!(blk, JsonVal::Null)) {
             let _ = self.backend.resolve_block_param(blk)?;
         }
+        }
+        if let Some(state) = params.get(2) {
+            validate_state_overrides(state)?;
+        }
+        if let Some(block) = params.get(3) {
+            validate_block_overrides(block)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -1229,6 +1241,14 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         self.validate_call_chain_id(obj)?;
+        // #115 visitor caps eth_estimateGas at request/block/state-override
+        // (no block overrides); a malformed state override is -32602.
+        if params.len() > 3 {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
+        if let Some(state) = params.get(2) {
+            validate_state_overrides(state)?;
+        }
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -2192,6 +2212,241 @@ fn parse_hex_u64(s: &str) -> Option<u64> {
     }
     u64::from_str_radix(rest, 16).ok()
 }
+
+}
+
+fn invalid_params() -> RpcError {
+    RpcError::invalid_params(MSG_INVALID_PARAMS)
+}
+
+/// Quantity as hl-node `block_overrides::Quantity`: unsigned JSON integer, or
+/// text in the `storage_slot_text` grammar (64-char padding rule included).
+fn override_quantity(val: &JsonVal) -> Result<[u8; 32], RpcError> {
+    match val {
+        JsonVal::Number(text) => {
+            let number = json_unsigned_integer(text).ok_or_else(invalid_params)?;
+            let mut word = [0; 32];
+            word[24..].copy_from_slice(&number.to_be_bytes());
+            Ok(word)
+        }
+        JsonVal::Str(text) => {
+            let padded = match (text.len(), text.get(..2)) {
+                (64, Some(radix @ ("0b" | "0B"))) => format!("{radix}0{}", &text[2..]),
+                (64, Some("0x" | "0X" | "0o" | "0O")) => text.clone(),
+                (64, _) => format!("0{text}"),
+                _ => text.clone(),
+            };
+            storage_slot_text::decode_storage_slot_text(&padded).map_err(|_| invalid_params())
+        }
+        _ => Err(invalid_params()),
+    }
+}
+
+fn override_quantity64(val: &JsonVal) -> Result<(), RpcError> {
+    let word = override_quantity(val)?;
+    if word[..24].iter().any(|b| *b != 0) {
+        return Err(invalid_params());
+    }
+    Ok(())
+}
+
+/// Fixed-size bytes as hl-node `Fixed<N>`: exact-length hex text (optional
+/// `0x`) or a JSON byte array.
+fn override_fixed(val: &JsonVal, len: usize) -> Result<(), RpcError> {
+    match val {
+        JsonVal::Str(text) => {
+            let digits = text.strip_prefix("0x").unwrap_or(text);
+            if digits.len() != 2 * len || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(invalid_params());
+            }
+            Ok(())
+        }
+        JsonVal::Array(items) => {
+            if items.len() != len || items.iter().any(|item| hash_byte(item).is_none()) {
+                return Err(invalid_params());
+            }
+            Ok(())
+        }
+        _ => Err(invalid_params()),
+    }
+}
+
+fn override_fixed_key(key: &str, len: usize) -> Result<(), RpcError> {
+    override_fixed(&JsonVal::Str(key.to_string()), len)
+}
+
+fn override_slots(val: &JsonVal) -> Result<(), RpcError> {
+    let JsonVal::Object(entries) = val else {
+        return Err(invalid_params());
+    };
+    for (key, value) in entries {
+        override_fixed_key(key, 32)?;
+        override_fixed(value, 32)?;
+    }
+    Ok(())
+}
+
+fn override_code(val: &JsonVal) -> Result<(), RpcError> {
+    match val {
+        JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes())
+            .map(|_| ())
+            .map_err(|_| invalid_params()),
+        JsonVal::Array(items) => {
+            if items.iter().any(|item| hash_byte(item).is_none()) {
+                return Err(invalid_params());
+            }
+            Ok(())
+        }
+        _ => Err(invalid_params()),
+    }
+}
+
+/// One account row of the state overrides, in hl-node `AccountOverride`
+/// field order; object form denies unknown/repeated fields, array form is
+/// positional. `state` together with `stateDiff` is refused, as #115 does
+/// when applying the overlay.
+fn validate_account_override(val: &JsonVal) -> Result<(), RpcError> {
+    // (balance, nonce, code, state, stateDiff, movePrecompileToAddress)
+    let mut fields: [Option<&JsonVal>; 6] = [None; 6];
+    match val {
+        JsonVal::Object(entries) => {
+            for (key, value) in entries {
+                let index = match key.as_str() {
+                    "balance" => 0,
+                    "nonce" => 1,
+                    "code" => 2,
+                    "state" => 3,
+                    "stateDiff" => 4,
+                    "movePrecompileToAddress" => 5,
+                    _ => return Err(invalid_params()),
+                };
+                if fields[index].replace(value).is_some() {
+                    return Err(invalid_params());
+                }
+            }
+        }
+        JsonVal::Array(items) => {
+            if items.len() > fields.len() {
+                return Err(invalid_params());
+            }
+            for (slot, item) in fields.iter_mut().zip(items) {
+                *slot = Some(item);
+            }
+        }
+        _ => return Err(invalid_params()),
+    }
+    let present = |index: usize| fields[index].filter(|v| !matches!(v, JsonVal::Null));
+    if let Some(balance) = present(0) {
+        override_quantity(balance)?;
+    }
+    if let Some(nonce) = present(1) {
+        override_quantity64(nonce)?;
+    }
+    if let Some(code) = present(2) {
+        override_code(code)?;
+    }
+    if present(3).is_some() && present(4).is_some() {
+        return Err(invalid_params());
+    }
+    if let Some(state) = present(3) {
+        override_slots(state)?;
+    }
+    if let Some(diff) = present(4) {
+        override_slots(diff)?;
+    }
+    if let Some(moved) = present(5) {
+        override_fixed(moved, 20)?;
+    }
+    Ok(())
+}
+
+fn validate_state_overrides(val: &JsonVal) -> Result<(), RpcError> {
+    match val {
+        JsonVal::Null => Ok(()),
+        JsonVal::Object(entries) => {
+            for (address, account) in entries {
+                override_fixed_key(address, 20)?;
+                validate_account_override(account)?;
+            }
+            Ok(())
+        }
+        _ => Err(invalid_params()),
+    }
+}
+
+/// Block overrides in hl-node `BlockOverrides` field order; unknown object
+/// keys are ignored, a repeated known field (alias included) is an error.
+fn validate_block_overrides(val: &JsonVal) -> Result<(), RpcError> {
+    // number, difficulty, time, gasLimit, coinbase, random, baseFee,
+    // blobBaseFee, beaconRoot, blockHash
+    let mut fields: [Option<&JsonVal>; 10] = [None; 10];
+    match val {
+        JsonVal::Null => return Ok(()),
+        JsonVal::Object(entries) => {
+            for (key, value) in entries {
+                let index = match key.as_str() {
+                    "number" | "blockNumber" => 0,
+                    "difficulty" => 1,
+                    "time" | "timestamp" => 2,
+                    "gasLimit" => 3,
+                    "coinbase" | "feeRecipient" => 4,
+                    "random" | "prevRandao" => 5,
+                    "baseFee" | "baseFeePerGas" => 6,
+                    "blobBaseFee" => 7,
+                    "beaconRoot" | "parentBeaconBlockRoot" => 8,
+                    "blockHash" => 9,
+                    _ => continue,
+                };
+                if fields[index].replace(value).is_some() {
+                    return Err(invalid_params());
+                }
+            }
+        }
+        JsonVal::Array(items) => {
+            if items.len() > fields.len() {
+                return Err(invalid_params());
+            }
+            for (slot, item) in fields.iter_mut().zip(items) {
+                *slot = Some(item);
+            }
+        }
+        _ => return Err(invalid_params()),
+    }
+    let present = |index: usize| fields[index].filter(|v| !matches!(v, JsonVal::Null));
+    for index in [0, 1, 6, 7] {
+        if let Some(value) = present(index) {
+            override_quantity(value)?;
+        }
+    }
+    for index in [2, 3] {
+        if let Some(value) = present(index) {
+            override_quantity64(value)?;
+        }
+    }
+    if let Some(coinbase) = present(4) {
+        override_fixed(coinbase, 20)?;
+    }
+    for index in [5, 8] {
+        if let Some(value) = present(index) {
+            override_fixed(value, 32)?;
+        }
+    }
+    if let Some(hashes) = present(9) {
+        let JsonVal::Object(entries) = hashes else {
+            return Err(invalid_params());
+        };
+        for (number, hash) in entries {
+            // #115 blockHash keys are decimal only.
+            if number.is_empty()
+                || !number.bytes().all(|b| b.is_ascii_digit())
+                || number.parse::<u64>().is_err()
+            {
+                return Err(invalid_params());
+            }
+            override_fixed(hash, 32)?;
+        }
+    }
+    Ok(())
 
 fn parse_address_str(s: &str) -> Option<[u8; 20]> {
     let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
