@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$(dirname "$0")
 map=src/node115-base/src/l1_map.rs
-echo "078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  $map" | sha256sum -c -
+echo "92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  $map" | sha256sum -c -
 for i in a b;do
     d=work/debit-$i
     dep=work/ob-deps-$i/release/deps
@@ -14,6 +14,10 @@ for i in a b;do
     args=(--edition=2024 -O -Coverflow-checks=yes "$d/track.rs")
     rustc +1.95.0 "${args[@]}" --crate-type=lib --emit=obj --out-dir "$d" \
         -Ccodegen-units=16 -Ldependency="$dep" --extern tikv_jemallocator="${alloc[0]}"
+    # The debit body comes from a second object without local ThinLTO.
+    mkdir -p "$d/debit"
+    rustc +1.95.0 "${args[@]}" --crate-type=lib --emit=obj --out-dir "$d/debit" \
+        -Ccodegen-units=16 -Clto=off -Ldependency="$dep" --extern tikv_jemallocator="${alloc[0]}"
     rustc +1.95.0 "${args[@]}" --test -o "$d/tests"
     "$d/tests" --test-threads=1
 done

@@ -4,9 +4,9 @@ RE-001 #3914 · Jump tables read by l1-shared code windows
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and
 never run. Addresses are ELF virtual addresses.
 
-Claim (partial for the module data): sixteen `.rodata` jump-table sections, 12,000 B, are addressed only by registered
+Claim (partial for the module data): eighteen `.rodata` jump-table sections, 12,192 B, are addressed only by registered
 l1-shared code windows, were not covered by any data window on main (checked 2026-12-23), and equal the cells computed
-from the case offsets of the compiled consumer. They are registered as 16 data windows in
+from the case offsets of the compiled consumer. They are registered as 18 data windows in
 `research/data-windows/fp-l1-shared-jump-tables.json`. No code window and no gate change.
 
 | Table | Cells | Bytes | Consumer | Consumer packet |
@@ -27,6 +27,8 @@ from the case offsets of the compiled consumer. They are registered as 16 data w
 | 0x7bfd64..0x7bfd78 | 5 | 20 | 0x3fe4f20 VoteTrackerInner serde_json deserialize_struct (u64 key) | RE-001-node115-foundation-p07-json-second-band-b |
 | 0x7c153c..0x7c1550 | 5 | 20 | 0x40f88e0 VoteTrackerInner serde_json deserialize_struct (UserNonce, Hash32) | RE-001-node115-foundation-p07-json-second-band |
 | 0x5d0e1c..0x5d0e64 | 18 | 72 | 0x1ed1180 AgentTracker serde_json reader | RE-001-json-agent-1ed1180 (owned build) |
+| 0x7c0e9c..0x7c0ee4 | 18 | 72 | 0x40b9cd0 AgentTracker serde_json reader, second build | RE-001-json-agent-1ed1180 (trialselc build, replay names renamed) |
+| 0x7c0a90..0x7c0b08 | 30 | 120 | 0x4084aa0 serde_json deserialize_struct (trading state reader, Band 2) | RE-010-alt-trading-state-json-decoders (`--features alt_trading_json_decode/second`) |
 
 Each consumer addresses several switch tables that the compiler emitted as one `.rodata` input section: one `lea` to
 its start and others (4 for the AgentTracker reader, 2 for each Hyperliquidity reader) to later cells. One data window
@@ -48,15 +50,16 @@ link their code), so that the relocatable objects are kept, and the p07 JSON bui
 instance is named (its census pairs by body); the recipes in consumers.json say so. Owners are the registry components
 of the consumer windows (all l1-shared, no dependency tag); if a consumer moves, its table should move with it.
 
-Observed ([offline.log](offline.log)): 16 of 16 tables pair. Fifteen consumer bodies have 0 bytes differing outside relocation fields; 0x1ed1180 has 2,
+Observed ([offline.log](offline.log)): 18 of 18 tables pair. Sixteen consumer bodies have 0 bytes differing outside relocation fields; 0x1ed1180 has 2,
 the linker relaxation of a GOTTPOFF load to `mov rbx, -1104` at 0x1ed22b0 that its packet already records (an
-object cannot hold the relaxed form). Control (test): changing one case offset makes the placed cells differ from #115.
+object cannot hold the relaxed form), and 0x40b9cd0 has 10, the five such relaxations its packet records. Control (test): changing one case offset makes the placed cells differ from #115.
 
 Not covered: a registry scan on 2026-12-23 found no other uncovered jump table of an l1-shared code window that
 the scanner of RE-001-i3914-l1-shared-data-surface can decode; five l1-shared windows (0x1ee08e0, 0x4084aa0,
 0x526c4b0, 0x1ed1180, 0x40b9cd0) hoist the table address into a register before the loop, so that scanner does not
-find it; jt.py reads it from the object relocation instead. 0x1ed1180 is done here; 0x40b9cd0 (built as trialselc by
-its packet) and the three RE-010-alt-trading-state-json-decoders readers are open.
+find it; jt.py reads it from the object relocation instead. 0x1ed1180, 0x40b9cd0 and 0x4084aa0 are done here. The
+tables of the other two RE-010-alt-trading-state-json-decoders readers, 0x1ee08e0 and 0x526c4b0 (0x5d0f14 and 0x920118),
+pair too but are registered as node115-rust-dispatch-* windows of another packet, so they are not registered here.
 
 Reproduce
 ---------
@@ -72,3 +75,23 @@ python3 tools/run_tests.py --only tests/test_l1_shared_jump_table_data_115.py
 
 With objects: run the `build` recipe of each entry in [consumers.json](consumers.json) (NAME is a fresh name under
 work/, OBJDIR a fresh directory), then `python3 $P/jt.py OBJDIR` (`--write` regenerates records, placed.bin and shard).
+
+0x40b9cd0 (added 2026-12-24)
+----------------------------
+
+Its packet builds this reader as `trialselc` with `-cgscc-inline-replay=inline.txt`. That file names functions by
+v0 symbols, and v0 symbols carry crate hashes that depend on the tree the dependencies were built in: in a build in
+this checkout the replay matched nothing and the reader came out at 11,707 B, against 11,895 B in #115 (logged).
+[replay_names.py](replay_names.py) renames each of the 21 symbols of inline.txt to the one local symbol with the
+same hash-free demangled name (rustfilt; ties broken by the instantiating crate) and fails if any has no unique match;
+it changes no inline decision. [trialsel_local.sh](trialsel_local.sh) runs it and repeats the trialselc build with the
+renamed file. That build gives the 11,895 B reader, whose 18-cell table pairs with 0x7c0e9c..0x7c0ee4. The table was
+not covered by any data window on main (checked 2026-12-24 at the commit in offline.log).
+
+0x4084aa0 (added 2026-12-24)
+----------------------------
+
+The 4,055 B reader exists only in the Band 2 build of RE-010-alt-trading-state-json-decoders (its offline.log: Band 2 is
+`--features alt_trading_json_decode/second`). The default build has the 3,996 B reader of 0x1ee08e0 and 0x526c4b0 and no
+4,055 B function (logged). Built with legacy mangling as that packet did, plus `-C save-temps`; the 30-cell table pairs
+with 0x7c0a90..0x7c0b08 and the consumer has 0 bytes differing outside relocation fields.

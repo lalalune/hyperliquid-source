@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p06-tokio-push-arc-string-581aab0",
+   "label": "tokio (1.53.1) mpsc::list::Tx<T>::push, T = 24-byte payload {Arc<String>, u64, u32} (layout stand-in); unmatched same-extent candidate, partial: one 16-byte load placement differs, 12 bytes (0x581aab0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 92383920,
+   "end": 92384425,
+   "source": {
+    "path": "research/work-items/RE-002-node115-p06-tokio-push-arc-string/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 505,
+    "body_sha256": "900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-002-node115-p06-tokio-push-arc-string/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-p06-tokio-push-arc-string/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "target_body_sha256": "5ee90c04bc76c53019bc962efeceac4e4f4786ff91eb1f8cd7c957870d02625b"
+  }
+ ]
+}

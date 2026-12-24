@@ -1,0 +1,843 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-24T12:28:10Z",
+  "target": {
+    "release": 115,
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "text_bytes": 83719936,
+    "file_bytes": 105896032
+  },
+  "git": {
+    "head": "4e39d6fdecc9d927798e7ec61c312220615cbca6",
+    "head_short": "4e39d6fde",
+    "swarm_baseline": "c3d6659cd",
+    "commits_since_baseline": 32421,
+    "commits_last_hour": 639,
+    "recent_commits": [
+      "4e39d6fdec RE-001 #3929: merge regenerated #115 catalogue",
+      "29e2dbe7a5 Merge node #115 work from the Claude swarm",
+      "dfdd7ab980 Merge node #115 work from storage-lead: storage: three .rodata jump tables of storage windows equal their compiled consumers, 244",
+      "ef9aadd44e Merge node #115 work from the Claude swarm",
+      "4bf7f56954 Merge node #115 work from vendored-crates-p18: evm: pretty JSON SignedAuthorizationWire writer 0x44f2b90 matches #115 FDE outside relocat",
+      "8393bb1346 RE-001 #3929: regenerate #115 catalogue on current main (make catalogue)",
+      "715cf532a4 Merge node #115 work from the Claude swarm",
+      "8ca016e60e Merge node #115 work from l1-shared-lead",
+      "045a0d539c Merge node #115 work from foundation-p06: foundation: 0x3673b80 median_reference_oracle_px vote split matches outside relocations; 0",
+      "d84b922583 Merge node #115 work from l1-shared-lead: l1-shared: refresh the function inventory row states on main c3a7dcd350; bounds unchanged",
+      "68845814e5 Merge node #115 work from the Claude swarm",
+      "f6817b0435 Merge node #115 work from foundation-p05"
+    ]
+  },
+  "milestones": {
+    "honest_supported": 64,
+    "honest_total": 102,
+    "honest_pct": 62.75,
+    "registry_accepted_gates": 71,
+    "registry_total_gates": 92,
+    "registry_pct": 77.17,
+    "complete_components": 2,
+    "total_components": 23,
+    "delivery_requirements_completed": 3,
+    "delivery_requirements_approved": [
+      "RR-05",
+      "RR-06",
+      "RR-07"
+    ],
+    "delivery_requirements_total": 9,
+    "whole_elf_reproduced": false
+  },
+  "coverage": {
+    "text_compared_bytes": 75879908,
+    "text_compared_pct": 90.63541,
+    "text_raw_equal_bytes": 72582359,
+    "text_raw_equal_pct": 86.69663,
+    "data_compared_bytes": 12403373,
+    "data_raw_equal_bytes": 12403373,
+    "data_windows": 67998,
+    "whole_elf_compared_bytes": 88283281,
+    "whole_elf_compared_pct": 83.36788,
+    "whole_elf_raw_equal_bytes": 84985732,
+    "whole_elf_raw_equal_pct": 80.25393,
+    "first_party_compared_bytes": 23237918,
+    "first_party_compared_pct": 27.75673,
+    "first_party_raw_equal_bytes": 21895653,
+    "first_party_raw_equal_pct": 26.15345,
+    "total_windows": 132701,
+    "raw_equal_windows": 70770,
+    "relocation_qualified_windows": 132647,
+    "first_party_windows": 25085,
+    "first_party_raw_equal_windows": 5180,
+    "unwind_starts_matched": 132683,
+    "unwind_starts_total": 135313,
+    "unwind_starts_pct": 98.05636,
+    "extent_mismatches": 98,
+    "progress_raw_equal_bodies": 4585,
+    "progress_normalized_only_bodies": 17150
+  },
+  "deltas_vs_swarm_baseline": {
+    "baseline_commit": "c3d6659cd",
+    "text_compared_bytes": 45677442,
+    "text_raw_equal_bytes": 42845726,
+    "first_party_compared_bytes": 21380309,
+    "first_party_raw_equal_bytes": 20149219,
+    "total_windows": 54229,
+    "raw_equal_windows": 11564,
+    "first_party_windows": 19758,
+    "first_party_raw_equal_windows": 4492,
+    "unwind_starts_matched": 54224,
+    "extent_mismatches": 66,
+    "progress_raw_equal_bodies": 4573,
+    "open_prs": 99
+  },
+  "github": {
+    "fetched_at": "2026-12-24T12:27:19Z",
+    "repo": "lalalune/hyperliquid-source",
+    "open_issues": 55,
+    "open_prs": 156,
+    "merged_last_hour": 29,
+    "merged_last_hour_prs": [
+      {
+        "mergedAt": "2026-12-24T12:24:57Z",
+        "number": 18887,
+        "title": "fix(statistics): convert sum and count to double before average division"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18864,
+        "title": "fix(re-001): refuse a nested shard list in a byte-window shard instead of dropping its windows"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18820,
+        "title": "fix(re-001): refuse a mapped/owned inventory packet for an unknown component instead of dropping its denominator"
+      },
+      {
+        "mergedAt": "2026-12-24T11:27:41Z",
+        "number": 18811,
+        "title": "fix(bridge): matures_at must correct its year estimate downward for negative years"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18805,
+        "title": "fix(evm-rpc): stored blobGasPrice must not reach receipt replies (#18797)"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18779,
+        "title": "evm-rpc: eth_sendRawTransaction with params:null must carry the same \"No more params\" data as missing params"
+      },
+      {
+        "mergedAt": "2026-12-24T11:31:00Z",
+        "number": 18774,
+        "title": "hyperliquidity_seed_115: refuse tampered level-limit/band/message/entry constants"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18759,
+        "title": "evm-rpc: accept named (object) params in eth_getBlockByNumber/eth_getBlockByHash"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18757,
+        "title": "evm-rpc: eth_feeHistory rewards must use dynamic-fee caps, not the legacy gas_price field"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18747,
+        "title": "evm-rpc: accept named {\"filter\": ...} params in eth_getLogs like sibling single-argument methods"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18737,
+        "title": "evm-rpc: accept the EIP-1898 object BlockId in eth_getBlockReceipts"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18719,
+        "title": "eth_getBalance/eth_getTransactionCount/eth_getCode: future block number is block-not-found, not current state"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18696,
+        "title": "fix(hl-node): updateLeverage on a built-in margin table id must not fail as \"not stored\""
+      },
+      {
+        "mergedAt": "2026-12-24T12:14:06Z",
+        "number": 18670,
+        "title": "fix(#115): keep the length out of the 9..16-byte hash multiplicand in hashlinklist_insert_115"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18665,
+        "title": "hl-node: answer markPx/oraclePx read precompiles (0x0806/0x0807) in eth_call instead of reporting them unavailable"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18659,
+        "title": "fix(node-115): advance thread seed unconditionally on every Index38.insert in chain_histogram_snapshot_115"
+      },
+      {
+        "mergedAt": "2026-12-24T12:14:10Z",
+        "number": 18658,
+        "title": "fix(node-115): check block_builder_115 annex restart index before short-key guard"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18657,
+        "title": "fix(node-115): compare arena_grow_115 map slack using unsigned 64-bit arithmetic"
+      },
+      {
+        "mergedAt": "2026-12-24T12:14:14Z",
+        "number": 18650,
+        "title": "fix(node-115): match statistics_shard_record_115 Histogram.stddev IEEE-754 double evaluation order"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18649,
+        "title": "fix(node-115): skip null-manager records in filter_policy_dispatch_115 lookup"
+      },
+      {
+        "mergedAt": "2026-12-24T11:29:32Z",
+        "number": 18648,
+        "title": "fix(node-115): match zstd_compress_cache_115 32-bit +0xe18 gate flag and 8-bit emit status"
+      },
+      {
+        "mergedAt": "2026-12-24T12:13:41Z",
+        "number": 18647,
+        "title": "fix(node-115): store skiplist_holder_115 hash holder +0x28 as a 32-bit dword"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18646,
+        "title": "register_census_delta: serialize registry payloads before writing any file"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18634,
+        "title": "hl-node: answer spotMeta includeDebugDetails=true on an empty spot universe"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18631,
+        "title": "fix(node-115): match owner_tail_phases native u8/u32/u64 widths in gates and descriptor_size"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18630,
+        "title": "fix(node-115): fix delegate_vtable slot-0x18 AreEquivalent branch and 9-level slot-0x98 unwrap"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18622,
+        "title": "hl-node: answer clearinghouseState positions on built-in margin tables"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18620,
+        "title": "fix(node-115): match 1-byte PatternEntry flag, 32-bit match mode, and u64 offset addition in objectlibrary_registry_115"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18619,
+        "title": "fix(node-115): match 1-byte AreEquivalent/emulated flags and 64-bit wrapping time arithmetic in systemclock_wrapper_vtable_115"
+      }
+    ],
+    "recent_merged_prs": [
+      {
+        "mergedAt": "2026-12-24T12:24:57Z",
+        "number": 18887,
+        "title": "fix(statistics): convert sum and count to double before average division"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18864,
+        "title": "fix(re-001): refuse a nested shard list in a byte-window shard instead of dropping its windows"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18820,
+        "title": "fix(re-001): refuse a mapped/owned inventory packet for an unknown component instead of dropping its denominator"
+      },
+      {
+        "mergedAt": "2026-12-24T11:27:41Z",
+        "number": 18811,
+        "title": "fix(bridge): matures_at must correct its year estimate downward for negative years"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:33Z",
+        "number": 18805,
+        "title": "fix(evm-rpc): stored blobGasPrice must not reach receipt replies (#18797)"
+      },
+      {
+        "mergedAt": "2026-12-24T05:20:21Z",
+        "number": 18780,
+        "title": "Enforce the 50-open-PR limit for all outside contributors"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18779,
+        "title": "evm-rpc: eth_sendRawTransaction with params:null must carry the same \"No more params\" data as missing params"
+      },
+      {
+        "mergedAt": "2026-12-24T11:31:00Z",
+        "number": 18774,
+        "title": "hyperliquidity_seed_115: refuse tampered level-limit/band/message/entry constants"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18759,
+        "title": "evm-rpc: accept named (object) params in eth_getBlockByNumber/eth_getBlockByHash"
+      },
+      {
+        "mergedAt": "2026-12-24T12:18:32Z",
+        "number": 18757,
+        "title": "evm-rpc: eth_feeHistory rewards must use dynamic-fee caps, not the legacy gas_price field"
+      }
+    ],
+    "open_pr_list": [
+      {
+        "isDraft": false,
+        "number": 18891,
+        "title": "fix(re-001): refuse a hardlinked duplicate import instead of verifying one file as two"
+      },
+      {
+        "isDraft": false,
+        "number": 18890,
+        "title": "fix(re-001): refuse linked reproduced-inventory outputs instead of comparing the record against itself"
+      },
+      {
+        "isDraft": false,
+        "number": 18889,
+        "title": "fix(re-001): refuse a symlinked or hardlinked REA smoke evidence output instead of overwriting the linked file"
+      },
+      {
+        "isDraft": false,
+        "number": 18888,
+        "title": "fix(re-001): refuse a hardlinked byte-registry shard instead of rewriting one file as two"
+      },
+      {
+        "isDraft": false,
+        "number": 18886,
+        "title": "fix(re-001): refuse an existing Ghidra .rep repository instead of reimporting into it"
+      },
+      {
+        "isDraft": false,
+        "number": 18885,
+        "title": "fix(re-001): refuse linked REA MCP check outputs instead of overwriting the linked file"
+      },
+      {
+        "isDraft": true,
+        "number": 18880,
+        "title": "RE #115: integrate paired state, execution, transport and ELF comparisons for component review"
+      },
+      {
+        "isDraft": false,
+        "number": 18828,
+        "title": "fix(node115-lu-opt-hpa-leaves-bin-tails): refuse malformed objdump exhibit lines instead of silently dropping them in strict_count"
+      },
+      {
+        "isDraft": false,
+        "number": 18827,
+        "title": "fix(node115-lu-opt-groups61-64-leaves): refuse malformed objdump exhibit lines instead of silently dropping them in strict_lines"
+      },
+      {
+        "isDraft": false,
+        "number": 18821,
+        "title": "fix(re-001): refuse a float relocation kind instead of masking its field as a recorded relocation"
+      },
+      {
+        "isDraft": false,
+        "number": 18819,
+        "title": "fix(re-001): refuse hardlinked or symlinked FDE/unwind outputs that would overwrite the pinned binary or each other"
+      },
+      {
+        "isDraft": false,
+        "number": 18815,
+        "title": "fix(node115-lu-opt-groups42-46-leaves): refuse malformed objdump exhibit lines instead of silently dropping them in strict_lines"
+      },
+      {
+        "isDraft": false,
+        "number": 18814,
+        "title": "fix(node115-lu-opt-groups47-51-53-54-55-leaves): refuse malformed objdump exhibit lines instead of silently dropping them in strict_lines"
+      },
+      {
+        "isDraft": false,
+        "number": 18804,
+        "title": "fix(node115-lu-opt-groups37-41-leaves): refuse malformed objdump exhibit lines instead of silently dropping them in strict_lines"
+      },
+      {
+        "isDraft": false,
+        "number": 18803,
+        "title": "fix(node115-lu-opt-groups31-35-leaves): refuse malformed objdump exhibit lines instead of silently dropping them in strict_lines"
+      }
+    ]
+  },
+  "fleet": {
+    "active_workers": 32,
+    "boxes_32gb": 16,
+    "summary": "Dec 24 launch: 16/16 32GB Boat boxes LIVE & health=ok (32/32 Boat tmux claude workers LIVE: fleet-core, fleet-trading, fleet-delivery, fleet-chain all 8/8 LIVE; Claude max_20x synced across 16/16); [WALLET_DEPLETED] Boat team wallet hit $-0.29 at 12:24Z (16/16 still LIVE in grace window, TTLs +24h, boat-infra polling every 10m)"
+  },
+  "modules": [
+    {
+      "component": "foundation",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 4677897,
+      "fp_raw_bytes": 4396204,
+      "fp_raw_pct": 93.98,
+      "fp_windows": 6401,
+      "fp_raw_windows": 259,
+      "raw_equal_bodies": 281,
+      "normalized_only_bodies": 5454,
+      "extent_mismatches": 14
+    },
+    {
+      "component": "serialization",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 101429,
+      "fp_raw_bytes": 101429,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 192,
+      "fp_raw_windows": 192,
+      "raw_equal_bodies": 192,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "storage",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 103072,
+      "fp_raw_bytes": 95774,
+      "fp_raw_pct": 92.92,
+      "fp_windows": 131,
+      "fp_raw_windows": 41,
+      "raw_equal_bodies": 41,
+      "normalized_only_bodies": 85,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "transport",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 140660,
+      "fp_raw_bytes": 132761,
+      "fp_raw_pct": 94.38,
+      "fp_windows": 241,
+      "fp_raw_windows": 86,
+      "raw_equal_bodies": 86,
+      "normalized_only_bodies": 146,
+      "extent_mismatches": 5
+    },
+    {
+      "component": "consensus",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 328982,
+      "fp_raw_bytes": 302508,
+      "fp_raw_pct": 91.95,
+      "fp_windows": 729,
+      "fp_raw_windows": 180,
+      "raw_equal_bodies": 180,
+      "normalized_only_bodies": 535,
+      "extent_mismatches": 2
+    },
+    {
+      "component": "node-runtime",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 515562,
+      "fp_raw_bytes": 479917,
+      "fp_raw_pct": 93.09,
+      "fp_windows": 772,
+      "fp_raw_windows": 198,
+      "raw_equal_bodies": 194,
+      "normalized_only_bodies": 499,
+      "extent_mismatches": 3
+    },
+    {
+      "component": "abci",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1043868,
+      "fp_raw_bytes": 987096,
+      "fp_raw_pct": 94.56,
+      "fp_windows": 2366,
+      "fp_raw_windows": 532,
+      "raw_equal_bodies": 502,
+      "normalized_only_bodies": 1566,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "action-wire",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 4689696,
+      "fp_raw_bytes": 4336453,
+      "fp_raw_pct": 92.47,
+      "fp_windows": 4599,
+      "fp_raw_windows": 999,
+      "raw_equal_bodies": 999,
+      "normalized_only_bodies": 3591,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "action-dispatch",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 703437,
+      "fp_raw_bytes": 683599,
+      "fp_raw_pct": 97.18,
+      "fp_windows": 704,
+      "fp_raw_windows": 37,
+      "raw_equal_bodies": 37,
+      "normalized_only_bodies": 666,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "exchange",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1930632,
+      "fp_raw_bytes": 1833488,
+      "fp_raw_pct": 94.97,
+      "fp_windows": 1138,
+      "fp_raw_windows": 282,
+      "raw_equal_bodies": 222,
+      "normalized_only_bodies": 354,
+      "extent_mismatches": 4
+    },
+    {
+      "component": "orderbook",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 2025020,
+      "fp_raw_bytes": 1952152,
+      "fp_raw_pct": 96.4,
+      "fp_windows": 1612,
+      "fp_raw_windows": 715,
+      "raw_equal_bodies": 224,
+      "normalized_only_bodies": 663,
+      "extent_mismatches": 17
+    },
+    {
+      "component": "risk",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 733565,
+      "fp_raw_bytes": 688817,
+      "fp_raw_pct": 93.9,
+      "fp_windows": 949,
+      "fp_raw_windows": 350,
+      "raw_equal_bodies": 364,
+      "normalized_only_bodies": 404,
+      "extent_mismatches": 18
+    },
+    {
+      "component": "assets",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1014897,
+      "fp_raw_bytes": 949003,
+      "fp_raw_pct": 93.51,
+      "fp_windows": 980,
+      "fp_raw_windows": 132,
+      "raw_equal_bodies": 112,
+      "normalized_only_bodies": 466,
+      "extent_mismatches": 13
+    },
+    {
+      "component": "fees",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 435432,
+      "fp_raw_bytes": 406782,
+      "fp_raw_pct": 93.42,
+      "fp_windows": 416,
+      "fp_raw_windows": 77,
+      "raw_equal_bodies": 77,
+      "normalized_only_bodies": 339,
+      "extent_mismatches": 4
+    },
+    {
+      "component": "vaults",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 335837,
+      "fp_raw_bytes": 331222,
+      "fp_raw_pct": 98.63,
+      "fp_windows": 221,
+      "fp_raw_windows": 187,
+      "raw_equal_bodies": 185,
+      "normalized_only_bodies": 34,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "bridge",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 379333,
+      "fp_raw_bytes": 360942,
+      "fp_raw_pct": 95.15,
+      "fp_windows": 355,
+      "fp_raw_windows": 135,
+      "raw_equal_bodies": 129,
+      "normalized_only_bodies": 204,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "evm",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1015760,
+      "fp_raw_bytes": 957138,
+      "fp_raw_pct": 94.23,
+      "fp_windows": 596,
+      "fp_raw_windows": 166,
+      "raw_equal_bodies": 160,
+      "normalized_only_bodies": 215,
+      "extent_mismatches": 6
+    },
+    {
+      "component": "staking",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 965268,
+      "fp_raw_bytes": 923464,
+      "fp_raw_pct": 95.67,
+      "fp_windows": 694,
+      "fp_raw_windows": 252,
+      "raw_equal_bodies": 252,
+      "normalized_only_bodies": 431,
+      "extent_mismatches": 7
+    },
+    {
+      "component": "dex-registry",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 704448,
+      "fp_raw_bytes": 663025,
+      "fp_raw_pct": 94.12,
+      "fp_windows": 581,
+      "fp_raw_windows": 145,
+      "raw_equal_bodies": 145,
+      "normalized_only_bodies": 436,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "l1-shared",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 837965,
+      "fp_raw_bytes": 793803,
+      "fp_raw_pct": 94.73,
+      "fp_windows": 578,
+      "fp_raw_windows": 51,
+      "raw_equal_bodies": 43,
+      "normalized_only_bodies": 420,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "info-api",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 324107,
+      "fp_raw_bytes": 305212,
+      "fp_raw_pct": 94.17,
+      "fp_windows": 613,
+      "fp_raw_windows": 113,
+      "raw_equal_bodies": 109,
+      "normalized_only_bodies": 480,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "evm-rpc",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 192319,
+      "fp_raw_bytes": 176538,
+      "fp_raw_pct": 91.79,
+      "fp_windows": 169,
+      "fp_raw_windows": 13,
+      "raw_equal_bodies": 13,
+      "normalized_only_bodies": 156,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "constants",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 38732,
+      "fp_raw_bytes": 38326,
+      "fp_raw_pct": 98.95,
+      "fp_windows": 48,
+      "fp_raw_windows": 38,
+      "raw_equal_bodies": 38,
+      "normalized_only_bodies": 6,
+      "extent_mismatches": 0
+    }
+  ]
+}

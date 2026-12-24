@@ -275,6 +275,27 @@ def main():
     # 0x607046e..0x6070471: shl %cl,%rax masks shard_bits mod 64 (0x3f).
     check("sum-shard-bits-mod64", ticker_sum([{5: 13}], 64, 5), 13)
 
+    # Negative-sign NaN formats as "-nan" under glibc snprintf (0x6070971),
+    # which is 1 byte longer than "nan" and can cross the 0xc7 (199) gate.
+    import math
+    neg_nan = math.copysign(float("nan"), -1.0)
+    pos_nan = math.copysign(float("nan"), 1.0)
+    h_neg = histogram_data(neg_nan, pos_nan, 0.0, 0.0, 0.0, 0.0, 0, 0, 0.0)
+    check("hist-line-neg-nan", histogram_line("h", h_neg),
+          "h P50 : -nan P95 : nan P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0\n")
+    neg_suffix = len(histogram_line("", h_neg))
+    check("hist-line-neg-nan-199", len(histogram_line("h" * (199 - neg_suffix), h_neg)), 199)
+    check("hist-line-neg-nan-200-omit", histogram_line("h" * (200 - neg_suffix), h_neg), "")
+
+    # stats_copy_site validates control shape before mutating dst[0x530..0x540].
+    for bad_ctrl in (42, [], {}, LyingDict(use_count=1), {"use_count": 1, "extra": 9}):
+        dst_atom = {}
+        try:
+            stats_copy_site(dst_atom, {0x2A0: 1, 0x2A8: 2, 0x2B0: 3, 0x2B8: 4, 0x2C0: bad_ctrl})
+            check("site-ctrl-atomic-refusal", False, True)
+        except ValueError:
+            check("site-ctrl-atomic-refusal", dst_atom, {})
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 

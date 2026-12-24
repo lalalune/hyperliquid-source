@@ -32,25 +32,25 @@ addend is the function (rule of [RE-010 action-dispatch inventory](../RE-010-nod
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 4,593 | 4,682,194 | 4,592: 999 raw-equal, 3,591 equal outside relocations, 2 differ |
+| A registered | 4,600 | 4,691,449 | 4,599: 999 raw-equal, 3,598 equal outside relocations, 2 differ |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 7 | 25,472 | 0 |
+| M owner-inventory | 6 | 21,838 | 0 |
 | C private callee | 10 | 9,852 | 0 |
-| **Counted** | **4,610** | **4,717,518** | **4,592** |
-| library, only action-wire callers | 22 | 30,980 | not counted |
+| **Counted** | **4,616** | **4,723,139** | **4,599** |
+| library, only action-wire callers | 9 | 19,374 | not counted |
 | open, location minority | 3 | 135,006 | not counted |
 | open, sysroot Locations only | 1 | 6,219 | not counted |
 
-`total_function_windows` for action-wire is 4,610 (999 raw-equal, 3,591 equal only outside relocations, 2 differing:
-`0x46d4190` and `0x3be5030`, 18 not compared). `research/progress.json` stores these inventory values (999 and 3,591); an earlier sync used the rule of 450df4700d (catalogue windows without
+`total_function_windows` for action-wire is 4,616 (999 raw-equal, 3,598 equal only outside relocations, 2 differing:
+`0x46d4190` and `0x3be5030`, 17 not compared). `research/progress.json` stores these inventory values (999 and 3,598); an earlier sync used the rule of 450df4700d (catalogue windows without
 a dependency tag: raw-equal, and relocation-qualified but not raw-equal).
 
 - B is empty: the two earlier B rows `0x36aa9a0`, `0x3c267e0` (`l1/src/action/rmp_signable.rs`) are registered now (A).
 - M (1): no type-string rows are left (`0x28c0b10`, `0x28c1180` are registered now). M (2): 3 own-type rows, 7,090 B:
   `0x20f00b0` and the `DelayedAction` visit_seq variants `0x18138b0` and `0x47eafa0`
   (called only by the DelayedAction `any_inner` copies `0x18edd30` and `0x4acfff0`). The nested `SpotDeployAction`
-  decoders `0x3b3a5a0` and `0x3b2db30` are registered now (A). M (3): 4 type-fields rows, 18,382 B,
-  `ValidatorL1VoteAction` serializer bodies not yet registered: `0x46d1dd0` (issue list), `0x290e590`, `0x290fc40`,
+  decoders `0x3b3a5a0` and `0x3b2db30` are registered now (A). M (3): 3 type-fields rows, 14,748 B,
+  `ValidatorL1VoteAction` serializer bodies not yet registered: `0x46d1dd0` (issue list), `0x290fc40`,
   `0x46cf1e0`.
 - C (10): `0x14ceb60`, `0x25120e0`, `0x25125d0`, `0x28dde70`, `0x36ac420`, `0x3be5340`, `0x3c262a0`, `0x3da03c0`,
   `0x53a7cd0`, `0x5b49490` (the VoteGlobalAction serializer `0x46bd4e0` is registered now, A). The `.got` rule adds one C row: `0x14ceb60` (1,068 B), reached

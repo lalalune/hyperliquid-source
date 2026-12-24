@@ -21,8 +21,8 @@
  "by_compare_state": {
   "differs": 2,
   "raw-equal": 197,
-  "relocation-only": 427,
-  "uncompared": 42
+  "relocation-only": 428,
+  "uncompared": 41
  },
  "not_raw_equal": [
   [
@@ -539,8 +539,8 @@
   [
    "0x17094b0",
    299,
-   "unregistered",
-   "",
+   "registered",
+   "evm-rpc/vendored-crates",
    "uncompared"
   ],
   [
@@ -604,7 +604,7 @@
    269,
    "counted",
    "evm-rpc",
-   "uncompared"
+   "relocation-only"
   ],
   [
    "0x173edc0",
@@ -3329,12 +3329,12 @@
    "bytes": 90576
   },
   "registered": {
-   "targets": 538,
-   "bytes": 291388
+   "targets": 539,
+   "bytes": 291687
   },
   "unregistered": {
-   "targets": 26,
-   "bytes": 80463
+   "targets": 25,
+   "bytes": 80164
   }
  },
  "registered_by_component": {
@@ -3379,8 +3379,8 @@
    "bytes": 1002
   },
   "evm-rpc/vendored-crates": {
-   "targets": 73,
-   "bytes": 33396
+   "targets": 74,
+   "bytes": 33695
   },
   "evm/vendored-crates": {
    "targets": 1,
@@ -3531,10 +3531,6 @@
   "crate:tokio (lead)": {
    "targets": 1,
    "bytes": 524
-  },
-  "component:evm-rpc (lead)": {
-   "targets": 1,
-   "bytes": 299
   }
  },
  "unregistered": [
@@ -3687,12 +3683,6 @@
    351,
    "got",
    "crate:jsonrpsee_core"
-  ],
-  [
-   "0x17094b0",
-   299,
-   "call",
-   "component:evm-rpc"
   ]
  ]
 }

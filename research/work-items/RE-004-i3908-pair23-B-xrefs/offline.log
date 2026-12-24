@@ -1,0 +1,22 @@
+RE-004-i3908-pair23-B-xrefs, offline static check from repository root
+Source baseline 979e2fa219541d989738686f494d3d5c00d0d557
+Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Darwin arm64
+Python 3.12.14
+Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47.20260726
+readelf -SW artifacts/node/115/hl-node | grep -E "[.]rela.dyn |[.]text |[.]rodata |[.]eh_frame |[.]data.rel.ro |[.]got "
+  [ 9] .rela.dyn         RELA            0000000000006be8 006be8 163cc8 18   A  4   0  8
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [14] .eh_frame         PROGBITS        0000000000ca6ed8 ca6ed8 77137c 00   A  0   0  8
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [23] .data.rel.ro      PROGBITS        00000000063f3c20 63f1c20 0eb628 00  WA  0   0 32
+  [25] .got              PROGBITS        00000000064df458 64dd458 00ed00 00  WA  0   0  8
+python3 -B work/paired23/tasks/3908-B/overlay/research/work-items/RE-004-i3908-pair23-B-xrefs/verify.py > work/paired23/tasks/3908-B/replay.json
+cmp work/paired23/tasks/3908-B/replay.json work/paired23/tasks/3908-B/overlay/research/work-items/RE-004-i3908-pair23-B-xrefs/records.json passed
+b494866e9655a2742a30c325ecfe238606f1a1e803e262454f7313e0742a7e1c  records.json
+95ad0574323f6630b7cdebe1b6639ace87b8962c22aab107df86365d70debc1a  verify.py
+python3 -BO work/paired23/tasks/3908-B/overlay/research/work-items/RE-004-i3908-pair23-B-xrefs/verify.py
+Run without -O so that evidence checks are enabled
+Optimized Python refused as expected.

@@ -1,0 +1,34 @@
+== toolchain
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+== target facts and rebuild (narrow.py)
+$ python3 research/work-items/RE-006-node115-cancel-sweep-narrow/narrow.py --rebuild
+target 0x23e8000 0x23e8446 1094 bytes 260 instructions
+twin 0x23e8450 0x23e8896 normalized listing equal to 0x23e8000: True
+target calls 10
+cargo exit 0
+model cancel 708 bytes; 0x23e33b0 is 708
+model sweep 1089 bytes 259 instructions; target 1094 bytes 260
+normalized differing lines 15
+  +jae X
+  +jmp X
+  +mov rbp, r12
+  +jmp X
+  +mov rbp, r12
+  +mov rcx, rax
+  +cmp rax, 0x8
+  -jmp X
+  -xor eax, eax
+  -mov rbp, r12
+  -mov rbp, r12
+  -mov rcx, rax
+  -cmp rax, 0x8
+  -jae X
+  -jmp X

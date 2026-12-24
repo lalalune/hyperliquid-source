@@ -515,6 +515,11 @@ def record_write(out, owner, key, tag, options, direct, virt,
                 or reported_len < 0:
             raise ValueError("dispatch code/length must be exact "
                              "non-negative integers")
+        # 0x5f0fc34..0x5f0fc44 compare 32-bit %eax (dispatch code) and
+        # 0x5f0fcb0..0x5f0fcbe / 0x5f0fcf0 read 32-bit uint32_t -0x17c(%rbp).
+        _pinned("MASK32", (1 << 32) - 1)
+        code &= MASK32
+        reported_len &= MASK32
         _refuse_strided(out_string, "out_string")
         try:
             out_string = bytes(out_string)

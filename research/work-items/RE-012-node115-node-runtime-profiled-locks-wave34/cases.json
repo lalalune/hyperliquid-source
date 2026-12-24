@@ -31,18 +31,19 @@
   "7counted7install": "0x59ec200",
   "7sampler6finish": "0x4770c90",
   "drop_in_placeINtNtB4_6option6Opt": "0x4f35b00",
-  "drop_in_placeNCNvNtCsXavaX3qgv3_": "0x4f34390"
+  "drop_in_placeNCNvNtCs[A-Za-z0-9]+_14profiled_locks7counted": "0x4f34390"
  },
  "stand_ins": {
   "7counted7install": "rayon in_worker entry 0x59ec200 (job closure by pointer)",
   "7sampler6finish": "call counter 0x4770c90 (GOT 0x64eb1a8)",
   "drop_in_placeINtNtB4_6option6Opt": "drop of Option<Out> 0x4f35b00",
-  "drop_in_placeNCNvNtCsXavaX3qgv3_": "drop of the Job closure 0x4f34390",
   "l1map10large_next": "out-of-line btree Iter::next instance 0x5135060 (L1Map crate)",
   "l1reads6gather": "out-of-line Vec::from_iter instances 0x5acc1a0 (filtered keys) and 0x5accc80 (pairs)",
   "chainreads11collect_set": "out-of-line BTreeSet<[u8; 20]>::from_iter instance 0x451d7f0",
   "chainreads6encode": "net_utils tcp/write.rs outlined encode wrapper 0x58610b0 (sret Vec<u8>, value, blocking, description)",
-  "chainreads7deliver": "delivery 0x57e77f0 (protected value, [u8; 20] key by value, Arc<Vec<u8>>)"
+  "chainreads7deliver": "delivery 0x57e77f0 (protected value, [u8; 20] key by value, Arc<Vec<u8>>)",
+  "drop_in_placeNCNvNtCs[A-Za-z0-9]+_14profiled_locks7counted": "drop of the Job closure 0x4f34390",
+  "installs4sign": "operation inlined into 0x59ed8f0 (not compared; it runs inside the install stand-in)"
  },
  "cases": [
   {
@@ -105,6 +106,31 @@
     "chainreads6encode": "0x58610b0",
     "chainreads7deliver": "0x57e77f0",
     "5alloc18handle_alloc_error$": "0x141e251"
+   }
+  },
+  {
+   "address": "0x4fc4770",
+   "end": "0x4fc4e56",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks8installs9r_4fc4770",
+   "component": "node-runtime",
+   "label": "profiled RwLock counted read: the operation runs on the owner rayon pool (ThreadPool::install, Registry::in_worker inlined) and returns a 0x40-byte status of record fields and chrono Utc::now(); call counter 0x4770c90",
+   "bindings": {
+    "WORKER_THREAD_STATE": "0x5a39880",
+    "6chrono6offset3utc3Utc3now": "0x1629690",
+    "8LocalKey": "0x4f09eb0",
+    "Registry15in_worker_cross": "0x59e8b20",
+    "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x64b7070"
+   }
+  },
+  {
+   "address": "0x4fc99a0",
+   "end": "0x4fca1bb",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks8installs9r_4fc99a0",
+   "component": "node-runtime",
+   "label": "profiled RwLock counted read: the operation runs through the out-of-line rayon Registry::in_worker instance 0x59ed8f0 (node.rs:1023) on the owner pool and returns a 0x58-byte value with two owned byte buffers (drop 0x4f2fdd0); call counter 0x4770c90",
+   "bindings": {
+    "7counted7install": "0x59ed8f0",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks8installs6Signed": "0x4f2fdd0"
    }
   }
  ]

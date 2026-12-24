@@ -16,6 +16,7 @@
 
 use global_constants::ChainName;
 use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
+use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
     all_borrow_lend_reserve_states_json, annotation_opt_json, perp_categories_json, perp_concise_annotations_json,
@@ -33,6 +34,9 @@ use crate::sub_accounts::{ABSTRACTIONS, abstraction};
 /// reserve (`0x2a40cc0`; no reserve exists here).
 pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedger) -> bool {
     match request {
+        // Peer admission precedes the path bound (0x29739f3) on both
+        // snapshot variants. See RE-012-i11361-pair23-B-api-dispatch.
+        InfoRequest::FileSnapshot { out_path, .. } => !name_is_accepted(out_path),
         InfoRequest::Meta { dex }
         | InfoRequest::ClearinghouseState { dex, .. }
         // The cap query reaches the same lookup at 0x2a4eb83 and 0x2a4ed10.

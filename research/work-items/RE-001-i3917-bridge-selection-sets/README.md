@@ -7,9 +7,9 @@ attributed there; the two address sets below have other callers. Linux x86-64 no
 
 ## Result
 
-Twenty-eight complete #115 FDEs, 11,281 bytes, match nine probe programs outside 222 bound operands (eleven, 3,429 bytes,
+Twenty-nine complete #115 FDEs, 11,610 bytes, match nine probe programs outside 228 bound operands (eleven, 3,429 bytes,
 until 2026-12-18; the two `refs` collects were added then, the three firewall address collects, five order-id
-collects and one more address collect on 2026-12-19, and three collects of the `pairl` library and the `acopy` collect on 2026-12-22, and the two account-deficit functions of `pairl` on 2026-12-24, see below). In the first program,
+collects and one more address collect on 2026-12-19, and three collects of the `pairl` library and the `acopy` collect on 2026-12-22, and the two account-deficit functions and the quote-token set of `pairl` on 2026-12-24, see below). In the first program,
 `sets`, two compiled bodies equal nine of them, 2,579 bytes, outside their relocation operands: eight copies of
 `BTreeSet<Key>::from_iter` (244 bytes each, one per source iterator) and the insertion sort they share at 0x53e8770
 (627 bytes). No function is raw-equal: 59 operands are bound one by one in `records.json`, including the three jump
@@ -190,6 +190,23 @@ registered as `assets` with dependency `rust-alloc`.
 
 Not matched: the probe's `FlatMap::next` is 1,306 bytes, and 0x3d66a60 is 886. That function is not part of this packet.
 The names `Deficit`, `user`, `asset` and `amount` are inferred. Only the layout and the order of comparison are observed.
+
+## Quote-token set (added 2026-12-24)
+
+`pairl::token_set` collects `(lo..hi).filter_map(|spot| ...)` into a `BTreeSet<usize>`. The closure reads the quote
+token `spot_infos[spot].tokens[1]` and keeps it when `is_other_quote` holds: not 0, not at most 0x56e while the chain byte
+is 2, and a token name other than `USDT0`, read through `token_infos.get(quote).unwrap()`. The 32-row and 0x158-byte
+token layouts and the rule come from RE-004-i3908-b2-asset-lookups (`spot_meta.rs`, `quote_rule.rs`). The collect equals
+0x451eae0, 329 bytes, outside 6 operands (305 bytes equal). `Vec::from_iter` 0x3dc5dd0 and the bulk build 0x39003e0
+are calls, the insertion sort is inlined and `driftsort_main` 0x36f9560 is reached through the GOT. #115 calls
+0x451eae0 from six places, 0x2c52e5a, 0x2c58e60, 0x55c37aa, 0x55c3fca, 0x5b05a11 and 0x5b060d1. The owners table puts
+the first in `component:assets`, and the window is registered there with dependency `rust-alloc`.
+
+Not matched: 0x3dc5dd0, 332 bytes. In #115 it calls the find step 0x37c18f0 (`Range::try_fold` with the closure folded in,
+registered by RE-004-i3908-b2) twice, out of line. The packet build inlines that step and its Vec collect is 686 bytes
+(the sizes are in `offline.log`). Scratch builds, which are not part of the packet, found no setting that keeps the step out of line
+with a 32-byte iterator. A codegen-unit sweep of the probe in a crate of its own inlined it at every count tried. A `map`
+then `filter` chain did keep it out of line, but that iterator is 40 bytes and the bodies differ.
 
 ## What decided the shapes
 

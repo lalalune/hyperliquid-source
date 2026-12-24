@@ -1119,8 +1119,6 @@ def run_cases(cases, table):
         type_, data = case
         type_ = _u8(type_, 'case type')
         data = _bytes(data, 'case data')
-        if type_ == 4 and len(data) > MAX_MULMIX_LEN:
-            raise ValueError('type-4 case exceeds the modelled length')
         out = compute_checksum(type_, data)
         ref = compute_checksum_reference(type_, data, table)
         if out != ref:

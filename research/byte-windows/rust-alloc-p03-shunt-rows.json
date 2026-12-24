@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-alloc-p03-shunt-rows-2354d60",
+   "label": "alloc (rustc 1.95.0) <Vec<(String, L1Map<String, String>)> as SpecFromIter<_, GenericShunt<Map<I, F>, Result<Infallible, E>>>>::from_iter (0x2354d60), called from Result::from_iter 0x2784cd0; I, F and E are layout stand-ins (Map::try_fold 0x294dba0 out of line)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 37047648,
+   "end": 37048380,
+   "target_body_sha256": "40f346e8e8bd29960d4e4ab7c99686b9b22102579662147663f3e10c2698f899",
+   "source": {
+    "path": "research/work-items/RE-002-node115-alloc-p03-shunt-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 732,
+    "body_sha256": "4dfe14a9f2763fa7bbefc23421281b6daa2aaad1abe7829bfc4c2579fc47e316"
+   },
+   "source_kind": "sysroot and published-crate rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; direct call from 0x2784d06",
+   "evidence": "research/work-items/RE-002-node115-alloc-p03-shunt-rows/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-alloc-p03-shunt-rows/census.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

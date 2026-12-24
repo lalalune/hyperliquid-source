@@ -222,6 +222,18 @@ def test_hex_encode():
     assert hex_encode(b"", 0) == b""
     assert hex_encode(b"\x00\xff\xab", 1) == b"00FFAB"
     assert hex_encode(b"\x0a\x1b", 2) == b"0A1B"
+    # 0x61c7e5f: test %dl,%dl tests only the low byte of flag.
+    assert hex_encode(b"ab", 0x100) == b"ab"
+    assert hex_encode(b"ab", 0x101) == b"6162"
+    # 0x606b977: Histogram.to_string wraps cumulative bucket sum mod 2**64.
+    h_wrap = Histogram([1, 2])
+    h_wrap.count = (1 << 64) - 1
+    h_wrap.min = 1
+    h_wrap.max = 2
+    h_wrap.buckets[0] = (1 << 64) - 1
+    h_wrap.buckets[1] = 2
+    last_line = h_wrap.to_string().splitlines()[-1]
+    assert last_line.split()[-1] == "0.000%"
 
 
 def test_hex_encode_reads_slice_and_flag_exactly():
