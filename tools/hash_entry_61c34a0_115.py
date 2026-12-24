@@ -40,6 +40,20 @@ def _s8(byte):
     return byte - 0x100 if byte >= 0x80 else byte
 
 
+def _pinned(name, expected):
+    # MASK32 is the dword width routine 0x61c34a0 (rocksdb::Hash) does
+    # all its arithmetic at, and MULT the 0xc6a4a793 multiplier in the
+    # length seed, every word step and the tail mix: rebound or deleted,
+    # another width or multiplier passed as the recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MULT', 0xc6a4a793)
+
 def hash_entry(data, seed):
     """Hash `data` with the 32-bit `seed` at 0x61c34a0."""
     # Exact inputs only, as in the sibling models: an int subclass
@@ -47,6 +61,7 @@ def hash_entry(data, seed):
     # value, and a str/list payload crashed with TypeError in the
     # word/tail reads instead of being refused. Genuine bytes-like
     # payloads (bytes, bytearray, byte memoryview) hash as before.
+    _pinned_constants()
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
     if isinstance(data, memoryview):
