@@ -1118,7 +1118,137 @@ class RawTable:
         return t
 
 
+def _pinned(name, expected):
+    # S_PA/S_PB/S_EA/S_EB/SUBJECTS/R_A/R_B/CALLEES/NAMES/PUSH_OF are the
+    # push/entry bodies and their reserve callees, SHAPE/DEFAULT_PARTS
+    # the row geometry model_push/model_entry lay out, PANIC_SLOTS/SLOT_
+    # MEMCPY/SLOT_ALLOC_ERR/FINISH_GROW/LOC_ITEMS_OVERFLOW/LOC_BOUNDS_EN
+    # TRY/LOC_OTHER the panic and slot sites, EMPTY/DELETED the
+    # hashbrown control bytes, U64/I64_MIN/I64_MAX the word bounds
+    # buckets_for clamps to, R/NAMES64/CC/ALU the decoder tables,
+    # PAD/GROUPS the case plan and SHA256/BINARY the node #115 identity:
+    # rebound or deleted, another body, shape or bound passed as the
+    # recorded ledger push.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('BINARY', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('I64_MIN', -0x8000000000000000)
+    _pinned('I64_MAX', 0x7fffffffffffffff)
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('PANIC_SLOTS', (105772320, 105772576, 105773128))
+    _pinned('R', {'rax': 0,
+ 'rcx': 1,
+ 'rdx': 2,
+ 'rbx': 3,
+ 'rsp': 4,
+ 'rbp': 5,
+ 'rsi': 6,
+ 'rdi': 7,
+ 'r8': 8,
+ 'r9': 9,
+ 'r10': 10,
+ 'r11': 11,
+ 'r12': 12,
+ 'r13': 13,
+ 'r14': 14,
+ 'r15': 15})
+    _pinned('NAMES64', ['rax',
+ 'rcx',
+ 'rdx',
+ 'rbx',
+ 'rsp',
+ 'rbp',
+ 'rsi',
+ 'rdi',
+ 'r8',
+ 'r9',
+ 'r10',
+ 'r11',
+ 'r12',
+ 'r13',
+ 'r14',
+ 'r15'])
+    _pinned('CC', ('o',
+ 'no',
+ 'b',
+ 'ae',
+ 'e',
+ 'ne',
+ 'be',
+ 'a',
+ 's',
+ 'ns',
+ 'p',
+ 'np',
+ 'l',
+ 'ge',
+ 'le',
+ 'g'))
+    _pinned('ALU', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('S_PA', 0x3ec8b70)
+    _pinned('S_PB', 0x3ec7a90)
+    _pinned('S_EA', 0x4718060)
+    _pinned('S_EB', 0x4717fb0)
+    _pinned('SUBJECTS', (65833840, 65829520, 74547296, 74547120))
+    _pinned('R_A', 0x3ed89a0)
+    _pinned('R_B', 0x3ee1cc0)
+    _pinned('CALLEES', (65898912, 65936576))
+    _pinned('NAMES', {65833840: 'push_a',
+ 65829520: 'push_b',
+ 74547296: 'entry_a',
+ 74547120: 'entry_b',
+ 65898912: 'reserve_rehash_a',
+ 65936576: 'reserve_rehash_b'})
+    _pinned('PUSH_OF', {74547296: 65833840, 74547120: 65829520})
+    _pinned('SLOT_MEMCPY', 0x64df508)
+    _pinned('SLOT_ALLOC_ERR', 0x64df498)
+    _pinned('FINISH_GROW', 0x43bd550)
+    _pinned('LOC_ITEMS_OVERFLOW', 0x647aa78)
+    _pinned('LOC_BOUNDS_ENTRY', 0x6493b60)
+    _pinned('LOC_OTHER', (105359680, 105359704, 105359872, 105359968, 105360016))
+    _pinned('SHAPE', {65833840: {'stride': 256,
+            'vsize': 224,
+            'hoff': 224,
+            'koff': 232,
+            'cap_max': 36028797018963967,
+            'reserve': 105800672},
+ 65829520: {'stride': 112,
+            'vsize': 80,
+            'hoff': 80,
+            'koff': 88,
+            'cap_max': 82351536043346212,
+            'reserve': 105800512}})
+    _pinned('DEFAULT_PARTS', {74547296: ((0, 8, 0),
+            (128, 8, 0),
+            (136, 8, 8),
+            (144, 16, 0),
+            (160, 8, 0),
+            (168, 8, 8),
+            (176, 16, 0),
+            (192, 4, 0),
+            (196, 1, 0)),
+ 74547120: ((0, 8, 0),
+            (8, 8, 8),
+            (16, 16, 0),
+            (32, 8, 0),
+            (40, 8, 8),
+            (48, 32, 0))})
+    _pinned('EMPTY', 0xff)
+    _pinned('DELETED', 0x80)
+    _pinned('PAD', (b'Zahov}\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc\xc3\xca\xd1\xd8\xdf'
+ b'\xe6\xed\xf4\xfb\x02\t\x10\x17\x1e%,3:AHOV]dk'))
+    _pinned('GROUPS', (('push_a', 65833840, 3000),
+ ('push_b', 65829520, 3000),
+ ('entry_a', 74547296, 2300),
+ ('entry_b', 74547120, 2300)))
+
 def full_cap(n):
+    _pinned_constants()
     if type(n) is not int:
         raise ValueError('full_cap requires exact int operand')
     # n is a bucket count: a negative count returned a negative
@@ -1130,6 +1260,7 @@ def full_cap(n):
 
 
 def buckets_for(cap):
+    _pinned_constants()
     if type(cap) is not int:
         raise ValueError('buckets_for requires exact int operand')
     # cap is a usize capacity: a negative capacity aliased the
@@ -1182,6 +1313,7 @@ def make_row(shape, value, h, key):
 
 def model_push(shape, c, ranges, v=None):
     """Closed-form result of one push, from the case alone.  `v` selects a deliberately wrong variant."""
+    _pinned_constants()
     v = v or {}
     t = c['table'].copy()
     h, growth, items = c['hash'], c['growth'], c['items']
@@ -1458,6 +1590,7 @@ def default_ranges(fn):
 
 
 def model_entry(fn, c, v=None):
+    _pinned_constants()
     shape = SHAPE[PUSH_OF[fn]]
     if c['kind'] == 'occupied':
         if c['index'] >= c['nrows']:
