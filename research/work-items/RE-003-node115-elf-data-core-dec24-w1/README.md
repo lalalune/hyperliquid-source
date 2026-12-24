@@ -11,14 +11,14 @@
 
 ## Result
 
-4,723 records in 4,692 windows, 289,446 bytes; 131,719 bytes belong to first-party functions.
+4,910 records in 4,877 windows, 325,443 bytes; 145,827 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 2,454 | 144,207 | as compiled |
-| Jump tables (`.rodata`) | 302 | 107,080 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 250 | 3,705 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 1,717 | 34,454 | as compiled; 3,032 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 2,562 | 150,120 | as compiled |
+| Jump tables (`.rodata`) | 340 | 136,332 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 258 | 3,817 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 1,750 | 35,174 | as compiled; 3,088 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -48,12 +48,19 @@
 | `RE-001-node115-state-json-readers/harness` | - | 256 | 17,823 | 132 | 6,211 |
 | `RE-008-alt-user-state-rows/harness` | - | 51 | 52,817 | 0 | 0 |
 | `RE-008-alt-userdata-reader-p02/harness` | - | 236 | 49,162 | 6 | 6,279 |
+| `RE-008-alt-pair-contexts/harness` | - | 51 | 52,144 | 84 | 15,940 |
+| `RE-008-node115-p02-px-level-pairs/harness` | - | 323 | 55,015 | 20 | 6,497 |
+| `RE-008-node115-container-instances/harness` | - | 67 | 45,807 | 14 | 6,700 |
+| `RE-001-node115-l1map-hinted-rows/harness` | - | 51 | 51,644 | 42 | 1,007 |
+| `RE-002-node115-contract-address-overlay-reader/harness` | - | 53 | 21,472 | 8 | 2,294 |
+| `RE-001-i3928-heartbeat-jailing-config-decode/harness` | - | 51 | 51,834 | 8 | 2,071 |
+| `RE-007-node115-serde-field-visitors-2/harness` | - | 1 | 32 | 11 | 1,488 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 107,080 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 136,332 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
