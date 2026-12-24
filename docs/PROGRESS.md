@@ -11,16 +11,16 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,719,334 | 6,417 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 103,072 | 131 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 136,874 | 239 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 139,448 | 243 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 328,982 | 729 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 522,734 | 776 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,047,604 | 2,368 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,050,210 | 2,372 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,690,337 | 4,600 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 703,437 | 704 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,936,863 | 1,141 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,033,324 | 1,620 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 735,411 | 951 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,014,897 | 980 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 736,424 | 952 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,017,676 | 983 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 435,432 | 416 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 335,837 | 221 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 379,333 | 355 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15537 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15542 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,938,236/83,719,936 | 90.70508% |
-| Target .text bytes raw-equal | 72,636,535/83,719,936 | 86.76134% |
-| Target .text bytes relocation-qualified | 75,861,237/83,719,936 | 90.61311% |
+| Target .text bytes compared | 75,951,090/83,719,936 | 90.72043% |
+| Target .text bytes raw-equal | 72,648,048/83,719,936 | 86.77509% |
+| Target .text bytes relocation-qualified | 75,872,026/83,719,936 | 90.62600% |
 | Non-.text file-backed bytes compared | 14,611,944/22,176,096 | 65.89052% |
 | Non-.text file-backed bytes raw-equal | 14,611,944/22,176,096 | 65.89052% |
-| Whole-ELF bytes compared | 90,550,180/105,896,032 | 85.50857% |
-| Whole-ELF bytes raw-equal | 87,248,479/105,896,032 | 82.39070% |
-| First-party .text bytes compared | 23,270,379/83,719,936 | 27.79551% |
-| Indexed unwind starts with a comparison window at the same address | 132,760/135,313 | 98.11326% |
+| Whole-ELF bytes compared | 90,563,034/105,896,032 | 85.52071% |
+| Whole-ELF bytes raw-equal | 87,259,992/105,896,032 | 82.40157% |
+| First-party .text bytes compared | 23,279,351/83,719,936 | 27.80622% |
+| Indexed unwind starts with a comparison window at the same address | 132,778/135,313 | 98.12657% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,409/15,537 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,414/15,542 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,10 +82,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
 | node115 | rust-alloc | 7,177,731/7,358,208 (97.55%) | 5,699/10,993 (51.84%) | 10,992/10,993 (99.99%) |
-| node115 | rust-core | 7,636,733/7,882,763 (96.88%) | 10,046/21,181 (47.43%) | 21,180/21,181 (100.00%) |
+| node115 | rust-core | 7,639,489/7,885,859 (96.88%) | 10,046/21,185 (47.42%) | 21,184/21,185 (100.00%) |
 | node115 | rust-std | 511,321/531,617 (96.18%) | 567/1,256 (45.14%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 28,246,731/29,757,024 (94.92%) | 36,911/61,866 (59.66%) | 61,842/61,866 (99.96%) |
+| node115 | vendored-crates | 28,247,483/29,757,810 (94.92%) | 36,911/61,868 (59.66%) | 61,844/61,868 (99.96%) |
 
 ### Unmatched candidates with different extents
 
@@ -100,9 +100,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::SpotUserState as serde_core::de::Deserialize>::d, reached from the matched caller 0x4a54140+0x514 (0x497abe0) | vendored-crates | 6,976 | 7,692 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate: asset name to asset index (PURR/USDC -> 0, @n spot index n < 1e8, #n outcome n saturating_add 1e8; else Err tag 0x68 UnknownAssetName(name.to_string()), Ok niche 0x1a2) (0x46aa760) [owners.tsv: lead component:foundation] | foundation | 1,048 | 1,029 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate: <RegisterAssetRequest2 as Serialize>::serialize::<serde ContentSerializer<rmp_serde::encode::Error>> (coin UnvalidatedString, szDecimals u8, oraclePx Unvalidated<DecimalString>, marginTableId via serialize_field 0x45a8050, marginMode unit variant; called from serialize_field::<RegisterAssetRequest2> 0x4678940 under Serialize for Hip3DeployAction) (0x46afc60) [owners.tsv: lead crate:serde by callers-dependency; serde-derive output for a first-party payload type, filed as action-wire like RE-010] | action-wire | 1,753 | 1,751 | Unmatched; no aligned-byte comparison |
-| node115: unmatched extent-mismatch candidate: spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20) | assets | 259 | 207 | Unmatched; no aligned-byte comparison |
-| node115: unmatched extent-mismatch candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x3ad8, rows IndexMap state +0x968 (0x54ef2c0) [owners.tsv: lead component:assets] | assets | 1,260 | 1,258 | Unmatched; no aligned-byte comparison |
-| node115: unmatched extent-mismatch candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x4648, rows IndexMap state +0x14d8 (0x54ef7b0) [owners.tsv: lead component:assets] | assets | 1,260 | 1,258 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate: spot-deploy action owner check (token deployer must equal the signer; errors 0xef/0x154/0xee/0x66), first of two exact twins (0x55cee20) | assets | 786 | 759 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate: spot-deploy action owner check, second exact twin of 0x55cee20 (same rebuilt body) (0x55cf140) | assets | 786 | 759 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate: spot fill summary (aggregate fills, SpotMeta pair tokens, px decimals = quote +0x49 - base +0x48 szDecimals; l1/src/spot_meta.rs:590/119/1055), spot twin of 0x5a22c10 (0x5a22910) | assets | 763 | 780 | Unmatched; no aligned-byte comparison |
@@ -156,7 +153,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Spot placement planning and adjusted reply reset, short_plain (0x5af14e0) | risk | 1,137 | 994 | Unmatched; no aligned-byte comparison |
 | node115: Reference oracle deviation with margin-derived floor (0x366e7a0) | risk | 1,073 | 1,016 | Unmatched; no aligned-byte comparison |
 | node115: Oracle batch routing and checked mark scaling (0x38bb870) | risk | 1,276 | 1,113 | Unmatched; no aligned-byte comparison |
-| node115: Spot debit with separate address hash and entry (0x22e6390) | risk | 1,013 | 1,044 | Unmatched; no aligned-byte comparison |
 | node115: Oracle mark clamp and alert routing (0x38ba5d0) | risk | 2,964 | 2,915 | Unmatched; no aligned-byte comparison |
 | node115: Spot order routing, reply at +0 (0x22e7620) | risk | 1,198 | 1,123 | Unmatched; no aligned-byte comparison |
 | node115: Spot order routing, reply at +16 (0x22e7ad0) | risk | 1,198 | 1,235 | Unmatched; no aligned-byte comparison |
@@ -182,7 +178,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: evm_raw_tx pending transaction expiry, duplicate and replacement guard (0x4210fa0, extent mismatch) | action-dispatch | 1,329 | 1,330 | Unmatched; no aligned-byte comparison |
 | node115: FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x2c7e9d0) | foundation | 1,207 | 1,176 | Unmatched; no aligned-byte comparison |
 | node115: FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in, second copy in another unit (reader 0x50dc3d0)); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x57d27d0) | foundation | 1,207 | 1,176 | Unmatched; no aligned-byte comparison |
-| node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | vendored-crates | 808 | 565 | Unmatched; no aligned-byte comparison |
 | node115: Asset to u32 wire number, unequal round-trip codegen (0x46aae30) | assets | 526 | 508 | Unmatched; no aligned-byte comparison |
 | node115: HyperEVM position read 0x0813 (0x38e41f0) | evm | 1,676 | 1,708 | Unmatched; no aligned-byte comparison |
@@ -192,11 +187,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,938,236/83,719,936 bytes (90.70508%). Raw-equal positions: 72,636,535/83,719,936 (86.76134%). Whole ELF reproduced: no.
+Compared .text: 75,951,090/83,719,936 bytes (90.72043%). Raw-equal positions: 72,648,048/83,719,936 (86.77509%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 14,611,944/22,176,096 bytes (65.89052%). Raw-equal positions: 14,611,944/22,176,096 (65.89052%).
 
-Of 135,313 node #115 unwind-index entries, 132,760 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,778 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2807,6 +2802,7 @@ Of 135,313 node #115 unwind-index entries, 132,760 start at the address of a com
 | [vendored-crates generic, type arguments not established (serde_core::ser::SerializeMap::serialize_entry) (0x4641200)](../research/work-items/RE-004-i3908-p02g-order-core-pretty/windows.json) | `0x4641200..0x46412e9` | independent Rust rebuild | 206/233 (88.41%) |
 | [Debug text of a signed perp notional: Ntli(value, Perp) (0x46a69d0)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x46a69d0..0x46a6a94` | independent Rust rebuild | 162/196 (82.65%) |
 | [spot pair name: PURR/USDC, @index or hash-sign index (0x46aa470)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x46aa470..0x46aa566` | independent Rust rebuild | 210/246 (85.37%) |
+| [spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20)](../research/work-items/RE-004-i3908-p02v-assets-near-miss-extents/records.json) | `0x46dfe20..0x46dff23` | first-party clean-room rebuild | 239/259 (92.28%) |
 | [SideMap<Unvalidated<Token>> as Serialize, for serde ContentSerializer (JSON error type) (0x46e05d0)](../research/work-items/RE-004-i3908-p02c-content-serializers/windows.json) | `0x46e05d0..0x46e083d` | independent Rust rebuild | 553/621 (89.05%) |
 | [OutcomeSideSpec derive __Visitor::visit_seq over a msgpack bin byte sequence (serde SeqDeserializer of u8, rmp_serde error) (0x483c2f0)](../research/work-items/RE-004-i3908-p02e-outcome-side-spec/windows.json) | `0x483c2f0..0x483c4a0` | independent Rust rebuild | 378/432 (87.50%) |
 | [field name reader: dry_run, latency_ema_jail_threshold (0x483c4a0)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x483c4a0..0x483c5b7` | independent Rust rebuild | 279/279 (100.00%) |
@@ -2836,6 +2832,8 @@ Of 135,313 node #115 unwind-index entries, 132,760 start at the address of a com
 | [parallel scan of a state into a sorted small map (state with rows at +0x970) (0x54a8800)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x54a8800..0x54a8875` | independent Rust rebuild | 110/117 (94.02%) |
 | [after the 0x54d57b0 check, append the block time and a clone of the first context row list (+0x148) to a history deque and drop entries older than 300 s while more than 100 remain; returns the check result (state layout 1) (0x54df000)](../research/work-items/RE-004-i3908-p02n-history-window/windows.json) | `0x54df000..0x54df482` | independent Rust rebuild | 1,080/1,154 (93.59%) |
 | [after the 0x54d57b0 check, append the block time and a clone of the first context row list (+0x148) to a history deque and drop entries older than 300 s while more than 100 remain; returns the check result (state layout 2, offsets +0xb70) (0x54df490)](../research/work-items/RE-004-i3908-p02n-history-window/windows.json) | `0x54df490..0x54df912` | independent Rust rebuild | 1,078/1,154 (93.41%) |
+| [unmatched same-extent candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x3ad8, rows IndexMap state +0x968 (0x54ef2c0) [owners.tsv: lead component:assets]](../research/work-items/RE-004-i3908-p02v-assets-near-miss-extents/records.json) | `0x54ef2c0..0x54ef7ac` | first-party clean-room rebuild (near miss) | 1,152/1,260 (91.43%) |
+| [unmatched same-extent candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x4648, rows IndexMap state +0x14d8 (0x54ef7b0) [owners.tsv: lead component:assets]](../research/work-items/RE-004-i3908-p02v-assets-near-miss-extents/records.json) | `0x54ef7b0..0x54efc9c` | first-party clean-room rebuild (near miss) | 1,151/1,260 (91.35%) |
 | [true when more than 183 days have passed since a time (stake requirement caller) (0x55cf460)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x55cf460..0x55cf5c2` | independent Rust rebuild | 330/354 (93.22%) |
 | [core::array::try_from_trusted_iterator instance for the clone of a [Vec<16-byte Clone entry>; 3] state field (callers 0x54b1049, 0x54bd68c, 0x54cfe30, 0x54d5b5a, 0x55f1c3e) (0x5644710)](../research/work-items/RE-004-i3908-p02r-array-clone/windows.json) | `0x5644710..0x5644978` | independent Rust rebuild | 581/616 (94.32%) |
 | [rust-alloc generic, type arguments not established (VecDeque<T, A> as PartialEq>::eq) (0x5857f70)](../research/work-items/RE-004-i3908-p02g-order-core-pretty/windows.json) | `0x5857f70..0x58583fb` | independent Rust rebuild | 1,143/1,163 (98.28%) |
@@ -118222,7 +118220,7 @@ Of 135,313 node #115 unwind-index entries, 132,760 start at the address of a com
 | [L1Map<User, BTreeSet<T>> Rows::visit_seq, rmp SeqAccess, second copy; T not established (callee sizes match the Token-set first copy 0x27dc7f0) (0x59a52e0)](../research/work-items/RE-001-node115-foundation-rows-hinted-second-copy/census.json) | `0x59a52e0..0x59a56fa` | first-party clean-room rebuild | 988/1,050 (94.10%) |
 | [L1Map<User, BTreeSet<AbstractionKind>> Rows::visit_seq, rmp SeqAccess, second copy (element type inferred from callee sizes of first copies 0x27ba2e0/0x27d7d30) (0x59bf8f0)](../research/work-items/RE-001-node115-foundation-rows-hinted-second-copy/census.json) | `0x59bf8f0..0x59bfd0a` | first-party clean-room rebuild | 988/1,050 (94.10%) |
 | [info-api builder of {Vec, Vec, Vec, f64}: three out-of-line collects over state fields +0x168, +0x1b0 and a MapOrDeque at +0x218, f64 at +0x248 [stand-in types] (0x2b91db0)](../research/work-items/RE-015-node115-info-api-collect-builder/records.json) | `0x2b91db0..0x2b91f8f` | first-party clean-room rebuild | 453/479 (94.57%) |
-| [unmatched same-extent candidate: subAccounts reader (name check, DEX lookup, user rows collect into Result<Option<Vec<_>>, Error>; layout model; 4 bytes differ: two query-copy stores swapped)](../research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json) | `0x297acc0..0x297ae87` | first-party layout model rebuilt with rustc 1.95.0 | 427/455 (93.85%) |
+| [subAccounts reader (name check, DEX lookup, user rows collect into Result<Option<Vec<_>>, Error>; layout model)](../research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json) | `0x297acc0..0x297ae87` | first-party layout model rebuilt with rustc 1.95.0 | 431/455 (94.73%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -121369,6 +121367,7 @@ Of 135,313 node #115 unwind-index entries, 132,760 start at the address of a com
 | [Child netting position writeback (0x42040f0)](../research/work-items/RE-007-risk-netting-115/records.json) | `0x42040f0..0x42044cc` | first-party clean-room rebuild | 939/988 (95.04%) |
 | [ReferenceOracle bin sequence visitor (0x1868330)](../research/work-items/RE-007-risk-reference-oracle-bin/records.json) | `0x1868330..0x18689ee` | first-party clean-room rebuild | 1,598/1,726 (92.58%) |
 | [ReferenceOracle bin sequence visitor (0x2fefc20)](../research/work-items/RE-007-risk-reference-oracle-bin/records.json) | `0x2fefc20..0x2ff0352` | first-party clean-room rebuild | 1,700/1,842 (92.29%) |
+| [Spot debit with separate address hash and entry (0x22e6390)](../research/work-items/RE-007-risk-spot-keyed-debit/records.json) | `0x22e6390..0x22e6785` | first-party clean-room rebuild | 878/1,013 (86.67%) |
 | [Oracle bin sequence visitor (0x1842f80)](../research/work-items/RE-007-risk-oracle-sequence/records.json) | `0x1842f80..0x1843acf` | first-party clean-room rebuild | 2,734/2,895 (94.44%) |
 | [Oracle bin sequence visitor (0x2fc9be0)](../research/work-items/RE-007-risk-oracle-sequence/records.json) | `0x2fc9be0..0x2fca7b4` | first-party clean-room rebuild | 2,869/3,028 (94.75%) |
 | [Clearinghouse bin sequence visitor (0x184b270)](../research/work-items/RE-007-risk-clearinghouse-sequence/records.json) | `0x184b270..0x184c3a9` | first-party clean-room rebuild | 4,045/4,409 (91.74%) |
@@ -127759,6 +127758,20 @@ Of 135,313 node #115 unwind-index entries, 132,760 start at the address of a com
 | [core drop_in_place of an async fn future owning an optional group of three named tables, reference counted values and a String (layout stand-in) (0x2ca1210)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave2/records.json) | `0x2ca1210..0x2ca1495` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 561/645 (86.98%) |
 | [core drop_in_place of a record with four hash tables, a String and an optional failure (layout stand-in) (0x2aa6250)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave2/records.json) | `0x2aa6250..0x2aa6405` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 393/437 (89.93%) |
 | [core drop_in_place of an async fn future awaiting the retry future, then a future with two suspend points (layout stand-in) (0x2abde10)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave2/records.json) | `0x2abde10..0x2abdf2d` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 258/285 (90.53%) |
+| [Metered unbounded send, listener task, 64-byte item (0x2ceda40)](../research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json) | `0x2ceda40..0x2cedc4d` | first-party clean-room rebuild | 501/525 (95.43%) |
+| [Metered unbounded send, execution state view, 176-byte item (0x2cedc50)](../research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json) | `0x2cedc50..0x2ceddf8` | first-party clean-room rebuild | 380/424 (89.62%) |
+| [Metered unbounded send, mempool item, 48 bytes (0x2cedf60)](../research/work-items/RE-006-i3911-transport-dec24-metered-sends/records.json) | `0x2cedf60..0x2cee106` | first-party clean-room rebuild | 398/422 (94.31%) |
+| [Profiled read/write lock: compute observer for one action (0x4772530)](../research/work-items/RE-006-i3911-transport-dec24-rw-action-factory/records.json) | `0x4772530..0x47729e3` | first-party clean-room rebuild | 1,116/1,203 (92.77%) |
+| [LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row](../research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json) | `0x36c6100..0x36c628e` | first-party clean-room rebuild | 354/398 (88.94%) |
+| [LtHash accounts table: cached hash or rebuild from the prefix scan](../research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json) | `0x3c27f30..0x3c28210` | first-party clean-room rebuild | 612/736 (83.15%) |
+| [LtHash storage table: cached hash or rebuild from the prefix scan](../research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json) | `0x3c28210..0x3c284f0` | first-party clean-room rebuild | 610/736 (82.88%) |
+| [LtHash contracts table: cached hash or rebuild from the prefix scan](../research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json) | `0x3c284f0..0x3c287d0` | first-party clean-room rebuild | 610/736 (82.88%) |
+| [rayon 1.10.0 ParallelIterator::for_each over a slice of 0x510-byte rows, bridge callback inlined; each row walks its map through 0x3ec0880](../research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/records.json) | `0x5b34540..0x5b346c9` | vendored-crate rebuild | 376/393 (95.67%) |
+| [rayon 1.10.0 ParallelIterator::for_each over a slice of 0x510-byte rows, bridge callback inlined; each row walks its map through 0x3ec0880](../research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/records.json) | `0x5b346d0..0x5b34859` | vendored-crate rebuild | 376/393 (95.67%) |
+| [core drop_in_place of a node startup record whose Mutex holds a small-or-large map of guarded Arcs and a BTreeSet of 20-byte keys (layout stand-in) (0x2a9e9b0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2a9e9b0..0x2a9ec57` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 589/679 (86.75%) |
+| [core drop_in_place of a node startup record whose Mutex holds a small-or-large map of guarded Arcs and a BTreeSet of 20-byte keys (layout stand-in) (0x2c8b790)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2c8b790..0x2c8ba37` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 590/679 (86.89%) |
+| [core drop_in_place of a node startup record whose Mutex holds a String, a small-or-large map of Strings and an optional boxed error (layout stand-in) (0x2aa6610)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2aa6610..0x2aa6975` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 788/869 (90.68%) |
+| [core drop_in_place of a node startup record whose Mutex holds a String, a small-or-large map of Strings and an optional boxed error (layout stand-in) (0x2c90dc0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2c90dc0..0x2c91125` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 789/869 (90.79%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
