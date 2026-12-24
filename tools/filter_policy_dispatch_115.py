@@ -393,6 +393,23 @@ FIXTURE_MANAGER = 0x6137FE0
 FIXTURE_INVOKER = 0x6137FE0
 
 
+def _pinned(name, expected):
+    # K_OK/K_NOT_SUPPORTED/K_INVALID_ARGUMENT are the Status code bytes
+    # dispatch 0x6136b40 returns for success, an unresolvable name and a
+    # failed/unguarded creator, and TYPE_FILTER_POLICY is the registry
+    # map key policy_library registers under: rebound or deleted,
+    # another code or key passed as the recorded dispatch.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('K_OK', 0x0)
+    _pinned('K_NOT_SUPPORTED', 0x3)
+    _pinned('K_INVALID_ARGUMENT', 0x4)
+    _pinned('TYPE_FILTER_POLICY', 'FilterPolicy')
+
 def policy_library():
     """Test-fixture library with one exact-match FilterPolicy creator.
 
@@ -400,6 +417,7 @@ def policy_library():
     ':false' / ':true' suffix literals in the registrar 0x6137fe0, not
     the creator routine itself.
     """
+    _pinned_constants()
     lib = ObjectLibrary("policy")
     lib.entries[TYPE_FILTER_POLICY] = [
         FactoryEntry("FilterPolicy", [], FIXTURE_INVOKER,
@@ -452,6 +470,7 @@ def dispatch(registry, name, out_slot, invokers,
 
     Returns (Status, out_slot).
     """
+    _pinned_constants()
     record = lookup(registry, name, type_name)
     if record is None:
         return (Status(K_NOT_SUPPORTED,
