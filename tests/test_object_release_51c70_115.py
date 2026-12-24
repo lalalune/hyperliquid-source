@@ -219,5 +219,63 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # SINGLE_OFFSET rebound to 0x28 moved the single release to an
+    # unread offset; VIRTUAL_RELEASE_SLOT deleted was never read.
+    import object_release_51c70_115 as mod
+    names = ('HEAD_OFFSET', 'VECTOR_BEGIN_OFFSET', 'VECTOR_END_OFFSET',
+             'VECTOR_CAPACITY_OFFSET', 'SINGLE_OFFSET',
+             'VIRTUAL_RELEASE_SLOT', 'ELEMENT_SIZE', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.release_object(mod.ReleaseObject(
+                'x', head='top', single='solo',
+                elements=['a', None, 'b'],
+                buffer='buf', capacity_slots=4))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SINGLE_OFFSET = 0x28
+        try:
+            refused()
+        finally:
+            mod.SINGLE_OFFSET = saved['SINGLE_OFFSET']
+        del mod.VIRTUAL_RELEASE_SLOT
+        try:
+            refused()
+        finally:
+            mod.VIRTUAL_RELEASE_SLOT = saved['VIRTUAL_RELEASE_SLOT']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.release_object(mod.ReleaseObject(
+        'x', head='top', single='solo',
+        elements=['a', None, 'b'], buffer='buf',
+        capacity_slots=4)) == [
+        ('release', 0x20, 'solo'),
+        ('release', 0x08, 'a'), ('release', 0x08, 'b'),
+        ('delete_buffer', 'buf', 32),
+        ('release_tail', 0x00, 'top')]
+    assert mod.release_object(
+        mod.ReleaseObject('empty')) == []
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     main()
