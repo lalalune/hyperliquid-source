@@ -1,0 +1,39 @@
+two builds agree with bodies.bin and records.json
+0x2d31e50..0x2d32498 1608 bytes, 1560 raw-equal, 0 differences outside 52 operand bytes
+  +301 kind 4 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..s -> 0x2370b00: NOT PROVEN: compiled callee has [363] bytes, destination 369 (Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator (0x2370b00))
+  +444 kind 4 _ZN4case6finish -> 0x2d32de0: NOT PROVEN: compiled callee has [307] bytes, destination 955 (node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe na)
+  +477 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +599 kind 4 _ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$ -> 0x24b90a0: NOT PROVEN: compiled callee has [1074] bytes, destination 1060 (alloc BinaryHeap::pop (40-byte rows))
+  +760 kind 9 memcmp -> memcmp: same import
+  +887 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24c55a0: compiled callee equals the 455-byte destination outside its operands
+  +972 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24cd630: compiled callee equals the 283-byte destination outside its operands
+  +1286 kind 4 _ZN4case6finish -> 0x2d32de0: NOT PROVEN: compiled callee has [307] bytes, destination 955 (node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe na)
+  +1340 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x43bbc60: NOT PROVEN: compiled callee has [94] bytes, destination 100 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h54ecedc319d)
+  +1467 kind 4 _ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$ -> 0x24b96e0: compiled callee equals the 446-byte destination outside its operands
+  +1500 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1596 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1604 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x2d324a0..0x2d32ae8 1608 bytes, 1560 raw-equal, 0 differences outside 52 operand bytes
+  +301 kind 4 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..s -> 0x236d7f0: NOT PROVEN: compiled callee has [363] bytes, destination 369 (Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator, quote_off )
+  +444 kind 4 _ZN4case6finish -> 0x2d32af0: NOT PROVEN: compiled callee has [307] bytes, destination 750 (node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [pro)
+  +477 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +599 kind 4 _ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$ -> 0x24b90a0: NOT PROVEN: compiled callee has [1074] bytes, destination 1060 (alloc BinaryHeap::pop (40-byte rows))
+  +760 kind 9 memcmp -> memcmp: same import
+  +887 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24c55a0: compiled callee equals the 455-byte destination outside its operands
+  +972 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24cd630: compiled callee equals the 283-byte destination outside its operands
+  +1286 kind 4 _ZN4case6finish -> 0x2d32af0: NOT PROVEN: compiled callee has [307] bytes, destination 750 (node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [pro)
+  +1340 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x43bbc60: NOT PROVEN: compiled callee has [94] bytes, destination 100 (alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h54ecedc319d)
+  +1467 kind 4 _ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$ -> 0x24b96e0: compiled callee equals the 446-byte destination outside its operands
+  +1500 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1596 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1604 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (16)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (26)
+rejected: one-bit code changes (3112)
+rejected: starts inside an FDE (2)
+rejected: truncated bodies (2)
