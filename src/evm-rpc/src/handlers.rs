@@ -611,7 +611,13 @@ impl EvmRpcServer {
         if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
             // 0x16b3fb8 collapses only the two bytes "[]". A missing slice
             // takes the same 0x173f7f8 constructor with quoted error data.
-            if supplied.is_none() || params_source.raw == b"[]" {
+            // A null params value is the same absent slice (the sibling
+            // dispatch below likewise treats None and Null alike), so it
+            // must carry the same "No more params" data, not a bare error.
+            if supplied.is_none()
+                || matches!(supplied, Some(JsonVal::Null))
+                || params_source.raw == b"[]"
+            {
                 return Self::forward_response(
                     &id_json,
                     Response::Error {
