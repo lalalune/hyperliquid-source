@@ -4,7 +4,7 @@
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, read as
   data and never executed.
 - Claim status: inventory only. No window is registered, moved or retagged; no gate changes.
-- Inputs: the registry at a928db3458 (refreshed 2026-12-23 twice, last at a928db3458; earlier b309127586; first run ee5c059493) and RE-001 `owners.tsv.gz`, pinned in [projection.tsv](projection.tsv);
+- Inputs: the registry at a928db3458 (refreshed three times, last at f0f08db722 on 2026-12-24; earlier a928db3458, b309127586; first run ee5c059493) and RE-001 `owners.tsv.gz`, pinned in [projection.tsv](projection.tsv);
   `.eh_frame` through `tools/fde_extents.py`; Capstone 5.0.7.
 
 ## Question
@@ -90,6 +90,32 @@ retagged. Between the two projections 120 window starts left the rust-alloc set 
 1,488 windows (1,038,750 B) were registered after the survey. The data-object equal counts still come from the
 same objects.tsv.xz, whose harness list predates most alloc windows (see Data references).
 
+
+## Refresh at f0f08db722 (2026-12-24)
+
+replay.sh was rerun on f0f08db722 (444 commits after a928db3458); its output is appended to [offline.log](offline.log).
+closure.py, data.py, got.py, unwind.py and vtables.py print OK against the new projections; xcheck.py prints the counts below.
+
+| Measure | a928db3458 | f0f08db722 |
+| --- | ---: | ---: |
+| rust-alloc windows | 11,068 (7,333,440 B) | 11,087 (7,362,511 B) |
+| direct destinations | 8,899 | 8,932 |
+| unregistered FDE destinations | 112 (194,573 B) | 100 (167,008 B) |
+| of these sysroot:alloc | 32 (61,978 B) | 28 (50,124 B) |
+| of these sysroot:core | 16 (12,061 B) | 14 (10,911 B) |
+| of these unknown | 18 (32,464 B) | 13 (18,047 B) |
+| of these first-party components | 43 (81,722 B) | 42 (81,578 B) |
+| data objects referenced | 946 (27,901 B, 10,177 equal) | 948 (27,981 B, 10,177 equal) |
+| GOT RELATIVE functions (unregistered) | 903 (4, 9,148 B) | 905 (5, 9,929 B) |
+| vtable slots / alloc functions named | 227 / 180 | 227 / 180 |
+| unwind equal | 8,451 windows | 8,451 windows |
+
+xcheck.py on f0f08db722 gives 14 callers / 30 sites (0x2309b80), 12 / 28 (0x3d8e910) and 4 / 8 (0x29f5860), equal to
+callees.tsv. 0x2309b80 and 0x3d8e910 are now registered (component action-wire). The rest of the unregistered destinations:
+rayon 1 (1,182 B), sysroot:std 2 (5,166 B). The direct closure is 98.9% registered by target count (8,832 of 8,932 including
+the PLT stub). The most called unregistered destinations are 0x3916cd0 (sysroot:core, 6 alloc callers, 1,450 B),
+0x29f5860 (sysroot:alloc, 4, 1,222 B) and 0x51c3c40 (unknown, 3, 470 B). Owner classes come from owners.tsv.gz and are leads,
+not ownership. Unwind: 1,507 windows (1,067,821 B) were registered after the survey; the equal count is unchanged.
 ## Data references ([data.py](data.py), [data-summary.json](data-summary.json), [data-refs.tsv](data-refs.tsv))
 
 Question: which data objects do the registered rust-alloc windows reference RIP-relatively, and how many of their bytes

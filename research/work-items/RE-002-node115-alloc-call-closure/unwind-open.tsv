@@ -257,6 +257,7 @@ start	end	bytes	status	id	survey_packet
 0x2312bb0	0x2312c5f	175	open:not-built	node115-i3929-hse-2312bb0	RE-002-node115-hashbrown-alloy-drop-variants
 0x2317460	0x231752e	206	not-in-survey-one-fde	node115-alloc-arc-pair-extend-2317460	
 0x2317530	0x2317654	292	not-in-survey-one-fde	node115-alloc-l1map-key-extend-2317530	
+0x2318860	0x2318c4a	1002	not-in-survey-one-fde	node115-l1map-row208-dedup-2318860	
 0x2318d90	0x2319061	721	not-in-survey-one-fde	node115-re008-l1map-row128-dedup-2318d90	
 0x2319070	0x2319239	457	not-in-survey-one-fde	node115-xcopy-2319070	
 0x2319400	0x231988c	1164	not-in-survey-one-fde	node115-alloc-book-trigger-collect-2319400	
@@ -271,6 +272,7 @@ start	end	bytes	status	id	survey_packet
 0x231b030	0x231b205	469	not-in-survey-one-fde	node115-i3919-child-register-231b030	
 0x231b820	0x231b9bb	411	open:not-built	node115-fp-abci-parallel-runner-231b820	RE-009-node115-abci-batch-runner-parallel
 0x231b9c0	0x231bac6	262	open:not-built	node115-fp-abci-parallel-runner-231b9c0	RE-009-node115-abci-batch-runner-parallel
+0x231bc30	0x231be32	514	not-in-survey-one-fde	node115-storage-archive-projection-231bc30	
 0x231bf90	0x231c0b3	291	not-in-survey-one-fde	node115-fp-abci-pending-receipts-231bf90	
 0x231c200	0x231c57e	894	not-in-survey-one-fde	node115-i3922-receipt-projection-231c200	
 0x231c580	0x231c6ac	300	not-in-survey-one-fde	node115-cancel-oid-conversion-231c580	
@@ -376,6 +378,7 @@ start	end	bytes	status	id	survey_packet
 0x235b270	0x235b5af	831	open:not-built	node115-alloc-unit-split-235b270	RE-001-node115-alloc-unit-split
 0x235bd80	0x235c062	738	open:not-built	node115-w2-thinlto-235bd80	RE-002-node115-rawvec-neighbors-link
 0x235c5b0	0x235c98b	987	not-in-survey-one-fde	node115-unit-sweep-235c5b0	
+0x235ccf0	0x235cf81	657	not-in-survey-one-fde	node115-bytes-1111-b-235ccf0	
 0x235cf90	0x235d324	916	not-in-survey-one-fde	node115-node115-ring-row-collectors-235cf90	
 0x235d330	0x235d839	1289	not-in-survey-one-fde	node115-wide-collect-235d330	
 0x235e650	0x235e971	801	not-in-survey-one-fde	node115-node115-alt-l1map-rows-units-235e650	
@@ -422,6 +425,7 @@ start	end	bytes	status	id	survey_packet
 0x23714e0	0x23718c3	995	open:not-built	node115-alloc-unit-split-23714e0	RE-001-node115-alloc-unit-split
 0x23718d0	0x2371d9f	1231	not-in-survey-one-fde	node115-deque-collect-23718d0	
 0x2372050	0x23722d4	644	open:not-built	node115-alloc-unit-split-2372050	RE-001-node115-alloc-unit-split
+0x23722e0	0x237264b	875	not-in-survey-one-fde	node115-l1map-demote-collect-23722e0	
 0x2372650	0x23729ee	926	open:not-built	node115-fp-abci-outcome-conversions-2372650	RE-009-node115-abci-outcome-map-conversions
 0x23729f0	0x2372de0	1008	open:not-built	node115-fp-abci-outcome-conversions-23729f0	RE-009-node115-abci-outcome-map-conversions
 0x2372de0	0x2373064	644	open:not-built	node115-alloc-unit-split-2372de0	RE-001-node115-alloc-unit-split
@@ -534,6 +538,7 @@ start	end	bytes	status	id	survey_packet
 0x23b5020	0x23b51cf	431	not-in-survey-one-fde	node115-alloc-p03-drops-23b5020	
 0x23b51d0	0x23b53a7	471	not-in-survey-one-fde	node115-re010-signature-tracker-json-23b51d0	
 0x23b53b0	0x23b554b	411	open:build-failed	node115-foundation-map-wide-23b53b0	RE-001-node115-foundation-map-wide
+0x23b5a10	0x23b5bde	462	not-in-survey-one-fde	node115-snapshot-tree-23b5a10	
 0x23b5d70	0x23b5f53	483	open:other-build	node115-dex-decode9-23b5d70	RE-007-node115-dex-registry-identity-batch-9
 0x23b5f60	0x23b60f3	403	not-in-survey-one-fde	node115-deploy-action-content-23b5f60	
 0x23b6fe0	0x23b7191	433	open:build-failed	node115-fde-twin-23b6fe0	RE-001-node115-foundation-map-wide
@@ -1028,12 +1033,15 @@ start	end	bytes	status	id	survey_packet
 0x355bca0	0x355c71f	2687	open:not-built	node115-p02-decode-355bca0	RE-008-node115-vendored-p02-decoders
 0x355c720	0x355d067	2375	open:not-built	node115-alloc-p03-splits-355c720	RE-002-node115-alloc-p03-unit-splits
 0x355eb00	0x355f379	2169	open:not-built	node115-p02-decode-355eb00	RE-008-node115-vendored-p02-decoders
+0x355f380	0x35600ca	3402	not-in-survey-one-fde	node115-map-pair-bulk-push-355f380	
 0x35600d0	0x3560723	1619	open:not-built	node115-alloc-p03-splits-35600d0	RE-002-node115-alloc-p03-unit-splits
 0x35639a0	0x356428d	2285	not-in-survey-one-fde	node115-json-nbr-35639a0	
 0x3564b60	0x35651fa	1690	open:not-built	node115-alloc-p03-splits-3564b60	RE-002-node115-alloc-p03-unit-splits
 0x3566190	0x3566f23	3475	not-in-survey-one-fde	node115-bridge-digest-rows-3566190	
+0x3566f30	0x3567c7a	3402	not-in-survey-one-fde	node115-map-pair-bulk-push-3566f30	
 0x356af10	0x356b793	2179	not-in-survey-one-fde	node115-btree-row-maps-356af10	
 0x356b7a0	0x356bde3	1603	open:not-built	node115-alloc-p03-splits-356b7a0	RE-002-node115-alloc-p03-unit-splits
+0x356d9c0	0x356e99f	4063	not-in-survey-one-fde	node115-map-pair-bulk-push-356d9c0	
 0x356f1c0	0x356fbe4	2596	open:not-built	node115-p02-decode-356f1c0	RE-008-node115-vendored-p02-decoders
 0x3570460	0x3570ffa	2970	not-in-survey-one-fde	node115-json-nbr-3570460	
 0x35747a0	0x35757d7	4151	not-in-survey-one-fde	node115-node115-btree-bulk-layouts-35747a0	
@@ -1074,6 +1082,7 @@ start	end	bytes	status	id	survey_packet
 0x35bf6c0	0x35bf830	368	open:other-build	node115-i3920-subdeployers-search-tree-35bf6c0	RE-001-i3920-hip3-check-and-subdeployers
 0x35bf930	0x35bfa82	338	not-in-survey-one-fde	node115-tree-value32-35bf930	
 0x35bfa90	0x35bfc15	389	not-in-survey-one-fde	node115-storage-slot-tree-35bfa90	
+0x35bfc20	0x35c0820	3072	not-in-survey-one-fde	node115-vote-key-search-35bfc20	
 0x35c0a10	0x35c0bc5	437	not-in-survey-one-fde	node115-i3917-bridge-lower-bound-35c0a10	
 0x35c0bd0	0x35c0cef	287	not-in-survey-one-fde	node115-i3917-bridge-lower-bound-35c0bd0	
 0x35c0cf0	0x35c0f14	548	not-in-survey-one-fde	node115-i3914-pending-tree-35c0cf0	
@@ -1355,6 +1364,7 @@ start	end	bytes	status	id	survey_packet
 0x3d71420	0x3d715dc	444	not-in-survey-one-fde	node115-abci-archive-collector-3d71420	
 0x3d715e0	0x3d71739	345	not-in-survey-one-fde	node115-i3912-usd-subaccount-3d715e0	
 0x3d71740	0x3d71a56	790	not-in-survey-one-fde	node115-l1-quote-keys-3d71740	
+0x3d72660	0x3d7298c	812	not-in-survey-one-fde	node115-foundation-compact-map-rows-3d72660	
 0x3d72990	0x3d72a98	264	not-in-survey-one-fde	node115-alloc-p04-collect16-3d72990	
 0x3d73330	0x3d7342c	252	not-in-survey-one-fde	node115-alloc-p04-collect16-3d73330	
 0x3d82030	0x3d821e1	433	not-in-survey-one-fde	node115-fees-referrer-bulk-3d82030	
@@ -1381,6 +1391,7 @@ start	end	bytes	status	id	survey_packet
 0x3d9a120	0x3d9a219	249	not-in-survey-one-fde	node115-l1-margin-closure-3d9a120	
 0x3d9a220	0x3d9a6f7	1239	not-in-survey-one-fde	node115-staking-l1map-row224-enum-dedup-3d9a220	
 0x3d9a700	0x3d9a9bb	699	not-in-survey-one-fde	node115-re008-perp-rows-dedup-3d9a700	
+0x3d9a9c0	0x3d9adaa	1002	not-in-survey-one-fde	node115-l1map-row208-dedup-3d9a9c0	
 0x3d9adb0	0x3d9af7d	461	not-in-survey-one-fde	node115-asset-map-rows-3d9adb0	
 0x3d9af80	0x3d9b0ba	314	not-in-survey-one-fde	node115-re008-vote-dedup-3d9af80	
 0x3d9b0c0	0x3d9b27a	442	not-in-survey-one-fde	node115-re008-oracle-dedup-3d9b0c0	
@@ -1391,6 +1402,7 @@ start	end	bytes	status	id	survey_packet
 0x3d9b8d0	0x3d9ba35	357	open:not-built	node115-fde-twin-3d9b8d0	RE-008-node115-consensus-heartbeat-rows
 0x3d9ba40	0x3d9bd62	802	not-in-survey-one-fde	node115-re008-nested-map-dedup-3d9ba40	
 0x3d9bd70	0x3d9bde7	119	open:not-built	node115-w2-thinlto-3d9bd70	RE-002-node115-thinlto-wave2-census
+0x3d9f0a0	0x3d9fcfd	3165	not-in-survey-one-fde	node115-token-info-vec-clone-3d9f0a0	
 0x3da2be0	0x3da325a	1658	not-in-survey-one-fde	node115-harness-units-b-3da2be0	
 0x3da33b0	0x3da3504	340	not-in-survey-one-fde	node115-foundation-nested-row-cleanup-3da33b0	
 0x3da3970	0x3da3aa4	308	open:not-built	node115-i3917-bridge-map-entry-3da3970	RE-011-i3917-bridge-relocations-wave1
@@ -1630,7 +1642,6 @@ start	end	bytes	status	id	survey_packet
 0x4530780	0x4530801	129	not-in-survey-one-fde	node115-xcopy-4530780	
 0x4532b50	0x4532cb4	356	not-in-survey-one-fde	node115-slice-byte-map40-4532b50	
 0x4532f20	0x4532fa1	129	not-in-survey-one-fde	node115-xcopy-4532f20	
-0x45339a0	0x4533a54	180	not-in-survey-one-fde	node115-p07drop-45339a0	
 0x4545820	0x4545a25	517	not-in-survey-one-fde	node115-xcopy-4545820	
 0x4546360	0x454647a	282	open:other-build	node115-vdinsert-variant-4546360	RE-001-node115-foundation-vecdeque-insert-variants
 0x454a310	0x454a42d	285	open:build-failed	node115-foundation-map-alloc-454a310	RE-001-node115-foundation-map-helpers
@@ -1977,6 +1988,7 @@ start	end	bytes	status	id	survey_packet
 0x51d8900	0x51d8a6e	366	open:not-built	node115-rsc-51d8900	RE-002-node115-sysroot-peer-relocations
 0x51d9190	0x51d9355	453	not-in-survey-one-fde	node115-re006-tree-row-51d9190	
 0x51d94e0	0x51d969c	444	not-in-survey-one-fde	node115-foundation-transaction-remove-51d94e0	
+0x51d9e00	0x51d9fe9	489	not-in-survey-one-fde	node115-alloc-p04-tree-remove-51d9e00	
 0x51da750	0x51daafa	938	open:not-built	node115-w20-sysroot-mono-51da750	RE-002-node115-wave20-mono-link
 0x51dc0c0	0x51dc46a	938	open:not-built	node115-w20-sysroot-mono-51dc0c0	RE-002-node115-wave20-mono-link
 0x51dde40	0x51de1ea	938	open:not-built	node115-w20-sysroot-mono-51dde40	RE-002-node115-wave20-mono-link
@@ -1987,6 +1999,7 @@ start	end	bytes	status	id	survey_packet
 0x51e6db0	0x51e715a	938	open:not-built	node115-w20-sysroot-mono-51e6db0	RE-002-node115-wave20-mono-link
 0x51e9990	0x51e9d3a	938	open:not-built	node115-w20-sysroot-mono-51e9990	RE-002-node115-wave20-mono-link
 0x51ea850	0x51eab44	756	not-in-survey-one-fde	node115-alloc-l1map-set-retain-51ea850	
+0x51eab50	0x51eacea	410	not-in-survey-one-fde	node115-alloc-p04-firewall-retain-51eab50	
 0x51eacf0	0x51eafe4	756	not-in-survey-one-fde	node115-alloc-l1map-set-retain-51eacf0	
 0x51eaff0	0x51eb18b	411	open:not-built	node115-foundation-bucket-run-51eaff0	RE-002-node115-hashbrown-observer-tree-link
 0x51ec330	0x51ec523	499	open:not-built	node115-rsc-51ec330	RE-002-node115-hashbrown-residual-entries-link
@@ -2001,6 +2014,7 @@ start	end	bytes	status	id	survey_packet
 0x51ef4f0	0x51ef6ee	510	open:not-built	node115-foundation-bucket-run-51ef4f0	RE-002-node115-hashbrown-observer-tree-link
 0x51ef6f0	0x51ef87b	395	not-in-survey-one-fde	node115-alloc-p04-btree-values-51ef6f0	
 0x51efac0	0x51efc21	353	open:not-built	node115-w5-thinlto-rust-alloc-51efac0	RE-002-node115-btree-entry-link
+0x51f01c0	0x51f033f	383	not-in-survey-one-fde	node115-alloc-p04-arc-entry-51f01c0	
 0x51f16c0	0x51f184b	395	not-in-survey-one-fde	node115-alloc-p04-btree-values-51f16c0	
 0x51f1b30	0x51f1d23	499	open:not-built	node115-rsc-51f1b30	RE-002-node115-sysroot-peer-relocations
 0x51f1d30	0x51f1ebb	395	not-in-survey-one-fde	node115-alloc-p04-btree-values-51f1d30	
@@ -2422,6 +2436,7 @@ start	end	bytes	status	id	survey_packet
 0x5b2cf00	0x5b2d065	357	open:not-built	node115-re008-hb-5b2cf00	RE-008-node115-consensus-heartbeat-rows
 0x5b2d650	0x5b2d7b5	357	open:not-built	node115-fde-twin-5b2d650	RE-008-node115-consensus-heartbeat-rows
 0x5b2d9c0	0x5b2dd6b	939	not-in-survey-one-fde	node115-abci-filtered-map-5b2d9c0	
+0x5b2dd70	0x5b2e15a	1002	not-in-survey-one-fde	node115-l1map-row208-dedup-5b2dd70	
 0x5b2e160	0x5b2e32c	460	not-in-survey-one-fde	node115-reassess-rows-5b2e160	
 0x5b2e330	0x5b2e5af	639	open:not-built	node115-fp-consensus-5b2e330	RE-008-node115-consensus-identity-batch-24
 0x5b2e870	0x5b2e992	290	open:not-built	node115-fp-consensus-5b2e870	RE-008-node115-consensus-identity-batch-25
@@ -2435,7 +2450,9 @@ start	end	bytes	status	id	survey_packet
 0x5b2fbd0	0x5b2fd12	322	open:not-built	node115-fp-action-dispatch-handler-batch_from_iter-recording-5b2fbd0	RE-010-node115-batch-and-link-handlers
 0x5b2fd20	0x5b30155	1077	not-in-survey-one-fde	node115-twap-slice-collect-5b2fd20	
 0x5b30160	0x5b302b6	342	not-in-survey-one-fde	node115-fromiter-rows-5b30160	
+0x5b302c0	0x5b304c3	515	not-in-survey-one-fde	node115-fp-alloc-in-place-collect-vec-u64-5b302c0	
 0x5b304d0	0x5b3061d	333	not-in-survey-one-fde	node115-fromiter-rows-5b304d0	
+0x5b30620	0x5b30823	515	not-in-survey-one-fde	node115-fp-alloc-in-place-collect-vec-u64-5b30620	
 0x5b30830	0x5b3097d	333	not-in-survey-one-fde	node115-fromiter-rows-5b30830	
 0x5b30980	0x5b30ac2	322	open:not-built	node115-fp-action-dispatch-handler-batch_from_iter-timed-5b30980	RE-010-node115-batch-and-link-handlers
 0x5b30ad0	0x5b30c05	309	open:not-built	node115-risk-row-collect-5b30ad0	RE-007-node115-row-requests
@@ -2449,6 +2466,8 @@ start	end	bytes	status	id	survey_packet
 0x5b321f0	0x5b32346	342	not-in-survey-one-fde	node115-fromiter-rows-5b321f0	
 0x5b32350	0x5b324a6	342	not-in-survey-one-fde	node115-fromiter-rows-5b32350	
 0x5b324b0	0x5b325b6	262	open:not-built	node115-dcopy-5b324b0	RE-009-node115-abci-batch-runner
+0x5b40120	0x5b404d6	950	not-in-survey-one-fde	node115-erc20-transfer-vec-clone-5b40120	
+0x5b40650	0x5b4104f	2559	not-in-survey-one-fde	node115-token-info-vec-clone-strings-5b40650	
 0x5b41050	0x5b4137c	812	not-in-survey-one-fde	node115-l1map-pair-vec-clone-5b41050	
 0x5b45d00	0x5b45e26	294	not-in-survey-one-fde	node115-alloc-vec-clone-5b45d00	
 0x5b48bb0	0x5b48d59	425	not-in-survey-one-fde	node115-i3919-perp-asset-vec-clone-5b48bb0	
