@@ -29,12 +29,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 673,524 | 576 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 837,965 | 578 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 324,557 | 614 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 204,395 | 173 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 207,866 | 174 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 38,732 | 48 |
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15586 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15587 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 76,020,857/83,719,936 | 90.80377% |
-| Target .text bytes raw-equal | 72,712,496/83,719,936 | 86.85207% |
-| Target .text bytes relocation-qualified | 75,936,354/83,719,936 | 90.70283% |
+| Target .text bytes compared | 76,024,328/83,719,936 | 90.80791% |
+| Target .text bytes raw-equal | 72,715,758/83,719,936 | 86.85596% |
+| Target .text bytes relocation-qualified | 75,939,825/83,719,936 | 90.70698% |
 | Non-.text file-backed bytes compared | 15,437,122/22,176,096 | 69.61154% |
 | Non-.text file-backed bytes raw-equal | 15,437,122/22,176,096 | 69.61154% |
-| Whole-ELF bytes compared | 91,457,979/105,896,032 | 86.36582% |
-| Whole-ELF bytes raw-equal | 88,149,618/105,896,032 | 83.24166% |
-| First-party .text bytes compared | 23,336,249/83,719,936 | 27.87418% |
-| Indexed unwind starts with a comparison window at the same address | 132,836/135,313 | 98.16943% |
+| Whole-ELF bytes compared | 91,461,450/105,896,032 | 86.36910% |
+| Whole-ELF bytes raw-equal | 88,152,880/105,896,032 | 83.24474% |
+| First-party .text bytes compared | 23,339,720/83,719,936 | 27.87833% |
+| Indexed unwind starts with a comparison window at the same address | 132,837/135,313 | 98.17017% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,458/15,586 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,459/15,587 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -178,11 +178,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 76,020,857/83,719,936 bytes (90.80377%). Raw-equal positions: 72,712,496/83,719,936 (86.85207%). Whole ELF reproduced: no.
+Compared .text: 76,024,328/83,719,936 bytes (90.80791%). Raw-equal positions: 72,715,758/83,719,936 (86.85596%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 15,437,122/22,176,096 bytes (69.61154%). Raw-equal positions: 15,437,122/22,176,096 (69.61154%).
 
-Of 135,313 node #115 unwind-index entries, 132,836 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,837 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127821,6 +127821,7 @@ Of 135,313 node #115 unwind-index entries, 132,836 start at the address of a com
 | [evm-rpc eth_estimateGas request poll (0x2d062f0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-13/records.json) | `0x2d062f0..0x2d06f86` | first-party clean-room rebuild | 2,955/3,222 (91.71%) |
 | [evm-rpc eth_estimateGas blocking job poll (0x2b29f80)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-14/records.json) | `0x2b29f80..0x2b2a966` | first-party clean-room rebuild | 2,208/2,534 (87.13%) |
 | [evm-rpc eth_call blocking job poll (0x2b215d0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-14/records.json) | `0x2b215d0..0x2b22006` | first-party clean-room rebuild | 2,279/2,614 (87.18%) |
+| [evm-rpc eth_estimateGas handler poll (0x2a225c0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-15/records.json) | `0x2a225c0..0x2a2334f` | first-party clean-room rebuild | 3,262/3,471 (93.98%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
