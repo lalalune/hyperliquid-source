@@ -1,0 +1,46 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ bash research/work-items/RE-002-i11389-p20-rayon-drain-collect/build.sh work/a && bash research/work-items/RE-002-i11389-p20-rayon-drain-collect/build.sh work/b   (run with out dirs under $TMPDIR/dc/a and $TMPDIR/dc/b)
+   Compiling drain_collect v0.0.0 (/home/user/w/vendored-crates-p20/research/work-items/RE-002-i11389-p20-rayon-drain-collect)
+    Finished `release` profile [optimized] target(s) in 9.97s
+   Compiling drain_collect v0.0.0 (/home/user/w/vendored-crates-p20/research/work-items/RE-002-i11389-p20-rayon-drain-collect)
+    Finished `release` profile [optimized] target(s) in 11.07s
+
+$ python3 research/work-items/RE-002-i11389-p20-rayon-drain-collect/census.py --write work/a work/b
+2 identical builds; excluded {}
+
+$ python3 research/work-items/RE-002-i11389-p20-rayon-drain-collect/census.py
+verified {"checked_data_fields": 6, "locations": 6, "calls": 39, "callees_matching_this_build": 6, "functions": 3, "bytes": 2508, "raw_equal_bytes": 2340, "shapes": 1, "named_callees": 6}
+
+$ python3 research/work-items/RE-002-i11389-p20-rayon-drain-collect/census.py --register  (run once, on main 69adc50fdb)
+registered 3 windows, 2508 bytes
+
+$ python3 tools/run_tests.py --only tests/test_p20_rayon_drain_collect_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== Exploratory scratch builds (not part of the replay; same Cargo.toml and lock, src/main.rs varied) ==
+Output of: for each build, nm -S <bin> | grep execute|run_inline, then a mnemonic diff (immediates >= 0x10 masked)
+against the node function; number = changed lines (0 = same instruction sequence).
+Variant base: xs.par_iter().map(mk).collect::<Vec<A>>(), default codegen units (16)
+  execute 837 B vs 0x5663700 (836 B): 147   (producer words loaded before the length check; inner Vec pointer reloaded)
+Variant v1 (= src/main.rs): xs.into_par_iter().map(|x| mk(&x)).collect(), codegen-units sweep
+cgu1 466 vs 54453b0: 183
+cgu2 834 vs 5663700: 26
+cgu4 466 vs 54453b0: 188
+cgu4 836 vs 5663700: 0
+cgu8 839 vs 5663700: 121
+cgu32 839 vs 5663700: 121
+cgu32 466 vs 54453b0: 188
+cgu64 839 vs 5663700: 121
+cgu64 466 vs 54453b0: 188
+Variants v2 (closure capturing &u64), v3 (collect_into_vec), v4 ((0..n).into_par_iter()), default units:
+v2 837 vs 5663700: 147 ; v3 837 vs 5663700: 147 ; v4 837 vs 5663700: 147
+The 467-byte functions 0x54453b0 / 0x5445f60 / 0x5446490 are NOT reproduced by any of these builds.
