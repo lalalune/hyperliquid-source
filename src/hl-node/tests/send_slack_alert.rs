@@ -302,3 +302,61 @@ fn a_failed_publishing_move_panics_with_the_wrapped_shell_command() {
     assert_eq!(String::from_utf8_lossy(&out.stderr), want);
     fs::remove_dir_all(&home).unwrap();
 }
+
+/// A `HOME` with a space: the renderer 0x15b0450 quotes both paths with
+/// shlex 1.3.0 (quoter 0x5c67050) before 0x1535fd0 wraps them, so the
+/// panic names the single-quoted command. See
+/// RE-012-i3929-send-slack-alert-shlex-quoting.
+#[test]
+fn a_failed_move_below_a_quoted_home_names_the_quoted_command() {
+    let home = home("quoted home");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+    command
+        .args(["--chain", "Local", "send-slack-alert", "disk full"])
+        .env("HOME", &home)
+        .env("PATH", home.join("no-such-bin"))
+        .env_remove("RUST_BACKTRACE")
+        .env_remove("RUST_LIB_BACKTRACE")
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    let child = command.spawn().unwrap();
+    let pid = child.id();
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(101), "{out:?}");
+    assert!(out.stdout.is_empty());
+    let hl = home.join("hl");
+    let staged: Vec<PathBuf> = fs::read_dir(hl.join("tmp/fu_write_string_to_file_tmp"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    assert_eq!(staged.len(), 1, "{staged:?}");
+    assert_eq!(fs::read(&staged[0]).unwrap(), b"[]");
+    let tracker = hl.join("file_mod_time_tracker/crit_msg_ignore.json");
+    assert!(!tracker.exists());
+    let want = format!(
+        "\nthread 'main' ({pid}) panicked at base/src/crit_msg.rs:766:13:\n\
+         called `Result::unwrap()` on an `Err` value: Shell::wait_inner failed, cmd: (mv '{}' '{}') > /dev/null 2>&1\n\
+         note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        staged[0].display(),
+        tracker.display()
+    );
+    assert_eq!(String::from_utf8_lossy(&out.stderr), want);
+    fs::remove_dir_all(&home).unwrap();
+}
+
+/// With `mv` available, the same quoted HOME publishes both trackers
+/// through `/bin/sh` and the Local run exits 0.
+#[test]
+fn a_quoted_home_publishes_the_default_trackers() {
+    let home = home("quoted ok");
+    let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .args(["--chain", "Local", "send-slack-alert", "disk full"])
+        .env("HOME", &home)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let dir = home.join("hl/file_mod_time_tracker");
+    assert_eq!(fs::read(dir.join("crit_msg_ignore.json")).unwrap(), b"[]");
+    assert_eq!(fs::read(dir.join("bug_alert_ack.json")).unwrap(), b"[]");
+    fs::remove_dir_all(&home).unwrap();
+}
