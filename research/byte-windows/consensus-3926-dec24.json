@@ -1,0 +1,33 @@
+{
+  "evidence_sha256": {
+    "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json": "28760ddf12a77c6dca79970a33f2955d9f66cf7c6afe51673c7dca72b39bc2f3",
+    "research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex": "9152c4e08f0121745ec98a556e300410169e04913b880f274de5f31a9fb6248a"
+  },
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Whole #115 .text FDE and three callers versus complete rustc 1.95.0 ThinLTO CGU16 STT_FUNC (same extent)",
+      "component": "consensus",
+      "end": 48369903,
+      "evidence": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+      "id": "node115-consensus-ancestor-walk-2e20b00",
+      "label": "Consensus pending ancestor walk and transaction set (0x2e20b00)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+        "pointer": [
+          "walk_relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "61bbf79dbd45b054ff8d2f1a4a90cf86bf1df01e1bc75c2ae2f71e3fef42c448",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48368384,
+      "target": "node115",
+      "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83"
+    }
+  ]
+}

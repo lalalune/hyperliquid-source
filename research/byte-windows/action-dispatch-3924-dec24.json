@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3924-central-cancel-collector-231d1c0",
+   "label": "central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size computed before the capacity check, fold 0x2704e50; shared by numeric 0x2c2c470 and client 0x2c2f7d0 batches (0x231d1c0)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 36819392,
+   "end": 36819679,
+   "target_body_sha256": "3eb019fcb3b7a6a9e99fd1fd54bc2444f39b332c3df6f4b11868596f12ccdaf4",
+   "source": {
+    "path": "research/work-items/RE-027-i3924-central-cancel-collector/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 287,
+    "body_sha256": "b62a1ca48b96004fddecf81dbb4d3a21bfa5ca8b251851e02b762da485614950"
+   },
+   "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+   "boundary_basis": "Complete node #115 FDE and the FUNC symbol of a rustc 1.95.0 thin-LTO link (--emit-relocs); every byte outside the linker relocation fields is equal. Target displacements were decoded to name destinations and compare their content.",
+   "evidence": "research/work-items/RE-027-i3924-central-cancel-collector/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-027-i3924-central-cancel-collector/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
