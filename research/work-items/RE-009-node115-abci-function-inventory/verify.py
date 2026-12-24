@@ -11,7 +11,7 @@ from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKET))
-from inventory import F_and_callers, ME, LOWER, mapped_seeds  # noqa: E402
+from inventory import DECIDED, F_and_callers, ME, LOWER, mapped_seeds  # noqa: E402
 
 
 def load():
@@ -35,7 +35,8 @@ def check(rows, F, callers):
             fixed = {F.component[p[0]] for p in F.locations[va] if p[0] in F.component and p not in F.travels}
             ok = n[ME] and {'own-location': fixed == {ME},
                             'own-location-majority': others and n[ME] > max(others.values()),
-                            'own-location-upward': others and set(others) <= LOWER}.get(r['rule'])
+                            'own-location-upward': others and set(others) <= LOWER,
+                            'lead-decision': va in DECIDED}.get(r['rule'])
             if not ok:
                 bad.append(('B rule does not hold', r['start_va']))
         if r['set'] == 'M' and va not in SEEDS:
