@@ -361,5 +361,58 @@ class TestFieldTableSync(unittest.TestCase):
         self.assertEqual(model.HELPER_DIRECT_CALLERS, 341)
 
 
+
+
+import unittest as _unittest_2145
+def _pinned_constants_refused_2145():
+    # COMPRESSION_NAMES rebound rendered type 7 as 'Zlib';
+    # COMPACTION_PRI_NAMES deleted was never read by the compression
+    # arm.
+    from tools import options_dump_115 as mod
+    names = ('COMPRESSION_NAMES', 'COMPACTION_STYLE_NAMES',
+             'COMPACTION_PRI_NAMES', 'COMPACTION_STOP_STYLE_NAMES',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.compression_type_name(7)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.COMPRESSION_NAMES = {7: 'Zlib'}
+        try:
+            refused()
+        finally:
+            mod.COMPRESSION_NAMES = saved['COMPRESSION_NAMES']
+        del mod.COMPACTION_PRI_NAMES
+        try:
+            refused()
+        finally:
+            mod.COMPACTION_PRI_NAMES = saved['COMPACTION_PRI_NAMES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.compression_type_name(7) == 'ZSTD'
+    assert mod.compression_type_name(3) == 'BZip2'
+    assert mod.compression_type_name(99) == ''
+    assert mod.registry_name(
+        mod.COMPACTION_STYLE_NAMES, 1) == \
+        'kCompactionStyleUniversal'
+    assert mod.registry_name(
+        mod.COMPACTION_STOP_STYLE_NAMES, 9) == 'unknown_9'
+
+
+
+class PinnedConstantsRefused2145(_unittest_2145.TestCase):
+    def test_pinned_constants_refused_2145(self):
+        _pinned_constants_refused_2145()
+
 if __name__ == "__main__":
     unittest.main()
