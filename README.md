@@ -49,8 +49,8 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 23.0 of 26.7 MB | **86%** |
-| All code matched, including libraries | 75.5 of 83.7 MB | 90% |
+| Node code matched | 23.1 of 26.8 MB | **86%** |
+| All code matched, including libraries | 75.6 of 83.7 MB | 90% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -65,27 +65,27 @@ masking linked addresses. Another 4.4 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,582 of 4,665 | 4,956 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,589 of 4,672 | 4,979 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **92%** | 6,391 of 6,600 | 5,067 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 417 of 432 | 475 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **89%** | 972 of 1,016 | 1,126 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **87%** | 354 of 375 | 432 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **87%** | 221 of 237 | 384 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **87%** | 131 of 146 | 119 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 576 of 602 | 974 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 578 of 604 | 976 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **84%** | 703 of 742 | 834 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 684 of 709 | 1,138 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 594 of 629 | 1,213 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **82%** | 2,376 of 2,439 | 1,279 KB |
-| [Network transport](docs/COMPONENTS.md#transport) | **80%** | 234 of 247 | 161 KB |
+| [Network transport](docs/COMPONENTS.md#transport) | **81%** | 237 of 250 | 166 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **79%** | 936 of 1,014 | 914 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **78%** | 1,581 of 1,696 | 2,550 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **78%** | 1,584 of 1,699 | 2,554 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 588 of 684 | 968 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **73%** | 604 of 670 | 441 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **59%** | 1,122 of 1,380 | 3,160 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **50%** | 715 of 782 | 633 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **39%** | 763 of 948 | 1,282 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **50%** | 715 of 781 | 632 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **39%** | 763 of 946 | 1,278 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
