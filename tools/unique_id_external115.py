@@ -221,12 +221,32 @@ def bijective_hash2x64_model(a, b, c):
     return out1, out2
 
 
+def _pinned(name, expected):
+    # SALT_W0/SALT_W1 are the movabs additive salts
+    # InternalUniqueIdToExternal 0x61b0260 adds before
+    # BijectiveHash2x64, MASK64/MASK32 the word widths the hash wraps
+    # at, and DECODE_ERROR_MESSAGE the .rodata InvalidArgument text
+    # DecodeUniqueIdBytes 0x61b0390 returns: rebound or deleted, another
+    # transform or message passed as the recorded UniqueId conversion.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('SALT_W0', 0x590eb907c873e891)
+    _pinned('SALT_W1', 0xf1598607fb45cbd8)
+    _pinned('DECODE_ERROR_MESSAGE', 'Not a valid unique_id')
+
 def to_external(w0, w1, w2, flag):
     """Transliteration of InternalUniqueIdToExternal at 0x61b0260.
 
     Transforms the 24-byte id in place; returns (w0', w1', w2').
     flag False leaves the third word untouched.
     """
+    _pinned_constants()
     flag = _flag(flag)
     w0 = _exact(w0, "w0")
     w1 = _exact(w1, "w1")
@@ -241,6 +261,7 @@ def to_external(w0, w1, w2, flag):
 
 def to_external_model(w0, w1, w2, flag):
     """Independent model of InternalUniqueIdToExternal (same staging)."""
+    _pinned_constants()
     flag = _flag(flag)
     w0 = _exact(w0, "w0")
     w1 = _exact(w1, "w1")
@@ -275,6 +296,7 @@ def decode_unique_id_bytes(data, flag):
     On success w2 is None when flag is clear: the binary does not
     write the third word in the 16-byte form.
     """
+    _pinned_constants()
     flag = _flag(flag)
     data = _bytes_like(data, "unique_id bytes")
     expected = 24 if flag else 16
