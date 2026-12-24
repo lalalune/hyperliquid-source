@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 .eh_frame FDE, STT_FUNC, unwind and estimateGas callers in check.py",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "end": 44044439,
+      "evidence": "research/work-items/RE-011-i3922-simulation-transaction/records.json",
+      "id": "node115-i3922-simulation-clone-2a00be0",
+      "label": "eth_estimateGas REVM 41 TxEnv clone (0x2a00be0)",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-transaction/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "6207473776f84beb4ee021037325e70494275661a113faf40cfebb80695a4c0e",
+        "encoding": "binary",
+        "length": 1207,
+        "offset": 0,
+        "path": "research/work-items/RE-011-i3922-simulation-transaction/bodies.bin"
+      },
+      "source_kind": "Independent clone model over published REVM 41 types, unplaced rustc 1.95.0 object",
+      "start": 44043232,
+      "target": "node115",
+      "target_body_sha256": "9b0b66b54dafe4ae642e82782735ef4010d2c925634b643a143177ac9ab34f74"
+    },
+    {
+      "boundary_basis": "Complete #115 .eh_frame FDE, STT_FUNC, unwind and estimateGas callers in check.py",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "end": 44142801,
+      "evidence": "research/work-items/RE-011-i3922-simulation-transaction/records.json",
+      "id": "node115-i3922-simulation-clone-2a18f20",
+      "label": "eth_estimateGas REVM 41 block and configuration clone (0x2a18f20)",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-transaction/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "5d7bed8ab1d9e264822126f9dc08566763ec13291c3a8bc2a34f139cba28d1a6",
+        "encoding": "binary",
+        "length": 433,
+        "offset": 1207,
+        "path": "research/work-items/RE-011-i3922-simulation-transaction/bodies.bin"
+      },
+      "source_kind": "Independent clone model over published REVM 41 types, unplaced rustc 1.95.0 object",
+      "start": 44142368,
+      "target": "node115",
+      "target_body_sha256": "e5aba0a2f0106dfa4e57e7d9d5ad1d9fc92060d627f5ff8f7fd7d497429924c4"
+    }
+  ]
+}
