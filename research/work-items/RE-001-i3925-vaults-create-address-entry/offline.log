@@ -1,0 +1,33 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-001-i3925-vaults-create-address-entry/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 3.74s
+verified 1 windows 399 bytes 348 raw-equal; 347 one-bit changes rejected
+rebuild gives the same 1 bodies
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-create-address-entry/insdiff.py <same dir>/release/deps
+target 105 instructions; rebuild 105; equal in sequence 105
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-create-address-entry/packet.py --packet research/work-items/RE-001-i3925-vaults-create-address-entry --verify
+verified 1 windows 399 bytes 348 raw-equal; 347 one-bit changes rejected
+
+# negative control: harness copy with `description: String` (no wrapper)
+$ python3 -B research/work-items/RE-001-i3925-vaults-create-address-entry/insdiff.py <control dir>/release/deps --diff
+target 105 instructions; rebuild 105; equal in sequence 102
+--- target
++++ rebuild
+@@ -39,5 +39,2 @@
+ call   QWORD PTR [rip+X]
+-mov    QWORD PTR [rsp+0x50],r13
+-mov    QWORD PTR [rsp+0x58],r12
+-mov    QWORD PTR [rsp+0x60],r13
+ mov    rax,QWORD PTR [rbp+0x8]
+@@ -46,2 +43,5 @@
+ mov    QWORD PTR [rsp+0x48],r14
++mov    QWORD PTR [rsp+0x50],r13
++mov    QWORD PTR [rsp+0x58],r12
++mov    QWORD PTR [rsp+0x60],r13
+ mov    rcx,QWORD PTR [rsp+0x8]

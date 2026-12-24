@@ -1,0 +1,19 @@
+{
+ "id": "i3924-central-cancel-collector",
+ "component": "action-dispatch",
+ "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+ "windows": [
+  {
+   "start": "0x231aec0",
+   "end": "0x231b028",
+   "symbol": "SpecFromIterNested.*from_iter",
+   "label": "central client-ID cancel conversion: Vec<Row 32 B> from Map<vec::IntoIter<Request 20 B>, |Request(id, asset)| Row(asset, Id::Client(id))>; size computed before the capacity check; used by client batch 0x2c2f7d0"
+  },
+  {
+   "start": "0x231d1c0",
+   "end": "0x231d2df",
+   "symbol": "SpecFromIterNested.*from_iter",
+   "label": "central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size check before allocation, fold 0x2704e50; shared by numeric 0x2c2c470 and client 0x2c2f7d0 batches"
+  }
+ ]
+}
