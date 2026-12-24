@@ -95,6 +95,72 @@ def _registry_for_type(option_type):
     return UNORDERED[address]
 
 
+def _pinned(name, expected):
+    # TYPES/UNORDERED/ORDERED are the as-built registry tables the
+    # static initializer 0x60c78a0 writes (including
+    # kZSTDNotFinalCompression = 64 and kDisableCompressionOption =
+    # 255), HASH_THRESHOLD/HASH_SEED the parse hash-path threshold 20
+    # and seed 0xc70f6907, and FIELD_BYTES the stored field width per
+    # OptionType: rebound, parse/serialize resolved names and values
+    # against other registries or read the value at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('TYPES', {11: ('CompactionStyle', '0x65070a0', 1),
+ 12: ('CompactionPri', '0x6507060', 1),
+ 13: ('CompressionType', '0x6507120', 1),
+ 14: ('CompactionStopStyle', '0x6507020', 4),
+ 15: ('ChecksumType', '0x6507160', 1),
+ 16: ('EncodingType', '0x65070e0', 1),
+ 24: ('Temperature', '0x6506fe0', 1)})
+    _pinned('UNORDERED', {'0x6506fa0': {'kDisable': 0, 'kFlushOnly': 1},
+ '0x6506fe0': {'kUnknown': 0, 'kHot': 4, 'kWarm': 8, 'kCold': 12},
+ '0x6507020': {'kCompactionStopStyleSimilarSize': 0,
+               'kCompactionStopStyleTotalSize': 1},
+ '0x6507060': {'kByCompensatedSize': 0,
+               'kOldestLargestSeqFirst': 1,
+               'kOldestSmallestSeqFirst': 2,
+               'kMinOverlappingRatio': 3,
+               'kRoundRobin': 4},
+ '0x65070a0': {'kCompactionStyleLevel': 0,
+               'kCompactionStyleUniversal': 1,
+               'kCompactionStyleFIFO': 2,
+               'kCompactionStyleNone': 3},
+ '0x65070e0': {'kPlain': 0, 'kPrefix': 1},
+ '0x6507120': {'kNoCompression': 0,
+               'kSnappyCompression': 1,
+               'kZlibCompression': 2,
+               'kBZip2Compression': 3,
+               'kLZ4Compression': 4,
+               'kLZ4HCCompression': 5,
+               'kXpressCompression': 6,
+               'kZSTD': 7,
+               'kZSTDNotFinalCompression': 64,
+               'kDisableCompressionOption': 255},
+ '0x6507160': {'kNoChecksum': 0,
+               'kCRC32c': 1,
+               'kxxHash': 2,
+               'kxxHash64': 3,
+               'kXXH3': 4}})
+    _pinned('ORDERED', {'0x65071a0': {0: 'kUnknown', 4: 'kHot', 8: 'kWarm', 12: 'kCold'},
+ '0x65071e0': {0: 'kCompactionStopStyleSimilarSize',
+               1: 'kCompactionStopStyleTotalSize'},
+ '0x6507220': {0: 'kByCompensatedSize',
+               1: 'kOldestLargestSeqFirst',
+               2: 'kOldestSmallestSeqFirst',
+               3: 'kMinOverlappingRatio',
+               4: 'kRoundRobin'},
+ '0x6507260': {0: 'kCompactionStyleLevel',
+               1: 'kCompactionStyleUniversal',
+               2: 'kCompactionStyleFIFO',
+               3: 'kCompactionStyleNone'}})
+    _pinned('HASH_THRESHOLD', 0x14)
+    _pinned('HASH_SEED', 0xc70f6907)
+    _pinned('FIELD_BYTES', {11: 1, 12: 1, 13: 1, 14: 4, 15: 1, 16: 1, 24: 1})
+
 def parse(option_type, name):
     """Name -> value for one named-enum OptionType; None on a miss.
 
@@ -102,6 +168,7 @@ def parse(option_type, name):
     scans the element list comparing size then memcmp; the hash path
     (element_count > 20) has identical lookup semantics.
     """
+    _pinned_constants()
     registry = _registry_for_type(option_type)
     if type(name) is not str:
         raise ValueError("name must be an exact string")
@@ -136,6 +203,7 @@ def serialize(option_type, value):
     and compares ``cmp 0x28(%rsi),%eax`` (0x60bb187/0x60bb1ac), so
     bits above the field width never reach the compare.
     """
+    _pinned_constants()
     if type(value) is not int:
         raise ValueError("value must be an exact integer")
     # Validate the OptionType before indexing FIELD_BYTES with it:
@@ -155,6 +223,7 @@ def usable_compressions():
     kNoCompression (0) and kDisableCompressionOption (255) are
     skipped by the binary's own filter.
     """
+    _pinned_constants()
     registry = UNORDERED["0x6507120"]
     return [name for name, value in registry.items()
             if 1 <= value <= 254]
