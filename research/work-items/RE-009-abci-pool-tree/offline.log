@@ -1,0 +1,16 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x524b5d0 size 372 raw 334 outside 332 fields 10 unwind equal mutations 372 rejected swapped helpers hits ['0x247ed90', '0x524b5d0']
+0x51bfb90 size 276 raw 248 outside 244 fields 8 unwind equal mutations 276 rejected swapped helpers hits ['0x2435500', '0x38f5400', '0x51bfb90']
+0x524b5d0 size 372 raw 334 outside 332 fields 10 unwind equal mutations 372 rejected swapped helpers hits ['0x247ed90', '0x524b5d0']
+0x51bfb90 size 276 raw 248 outside 244 fields 8 unwind equal mutations 276 rejected swapped helpers hits ['0x2435500', '0x38f5400', '0x51bfb90']
+rejected {'before': 'u64; 42', 'after': 'u64; 43', 'candidates': [(372, '990940e2924c3fc548e2758af2704f53e8b85f052cf26c5ebcec642223ade9cf'), (5, 'e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449')]}
+rejected {'before': '([u64; 2], Tx)', 'after': '(Tx, [u64; 2])', 'candidates': [(372, '11838fc1bc31709ab9a2b033dd7fc9d4690e9f95f9e527759aa051f1b2a36f2d'), (5, 'e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449')]}
+bodies.bin 8dd365c71316ac69bdee1a7d0ade67e5bd80a6bc0e1c663df7518732d1f33249
+census.json e810da17fb603aa2cf6b5a1f22736df73e7dfe1138ca471a08e0d4a276c7309f
