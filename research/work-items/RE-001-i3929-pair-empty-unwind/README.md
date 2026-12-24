@@ -26,3 +26,5 @@ inline threshold 450, loop rotation header limit and likely weight two,
 with constant hoisting disabled.
 [Records](records.json) show 240/264 raw, 236/236 fixed, seven placements
 and 264 mutations. No captured code runs.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-6): the registered windows of this packet are core::ptr::drop_in_place glue (of probe stand-in types), so verify.py now writes dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core, RE-002-node115-alloc-owner-corrections-4). verify.py --emit was rerun: only the shard tag changed; records, bodies and offline.log are byte-identical.
