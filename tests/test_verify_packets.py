@@ -196,6 +196,26 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             self.run_all()
 
+    def test_symlinked_packet_directory_rejected(self):
+        # rglob does not descend into a symlinked directory, so a
+        # packet reached only through one was omitted from the
+        # inventory entirely: its manifest was never hashed and a
+        # wrong digest passed. Refuse the link instead of silently
+        # attesting a partial tree.
+        room = self.packet()
+        self.manifest(room, self.entry(room, 'kept.txt', b'ok'))
+        outside = self.root.parent / 'outside-packet'
+        outside.mkdir()
+        (outside / 'a.txt').write_bytes(b'tampered')
+        (outside / 'MANIFEST.sha256').write_text(f'{sha(b"good")}  a.txt\n')
+        try:
+            (self.root / 'research/work-items/linked').symlink_to(
+                outside, target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks unavailable')
+        with self.assertRaisesRegex(ValueError, 'symlinked directory'):
+            self.run_all()
+
     def test_missing_packet_tree_rejected(self):
         (self.root / 'research/work-items').rmdir()
         with self.assertRaisesRegex(ValueError, 'Missing packet tree'):

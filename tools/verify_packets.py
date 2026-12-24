@@ -40,6 +40,17 @@ def manifests_under(root):
     packets = root / PACKETS
     if not packets.is_dir():
         raise ValueError(f'Missing packet tree: {PACKETS}')
+    # rglob does not descend into a symlinked directory, so a packet
+    # reached only through one would be omitted from the inventory
+    # and its manifest never hashed. Refuse the link rather than
+    # attest a partial tree (run_tests.py refuses them likewise).
+    for current, dirnames, _ in os.walk(packets):
+        for name in dirnames:
+            path = Path(current) / name
+            if path.is_symlink():
+                raise ValueError(
+                    'Packet tree contains a symlinked directory: '
+                    + str(path.relative_to(root)))
     seen = set()
     for name in MANIFEST_NAMES:
         for path in sorted(packets.rglob(name)):
