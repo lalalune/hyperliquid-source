@@ -115,7 +115,7 @@ use crate::ledger::{SpotMeta, TokenInfo};
 
 
 impl SpotMeta {
-    pub fn token(&self, i: usize) -> &TokenInfo {
+    #[inline] pub fn token(&self, i: usize) -> &TokenInfo {
         self.token_infos.get(i).unwrap()
     }
 }

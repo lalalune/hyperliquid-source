@@ -24,7 +24,11 @@ level.  Value rules, all read from the binary:
     compression_per_level is empty; otherwise one
     compression[i] line per element is logged.
   * bottommost_compression 0xff prints "Disabled".
+  * table_properties_collectors prints each name followed by ";",
+    the last one included; an empty vector prints nothing after ": ".
 """
+
+import math
 
 # InfoLogLevel values used by the leveled log helper 0x5fceda0.
 DEBUG_LEVEL = 0
@@ -403,7 +407,11 @@ def dump_lines(opts):
                 out.append(_py_fmt(fmt) % (i, _s32(value, key)))
             continue
         if line == 62:
-            out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
+            # 0x60b5e06 / 0x60b6450 write one ';' (0x3b) after every
+            # name, the last included; 0x60b5e69..0x60b5ec2 copies the
+            # whole stream buffer, so nothing is trimmed.
+            out.append(_py_fmt(fmt) % "".join(
+                name + ";" for name in opts.get(key, [])))
             continue
         if line in (87, 88, 89) and opts.get("blob_cache") is None:
             continue
@@ -456,7 +464,17 @@ def dump_lines(opts):
                 out.append(_py_fmt(fmt) % (
                     "flush only" if b == 1 else "disabled"))
             elif fmt.endswith("%f"):
-                out.append(_py_fmt(fmt) % _exact_number(value, key))
+                number = _exact_number(value, key)
+                if math.isnan(number):
+                    # The dump hands the raw double field to the C
+                    # "%f" conversion; glibc prints "-nan" when the
+                    # NaN sign bit is set (the x86 default QNaN),
+                    # where Python's "%f" drops the sign.
+                    text = "-nan" if math.copysign(1.0, number) < 0 \
+                        else "nan"
+                    out.append(_py_fmt(fmt)[:-2] + text)
+                else:
+                    out.append(_py_fmt(fmt) % number)
             elif key in BYTE_SCALAR_KEYS:
                 b = _byte(0 if value is None else value, key)
                 out.append(_py_fmt(fmt) % b)

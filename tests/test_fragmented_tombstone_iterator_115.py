@@ -500,6 +500,24 @@ def main():
     check(it13c.key_cache_is_heap(), "a 20-byte start key makes the cache heap-allocated")
     trace_c = it13c.destroy()
     check("free_key_cache_heap" in trace_c, "D1 frees the heap key cache")
+    # key() clears only the size (0x5eba9e0) and first byte (0x5eba9f4), so a
+    # short key rebuilt after a long one still lives in the heap buffer, and
+    # the destructor frees on data pointer != inline buffer (0x5f32a39).
+    mixed_fl = make_list([(b"a" * 20, b"b", 0, 1), (b"c", b"d", 1, 2)], [30, 20])
+    for delete_self in (False, True):
+        it13d = m.FragmentedRangeTombstoneIterator(mixed_fl, bw, 100)
+        it13d.seek_to_first()
+        it13d.key()
+        it13d.next()
+        check(len(it13d.key()) == 9, "the second cached key fits the inline buffer")
+        check(it13d.key_cache_is_heap(), "a shorter key keeps the heap buffer")
+        check("free_key_cache_heap" in it13d.destroy(delete_self=delete_self),
+              "the destructor frees the retained heap buffer")
+    it13e = m.FragmentedRangeTombstoneIterator(mixed_fl, bw, 100)
+    it13e.seek_to_last()
+    it13e.key()
+    check("free_key_cache_heap" not in it13e.destroy(),
+          "a cache that only held a short key is never freed")
 
     # -- null-qword pointer spellings ----------------------------------------------
     for cache in (False, True):
@@ -547,6 +565,73 @@ def main():
           "type bits above the packed 8-bit field do not spill into seq")
     check(m.pack_sequence_and_type(-1, 0x0F) == bytes.fromhex("0fffffffffffffff"),
           "all-ones sequence fills the 56-bit field")
+
+    # -- binary semantics regressions (0x5f2ee70, 0x5f32900, u64/i32) ------
+    # 0x5f2ee70 seek_to_last sets seq_pos to seq_end - 1 (len(seqnums) - 1),
+    # not frags[-1].seq_end - 1.
+    fl_tail = make_list([(b"a", b"c", 0, 1)], [50, 40, 30])
+    it_tail = m.FragmentedRangeTombstoneIterator(fl_tail, bw, 100)
+    it_tail.seek_to_last()
+    check((it_tail.frag, it_tail.seq_idx) == (0, 2),
+          "seek_to_last sets seq_idx to len(seqnums) - 1 per 0x5f2ee78..0x5f2ee8a")
+
+    # 0x5f32900 max_covering_tombstone_seqnum passes (frag.start, key) to
+    # CompareWithoutTimestamp and tests signed 32-bit `test %eax,%eax; jg`.
+    class RecordingComparator:
+        timestamp_is_builtin = False
+
+        def __init__(self, ret_override=None):
+            self.calls = []
+            self.ret_override = ret_override
+
+        def compare_without_timestamp(self, a, b):
+            self.calls.append((a, b))
+            if self.ret_override is not None:
+                return self.ret_override(a, b)
+            return m.memcmp(a, b)
+
+        def compare_timestamp(self, a, b):
+            return 0x100000000  # low 32 bits == 0 (<= 0 in eax)
+
+    rec = RecordingComparator()
+    fl_max = make_list([(b"b", b"e", 0, 1)], [77])
+    it_max = m.FragmentedRangeTombstoneIterator(fl_max, rec, 100)
+    check(it_max.max_covering_tombstone_seqnum(b"c") == 77,
+          "max_covering_tombstone_seqnum returns covering seq")
+    check(rec.calls[-1] == (b"b", b"c"),
+          "0x5f32992 passes (frag.start, key) to CompareWithoutTimestamp")
+
+    # 32-bit signed eax truncation: 0x80000000 is negative in eax (< 0),
+    # so jg is NOT taken in max_covering_tombstone_seqnum, while 0x100000000
+    # has eax == 0 (<= 0) in _clamp.
+    rec_i32 = RecordingComparator(
+        ret_override=lambda a, b: 0x80000000 if a == b"b" and b == b"c" else m.memcmp(a, b)
+    )
+    it_i32 = m.FragmentedRangeTombstoneIterator(fl_max, rec_i32, 100)
+    check(it_i32.max_covering_tombstone_seqnum(b"c") == 77,
+          "0x5f3299e treats 0x80000000 as negative i32 (not > 0)")
+
+    fl_cl = make_list([(b"a", b"z", 0, 2)], [50, 40], keys=[b"z", b"a"])
+    it_cl = m.FragmentedRangeTombstoneIterator(fl_cl, rec, 100, upper_bound=b"m")
+    it_cl.frag, it_cl.seq_idx = 0, 0
+    it_cl._clamp(0)
+    check(it_cl.seq_idx == 0,
+          "0x5f31946 treats 0x100000000 as 0 (<= 0) in _clamp")
+
+    # Unsigned 64-bit seqnum comparisons: read_seq=-1 wraps to UINT64_MAX
+    # (matches all seqnums via jae), and arg6=-1 wraps to UINT64_MAX
+    # (filters out smaller seqnums in scan_forward/scan_backward).
+    fl_u64 = make_list([(b"a", b"c", 0, 2)], [(1 << 63) + 5, 42])
+    it_u64 = m.FragmentedRangeTombstoneIterator(fl_u64, bw, read_seq=-1, arg6=0)
+    it_u64.seek(b"b")
+    check((it_u64.frag, it_u64.seq_idx) == (0, 0),
+          "unsigned u64 read_seq=-1 (UINT64_MAX) >= 2**63+5 per 0x5f317d2")
+    check(it_u64.max_covering_tombstone_seqnum(b"b") == (1 << 63) + 5,
+          "max_covering_tombstone_seqnum returns u64 seqnum")
+    it_u64_hi = m.FragmentedRangeTombstoneIterator(fl_u64, bw, read_seq=-1, arg6=-1)
+    it_u64_hi.seek(b"b")
+    check(not it_u64_hi.valid(),
+          "unsigned u64 arg6=-1 (UINT64_MAX) rejects smaller seqnums per 0x5f31ccd")
 
     print("%d tests passed" % CHECKS[0])
     return 0

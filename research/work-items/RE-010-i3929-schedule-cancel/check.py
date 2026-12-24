@@ -17,7 +17,7 @@ CALLS = {
     0x22F2109: (0x23E33B0, "book by book"),
     0x23E3521: (0x23F64C0, "for the identifiers of the orders of the user"),
     0x23E35C8: (0x23CE3E0, "each with the cancel of a single order"),
-    0x22F213B: (0x2D34FC0, "stored trigger orders are another call"),
+    0x22F213B: (0x2D34FC0, "running TWAPs are another call"),
     0x2BE24AE: (0x2DCEAF0, "clears the counts of the day"),
     0x2C067F9: (0x2C2CB40, "the action"),
 }
@@ -30,7 +30,7 @@ CODE = {
     0x2BE240E: ("4531c9", "the last argument is 0"),
     0x2BF9A2A: ("884c2474", "which goes to the byte at +0x44"),
     0x22F2031: ("440fb65f44", "of what the cancel of a market reads"),
-    0x22F211A: ("807c240f00", "and if it is 0, stored trigger orders"),
+    0x22F211A: ("807c240f00", "and if it is 0, running TWAPs"),
     0x22F211F: ("741f", "are left alone"),
     0x2BE249D: ("8b436c", "the date of the block before"),
     0x2BE24A0: ("3b4360", "and the date of this one"),

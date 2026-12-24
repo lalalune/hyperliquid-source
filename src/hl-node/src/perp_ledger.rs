@@ -473,6 +473,10 @@ pub(crate) fn cancel(
 
 #[cfg(test)]
 impl PerpLedger {
+    pub(crate) fn open_orders_mut(&mut self) -> &mut BTreeMap<Address, u64> {
+        &mut self.open_orders
+    }
+
     pub(crate) fn sample() -> Self {
         let tier = |lower_bound, cap| TradeTier {
             margin: MarginTier { lower_bound, max_leverage: 80, maintenance_deduction: 81 },

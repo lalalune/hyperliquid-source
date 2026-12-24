@@ -29,10 +29,11 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
+use evm_rpc::request_admission::{Member, admit, invalid_request, refused_batch};
 use evm_rpc::{
     EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
-    EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
-    JSONRPC_INVALID_REQUEST, JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
+    EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult,
+    JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
     MethodRouter, PermitOutcome, RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE,
 };
 use global_constants::ChainName;
@@ -916,14 +917,8 @@ fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, Strin
                 );
             }
         };
-        if items.is_empty() {
-            return (
-                200,
-                "OK",
-                format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
-                ),
-            );
+        if let Some(reply) = refused_batch(items.len()) {
+            return (200, "OK", reply);
         }
         let Some(raw_items) = split_json_array_elements(trimmed) else {
             return (
@@ -934,33 +929,16 @@ fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, Strin
                 ),
             );
         };
-        let mut replies = Vec::with_capacity(raw_items.len());
-        for (item, raw_item) in items.iter().zip(raw_items) {
-            if !item.is_object() {
-                replies.push(format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
-                ));
-                continue;
-            }
-            let (status, _, resp) = handle_evm_rpc_single(raw_item, state);
-            if status != 204 {
-                replies.push(resp);
-            }
-        }
-        if replies.is_empty() {
-            return (204, "No Content", String::new());
-        }
+        // Every element has a reply (`0x2e3e745`).
+        let reply = |(item, raw): (&serde_json::Value, &[u8])| {
+            if item.is_object() { handle_evm_rpc_single(raw, state) } else { invalid_request("null") }
+        };
+        let replies: Vec<_> = items.iter().zip(raw_items).map(reply).collect();
         return (200, "OK", format!("[{}]", replies.join(",")));
     }
     match serde_json::from_slice::<serde_json::Value>(body) {
-        Ok(serde_json::Value::Object(_)) => handle_evm_rpc_single(body, state),
-        Ok(_) => (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
-            ),
-        ),
+        Ok(serde_json::Value::Object(_)) => (200, "OK", handle_evm_rpc_single(body, state)),
+        Ok(_) => (200, "OK", invalid_request("null")),
         Err(_) => (
             200,
             "OK",
@@ -971,30 +949,25 @@ fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, Strin
     }
 }
 
-fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
-    let Some(method_name) = extract_json_string_field(body, b"method") else {
-        return (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"Invalid params: missing method\"}}}}"
-            ),
-        );
-    };
-    let id = json_field(body, b"id");
-    let id_json = match id {
-        Some(token) => match response_id(token) {
-            Some(raw) => raw,
-            None => return (200, "OK", r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}"#.into()),
-        },
-        None => "null",
-    };
-    let response = dispatch_evm_call(body, state, &method_name, id_json);
-    if id.is_some() {
-        response
-    } else {
-        (204, "No Content", String::new())
+/// `body` is a JSON object.
+fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> String {
+    let mut members = Vec::new();
+    json_fields(body, |key, raw| {
+        members.push(match key {
+            b"jsonrpc" => Member::Version(json_string(raw).as_deref() == Some("2.0")),
+            b"id" => Member::Id(response_id(raw).map(str::to_owned)),
+            b"method" => Member::Method(json_string(raw).is_some()),
+            b"params" => Member::Params,
+            _ => return true,
+        });
+        true
+    });
+    if let Err(reply) = admit(members) {
+        return reply;
     }
+    let id = json_field(body, b"id").and_then(response_id).expect("an admitted request has an id");
+    let method_name = extract_json_string_field(body, b"method").expect("and a method");
+    dispatch_evm_call(body, state, &method_name, id)
 }
 
 fn dispatch_evm_call(
@@ -1002,27 +975,22 @@ fn dispatch_evm_call(
     state: &ServerState,
     method_name: &str,
     id_json: &str,
-) -> (u16, &'static str, String) {
+) -> String {
     let Ok(&canonical_method) = state.evm_router.get(method_name) else {
-        return (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_METHOD_NOT_FOUND},\"message\":\"Method not found\"}}}}"
-            ),
+        return format!(
+            "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_METHOD_NOT_FOUND},\"message\":\"Method not found\"}}}}"
         );
     };
 
     let params = json_field(body, b"params");
-    let response = if canonical_method == "eth_feeHistory" {
+    if canonical_method == "eth_feeHistory" {
         fee_history_response(params, state, id_json)
     } else {
         match evm_result(canonical_method, params, state) {
             Ok(result) => format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{result}}}"),
             Err(error) => error.response(id_json),
         }
-    };
-    (200, "OK", response)
+    }
 }
 
 /// Releases an acquired `ExpensiveCallLimiter` permit on all exit paths.
@@ -1293,6 +1261,16 @@ fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &st
 
 /// Locate an immediate member of an object, preserving the encoded value for reply IDs.
 fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
+    let mut found = None;
+    json_fields(body, |key, raw| {
+        found = (key == target_key).then_some(raw);
+        found.is_none()
+    });
+    found
+}
+
+/// Give each top-level member of an object to `visit` until it returns false.
+fn json_fields<'a>(body: &'a [u8], mut visit: impl FnMut(&[u8], &'a [u8]) -> bool) -> Option<()> {
     let mut cursor = 0;
     skip_ws(body, &mut cursor);
     if body.get(cursor) != Some(&b'{') {
@@ -1307,8 +1285,8 @@ fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
         }
         cursor += 1;
         scratch.clear();
-        let matches = match scan_json_string(body, &mut cursor, &mut scratch).ok()? {
-            ScanOutput::Borrowed(key) | ScanOutput::Scratch(key) => key == target_key,
+        let key = match scan_json_string(body, &mut cursor, &mut scratch).ok()? {
+            ScanOutput::Borrowed(key) | ScanOutput::Scratch(key) => key.to_vec(),
         };
         skip_ws(body, &mut cursor);
         if body.get(cursor) != Some(&b':') {
@@ -1342,8 +1320,8 @@ fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
         if !nesting.is_empty() || cursor == start || !matches!(body.get(cursor), Some(b',' | b'}')) {
             return None;
         }
-        if matches {
-            return Some(body[start..cursor].trim_ascii_end());
+        if !visit(&key, body[start..cursor].trim_ascii_end()) {
+            return Some(());
         }
         if body.get(cursor) != Some(&b',') {
             return None;
@@ -1418,7 +1396,10 @@ fn response_id(raw: &[u8]) -> Option<&str> {
 }
 
 fn extract_json_string_field(body: &[u8], key: &[u8]) -> Option<String> {
-    let raw = json_field(body, key)?;
+    json_string(json_field(body, key)?)
+}
+
+fn json_string(raw: &[u8]) -> Option<String> {
     if raw.first() != Some(&b'"') {
         return None;
     }

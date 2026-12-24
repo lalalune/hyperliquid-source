@@ -1,0 +1,214 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave14",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "1490d3f7b0ead8a87e680dc84ccc7956615f024a46ff3565985de96e34b82654",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w14-5acbae0",
+   "key": "active",
+   "label": "alloc Vec from_iter: IPv4 keys of the flagged entries of a small-or-large map (layout stand-in) (0x5acbae0)",
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "start": 95206112,
+   "end": 95206886,
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iterE",
+   "source_offset": 0,
+   "length": 774,
+   "source_body_sha256": "791b110854c5f2863dd2b4d3bc55880b415199af253947e81fcb13fd55d48701",
+   "target_body_sha256": "33b25d2b8c9d4b8909e8b5bc4205275ef051e0f62579b740750c3d43f873abac",
+   "raw_equal_bytes": 750,
+   "relocation_bytes": 28,
+   "relocations": [
+    {
+     "offset": 132,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 484,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 642,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 730,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 762,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 770,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 132,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "5135900"
+    },
+    {
+     "offset": 269,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 484,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "5135900"
+    },
+    {
+     "offset": 642,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "destination": "5963a10"
+    },
+    {
+     "offset": 730,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 762,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 770,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w14-5b968e0",
+   "key": "pairs",
+   "label": "alloc Vec from_iter: 20-byte key and value pairs of a small-or-large map (layout stand-in) (0x5b968e0)",
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "start": 96037088,
+   "end": 96038083,
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iterE",
+   "source_offset": 774,
+   "length": 995,
+   "source_body_sha256": "4acdf3c12bdcf4897459109cf83506d50fcb2b1ab3d96d2811437f744e29ea27",
+   "target_body_sha256": "7c4d1d1b8093499017e555a9ed3db4eea466942d539ff028f5da03f7af1e559f",
+   "raw_equal_bytes": 968,
+   "relocation_bytes": 32,
+   "relocations": [
+    {
+     "offset": 124,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 291,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 319,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 612,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 854,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 949,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 983,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 991,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 124,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "513a0d0"
+    },
+    {
+     "offset": 291,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 319,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 612,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "513a0d0"
+    },
+    {
+     "offset": 854,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "destination": "5963a10"
+    },
+    {
+     "offset": 949,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 983,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 991,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    }
+   ]
+  }
+ ]
+}

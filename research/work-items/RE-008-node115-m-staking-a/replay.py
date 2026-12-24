@@ -141,4 +141,4 @@ row = dict(id="node115-staking-withdrawal-debit-3d5dfb0",component="staking",tar
            boundary_basis="Full FDE 0x125d5c4, drain edge and complete paid STT_FUNC",
            target_body_sha256=sha(target),evidence=str(here/"comparison.json"),
            source=dict(path=str(here/"body.bin"),encoding="binary",offset=0,length=len(obj),body_sha256=sha(obj)))
-save("candidate.json",(json.dumps(dict(schema_version=1,windows=[row]),indent=2)+"\n").encode())
+save("original-mismatch.json",(json.dumps(dict(schema_version=1,windows=[row]),indent=2)+"\n").encode())

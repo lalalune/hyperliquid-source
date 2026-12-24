@@ -1,0 +1,59 @@
+# RE-008 consensus-3926 ancestor walk 0x2e20b00 — validation 2026-12-24T12:47Z
+# host: Linux 7.0.0-44-generic x86_64; Python 3.12.3; capstone 5.0.7; pyelftools 0.33
+# checkout base: 62315fbdf48ca5a155fd3c4f01a427ef0a39740a
+$ python3 -B research/work-items/RE-008-node115-c3926-ancestor-walk-match/verify.py --compare
+$ python3 -O -B research/work-items/RE-008-node115-c3926-ancestor-walk-match/verify.py --compare
+RE-008-node115-c3926-ancestor-walk-match #3926 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object rustc --edition=2024 -O -Coverflow-checks=yes -Crelocation-model=pie --emit=obj --crate-type=cdylib -Clto=thin --crate-name=walk -Ccodegen-units=16 walk.rs
+two clean serial builds identical: 14 objects
+0x2e20b00 relocation-qualified 1519 1519 16 1455 1519
+0x24c5ba0 relocation-qualified 477 477 5 457 477
+0x1c89780 relocation-qualified 2499 2499 40 2339 2499
+0x246fa80 unmatched 849 849 6 811 835
+four-unit walk 1043 bytes, unmatched
+target / placed objects / native Rust: 332 cases 212 expected rejections
+26 conditional sites reached, 24 both ways
+separate forced edges: ring Ok(len), first set allocation returns null
+control (0, 0, 0, 5) 0x2e20d98 target and Rust mutations rejected
+control (1, 2, 11, 0) 0x2e20ff6 target and Rust mutations rejected
+control (0, 1, 96, 1) 0x2e21038 target and Rust mutations rejected
+control (1, 0, 11, 2) 0x2e21012 target and Rust mutations rejected
+28760ddf12a77c6dca79970a33f2955d9f66cf7c6afe51673c7dca72b39bc2f3 research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json
+9152c4e08f0121745ec98a556e300410169e04913b880f274de5f31a9fb6248a research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex
+9620c77813f6732ed282e0086237c37d409902faea168c02739d525eaf7e10bc research/work-items/RE-008-node115-c3926-ancestor-walk-match/cases.jsonl
+ec8d438389f8c634efbd38961d03797181e0d2454172fbf6d4a7ab547926a2fa research/byte-windows/consensus-3926-dec24.json
+all retained outputs agree
+RE-008-node115-c3926-ancestor-walk-match #3926 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object rustc --edition=2024 -O -Coverflow-checks=yes -Crelocation-model=pie --emit=obj --crate-type=cdylib -Clto=thin --crate-name=walk -Ccodegen-units=16 walk.rs
+two clean serial builds identical: 14 objects
+0x2e20b00 relocation-qualified 1519 1519 16 1455 1519
+0x24c5ba0 relocation-qualified 477 477 5 457 477
+0x1c89780 relocation-qualified 2499 2499 40 2339 2499
+0x246fa80 unmatched 849 849 6 811 835
+four-unit walk 1043 bytes, unmatched
+target / placed objects / native Rust: 332 cases 212 expected rejections
+26 conditional sites reached, 24 both ways
+separate forced edges: ring Ok(len), first set allocation returns null
+control (0, 0, 0, 5) 0x2e20d98 target and Rust mutations rejected
+control (1, 2, 11, 0) 0x2e20ff6 target and Rust mutations rejected
+control (0, 1, 96, 1) 0x2e21038 target and Rust mutations rejected
+control (1, 0, 11, 2) 0x2e21012 target and Rust mutations rejected
+28760ddf12a77c6dca79970a33f2955d9f66cf7c6afe51673c7dca72b39bc2f3 research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json
+9152c4e08f0121745ec98a556e300410169e04913b880f274de5f31a9fb6248a research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex
+9620c77813f6732ed282e0086237c37d409902faea168c02739d525eaf7e10bc research/work-items/RE-008-node115-c3926-ancestor-walk-match/cases.jsonl
+ec8d438389f8c634efbd38961d03797181e0d2454172fbf6d4a7ab547926a2fa research/byte-windows/consensus-3926-dec24.json
+all retained outputs agree

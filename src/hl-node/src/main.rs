@@ -304,13 +304,47 @@ fn main() -> ExitCode {
                     eprintln!("{}", user_signed_cli::run(cmd.key.as_deref(), command, chain));
                     ExitCode::from(3)
                 }
-                other => {
-                    eprintln!(
-                        "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",
-                        other.as_str(),
-                        health.chain,
-                    );
+                Subcommand::ApproveNonExpiringAgent => {
+                    use hl_node::approve_agent;
+                    let outcome = approve_agent::run(cmd.key.as_deref(), hl_node::send_signed::selector(cmd.chain));
+                    eprintln!("{}", outcome.stop_line);
+                    let time = chrono::Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S%.3fZ");
+                    let program = hl_node::wallet::program_label();
+                    print!("{}", approve_agent::publisher_lines(time, program, &outcome.secret, outcome.agent));
                     ExitCode::from(3)
+                }
+                Subcommand::ChangeValidatorProfile => {
+                    use hl_node::change_validator_profile;
+                    let change = change_validator_profile::from_values(&cmd.values, &cmd.flags)
+                        .expect("validated change-validator-profile arguments");
+                    let chain = hl_node::send_signed::selector(cmd.chain);
+                    match change_validator_profile::run(cmd.key.as_deref(), &change, chain) {
+                        Ok(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(3)
+                        }
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
+                Subcommand::SendSlackAlert => {
+                    use hl_node::send_slack_alert;
+                    let msg = cmd.values.get("msg").expect("required msg");
+                    match send_slack_alert::run(
+                        cmd.chain,
+                        &global_constants::STATIC_CONFIG.cham_dir,
+                        msg,
+                        send_slack_alert::read_regular,
+                        std::thread::sleep,
+                    ) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
                 }
             }
         }

@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-3923-dec24-outer-foreach-5b34540",
+   "target": "node115",
+   "component": "exchange",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 ParallelIterator::for_each over a slice of 0x510-byte rows, bridge callback inlined; each row walks its map through 0x3ec0880",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95634752,
+   "end": 95635145,
+   "target_body_sha256": "46ad98c764fa974f088a8877d57e61f4d8f5be073242406f785eb0a1bbb4adf0",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 393,
+    "body_sha256": "b25bde7b7b546f2141f2157551aa20df5049c3b63f0c5216ab2f67866f253016"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-abci-3923-dec24-outer-foreach-5b346d0",
+   "target": "node115",
+   "component": "exchange",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 ParallelIterator::for_each over a slice of 0x510-byte rows, bridge callback inlined; each row walks its map through 0x3ec0880",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95635152,
+   "end": 95635545,
+   "target_body_sha256": "e35e49db4ecae3d9045ac3f056b20cf3969550016f140ca86148a1c88a3f6237",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/bodies.bin",
+    "encoding": "binary",
+    "offset": 393,
+    "length": 393,
+    "body_sha256": "b25bde7b7b546f2141f2157551aa20df5049c3b63f0c5216ab2f67866f253016"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-rayon-outer-foreach/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

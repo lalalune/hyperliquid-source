@@ -1,0 +1,100 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "recent_set_insert",
+   "start": 46846768,
+   "end": 46847370,
+   "symbol": "_ZN5probe5drive",
+   "source_offset": 0,
+   "source_body_sha256": "8cdfe129470b7212004bee21663f9f911e29d7e7a743d0f1d4db3ea468c38e39",
+   "target_body_sha256": "cdf184e456c9d6481d93efecfc3cfb295c36070bd0b2be5edbf1d55ba7b259f4",
+   "raw_equal_bytes": 569,
+   "relocation_bytes": 36,
+   "relocations": [
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry",
+     "target": "0x2dbcdb0",
+     "check": "compiled callee equals the 997-byte destination outside its operands"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map18L1Map$LT$K$C$V$GT$6remove",
+     "target": "0x2dcbfc0",
+     "check": "compiled callee equals the 583-byte destination outside its operands"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry",
+     "target": "0x26d96c0",
+     "check": "compiled callee equals the 285-byte destination outside its operands"
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut",
+     "target": "0x24bcf80",
+     "check": "NOT PROVEN: compiled callee has [253] bytes, destination 254 (rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut)"
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow",
+     "target": "0x57fed30",
+     "check": "compiled callee equals the 152-byte destination outside its operands"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2up6l1_map18L1Map$LT$K$C$V$GT$6remove",
+     "target": "0x2dcbfc0",
+     "check": "compiled callee equals the 583-byte destination outside its operands"
+    },
+    {
+     "offset": 580,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:4f7574206f6620626f756e647320616363657373",
+     "target": "0x5ee15f",
+     "check": "the node has the same constant 'Out of bounds access' there"
+    },
+    {
+     "offset": 587,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:base/src/l1_map/entry.rs:64:17",
+     "target": "0x642faf0",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 598,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "target": "0x1680bd0",
+     "check": "compiled callee equals the 52-byte destination outside its operands"
+    }
+   ]
+  }
+ ]
+}

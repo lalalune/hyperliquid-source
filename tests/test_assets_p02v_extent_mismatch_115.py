@@ -1,4 +1,4 @@
-"""RE-004 (#3908): assets-p02 near-miss rebuilds registered as extent-mismatch comparisons."""
+"""RE-004 (#3908): assets-p02 rebuilds: one match, two same-extent near misses, six extent mismatches."""
 import hashlib
 import importlib.util
 import io
@@ -29,24 +29,51 @@ class P02vExtentMismatch(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(load().verify(), 0)
-        self.assertIn('functions 7, all extent-mismatch: True', buf.getvalue())
+        self.assertIn('functions 9, 6 extent-mismatch, 2 same-extent unmatched, 1 matched, checks passed: True', buf.getvalue())
 
     def test_registry_matches_records(self):
         records = json.loads((PACKET / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/assets-p02.json').read_text())['windows']
         mine = dict((w['start'], w) for w in shard if w['id'].startswith('node115-fp-i3908-p02v-'))
-        self.assertEqual(len(mine), 7)
+        self.assertEqual(len(mine), 9)
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
         for n in ('records.json', 'bodies.bin'):
             self.assertEqual(pins[REL + '/' + n], hashlib.sha256((PACKET / n).read_bytes()).hexdigest())
         for r in records:
-            w = mine[int(r['start'], 16)]
-            self.assertEqual(w['end'], int(r['end'], 16))
-            self.assertEqual(w['comparison_mode'], 'extent-mismatch')
-            self.assertIn('unmatched extent-mismatch candidate', w['label'])
+            same = 'relocations' in r
+            start, end = (r['start'], r['end']) if same else (int(r['start'], 16), int(r['end'], 16))
+            w = mine[start]
+            self.assertEqual(w['end'], end)
             self.assertEqual((w['source']['offset'], w['source']['length'], w['source']['body_sha256']),
                              (r['source_offset'], r['source_length'], r['source_body_sha256']))
-            self.assertNotEqual(w['end'] - w['start'], r['source_length'])
+            self.assertEqual(w['end'] - w['start'] == r['source_length'], same)
+            if same:
+                self.assertNotIn('comparison_mode', w)
+                self.assertEqual(w['relocations']['path'], REL + '/records.json')
+                self.assertEqual('unmatched same-extent candidate' in w['label'], start != 0x46dfe20)
+            else:
+                self.assertEqual(w['comparison_mode'], 'extent-mismatch')
+                self.assertIn('unmatched extent-mismatch candidate', w['label'])
+
+    def test_match_status_and_corruption(self):
+        census = load()
+        data, text, _ = census.load_target()
+        bodies = (PACKET / 'bodies.bin').read_bytes()
+        records = json.loads((PACKET / 'records.json').read_text())['records']
+        unequal = {}
+        for r in records:
+            if 'relocations' not in r:
+                continue
+            at = text['offset'] + r['start'] - text['address']
+            target = data[at:at + r['end'] - r['start']]
+            source = bodies[r['source_offset']:r['source_offset'] + r['source_length']]
+            m = census.compare(source, target, r['relocations'])
+            unequal[r['start']] = len(m['non_relocation_difference_offsets'])
+            self.assertEqual(m['relocation_qualified'], r['start'] == 0x46dfe20)
+            bad = bytearray(source)
+            bad[0] ^= 1
+            self.assertIn(0, census.compare(bytes(bad), target, r['relocations'])['non_relocation_difference_offsets'])
+        self.assertEqual(unequal, {0x46dfe20: 0, 0x54ef2c0: 12, 0x54ef7b0: 12})
 
 
 if __name__ == '__main__':

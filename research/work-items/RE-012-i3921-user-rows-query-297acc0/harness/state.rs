@@ -27,19 +27,25 @@ pub struct Item {
     user: Address,
     master: Address,
 }
-#[repr(C)]
 pub struct Out {
-    spot: Spot,
     name: String,
-    clearinghouse_state: Reply,
     sub_account_user: Address,
     master: Address,
+    clearinghouse_state: Reply,
+    spot: Spot,
 }
+const _: () = assert!(core::mem::offset_of!(Out, spot) == 0 && core::mem::offset_of!(Out, name) == 0xa8
+    && core::mem::offset_of!(Out, clearinghouse_state) == 0xc0 && core::mem::offset_of!(Out, sub_account_user) == 0x130
+    && core::mem::offset_of!(Out, master) == 0x144);
 #[repr(C)]
 pub struct Spot {
     balances: Vec<[u64; 8]>,
-    rest: [u64; 18],
+    kind: Kind,
+    rest: [u64; 17],
 }
+#[repr(u64)]
+pub enum Kind { Only = 0 }
+
 #[repr(C)]
 pub struct Reply {
     positions: Vec<Position>,
@@ -75,19 +81,21 @@ fn reply(k: Address, d: &Dex, s: &Scope, f: bool) -> Reply {
 fn spot_state(k: Address, s: &State, f: bool) -> Spot {
     Spot {
         balances: unsafe { balances(&k, s, f) },
+        kind: Kind::Only,
         rest: core::array::from_fn(|i| unsafe { word(&k, s, i) }),
     }
 }
 #[inline(never)]
 fn sub_account(i: &Item, d: &Dex, s: &State) -> Out {
+    let user = i.user;
     let name = i.name.clone();
-    let clearinghouse_state = reply(i.user, d, &Scope::State(s), false);
+    let clearinghouse_state = reply(user, d, &Scope::State(s), false);
     Out {
-        spot: spot_state(i.user, s, true),
         name,
-        sub_account_user: i.user,
+        sub_account_user: user,
         master: i.master,
         clearinghouse_state,
+        spot: spot_state(user, s, true),
     }
 }
 #[inline(never)]
@@ -115,8 +123,7 @@ impl Named for Query {
 #[inline(never)]
 fn rows<Q: Named + Copyless>(q: Q, s: &State) -> Result<Option<Vec<Out>>, Error> {
     let q = q;
-    let name = q.name()?;
-    let d = unsafe { lookup(&s.dexes, name) }?;
+    let d = unsafe { lookup(&s.dexes, q.name()?) }?;
     let rows = get(&s.users, &{ *q.user() });
     Ok(rows.map(|e| build(e, d, s)))
 }

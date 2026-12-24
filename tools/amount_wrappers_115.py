@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reconstruct the node #115 price/size amount wrappers around the decimal scaler slot.
 
-Seven function bodies call the decimal->u64 scaler (GOT slot 0x64e6468 -> 0x421e9d0)
+Eight function bodies call the decimal->u64 scaler (GOT slot 0x64e6468 -> 0x421e9d0)
 with mode 2 (half-even) and a digit count taken from a constant, an argument, a pair
 table or an asset-id table.  Each body is executed for real on the captured bytes
 (scaler and its helpers included) and compared with the Python models below.
@@ -159,7 +159,7 @@ def wrap_model(result, collapse_zero):
     return (OK, result[1])
 
 
-_KINDS = ('const6', 'digits', 'pair', 'asset')
+_KINDS = ('const6', 'digits', 'pair', 'asset', 'assetrec')
 _MUTS = ('mode_half_up', 'digits7', 'swap_pair', 'div_1000',
          'digits_plus1', 'zero_pass', 'err_tag_keep')
 

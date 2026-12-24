@@ -1,0 +1,269 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave7",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "12a2ca161f7348711ad3834d684bb097f549b9a50560184b2127598f264ad728",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w7-4847fc0",
+   "key": "time_lock",
+   "label": "derived Deserialize visit_seq of VisorTimeLock (time, 32-byte hash, two bools) over a byte sequence of rmp-serde (0x4847fc0)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 75792320,
+   "end": 75793233,
+   "compiled_symbol": "_ZN193_$LT$node_runtime_dec24_wave7.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node_runtime_dec24_wave7..VisorTimeLock$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seqE",
+   "source_offset": 0,
+   "length": 913,
+   "source_body_sha256": "eb663ba0e93f9a84d9bf554d6e4e1e71af47cd39a986bea493e17cd5c845cadb",
+   "target_body_sha256": "bfbd971f0ce3a2c82c8d25ca2f1d3457802bff37e1ef7b3dfa87bb670190cab1",
+   "raw_equal_bytes": 859,
+   "relocation_bytes": 56,
+   "relocations": [
+    {
+     "offset": 40,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 47,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 57,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 104,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 203,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 210,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 223,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 325,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 617,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 624,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 677,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 849,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 903,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 909,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 40,
+     "symbol": "section+15e8",
+     "destination": "649a178"
+    },
+    {
+     "offset": 47,
+     "symbol": "section+15c8",
+     "destination": "64978f8"
+    },
+    {
+     "offset": 57,
+     "symbol": "_ZN10serde_core2de5Error14invalid_lengthE",
+     "destination": "47d2d20"
+    },
+    {
+     "offset": 104,
+     "symbol": "_ZN10serde_core2de7Visitor8visit_u8E",
+     "destination": "4e4c610"
+    },
+    {
+     "offset": 203,
+     "symbol": "section+15e8",
+     "destination": "649a178"
+    },
+    {
+     "offset": 210,
+     "symbol": "section+15c8",
+     "destination": "64978f8"
+    },
+    {
+     "offset": 223,
+     "symbol": "_ZN10serde_core2de5Error14invalid_lengthE",
+     "destination": "47d2d20"
+    },
+    {
+     "offset": 325,
+     "symbol": "_ZN10serde_core2de7Visitor8visit_u8E#1",
+     "destination": "4e1ff60"
+    },
+    {
+     "offset": 617,
+     "symbol": "section+15e8",
+     "destination": "649a178"
+    },
+    {
+     "offset": 624,
+     "symbol": "section+15c8",
+     "destination": "64978f8"
+    },
+    {
+     "offset": 677,
+     "symbol": "_ZN10serde_core2de5impls62_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$bool$GT$11deserializeE",
+     "destination": "586a260"
+    },
+    {
+     "offset": 849,
+     "symbol": "_ZN10serde_core2de5impls62_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$bool$GT$11deserializeE",
+     "destination": "586a260"
+    },
+    {
+     "offset": 903,
+     "symbol": "anon.1",
+     "destination": "649cef8"
+    },
+    {
+     "offset": 909,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "destination": "1681da0"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w7-4d9a8d0",
+   "key": "map_debug",
+   "label": "Debug::fmt for &L1Map with 24-byte rows (layout representatives) (0x4d9a8d0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "start": 81373392,
+   "end": 81373720,
+   "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmtE",
+   "source_offset": 913,
+   "length": 328,
+   "source_body_sha256": "f653fab3647d9262b7b37c7e6f97208f3671457adef9bad97b8596132aae4545",
+   "target_body_sha256": "b6d99a6e999cb7abc4e01157fe05bd2790efa3359a03d095887e694c718b2137",
+   "raw_equal_bytes": 305,
+   "relocation_bytes": 24,
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 283,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 306,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 313,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 23,
+     "symbol": "anon.150",
+     "destination": "46eadb"
+    },
+    {
+     "offset": 249,
+     "symbol": "_ZN4core3fmt8builders8DebugMap7entriesE",
+     "destination": "50ed9e0"
+    },
+    {
+     "offset": 283,
+     "symbol": "anon.56",
+     "destination": "46e84c"
+    },
+    {
+     "offset": 306,
+     "symbol": "anon.66",
+     "destination": "46e84f"
+    },
+    {
+     "offset": 313,
+     "symbol": "anon.68",
+     "destination": "6407830"
+    },
+    {
+     "offset": 324,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "destination": "1680e80"
+    }
+   ]
+  }
+ ]
+}

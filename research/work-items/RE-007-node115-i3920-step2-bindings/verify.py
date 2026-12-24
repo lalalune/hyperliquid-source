@@ -254,7 +254,7 @@ def main():
     for name, data in {'unmatched.bin': bytes(gaps), 'placed.bin': placed,
                        'records.json': encode(evidence),
                        'candidates.json': encode(dict(schema_version=1, windows=rows)),
-                       'placed-candidates.json': encode(dict(schema_version=1, windows=[linked, *rows[1:]]))}.items():
+                       'placed-candidates.json': encode(dict(schema_version=1, windows=[linked, rows[1]]))}.items():
         if sys.argv[1:]:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data

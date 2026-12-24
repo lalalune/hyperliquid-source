@@ -1,0 +1,596 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vendors": [
+  "src/net-utils/vendor",
+  "src/node-runtime/vendor",
+  "src/node115-base/vendor/chrono-0.4.38"
+ ],
+ "manifest": "[workspace]\n[package]\nname = \"tk\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[dependencies]\nchrono = { version = \"=0.4.38\", default-features = false, features = [\"std\"] }\nparking_lot = \"=0.12.3\"\ntokio = { version = \"=1.53.1\", features = [\"sync\", \"rt\", \"macros\", \"parking_lot\", \"time\", \"net\", \"rt-multi-thread\"] }\n[profile.release]\noverflow-checks = true\nlto = \"thin\"\n[patch.crates-io]\n",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Lcrate=DEPS",
+    "--extern=parking_lot",
+    "--out-dir=out",
+    "-Cembed-bitcode=yes",
+    "-Ccodegen-units=16",
+    "--crate-type=rlib",
+    "--crate-name=server",
+    "server.rs",
+    "-Lcrate=DEPS",
+    "--extern=chrono"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Lcrate=DEPS",
+    "--extern=parking_lot",
+    "--out-dir=out",
+    "-Ccodegen-units=1",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "--extern=server=out/libserver.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs",
+    "-Lcrate=DEPS",
+    "--extern=chrono"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "a968d145f982688c0979592f654adec305e04e818ca445e4359f3de90020912e",
+  "server.rs": "6cf8ada1ab08c6176a9694cca88f225c9efe361ab23ed69e21b0749914fd1eea"
+ },
+ "got": {
+  "0x64df4c0": "0x1680cab",
+  "0x64e86f0": "0x595cb30",
+  "0x64e7508": "0x4eca000",
+  "0x64e5b78": "0x57e7100",
+  "0x64e0f70": "0x15ed960",
+  "0x64e0f78": "0x162a9a0",
+  "0x64e0aa0": "0x16290d0",
+  "0x64e0840": "0x5cf1fc0",
+  "0x64df830": "0x1680c10",
+  "0x64e01f8": "0x5bb59d0",
+  "0x64e0f38": "0x5bb5650",
+  "0x64df4a0": "0x635de30"
+ },
+ "imports": {
+  "0x64df508": "memcpy"
+ },
+ "locations": {
+  "0x649dd10": "node/src/consensus/timer.rs:23:90"
+ },
+ "constants": {
+  "0x459038": "9a9999999999a93f",
+  "0x4679d0": "ded6ff7f7f510100ffc99a3b"
+ },
+ "controls": {
+  "delay computed before the clock is read": {
+   "edit": [
+    "self.earliest = self.clock.checked_add_signed(delta(if self.paced { 0.05 } else { 0.0 }))",
+    "let by = delta(if self.paced { 0.05 } else { 0.0 });\n            self.earliest = self.clock.checked_add_signed(by)"
+   ],
+   "size": 2040
+  },
+  "empty ring without a capacity": {
+   "edit": [
+    "VecDeque::with_capacity(0)",
+    "VecDeque::new()"
+   ],
+   "size": 2040
+  },
+  "error left in the result": {
+   "edit": [
+    "Err(_error) => ()",
+    "Err(_) => ()"
+   ],
+   "size": 1984
+  },
+  "mark kept when equal": {
+   "edit": [
+    "if seen > round",
+    "if seen >= round"
+   ],
+   "size": 2040
+  },
+  "checked next round": {
+   "edit": [
+    "let next_round = round.saturating_add(1)",
+    "let next_round = round + 1"
+   ],
+   "size": 2048
+  }
+ },
+ "records": [
+  {
+   "start": 48339232,
+   "end": 48341272,
+   "role": "advance the round",
+   "symbol": "_ZN6server5State7advance",
+   "source_body_sha256": "de867782f0f316b9646e2a79a83afad3dbfe461d7587a765037d676db233fd3a",
+   "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013",
+   "prediction_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013",
+   "comparison": {
+    "bytes": 2040,
+    "raw_equal_bytes": 1912,
+    "relocation_bytes": 128,
+    "non_relocation_bytes": 1912,
+    "equal_non_relocation_bytes": 1912,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     106,
+     107,
+     108,
+     109,
+     142,
+     143,
+     144,
+     145,
+     180,
+     181,
+     182,
+     183,
+     553,
+     554,
+     555,
+     556,
+     630,
+     631,
+     632,
+     633,
+     867,
+     868,
+     869,
+     870,
+     873,
+     874,
+     875,
+     876,
+     966,
+     967,
+     968,
+     969,
+     1078,
+     1079,
+     1080,
+     1081,
+     1118,
+     1119,
+     1120,
+     1121,
+     1161,
+     1162,
+     1163,
+     1164,
+     1217,
+     1218,
+     1219,
+     1220,
+     1255,
+     1256,
+     1257,
+     1258,
+     1343,
+     1344,
+     1345,
+     1346,
+     1383,
+     1384,
+     1385,
+     1386,
+     1481,
+     1482,
+     1483,
+     1484,
+     1569,
+     1570,
+     1571,
+     1572,
+     1701,
+     1702,
+     1703,
+     1704,
+     1721,
+     1722,
+     1723,
+     1724,
+     1759,
+     1760,
+     1761,
+     1762,
+     1775,
+     1776,
+     1777,
+     1778,
+     1794,
+     1795,
+     1796,
+     1797,
+     1810,
+     1811,
+     1812,
+     1813,
+     1832,
+     1833,
+     1834,
+     1835,
+     1838,
+     1839,
+     1840,
+     1841,
+     1874,
+     1875,
+     1876,
+     1877,
+     1938,
+     1939,
+     1940,
+     1941,
+     1967,
+     1968,
+     1969,
+     1970,
+     1993,
+     1994,
+     1995,
+     1996,
+     2022,
+     2023,
+     2024,
+     2025,
+     2030,
+     2031,
+     2032,
+     2033,
+     2036,
+     2037,
+     2038,
+     2039
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 106,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 142,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 180,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 553,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 630,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 867,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 873,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 966,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1078,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1118,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1161,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1217,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1255,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1343,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1383,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1481,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1569,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1701,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1721,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1759,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1775,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1794,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1810,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1832,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1838,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1874,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1938,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1967,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1993,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2022,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2030,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2036,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "drop_in_place$LT$server..Tc$GT$",
+     "destination": 48205680
+    },
+    {
+     "role": "Selector8proposer",
+     "destination": 105809648
+    },
+    {
+     "role": "Selector8proposer",
+     "destination": 105809648
+    },
+    {
+     "role": "3Log7advance",
+     "destination": 105805064
+    },
+    {
+     "role": "6Counts3add",
+     "destination": 105798520
+    },
+    {
+     "role": ".LCPI",
+     "destination": 4558904
+    },
+    {
+     "role": "4time7seconds",
+     "destination": 105779056
+    },
+    {
+     "role": "NaiveTime22overflowing_add_signed",
+     "destination": 105779064
+    },
+    {
+     "role": "NaiveDate8add_days",
+     "destination": 105777824
+    },
+    {
+     "role": "anon.",
+     "destination": 4618704
+    },
+    {
+     "role": "drop_in_place$LT$server..Timeouts$GT$",
+     "destination": 48217488
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "Timespec3now",
+     "destination": 97010400
+    },
+    {
+     "role": "5Sleep5reset",
+     "destination": 105777216
+    },
+    {
+     "role": "Selector8proposer",
+     "destination": 105809648
+    },
+    {
+     "role": "Timespec3now",
+     "destination": 97010400
+    },
+    {
+     "role": "5Sleep5reset",
+     "destination": 105777216
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "RawMutex9lock_slow",
+     "destination": 105775608
+    },
+    {
+     "role": "RawMutex11unlock_slow",
+     "destination": 105779000
+    },
+    {
+     "role": "RawMutex9lock_slow",
+     "destination": 105775608
+    },
+    {
+     "role": "RawMutex11unlock_slow",
+     "destination": 105779000
+    },
+    {
+     "role": "anon.",
+     "destination": 105504016
+    },
+    {
+     "role": "option13unwrap_failed",
+     "destination": 105773104
+    },
+    {
+     "role": "drop_in_place$LT$server..error..Error$GT$",
+     "destination": 48211088
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "RawMutex11unlock_slow",
+     "destination": 105779000
+    },
+    {
+     "role": "drop_in_place$LT$server..Tc$GT$",
+     "destination": 48205680
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

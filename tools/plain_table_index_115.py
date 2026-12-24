@@ -244,14 +244,22 @@ class Histogram:
         _require_fields(self, "count", "sum")
         if self.count == 0:
             return 0.0
-        return self.sum / self.count
+        # 0x606b540: sum (+0x18) and count (+0x10) convert to double
+        # separately (0x606b55e/0x606b56c) before the divsd at
+        # 0x606b571; exact int/int division rounds the rational
+        # instead and can land 1 ulp away for large qwords.
+        return float(self.sum) / float(self.count)
 
     def stddev(self):
         _require_fields(self, "count", "sum", "sum_of_squares")
         if self.count == 0:
             return 0.0
+        # 0x606b60b..0x606b640: count, sum, and sum_of_squares each convert
+        # to double before mulsd/subsd/divsd; squaring self.sum as an exact
+        # Python int diverges whenever self.sum exceeds 2**53.
         count = float(self.count)
-        variance = (count * self.sum_of_squares - self.sum * self.sum) / (count * count)
+        sum_f = float(self.sum)
+        variance = (count * float(self.sum_of_squares) - sum_f * sum_f) / (count * count)
         if variance < 0.0:
             return 0.0
         return math.sqrt(variance)
@@ -261,18 +269,16 @@ class Histogram:
         bucket returns its lower boundary; past the last bucket
         returns (double)max; an empty histogram returns 0.0."""
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
-        threshold = self.count * (pct / 100.0)
+        threshold = float(self.count) * (float(pct) / 100.0)
         if len(self.buckets) == 0:
             return float(self.max)
         running = 0
         for index, bucket_count in enumerate(self.buckets):
             prev_running = running
             running = _u64(running + bucket_count)
-            # 0x606b2a9..0x606b2ad: comisd %xmm0,%xmm1; jae 0x606b2fd
-            # (jumps on CF=0, i.e. running >= threshold); the high-bit
-            # path 0x606b2f7..0x606b2fb loops only on jb (running <
-            # threshold).
-            if running >= threshold:
+            # 0x606b2a4..0x606b2ad / 0x606b2ee..0x606b2fb: cvtsi2sd converts
+            # the running u64 total to double before comisd against threshold.
+            if float(running) >= threshold:
                 if index == 0:
                     lower = 0
                 else:
@@ -281,7 +287,9 @@ class Histogram:
                 if bucket_count == 0:
                     value = float(lower)
                 else:
-                    value = lower + ((threshold - prev_running) / bucket_count) * (upper - lower)
+                    value = (float(lower)
+                             + ((threshold - float(prev_running)) / float(bucket_count))
+                             * float(upper - lower))
                 return min(max(value, float(self.min)), float(self.max))
         return float(self.max)
 

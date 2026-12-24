@@ -1,0 +1,416 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-evm-address-amount-tokens-3d72360",
+   "label": "Alloy token list of an (address,uint64)[] precompile reply (0x3d72360)",
+   "component": "evm",
+   "target": "node115",
+   "start": 64430944,
+   "end": 64431316,
+   "target_body_sha256": "89dad91837d4b9808bf903f0ecd5d63352bcd04cfd449a48e2620de632972438",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-address-amount-tokens/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 372,
+    "body_sha256": "313e75b79eedda6d5a4caadbe36cf3216940e6a6f4aa8e51db8cb09c1ae3f305"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; vendored alloy-sol-types 1.6.1 rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-address-amount-tokens/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-address-amount-tokens/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-address-decoder-4e36d20",
+   "label": "ABI decode of one address argument, panics caught (0x4e36d20)",
+   "component": "evm",
+   "target": "node115",
+   "start": 82013472,
+   "end": 82014125,
+   "target_body_sha256": "98483d45f34e23fba7461eead4bf81c8904ab3c4db3b23725804674313b71f18",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-address-decoder/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 653,
+    "body_sha256": "2d8a20fcbc70cea3e526563be95a557346c6212d9b9ea2a680130294f0bdefd7"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; vendored alloy-sol-types 1.6.1 decode rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-address-decoder/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-address-decoder/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-tx-logs-drop-43566c0",
+   "label": "Drop glue of a wire transaction with optional logs (0x43566c0)",
+   "component": "evm",
+   "target": "node115",
+   "start": 70608576,
+   "end": 70609479,
+   "target_body_sha256": "073f5db0a79dea0444d45458b73435ae8bb74d193a8ec3bf635ff3179d954fd7",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-tx-logs-drop/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 903,
+    "body_sha256": "9bc811ea20ae29a5527cbcfaa1aa19e541ecd2c4bd804cbbe03f9a362be354de"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; first-party wire types rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-tx-logs-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-tx-logs-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-sealed-block-clone-2384b20",
+   "label": "Clone of a sealed block with cached hash and optional withdrawals (0x2384b20)",
+   "component": "evm",
+   "target": "node115",
+   "start": 37243680,
+   "end": 37244154,
+   "target_body_sha256": "24758a4b61b5b8c9ebb03e8f5adf447248daac7c9a020de88740e814d10381e5",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-sealed-block-clone/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 474,
+    "body_sha256": "ff1b7bb37298df811d1e5964144f7d8b8f2945981518e4101641a71deaf5b820"
+   },
+   "source_kind": "independent model of dependency code (reth sealed block)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; std and once_cell 1.21.4 model rebuilt with rustc 1.95.0 ThinLTO",
+   "evidence": "research/work-items/RE-011-node115-evm-sealed-block-clone/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-sealed-block-clone/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-alloy-header-clone-232a940",
+   "label": "alloy_consensus::Header 2.1.1 Clone (0x232a940)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 36874560,
+   "end": 36875877,
+   "target_body_sha256": "b0ff2e78b59b95bb472e0d3704feacd8a09dc7f3058b713f18510f07b803bad0",
+   "source": {
+    "path": "research/work-items/RE-011-node115-alloy-header-clone/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1317,
+    "body_sha256": "9234fd5d6de4f966db2b237bf9d51bda0693bc5883a9a0e658b25d231a2b5716"
+   },
+   "source_kind": "vendored licensed source rebuild (alloy-consensus 2.1.1)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-alloy-header-clone/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-alloy-header-clone/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-alloy-header-clone-5b550b0",
+   "label": "alloy_consensus::Header 2.1.1 Clone (0x5b550b0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 95768752,
+   "end": 95770069,
+   "target_body_sha256": "5a9b40f100e9ca3ec3ad7f4c5650ff91c9d30927bbec50d66605f26df1f53a85",
+   "source": {
+    "path": "research/work-items/RE-011-node115-alloy-header-clone/body.bin",
+    "encoding": "binary",
+    "offset": 1317,
+    "length": 1317,
+    "body_sha256": "9234fd5d6de4f966db2b237bf9d51bda0693bc5883a9a0e658b25d231a2b5716"
+   },
+   "source_kind": "vendored licensed source rebuild (alloy-consensus 2.1.1)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-alloy-header-clone/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-alloy-header-clone/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-chain-spec-arc-drop-4357650",
+   "label": "drop_in_place::<ArcInner<ChainSpec>> (0x4357650)",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 70612560,
+   "end": 70613202,
+   "target_body_sha256": "db0674f9bee54003a08fdf7ad4d16a11721fa27a1994b131e12db3d48c1c2cf3",
+   "source": {
+    "path": "research/work-items/RE-011-node115-chain-spec-arc-drop/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 642,
+    "body_sha256": "cb8fa15ba33149233dc0efaa93c9f0bba0a602087adb06a2fad19d0d38a6206b"
+   },
+   "source_kind": "independent model of dependency code (reth chainspec types)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-chain-spec-arc-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-chain-spec-arc-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-chain-spec-next-base-fee-41f9d50",
+   "label": "EthChainSpec::next_block_base_fee for ChainSpec (0x41f9d50)",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 69180752,
+   "end": 69181607,
+   "target_body_sha256": "7b41765c5656573c116dcaf0c16964bb9d9740b11780afc48c97d34282ceb3a6",
+   "source": {
+    "path": "research/work-items/RE-011-node115-chain-spec-fork-queries/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 855,
+    "body_sha256": "9b80a97827d5221072caa5682170d94b1b4da7cc343586dbaa8728dbc2404942"
+   },
+   "source_kind": "independent model of dependency code (reth chainspec, alloy-evm)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-chain-spec-fork-queries/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-chain-spec-fork-queries/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-spec-id-by-time-and-block-47354f0",
+   "label": "alloy-evm spec_by_timestamp_and_block_number::<&Arc<ChainSpec>> (0x47354f0)",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 74667248,
+   "end": 74668184,
+   "target_body_sha256": "177c3bfa8b352c781efc93aa2f26a9c1ae3276c8a29acf745d00ff8a6ea29224",
+   "source": {
+    "path": "research/work-items/RE-011-node115-chain-spec-fork-queries/body.bin",
+    "encoding": "binary",
+    "offset": 855,
+    "length": 936,
+    "body_sha256": "b6ef05dfa453b8364056c5c8934237d452665f8ecbdad5a1e61fccb07160aa18"
+   },
+   "source_kind": "independent model of dependency code (reth chainspec, alloy-evm)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-chain-spec-fork-queries/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-chain-spec-fork-queries/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-checked-balance-5ace330",
+   "label": "Contract balance of an address, checked against its storage slot (0x5ace330)",
+   "component": "evm",
+   "target": "node115",
+   "start": 95216432,
+   "end": 95217416,
+   "target_body_sha256": "45004924f88d404816070af59024b70f755fc590e6395ed07d34c1dcb28b5286",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-checked-balance/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 984,
+    "body_sha256": "b253e9b1b1866962db7b4829a966582e78369641e2e1d3f3660d15b3fa91fb17"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-checked-balance/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-checked-balance/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-call-cache-merge-3bca9b0",
+   "label": "Move the rows of one hybrid map of call results into another (0x3bca9b0)",
+   "component": "evm",
+   "target": "node115",
+   "start": 62695856,
+   "end": 62696773,
+   "target_body_sha256": "dc50f1a469e15e271490590d198939f38ca4937367b726ad73a02f9f6a0e617b",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-call-cache-merge/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 917,
+    "body_sha256": "433cac8e7b573484d531418f6564b3de77a5bb9a1e1fa954321195ff66e01152"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-call-cache-merge/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-call-cache-merge/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-account-put-38c2a40",
+   "label": "store one account and its code in the EVM state (0x38c2a40)",
+   "component": "evm",
+   "target": "node115",
+   "start": 59517504,
+   "end": 59518457,
+   "target_body_sha256": "3e3838dfbc1151828d8a64eacedb09582f96fe520956c263736fc686d623ace4",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-account-put/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 953,
+    "body_sha256": "55ebfaa5555fc62f54a8a266f8e391fa02c1053b6fedd6211fe320fe9eedbd52"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-account-put/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-account-put/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-filtered-rows-3d6bc30",
+   "label": "collect the rows of a hybrid map into a vector (0x3d6bc30)",
+   "component": "evm",
+   "target": "node115",
+   "start": 64404528,
+   "end": 64405642,
+   "target_body_sha256": "d3fdec4e174ef5d5062f7ba88667805a3aaead477e0ffc7054506ac69b4ede04",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1114,
+    "body_sha256": "6b94f62836fd2b4a455bf38c23ee2aae3bf54f68b8070258b495356cd716d085"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-stamped-rows-3d6ff90",
+   "label": "collect the rows of a hybrid map into a vector (0x3d6ff90)",
+   "component": "evm",
+   "target": "node115",
+   "start": 64421776,
+   "end": 64422997,
+   "target_body_sha256": "d3e4cc43fee621e49795f9b65c15ba7695ba576693f8b9341b5ab4ae725cbc1d",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/body.bin",
+    "encoding": "binary",
+    "offset": 1114,
+    "length": 1221,
+    "body_sha256": "7e8bbd3e2e1dd738733dd9f9282d89b4b29d35c62b7c60180c78295785de28f1"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-block-json-4212d60",
+   "label": "StrRead JSON EvmBlock, second copy (0x4212d60)",
+   "component": "evm",
+   "target": "node115",
+   "start": 69283168,
+   "end": 69284188,
+   "target_body_sha256": "a496f93a73e6e579babb294bbd907d576e32ff3d130dfe8d8548df6d10b81268",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-block-json-4212d60/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1020,
+    "body_sha256": "2cda6f4307b1ec7c72df53089b1753583aff62766d2ffc21946b00c1d431a29a"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-block-json-4212d60/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-block-json-4212d60/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+# RE-010 #3924 venue deactivate 0x2c5f650, offline log (2026-12-24); checkout prefix replaced by <repo>
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-i3924-venue-deactivate/verify.py
+0x2c5f650 1070 bytes, 1026 / 1026 outside operands, {'instruction mismatch': 1026, 'linked operand': 44, 'slot value': 4, 'source symbol': 6}
+exit 0
+$ python3 -m unittest tests.test_i3924_venue_deactivate_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 5.614s
+
+OK
+$ grep -c registry+ research/work-items/RE-010-node115-i3924-venue-deactivate/probe/Cargo.lock
+0
+# codegen-units table (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=N, same source; diagnostic, instruction-level diff with operands masked)
+codegen-units=12 len target 1070 comp 1155 ins 230 250 ndiff 108 
+codegen-units=13 len target 1070 comp 1155 ins 230 250 ndiff 108 
+codegen-units=14 len target 1070 comp 1070 ins 230 230 ndiff 0 
+codegen-units=15 len target 1070 comp 1070 ins 230 230 ndiff 0 
+codegen-units=16 len target 1070 comp 1155 ins 230 250 ndiff 108 
+codegen-units=17 len target 1070 comp 1070 ins 230 230 ndiff 0 
+codegen-units=24 len target 1070 comp 1070 ins 230 230 ndiff 0 
+codegen-units=32 len target 1070 comp 1070 ins 230 230 ndiff 0 
+# masked twin scan: 18 FDEs of 1070 B, equal outside the 44 relocation bytes: ['0x2c5f650']

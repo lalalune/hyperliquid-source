@@ -1,0 +1,53 @@
+"""RE-011 #3922: committed request and job polls and their unwind rows recheck against #115."""
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ITEMS = Path(__file__).resolve().parents[1] / "research/work-items"
+
+
+class RequestPolls(unittest.TestCase):
+    def run_packet(self, name, *args):
+        r = subprocess.run([sys.executable, "-B", str(ITEMS / name / "verify.py"), *args],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout
+
+    def test_get_logs(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-12", "--self-test")
+        self.assertIn("3706 B", out)
+        self.assertIn("controls=4/4 rejected", out)
+
+    def test_estimate_gas(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-13", "--self-test")
+        self.assertIn("3222 B", out)
+        self.assertIn("controls=4/4 rejected", out)
+
+    def test_blocking_jobs(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-14", "--self-test")
+        self.assertIn("0x2b29f80: 2534 B", out)
+        self.assertIn("0x2b215d0: 2614 B", out)
+        self.assertIn("controls=5/5 rejected", out)
+
+    def test_estimate_gas_handler(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-15", "--self-test")
+        self.assertIn("0x2a225c0 3471 B", out)
+        self.assertIn("controls=4/4 rejected", out)
+
+    def test_block_receipts_handler(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-16", "--self-test")
+        self.assertIn("0x2a238e0 3999 B", out)
+        self.assertIn("controls=4/4 rejected", out)
+
+    def test_transaction_receipt_handler(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-17", "--self-test")
+        self.assertIn("0x2a26d40 5568 B", out)
+        self.assertIn("controls=4/4 rejected", out)
+
+    def test_unwind(self):
+        self.assertIn("PASS: 7 ", self.run_packet("RE-002-i11364-unwind-sweep-evm-rpc-polls-3922"))
+
+
+if __name__ == "__main__":
+    unittest.main()

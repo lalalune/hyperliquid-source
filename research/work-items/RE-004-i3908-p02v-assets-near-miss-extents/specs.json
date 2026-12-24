@@ -34,7 +34,7 @@
    "end": "0x46dff23",
    "build": "ptoken",
    "component": "assets",
-   "label": "unmatched extent-mismatch candidate: spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20)"
+   "label": "spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20)"
   },
   {
    "start": "0x46aa760",
@@ -55,14 +55,14 @@
    "end": "0x54ef7ac",
    "build": "close-a",
    "component": "assets",
-   "label": "unmatched extent-mismatch candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x3ad8, rows IndexMap state +0x968 (0x54ef2c0) [owners.tsv: lead component:assets]"
+   "label": "unmatched same-extent candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x3ad8, rows IndexMap state +0x968 (0x54ef2c0) [owners.tsv: lead component:assets]"
   },
   {
    "start": "0x54ef7b0",
    "end": "0x54efc9c",
    "build": "close-b",
    "component": "assets",
-   "label": "unmatched extent-mismatch candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x4648, rows IndexMap state +0x14d8 (0x54ef7b0) [owners.tsv: lead component:assets]"
+   "label": "unmatched same-extent candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x4648, rows IndexMap state +0x14d8 (0x54ef7b0) [owners.tsv: lead component:assets]"
   }
  ]
 }

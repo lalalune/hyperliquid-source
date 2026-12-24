@@ -1,0 +1,32 @@
+two builds agree with bodies.bin and records.json
+0x155ced0..0x155d10e 574 bytes, 561 raw-equal, 0 differences outside 16 operand bytes
+  +161 kind 4 _ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core.. -> 0x15709f0: compiled callee equals the 471-byte destination outside its operands
+  +187 kind 4 _ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core.. -> 0x15709f0: compiled callee equals the 471-byte destination outside its operands
+  +207 kind 4 _ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core.. -> 0x15709f0: compiled callee equals the 471-byte destination outside its operands
+  +549 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: compiled callee equals the 142-byte destination outside its operands
+0x2df4850..0x2df4981 305 bytes, 287 raw-equal, 0 differences outside 20 operand bytes
+  +64 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +231 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +248 kind 4 _ZN4core3ptr37drop_in_place$LT$error..NodeError$GT$ -> 0x2df6a20: compiled callee equals the 213-byte destination outside its operands
+  +293 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +301 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x2d35520..0x2d357c4 676 bytes, 660 raw-equal, 0 differences outside 16 operand bytes
+  +78 kind 9 memcmp -> memcmp: same import
+  +270 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24c55a0: compiled callee equals the 455-byte destination outside its operands
+  +382 kind 9 memcmp -> memcmp: same import
+  +561 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24c55a0: compiled callee equals the 455-byte destination outside its operands
+0x2d357d0..0x2d35a74 676 bytes, 660 raw-equal, 0 differences outside 16 operand bytes
+  +78 kind 9 memcmp -> memcmp: same import
+  +270 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24c55a0: compiled callee equals the 455-byte destination outside its operands
+  +382 kind 9 memcmp -> memcmp: same import
+  +561 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24c55a0: compiled callee equals the 455-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (10)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (17)
+rejected: one-bit code changes (2163)
+rejected: starts inside an FDE (4)
+rejected: truncated bodies (4)

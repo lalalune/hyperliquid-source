@@ -10,7 +10,7 @@
 use exchange::{
     assets::{PerpAsset, Px, Side, Sz},
     clearinghouse::{
-        leverage_aggregate::{write_user_to_data, Users},
+        leverage_aggregate::{write_open_order_tracker, write_user_to_data, Users},
         margin_user_state::MarginTier,
     },
     clock::ExchangeTime,
@@ -239,6 +239,11 @@ fn apply(ex: &mut Exchange, input: &str) {
         .unwrap_or_else(|e| panic!("{input}: {e:?}"));
 }
 
+/// (history, turn, #115 field bytes, #115 field bytes with names) for the same states.
+const FIELD: &str = include_str!(
+    "../../../research/work-items/RE-010-i3919-open-order-tracker-field-115/vectors.tsv"
+);
+
 /// (history, turn, input, #115 row order, #115 bytes, #115 bytes with names).
 fn vectors() -> Vec<[&'static str; 6]> {
     VECTORS
@@ -299,4 +304,23 @@ fn key_order_writes_other_bytes() {
         differ += usize::from(moved);
     });
     assert_eq!(differ, 57);
+}
+
+/// The whole `open_order_tracker` field, as the Clearinghouse writer 0x4481380 leaves it.
+#[test]
+fn tracker_field_is_the_115_field() {
+    let mut field = FIELD
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>());
+    replay(|index, [name, turn, ..]| {
+        let want = field.next().unwrap();
+        assert_eq!((want[0], want[1]), (name, turn));
+        for (named, bytes) in [(false, want[2]), (true, want[3])] {
+            let mut out = Vec::new();
+            write_open_order_tracker(index, named, &mut out);
+            let got: String = out.iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(got, bytes, "{name} {turn} named={named}");
+        }
+    });
+    assert!(field.next().is_none());
 }

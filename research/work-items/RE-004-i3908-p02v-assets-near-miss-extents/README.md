@@ -1,19 +1,24 @@
-RE-004 (#3908) assets-p02: nine near-miss rebuilds registered as extent-mismatch comparisons
+RE-004 (#3908) assets-p02: nine rebuilds: one match, two same-extent near misses, six extent mismatches
 
-Status: partial. None of these windows is byte-equal; each is registered in `comparison_mode: extent-mismatch`, which
-records both complete extents and no aligned-byte credit (tools/byte_progress.py).
+Status: partial (updated 2026-12-24).
+- 0x46dfe20 matches: 259/259 B, all 235 bytes outside its six call fields equal. The six call destinations are the
+  registered IndexMap::hash, IndexMapCore::insert_full and BTreeMap::remove. It is not raw-equal: call fields are unplaced.
+- 0x54ef2c0 and 0x54ef7b0 now have the target's extent but do NOT match: 12 of 1,140 non-relocation bytes differ
+  (offsets 0xa2..0xad). They are registered as unmatched same-extent candidates.
+- The other six are in `comparison_mode: extent-mismatch`, which records both complete extents and no aligned-byte
+  credit (tools/byte_progress.py).
 
 | #115 extent | bytes | rebuild | normalized diff lines | harness |
 | --- | --- | --- | --- | --- |
-| 0x55cee20..0x55cf132 | 786 | 759 | 84 | owner |
-| 0x55cf140..0x55cf452 | 786 | 759 (same body) | 86 | owner |
+| 0x55cee20..0x55cf132 | 786 | 790 | 32 | owner |
+| 0x55cf140..0x55cf452 | 786 | 790 (same body) | 34 | owner |
 | 0x5a22c10..0x5a22ef0 | 736 | 749 | 55 | summarize |
 | 0x5a22910..0x5a22c0b | 763 | 780 | 60 | spot |
-| 0x46dfe20..0x46dff23 | 259 | 207 | 45 | ptoken |
+| 0x46dfe20..0x46dff23 | 259 | 259 | 0 | ptoken |
 | 0x46aa760..0x46aab78 | 1048 | 1029 | 14 | aname (component foundation) |
 | 0x46afc60..0x46b0339 | 1753 | 1751 | 44 | rareq (component action-wire) |
-| 0x54ef2c0..0x54ef7ac | 1260 | 1258 | 5 | close |
-| 0x54ef7b0..0x54efc9c | 1260 | 1258 (own body) | 5 | close |
+| 0x54ef2c0..0x54ef7ac | 1260 | 1260 | 4 | close |
+| 0x54ef7b0..0x54efc9c | 1260 | 1260 (own body) | 4 | close |
 
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
 committed run is offline.log.
@@ -63,12 +68,19 @@ Observations (from #115 disassembly):
   The harness extends the b6 harness (same State layout, stand-in call boundaries; their bodies are not claimed).
 
 Known residuals (inferences from the diffs, not proved):
-- owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
+- owner: corrected 2026-12-24. The token range check (0xfa) belongs to the direct-token arm only (0x55cee90); the pair arm goes
+  straight to the row lookup, and the pair test is `p < u64::MAX/20` outermost. The earlier source checked both arms in the loop.
+  The out-of-line helper 0x543bf40 (size and align arguments) now stays out of line: `other_rows`, a build device and not
+  recovered code, is a second rarely reached vec! caller with other layouts. Residual: the deployer scan. #115 counts its
+  exit in items and shares that counter with the unwrap check in SpotMeta::token (test/je at 0x55cf000); the rebuild counts
+  the exit in bytes (imul 0x158). Plain index ranges give the item counter but lose the check. The iterator form is inferred.
 - summarize, spot: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
   scalar; the rebuild SLP-vectorizes them.
 - aname: #115 keeps the outcome compare (>= 1e8) after an open-coded saturating add (sub/jb/add/cmovae); the rebuild folds
   it away, and the spot bound compiles to ja 1e8-1 instead of jae 1e8.
-- ptoken: #115 calls IndexMap::hash out of line (promoted .llvm. symbol); the rebuild inlines it.
+- ptoken (resolved): IndexMap::hash stays out of line once maps with other key widths exist (the shared byte writer is then
+  not specialized to 8 bytes); the check is an inline method on the context, so the pending-set pointer is reloaded; a
+  `match` on the insert result gives the target's register choice. The extra u16/u32 maps are build devices, not source claims.
 - rareq: build devices, not source claims: the MessagePack writers are instantiated in the binary crate (1 codegen unit),
   as the node driver crate does; coin is the only UnvalidatedString field in a struct serialized through Content, so its
   serialize_field is inlined; Hip3Register gives RegisterAssetRequest2::serialize a second caller so it stays out of line
@@ -79,11 +91,16 @@ Known residuals (inferences from the diffs, not proved):
 - close: build devices, not source claims: the removed Option lives through the loop (if let, not let-else), which gives the
   stack slots of node #115; the 20-byte key hashes with one 20-byte write and an inline Hash impl (0x4ef4560 has no length
   prefix), which lets the param pointer go straight to IndexMap::hash; the alert stand-in can unwind (as 0x4524e40 can),
-  otherwise the overflow call is nounwind and the call-site table and register choice change. Residual (5 lines): the
-  BTreeMap into_iter length select uses rsi then r8 in the node, r8 directly here; the node gives the from_unsigned unwrap its
-  own landing-pad trampoline (one more jmp), here it shares the bounds-check pad.
+  otherwise the overflow call is nounwind and the call-site table and register choice change. The bounds unwrap (SpotMeta::token) and the
+  valuation are `#[inline]` while from_unsigned is not, so its unwrap keeps the separate landing pad of #115. Residual (4
+  lines, both twins): the BTreeMap into_iter length select uses rsi then r8 in #115, r8 directly here. In the MIR before
+  register coalescing this follows the PHI order of the iterator slots (length before back handle in #115). About 60 forms
+  of the iterator were tried; `mem::take` of the ring map gives the select but swaps rcx/rdx. 0x55c2510 and 0x55c2db0 have
+  the same residual.
 
 Reproduce: `python3 census.py --rebuild` (cargo +1.95.0, offline; vendored jemalloc/libc/cc from src/*/vendor through
 relative [patch] paths). `python3 census.py` verifies the committed bodies only.
+Two rebuilds from clean target directories with an empty CARGO_HOME gave identical bodies.bin and records.json. The linked
+displacements depend on the build directory path (TMPDIR), so another path changes those bytes and the digests, not the code.
 Unknowns: the real source module and names of these functions (RegisterAssetRequest2 and its field names are #115 strings); the codegen-unit layout that keeps the callees above
 out of line (see RE-012 cgusim). Names in the harnesses are invented.

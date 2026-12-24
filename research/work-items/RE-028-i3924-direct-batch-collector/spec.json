@@ -1,0 +1,13 @@
+{
+ "id": "i3924-direct-batch-collector",
+ "component": "action-dispatch",
+ "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+ "windows": [
+  {
+   "start": "0x231cae0",
+   "end": "0x231cc28",
+   "symbol": "SpecFromIterNested.*from_iter",
+   "label": "direct batch handler result collector: Vec<Result<(), Error>> (112 B, align 16) from Map<vec::IntoIter<Row 80 B>, per-row closure>; size computed before the capacity check, fold 0x2702b60; called by direct batch handler 0x2cf02c0"
+  }
+ ]
+}

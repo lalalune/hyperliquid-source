@@ -80,9 +80,9 @@ def main():
         400: (0, 0), 401: (0, 0), 402: (0, 0), 500: (0, 1),
         1000: (0, 1), 1001: (0, 3), 1002: (0, 2),
         1004: (0, 0x7FFFFFFF), 1005: (0, 1), 1006: (0, 1),
-        1007: (0, 1), 1008: (0, 1), 1009: (0, 1), 1010: (0, 1),
-        1011: (0, 2), 1012: (0, 1), 1013: (0x400, 0x20000),
-        1014: (0, 1), 1015: (0, 2), 1016: (0x400, 0x20000),
+        1007: (0, 1), 1008: (0, 1), 1009: (0, 1), 1010: (0, 2),
+        1011: (0, 2), 1012: (0, 1), 1013: (0, 2),
+        1014: (0, 1), 1015: (0x400, 0x20000), 1016: (0, 2),
     }
     n += check("bounds table size", BOUNDS == expect_bounds)
     for p, (lo, hi) in expect_bounds.items():
@@ -188,15 +188,15 @@ def main():
     n += check("1011 high", apply_param(p, 1011, 3) == -42)
     n += check("1012 bool", apply_param(p, 1012, 1) == 1 and p[0x94] == 1)
     n += check("1012 out", apply_param(p, 1012, 7) == -42)
-    n += check("1013", apply_param(p, 1013, 0x400) == 0x400 and p[0xB0] == 0x400)
-    n += check("1013 low", apply_param(p, 1013, 0x3FF) == -42)
-    n += check("1013 zero rejected", apply_param(p, 1013, 0) == -42)
+    n += check("1013", apply_param(p, 1013, 2) == 2 and p[0xB0] == 2)
+    n += check("1013 high", apply_param(p, 1013, 3) == -42)
+    n += check("1013 zero", apply_param(p, 1013, 0) == 0 and p[0xB0] == 0)
     n += check("1014", apply_param(p, 1014, 1) == 1 and p[0xB4] == 1)
     n += check("1015 zero", apply_param(p, 1015, 0) == 0 and p[0xC8] == 0)
-    n += check("1015", apply_param(p, 1015, 2) == 2 and p[0xC8] == 2)
-    n += check("1015 high", apply_param(p, 1015, 3) == -42)
-    n += check("1016", apply_param(p, 1016, 0x20000) == 0x20000 and p[0xD0] == 0x20000)
-    n += check("1016 zero rejected", apply_param(p, 1016, 0) == -42)
+    n += check("1015", apply_param(p, 1015, 0x400) == 0x400 and p[0xC8] == 0x400)
+    n += check("1015 low", apply_param(p, 1015, 0x3FF) == -42)
+    n += check("1016", apply_param(p, 1016, 2) == 2 and p[0xD0] == 2)
+    n += check("1016 zero", apply_param(p, 1016, 0) == 0 and p[0xD0] == 0)
 
     # --- set_parameter gates.
     ctx = {0xE18: 1, 0x388: 0, "params": {}}

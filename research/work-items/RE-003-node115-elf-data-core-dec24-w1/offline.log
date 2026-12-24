@@ -1,0 +1,52 @@
+$ rebuild.py INDEX, one process per harness, 2026-12-24. Indexes are those of harnesses.tsv; some harnesses had another one
+  when they ran. Harnesses 0-3 ran before a speed fix in match.py (Matcher.equal); harness 0 was matched again after it
+  with the same result (32,697 functions, 383 ranges, 23,588 bytes).
+0 research/work-items/RE-002-node115-deps-wave-deployments (-): two equal builds, 77 objects, 32697 functions bound, 383 data ranges, 23588 bytes
+1 research/work-items/RE-002-node115-elf-json-struct-readers (-): two equal builds, 87 objects, 4081 functions bound, 155 data ranges, 3950 bytes
+2 research/work-items/RE-001-node115-foundation-small-map-json-wave4 (-): two equal builds, 48 objects, 5238 functions bound, 36 data ranges, 3362 bytes
+3 research/work-items/RE-010-alt-action-serializers/harness (-): two equal builds, 495 objects, 6790 functions bound, 237 data ranges, 3145 bytes
+4 research/work-items/RE-010-i3919-exchange-state-readers/harness (-): two equal builds, 78 objects, 46509 functions bound, 1005 data ranges, 38087 bytes
+5 research/work-items/RE-008-alt-token-info-decoders/harness (-): two equal builds, 51 objects, 52846 functions bound, 919 data ranges, 36214 bytes
+6 research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/harness (-): two equal builds, 324 objects, 55077 functions bound, 974 data ranges, 31192 bytes
+7 research/work-items/RE-002-node115-rayon-bridge-jobs (-): two equal builds, 53 objects, 2847 functions bound, 189 data ranges, 9965 bytes
+8 research/work-items/RE-002-node115-vendored-p16-json-readers (-): two equal builds, 92 objects, 5179 functions bound, 206 data ranges, 7495 bytes
+9 research/work-items/RE-001-node115-alt-vote-ordering (-): two equal builds, 27 objects, 1535 functions bound, 62 data ranges, 6288 bytes
+$ verify.py --self-test --built
+3070 records, 131897 bytes, 3044 windows equal to node #115; 0 owners changed since registration
+control ok: jump: intact record accepted
+control ok: jump: every byte, one bit
+control ok: jump: address moved by one
+control ok: jump: function window gone
+control ok: jump: one bit in each case offset
+control ok: jump: reference field moved by one
+control ok: literal: intact record accepted
+control ok: literal: every byte, one bit
+control ok: literal: address moved by one
+control ok: literal: function window gone
+control ok: lsda: intact record accepted
+control ok: lsda: every byte, one bit
+control ok: lsda: address moved by one
+control ok: lsda: function window gone
+control ok: lsda: table of another function
+control ok: lsda: one byte short
+control ok: section: intact record accepted
+control ok: section: every byte, one bit
+control ok: section: address moved by one
+control ok: section: function window gone
+control ok: section: intact pointer record accepted
+control ok: section: one bit in a slot target
+control ok: section: slot not recorded
+control ok: call to an FDE start accepted
+control ok: one bit in a call displacement
+control ok: record registered twice
+control ok: record over another shard
+harness 0: 383 records reproduced
+harness 1: 152 records reproduced
+harness 2: 36 records reproduced
+harness 3: 237 records reproduced
+harness 4: 966 records reproduced
+harness 5: 502 records reproduced
+harness 6: 481 records reproduced
+harness 7: 189 records reproduced
+harness 8: 62 records reproduced
+harness 9: 62 records reproduced
