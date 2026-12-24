@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) the order-book PriorityKey pretty JSON writer (0x4494d10) the open-order tracker PerpData pretty JSON writer (0x4484470, 0x517d8b0) a staking row pretty JSON writer (0x4222950) and the order-book Book pretty JSON writer (0x38ccce0, 0x38cd8c0)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) the order-book PriorityKey pretty JSON writer (0x4494d10) the open-order tracker PerpData pretty JSON writer (0x4484470, 0x517d8b0) a staking row pretty JSON writer (0x4222950) the order-book Book pretty JSON writer (0x38ccce0, 0x38cd8c0) and the reference-oracle state pretty JSON writer (0x3670400)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -25,10 +25,11 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 4222950..4222bf1 staking row writer (staking; type name inferred) | 673 | see offline.log | all equal | relocation-qualified |
 | 38ccce0..38ccfcc order-book Book writer (orderbook; registered first by RE-006-i3912-book-pretty-json, not registered here) | 748 | see offline.log | all equal | relocation-qualified |
 | 38cd8c0..38cdbac order-book Book writer, second instance (orderbook; registered first by RE-006-i3912-book-pretty-json, not registered here) | 748 | see offline.log | all equal | relocation-qualified |
+| 3670400..3670658 reference-oracle state writer (field types are stand-ins) | 600 | 528 | all equal | relocation-qualified |
 
 The two outcome spec rows are compared here but NOT registered: RE-002-node115-state-sequence-writers
 registered both extents from compiled source first (see [withdrawn.json](withdrawn.json)). This packet
-registers the other fourteen windows (the two deque element writers are also
+registers the other fifteen windows (the two deque element writers are also
 already registered, by RE-001-node115-pretty-deque-numbers, and are listed in withdrawn.json); the three outcome deployer windows are registered under
 exchange, which owns the deployer row (its MessagePack writer 0x3c0ad30 is exchange
 RE-010-i3919-outcome-deployer-serialize), and so is the ReserveAccumulator window (its
@@ -40,10 +41,10 @@ book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
 2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the six compiled functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10, the PerpData body against 0x4484470 and 0x517d8b0, the staking row body against 0x4222950, the two Book bodies against 0x38ccce0 and 0x38cd8c0).
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10, the PerpData body against 0x4484470 and 0x517d8b0, the staking row body against 0x4222950, the two Book bodies against 0x38ccce0 and 0x38cd8c0, the ReferenceOracle body against 0x3670400).
 Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
-Locations hold the same bytes in node 115 (110 data fields over the eighteen windows), each symbol
-selects a single target address, and 54 corrupted inputs are rejected. The raw
+Locations hold the same bytes in node 115 (131 data fields over the twenty-one windows), each symbol
+selects a single target address, and 63 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -169,6 +170,12 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   Both extents were registered first by RE-006-i3912-book-pretty-json from its own compiled
   rebuild; this packet reproduces them independently and takes no credit for them.
 
+* 0x3670400 (600 bytes, only caller 0x38b8cd7 in the risk OracleState writer 0x38b8ba0) writes the keys
+  ktm (+0) and utl (+0x20) through out-of-line serialize_entry functions 0x46683d0 (1 caller) and
+  0x4665020 (2 callers), then roc (+0x40) and pxdg (+0x78) through serialize_key 0x4713ba0, an inline
+  :  and their out-of-line Serialize 0x4207c20 and 0x3c6e510; pxdg is skipped when the word at +0x90 is
+  zero. The build reproduces all 600 bytes outside relocation fields and the four key literals.
+
 ## Inferences
 
 * The writers are the derived Serialize impls of Clearinghouse and UserStates, the types that the
@@ -284,6 +291,11 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   with the Leverage writer, 4649110 which inlines serialize_u64 and calls the out-of-line u64
   formatter 4301950); in the build both entries are inlined. Not registered.
 
+* ReferenceOracle model: an L1Map field gives the out-of-line entry form for ktm and utl (the upstream
+  generic map writer lands in its entry, which is then too large to inline into the struct writer);
+  a derived struct with a second caller (RefoCompany) gives the inline-key plus out-of-line Serialize
+  form for roc and pxdg. #[repr(C)] pins the observed offsets.
+
 ## Unknowns
 
 * The real types behind the PerpMeta field types (universe, margin tables), Oracle, MainOrHip3, DailyScaledVlms, Time and MaxLeverage, and
@@ -300,3 +312,6 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   &IndexMap, of as_slice, an inline(always) writer and a copy of the collect_seq body (all 1773)
   do not change it. The user_to_data entry 466c4b0 has the same difference.
 * Copies of either body elsewhere in the binary were not searched beyond the part lists.
+* ReferenceOracle (0x3670400): the real types of ktm, utl, roc and pxdg are not recovered; only their
+  offsets, the skip test on +0x90 and the callee kinds are observed. Whether the real struct is
+  repr(C) is unknown; the stand-ins use it only to reach the observed offsets.
