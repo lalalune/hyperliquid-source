@@ -279,8 +279,52 @@ def test_exact_key_sets():
     check(deletes == [], "empty loop vector cap may be absent")
 
 
+
+def test_pinned_constants_refused_0915():
+    # MASK64 rebound to a 32-bit mask truncated string pointers and
+    # capacities, could alias a heap string onto its capacity slot so
+    # its delete was skipped, and wrapped delete sizes at 32 bits;
+    # deleted, the teardown crashed raw. The name could be rebound or
+    # deleted unchecked.
+    import element_teardown_115 as mod
+    names = ('MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.destroy_string({'ptr': 0x1000, 'cap': 1, 'cap_addr': 0x2000})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.destroy_string(
+        {'ptr': 0x1000, 'cap': 1, 'cap_addr': 0x2000}) == (0x1000, 2)
+    assert mod.destroy_plain_vector(
+        {'begin': 0x1000, 'cap': 0x1080}) == (0x1000, 0x80)
+
 if __name__ == "__main__":
     main()
+    test_pinned_constants_refused_0915()
     test_unread_arms_and_qword_width()
     test_exact_shapes()
     test_exact_key_sets()
