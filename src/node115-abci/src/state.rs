@@ -40,6 +40,7 @@ pub mod state_times;
 pub mod state_trackers;
 pub mod state_ust;
 pub mod state_vaults;
+pub mod state_votes;
 
 use node115_db::db_home::find_checkpoint;
 

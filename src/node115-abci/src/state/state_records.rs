@@ -94,7 +94,7 @@ pub(super) fn utf8(text: &[u8]) -> Result<&str, GuardError> {
 }
 
 /// An address element of an array: an integer from 0 to 255.
-fn read_u8(cursor: &mut Cursor<'_>) -> Result<u8, GuardError> {
+pub(super) fn read_u8(cursor: &mut Cursor<'_>) -> Result<u8, GuardError> {
     let (marker, token) = cursor.token()?;
     let value = unsigned(marker, token)?;
     u8::try_from(value).map_err(|_| {
@@ -116,11 +116,12 @@ fn hex20(text: &[u8]) -> Result<[u8; 20], (char, usize)> {
     Ok(out)
 }
 
-/// The text decoder of [`User`]: blank bytes are skipped but were counted in
-/// the 40, so the last bytes stay zero and an odd last digit is dropped.
-fn user_hex(text: &[u8]) -> Result<[u8; 20], (char, usize)> {
-    let mut out = [0u8; 20];
-    let mut digits = 0;
+/// The text decoder of the fixed-size and 256-bit values: fills `out` with two
+/// digits per byte and returns how many bytes it wrote. A text of odd length
+/// starts with half a byte. Blanks are skipped, though they count in the
+/// length, so the last bytes may stay as they were.
+pub(super) fn hex_into(text: &[u8], out: &mut [u8]) -> Result<usize, (char, usize)> {
+    let mut digits = text.len() % 2;
     let mut buf = 0u8;
     for (i, &c) in text.iter().enumerate() {
         if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
@@ -133,7 +134,7 @@ fn user_hex(text: &[u8]) -> Result<[u8; 20], (char, usize)> {
             out[digits / 2 - 1] = buf;
         }
     }
-    Ok(out)
+    Ok(digits / 2)
 }
 
 fn strip_0x(text: &[u8]) -> &[u8] {
@@ -148,66 +149,78 @@ impl Value for User {
 }
 
 impl User {
-    /// A buffered Vault child (0x2125310) receives text or bytes after
-    /// UTF-8 classification. A direct read can still return the UTF-8 error.
+    /// See [`read_fixed`].
     pub(super) fn read_address(
         cursor: &mut Cursor<'_>,
         buffered: bool,
     ) -> Result<Self, GuardError> {
-        let raw = |b: &[u8]| {
-            <[u8; 20]>::try_from(b)
-                .map(User)
-                .map_err(|_| GuardError::from(ScalarError::InvalidLength(b.len() as u64)))
-        };
-        let (marker, token) = cursor.token()?;
-        match token {
-            Token::Str => {
-                let data = body(cursor, marker)?;
-                // a str that is not UTF-8 is tried as raw bytes first
-                if let Err(e) = utf8(data) {
-                    return raw(data).map_err(|length| if buffered { length } else { e });
-                }
-                let text = strip_0x(data);
-                if text.len() != 40 {
-                    return Err(ScalarError::InvalidLength(text.len() as u64).into());
-                }
-                user_hex(text)
-                    .map(User)
-                    .map_err(|(c, i)| GuardError::UserHexChar(c, i + data.len() - text.len()))
-            }
-            Token::Bin => raw(body(cursor, marker)?),
-            // The buffered reader unwraps an extension to its [type, bytes] sequence.
-            Token::Array | Token::Ext if buffered => invalid_type(Unexpected::Seq),
-            Token::Array => {
-                // every element is read before the count is tested
-                let n = cursor.array_len(marker)?;
-                let mut data = Vec::new();
-                for _ in 0..n {
-                    data.push(read_u8(cursor)?);
-                }
-                raw(&data)
-            }
-            Token::Ext => {
-                let len = match marker {
-                    0xd4..=0xd8 => 1 << (marker - 0xd4),
-                    _ => cursor.ext_len(marker)?,
-                };
-                // the type is read as the first of 20 integers up to 255
-                let kind = cursor.be(1)? as u8 as i8;
-                if kind < 0 {
-                    return Err(
-                        ScalarError::InvalidValue(Unexpected::Signed(i64::from(kind))).into(),
-                    );
-                }
-                usize::try_from(len)
-                    .ok()
-                    .and_then(|n| cursor.take(n).ok())
-                    .ok_or(GuardError::BodyEof)?;
-                invalid_type(Unexpected::Bytes)
-            }
-            _ => refuse(cursor, marker, token),
-        }
+        read_fixed(cursor, buffered).map(Self)
     }
+}
+
+/// `N` bytes, written as text of `2 * N` hex digits (an optional `0x` is not
+/// counted), as bytes or as an array of integers.
+///
+/// A buffered Vault child (0x2125310) receives text or bytes after UTF-8
+/// classification. A direct read can still return the UTF-8 error.
+pub(super) fn read_fixed<const N: usize>(
+    cursor: &mut Cursor<'_>,
+    buffered: bool,
+) -> Result<[u8; N], GuardError> {
+    let raw = |b: &[u8]| {
+        <[u8; N]>::try_from(b)
+            .map_err(|_| GuardError::from(ScalarError::InvalidLength(b.len() as u64)))
+    };
+    let (marker, token) = cursor.token()?;
+    match token {
+        Token::Str => {
+            let data = body(cursor, marker)?;
+            // a str that is not UTF-8 is tried as raw bytes first
+            if let Err(e) = utf8(data) {
+                return raw(data).map_err(|length| if buffered { length } else { e });
+            }
+            let text = strip_0x(data);
+            if text.len() != 2 * N {
+                return Err(ScalarError::InvalidLength(text.len() as u64).into());
+            }
+            let mut out = [0; N];
+            hex_into(text, &mut out)
+                .map_err(|(c, i)| GuardError::UserHexChar(c, i + data.len() - text.len()))?;
+            Ok(out)
+        }
+        Token::Bin => raw(body(cursor, marker)?),
+        // The buffered reader unwraps an extension to its [type, bytes] sequence.
+        Token::Array | Token::Ext if buffered => invalid_type(Unexpected::Seq),
+        Token::Array => {
+            // every element is read before the count is tested
+            let n = cursor.array_len(marker)?;
+            let mut data = Vec::new();
+            for _ in 0..n {
+                data.push(read_u8(cursor)?);
+            }
+            raw(&data)
+        }
+        Token::Ext => refuse_ext(cursor, marker),
+        _ => refuse(cursor, marker, token),
+    }
+}
+
+/// An extension where a list of bytes is read.
+pub(super) fn refuse_ext<T>(cursor: &mut Cursor<'_>, marker: u8) -> Result<T, GuardError> {
+    let len = match marker {
+        0xd4..=0xd8 => 1 << (marker - 0xd4),
+        _ => cursor.ext_len(marker)?,
+    };
+    // the type is read as the first of the integers up to 255
+    let kind = cursor.be(1)? as u8 as i8;
+    if kind < 0 {
+        return Err(ScalarError::InvalidValue(Unexpected::Signed(i64::from(kind))).into());
+    }
+    usize::try_from(len)
+        .ok()
+        .and_then(|n| cursor.take(n).ok())
+        .ok_or(GuardError::BodyEof)?;
+    invalid_type(Unexpected::Bytes)
 }
 
 impl Value for Address {

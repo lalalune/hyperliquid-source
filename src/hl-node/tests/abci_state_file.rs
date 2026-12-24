@@ -6,8 +6,9 @@
 //! (`RE-012-i11358-state-file-gas-auctions`) and seven more records and
 //! addresses (`RE-012-i11358-state-file-small-records`) and five
 //! address-keyed maps (`RE-012-i11358-state-file-address-maps`), four
-//! trackers (`RE-012-i11358-state-file-trackers`) and four account fields
-//! (`RE-012-i11358-state-file-accounts`).
+//! trackers (`RE-012-i11358-state-file-trackers`), four account fields
+//! (`RE-012-i11358-state-file-accounts`) and the priority and signature
+//! trackers (`RE-012-i11358-state-file-votes`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -498,6 +499,42 @@ fn account_fields_are_read_as_115_does() {
     assert_eq!(code, Some(4));
     assert!(
         stdout.contains(" accounts=refused:agent_tracker:panic:nonce invariant"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn priority_and_signature_trackers_are_read_as_115_does() {
+    let dir = Dir::new("votes");
+    // [[name, [q, i], heights], quorums, highest height, times, adu]
+    let tracker = |name: &[u8], q: u8| {
+        let mut out = vec![0x95, 0x93, 0xa0 | name.len() as u8];
+        out.extend_from_slice(name);
+        out.extend_from_slice(&[0x92, q, 2, 0x90, 0x90, 9, 0x90, 1]);
+        out
+    };
+    let state = |q: u8| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 53, .. } => out.push(0x80),
+                CheckpointField::Exchange { slot: 56, .. } => {
+                    out.extend_from_slice(&tracker(b"l1", 1));
+                }
+                CheckpointField::Exchange { slot: 57, .. } => {
+                    out.extend_from_slice(&tracker(b"app", q));
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(1));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" votes=3/3"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "bad.rmp", &state(0xc0));
+    assert!(
+        stdout.contains(" votes=refused:advt:invalid_type:unit"),
         "{stdout}"
     );
 }

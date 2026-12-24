@@ -34,7 +34,7 @@ impl<T> Pairs<T> {
         self.0.iter().find(|row| row.0 == *user).map(|row| &row.1)
     }
 
-    fn code(&self, value: impl Fn(&T) -> String) -> String {
+    pub(super) fn code(&self, value: impl Fn(&T) -> String) -> String {
         let rows: Vec<String> = self
             .0
             .iter()

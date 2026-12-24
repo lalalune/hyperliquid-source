@@ -14,7 +14,8 @@
 //! `RE-012-i11358-state-file-small-records`) and five address-keyed maps
 //! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`), four
 //! trackers ([`read_trackers`], `RE-012-i11358-state-file-trackers`), four
-//! account fields ([`read_accounts`], `RE-012-i11358-state-file-accounts`) and
+//! account fields ([`read_accounts`], `RE-012-i11358-state-file-accounts`), the
+//! priority and signature trackers ([`read_votes`], `RE-012-i11358-state-file-votes`) and
 //! the Locus `ust` rows ([`read_locus_ust`], `RE-012-i11358-state-file-locus-ust`);
 //! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
@@ -36,6 +37,7 @@ use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
 use node115_abci::state::state_trackers::read_trackers;
 use node115_abci::state::state_ust::read_locus_ust;
+use node115_abci::state::state_votes::read_votes;
 
 use crate::multi_sig_users::MultiSigUsers;
 
@@ -88,7 +90,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         Err(_) => "unsupported".to_owned(),
     };
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} accounts={} locus_ust={} root_inputs={inputs}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} accounts={} votes={} locus_ust={} root_inputs={inputs}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -140,6 +142,10 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         },
         match read_accounts(state) {
             Ok(accounts) => format!("{}/4", accounts.count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
+        },
+        match read_votes(state) {
+            Ok(votes) => format!("{}/3", votes.count()),
             Err((field, error)) => format!("refused:{field}:{error}"),
         },
         match read_locus_ust(state) {
