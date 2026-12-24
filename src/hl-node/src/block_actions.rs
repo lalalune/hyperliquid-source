@@ -1371,6 +1371,18 @@ impl State<'_> {
         if self.perps.lists(asset) {
             return perp_ledger::cancel(self.venue, user, asset, id);
         }
+        // The other books hold spot and other-DEX orders. Removing one here
+        // would strand its reservation and leave its relations dangling, as
+        // neither is kept for those books, so refuse the block like
+        // `scheduleCancel` does. A missing or foreign order changes nothing
+        // and keeps its per-row error below.
+        let owned = self.books.get(&asset).is_some_and(|book| match id {
+            OrderId::Numeric(oid) => book.get_order(oid).is_some_and(|order| &order.user == user),
+            OrderId::Client(cloid) => book.get_order_by_cloid(user, cloid).is_some(),
+        });
+        if owned {
+            return Err("cancelling an order outside the main DEX is not implemented".into());
+        }
         let sink = &mut NoopOverflowSink;
         let removed = match id {
             OrderId::Numeric(oid) => self.books.cancel_order(&asset, user, oid, sink),
@@ -2680,6 +2692,42 @@ mod tests {
             }
             link_peers(ledgers.books.get_mut(&asset).unwrap(), &OWNER, 50, 51);
             assert!(try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err().contains(reason));
+        }
+    }
+
+    #[test]
+    fn a_cancel_outside_the_main_dex_refuses_the_block() {
+        let mut ledgers = traded();
+        let request = InsertOrderRequest {
+            oid: 50,
+            user: OWNER,
+            side: Side::Bid,
+            limit_px: Px(8_000),
+            sz: Sz(2_000),
+            tif: Tif::Gtc,
+            reduce_only: false,
+            timestamp: START,
+            cloid: Some([9; 16]),
+            builder: None,
+        };
+        let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+        ledgers.books.insert_order(10_000, request, risk, sink).unwrap();
+        let cancel = |id| Step::Cancel(vec![(10_000, id)]);
+        // Missing and foreign rows keep their per-row errors.
+        let rows = vec![
+            (OWNER, START + 2, cancel(OrderId::Numeric(99))),
+            (USER, START + 2, cancel(OrderId::Numeric(50))),
+        ];
+        let missing = ActionResult::Cancelled(vec![Err(CancelError::NotFound)]);
+        let foreign = ActionResult::Cancelled(vec![Err(CancelError::WrongOwner)]);
+        assert_eq!(at(&mut ledgers, START + 1, rows), [missing, foreign]);
+        // The owned spot order is not removed without its reservation.
+        let ids = [OrderId::Numeric(50), OrderId::Client([9; 16])];
+        for (index, id) in ids.into_iter().enumerate() {
+            let rows = vec![(OWNER, START + 3 + index as u64, cancel(id))];
+            let refused = try_at(&mut ledgers, START + 1, rows).unwrap_err();
+            assert!(refused.contains("outside the main DEX"), "{refused}");
+            assert!(ledgers.books.get(&10_000).unwrap().get_order(50).is_some());
         }
     }
 
