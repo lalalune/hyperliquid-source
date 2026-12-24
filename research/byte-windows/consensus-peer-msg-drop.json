@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-consensus-peer-msg-drop-2aba920",
+   "target": "node115",
+   "component": "consensus",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of an outer consensus enum: dataful value (0x2abc3f0), message enum at +8 (Box<0x190> via 0x2ab6d40 + free, Arc, Vec<0x1b0-byte block rows>), no-drop variants (0x2aba920) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 44804384,
+   "end": 44804787,
+   "target_body_sha256": "224dc957d7d390c1ab5cea94c2d6ecae592accef71ae56addc0aee7ff5d0dc26",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-peer-msg-drop-2aba920/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-peer-msg-drop-2aba920/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "8ea75affe9562c3a25b837b6c478a4564164ff8303e0ca9a5d2180f51c544b7f"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-peer-msg-drop-2aba920/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
