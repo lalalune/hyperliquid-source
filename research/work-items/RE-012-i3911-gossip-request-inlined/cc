@@ -1,0 +1,6 @@
+#!/bin/sh
+# Host tools link normally. The target program goes to the static stand-in linker, which only keeps objects.
+case "$*" in
+*/x86_64-unknown-linux-gnu/release/deps/*) exec sh "$(dirname "$0")/../RE-012-node115-tcp-write-polls/link.sh" "$@" ;;
+*) exec /usr/bin/cc "$@" ;;
+esac

@@ -6585,6 +6585,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-exchange-5a6a640",
+      "label": "Gossip RPC request poll with the exchange inlined (0x5a6a640)",
+      "component": "transport",
+      "target": "node115",
+      "start": 94807616,
+      "end": 94814122,
+      "target_body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-inlined/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "db9f18679941dfad76065aa8e205e9d954727a64e6d1c0b81edd9a83ab36de40"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
