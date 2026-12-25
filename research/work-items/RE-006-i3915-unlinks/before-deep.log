@@ -1,0 +1,76 @@
+RE-006 #3915 / Linux x86-64 / synthetic offline evidence
+$ git rev-parse HEAD
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Capstone 5.0.7 pyelftools 0.32
+$ rustfmt +1.95.0 --check --edition 2024 --config skip_children=true "$p"/{lib,peer,differential,display}.rs
+$ python3 -B "$p/target.py" --controls
+Single-visit branch inversions {'unobserved': 22, 'rejected': 94, 'different': 132, 'unchanged': 207}
+Finalizers 229 cases 796820 instructions 150 helper entries 157 distinct callsites
+Observed instructions {'0x23ce3e0': 1543, '0x23d0600': 1513, '0x23d4140': 345, '0x23d3af0': 345}
+$ python3 -B "$p/compare.py"
+[combined command reached its 240-second remote limit during comparison, replayed separately]
+$ python3 -B "$p/compare.py"
+_ZN11book_unlink11detach_core17h2dd706df9f023091E 1903 3743fe85598182eb40200aab1bcd9e1f83a3769af82593e2de992460f366366a
+cancel_perp 9066 dda82a93e0428150de860bc81f56bc76aba4f3509c805fabe6899736277bc9ef
+cancel_spot 9111 48e4a0f169059b2b3d2d0b9c87aa627b73289df0323d083f16da115cd6ac1ef0
+_ZN11book_unlink11detach_core17h2dd706df9f023091E 1604 d6fe048a2b1dc08ae23f03ee8f1597742733ddf57bce1a455362fc127e29fdda
+cancel_perp 8485 65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf
+cancel_spot 8500 7e068e75b023c863e7976a5746a84d5c9bd6918e9281eb9fd25f8e5cc84c2db9
+_ZN11book_unlink11detach_core17h2dd706df9f023091E 1604 d6fe048a2b1dc08ae23f03ee8f1597742733ddf57bce1a455362fc127e29fdda
+cancel_perp 8485 65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf
+cancel_spot 8500 7e068e75b023c863e7976a5746a84d5c9bd6918e9281eb9fd25f8e5cc84c2db9
+0x23ce3e0 extent-mismatch 8485 8730 relocations 101
+0x23d0600 extent-mismatch 8500 8586 relocations 98
+0x23d4140 raw placed 1604 unlinked 1562 fields 12 body controls 1556
+0x23d3af0 raw placed 1604 unlinked 1562 fields 12 body controls 1556
+Two clean object builds agree, including helper bodies and relocation records
+{'target_fdes': 4, 'raw_placed': 2, 'normalized_only': 0, 'extent_mismatch': 2, 'raw_placed_bytes': 3208, 'unaligned_target_bytes': 17316, 'observed_calls': 157, 'all_calls': 198}
+96e37e5b1ac582da902a747030b7106680dbebdcda10eaa41cd6803a15017dce research/byte-windows/ob-unlinks.json
+cbed45abec9c789d02017a2937ef757a674fe66f69647032468595bec109db65 research/work-items/RE-006-i3915-unlinks/comparison.json
+a1db0117191b1524bc46d6102add3e2df8676c630520432ecab58d55ae9318a4 research/work-items/RE-006-i3915-unlinks/bodies.bin
+f7ad78f75965690e1312ff990ddc6c90b4b8ebe0c24c78a6dfe81c2d3db150b2 research/work-items/RE-006-i3915-unlinks/placed.bin
+$ cargo +1.95.0 test --locked --offline --manifest-path "$p/Cargo.toml" --lib
+   Compiling book_unlink v0.1.0 (research/work-items/RE-006-i3915-unlinks)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.82s
+     Running unittests lib.rs (work/unlinks/target/debug/deps/book_unlink-dddea0d731819529)
+
+running 4 tests
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test differential::replay_both_markets ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+$ cargo +1.95.0 test --locked --offline --manifest-path "$p/Cargo.toml" --lib --release
+   Compiling book_unlink v0.1.0 (research/work-items/RE-006-i3915-unlinks)
+    Finished `release` profile [optimized] target(s) in 8.59s
+     Running unittests lib.rs (work/unlinks/target/release/deps/book_unlink-4286ed03a141e173)
+
+running 4 tests
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test differential::replay_both_markets ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ grep -c "^case " "$p/vectors.txt"
+229
+$ sha256sum "$p"/{vectors.txt,execution.json,controls.json}
+46157efe0be88c4f2b0a0ab6ab1aa07103013fe24ce15981f7c33e0a70d9738d  research/work-items/RE-006-i3915-unlinks/vectors.txt
+ebd02633be35ee7206f294eb86a9a65a890f025fab4fbdb130a721b6f426beba  research/work-items/RE-006-i3915-unlinks/execution.json
+8f76a0ea2ba310084a83543457e8d2267edd4b8913b3760dd2d21ad7b902cbc7  research/work-items/RE-006-i3915-unlinks/controls.json

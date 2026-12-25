@@ -769,3 +769,31 @@ impl super::SideTwoAccounts {
         }
     }
 }
+
+impl super::SideTwoAccounts {
+    /// Tag 418 at 0x2d3038f. A rejected aggregate still advances the
+    /// selected quantity. A lookup miss skips the scheduler entirely.
+    /// Report each overflow at the point of its diagnostic call.
+    pub fn journal_tag418(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        rows: &[[u8; 648]],
+        report: impl FnMut(super::QuantityOverflow),
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        heap: &mut Vec<[u8; 40]>,
+        journal: &mut Vec<SignalEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        super::accumulate_reporting(value, rows, report);
+        self.schedule_spot_quantity(
+            first, account, key, clock, pairs, decimals, links, heap, journal,
+        )
+    }
+}
