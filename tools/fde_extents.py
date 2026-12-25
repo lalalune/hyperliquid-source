@@ -324,8 +324,29 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     tsv = prefix.with_name(prefix.name + '.tsv')
     gaps_path = prefix.with_name(prefix.name + '-gaps.tsv')
     summary_path = prefix.with_name(prefix.name + '.json')
-    if binary.resolve() in (tsv.resolve(), gaps_path.resolve(), summary_path.resolve()):
+    outputs = (tsv, gaps_path, summary_path)
+    if binary.resolve() in tuple(output.resolve() for output in outputs):
         raise ValueError('FDE output would overwrite the binary')
+    # resolve() compares spellings, not files, exactly as in elf_index: a
+    # hardlink alias of the binary at an output name is the same inode
+    # under a different path, so writing that output overwrote the binary
+    # the check above exists to protect. Outputs hardlinked to each other
+    # likewise let a later write overwrite an earlier one, and a dangling
+    # symlink from one output name to another resolves to the same target
+    # even though neither file exists yet. Refuse every alias.
+    def _same_file(left, right):
+        try:
+            a, b = left.stat(), right.stat()
+        except OSError:
+            return False
+        return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+    if any(_same_file(binary, output) for output in outputs):
+        raise ValueError('FDE output would overwrite the binary')
+    if (len({output.resolve() for output in outputs}) != len(outputs)
+            or any(_same_file(left, right)
+                   for index, left in enumerate(outputs)
+                   for right in outputs[index + 1:])):
+        raise ValueError('FDE outputs alias each other')
     data = binary.read_bytes()
     if expected_artifact is not None and (len(data) != expected_artifact['size']
             or hashlib.sha256(data).hexdigest() != expected_artifact['sha256']):
