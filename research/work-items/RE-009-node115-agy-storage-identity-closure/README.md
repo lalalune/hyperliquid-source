@@ -11,7 +11,7 @@
 15 of the 145 functions belong to other modules (evidence: `RE-009-i3910-disputed-owners`) and are now registered there: seven under
 `foundation`, eight under `abci`. `verify.py` lists them, requires each under its new owner, and runs the pillars on the remaining
 **130 functions, 111,507 B**. All pillars pass, with the same call, GOT, data and dependency-unwind totals. Where the table below and
-the scope note say 145 functions and 115,773 B, they describe the closure as first made. The owner of `0x2ddea30`, which stays
+the scope note say 145 functions, 115,773 B and 414/423 data references (now 377/386), they describe the closure as first made. The owner of `0x2ddea30`, which stays
 counted, is open.
 
 ## Six-Pillar Closure Summary
