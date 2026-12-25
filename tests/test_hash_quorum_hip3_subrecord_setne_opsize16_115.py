@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone tests: SETNE opcode extension and 66h control-transfer
+"""Standalone tests: SETNE reg bits and 66h control-transfer
 forms in hash_quorum_state_wire_115 and hip3_subrecord_helpers_115
 (#115)."""
 import importlib.util
@@ -39,15 +39,15 @@ class StubImage:
 
 
 class SetneExtensionTests(unittest.TestCase):
-    def test_nonzero_extension_refused(self):
-        # SETNE is 0F 95 /0; /1-/7 in the ModRM reg field are not SETNE.
+    def test_reg_bits_are_ignored(self):
+        # SETcc has no opcode extension: 0F 95 C8 runs as setne al.
         for mod in BOTH:
             for code in ([0x0F, 0x95, 0xC8],        # /1, register form
                          [0x0F, 0x95, 0xF8],        # /7, register form
                          [0x0F, 0x95, 0x08],        # /1, memory form [rax]
-                         [0x40, 0x0F, 0x95, 0xC8]):  # REX does not rescue /1
-                with self.assertRaises(mod.Reject, msg=bytes(code).hex()):
-                    mod.decode(StubImage(code), 0x1000)
+                         [0x40, 0x0F, 0x95, 0xC8]):
+                ins = mod.decode(StubImage(code), 0x1000)
+                self.assertEqual((ins.op, ins.length), ("setne", len(code)), bytes(code).hex())
 
     def test_setne_controls_decode_and_run(self):
         for mod in BOTH:
