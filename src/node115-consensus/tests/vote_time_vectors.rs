@@ -253,7 +253,7 @@ fn try_vote_matches_emulated_target() {
     for v in &vectors {
         let id = v["id"];
         let (clock, block_time) = (time(v["clock"]), time(v["time"]));
-        let mut before = RoundState::new(SELF, v["cur"].parse().unwrap());
+        let mut before = RoundState::<u64>::new(SELF, v["cur"].parse().unwrap());
         before.last_voted_round = v["voted"].parse().unwrap();
         before.min_vote_time = time(v["min"]);
         before.clock = clock;

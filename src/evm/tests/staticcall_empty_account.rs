@@ -46,7 +46,7 @@ fn run_one(st: &mut EvmStateAdapter, tx: Transaction) -> evm::Receipt {
 }
 
 #[test]
-fn staticcall_does_not_delete_existing_empty_account_or_wipe_storage() {
+fn staticcall_deletes_existing_empty_account_but_not_its_storage() {
     let mut st = EvmStateAdapter::new();
     st.set_account(
         ALICE,
@@ -91,18 +91,18 @@ fn staticcall_does_not_delete_existing_empty_account_or_wipe_storage() {
     let r = run_one(&mut st, tx);
     assert_eq!(r.exit, ExitKind::Success);
     assert!(
-        st.account(&empty).is_some(),
-        "STATICCALL must not delete existing empty accounts"
+        st.account(&empty).is_none(),
+        "#115 touches the target of STATICCALL (RE-011-i3918-transaction-execution)"
     );
     assert_eq!(
         EvmDatabase::storage(&st, &empty, &U256::ONE),
         U256::from_u64(42),
-        "STATICCALL must not wipe storage"
+        "0x38c3240 removes the slots of destroyed accounts only"
     );
 }
 
 #[test]
-fn zero_value_call_inside_static_context_does_not_delete_empty_account() {
+fn zero_value_call_inside_static_context_deletes_empty_account() {
     let mut st = EvmStateAdapter::new();
     st.set_account(
         ALICE,
@@ -155,12 +155,12 @@ fn zero_value_call_inside_static_context_does_not_delete_empty_account() {
     let r = run_one(&mut st, tx);
     assert_eq!(r.exit, ExitKind::Success);
     assert!(
-        st.account(&empty).is_some(),
-        "0-value CALL inside STATICCALL must not touch/delete empty accounts"
+        st.account(&empty).is_none(),
+        "0-value CALL inside STATICCALL touches its target too"
     );
     assert_eq!(
         EvmDatabase::storage(&st, &empty, &U256::ONE),
         U256::from_u64(99),
-        "0-value CALL inside STATICCALL must not wipe storage"
+        "0x38c3240 removes the slots of destroyed accounts only"
     );
 }

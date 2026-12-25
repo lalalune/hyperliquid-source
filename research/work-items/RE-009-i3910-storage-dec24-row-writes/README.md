@@ -28,13 +28,14 @@ Other spellings may give the same code; these are the ones that were needed here
 
 - The row vector is collected from an iterator. `vec![row]` gives 1,842 and 1,969 bytes.
 - With no row the function returns at once. Going on with the next row moves the tracker update.
+- Both instances come from identical text when the encoding result is matched: `match encode(v) { Ok(b) => b, Err(_) =>
+  Vec::new() }`. With `unwrap_or_else` after the compact and named encodings join, only the transaction writer matches
+  (`neg_joined`); with it in each branch, only the height writer does (`neg_split`). An earlier version of this packet
+  used those two spellings, one per instance.
 - The tracker lookup is a method in another module, so it is inlined only at link time.
 
 ## Limits
 
-- The two instances do not come from identical text. The transaction writer needs the empty fallback chosen after the
-  compact and named encodings join, the height writer needs it chosen in each branch. With the placements exchanged
-  neither matches (`neg_swap_encode`). #115 presumably has one spelling that gives both; it was not found.
 - `added.max(0)` does nothing to a `u64`. It is here because it delays a fold and so keeps the second `cmovae` and the
   block order of #115. It marks an unknown in the count's type or expression and is not recovered source.
 - `table`, the tracker scan, the clock, the write log and the RocksDB wrapper are stand-ins that fix layouts, call
@@ -51,5 +52,5 @@ Other spellings may give the same code; these are the ones that were needed here
     python3 -m unittest tests/test_storage_i3910_dec24_row_writes_115.py
 
 `--self-test` rejects 16 one-bit changes and one shifted relocation, and checks E8/E9 destinations and FDE extents.
-`--rebuild` makes two full builds, each with its own empty `CARGO_HOME`, and requires identical output; four source
-controls must not match either body. `offline.log` is one run.
+`--rebuild` makes two full builds, each with its own empty `CARGO_HOME`, and requires identical output; five source
+controls are rejected on the bodies `verify.py` lists for them. `offline.log` is one run.
