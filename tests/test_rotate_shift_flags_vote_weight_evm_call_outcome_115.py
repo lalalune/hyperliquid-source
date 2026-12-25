@@ -38,11 +38,13 @@ class RotateShiftFlagTests(unittest.TestCase):
         self.assertTrue(m.sf)
         self.assertTrue(m.zf)
 
-    def test_rol_count_equal_to_width_still_sets_cf(self):
-        # Masked count 32 is nonzero even though the rotation is 0.
+    def test_rol_count_32_masks_to_zero_and_leaves_flags(self):
+        # x86 masks the count to 5 bits for a 32-bit operand, so
+        # rol by 32 is a masked count of 0: value and flags unchanged.
         m = run_one(vote, "rol", 0x00000001, 32)
         self.assertEqual(m.regs[0], 0x00000001)
-        self.assertTrue(m.cf)
+        self.assertIsNone(m.cf)
+        self.assertIsNone(m.of)
 
     def test_shl_shr_set_cf_and_of(self):
         m = run_one(vote, "shl", 0x40000000, 1)
