@@ -3,7 +3,10 @@
 Component `assets`, Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
 Bounded question: can the complete FDEs `0x2b92a50..0x2b92be6` and `0x3703f00..0x3704061` be rebuilt from
-independent Rust? Neither had a registered window. No gate changes.
+independent Rust? No gate changes.
+
+Only `0x3703f00` is registered from this packet. [RE-004-node115-dual-l1map-row176-lookup-2b92a50](../RE-004-node115-dual-l1map-row176-lookup-2b92a50/README.md)
+reached main first with `0x2b92a50`; the rebuild here is a second, independent one and adds no coverage.
 
 ## Result
 

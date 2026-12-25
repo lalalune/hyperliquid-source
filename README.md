@@ -81,7 +81,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 387 of 388 | 498 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,561 of 6,606 | 4,997 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 252 of 256 | 426 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,029 of 1,047 | 1,203 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,028 of 1,046 | 1,202 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **92%** | 583 of 592 | 1,005 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,412 of 2,425 | 1,231 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 192 of 195 | 303 KB |

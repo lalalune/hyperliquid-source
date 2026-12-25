@@ -52,7 +52,9 @@ class MapRowHelpersTest(unittest.TestCase):
     def test_registered_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
         rows = {w['id']: w for w in shard['windows']}
-        self.assertEqual([rows[w['id']] for w in self.doc['windows']], self.doc['windows'])
+        overlay, second = self.doc['windows']
+        self.assertEqual(rows[second['id']], second)
+        self.assertNotIn(overlay['id'], rows)  # registered by RE-004-node115-dual-l1map-row176-lookup-2b92a50
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
         for name in ('bodies.bin', 'windows.json'):
             path = PACKET / name
