@@ -71,8 +71,12 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
         staged = REPO / "work/i3926/_tmp_test_b3_staged.json"
         staged.parent.mkdir(parents=True, exist_ok=True)
         try:
-            staged.write_text(json.dumps(reg))
+            # Coverage over the windows of this packet only: other consensus windows (for example
+            # the partial same-extent candidate 0x2e32e60) are not claims of this packet.
+            own_ids = set(w["id"] for w in delta["windows"])
+            staged.write_text(json.dumps(dict(reg, windows=[w for w in reg["windows"] if w["id"] in own_ids])))
             cov = byte_progress.load_coverage(REPO, staged.relative_to(REPO).as_posix(), components)
+            staged.write_text(json.dumps(reg))
             cons = cov["components"]["consensus"]
             self.assertGreaterEqual(cons["raw_equal_windows"], 18)
             self.assertEqual(cons["equal_non_relocation_bytes"], cons["non_relocation_bytes"])
