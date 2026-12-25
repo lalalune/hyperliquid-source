@@ -55,13 +55,15 @@ every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window witho
   and that data must be equal too. For a slot that leads to a function only the position is compared: the compiled function there can be
   a stand-in (for example the `Debug` of an opaque field type), so the vtable's type name is not established.
 - Recipes choose codegen units and flags that make a function match. They say nothing about the original build.
-- The builds ran on macOS with rustc 1.95.0 (59807616e) for `x86_64-unknown-linux-gnu`, offline, with wrappers that skip the final link and the
-  C parts of dependencies. [build.sh](build.sh) is the same loop without those wrappers; it was not run on Linux.
+- The builds ran on macOS with rustc 1.95.0 (59807616e) for `x86_64-unknown-linux-gnu`, offline, with wrappers that keep every object
+  given to the linker, skip the final link and the C parts of dependencies, and drop `-Csave-temps` and the LLVM option `-threads`. [build.sh](build.sh) is the same loop without those wrappers; it was not run on Linux.
 - Data windows only. No code window, owner, denominator or gate changes.
 
 ## Open
 
-Not placed by the builds of this packet so far. Their functions belong to other recipes, which are being run.
+0x647b7f0 is not placed: no build has compiled its only reader, 0x4030810, which main now counts under exchange. 0x64ba770 is a `Vec` vtable read by
+0x5aa8480: the object compiled here has other pointer slots, so it was dropped. `research/data-windows/fp-action-wire-data-objects-host-builds.json`
+registers that address from another build.
 
 Addresses: 0x647b7f0, 0x64ba770.
 
