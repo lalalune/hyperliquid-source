@@ -25,17 +25,20 @@
 
 - The body is the one-line closure of `convert::conv` collected into a `Vec`. It is the closure already used for
   `0x2702d20`, here with a 168-byte result, so that input and output rows have equal size and `collect` works in place.
-- That both converters are instances of one generic function is an inference. All names are stand-ins. `Node` uses
-  `repr(C)` with its vector in the middle only to keep a separate output tag.
+- That both converters are instances of one generic function is an inference. All names are stand-ins.
+- `Node` has the fields of the recursive drop `0x230af10`: three byte vectors and the child nodes. With it the drops this
+  function calls are compiled as in #115 too, and all 11 references are equal
+  ([reference check](../RE-009-i3910-storage-reference-check/README.md)). An earlier `Node` held plain words and gave the
+  same 609 bytes but a 195-byte node drop. `Out` is `repr(u64)` to keep a separate tag; that is a choice of the harness.
 - The `users` modules are build devices. Without other users of the body type, LLVM folds the body drop into the row
   drop, and the codegen units merge differently (see the source controls).
 - The window has no `dependency`: the function takes a callback and holds the conversion closure, with `alloc`'s
   in-place collect inlined into it. No #115 string or Location names the function itself.
 
-## Not matched here
+## Sibling
 
-- `0x22b6070` (421 B), the 208-byte sibling. The closest builds are 418 and 421 B with 82 of 98 instructions in equal
-  runs: #115 computes the allocation size before the capacity check, the harness after it. Not registered.
+`0x22b6070` (421 B), with 208-byte rows, is matched in
+[RE-009-i3910-storage-dec24-snapshot-convert](../RE-009-i3910-storage-dec24-snapshot-convert/README.md).
 
 ## Reproduce
 

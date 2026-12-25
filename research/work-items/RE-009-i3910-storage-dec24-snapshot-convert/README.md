@@ -29,6 +29,9 @@ the capacity check. What moves the multiplication?
   `try_allocate_in` elsewhere the multiplication sinks below the capacity check.
 - #115 does not return the out pointer in `rax`. LLVM leaves that out only when it knows all callers, so the callers
   (`drive`) are in the converter's module. In #115 the direct callers are at 0x22b6667 and 0x22b7f27 onwards, six calls.
+- `Node` has the fields of the recursive drop `0x230af10`, so the output vector drop `0x22fd4f0` and its callees are
+  compiled as in #115. 9 of the 10 references are equal; the tenth is `do_reserve_and_handle`, 142 B in #115 and 117 B
+  here ([reference check](../RE-009-i3910-storage-reference-check/README.md)).
 - `fillers` and `users` only shape the units; they are not recovered code. All names are stand-ins.
 - The window has no `dependency`, for the reason given in the sibling packet: it holds the conversion closure's
   environment with `alloc`'s collect inlined into it. No #115 string or Location names the function.
