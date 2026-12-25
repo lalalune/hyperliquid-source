@@ -274,5 +274,53 @@ class TestExactShapes(unittest.TestCase):
                  raising_emit)
         self.assertEqual(seen, [("twin", top - 0x10), ("twin", 0xF)])
 
+
+class TestBaseExceptionPads(unittest.TestCase):
+    def test_pair_arm_base_exception_cleans_remainder(self):
+        # Emit raising BaseException on the first twin: the pad
+        # still drops the pair's second element, every later
+        # pair, and the buffer dealloc, then re-raises by
+        # identity instead of leaking the remainder.
+        for error in (KeyboardInterrupt(), SystemExit(3)):
+            seen = []
+            def emit(effect, seen=seen, error=error):
+                seen.append(effect)
+                if len(seen) == 1:
+                    raise error
+            with self.assertRaises(type(error)) as ctx:
+                drop(Value(0x15, a=1, b=BUF, c=2), EMPTY_HEAP, emit)
+            self.assertIs(ctx.exception, error)
+            self.assertEqual(seen, [("twin", BUF),
+                                    ("twin", BUF + 0x20),
+                                    ("twin", BUF + 0x40),
+                                    ("twin", BUF + 0x60),
+                                    ("dealloc", BUF, 0x40)])
+
+    def test_box_arm_base_exception_frees_box(self):
+        for error in (KeyboardInterrupt(), SystemExit(3)):
+            seen = []
+            def emit(effect, seen=seen, error=error):
+                seen.append(effect)
+                if effect == ("self", CHILD):
+                    raise error
+            child = Value(3)
+            with self.assertRaises(type(error)) as ctx:
+                drop(Value(17, a=CHILD), heap_of({CHILD: child}),
+                     emit)
+            self.assertIs(ctx.exception, error)
+            self.assertEqual(seen, [("self", CHILD),
+                                    ("dealloc", CHILD, 0x20)])
+
+    def test_cleanup_base_exception_panics(self):
+        # Second BaseException inside cleanup is terminal.
+        seen = []
+        def emit(effect):
+            seen.append(effect)
+            raise KeyboardInterrupt()
+        with self.assertRaises(CleanupPanic):
+            drop(Value(20, a=1, b=BUF, c=1), EMPTY_HEAP, emit)
+        self.assertEqual(seen, [("twin", BUF), ("twin", BUF + 0x20)])
+
+
 if __name__ == "__main__":
     unittest.main()
