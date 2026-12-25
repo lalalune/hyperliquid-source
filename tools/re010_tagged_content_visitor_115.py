@@ -631,8 +631,15 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'shl':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            self.put(ins.a, w, self.setf(w, v << n), nxt)
+            v, n = self.get(ins.a, w, nxt), ins.b & (63 if w == 64 else 31)
+            if n:
+                r = self.setf(w, v << n)
+                cf = bool(v >> (w - n) & 1) if n <= w else False
+                self.flags['c'] = int(cf)
+                if n == 1:
+                    self.flags['o'] = int(bool(r >> (w - 1) & 1) != cf)
+            # A zero count preserves flags and still writes at operand width.
+            self.put(ins.a, w, r if n else v, nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
