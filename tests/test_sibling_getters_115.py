@@ -285,12 +285,31 @@ def test_missing_fields_refuse_instead_of_key_error():
     assert calls == [5]
 
 
+
+def test_cyclic_chain_refuses_before_repeating_callback():
+    # A cycle never reaches the header: the walk must refuse
+    # when it first revisits a node, not keep invoking the
+    # per-element callee around the cycle (len(nodes) + 1
+    # calls) before the step bound trips.
+    calls = []
+    nodes = {"n0": {"payload": 1, "next": "n1"},
+             "n1": {"payload": 2, "next": "n0"}}
+    try:
+        list_sum({"first": "n0"}, nodes,
+                 lambda p: calls.append(p) or p)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic chain did not refuse")
+    assert calls == [1, 2], calls
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
     test_list_sum_wraps_64_bit,
     test_per_element_return_added_not_payload,
     test_non_terminating_chain_raises,
+    test_cyclic_chain_refuses_before_repeating_callback,
     test_missing_node_refuses_instead_of_key_error,
     test_field_load_returns_plus_0x18_qword,
     test_list_sum_getter_adds_base_and_returns_one,
