@@ -154,6 +154,58 @@
      0
     ]
    }
+  },
+  {
+   "id": "node115-i3908-settled-rows-retain-2317810",
+   "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x2317810)",
+   "component": "assets",
+   "target": "node115",
+   "start": 36796432,
+   "end": 36797188,
+   "target_body_sha256": "1e1ce2c044fba809dd9ccb4ee906fadcc225318cda5b70dc1281f979d0a674d7",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-settled-rows-retain-5b2c080",
+   "label": "Vec::retain that adds the amount of every row with a zero word +0x20 to a total per user and drops the row; saturating with an overflow alert, touches the lazy static 0x64f01c0 (0x5b2c080)",
+   "component": "assets",
+   "target": "node115",
+   "start": 95600768,
+   "end": 95601524,
+   "target_body_sha256": "81d6b798aeb1d16e66eb5e4942877953b183065b156ab9b7668482fd3229f1cc",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fc1129b6f183a4629ac53e259b507873ee959734084b6143d5c52abffc26cd2e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-settled-rows-retain/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
   }
  ]
 }
