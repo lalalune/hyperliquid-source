@@ -315,7 +315,8 @@ def decode_one(code, i, va):
         g = gpr(reg | rr << 3, bits)
         return done(ALU[b >> 3], (rm, g) if not b & 2 else (g, rm), bits)
     if 0x50 <= b <= 0x5f:
-        return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, 64),), 64)
+        sz = 16 if (p66 and not w) else 64
+        return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, sz),), sz)
     if b == 0x63:
         reg, rm = modrm(32)
         return done('movsxd', (gpr(reg | rr << 3, width), rm))
@@ -832,11 +833,15 @@ class Machine:
             elif op == 'movzx':
                 self.wr(ops[0], self.rd(ops[1]))
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], 8, self.rd(ops[0]))
+                nbytes = ins.width // 8
+                val = self.rd(ops[0])
+                self.regs[4] = (self.regs[4] - nbytes) & U64
+                self.store(self.regs[4], nbytes, val)
             elif op == 'pop':
-                self.wr(ops[0], self.load(self.regs[4], 8))
-                self.regs[4] += 8
+                nbytes = ins.width // 8
+                val = self.load(self.regs[4], nbytes)
+                self.regs[4] = (self.regs[4] + nbytes) & U64
+                self.wr(ops[0], val)
             elif op == 'ret':
                 self.regs[4] += 8
                 return
