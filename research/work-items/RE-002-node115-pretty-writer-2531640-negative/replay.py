@@ -96,8 +96,17 @@ def static_checks():
             "96ca2f7086ca5d4be4b09d6fa749afac6fe3513b3129a34431f65f3adda12728",
             "target body changed")
     windows, _ = T.registry()
-    require(not [w for w in windows if w["start"] == START], "candidate is already registered")
-    require(T.free(windows).get(START) == END, "candidate is not an unmatched complete FDE")
+    registered = [w for w in windows if w["start"] == START]
+    if registered:
+        require(len(registered) == 1, "duplicate windows at candidate start")
+        w = registered[0]
+        require((w["start"], w["end"]) == (START, END), "registered window extent differs from FDE")
+        require(w["target_body_sha256"] == hashlib.sha256(body).hexdigest(),
+                "registered target digest differs")
+        require(not w.get("evidence", "").startswith("research/work-items/RE-002-node115-pretty-pair-writers/"),
+                "pretty-pair-writers unexpectedly registered the negative candidate")
+    else:
+        require(T.free(windows).get(START) == END, "candidate is not an unmatched complete FDE")
 
     text = next(s for s in T.SEC if s["name"] == ".text")
     code = T.D[text["offset"]:text["offset"] + text["size"]]
@@ -133,7 +142,7 @@ def static_checks():
         "target_sha256": hashlib.sha256(T.D).hexdigest(),
         "start": hex(START), "end": hex(END), "bytes": END - START,
         "body_sha256": hashlib.sha256(body).hexdigest(),
-        "registered_windows_at_start": 0,
+        "registered_windows_at_start": len(registered),
         "direct_call_xrefs": [hex(CALLER)],
         "caller_fde": [hex(caller_start), hex(T.FDE[caller_start])],
         "relative_address_takers": 0,
