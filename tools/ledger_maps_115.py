@@ -366,6 +366,11 @@ def decode_one(code, i, va):
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x5b and mand == 0xf3:
+            # CVTTPS2DQ xmm, xmm/m128 (F3 0F 5B): packed single to
+            # signed dword with truncation; REX.W is ignored.
+            reg, rm = modrm(128, True)
+            return done('cvttps2dq', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x15 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
@@ -766,6 +771,17 @@ class Machine:
             bits = 64 if ins.width == 64 else 32
             big = math.isnan(x) or math.isinf(x) or not -(2.0 ** (bits - 1)) <= x < 2.0 ** (bits - 1)
             self.wr(ops[0], 1 << (bits - 1) if big else int(x) & ((1 << bits) - 1))
+        elif op == 'cvttps2dq':
+            # Each single lane truncates toward zero; a NaN, an
+            # infinity or a value outside [-2**31, 2**31) gives the
+            # indefinite dword 0x80000000. No flags are affected.
+            lanes = []
+            for x in struct.unpack('<4f', self.xb(ops[1])):
+                big = math.isnan(x) or math.isinf(x) or not -(2.0 ** 31) <= x < 2.0 ** 31
+                lanes.append(0x80000000 if big else int(x) & 0xffffffff)
+            r = b''.join(v.to_bytes(4, 'little') for v in lanes)
+            self.xmm[ops[0][1]] = [int.from_bytes(r[:8], 'little'),
+                                   int.from_bytes(r[8:], 'little')]
         elif op == 'movd':
             if ops[0][0] == 'x':
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
