@@ -203,6 +203,8 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op == 0x88:
             kw['size'] = 1
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and rm[1] >= 4)):
+                raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x63:
             if not w:
                 raise Reject('movsxd without REX.W at 0x%x' % va)
@@ -212,12 +214,12 @@ def decode(image, va):
         names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
-        v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+        v = sx(imm(1), 8) if op == 0x83 else sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(8) if w else imm(2) if opsize16 else imm(4)
+        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 2 if opsize16 else 4)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -227,15 +229,19 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 2 if opsize16 and not w else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and rm[1] >= 4:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif not two and op in (0x74, 0x75, 0x72, 0x73, 0x76, 0x77, 0xeb):
         rel = sx(imm(1), 8)
@@ -376,7 +382,7 @@ class Machine:
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
-                self.put(('reg', ins.reg), ins.imm, max(size, 4) if size != 1 else 1)
+                self.put(('reg', ins.reg), ins.imm, size)
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':

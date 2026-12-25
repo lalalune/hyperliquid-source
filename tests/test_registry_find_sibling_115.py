@@ -219,13 +219,12 @@ for kind in (0x14, 0x17, 0, 0x12):
     eq(st.code, 1, "kind %#x error code" % kind)
     eq(st.msg, "Could not find option: : bb",
        "kind %#x error msg" % kind)
-# Kind 0x16 recurses into the entry: the recursive entry
-# resolves desc from the found node (sub_first 0, flags 0)
-# against a memory where base+0 is the delegate node itself,
-# and name5 == key6 (both str_b) takes slot-0x50.
+# Kind 0x16 recurses into the entry (0x609b808..0x609b80f):
+# %r8 stays str_a (name5) and %rbp=str_b goes into %r9 (key6).
+# With str_a != str_b, arg7="a7", and empty memory (node=None),
+# _dot_id_variant1 falls through to delegate.slot_0x50 with key6=str_b.
 log.clear()
 rec_delegate = make_node(slot_0x50=slot50_recorder(log))
-mem = {0x5000: rec_delegate}
 found16 = m.TableNode("n", kind=0x16, sub_first=0, flags=0)
 val, shared = make_value()
 st = m.kind_dispatch(m.Status.ok(), val, rec_delegate, found16,
@@ -235,6 +234,39 @@ eq(len(log), 1, "kind 0x16 recursion calls slot50 once")
 eq(log[0][3], "bb", "kind 0x16 recursion name is str_b")
 eq(log[0][4], "a7", "kind 0x16 recursion arg7")
 eq(shared.use_count, 1, "kind 0x16 recursion releases copy")
+
+# When str_a != str_b and arg7 is empty, _dot_id_variant1 returns ok
+# without calling slot_0x50 (previously name5=str_b==key6 wrongly took slot_0x50).
+log.clear()
+st = m.kind_dispatch(m.Status.ok(), val, rec_delegate, found16,
+                     "aa", "bb", "", 0x5000)
+eq(st.code, 0, "kind 0x16 empty arg7 returns ok")
+eq(len(log), 0, "kind 0x16 empty arg7 skips slot50 when str_a != str_b")
+
+# With has_value=1 and null resolved node, error message carries name5=str_a.
+v_hv, _ = make_value(has_value=1)
+st = m.kind_dispatch(m.Status.ok(), v_hv, rec_delegate, found16,
+                     "outer.opt", "opt", "val", 0x5000)
+eq(st.code, 4, "kind 0x16 has_value null node code 4")
+eq(st.msg, "Option not changeable: outer.opt",
+   "kind 0x16 has_value null node reports name5=str_a")
+
+# With resolved child node via memory and str_a != str_b, variant 1 routes
+# prefix-matched key6 + '=' to find_e70 instead of short-circuiting to slot_0x50.
+seen48_rec = []
+child_node = make_node(
+    slot_0x78=lambda o: "child",
+    slot_0x48=lambda out, o, v, mp, fl: (
+        seen48_rec.append(dict(mp.items())),
+        m.Status.build(0, 0, None))[1],
+)
+log.clear()
+st = m.kind_dispatch(m.Status.ok(), val, rec_delegate, found16,
+                     "outer.child.k", "child.k", "x=9", 0x5000,
+                     memory={0x5000: child_node})
+eq(st.code, 0, "kind 0x16 resolved child find_e70 ok")
+eq(len(log), 0, "kind 0x16 resolved child skips delegate slot50")
+eq(seen48_rec, [{"x": "9"}], "kind 0x16 resolved child invokes find_e70")
 
 # --- resolve_no_equals (0x609b8a0) --------------------------------------
 log.clear()
@@ -562,5 +594,26 @@ except ValueError:
 else:
     check(False, "bool seed refused")
 
+
+# --- entry width/bit checks (0x609a79d movslq, 0x609a861 testb $1, 0x609aaa8 cmpb) ---
+# 1) desc.offset is signed 32-bit (movslq (%rcx),%rdx): 0xFFFFFFFF == -1.
+t_neg = make_node(slot_0x78=lambda o: "okname")
+v_hv2, _ = make_value(has_value=1)
+st = m.entry(m.Status.ok(), v_hv2, delegate,
+             m.Desc(offset=0xFFFFFFFF, flags=0), "x.id", "zzz", "okname",
+             0x1001, {0x1000: t_neg})
+eq(st.code, 0, "entry i32 sign-extended offset 0xFFFFFFFF resolves base - 1")
+# 2) desc.flag_b1 tests bit 0 only (testb $1, 0xb1(%r14)): 2 has bit 0 clear.
+st = m.entry(m.Status.ok(), v_hv2, delegate,
+             m.Desc(offset=0, flags=0, flag_b1=2), "nm", "other", "a7",
+             None, {})
+eq(st.code, 4, "entry flag_b1=2 (bit 0 clear) keeps variant-2 path")
+# 3) value.has_value tests low byte only (cmpb $0, 0x4(%r12)): 0x100 is 0.
+log.clear()
+v_hi, _ = make_value(has_value=0x100)
+st = m.entry(m.Status.ok(), v_hi, delegate,
+             m.Desc(offset=0, flags=0), "n", "n", "a7", None, {})
+eq(st.code, 0, "entry has_value=0x100 (low byte 0) takes name_dispatch")
+eq(len(log), 1, "entry has_value=0x100 calls slot50")
 
 print("ALL %d CHECKS PASSED" % CHECKS)

@@ -45,6 +45,7 @@ default ctor, names from the v8.1.1 header in declaration order:
 ImmutableDBOptions compacts the tail (the ctor copies DBOptions+0x220 to
 ImmutableDBOptions+0x1a0):
   +0x1a0  log_readahead_size (from DBOptions+0x220)
+  +0x1a8  file_checksum_gen_factory (from DBOptions+0x228)
   +0x1b8  best_efforts_recovery (from DBOptions+0x238)
   +0x1bc  max_bgerror_resume_count (from DBOptions+0x23c)
   +0x1c0  bgerror_resume_retry_interval (from DBOptions+0x240)
@@ -277,6 +278,8 @@ class ImmutableDBOptions:
         # mov 0x220(%rbp),%rax; mov %rax,0x1a0(%rbx)
         tail = _tail_values(db_options)
         self.log_readahead_size = tail["log_readahead_size"]
+        # movdqu 0x228(%rbp),%xmm4; movups %xmm4,0x1a8(%rbx) (0x60a40d7)
+        self.file_checksum_gen_factory = db_options.file_checksum_gen_factory
         self.best_efforts_recovery = tail["best_efforts_recovery"]
         self.max_bgerror_resume_count = tail["max_bgerror_resume_count"]
         self.bgerror_resume_retry_interval = tail[
@@ -368,11 +371,13 @@ def build_db_options(immutable, mutable):
         immutable.pack_158[3], "allow_concurrent_memtable_write")
     out.enable_write_thread_adaptive_yield = _bool_byte(
         immutable.pack_15c, "enable_write_thread_adaptive_yield")
-    # Tail fields: +0x1a0 -> +0x220, +0x1b8 -> +0x238, +0x1bc -> +0x23c,
+    # Tail fields: +0x1a0 -> +0x220, +0x1a8 -> +0x228 (0x60c333d),
+    # +0x1b8 -> +0x238, +0x1bc -> +0x23c,
     # +0x1c0 -> +0x240, +0x1c8 -> +0x248, +0x1d0 -> +0x250, +0x1f0 -> +0x270,
     # +0x1f8 -> +0x288, +0x238 -> +0x289.
     out.log_readahead_size = _qword(immutable.log_readahead_size,
                                     "log_readahead_size")
+    out.file_checksum_gen_factory = immutable.file_checksum_gen_factory
     out.best_efforts_recovery = _bool_byte(
         immutable.best_efforts_recovery, "best_efforts_recovery")
     out.max_bgerror_resume_count = _signed_dword(
