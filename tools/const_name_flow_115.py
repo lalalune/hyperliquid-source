@@ -376,9 +376,12 @@ def decode(read, va):
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
+            # 0F 28/29 are movaps/movapd: the memory operand must be
+            # 16-byte aligned (#GP otherwise), unlike movups 0F 10/11.
+            op = "movaps" if two in (0x28, 0x29) else "movx"
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish(op, ("x", reg), rm, 16)
+            return finish(op, rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -848,7 +851,11 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)
-        elif op == "movx":
+        elif op in ("movx", "movaps"):
+            if op == "movaps":
+                mem = row.b if row.a[0] == "x" else row.a
+                if mem[0] == "m" and self.address(mem) % 16:
+                    raise Halt("unaligned movaps at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
@@ -893,7 +900,18 @@ class Machine:
         elif op == "jmpi":
             return self.get(row.a, 8)
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            if row.a[0] == "m":
+                # Memory BT does not mask the bit offset: it is signed and
+                # selects a bit in the bit string at the base address, so
+                # offsets >= operand bits (or negative) address other bytes.
+                bits = 8 * width
+                offset = self.get(row.b, width)
+                if offset & SIGN[width]:
+                    offset -= 1 << bits
+                at = (self.address(row.a) + (offset // bits) * width) & MASK[8]
+                self.cf = bool(self.memory.read(at, width) >> (offset % bits) & 1)
+            else:
+                self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
