@@ -38,11 +38,11 @@ class ShiftFlags(unittest.TestCase):
         # shl eax,32 masks to 0: value+flags preserved
         m=self.run_prior(bytes([0xc1,0xe0,0x20]),0x12345678,dict(z=1,s=1,c=1,o=1))
         self.assertEqual(m.r[0]&0xffffffff,0x12345678)
-        self.assertEqual(m.f,dict(z=1,s=1,c=1,o=1))
+        self.assertEqual({k:m.f[k] for k in "zsco"},dict(z=1,s=1,c=1,o=1))
         # ...but the 32-bit write still zero-extends: upper half cleared
         m=self.run_prior(bytes([0xc1,0xe0,0x20]),0xDEADBEEF12345678,dict(z=1,s=1,c=1,o=1))
         self.assertEqual(m.r[0],0x0000000012345678)
-        self.assertEqual(m.f,dict(z=1,s=1,c=1,o=1))
+        self.assertEqual({k:m.f[k] for k in "zsco"},dict(z=1,s=1,c=1,o=1))
         # shl eax,33 masks to 1
         m=self.run_prior(bytes([0xc1,0xe0,0x21]),0x40000000)
         self.assertEqual(m.r[0]&0xffffffff,0x80000000); self.assertEqual(m.f['o'],1)

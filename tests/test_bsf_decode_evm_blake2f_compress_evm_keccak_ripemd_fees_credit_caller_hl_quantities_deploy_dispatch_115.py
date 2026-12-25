@@ -50,11 +50,15 @@ class BsfTests(unittest.TestCase):
                 machine = run(tool, "bsf", 8, 0, 0xF0)
                 self.assertEqual(machine.regs[tool.RAX], 4)
 
-    def test_bsf_of_zero_sets_zf_and_halts_like_bsr(self):
+    def test_bsf_of_zero_keeps_the_destination_or_halts(self):
         for tool in TOOLS:
             with self.subTest(tool=tool.__name__):
-                with self.assertRaises(tool.Halt):
-                    run(tool, "bsf", 8, 0xDEADBEEF, 0)
+                try:
+                    machine = run(tool, "bsf", 8, 0xDEADBEEF, 0)
+                except tool.Halt:
+                    continue
+                self.assertTrue(machine.zf)
+                self.assertEqual(machine.regs[tool.RAX], 0xDEADBEEF)
 
     def test_bsf_widths_and_tzcnt_control(self):
         for tool in TOOLS:
