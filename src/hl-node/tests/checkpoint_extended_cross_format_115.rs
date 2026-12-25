@@ -1168,6 +1168,7 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     state.exchange.fields[19] = Some(&f19);
     state.exchange.fields[21] = Some(&f21);
     state.exchange.fields[22] = Some(&f22);
+    state.exchange.fields[32] = None;
     state.exchange.fields[34] = Some(&f34);
     state.exchange.fields[35] = Some(&f35);
     state.exchange.fields[36] = Some(&f36);
@@ -3093,6 +3094,7 @@ fn populated_locus_cls_scl_and_full_slot_zero_match_compact_exchange_visitors() 
     state.exchange.fields[2] = None;
     state.exchange.fields[8] = None;
     state.exchange.fields[10] = None;
+    state.exchange.fields[32] = None;
     state.exchange.fields[39] = None;
     state.locus.fields[0] = Some(&ctx_rmp);
     state.locus.fields[1] = Some(&cls_rmp);
@@ -4460,6 +4462,7 @@ fn populated_bridge2_and_c_staking_match_compact_exchange_visitors() {
     }
     state.exchange.fields[8] = Some(&bridge2_rmp);
     state.exchange.fields[10] = Some(&c_staking_rmp);
+    state.exchange.fields[32] = None;
     state.exchange.fields[39] = None;
 
     let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
@@ -5344,6 +5347,7 @@ fn populated_spot_books_and_perp_dexs_match_compact_exchange_visitors() {
     }
     state.exchange.fields[8] = None;
     state.exchange.fields[10] = None;
+    state.exchange.fields[32] = None;
     state.exchange.fields[39] = None;
     for child in [1usize, 2, 3, 4, 7, 8, 10, 11, 12, 15] {
         state.locus.fields[child] = None;
@@ -5981,6 +5985,7 @@ fn populated_validator_votes_and_hyper_evm_match_compact_exchange_visitors() {
         state.locus.fields[child] = None;
     }
     state.exchange.fields[31] = Some(HYPER_POP);
+    state.exchange.fields[32] = None;
     state.exchange.fields[39] = Some(&v39_rmp);
     let named_report =
         Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&state, Some(&lt_hashes))
@@ -6337,4 +6342,300 @@ fn populated_validator_votes_and_hyper_evm_match_compact_exchange_visitors() {
             "encoded bytes mismatch on slot {slot}"
         );
     }
+}
+
+/// Full populated cross-format parity for Exchange slot 32 (`vtg`): exercises
+/// a resolved candidate + multiple diverse `GlobalAction` map keys (covering
+/// `QuarantineUser`, `LowerT`, `DeployGasAuctionChange`, `Bb` `Contract::Rows`,
+/// `Dd` `Bole::Testnet`, `Ll` `Outcome::ChangeOutcome`, `Yy(Some(ValidatorAction::D))`,
+/// `Fff` `Routing::C`, `Kkk` `Mode::M`, `Qqq` `Some(EscrowLimits)`, and `Ttt`)
+/// plus `vks` (`Digest`) & `hvs` (`User`) sets, verifying exact byte-for-byte
+/// parity between `from_state_file_extended` and the `#115` compact Exchange
+/// visitor (`vtg.rs`).
+#[test]
+fn populated_vtg_matches_compact_exchange_visitor() {
+    const HEIGHT: u64 = 115;
+    let a1 = [0x11u8; 20];
+    let a2 = [0x22u8; 20];
+    let d1 = [0xab_u8; 32];
+    let d1_hex = format!("0x{}", "ab".repeat(32));
+
+    let act_quarantine = mp_map(&[(mp_str("A"), mp_array(&[mp_addr(&a1), mp_bool(true)]))]);
+    let act_lower_t = mp_str("t");
+    let act_auction = mp_map(&[(
+        mp_str("F"),
+        mp_array(&[
+            mp_str("R"),
+            mp_map(&[(
+                mp_str("E"),
+                mp_map(&[
+                    (mp_str("d"), mp_u64(60)),
+                    (mp_str("s"), mp_u64(100)),
+                    (mp_str("i"), mp_u64(5)),
+                    (mp_str("m"), mp_u64(999)),
+                ]),
+            )]),
+        ]),
+    )]);
+    let act_bole_testnet = mp_map(&[(
+        mp_str("DD"),
+        mp_map(&[(
+            mp_str("t"),
+            mp_map(&[
+                (mp_str("u"), mp_addr(&a2)),
+                (
+                    mp_str("a"),
+                    mp_map(&[
+                        (mp_str("operation"), mp_str("repay")),
+                        (mp_str("token"), mp_u64(7)),
+                        (mp_str("amount"), mp_str("12.5")),
+                    ]),
+                ),
+            ]),
+        )]),
+    )]);
+    let act_outcome = mp_map(&[(
+        mp_str("LL"),
+        mp_map(&[(
+            mp_str("changeOutcomeDescription"),
+            mp_map(&[
+                (mp_str("outcome"), mp_u64(42)),
+                (mp_str("description"), mp_str("updated")),
+            ]),
+        )]),
+    )]);
+    let act_yy = mp_map(&[(
+        mp_str("YY"),
+        mp_map(&[(mp_str("D"), mp_str("inner-d"))]),
+    )]);
+    let act_fff = mp_map(&[(
+        mp_str("fff"),
+        mp_map(&[(
+            mp_str("c"),
+            mp_map(&[(mp_str("i"), mp_u64(3)), (mp_str("a"), mp_u64(4))]),
+        )]),
+    )]);
+    let act_kkk = mp_map(&[(mp_str("kkk"), mp_map(&[(mp_str("m"), mp_u64(77))]))]);
+    let act_qqq = mp_map(&[(
+        mp_str("qqq"),
+        mp_map(&[(mp_str("n"), mp_u64(10)), (mp_str("m"), mp_u64(20))]),
+    )]);
+    let act_ttt = mp_str("ttt");
+
+    let members_nonempty = mp_map(&[
+        (mp_str("vks"), mp_map(&[(mp_str(&d1_hex), mp_nil())])),
+        (mp_str("hvs"), mp_map(&[(mp_addr(&a1), mp_nil())])),
+    ]);
+    let members_empty = mp_map(&[(mp_str("vks"), mp_map(&[])), (mp_str("hvs"), mp_map(&[]))]);
+
+    // Ordered by GlobalAction enum discriminant: 18 (t), 25 (A), 30 (F), 77 (DD), 84 (LL),
+    // 94 (YY), 99 (fff), 104 (kkk), 110 (qqq), 113 (ttt).
+    let v32_rmp = mp_map(&[
+        (mp_str("name"), mp_str("vtg")),
+        (mp_str("hsc"), mp_array(&[])),
+        (
+            mp_str("i"),
+            mp_array(&[mp_array(&[
+                mp_nil(),
+                mp_map(&[
+                    (mp_str("qst"), mp_map(&[(mp_str("Q"), act_quarantine.clone())])),
+                    (
+                        mp_str("vts"),
+                        mp_array(&[
+                            mp_array(&[act_lower_t, members_empty.clone()]),
+                            mp_array(&[act_quarantine, members_nonempty.clone()]),
+                            mp_array(&[act_auction, members_empty.clone()]),
+                            mp_array(&[act_bole_testnet, members_nonempty.clone()]),
+                            mp_array(&[act_outcome, members_empty.clone()]),
+                            mp_array(&[act_yy, members_empty.clone()]),
+                            mp_array(&[act_fff, members_empty.clone()]),
+                            mp_array(&[act_kkk, members_empty.clone()]),
+                            mp_array(&[act_qqq, members_empty.clone()]),
+                            mp_array(&[act_ttt, members_empty]),
+                        ]),
+                    ),
+                ]),
+            ])]),
+        ),
+    ]);
+
+    let mut state = read_state_file(NAMED_RMP).unwrap();
+    for slot in EXTENDED_SLOTS {
+        state.exchange.fields[slot] = None;
+    }
+    for slot in [1usize, 2, 8, 10, 39] {
+        state.exchange.fields[slot] = None;
+    }
+    for child in [1usize, 2, 3, 4, 7, 8, 10, 11, 12, 15] {
+        state.locus.fields[child] = None;
+    }
+    state.exchange.fields[32] = Some(&v32_rmp);
+    let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
+
+    // Materialize matching compact #115 Exchange image at +0x3d40..+0x3d78.
+    let mut image = vec![0u8; 0x42c8];
+    write_word(&mut image, 0x28, HEIGHT);
+    let mut allocs = BTreeMap::new();
+    let next_id = std::cell::Cell::new(90_000u64);
+    let push_alloc = |allocs: &mut BTreeMap<u64, Vec<u8>>, buf: Vec<u8>| -> u64 {
+        let id = next_id.get();
+        next_id.set(id + 1);
+        allocs.insert(id, buf);
+        id
+    };
+    let write_vec = |buf: &mut [u8], off: usize, ptr: u64, len: u64| {
+        write_word(buf, off, len);
+        write_word(buf, off + 8, ptr);
+        write_word(buf, off + 16, len);
+    };
+    let write_str_field =
+        |buf: &mut [u8], off: usize, text: &str, allocs: &mut BTreeMap<u64, Vec<u8>>| {
+            let ptr = if text.is_empty() {
+                0
+            } else {
+                push_alloc(allocs, text.as_bytes().to_vec())
+            };
+            write_vec(buf, off, ptr, text.len() as u64);
+        };
+    let write_u32 = |buf: &mut [u8], off: usize, v: u32| {
+        buf[off..off + 4].copy_from_slice(&v.to_le_bytes());
+    };
+    let high: u64 = 1 << 63;
+
+    // Build all 10 240-byte P values in exact variant order.
+    let p_quarantine = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 25);
+        p[8] = 1;
+        p[9..29].copy_from_slice(&a1);
+        p
+    };
+    let p_lower_t = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 18);
+        p
+    };
+    let p_auction = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 30);
+        // OptionalRecord at +8: s=Some(100), d=Some(60), i=Some(5), m=999
+        write_u32(&mut p, 8, 1);
+        write_word(&mut p, 8 + 8, 100);
+        write_word(&mut p, 8 + 16, 60);
+        write_word(&mut p, 8 + 24, 5);
+        write_word(&mut p, 8 + 32, 999);
+        p[48] = 1; // AuctionName::R
+        p
+    };
+    let p_bole_testnet = {
+        let mut p = [0u8; 240];
+        // Dataful variant 0x4d (77): word 0 = 2 + 8 = 10 (< 0x14 -> InlineChoice tag 8!)
+        write_word(&mut p, 0, 10);
+        // Group40 at +8: OptionBytes(amount="12.5") at +0, U64(token=7) at +24, Tag4(repay=2) at +32
+        write_str_field(&mut p, 8, "12.5", &mut allocs);
+        write_word(&mut p, 8 + 24, 7);
+        p[8 + 32] = 2;
+        p[48..68].copy_from_slice(&a2);
+        p
+    };
+    let p_outcome = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 84);
+        // InnerVote at +8: V4(42, "updated")
+        write_word(&mut p, 8, high + 4);
+        write_str_field(&mut p, 8 + 8, "updated", &mut allocs);
+        write_word(&mut p, 8 + 32, 42);
+        p
+    };
+    let p_yy = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 94);
+        // OptionalVote -> OuterVote tag 0 (D("inner-d")) at +8
+        write_word(&mut p, 8, high + 13);
+        write_str_field(&mut p, 8 + 8, "inner-d", &mut allocs);
+        p
+    };
+    let p_fff = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 99);
+        write_u32(&mut p, 8, 1);
+        write_word(&mut p, 8 + 8, 3);
+        write_word(&mut p, 8 + 16, 4);
+        p
+    };
+    let p_kkk = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 104);
+        write_word(&mut p, 8, 3);
+        write_word(&mut p, 16, 77);
+        p
+    };
+    let p_qqq = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 110);
+        write_word(&mut p, 8, 20); // m (nonzero)
+        write_word(&mut p, 16, 10); // n
+        p
+    };
+    let p_ttt = {
+        let mut p = [0u8; 240];
+        write_word(&mut p, 0, 0x14 + 113);
+        p
+    };
+
+    let entry_specs = [
+        (p_lower_t, false),
+        (p_quarantine, true),
+        (p_auction, false),
+        (p_bole_testnet, true),
+        (p_outcome, false),
+        (p_yy, false),
+        (p_fff, false),
+        (p_kkk, false),
+        (p_qqq, false),
+        (p_ttt, false),
+    ];
+    let mut entries_buf = vec![0u8; entry_specs.len() * 304];
+    for (i, (p, nonempty)) in entry_specs.iter().enumerate() {
+        let row = &mut entries_buf[i * 304..(i + 1) * 304];
+        row[0..240].copy_from_slice(p);
+        if *nonempty {
+            let d_id = push_alloc(&mut allocs, d1.to_vec());
+            write_ring_header(row, 240, 1, d_id, 0, 1);
+            let u_id = push_alloc(&mut allocs, a1.to_vec());
+            write_ring_header(row, 272, 1, u_id, 0, 1);
+        }
+    }
+    let entries_id = push_alloc(&mut allocs, entries_buf);
+
+    let mut rec = vec![0u8; 272];
+    rec[0..240].copy_from_slice(&p_quarantine);
+    write_ring_header(&mut rec, 240, entry_specs.len() as u64, entries_id, 0, entry_specs.len() as u64);
+    let rec_id = push_alloc(&mut allocs, rec);
+
+    write_str_field(&mut image, 0x3d40, "vtg", &mut allocs);
+    write_ring_header(&mut image, 0x3d40 + 24, 1, rec_id, 0, 1);
+
+    let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    let compact_report =
+        Node115RootReport::from_compact_exchange_with_allocations(&image, HEIGHT, &borrowed)
+            .unwrap();
+
+    let named_slot = named_report.slots().nth(32).unwrap();
+    let compact_slot = compact_report.slots().nth(32).unwrap();
+    assert_eq!(
+        named_slot.capture, compact_slot.capture,
+        "slot 32 (vtg) mismatch between named MessagePack and #115 compact visitor"
+    );
+    let Some(CaptureSlot::Value(n)) = named_slot.capture else {
+        panic!("named slot 32 missing");
+    };
+    let Some(CaptureSlot::Value(c)) = compact_slot.capture else {
+        panic!("compact slot 32 missing");
+    };
+    assert_eq!(
+        encode_reduction_node(n).unwrap(),
+        encode_reduction_node(c).unwrap(),
+        "encoded bytes mismatch on slot 32"
+    );
 }
