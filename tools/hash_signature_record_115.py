@@ -154,15 +154,15 @@ def jcc_sites(image, start):
 # ---------------------------------------------------------------- evaluator with stubs
 
 def _mandatory_prefix(data, insn):
-    """Last of 66/F2/F3 before the opcode: the mandatory SSE prefix.
+    """F2/F3 (the last one) or else 66: the mandatory SSE prefix.
 
-    The shared decoder keeps only wide16/rep booleans, losing order:
-    f2 66 0f 58 is addpd, 66 f2 0f 58 is addsd.  Re-read the prefix
-    bytes so subclass forms key on the prefix hardware would use.
+    F2/F3 wins over 66 in either order: f2 66 0f 58 and 66 f2 0f 58 are
+    both addsd.  Re-read the prefix bytes so subclass forms key on the
+    prefix hardware would use.
     """
     mand, i = 0, insn.off
     while data[i] in cpu.PREFIXES:
-        if data[i] in (0x66, 0xF2, 0xF3):
+        if data[i] in (0xF2, 0xF3) or data[i] == 0x66 and not mand:
             mand = data[i]
         i += 1
     return mand

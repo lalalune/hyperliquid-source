@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Mandatory-prefix order, 66h push/call and m128 alignment (#115).
 
-The last of 66/F2/F3 is the mandatory SSE prefix: f2 66 0f 58 is addpd
-(not addsd), 66 f2 0f 58 is addsd, 66 f3 0f 74/28 is #UD.  The shared
-decoder keeps only wide16/rep booleans, so the subclass overrides in
-hash_signature_record_115 and hyperliquidity_ladder_115 must re-read
-the prefix order.  66 ff /6 pushes 2 bytes; 66 ff /2 is call r/m16.
+F2/F3 wins over 66 in either order: f2 66 0f 58 and 66 f2 0f 58 are both
+addsd, and 0f 74/28 with F3 is #UD with a 66 too.  The subclass overrides
+in hash_signature_record_115 and hyperliquidity_ladder_115 key on it.  66 ff /6 pushes 2 bytes; 66 ff /2 is call r/m16.
 Legacy SSE m128 sources must be 16-byte aligned.
 """
 import importlib.util
@@ -69,20 +67,20 @@ def ladder_machine(hexbytes):
 
 
 class HashMandatoryPrefix(unittest.TestCase):
-    def test_pcmpeqb_pand_pmovmskb_need_66_last(self):
-        # 66 0f 74 c1 pcmpeqb xmm0, xmm1 (control) and f3 66 form.
-        for code in ("660f74c1", "f3660f74c1"):
+    def test_pcmpeqb_pand_pmovmskb_need_66_alone(self):
+        # 66 0f 74 c1 pcmpeqb xmm0, xmm1 (control).
+        for code in ("660f74c1",):
             machine = hash_machine(code)
             machine.step()
             self.assertEqual(machine.xmm[0][:4], bytes([0xFF, 0xFF, 0, 0xFF]))
-        # 66 f3 0f 74 c1 / 66 f2 0f db c1 / 66 f3 0f d7 c1: the last
-        # mandatory prefix is F3/F2, so these are not the 66h forms.
-        for code in ("66f30f74c1", "66f20fdbc1", "66f30fd7c1"):
+        # 66 f3 0f 74 c1 / 66 f2 0f db c1 / 66 f3 0f d7 c1: F2/F3
+        # wins over 66 in either order, so these are not the 66h forms.
+        for code in ("66f30f74c1", "f3660f74c1", "66f20fdbc1", "f2660fdbc1", "66f30fd7c1"):
             machine = hash_machine(code)
             with self.assertRaises(HASH.cpu.ToolError):
                 machine.step()
-        # f2 66 0f db c1 pand and 66 0f d7 c1 pmovmskb controls.
-        machine = hash_machine("f2660fdbc1")
+        # 66 0f db c1 pand and 66 0f d7 c1 pmovmskb controls.
+        machine = hash_machine("660fdbc1")
         machine.step()
         self.assertEqual(machine.xmm[0][3], 3)
         machine = hash_machine("660fd7c1")
@@ -123,52 +121,56 @@ class HashMandatoryPrefix(unittest.TestCase):
 class LadderMandatoryPrefix(unittest.TestCase):
     def test_scalar_vs_packed_double(self):
         # 66 f2 0f 58 c1 addsd: low lane only, upper preserved.
-        machine = ladder_machine("66f20f58c1")
-        machine.step()
-        self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (4.0, 9.0))
-        # f2 66 0f 58 c1 is addpd, not modelled: refused, xmm intact.
-        machine = ladder_machine("f2660f58c1")
+        for code in ("66f20f58c1", "f2660f58c1"):
+            machine = ladder_machine(code)
+            machine.step()
+            self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (4.0, 9.0))
+        # 66 0f 58 c1 is addpd, not modelled: refused, xmm intact.
+        machine = ladder_machine("660f58c1")
         with self.assertRaises(LADDER.cpu.ToolError):
             machine.step()
         self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (1.5, 9.0))
-        # f2 66 0f 5c c1 subpd packs both lanes; 66 f2 subsd is scalar.
-        machine = ladder_machine("f2660f5cc1")
+        # 66 0f 5c c1 subpd packs both lanes; 66 f2 / f2 66 subsd is scalar.
+        machine = ladder_machine("660f5cc1")
         machine.step()
         self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (-1.0, 2.0))
-        machine = ladder_machine("66f20f5cc1")
-        machine.step()
-        self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (-1.0, 9.0))
+        for code in ("66f20f5cc1", "f2660f5cc1"):
+            machine = ladder_machine(code)
+            machine.step()
+            self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (-1.0, 9.0))
 
     def test_movsd_movapd_xorpd_ucomisd_cvttsd2si_prefixes(self):
-        # 66 f2 0f 10 c1 movsd merges low qword; f2 66 is movupd.
-        machine = ladder_machine("66f20f10c1")
-        machine.step()
-        self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (2.5, 9.0))
-        machine = ladder_machine("f2660f10c1")
+        # 66 f2 0f 10 c1 movsd merges low qword, f2 66 too; 66 alone is movupd.
+        for code in ("66f20f10c1", "f2660f10c1"):
+            machine = ladder_machine(code)
+            machine.step()
+            self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (2.5, 9.0))
+        machine = ladder_machine("660f10c1")
         with self.assertRaises(LADDER.cpu.ToolError):
             machine.step()
-        # 66 f3 0f 28 c1 / 66 f3 0f 57 c0 are #UD; f3 66 movapd and
+        # 0f 28 / 57 / 2e with F2/F3 are #UD in either order; 66 movapd,
         # 66 xorpd and bare xorps controls decode.
-        for code in ("66f30f28c1", "66f30f57c0", "66f20f2ec1"):
+        for code in ("66f30f28c1", "f3660f28c1", "66f30f57c0", "66f20f2ec1", "f2660f2ec1"):
             machine = ladder_machine(code)
             with self.assertRaises(LADDER.cpu.ToolError):
                 machine.step()
-        machine = ladder_machine("f3660f28c1")
+        machine = ladder_machine("660f28c1")
         machine.step()
         self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (2.5, 7.0))
         for code in ("660f57c0", "0f57c0"):
             machine = ladder_machine(code)
             machine.step()
             self.assertEqual(machine.xmm[0], bytes(16))
-        # f2 66 0f 2e c1 ucomisd: 1.5 < 2.5 sets CF only.
-        machine = ladder_machine("f2660f2ec1")
+        # 66 0f 2e c1 ucomisd: 1.5 < 2.5 sets CF only.
+        machine = ladder_machine("660f2ec1")
         machine.step()
         self.assertEqual(machine.flags, [True, False, False, False, False])
-        # 66 f2 48 0f 2c c1 cvttsd2si rax, xmm1; f2 66 48 is not it.
-        machine = ladder_machine("66f2480f2cc1")
-        machine.step()
-        self.assertEqual(machine.get(LADDER.cpu.RAX, 64), 2)
-        machine = ladder_machine("f266480f2cc1")
+        # 66 f2 48 0f 2c c1 cvttsd2si rax, xmm1, also f2 66 48; 66 48 is not it.
+        for code in ("66f2480f2cc1", "f266480f2cc1"):
+            machine = ladder_machine(code)
+            machine.step()
+            self.assertEqual(machine.get(LADDER.cpu.RAX, 64), 2)
+        machine = ladder_machine("66480f2cc1")
         with self.assertRaises(LADDER.cpu.ToolError):
             machine.step()
 
