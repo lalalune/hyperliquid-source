@@ -24,7 +24,7 @@ copying from twins is not the way forward. This packet rebuilds the harnesses be
 
 | | Records | Windows | Bytes | Filled link-field bytes |
 |---|---:|---:|---:|---:|
-| `.eh_frame` FDEs | 12,201 | 9,534 | 850,708 | 122,820 |
+| `.eh_frame` FDEs | 12,200 | 9,534 | 850,632 | 122,812 |
 | `.gcc_except_table` tables | 5,017 | 4,918 | 251,175 | 0 |
 | `.eh_frame_hdr` entries, wave 1 ([hdr/](hdr/)) | 6,483 | 5,010 | 51,864 | — |
 | `.eh_frame_hdr` entries, wave 2 ([hdr-w2/](hdr-w2/)) | 3,427 | 2,928 | 27,416 | — |
@@ -32,7 +32,7 @@ copying from twins is not the way forward. This packet rebuilds the harnesses be
 | `.eh_frame_hdr` entries, wave 4 ([hdr-w4/](hdr-w4/)) | 310 | 224 | 2,480 | — |
 | `.eh_frame_hdr` entries, wave 5 ([hdr-w5/](hdr-w5/)) | 225 | 209 | 1,800 | — |
 | `.eh_frame_hdr` entries, wave 6 ([hdr-w6/](hdr-w6/)) | 1,024 | 656 | 8,192 | — |
-| `.eh_frame_hdr` entries, wave 7 ([hdr-w7/](hdr-w7/)) | 268 | 219 | 2,144 | — |
+| `.eh_frame_hdr` entries, wave 7 ([hdr-w7/](hdr-w7/)) | 267 | 219 | 2,136 | — |
 
 Wave 1 came from 176 harness builds and wave 2 from 740 (all crates of the plan, default profile). Six wave 1 FDEs
 left again in wave 2 because another packet registered their bytes in the meantime. Their hdr entries stay in
@@ -70,7 +70,8 @@ those bytes. An import with an empty `W3_EXTRACT` re-checked every committed rec
 ones that overlapped another shard. Records of waves 1 to 6 that the new shards also hold were dropped too, so
 later records moved in `fde.bin`/`lsda.bin`. Against the previous main, wave 7 adds 19,656 B of
 `.eh_frame`, 7,344 B of `.gcc_except_table` and 2,144 B of `.eh_frame_hdr`
-(29,144 B net).
+(29,144 B net). After the merge, one wave 7 FDE (76 B) and its hdr entry (8 B) overlapped
+`elf-layout-data-w6`, which landed first. A second empty import left them out, which leaves wave 7 at 29,060 B net.
 
 [hdr.py](hdr.py) runs the w2 method
 ([RE-002-i11364-elf-layout-data-w2-eh-frame-hdr](../RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/README.md)) unchanged.
