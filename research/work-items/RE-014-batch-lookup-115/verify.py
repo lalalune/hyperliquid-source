@@ -60,9 +60,15 @@ def main():
     # MANIFEST
     manifest = {}
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
-        parts = line.split()
-        if len(parts) == 2:
-            manifest[parts[1]] = parts[0]
+        parts = line.rstrip("\n").split("  ", 1)
+        if len(parts) != 2 or parts[1] in manifest:
+            fail("manifest line malformed or duplicate: %r" % line)
+        manifest[parts[1]] = parts[0]
+    actual = {name for name in os.listdir(HERE)
+              if name != "MANIFEST.sha256"
+              and os.path.isfile(os.path.join(HERE, name))}
+    if set(manifest) != actual:
+        fail("manifest file set mismatch: %s" % sorted(set(manifest) ^ actual))
     for name, want in manifest.items():
         got = hashlib.sha256(open(os.path.join(HERE, name), "rb").read()).hexdigest()
         if got != want:
