@@ -19,7 +19,8 @@ use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
-    all_borrow_lend_reserve_states_json, annotation_opt_json, perp_categories_json, perp_concise_annotations_json,
+    all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
+    gossip_priority_auction_status_json, perp_categories_json, perp_concise_annotations_json,
     token_concise_annotations_json, validator_l1_votes_json,
 };
 
@@ -103,6 +104,12 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         InfoRequest::BorrowLendUserState { .. } => {
             BorrowLendUserStateSnapshot { health: Some(BorrowLendHealth::Healthy), ..Default::default() }.to_json()
         }
+        // `0x2a57250` -> `0x2f003b0`. Only VoteGlobalAction (`0x28cd7a0`, `0x538cd30`, `0x5397b50`)
+        // writes Exchange +0x38e0 / +0x4450. See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::GossipPriorityAuctionStatus => gossip_priority_auction_status_json(None),
+        // `0x2a37270` -> `0x2efbad0`. Only ValidatorL1VoteAction::ModifyAqav2 (`0x55c1110`,
+        // `0x55c1580`) inserts into Exchange +0x398. See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::Aqav2InterestHistory { .. } => aqav2_interest_history_json(None),
         _ => return None,
     })
 }

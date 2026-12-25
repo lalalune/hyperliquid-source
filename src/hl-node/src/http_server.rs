@@ -26,6 +26,7 @@ mod refused_writers;
 mod rpc_params;
 mod state_overrides;
 
+use std::collections::BTreeSet;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -52,7 +53,7 @@ use info_api::response::L4SnapshotOptions;
 use info_api::response::extended::{
     ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
     UserRoleReply, builtin_margin_table, delegations_json, exchange_status_json, extra_agents_json,
-    multisig_signers_json, perp_dex_limits_json, perp_dexs_json,
+    multisig_signers_json, perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
@@ -906,6 +907,15 @@ pub(crate) fn handle_info_request(
             perp_dexs_json(&deployed_dexs::rows(
                 eng.deployment().into_iter().flat_map(crate::perp_deploy::Deployment::hip3_dexes),
             ))
+        }
+        // Main Clearinghouse +0x3d0 (`assets_at_oi_cap`) is zeroed in `0x447edf0`
+        // and only replaced by VoteGlobalAction word 30 (`GlobalVote::l`, refused here).
+        // `0x2eed380 -> 0x2eec960 -> 0x44883f0 -> 0x2ef4640` emits `[]`.
+        // See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::PerpsAtOpenInterestCap { dex }
+            if dex.is_empty() && !eng.perps().markets.is_empty() =>
+        {
+            perps_at_open_interest_cap_json(&BTreeSet::new())
         }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
