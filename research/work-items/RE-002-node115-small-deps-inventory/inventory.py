@@ -68,16 +68,26 @@ def native(data, secs, entries, ws):
     comps = {}
     for w in inb:
         comps[w[4]] = comps.get(w[4], 0) + 1
+    refs = {}
+    for k in libs:
+        rows = [dict(start=hex(w[0]), end=hex(w[1])) for w in inb if LABEL_CRATE.get(w[6], w[6]) == k]
+        refs[k] = data_refs(data, secs, rows)
+    sent = json.loads(SENTINELS.read_text())["sentinels"]
+    for v in refs.values():
+        v["sentinels"] = {t: sent[t] for t in v["file_backed_uncovered"] if t in sent}
+        v["file_backed_uncovered"] = [t for t in v["file_backed_uncovered"] if t not in sent]
     outside = [dict(id=w[2], start=hex(w[0]), bytes=w[1] - w[0]) for w in ws
                if w[3] == "native-libraries" and not a <= w[0] < b]
     return dict(block=[hex(a), hex(b)], fde_starts=len(fde), fde_starts_without_window_start=[hex(x) for x in fde if x not in starts],
                 windows=len(inb), bytes=sum(w[1] - w[0] for w in inb), fde_less_windows=[dict(id=w[2], start=hex(w[0]), bytes=w[1] - w[0]) for w in inb if w[0] not in set(fde)],
                 dependencies=deps, components=comps, label_crates=libs, padding_gaps=len(gaps) - len(nonpad),
                 padding_bytes=sum(g1 - g0 for g0, g1 in gaps) - sum(r["bytes"] for r in nonpad),
-                non_padding_gaps=nonpad, native_windows_outside_block=outside)
+                non_padding_gaps=nonpad, native_windows_outside_block=outside, data_refs_by_label_crate=refs)
 
 
 LABEL_CRATE = {"BLST": "blst", "libbzip2": "bzip2-sys", "Zstandard": "zstd-sys"}
+DATA_OPEN = ("librocksdb-sys", "tikv-jemalloc-sys")
+SENTINELS = ROOT / "research/work-items/RE-002-node115-bzip2-data/records.json"
 FILE_DATA = (".rodata", ".data.rel.ro", ".data", ".tdata")
 
 
@@ -230,7 +240,16 @@ def compute():
 
 def verify():
     inv = compute()
-    assert json.loads(OUT.read_text()) == inv, "inventory.json is stale"
+    stored = json.loads(OUT.read_text())
+    sr, cr = stored["native_block"].pop("data_refs_by_label_crate"), inv["native_block"].pop("data_refs_by_label_crate")
+    assert stored == inv, "inventory.json is stale"
+    assert set(sr) == set(cr)
+    for k in cr:
+        if k in DATA_OPEN:
+            assert set(cr[k]["file_backed_uncovered"]) <= set(sr[k]["file_backed_uncovered"]), k
+        else:
+            assert cr[k] == sr[k], k
+    inv["native_block"]["data_refs_by_label_crate"] = cr
     cb, s2 = inv["compiler_builtins"], inv["socket2"]
     assert cb["registered"] == cb["count"] and not cb["tagged_outside_block"]
     assert cb["neighbour_before"]["dependency"] != "compiler-builtins" and cb["neighbour_after"]["dependency"] != "compiler-builtins"
@@ -241,6 +260,8 @@ def verify():
     n = inv["native_block"]
     assert not n["fde_starts_without_window_start"] and set(n["dependencies"]) == {"native-libraries"}
     assert all(r["explained_by"] for r in n["non_padding_gaps"])
+    for k, v in n["data_refs_by_label_crate"].items():
+        assert k in DATA_OPEN or not v["file_backed_uncovered"], k
     return inv
 
 
@@ -275,6 +296,9 @@ def main():
         " ".join("%s(%s,%d)" % (r["id"], r["start"], r["bytes"]) for r in n["fde_less_windows"])))
     for r in n["non_padding_gaps"]:
         print("  non-padding gap", r["start"], r["end"], r["bytes"], "explained by", r["explained_by"])
+    for k, v in n["data_refs_by_label_crate"].items():
+        print("  data refs %s:" % k, ", ".join("%s %d/%d" % (s, x["covered"], x["targets"]) for s, x in v["by_section"].items() if s in FILE_DATA),
+              "; file-backed uncovered %d%s; named sentinels %s" % (len(v["file_backed_uncovered"]), " (open)" if k in DATA_OPEN else "", " ".join(v["sentinels"]) or "none"))
     print("  native-libraries windows outside the block:", " ".join("%s(%s,%d)" % (r["id"], r["start"], r["bytes"]) for r in n["native_windows_outside_block"]))
     print("OK")
 
