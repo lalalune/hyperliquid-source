@@ -107,8 +107,8 @@ class Forms(unittest.TestCase):
         # cbw / cwde / cdq / cqo.
         for out in both(bytes.fromhex("b0806698c3"), {0: 0x1122334455667788}):
             self.assertEqual(out[0], 0x112233445566FF80)
-        for out in both(bytes.fromhex("98c3"), {0: 0x1122334480001234}):
-            self.assertEqual(out[0], 0xFFFF1234)
+        for out in both(bytes.fromhex("98c3"), {0: 0x1122334400008234}):
+            self.assertEqual(out[0], 0xFFFF8234)
         for out in both(bytes.fromhex("99c3"), {0: 0x80000000, 2: 0x1122334455667788}):
             self.assertEqual(out[2], 0xFFFFFFFF)
         for out in both(bytes.fromhex("4899c3"), {0: 0x8000000000000000}):

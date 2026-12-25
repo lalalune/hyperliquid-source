@@ -24,7 +24,7 @@ class MovzxR16Tests(unittest.TestCase):
     def test_movzx_r16_destination_width(self):
         # 66 0f b6 c8: movzx cx, al -- 16-bit destination, upper bits preserved
         ins = dec_poll([0x66, 0x0F, 0xB6, 0xC8])
-        self.assertEqual((ins.op, ins.size, ins.length), ("movzx8", 2, 4))
+        self.assertEqual((ins.op, ins.size, ins.length), ("movzx", 2, 4))
         self.assertEqual(dec_fmt([0x66, 0x0F, 0xB6, 0xC8]),
                          ("movzx", [("r", 1, 2), ("r", 0, 1)], 4))
         # 66 0f b7 c8: movzx cx, ax (fmt decoder also covers the word source)
@@ -48,9 +48,9 @@ class MovzxR16Tests(unittest.TestCase):
 
     def test_movzx_wider_controls_unchanged(self):
         ins = dec_poll([0x0F, 0xB6, 0xC8])  # movzx ecx, al
-        self.assertEqual((ins.op, ins.size, ins.length), ("movzx8", 4, 3))
+        self.assertEqual((ins.op, ins.size, ins.length), ("movzx", 4, 3))
         ins = dec_poll([0x48, 0x0F, 0xB6, 0xC8])  # movzx rcx, al
-        self.assertEqual((ins.op, ins.size, ins.length), ("movzx8", 8, 4))
+        self.assertEqual((ins.op, ins.size, ins.length), ("movzx", 8, 4))
         self.assertEqual(dec_fmt([0x0F, 0xB6, 0xC8]),
                          ("movzx", [("r", 1, 4), ("r", 0, 1)], 3))
         self.assertEqual(dec_fmt([0x48, 0x0F, 0xB7, 0xC8]),

@@ -30,7 +30,7 @@ class ShiftCfOfTests(unittest.TestCase):
         m.regs = [0] * 16
         m.regs[0] = value
         m.f = dict(zip("czsop", flags))
-        m.step(peer.Insn(0, 3, op, a=("r", 0), b=("i", count), width=width))
+        m.step(peer.Insn(0, 3, "shift", a=("r", 0), b=("i", count), width=width, cc=op))
         return m
 
     def run_tagged(self, value, bits, count, flags):
