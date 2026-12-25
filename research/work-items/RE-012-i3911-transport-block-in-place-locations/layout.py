@@ -19,7 +19,16 @@ def blank(text):
                 i += 1
             continue
         if text.startswith('/*', i):
-            j = text.index('*/', i) + 2
+            # Rust block comments nest.
+            depth, j = 1, i + 2
+            while depth:
+                opened, closed = text.find('/*', j), text.find('*/', j)
+                if closed < 0:
+                    raise ValueError('unterminated block comment')
+                if 0 <= opened < closed:
+                    depth, j = depth + 1, opened + 2
+                else:
+                    depth, j = depth - 1, closed + 2
             out[i:j] = ' ' * (j - i)
             i = j
             continue
