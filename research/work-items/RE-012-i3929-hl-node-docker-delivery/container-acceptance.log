@@ -1,11 +1,11 @@
 # RE-012-i3929-hl-node-docker-delivery acceptance run
-source_commit=3513d4f2a3a07cba00a72d22a546018a745a35dc
+source_commit=aa5012ade2b3eb9e4b30628a4f7d8d6b18d39840
 target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Docker version 29.7.0, build c1eba93
-image_1=sha256:b8aa1d6ec3c76374b3dc83006900ac4a06870326f974d13a49854e0840a307da
-image_2=sha256:78e3f1db9d85c3fc0fc5d194fd70d7a0a16b22ef158be4a0935099e82cffcddc
-binary_sha256_1=92318b11c4bd9348dc9b03e8c19583ffbf9551acd424b3ecf8fa23f6f753a40a
-binary_sha256_2=92318b11c4bd9348dc9b03e8c19583ffbf9551acd424b3ecf8fa23f6f753a40a
+image_1=sha256:48024425e3c6efeadb817c8ed1ce84ae178894a8608136375925bfd34ce35bc6
+image_2=sha256:36bf4990f739d5f6681c2eb762dcc6d1e1150377f76fa6f6b733d93836aa12ae
+binary_sha256_1=26711b026a75127d93e01664d76b85b0298e3be4b7fdd1a64f6174d1faca792d
+binary_sha256_2=26711b026a75127d93e01664d76b85b0298e3be4b7fdd1a64f6174d1faca792d
 notices_sha256_1=6457990e908d014bb12aeb09b2f99bb1c22cde0bda53fd74d3ffa1d3623c372c
 notices_sha256_2=6457990e908d014bb12aeb09b2f99bb1c22cde0bda53fd74d3ffa1d3623c372c
 Reproducible binary SHA-256 MATCH!
@@ -181,7 +181,6 @@ Connection: close
 
 {"status":"shutting_down"}
 Container exit code after /shutdown: 0
-gossip built-in roots=2
 hl-node 0.1.0 serving: bind=0.0.0.0:3001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
 hl-node 0.1.0 shutdown complete: height=0 abci_root=0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d
 === 4. Boot #2: restart from the volume ===
