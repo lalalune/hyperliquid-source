@@ -23,7 +23,12 @@ class Modify115(unittest.TestCase):
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         data = json.loads((PACKET / "compiled.json").read_text())
         blob = (PACKET / "bodies.bin").read_bytes()
-        windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
+        # The equal windows of RE-006-node115-book-modify-target replaced these rows and keep them as their prior_candidate.
+        windows = {}
+        for w in byte_progress.load_registry(REPO)["windows"]:
+            prior = w.get("prior_candidate") or {}
+            w = prior if prior.get("id") in IDS.values() else w
+            windows[w["id"]] = w
         self.assertEqual(sorted(r["start"] for r in data["records"]), sorted(IDS))
         for rec in data["records"]:
             off = text["offset"] + rec["start"] - text["address"]

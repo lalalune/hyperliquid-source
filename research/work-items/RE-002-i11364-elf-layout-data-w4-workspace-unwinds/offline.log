@@ -51,3 +51,18 @@ $ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-u
 3874 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
 $ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/hdr.py --check
 3205 committed entries verified against the node; files, shard and pins reproduce
+
+--- Wave 3 (2026-12-25, hl115-pr-2 Ubuntu 24.04 Python 3.12.3 -O -B, rustc 1.95.0) ---
+Extracted next batch of distinct Cargo [workspace] harnesses (skipping rsc* micro-harnesses).
+Cumulative registered counts:
+  .eh_frame:         3,485 FDEs, 2,850 windows, 248,868 B raw-equal (213,136 B compiled)
+  .gcc_except_table: 894 tables, 885 windows, 47,872 B raw-equal (216 unique)
+  .eh_frame_hdr:     3,485 entries, 2,879 windows, 27,880 B raw-equal
+  Total:             6,614 windows, 324,620 B raw-equal (0 overlaps)
+Checks:
+  Double-import determinism (register.py + hdr.py): PASS
+  register.py --check: PASS (4,379 records, 0 stale owners)
+  register.py --self-test: PASS (6/6 refused)
+  hdr.py --check: PASS (3,485 entries)
+  hdr.py --self-test: PASS (7/7 refused)
+  tests.test_elf_layout_data_w4_workspace_unwinds: PASS (4/4)

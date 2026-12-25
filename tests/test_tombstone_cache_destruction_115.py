@@ -552,3 +552,24 @@ def test_wbm_freemem_checks_0x00_subtracts_0x10():
 
 
 test_wbm_freemem_checks_0x00_subtracts_0x10()
+
+
+def test_rb_erase_deep_chains():
+    # Degenerate chains far deeper than the recursion limit
+    # erase in full, in right-first order; the recursive erase
+    # raised RecursionError part-way through such a chain even
+    # though validation (already iterative) accepted it.
+    depth = 5000
+    chain = None
+    for i in reversed(range(depth)):
+        chain = {"id": i, "left": None, "right": chain}
+    eq(m.rb_erase(chain, 0x30), list(reversed(range(depth))),
+       "rb-erase deep right chain")
+    chain = None
+    for i in range(depth):
+        chain = {"id": i, "left": chain, "right": None}
+    eq(m.rb_erase(chain, 0x60), list(reversed(range(depth))),
+       "rb-erase deep left chain")
+
+
+test_rb_erase_deep_chains()

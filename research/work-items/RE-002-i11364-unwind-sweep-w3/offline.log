@@ -1,0 +1,35 @@
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-w3/verify.py
+3200 windows rechecked against #115; 0 of them are in another ledger too by now
+{
+ "improved.equal": {
+  "windows": 31,
+  "fde_bytes": 2472,
+  "lsda_bytes": 1186,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 136,
+  "lsda_bytes": 64,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 3101,
+  "fde_bytes": 229876,
+  "lsda_bytes": 115745,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 66,
+  "fde_bytes": 4912,
+  "lsda_bytes": 2266,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior verdict invented: rejected
+control: equal window dropped: rejected
+control: duplicate row: rejected
+control: padding window claimed equal: rejected
+control: padding program changed: rejected

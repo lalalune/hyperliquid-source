@@ -125,8 +125,24 @@ def _check_string(field, seen_strings):
 
 
 def _check_list(head, seen, seen_strings):
-    node = head
-    while node is not None:
+    # Explicit stack instead of recursion on the child chain:
+    # a child chain a few hundred nodes deep died with
+    # RecursionError during validation, before any delete was
+    # modelled, while the host walk has no such depth bound.
+    # (node, expanded): an unexpanded node is validated and
+    # queues its string checks under its child chain, then
+    # moves to the next sibling, exactly as the recursive
+    # form ordered them.
+    stack = [(head, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node is None:
+            continue
+        if expanded:
+            _check_string(_field(node, "str_b"), seen_strings)
+            _check_string(_field(node, "str_a"), seen_strings)
+            stack.append((_field(node, "next"), False))
+            continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
@@ -134,10 +150,8 @@ def _check_list(head, seen, seen_strings):
         if type(_field(node, "label")) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(_field(node, "child"), seen, seen_strings)
-        _check_string(_field(node, "str_b"), seen_strings)
-        _check_string(_field(node, "str_a"), seen_strings)
-        node = _field(node, "next")
+        stack.append((node, True))
+        stack.append((_field(node, "child"), False))
 
 
 def _check_element(element, seen, seen_strings):
@@ -160,22 +174,36 @@ def _check_element(element, seen, seen_strings):
 
 
 def _destroy_list(head, deletes, seen):
-    node = head
-    while node is not None:
+    # Explicit stack instead of recursion on the child chain,
+    # for the same reason as _check_list: a deep child chain
+    # raised RecursionError part-way through the deletes.
+    # (node, expanded) keeps child subtree, strings, node,
+    # next sibling order at any depth.
+    stack = [(head, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node is None:
+            continue
+        if expanded:
+            size = _field(node, "str_b").delete_size()
+            if size is not None:
+                deletes.append(
+                    ("delete-string-B", _field(node, "label"), size))
+            size = _field(node, "str_a").delete_size()
+            if size is not None:
+                deletes.append(
+                    ("delete-string-A", _field(node, "label"), size))
+            deletes.append(
+                ("delete-node", _field(node, "label"), NODE_SIZE))
+            stack.append((_field(node, "next"), False))
+            continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
             raise ValueError("cyclic tree at node")
         seen.add(id(node))
-        _destroy_list(_field(node, "child"), deletes, seen)
-        size = _field(node, "str_b").delete_size()
-        if size is not None:
-            deletes.append(("delete-string-B", _field(node, "label"), size))
-        size = _field(node, "str_a").delete_size()
-        if size is not None:
-            deletes.append(("delete-string-A", _field(node, "label"), size))
-        deletes.append(("delete-node", _field(node, "label"), NODE_SIZE))
-        node = _field(node, "next")
+        stack.append((node, True))
+        stack.append((_field(node, "child"), False))
 
 
 def _destroy_element(element, deletes, seen):
