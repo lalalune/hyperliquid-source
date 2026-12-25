@@ -235,6 +235,16 @@ impl Exchange {
             .sz_decimals(asset)
             .map_err(OrderError::Metadata)?;
 
+        // In a halted market the order is lost (RE-010-i3919-perp-price-update).
+        let halted = &self
+            .dex_registry
+            .get(dex_registry::registry::Pdi(asset.pdi().0 as usize))
+            .map_err(|_| OrderError::InvalidLayout)?
+            .clearinghouse
+            .halted_perps;
+        if halted.contains(&asset) {
+            return Err(asset.rejection((1 << 63) | 23));
+        }
         // A reduce-only order must close part of the position; an
         // unspecified size takes the whole position.
         let position = self.perp_position(asset, &user)?;

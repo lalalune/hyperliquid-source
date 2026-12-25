@@ -38,6 +38,7 @@ pub struct PerpDexClearinghouse {
     /// Named DEX +0x4e0. The main price is AccountState::vaults.price.
     pub hip3_fee_price: Option<f64>,
     pub order_caps: crate::perp_caps::OrderCapState,
+    pub prices: crate::perp_prices::PerpPriceState,
 }
 
 /// Rust summary of rates distributed at the start of the current block.

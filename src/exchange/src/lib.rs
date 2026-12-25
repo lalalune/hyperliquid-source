@@ -55,6 +55,7 @@ pub mod perp_match_size;
 pub mod perp_modify;
 pub mod perp_order_ids;
 pub mod perp_pretrade;
+pub mod perp_prices;
 pub mod perp_reduce_queue;
 pub mod perp_remainder;
 pub mod perp_removal;

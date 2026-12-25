@@ -9,6 +9,7 @@ use exchange::{
     action_wire::user::orders::{Builder, BuilderShare},
     action_dispatch::{
         accounts::AccountState,
+        reference_oracle::MarkAverage,
         schedule_cancel::{collect_due, Entry, Moment, Tracker},
         vault::FeeRoutes,
     },
@@ -37,6 +38,7 @@ use exchange::{
     perp_modify::{ModifyTarget, PerpModifyError},
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
+    perp_prices::moment,
     perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
     perp_removal::PerpRemoval,
     perp_status::PerpOrderStatus,
@@ -94,6 +96,8 @@ const BEGIN_VECTORS: &str = include_str!("data/begin_block_active_115.tsv");
 /// Trades with linked orders, from
 /// `research/work-items/RE-010-i3919-linked-trades/verify.py`.
 const LINK_VECTORS: &str = include_str!("data/linked_trades_115.tsv");
+/// Whole price updates 0x54cfa90, from RE-010-i3919-perp-price-update.
+const PRICE_VECTORS: &str = include_str!("data/perp_prices_115.tsv");
 /// Orders with a parent, a peer or children, a copy of
 /// `research/work-items/RE-006-i3915-linked-orders/vectors.tsv`.
 const LINKED_VECTORS: &str = include_str!("data/linked_orders_115.tsv");
@@ -644,6 +648,30 @@ impl Replay {
                 self.set_clock(ExchangeTime::from_words([int(1) as u32, seconds, nanos]).unwrap());
                 return vec![];
             }
+            "prices" => return self.prices(&f[1..]),
+            // World inputs: the third price with its second, and the second of the first price.
+            "external" => {
+                let time = ExchangeTime::from_words([self.context.now.words()[0], int(2) as u32, 0]).unwrap();
+                self.house().match_bands.get_mut(&ASSET).unwrap().timed_price = Some((Px(int(1)), time));
+                return vec![];
+            }
+            "halted" => {
+                self.house().halted_perps.insert(PerpAsset(int(1)));
+                return vec![];
+            }
+            "written" => {
+                let time = [self.context.now.words()[0], int(1) as u32, 0];
+                self.house().prices.slots.entry(ASSET).or_default()[0].1 = time;
+                return vec![];
+            }
+            // The premium average with a window of 120 seconds: its two sums and sample count.
+            "premium" => {
+                let sum = |i: usize| f64::from_bits(u64::from_str_radix(f[i], 16).unwrap());
+                let last = moment(ExchangeTime::from_words([self.context.now.words()[0], int(4) as u32, 0]).unwrap());
+                let row = MarkAverage { numerator: sum(1), denominator: sum(2), samples: int(3), last, ..Default::default() };
+                self.house().prices.premiums.insert(0, row);
+                return vec![];
+            }
             "cancel" => self.cancel(user(f[1]), int(2)),
             "activate" => self.activate(user(f[1]), int(2)),
             "trail" => self.trail(user(f[1]), &f[2..]),
@@ -1092,18 +1120,29 @@ impl Replay {
     }
 
     fn activate(&mut self, who: Address, oid: u64) -> Vec<String> {
-        self.context.user = who;
+        Self::activate_in(&mut self.ex, &mut self.context, &mut self.accounts, self.priority_alo, who, oid)
+    }
+
+    fn activate_in(
+        ex: &mut Exchange,
+        context: &mut OrderContext,
+        accounts: &mut AccountState,
+        priority_alo: bool,
+        who: Address,
+        oid: u64,
+    ) -> Vec<String> {
+        context.user = who;
         let inputs = PerpPretrade {
-            context: &self.context,
-            priority_alo: self.priority_alo,
+            context,
+            priority_alo,
             risk_flag: false,
         };
         let execution = PerpExecutionContext {
-            accounts: &mut self.accounts,
+            accounts,
             mode: 0,
             maker_builders: &Default::default(),
         };
-        let result = self.ex.activate_perp_stored(
+        let result = ex.activate_perp_stored(
             ASSET,
             who,
             oid,
@@ -1158,6 +1197,58 @@ impl Replay {
             }
             Err(e) => vec![format!("rust error {e:?}")],
         }
+    }
+
+    /// `prices <second> <spot> <mark> <external>`: the price update of the DEX. The fills of all
+    /// activations are published after the last one, with the new mark price.
+    fn prices(&mut self, f: &[&str]) -> Vec<String> {
+        let [date, ..] = self.context.now.words();
+        self.set_clock(ExchangeTime::from_words([date, f[0].parse().unwrap(), 0]).unwrap());
+        let row = |text: &str| -> Vec<(u64, u64)> { text.parse().ok().map(|px| (0, px)).into_iter().collect() };
+        let lists = [row(f[1]), row(f[2]), row(f[3])];
+        let lists = [&lists[0][..], &lists[1][..], &lists[2][..]];
+        let Self { ex, context, accounts, priority_alo, .. } = self;
+        let (mut out, mut fills) = (vec!["reply prices 0x1a2".to_owned()], 0);
+        ex.update_perp_prices::<OrderError>(registry::Pdi(0), lists, context.now, |ex, asset, who, oid| {
+            assert_eq!(asset, ASSET);
+            let lines = Self::activate_in(ex, context, accounts, *priority_alo, who, oid);
+            let result: Vec<_> = lines[0].split(' ').skip(2).collect();
+            let result = match result[0] {
+                "ok" => format!("ok {}", result[2]),
+                "price" => result[..3].join(" "),
+                _ => result.join(" "),
+            };
+            out.push(format!("activated {} {oid} {result}", name(&who)));
+            fills += lines.iter().filter(|l| l.starts_with("fill ")).count();
+            out.extend(lines.into_iter().skip(1));
+            Ok(())
+        })
+        .unwrap();
+        let mark = self.house().oracle_prices[0];
+        for fill in 0..fills {
+            out.push(format!("event fill {fill}"));
+            out.extend([0, 1].map(|side| format!("event side {fill} {side} {mark}")));
+        }
+        out.extend(self.state());
+        let house = self.house();
+        let external = house.match_bands[&ASSET].timed_price.unwrap().0 .0;
+        let px = [house.order_caps.reference_prices[&ASSET], mark as u64, external];
+        let words = |[a, b, c]: [u32; 3]| format!("{a}/{b}/{c}");
+        for (k, (px, slot)) in px.iter().zip(&house.prices.slots[&ASSET]).enumerate() {
+            out.push(format!("px {k} {px} {}", words(slot.1)));
+        }
+        for (name, rows) in [("premium", &house.prices.premiums), ("average", &house.prices.averages)] {
+            for (key, row) in rows {
+                let [a, b, c] = [row.numerator, row.denominator, row.window].map(f64::to_bits);
+                let time = row.last.map_or("-".into(), |at| {
+                    let (day, seconds, nanos) = at.parts();
+                    let date = exchange::l1_shared::daycount_date::node115_date_from_ce_days(day);
+                    words([date, seconds, nanos])
+                });
+                out.push(format!("{name} {key} {a:016x} {b:016x} {c:016x} {} {time}", row.samples));
+            }
+        }
+        out
     }
 
     fn describe(
@@ -1639,7 +1730,7 @@ fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>
             rust.iter_mut().for_each(count_children);
         }
         // The begin-block vectors have no lines for the operations before the block.
-        if target.is_empty() && rust.first().is_some_and(|l| l.starts_with("reply ok") || l == "reply modify 0x1a2") {
+        if target.is_empty() && rust.first().is_some_and(|l| l.starts_with("reply ok") || l.starts_with("reply trail ok") || l == "reply modify 0x1a2") {
             continue;
         }
         operations += 1;
@@ -2177,5 +2268,35 @@ fn edited_linked_vectors_are_detected() {
         assert_ne!(edited[row], LINKED_VECTORS.lines().nth(row).unwrap(), "{from}");
         let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
         assert_eq!(failed.len(), 1, "{from}: {failed:?}");
+    }
+}
+
+#[test]
+fn price_updates_activate_orders_as_the_target_does() {
+    let (operations, failed) = run_vectors(PRICE_VECTORS, "", true);
+    assert_eq!(operations, 207 + 3 * 45 + 6);
+    assert!(failed.is_empty(), "{} of {operations} operations differ\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_price_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 7] = [
+        // Inputs: a price given to the update, and the time of the last oracle price.
+        ("> prices 26 50000 51100 -", "51100", "51000"),
+        ("> prices 26 - 50000 -", "26", "25"),
+        // Outputs: a price, both averages, the result of an activation and its mark price.
+        ("px 1 48250 ", "48250", "48251"),
+        ("premium 0 3fb503792d5564c7", "64c7", "64c8"),
+        ("average 0 4014000000000000", "4014", "4015"),
+        ("activated A 112 error 23", "23", "5"),
+        ("event side 2 1 49000", "49000", "50000"),
+    ];
+    for (line, from, to) in edits {
+        let row = PRICE_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edit = |(i, l): (usize, &str)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() };
+        let edited: Vec<String> = PRICE_VECTORS.lines().enumerate().map(edit).collect();
+        assert_ne!(edited[row], PRICE_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert!(!failed.is_empty(), "{line}");
     }
 }
