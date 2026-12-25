@@ -566,15 +566,25 @@ class Machine:
             return
         if 0x50 <= key <= 0x57:
             reg = (key & 7) | ((rex & 1) << 3)
-            sp = self.get(RSP, 64) - 8
+            size = 2 if insn.wide16 and not rex & 8 else 8
+            sp = self.get(RSP, 64) - size
             self.set_reg(RSP, sp)
-            self.spill(sp, reg, 8)
+            self.spill(sp, reg, size)
             return
         if 0x58 <= key <= 0x5f:
             reg = (key & 7) | ((rex & 1) << 3)
+            size = 2 if insn.wide16 and not rex & 8 else 8
             sp = self.get(RSP, 64)
-            self.reload(reg, sp, 8)
-            self.set_reg(RSP, sp + 8)
+            if size == 2:
+                value = self.load(sp, 2)
+                if value is None:
+                    self.known[reg] &= ~0xFFFF & U64
+                else:
+                    self.regs[reg] = (self.regs[reg] & ~0xFFFF & U64) | value
+                    self.known[reg] |= 0xFFFF
+            else:
+                self.reload(reg, sp, 8)
+            self.set_reg(RSP, sp + size)
             return
         if key in (0x89, 0x8b, 0x88, 0x8a):
             width = bits if key in (0x89, 0x8b) else 8
