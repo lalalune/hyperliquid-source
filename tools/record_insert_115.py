@@ -583,7 +583,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # length comes from *(*(owner+0x10)+0x28) (0x5f09b77,
     # 0x5f09b7d), the same qword 0x5f0ea9e..0x5f0eaa6 subtracts
     # for pair2 below: one field, "cap_offset".
-    if not _is_null_pointer(protection):
+    if protection is not None:
         ok, message = validate_key(
             bytes(keybuf[:total - width]), owner.get("cap_offset", 0),
             protection, hash64)

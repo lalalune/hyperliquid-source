@@ -796,17 +796,27 @@ def main():
         _ow["filter78_obj"] = _np
         _ow["filter_state"] = _np
         _ow["filter_obj"] = _np
-        _args = insert_args(flag=1, context=_np)
-        _args["protection"] = _np
+        _args = insert_args(flag=1, context=None)
+        _args["protection"] = None
         _args["counters"] = _np
         _res = model.record_insert(_ow, bytearray(16), **_args)
         check(_res[0] == "ok" and "counters" not in _res[2] and "bloom" not in _res[2],
               "record_insert treats zero qword ptrs %#x as null (flag=1)" % _np)
-        _args0 = insert_args(flag=0, context=_np)
-        _args0["protection"] = _np
+        _args0 = insert_args(flag=0, context=None)
+        _args0["protection"] = None
         _res0 = model.record_insert(_ow, bytearray(16), **_args0)
         check(_res0[0] == "ok" and "bloom" not in _res0[2],
               "record_insert treats zero qword ptrs %#x as null (flag=0)" % _np)
+    # Protection value 0 is a valid integer hash (not a null pointer) and must still validate.
+    _ow_p = model.fresh_owner()
+    _ow_p["products"][0xA50] = canonical_product()
+    _args_p = insert_args(flag=0, context=None)
+    _args_p["protection"] = 0
+    _args_p["direct"] = 0
+    _args_p["hash64"] = lambda data, length, seed: 0
+    _res_p = model.record_insert(_ow_p, bytearray(16), **_args_p)
+    check(_res_p[0] == "ok" and "validate_ok" in _res_p[2],
+          "record_insert keeps protection=0 as a valid non-null hash value")
 
     print("ALL %d CHECKS PASSED" % CHECKS[0])
 
