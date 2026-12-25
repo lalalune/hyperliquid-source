@@ -6,7 +6,7 @@ use std::hint::black_box;
 #[repr(C)] pub struct SpotMeta { pub universe: Vec<SpotInfo>, pub tokens: Vec<TokenInfo> }
 pub type Users = indexmap::IndexMap<User, UserRow>;
 #[repr(C)]
-pub struct State<const P: usize> { _p0: [u64; 16], pub ledger: SpotLedger, pub spot_meta: SpotMeta, _p1: [u8; 0x7b8 - 0xc0], pub policy: Policy, pub allow_portfolio: u8, _p2: [u8; P], pub users: Users, _p3: [u8; 0xb9a - 0x968 - std::mem::size_of::<Users>()], pub mode: Mode, _p4: [u8; 0x37d9 - 0xb9b], pub evm_open: bool, _p5: [u8; 0x42ac - 0x37da], pub halted: bool }
+pub struct State<const P: usize> { _p0: [u64; 16], pub ledger: SpotLedger, pub spot_meta: SpotMeta, _p1: [u8; 0x7b8 - 0xc0], pub policy: Policy, pub allow_portfolio: bool, _p2: [u8; P], pub users: Users, _p3: [u8; 0xb9a - 0x968 - std::mem::size_of::<Users>()], pub mode: Mode, _p4: [u8; 0x37d9 - 0xb9b], pub evm_open: bool, _p5: [u8; 0x42ac - 0x37da], pub halted: bool }
 pub type ShortState = State<{ 0x968 - 0x7ba }>;
 pub type LongState = State<{ 0x14d8 - 0x7ba }>;
 const _: [(); 0x968] = [(); std::mem::offset_of!(ShortState, users)];
@@ -58,6 +58,8 @@ out! {
 }
 #[inline(never)] pub fn spec_guard(spec: Spec) -> R<Spec> { if spec.name.len() > 6 { return Err(L1Error::Text(spec.name)); } Ok(spec) }
 #[inline(never)] pub fn user_row<'a>(users: &'a Users, user: &User) -> Option<&'a UserRow> { users.get(user) }
+/// The row of an account or the shared empty row; one of the three copies of the handler calls it, the others contain it.
+#[cfg_attr(feature = "lookup-call", inline(never))]
 pub fn user_state<'a, const P: usize>(state: &'a State<P>, user: &User) -> &'a UserRow { user_row(&state.users, user).unwrap_or(&EMPTY) }
 pub fn is_last(mode: &Mode) -> bool { *mode == Mode::D }
 pub fn wire(n: usize) -> R<usize> { if n < usize::MAX / 20 { Ok(n) } else { Err(L1Error::OutOfRange(n)) } }

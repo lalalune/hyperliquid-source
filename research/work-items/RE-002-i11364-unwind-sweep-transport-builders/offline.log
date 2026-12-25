@@ -1,5 +1,5 @@
 $ python3 -B verify.py
-17 windows rechecked against #115 (0 no longer registered transport)
+21 windows rechecked against #115 (0 no longer registered transport)
 {
  "improved.equal": {
   "windows": 2,
@@ -8,9 +8,9 @@ $ python3 -B verify.py
   "under_8_literal_bytes": 0
  },
  "open.equal": {
-  "windows": 13,
-  "fde_bytes": 928,
-  "lsda_bytes": 345,
+  "windows": 17,
+  "fde_bytes": 1264,
+  "lsda_bytes": 453,
   "under_8_literal_bytes": 0
  },
  "open.padding": {
@@ -20,7 +20,7 @@ $ python3 -B verify.py
   "under_8_literal_bytes": 0
  }
 }
-10 windows are node code, 7 dependency code
+14 windows are node code, 7 dependency code
 control: equal record digest altered: rejected
 control: equal window relabelled padding: rejected
 control: prior already equal: rejected
@@ -28,11 +28,11 @@ control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
 $ python3 -B verify.py --coverage
-node code 244 windows
-  before: equal 227, padding 2, none 15
-  after: equal 236, padding 1, none 7
-  open: 0x232b860 0x2d4e520 0x476f4a0 0x476f710 0x476f920 0x476fb90 0x4785a10 0x58238a0
+node code 245 windows
+  before: equal 235, padding 0, none 10
+  after: equal 242, padding 0, none 3
+  open: 0x476fb90 0x477dea0 0x4784130
 dependency code 306 windows
-  before: equal 281, padding 0, none 25
-  after: equal 287, padding 1, none 18
-  open: 0x26aa030 0x26b0c40 0x2a03490 0x2ab0370 0x2ce0de0 0x47649a0 0x4776de0 0x477c6b0 0x477cb30 0x477d970 0x4782260 0x4ef9b70 0x50edbc0 0x57d8f30 0x5954270 0x5a45960 0x5b26b00 0x5b6e420 0x5b98500
+  before: equal 284, padding 0, none 22
+  after: equal 288, padding 1, none 17
+  open: 0x26aa030 0x26b0c40 0x2a03490 0x2ab0370 0x2ce0de0 0x47649a0 0x4776de0 0x477c6b0 0x477cb30 0x477d970 0x4782260 0x4ef9b70 0x50edbc0 0x57d8f30 0x5954270 0x5a45960 0x5b26b00 0x5b6e420
