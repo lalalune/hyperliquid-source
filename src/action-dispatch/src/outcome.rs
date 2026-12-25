@@ -12,10 +12,12 @@ use action_wire::Address;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod making;
 mod registration;
 mod user;
 mod venue;
 mod vote;
+pub use making::{token_address, Alert, Exchange, NewToken, OutcomeEvent};
 pub use registration::Registry;
 pub use user::{Leg, UserOutcome};
 pub use vote::VoteStep;
@@ -50,6 +52,10 @@ pub struct Outcome {
     pub sides: [Vec<u8>; 2],
     /// Token indices at +0x18 and +0x38 in the outcome row.
     pub tokens: [usize; 2],
+    /// The bits of the double at +0x70. A new outcome of a question has that
+    /// of the fallback, other new ones zero.
+    #[serde(default)]
+    pub fee_scale: u64,
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

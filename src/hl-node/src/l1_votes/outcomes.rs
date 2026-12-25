@@ -186,6 +186,7 @@ impl Outcomes {
             description: b"text".into(),
             sides: [b"Yes".into(), b"No".into()],
             tokens: [117, 118],
+            fee_scale: 123,
         };
         let question = Question { name: b"q".into(), description: b"d".into(), fallback: 119, remaining: [120, 121].into() };
         let template = |id: &str, role| TemplateKey {

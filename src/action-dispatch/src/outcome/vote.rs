@@ -30,8 +30,8 @@ const TEMPLATE_LIMIT: usize = 10_000;
 pub enum VoteStep {
     Applied,
     /// The checks before the registration of new tokens passed (0x2c60f60,
-    /// 0x2c5fa80 and 0x2c607e0). Its own ones are
-    /// [`State::check_registration`], and the rest is not part of this model.
+    /// 0x2c5fa80 and 0x2c607e0). [`State::register`] has the others and the
+    /// registration.
     Register,
     /// A settlement, a template instance or the sub-deployers of a venue.
     NotModelled,
