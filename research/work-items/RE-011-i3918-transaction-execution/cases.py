@@ -303,6 +303,49 @@ def intrinsic(t):
     return gas + (32_000 + (len(data) + 31) // 32 * 2 if t["to"] is None else 0)
 
 
+def modexp():
+    """Calls of address 5: written inputs, then lengths and numbers from a fixed seed."""
+    r, out = random.Random(5), []
+    word = lambda v: v.to_bytes(32, "big")  # noqa: E731
+    prime = 2**256 - 2**32 - 977
+
+    def add(name, base, exp, mod, lengths=None, cut=None, gas=200_000):
+        sizes = [len(x) for x in (base, exp, mod)] if lengths is None else lengths
+        data = b"".join(map(word, sizes)) + base + exp + mod
+        out.append(case("modexp-" + name, [tx((5).to_bytes(20, "big"), data[:cut], gas=gas)]))
+    n = lambda v, size: v.to_bytes(size, "big")  # noqa: E731
+    add("small", b"\3", b"\5", b"\7")
+    add("even", b"\3", b"\5", b"\x08")
+    add("mod-zero", b"\3", b"\5", b"\0")
+    add("mod-one", b"\3", b"\5", b"\1")
+    add("exp-zero", b"\3", b"\0", b"\7")
+    add("zero-to-zero", b"\0", b"\0", b"\7")
+    add("no-base", b"", b"\5", b"\7")
+    add("no-exp", b"\3", b"", b"\7")
+    add("no-mod", b"\3", b"\5", b"")
+    add("no-lengths", b"", b"", b"", cut=0)
+    add("cut-lengths", b"\3", b"\5", b"\7", cut=95)
+    add("cut-data", n(3, 32), n(5, 32), n(7, 32), cut=150)
+    add("fermat", n(3, 32), n(prime - 1, 32), n(prime, 32))
+    add("inverse", n(3, 32), n(prime - 2, 32), n(prime, 32))
+    add("power-of-two", n(7, 32), n(2**255 + 1, 32), n(2**255, 32))
+    add("padded", n(3, 64), n(5, 64), n(7, 64))
+    add("wide", n(2**1000 + 7, 128), b"\1\0\1", n(2**1023 + 2**65, 128))
+    add("wide-odd", n(2**1000 + 7, 128), b"\1\0\1", n(2**1023 + 1, 128))
+    add("long-exp", b"\3", b"\1" + bytes(39), b"\x65")
+    add("long-exp-zero-head", b"\3", bytes(33) + b"\5", b"\x65")
+    add("least-gas", b"\3", b"\5", b"\7", gas=21_668)
+    add("gas-short", b"\3", b"\5", b"\7", gas=21_667)
+    for i, lengths in enumerate(((2**64, 1, 1), (1, 2**64, 1), (1, 1, 2**64), (2**256 - 1, 0, 0), (0, 2**256 - 1, 0), (0, 0, 2**255),
+                                 (1025, 1, 1), (0, 1025, 0), (0, 2**63, 0), (2**32, 0, 1))):
+        add("lengths-%d" % i, b"\3", b"\5", b"\7", lengths=lengths)
+    for i in range(40):
+        sizes = [r.choice([0, 1, 8, 9, 31, 32, 33, 40, 64, 72]), r.choice([0, 1, 2, 3, 8, 32, 34]), r.choice([1, 7, 8, 24, 32, 33, 64, 72])]
+        base, exp, mod = (r.randbytes(s) for s in sizes)
+        add("drawn-%d" % i, base, exp, (mod[:-1] + bytes([mod[-1] & 0xFE])) if i % 3 == 0 else mod, gas=2_000_000)
+    return out
+
+
 def opcodes():
     """Every opcode byte five ways: empty stack with 0 to 3 gas, empty stack, 17 words, 17 words with too little gas, and
     17 words inside STATICCALL."""
