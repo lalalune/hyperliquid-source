@@ -679,6 +679,8 @@ pub(crate) fn handle_info_request(
             UserRole::Agent { user } => UserRoleReply::Agent { user },
             UserRole::Vault => UserRoleReply::Vault,
             UserRole::SubAccount { master } => UserRoleReply::SubAccount { master },
+            UserRole::User => UserRoleReply::User,
+            UserRole::Missing => UserRoleReply::Missing,
         };
         return (200, "OK", reply.to_json());
     }

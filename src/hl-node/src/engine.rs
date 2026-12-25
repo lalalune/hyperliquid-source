@@ -81,7 +81,7 @@ use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::{DelegationState, StakingChain};
 use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
-use node115_staking::validator_lifecycle::ValidatorLifecycleState;
+use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorLifecycleState};
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
@@ -123,10 +123,13 @@ pub use evm_l1_effects::{
 };
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
+#[derive(Debug, PartialEq)]
 pub(crate) enum UserRole {
     Agent { user: [u8; 20] },
     Vault,
     SubAccount { master: [u8; 20] },
+    User,
+    Missing,
 }
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
@@ -1240,8 +1243,8 @@ impl NodeEngine {
     }
 
     /// Lookup order at 0x2b7cdb0. A vault match checks only its address.
-    /// None means that distinguishing user from missing still needs the
-    /// account map at +0x14d8, which this engine does not store.
+    /// The table of users at +0x14d8 comes last. See RE-012-i11361-user-table-role.
+    /// None if this engine cannot tell whether #115 has a row for the address.
     pub(crate) fn user_role(&self, address: &[u8; 20]) -> Option<UserRole> {
         if let Some(user) = self.agent_owner(address) {
             return Some(UserRole::Agent { user });
@@ -1249,7 +1252,37 @@ impl NodeEngine {
         if self.ledgers.vaults.get(address).is_some() {
             return Some(UserRole::Vault);
         }
-        self.ledgers.sub_accounts.owner(address).map(|master| UserRole::SubAccount { master })
+        if let Some(master) = self.ledgers.sub_accounts.owner(address) {
+            return Some(UserRole::SubAccount { master });
+        }
+        // The mark of an unpaid account is a byte of its row.
+        if self.ledgers.l1_validators.unpaid.contains(address) {
+            return Some(UserRole::User);
+        }
+        match self.ledgers.coverage.has_row(&self.ledgers.claims, &self.ledgers.replay, address)? {
+            true => Some(UserRole::User),
+            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address)).then_some(UserRole::Missing),
+        }
+    }
+
+    /// Whether this node knows `address` from something that it can have got without a recorded row: a
+    /// genesis payout, a fee share, stake, the work of a validator, or a credit from the EVM.
+    fn is_mentioned(&self, address: &[u8; 20]) -> bool {
+        let Ledgers { perps, spot, validators, .. } = &self.ledgers;
+        let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
+        perps.balances.contains_key(address)
+            || spot.user_states.contains_key(address)
+            || perps.leverages.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
+            || perps.reserved_margin(address) != 0
+            || self.delegator_wei(address) != [0; 4]
+            || self.ledgers.l1_validators.mentions(address)
+            || validators.validators.iter().any(signs)
+            || self.ledgers.collected_builder_fees.contains_key(address)
+            || self.ledgers.evm.account(address).is_some()
+            || *address == [0x22; 20]
+            || *address == [0xff; 20]
+            || crate::usd::is_token_system(address)
+            || crate::usd::exempt(address)
     }
 
     pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {

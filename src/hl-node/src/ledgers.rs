@@ -642,7 +642,9 @@ impl Ledgers {
         // No file at all is the state before the first block, which counts every move.
         let rewards = staking_rewards::encode(&self.rewards);
         if !sections.iter().chain([&outcomes, &rewards]).all(zeros) {
-            sections.extend([self.coverage.encode(), outcomes, rewards]);
+            // Whether rows are recorded has two bytes, so that a file cut by one is refused.
+            let rows = u16::from(self.coverage.rows).to_le_bytes().into();
+            sections.extend([self.coverage.encode(), outcomes, rewards, rows]);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -885,6 +887,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.rewards = staking_rewards::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.coverage.rows = take::<u16>(input)? == 1;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1186,7 +1191,14 @@ mod tests {
 
     /// The state before rewards of stakers were stored.
     fn without_rewards() -> Ledgers {
-        Ledgers { rewards: RewardCycle::default(), ..full() }
+        Ledgers { rewards: RewardCycle::default(), ..without_rows() }
+    }
+
+    /// The state before moves of 0 cents were recorded.
+    fn without_rows() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.coverage.rows = false;
+        ledgers
     }
 
     /// The state before votes of the L1 were stored.
@@ -1479,6 +1491,7 @@ mod tests {
             without_coverage(),
             without_outcomes(),
             without_rewards(),
+            without_rows(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

@@ -92,6 +92,20 @@ fn moment((packed_date, (seconds, nanos)): MomentRow) -> Moment {
 }
 
 impl L1Validators {
+    /// Whether `address` is or was a validator, a signer or a delegator of a snapshot, or votes on deposits.
+    pub(crate) fn mentions(&self, address: &Address) -> bool {
+        let named = |members: &Members<Profile>| {
+            members.values().any(|member| {
+                let Profile { cold, stakes } = &member.other;
+                member.signer == *address || cold == address || stakes.contains_key(address)
+            })
+        };
+        self.members.contains(address)
+            || self.store.as_ref().is_some_and(|store| {
+                named(&store.active) || store.history.values().any(|snapshot| named(&snapshot.members))
+            })
+    }
+
     /// All zero bytes for the default.
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = Vec::new();

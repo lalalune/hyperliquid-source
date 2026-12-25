@@ -1,0 +1,23 @@
+function	call	whose row	hl-node
+0x22ec9b0	0x22ecf0d	the account charged for an action	stored: the row of `replay.usage`
+0x22ec9b0	0x22ed0ba	the account charged for an action	stored: the row of `replay.usage`
+0x23f6680	0x23f673a	the owner of a resting order (count +0x20)	not recorded: such a user was charged for the order, or has a balance and stays open
+0x23f6a30	0x23f6aea	the owner of a resting order (count +0x20)	not recorded: such a user was charged for the order, or has a balance and stays open
+0x23fcb20	0x23fcbd2	the owner of a resting order (count +0x20)	not recorded: such a user was charged for the order, or has a balance and stays open
+0x27048a0	0x2704cd1	the account charged for an action	stored: the row of `replay.usage`
+0x285c7e0	0x285d0bd	a new sub-account	answers `subAccount` before the table is read
+0x2a82ea0	0x2a8371f	the payer of a debit (+0x18)	not recorded: a payer has a balance row and stays open, or was charged
+0x2a83960	0x2a83a4a	the payer of a debit (+0x18)	not recorded: a payer has a balance row and stays open, or was charged
+0x2a8a8e0	0x2a8a99a	the user of an accrual (+0x10), also of 0	stored: `claims.values`, from now on for 0 cents too
+0x2a8cbc0	0x2a8cc55	the sender of usdSend and withdraw3, an address of a global vote	stored for the sends: signer and move; a block with that vote choice is refused
+0x2bb33a0	0x2bb3616	the account charged for an action	stored: the row of `replay.usage`
+0x2bfbe20	0x2bfc223	the sender of a spot send with a fee, or the marked receiver (+0x3e)	stored: signer, move or `unpaid`
+0x2bfbe20	0x2bfc27a	the sender of a spot send with a fee, or the marked receiver (+0x3e)	stored: signer, move or `unpaid`
+0x2bfbe20	0x2bfc442	the sender of a spot send with a fee, or the marked receiver (+0x3e)	stored: signer, move or `unpaid`
+0x2c00e90	0x2c01127	the receiver of a bridge deposit (+0x3e)	stored: move and `unpaid`
+0x2c01920	0x2c01dfb	the user of a spot send (+0x3e)	stored: signer or move
+0x2c52480	0x2c52ae1	a user of a token's genesis	not recorded: such a user has a spot row and stays open
+0x2c552f0	0x2c55644	a user of a global vote choice (0x28ce56c)	a block with that vote choice is refused
+0x2c552f0	0x2c557a1	a user of a global vote choice (0x28ce56c)	a block with that vote choice is refused
+0x2c69220	0x2c695af	the account charged for an action	stored: the row of `replay.usage`
+0x2c767d0	0x2c77301	the user whose abstraction is set (+0x3c)	stored: signer

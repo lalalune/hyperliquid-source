@@ -230,6 +230,11 @@ impl ReplayLedger {
     pub(crate) fn charged(&self, user: &Address) -> u64 {
         self.usage.get(user).map_or(0, |usage| usage.weight)
     }
+
+    /// An admitted or expired action of `user` was charged.
+    pub(crate) fn has_usage(&self, user: &Address) -> bool {
+        self.usage.contains_key(user)
+    }
 }
 
 /// The statistics of deposits (`0x5aff7c0`) look a voter up in the same map,
