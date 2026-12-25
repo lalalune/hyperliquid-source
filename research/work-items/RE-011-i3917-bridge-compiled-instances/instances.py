@@ -23,11 +23,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 from capture import ITEMS, ROOT, capture, digest, engine  # noqa: E402
-from judge import BODY, DIFFERS, EQUAL, FOLDER, NAME, PATHLINE, Walk  # noqa: E402
+from judge import BODY, DIFFERS, EQUAL, FOLDER, NAME, PATHLINE, TYPE, Walk, contradicted, reached, refuted  # noqa: E402
 
 CLOSURE = ITEMS / "RE-011-i3917-bridge-identity-closure"
 AUDIT = ITEMS / "RE-001-node115-operand-content-audit"
-DEPTH = 5  # how far below an operand the compiled functions are kept
+DEPTH = 30  # how far below an operand the compiled functions are kept; with 30 no callee is cut off
 sha = engine.sha
 
 
@@ -46,8 +46,22 @@ def counted():
 
 DECISIONS = {int(r["window"], 16): r for r in table(HERE / "decisions.tsv")}
 BUILDS = {r["build"]: r["kind"] for r in table(HERE / "builds.tsv")}  # plain, extra LLVM flags, edited library
+STANDIN = {a: r for a, r in DECISIONS.items() if r["decision"] == "stand-in type"}  # the row's body was compiled for a type or text of a packet's own making
 WRONG = {a: r for a, r in DECISIONS.items() if r["decision"] == "wrong instance"}
+REPLACED = {**dict(sorted(WRONG.items())), **dict(sorted(STANDIN.items()))}  # in the order of placed.bin
 WITNESS = {int(x.split("=")[0], 16): x.split("=")[1] if "=" in x else "" for r in WRONG.values() for x in r["witness"].split()}
+
+
+def types():
+    """types.tsv: address -> [(type in words, pattern of the right symbol, pattern of a symbol that names such a type at all)]"""
+    out = collections.defaultdict(list)
+    for r in table(HERE / "types.tsv"):
+        for a in r["addresses"].split():
+            out[int(a, 16)].append((r["type"], r["right"], r["named"]))
+    return dict(out)
+
+
+TYPES = types()
 
 
 def donors():
@@ -143,9 +157,11 @@ class Pairs:
 
 # ---- the compiled side ---------------------------------------------------------------------------------------------------
 
-def rank(rows, unwind, deep):
-    c = collections.Counter(r[1] for r in rows)
-    return bool(unwind), c[DIFFERS], c[BODY], c[PATHLINE], c[FOLDER] + c[NAME], sum(d[1] not in (NAME, FOLDER) for d in deep), len(deep)
+def rank(rows):
+    """Fewer contradictions first: in the operands themselves, then below them."""
+    c = collections.Counter(x.verdict for x in rows)
+    return (c[DIFFERS] + c[TYPE], sum(bool(refuted(x)) for x in rows), c[BODY], c[PATHLINE], c[FOLDER] + c[NAME],
+            sum(bool(contradicted(x)) for x in rows), sum(bool(x.deep) for x in rows))
 
 
 def without_home(d):
@@ -165,19 +181,20 @@ def collect(folders):
     """The best compiled function per window: unwind record first, then the fewest operands that disagree with #115."""
     image, pairs, donor, best = engine.Image(), None, donors(), {}
     wanted = set(counted()[1]) | set(DECISIONS) | set(donor.values()) | set(WITNESS)
+    before = {int(a): b["build"] for b in graph() for a in b["hits"]}  # among equals the build of the last collection stays
     files = sorted(f for d in folders for f in ([Path(d)] if Path(d).is_file() else Path(d).glob("*.json.gz")))
     pairs = Pairs(image)
     apart = {a: {x for p, k, x, y in pairs.differ(a, b) if k == "function body"} for a, b in donor.items()}
     for f in files:
         engine.need(f.name[:-8] in BUILDS, f.name + " is not in builds.tsv")
         c = json.loads(gzip.decompress(f.read_bytes()))
-        walk = Walk(image, c["nodes"])
+        walk = Walk(image, c["nodes"], TYPES)
         for a in sorted(wanted & {int(x) for x in c["hits"]}):
             for n, unwind in c["hits"][str(a)]:
-                if a in WRONG and str(n) not in c.get("raw", {}) or not re.search(DECISIONS.get(a, {}).get("symbol") or WITNESS.get(a, ""), c["nodes"][n][0]):
+                if a in REPLACED and str(n) not in c.get("raw", {}) or not re.search(DECISIONS.get(a, {}).get("symbol") or WITNESS.get(a, ""), c["nodes"][n][0]):
                     continue
-                rows, reached, deep, _ = walk.walk(n, a)
-                key = len(apart.get(a, set()) - reached), bool(unwind), BUILDS[f.name[:-8]] != "plain", *rank(rows, unwind, deep), c["nodes"][n][0], f.name
+                rows, tag = walk.walk(n, a), f.name[:-8]
+                key = bool(walk.contrary(n, a)), not walk.named(n, a), len(apart.get(a, set()) - reached(rows, a)), bool(unwind), BUILDS[tag] != "plain", *rank(rows), before.get(a) != tag, c["nodes"][n][0], f.name
                 if a not in best or key < best[a][0]:
                     best[a] = key, f, n, unwind
     out = []
@@ -208,7 +225,7 @@ def collect(folders):
         for a, (_, g, n, unwind) in sorted(best.items()):
             if g == f:
                 hits[str(a)] = [add(n, DEPTH), unwind]
-                if a in WRONG:
+                if a in REPLACED:
                     raw[str(a)] = c["raw"][str(n)]
         out.append({"build": f.name[:-8], "hits": hits, "raw": raw, "nodes": keep})
     (HERE / "graph.json.xz").write_bytes(lzma.compress(json.dumps(out, separators=(",", ":")).encode(), preset=9))
@@ -226,63 +243,75 @@ def short(name):
 class Result:
     def __init__(self, image, builds, support, starts, pairs):
         self.image, self.pairs = image, pairs
-        self.at = {int(a): (b, Walk(image, b["nodes"]), n, unwind) for b in builds for a, (n, unwind) in b["hits"].items()}
+        self.at = {int(a): (b, Walk(image, b["nodes"], TYPES), n, unwind) for b in builds for a, (n, unwind) in b["hits"].items()}
         self.walked = {a: w.walk(n, a) for a, (b, w, n, _) in self.at.items()}
         self.support, self.starts = support, starts
 
+    def refused(self, a):
+        """Why the compiled function at a is not the one that #115 has there, or an empty text. No field of such a window counts as compiled."""
+        b, w, n, _ = self.at[a]
+        own = w.contrary(n, a)
+        if own:
+            return TYPE + ": " + own
+        return "".join("%s at +%d: %s" % (x.verdict, x.offset, x.note[-200:]) for x in [x for x in self.walked[a] if x.verdict == DIFFERS][:1])
+
     def windows(self):
-        rows, classes, gained, left = [], collections.Counter(), collections.Counter(), collections.Counter()
+        rows, classes, gained, left, below = [], collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
         of = collections.defaultdict(dict)
         for (a, off), how in self.support.items():
             of[a][off] = how
         for a in self.starts:
-            found = {}
+            found, wrong = {}, ""
             if a in self.at:
                 b, w, n, unwind = self.at[a]
-                judged, reached, deep, stop = self.walked[a]
-                below = {d[0][0] for d in deep if d[1] not in (NAME, FOLDER)}
-                found = {r[0]: r[1] for r in judged}
-                classes.update(found.values())
-                rows.append({"window": "%#x" % a, "build": b["build"], "symbol": short(b["nodes"][n][0]), "unwind": unwind or "equal",
-                             "operands": dict(sorted(collections.Counter(found.values()).items())),
-                             "equal functions below": len(reached) - 1, "operands with a difference further below": len(below & {o for o, c in found.items() if c == EQUAL}),
-                             "not equal": [[r[0], r[1], r[2][-160:]] for r in judged if r[1] != EQUAL]})
+                found, wrong = {x.offset: x for x in self.walked[a]}, self.refused(a)
+                classes.update(x.verdict for x in found.values())
+                equal = [x for x in found.values() if x.verdict == EQUAL]
+                rows.append({"window": "%#x" % a, "build": b["build"], "symbol": short(b["nodes"][n][0]), "unwind": unwind or "equal", "refused": wrong,
+                             "operands": dict(sorted(collections.Counter(x.verdict for x in found.values()).items())),
+                             "equal functions below": len(reached(found.values(), a)) - 1,
+                             "equal operands with another type, text or constant below": [x.offset for x in equal if refuted(x)],
+                             "equal operands with another body or line below": [x.offset for x in equal if contradicted(x) and not refuted(x)],
+                             "equal operands with a callee that was not followed": [x.offset for x in equal if x.stop],
+                             "not equal": [[x.offset, x.verdict, x.note[-160:]] for x in found.values() if x.verdict != EQUAL]})
             for off, how in of[a].items():
                 if how == "read":
-                    c = found.get(off, "window not compiled here" if a not in self.at else "no compiled operand")
-                    gained["the compiled operand means the same" if c == EQUAL else "still only the type"] += 1
-                    if c == EQUAL:
-                        gained["of these, from a build of the kind: " + BUILDS[self.at[a][0]["build"]]] += 1
-                    if c == EQUAL and off not in below:
-                        gained["of these, also equal everywhere below"] += 1
-                    elif c != EQUAL:
-                        left[c] += 1
-        return rows, dict(sorted(classes.items())), dict(sorted(gained.items())), dict(sorted(left.items()))
+                    x = found.get(off)
+                    why = "window not compiled here" if a not in self.at else "no compiled operand" if x is None else x.verdict if x.verdict != EQUAL else \
+                        "equal, but the window is compiled for another type or text" if wrong else "equal code, but below it another type, text or constant" if refuted(x) else ""
+                    gained["still only the type" if why else "the compiled operand means the same"] += 1
+                    if why:
+                        left[why] += 1
+                        continue
+                    gained["of these, from a build of the kind: " + BUILDS[self.at[a][0]["build"]]] += 1
+                    below["another body or line further below" if contradicted(x) else "no difference found, but a callee below was not followed" if x.stop else
+                          "no difference found, but of something below only the name is known" if x.named else "equal in everything below"] += 1
+        return rows, dict(sorted(classes.items())), dict(sorted(gained.items())), dict(sorted(left.items())), dict(sorted(below.items()))
 
     def reused(self, donor):
         """One row per window that carried the body of another window."""
         out = []
         for a, d in sorted(DECISIONS.items()):
             pairs = self.pairs.differ(a, donor[a]) if a in donor else []
-            missing, name, unwind, build = "", "", "no compiled function", ""
+            missing, name, unwind, build, refused = "", "", "no compiled function", "", ""
             if a in self.at:
                 b, w, n, u = self.at[a]
-                reached = self.walked[a][1]
+                equal = reached(self.walked[a], a)
                 bodies = [(p, x) for p, k, x, y in pairs if k == "function body"]
-                missing = " ".join("%s:%#x" % (">".join(map(str, p)), x) for p, x in bodies if x not in reached)
-                name, unwind, build = short(b["nodes"][n][0]), "; ".join(map(str, u)) or "equal", b["build"]
+                missing = " ".join("%s:%#x" % (">".join(map(str, p)), x) for p, x in bodies if x not in equal)
+                name, unwind, build, refused = short(b["nodes"][n][0]), "; ".join(map(str, u)) or "equal", b["build"], self.refused(a)
                 agrees = len(bodies) - len(missing.split())
             distinct = " ".join("%s:%s" % (">".join(map(str, p)), "%#x/%#x" % (x, y) if isinstance(x, int) and isinstance(y, int) else "import") for p, k, x, y in pairs[:8])
             out.append({"window": "%#x" % a, "source window": "%#x" % donor[a] if a in donor else "", "decision": d["decision"], "differences in #115": len(pairs) if a in donor else "",
                         "compiled in": build, "unwind": unwind, "differing functions compiled equal": agrees if a in self.at else "", "not compiled equal": missing,
-                        "where (here/source window)": distinct, "compiled symbol": name, "type": d["type"], "why": d["why"]})
+                        "where (here/source window)": distinct, "compiled symbol": name, "compiled for another type or text": refused, "type": d["type"], "why": d["why"]})
         return out
 
     def equal_at(self, w, n, a, apart):
         """Which of the places that tell the two windows apart does compiled function n meet at window a?"""
-        judged, reached, _, _ = w.walk(n, a)
-        same = {x[0] for x in judged if x[1] == EQUAL}
-        return {(p, x) for p, k, x, y in apart if (x in reached if k == "function body" else len(p) == 1 and p[0] in same)}
+        rows = w.walk(n, a)
+        same, equal = {x.offset for x in rows if x.verdict == EQUAL}, reached(rows, a)
+        return {(p, x) for p, k, x, y in apart if (x in equal if k == "function body" else len(p) == 1 and p[0] in same)}
 
     def separated(self, donor):
         """window -> (yes | no, why): does the compiled right body meet #115 at a place where the compiled source body does not?
@@ -309,12 +338,13 @@ class Result:
     def place(self):
         """The right compiled body for every row that had another instance, with its fields filled from #115."""
         records, blob = [], b""
-        for a in sorted(WRONG):
+        for a in REPLACED:
             b, w, n, unwind = self.at[a]
+            engine.need(not self.refused(a), "%#x: %s" % (a, self.refused(a)))
             code, relocations = b["raw"][str(a)]
             body, target = bytearray.fromhex(code), self.image.read(a, self.image.starts[a])
             engine.need(len(body) == len(target) and not unwind, "%#x: size or unwind record" % a)
-            forms, judged = engine.decode(target, a)[0], {r[0]: r for r in self.walked[a][0]}
+            forms, judged = engine.decode(target, a)[0], {x.offset: x for x in self.walked[a]}
             rows = []
             for off, kind, symbol, addend in relocations:
                 engine.need(kind in (2, 4, 9) and bytes(body[off:off + 4]) == bytes(4), "%#x+%d: relocation" % (a, off))
@@ -322,9 +352,9 @@ class Result:
                 engine.need(form == ("branch" if kind == 4 else "rip"), "%#x+%d: form" % (a, off))
                 dest = a + end + struct.unpack_from("<i", target, off)[0]
                 struct.pack_into("<i", body, off, dest - a - end)
-                rows.append([off, kind, symbol, addend, "%#x" % dest, judged[off][1]] + ([judged[off][2][-160:]] if judged[off][2] else []))
+                rows.append([off, kind, symbol, addend, "%#x" % dest, judged[off].verdict] + ([judged[off].note[-160:]] if judged[off].note else []))
             engine.need(bytes(body) == target, "%#x differs outside its fields" % a)
-            records.append({"address": "%#x" % a, "build": b["build"], "name": b["nodes"][n][0], "type": WRONG[a]["type"], "size": len(body), "offset": len(blob),
+            records.append({"address": "%#x" % a, "build": b["build"], "name": b["nodes"][n][0], "type": REPLACED[a]["type"], "size": len(body), "offset": len(blob),
                             "compiled": code, "compiled_sha256": sha(bytes.fromhex(code)), "placed_sha256": sha(bytes(body)), "fields": rows})
             blob += body
         return records, blob
@@ -348,7 +378,7 @@ class Result:
         for a in sorted(WRONG):
             _, w, n, _ = self.at[a]
             for x, pattern in ((int(v.split("=")[0], 16), "=" in v) for v in WRONG[a]["witness"].split()):
-                if x in self.walked[a][1]:
+                if x in reached(self.walked[a], a):
                     out.append(["%#x" % a, "%#x" % x, "reached by the walk"])
                     continue
                 engine.need(x in self.at, "%#x: witness %#x is not compiled" % (a, x))
@@ -374,6 +404,7 @@ def plain(symbol):
 
 CONFIRMED = "confirmed: the compiled body equals #115 at operand %s, where the old body does not"
 READ = "read from #115 only (%s)"
+OWN = "compiled for this type: %d of %d operands are equal to #115 and nothing below them shows another type; the old body was compiled for a stand-in"
 
 
 def compute(builds=None, image=None):
@@ -381,18 +412,20 @@ def compute(builds=None, image=None):
     closure, starts = counted()
     donor, pairs = donors(), Pairs(image)
     r = Result(image, builds or graph(), closure.supports(), starts, pairs)
-    rows, classes, gained, left = r.windows()
+    rows, classes, gained, left, below = r.windows()
     reuse = r.reused(donor)
     records, blob = r.place()
     apart = r.separated(donor)
     for f in records:
-        yes, why = apart[int(f["address"], 16)]
-        f["type_evidence"] = (CONFIRMED if yes == "yes" else READ) % why
+        a = int(f["address"], 16)
+        good = [x for x in r.walked[a] if x.verdict == EQUAL and not refuted(x)]
+        f["type_evidence"] = OWN % (len(good), len(r.walked[a])) if a in STANDIN else (CONFIRMED if apart[a][0] == "yes" else READ) % apart[a][1]
     kinds = collections.Counter(d["decision"] for d in DECISIONS.values())
     doc = {"target_sha256": engine.SHA256, "counted functions": len(starts), "with a compiled function here": len(rows),
+           "of these compiled for another type or text than #115 has": [x["window"] for x in rows if x["refused"]],
            "of these with an equal unwind record": sum(x["unwind"] == "equal" for x in rows),
            "of these from a build of the kind": dict(sorted(collections.Counter(BUILDS[x["build"]] for x in rows).items())), "compiled operands": classes,
-           "fields that had only their type": gained, "why the rest keeps only it": left, "decisions": dict(sorted(kinds.items())), "replaced rows whose type the compiled body confirms": sum(v[0] == "yes" for v in apart.values()),
+           "fields that had only their type": gained, "what lies below these compiled operands": below, "why the rest keeps only it": left, "decisions": dict(sorted(kinds.items())), "replaced rows whose type the compiled body confirms": sum(v[0] == "yes" for v in apart.values()),
            "replaced rows whose type is read from #115 only": ["%#x" % a for a, v in apart.items() if v[0] == "no"],
            "witnesses": r.witnesses(), "records": rows}
     columns = list(reuse[0])
@@ -433,7 +466,7 @@ def self_test():
             b["raw"][str(a)][0] = keep[:2 * i] + "%02x" % (int(keep[2 * i:2 * i + 2], 16) ^ 1) + keep[2 * i + 2:]
             try:
                 r.place()
-            except Exception:
+            except ValueError:
                 done["changed instruction refused"] += 1
             else:
                 raise AssertionError("changed instruction accepted")
@@ -447,10 +480,40 @@ def self_test():
             engine.need(any(x[1] == BODY for x in other.step(n, a)), "%#x: changed callee accepted" % a)
             w.nodes[hit][3] = old
             done["changed callee noticed"] += 1
+    for a, (b, w, n, _) in sorted(r.at.items()):  # two operands that call the same function, below which one body differs: both must show it
+        calls = collections.defaultdict(list)
+        for x, (off, c, _, below) in zip(r.walked[a], w.step(n, a)):
+            if c == EQUAL and len(below) == 1:
+                calls[below[0]].append(x)
+        for (m, at), twins in sorted(calls.items()):
+            hit = next((p for _, c, _, below in w.step(m, at) or () if c == EQUAL for p in below if p[0] not in (n, m)), None)
+            if len(twins) > 1 and hit and not any(contradicted(x) for x in twins):
+                old = w.nodes[hit[0]][3]
+                w.nodes[hit[0]][3] = "0" * 24
+                after = {x.offset: x for x in Walk(image, w.nodes, TYPES).walk(n, a)}
+                w.nodes[hit[0]][3] = old
+                engine.need(all(contradicted(after[x.offset]) for x in twins), "%#x: a difference below %#x is booked for one of its callers only" % (a, at))
+                done["two operands, one callee with a difference below: both noticed"] += 1
+                break
+    for a, (b, w, n, _) in sorted(r.at.items()):  # a callee of equal code that was compiled for another type
+        for off, c, _, below in w.step(n, a):
+            hit = next(((m, at) for m, at in below if at in TYPES and m != n), None)
+            if c == EQUAL and hit and not w.contrary(*hit):
+                old = w.nodes[hit[0]][0]
+                for name in OTHER:
+                    w.nodes[hit[0]][0] = name
+                    if w.contrary(*hit):
+                        x = next(x for x in Walk(image, w.nodes, TYPES).walk(n, a) if x.offset == off)
+                        engine.need(x.verdict == EQUAL and refuted(x), "%#x+%d: a callee for another type counts" % (a, off))
+                        done["callee of equal code for another type refused"] += 1
+                w.nodes[hit[0]][0] = old
     print("self-test:", json.dumps(dict(done)))
-    engine.need(len([k for k in done if not k.startswith("old instance, not")]) == 4, "a control compared nothing")
+    engine.need(len([k for k in done if not k.startswith("old instance, not")]) == 6, "a control compared nothing")
 
 
+# symbols of the three kinds of votes, for the last control
+OTHER = ("drop<UniqueKeyState<UserUsd, ValueState<Validator, CValidator, ()>>>", "drop<UniqueKeyState<WithdrawalVote, ValueState<Validator, NoVoter, Signature>>>",
+         "drop<UniqueKeyState<Hash32, ValueState<Validator, NoVoter, ()>>>")
 KIND = ("Rust 1.95.0 ThinLTO release build with overflow checks of this packet's harness, no other flag except v0 symbol names (%s of build.sh); "
         "the relocation fields are read from #115; type %s")
 
@@ -472,12 +535,16 @@ def apply():
                 continue
             seen.add(w["start"])
             engine.need(w["end"] - w["start"] == r["size"] and w["target_body_sha256"] == r["placed_sha256"], r["address"])
-            if w["source"]["path"].startswith(rel + "/"):
+            text_of_type = dict(label="%s (%s)" % (r["type"], r["address"]), source_kind=KIND % (r["build"], r["type_evidence"]))
+            if w["source"]["path"].startswith(rel + "/"):  # placed before: the body stays, what is said about its type follows rows.json
+                engine.need((w["source"]["offset"], w["source"]["body_sha256"]) == (r["offset"], r["placed_sha256"]), r["address"] + ": another body")
+                if any(w[k] != v for k, v in text_of_type.items()):
+                    doc["windows"][i], hit = {**w, **text_of_type}, True
                 continue
             new = {k: v for k, v in w.items() if k not in engine.STALE and k not in ("relocations", "prior_candidate")}
-            new.update(label="%s (%s)" % (r["type"], r["address"]),
+            new.update(text_of_type,
                        source=dict(path=rel + "/placed.bin", encoding="binary", offset=r["offset"], length=r["size"], body_sha256=r["placed_sha256"]),
-                       source_kind=KIND % (r["build"], r["type_evidence"]), evidence=rel + "/rows.json", prior_candidate=w)
+                       evidence=rel + "/rows.json", prior_candidate=w)
             doc["windows"][i], hit = new, True
         if hit:
             docs[path] = doc, text
@@ -500,7 +567,7 @@ def main(argv):
     if argv[:1] == ["--capture"]:
         image = engine.Image()
         windows = sorted((set(counted()[1]) | set(DECISIONS) | set(donors().values()) | set(WITNESS)) & set(image.starts))
-        capture(argv[1], argv[2], argv[3:], windows, set(WRONG))
+        capture(argv[1], argv[2], argv[3:], windows, windows)
     elif argv[:1] == ["--collect"]:
         collect(argv[1:])
     elif argv in (["--write"], ["--check"]):

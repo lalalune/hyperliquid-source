@@ -10,38 +10,86 @@ capture pk-writers-16: 167 objects, 30 windows, 68 functions
 build.sh json 16 rc=0 objects=      70
 capture pk-json-16: 93 objects, 20 windows, 283 functions
 replaced bodies with the same code and relocation places in the second build: 18 of 18; all 236 kept functions of these builds again
+# python3 instances.py --collect CAPTURES (the captures of builds.tsv)
+collect: 260 of 440 windows, 29 builds, 4086 functions kept
 # python3 instances.py --check
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "counted functions": 424,
- "with a compiled function here": 249,
- "of these with an equal unwind record": 247,
+ "with a compiled function here": 250,
+ "of these compiled for another type or text than #115 has": [
+  "0x1e0da40",
+  "0x25eb4b0",
+  "0x25eb4d0",
+  "0x292c850",
+  "0x292ce10",
+  "0x292d4d0",
+  "0x292d8d0",
+  "0x292d990",
+  "0x2decb90",
+  "0x301b5a0",
+  "0x301f8b0",
+  "0x34a6790",
+  "0x34a76d0",
+  "0x36d5a80",
+  "0x36d85a0",
+  "0x3cfff90",
+  "0x3d02a90",
+  "0x3d57190",
+  "0x3d8bc80",
+  "0x44dbfd0",
+  "0x44dc2d0",
+  "0x44dc6d0",
+  "0x44dc930",
+  "0x44dca10",
+  "0x44dca70",
+  "0x44dcc90",
+  "0x4532890",
+  "0x4532de0",
+  "0x4df1300",
+  "0x53d5890",
+  "0x53d6350",
+  "0x5b09090",
+  "0x5b09230",
+  "0x5b09250",
+  "0x5b09290",
+  "0x5b09450"
+ ],
+ "of these with an equal unwind record": 248,
  "of these from a build of the kind": {
   "edited library": 1,
   "extra LLVM flags": 2,
-  "plain": 246
+  "plain": 247
  },
  "compiled operands": {
   "differs": 23,
-  "equal": 2305,
+  "equal": 2293,
   "name only": 152,
-  "other function body": 360,
+  "other function body": 382,
   "other path or line": 9,
+  "other type": 2,
   "same file, line and column, other folder": 70
  },
  "fields that had only their type": {
-  "of these, also equal everywhere below": 1116,
-  "of these, from a build of the kind: plain": 1273,
-  "still only the type": 3946,
-  "the compiled operand means the same": 1273
+  "of these, from a build of the kind: plain": 1207,
+  "still only the type": 3997,
+  "the compiled operand means the same": 1207
+ },
+ "what lies below these compiled operands": {
+  "another body or line further below": 776,
+  "equal in everything below": 397,
+  "no difference found, but of something below only the name is known": 34
  },
  "why the rest keeps only it": {
   "differs": 2,
+  "equal code, but below it another type, text or constant": 16,
+  "equal, but the window is compiled for another type or text": 11,
   "name only": 30,
-  "other function body": 302,
+  "other function body": 326,
   "other path or line": 5,
+  "other type": 2,
   "same file, line and column, other folder": 50,
-  "window not compiled here": 3557
+  "window not compiled here": 3555
  },
  "decisions": {
   "edited library, not decided here": 7,
@@ -49,15 +97,18 @@ replaced bodies with the same code and relocation places in the second build: 18
   "right type": 51,
   "wrong instance": 18
  },
- "replaced rows whose type the compiled body confirms": 13,
+ "replaced rows whose type the compiled body confirms": 10,
  "replaced rows whose type is read from #115 only": [
   "0x29209a0",
+  "0x3017a40",
+  "0x34a6100",
   "0x367db10",
   "0x367f830",
   "0x3681470",
+  "0x36d4a60",
   "0x44d4250"
  ]
 }
 30 witnesses for 18 replaced rows, 7103 bytes
 # python3 instances.py --self-test
-self-test: {"moved operand refused": 236, "old instance refused where the right one is equal": 13, "old instance, not decided by the compiled bodies: the right body is not equal at any place that differs in #115 either": 5, "changed instruction refused": 6, "changed callee noticed": 188}
+self-test: {"moved operand refused": 237, "old instance refused where the right one is equal": 10, "old instance, not decided by the compiled bodies: the right body is not equal at any place that differs in #115 either": 5, "old instance, not decided by the compiled bodies: the compiled source body does not fit its own window there": 3, "changed instruction refused": 6, "changed callee noticed": 183, "two operands, one callee with a difference below: both noticed": 15, "callee of equal code for another type refused": 35}

@@ -5,7 +5,8 @@ import struct
 
 from capture import engine, digest
 EQUAL, FOLDER, PATHLINE, BODY, NAME, DIFFERS = ("equal", "same file, line and column, other folder", "other path or line", "other function body", "name only", "differs")
-RANK = {EQUAL: 0, NAME: 1, FOLDER: 2, PATHLINE: 3, BODY: 4, DIFFERS: 5}
+TYPE = "other type"  # compiled for a type that #115 does not have there (types.tsv), whether the code is equal or not
+RANK = {EQUAL: 0, NAME: 1, FOLDER: 2, PATHLINE: 3, BODY: 4, TYPE: 5, DIFFERS: 6}
 
 
 def place(at):
@@ -15,8 +16,9 @@ def place(at):
 
 
 class Walk:
-    def __init__(self, image, nodes):
-        self.i, self.nodes, self.memo, self.ops = image, nodes, {}, {}
+    def __init__(self, image, nodes, types=()):
+        """types: address -> [(type in words, pattern of the right symbol, pattern of a symbol that names a type at all)]"""
+        self.i, self.nodes, self.types, self.memo, self.ops, self.closed = image, nodes, dict(types), {}, {}, {}
 
     def operands(self, a):
         if a not in self.ops:
@@ -48,7 +50,8 @@ class Walk:
             if slot not in i.starts: return DIFFERS, "no function at %s" % slot
             if self.same(d[1], slot):
                 below.append((d[1], slot)); return EQUAL, ""
-            n = self.nodes[d[1]]
+            n, contrary = self.nodes[d[1]], self.contrary(d[1], slot)
+            if contrary: return TYPE, contrary
             return BODY, "%s: %d B compiled, %#x has %d B" % (n[0], n[1], slot, i.starts[slot])
         if k in ("bss", "tls"):
             return (EQUAL, "") if i.section(va) in (".bss", ".tbss") else (DIFFERS, "section")
@@ -95,18 +98,68 @@ class Walk:
             self.memo[n, a] = out if f is not None else None
         return self.memo[n, a]
 
-    def walk(self, n, a):
-        """(first-level rows, targets reached whose code is equal, differences below as [path, class, note], pairs not followed)"""
-        rows, seen, deep, stop, q = self.step(n, a), {(n, a)}, [], 0, collections.deque()
-        for off, c, note, below in rows: q += [(p, (off,)) for p in below]
-        while q:
-            (m, b), path = q.popleft()
-            if (m, b) in seen: continue
-            seen.add((m, b)); s = self.step(m, b)
-            if s is None: stop += 1; continue
-            for off, c, note, below in s:
-                if c != EQUAL: deep.append((path + (off,), c, note))
-                q += [(p, path + (off,)) for p in below]
-        return rows, {b for _, b in seen}, deep, stop
-engine_error = KeyError
+    def under(self, n, a):
+        """What lies below one pair of functions of equal code, for this pair by itself: Under(pairs reached, differences, not followed, only named).
 
+        The memo keeps the result. A pair that two operands reach is therefore booked for both, and not only for the first."""
+        if (n, a) not in self.closed:
+            seen, deep, stop, named, q = {(n, a)}, [], [], 0, collections.deque([(n, a, ())])
+            while q:
+                m, b, path = q.popleft()
+                contrary = self.contrary(m, b)
+                if contrary: deep.append((path, TYPE, contrary))
+                s = self.step(m, b)
+                if s is None: stop.append((m, b)); continue
+                for off, c, note, below in s:
+                    if c == NAME: named += 1
+                    if c != EQUAL: deep.append((path + (off,), c, note))
+                    for p in below:
+                        if p not in seen:
+                            seen.add(p); q.append((*p, path + (off,)))
+            self.closed[n, a] = Under(seen, deep, stop, named)
+        return self.closed[n, a]
+
+    def contrary(self, n, a):
+        """Why compiled function n is not of the type that #115 shows at address a (types.tsv), or an empty text."""
+        name = self.nodes[n][0]
+        for kind, wanted, refused in self.types.get(a, ()):
+            if re.search(refused, name) and not re.search(wanted, name): return "%s at %#x, compiled %s" % (kind, a, name[:160])
+        return ""
+
+    def named(self, n, a):
+        """Does the symbol of n name the type that types.tsv gives for a? Without a row in types.tsv there is nothing to name."""
+        return all(re.search(wanted, self.nodes[n][0]) for _, wanted, _ in self.types.get(a, ()))
+
+    def walk(self, n, a):
+        """One Operand per compiled operand of n, each judged down to the callees below it, whatever the others reached."""
+        out = []
+        for off, c, note, below in self.step(n, a):
+            seen, deep, stop, named = set(), {}, set(), 0
+            for m, b in below:
+                u = self.under(m, b)
+                seen |= u.pairs; stop |= set(u.stop); named += u.named
+                deep.update({((off, *p), k): t for p, k, t in u.deep})
+            out.append(Operand(off, c, note, seen, [(p, k, t) for (p, k), t in deep.items()], stop, named))
+        return out
+
+
+Under = collections.namedtuple("Under", "pairs deep stop named")
+Operand = collections.namedtuple("Operand", "offset verdict note pairs deep stop named")
+
+
+def contradicted(x):
+    """What below an operand differs from #115: another body, text, table, line or type. A name alone or another folder does not count."""
+    return [d for d in x.deep if d[1] not in (NAME, FOLDER)]
+
+
+def refuted(x):
+    """What below an operand shows that the callee is not the one of #115: another type, text, table or constant."""
+    return [d for d in x.deep if d[1] in (TYPE, DIFFERS)]
+
+
+def reached(rows, a):
+    """Addresses of #115 whose code the compiled function reaches equal."""
+    return {a} | {b for x in rows for _, b in x.pairs}
+
+
+engine_error = KeyError
