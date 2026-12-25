@@ -107,8 +107,8 @@ class Lz4FormsTests(unittest.TestCase):
         m, _ = lz4_step(b"\xfe\xc0", {0: 0x1FF}, cf=1)  # inc al, CF kept
         self.assertEqual(m.regs[0], 0x100)
         self.assertEqual(m.flags["cf"], 1)
-        m, _ = lz4_step(b"\xd2\xe0", {0: 0xFF, 1: 32})  # shl al, cl=32 -> 0
-        self.assertEqual(m.regs[0] & 0xFF, 0)
+        m, _ = lz4_step(b"\xd2\xe0", {0: 0xFF, 1: 32})  # shl al, cl=32: the count is masked to 0
+        self.assertEqual(m.regs[0] & 0xFF, 0xFF)
         m, ins = lz4_step(b"\x63\xc3", {3: 0x80000001})  # movsxd eax, ebx
         self.assertEqual(ins.bits, 32)
         self.assertEqual(m.regs[0], 0x80000001)
@@ -150,8 +150,8 @@ class FmtFormsTests(unittest.TestCase):
         va, mn, ops, nxt = fmt_decode(b"\xf6\xd8")  # neg al
         self.assertEqual((mn, nxt - va), ("neg", 2))
         m = fmt_machine({0: 0xFF})
-        m.i_shl([("r", 0, 1), ("i", 32)])
-        self.assertEqual(m.regs[0] & 0xFF, 0)
+        m.i_shl([("r", 0, 1), ("i", 32)])  # the count is masked to 0
+        self.assertEqual(m.regs[0] & 0xFF, 0xFF)
         m = fmt_machine({0: (-100) & 0xFFFFFFFF, 2: 0xFFFFFFFF, 3: 7})
         m.i_idiv([("r", 3, 4)])
         self.assertEqual(m.regs[0], (-14) & 0xFFFFFFFF)

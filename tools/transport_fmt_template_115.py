@@ -409,29 +409,6 @@ class Machine(eng.Machine):
     def i_setg(self, ops):
         self.wr(ops[0], int(self._signed_cc('g')))
 
-    def shift(self, ops, kind):
-        # 64-bit mode masks the count to 6 bits at every operand width;
-        # the base evaluator masks to 31 below 64 bits.
-        bits = self.size(ops[0]) * 8
-        count = self.rd(ops[1]) & 63
-        if count == 0:
-            return
-        a = self.rd(ops[0])
-        if kind == 'shl':
-            raw = a << count
-            self.cf = bool(a >> (bits - count) & 1) if count <= bits else False
-        elif kind == 'shr':
-            raw = a >> count
-            self.cf = bool(a >> (count - 1) & 1) if count <= bits else False
-        else:
-            sa = a - (1 << bits) if a >> (bits - 1) else a
-            raw = sa >> count
-            self.cf = bool(sa >> (count - 1) & 1)
-        res = raw & ((1 << bits) - 1)
-        self.of = None
-        self.nz(res, bits)
-        self.wr(ops[0], res)
-
     def i_imul1(self, ops):
         size = ops[0][2] if ops[0][0] == 'r' else ops[0][1]
         bits = 8 * size

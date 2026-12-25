@@ -824,7 +824,7 @@ class Machine:
             return nxt
         if op in ('shl', 'shr', 'sar'):
             v = self.read(ins.dst, bits)
-            n = (r[1] if ins.imm < 0 else ins.imm) & 0x3f
+            n = (r[1] if ins.imm < 0 else ins.imm) & (0x3f if bits == 64 else 0x1f)
             if op == 'shl':
                 res = (v << n) & mask
             elif op == 'shr':
