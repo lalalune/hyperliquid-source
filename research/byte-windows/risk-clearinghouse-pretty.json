@@ -663,25 +663,18 @@
       "start": 71912720,
       "end": 71913458,
       "label": "Order-book PriorityKey pretty JSON writer (r, o) (0x4494d10)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 327159,
+        "offset": 749246,
         "length": 738,
-        "body_sha256": "b5a4ec5746d16cbaba1038fe7eed620dba20c45cfda9437a93e11300c2165912"
+        "body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          160,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-orderbook-priority-key-pretty-4494d10",
         "component": "orderbook",
@@ -692,21 +685,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 10670,
+          "offset": 327159,
           "length": 738,
-          "body_sha256": "cd7af77e63a8c53da7f191cf57e648ee433ed434cb186ab10ca282ce54810e62"
+          "body_sha256": "b5a4ec5746d16cbaba1038fe7eed620dba20c45cfda9437a93e11300c2165912"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            14,
+            160,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-orderbook-priority-key-pretty-4494d10",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 71912720,
+          "end": 71913458,
+          "label": "Order-book PriorityKey pretty JSON writer (r, o) (0x4494d10)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 10670,
+            "length": 738,
+            "body_sha256": "cd7af77e63a8c53da7f191cf57e648ee433ed434cb186ab10ca282ce54810e62"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              14,
+              "relocations"
+            ]
+          }
         }
       }
     },

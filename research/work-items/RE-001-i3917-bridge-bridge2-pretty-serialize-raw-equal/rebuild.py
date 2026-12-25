@@ -188,6 +188,8 @@ def build(mode):
         wid = next(w["id"] for w in regw if w["start"] == s and w["component"] == "bridge")
         base = next(w for w in regw if w["id"] == wid)
         if mode == "check":
+            while base["evidence"] != PACKET_REL + "/comparison.json" and "prior_candidate" in base:
+                base = base["prior_candidate"]  # a later packet replaced this row and keeps it
             base = base.get("prior_candidate", base)
         else:
             assert base["relocations"] is not None, wid + " already raw-equal"

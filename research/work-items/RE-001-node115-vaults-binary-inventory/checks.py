@@ -93,8 +93,9 @@ def differ(b, d, saved):
         if b.row[a].twin == twin:
             below = set().union(*(b.callees[c] for c in b.callees[a]))
             (spot if any({'D', 'U'} <= set(b.names[c]) for c in below) else other).append('%#x' % a)
-    need(set(other) == {a for a, h in listed.items() if h == 'another enum'} and all(int(a, 16) in d.hand for a in spot),
-         '%d copies of the visit_enum 0x2861470 reach the names D and U, %d reach the names of another enum' % (len(spot), len(other)))
+    mine = {r['start'] for r in saved if I.counted(r)}
+    need(len(spot) == 3 and len(other) == 21 and set(spot) <= mine and not set(other) & mine and all(int(a, 16) in d.hand for a in spot),
+         '%d copies of the visit_enum 0x2861470 reach the names D and U and are owned; %d reach the names of another enum and are not' % (len(spot), len(other)))
 
 
 def measured():

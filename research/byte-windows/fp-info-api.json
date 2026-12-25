@@ -21964,24 +21964,17 @@
       "start": 37910528,
       "end": 37911483,
       "target_body_sha256": "6c2ef0d2e6a21088a383c448e703b0fb0ebf0c735eb2069a4f6d3cd82fe7d500",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "source_kind": "Independent Rust query callback",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 135649,
+        "offset": 390525,
         "length": 955,
-        "body_sha256": "1ae2ca1d01447597798fc29d89ba48ddd320a60267c95640f90cd836878f7913"
+        "body_sha256": "6c2ef0d2e6a21088a383c448e703b0fb0ebf0c735eb2069a4f6d3cd82fe7d500"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          66,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-child-orders-2427800",
         "component": "orderbook",
@@ -21990,22 +21983,49 @@
         "start": 37910528,
         "end": 37911483,
         "target_body_sha256": "6c2ef0d2e6a21088a383c448e703b0fb0ebf0c735eb2069a4f6d3cd82fe7d500",
-        "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "source_kind": "Independent Rust query callback",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
         "source": {
-          "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 523,
-          "body_sha256": "bb35feb3c71bf791f5d3d5c382959b2333d254d8c09f3c76f6fabb2194f8f09e"
+          "offset": 135649,
+          "length": 955,
+          "body_sha256": "1ae2ca1d01447597798fc29d89ba48ddd320a60267c95640f90cd836878f7913"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            66,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-child-orders-2427800",
+          "component": "orderbook",
+          "target": "node115",
+          "label": "Shared order rendering perp child lookup by user and ID with slab fallback",
+          "start": 37910528,
+          "end": 37911483,
+          "target_body_sha256": "6c2ef0d2e6a21088a383c448e703b0fb0ebf0c735eb2069a4f6d3cd82fe7d500",
+          "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+          "source_kind": "Independent Rust query callback",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
+          "source": {
+            "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 523,
+            "body_sha256": "bb35feb3c71bf791f5d3d5c382959b2333d254d8c09f3c76f6fabb2194f8f09e"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -22072,24 +22092,17 @@
       "start": 37909616,
       "end": 37910513,
       "target_body_sha256": "39bb8c186c2f3324c59b38ac57df8755e02cc6f2e0ad262836660d94c6cf6e88",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "source_kind": "Independent Rust query callback",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 134752,
+        "offset": 389628,
         "length": 897,
-        "body_sha256": "819be11f993ff66148a7b3be03e223988a3bf4f2e2298f097acb0cf026040c0f"
+        "body_sha256": "39bb8c186c2f3324c59b38ac57df8755e02cc6f2e0ad262836660d94c6cf6e88"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          65,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-child-orders-2427470",
         "component": "orderbook",
@@ -22098,22 +22111,49 @@
         "start": 37909616,
         "end": 37910513,
         "target_body_sha256": "39bb8c186c2f3324c59b38ac57df8755e02cc6f2e0ad262836660d94c6cf6e88",
-        "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "source_kind": "Independent Rust query callback",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
         "source": {
-          "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 1478,
-          "body_sha256": "3abd843ff45e7a2a0450962cfcd49e89bec8a960469c6c827b8da35bdf52d6a9"
+          "offset": 134752,
+          "length": 897,
+          "body_sha256": "819be11f993ff66148a7b3be03e223988a3bf4f2e2298f097acb0cf026040c0f"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            3,
+            65,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-child-orders-2427470",
+          "component": "orderbook",
+          "target": "node115",
+          "label": "Shared order rendering spot child lookup by user and ID with slab fallback",
+          "start": 37909616,
+          "end": 37910513,
+          "target_body_sha256": "39bb8c186c2f3324c59b38ac57df8755e02cc6f2e0ad262836660d94c6cf6e88",
+          "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+          "source_kind": "Independent Rust query callback",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
+          "source": {
+            "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 1478,
+            "body_sha256": "3abd843ff45e7a2a0450962cfcd49e89bec8a960469c6c827b8da35bdf52d6a9"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -22124,25 +22164,18 @@
       "target": "node115",
       "start": 37599664,
       "end": 37600901,
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "target_body_sha256": "1d994c37d43d94478e8b6c455b7d82a8fd3f92cf035e75945f3960fd3ed62688",
-      "source_kind": "Independent Rust market projection",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 111146,
+        "offset": 318778,
         "length": 1237,
-        "body_sha256": "e7d423532fab9362083d7a085b14c15705650050a3a39ae33213d12c86925703"
+        "body_sha256": "1d994c37d43d94478e8b6c455b7d82a8fd3f92cf035e75945f3960fd3ed62688"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          42,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-order-slab-23db9b0",
         "component": "orderbook",
@@ -22150,23 +22183,50 @@
         "target": "node115",
         "start": 37599664,
         "end": 37600901,
-        "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "target_body_sha256": "1d994c37d43d94478e8b6c455b7d82a8fd3f92cf035e75945f3960fd3ed62688",
         "source_kind": "Independent Rust market projection",
         "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
         "source": {
-          "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "18eef23a6f9777b84347fc94ee17d6716b6414c35c98d7ef8ce0c2a536ee529e"
+          "offset": 111146,
+          "length": 1237,
+          "body_sha256": "e7d423532fab9362083d7a085b14c15705650050a3a39ae33213d12c86925703"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            42,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-order-slab-23db9b0",
+          "component": "orderbook",
+          "label": "Shared resting order and priority row rendering for perp market (orderbook, risk and openOrders callers)",
+          "target": "node115",
+          "start": 37599664,
+          "end": 37600901,
+          "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "target_body_sha256": "1d994c37d43d94478e8b6c455b7d82a8fd3f92cf035e75945f3960fd3ed62688",
+          "source_kind": "Independent Rust market projection",
+          "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+          "source": {
+            "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "18eef23a6f9777b84347fc94ee17d6716b6414c35c98d7ef8ce0c2a536ee529e"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -22177,25 +22237,18 @@
       "target": "node115",
       "start": 37600912,
       "end": 37602523,
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "target_body_sha256": "bb70c4e55f7f124b4e7b18fc4bd4aad36155717daaabcc28dfc5f7f25f557381",
-      "source_kind": "Independent Rust market projection",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 112383,
+        "offset": 320015,
         "length": 1611,
-        "body_sha256": "86031c7c2223cd84377b4f1abc824259462f355253bc7b082b204dfd82031620"
+        "body_sha256": "bb70c4e55f7f124b4e7b18fc4bd4aad36155717daaabcc28dfc5f7f25f557381"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          43,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-order-slab-23dbe90",
         "component": "orderbook",
@@ -22203,23 +22256,50 @@
         "target": "node115",
         "start": 37600912,
         "end": 37602523,
-        "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "target_body_sha256": "bb70c4e55f7f124b4e7b18fc4bd4aad36155717daaabcc28dfc5f7f25f557381",
         "source_kind": "Independent Rust market projection",
         "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
         "source": {
-          "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 1237,
-          "body_sha256": "30b0fd788f0cd55f57c412cec6e3abb2ac193f0ac1dbcbca907f8d71dabe8b21"
+          "offset": 112383,
+          "length": 1611,
+          "body_sha256": "86031c7c2223cd84377b4f1abc824259462f355253bc7b082b204dfd82031620"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            43,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-order-slab-23dbe90",
+          "component": "orderbook",
+          "label": "Shared resting order and priority row rendering for spot market (orderbook, risk and openOrders callers)",
+          "target": "node115",
+          "start": 37600912,
+          "end": 37602523,
+          "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "target_body_sha256": "bb70c4e55f7f124b4e7b18fc4bd4aad36155717daaabcc28dfc5f7f25f557381",
+          "source_kind": "Independent Rust market projection",
+          "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+          "source": {
+            "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 1237,
+            "body_sha256": "30b0fd788f0cd55f57c412cec6e3abb2ac193f0ac1dbcbca907f8d71dabe8b21"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -22230,25 +22310,18 @@
       "target": "node115",
       "start": 37612016,
       "end": 37613417,
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "target_body_sha256": "44a7d701614ddfd0ff82ee167c40a6eed514bed23012154ade6c3d1247b04562",
-      "source_kind": "Independent Rust market projection",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 116471,
+        "offset": 326597,
         "length": 1401,
-        "body_sha256": "75bb1a5dc0f34b5391427725bb3199f6bdfec8590efbd1219f61d422299497a8"
+        "body_sha256": "44a7d701614ddfd0ff82ee167c40a6eed514bed23012154ade6c3d1247b04562"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          46,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-order-slab-23de9f0",
         "component": "orderbook",
@@ -22256,23 +22329,50 @@
         "target": "node115",
         "start": 37612016,
         "end": 37613417,
-        "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "target_body_sha256": "44a7d701614ddfd0ff82ee167c40a6eed514bed23012154ade6c3d1247b04562",
         "source_kind": "Independent Rust market projection",
         "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
         "source": {
-          "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 2848,
-          "body_sha256": "8131ce45c385ccc33ddbb316fba7b1e84f495d8ff96290dd2ad99dab9638ccee"
+          "offset": 116471,
+          "length": 1401,
+          "body_sha256": "75bb1a5dc0f34b5391427725bb3199f6bdfec8590efbd1219f61d422299497a8"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            2,
+            46,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-order-slab-23de9f0",
+          "component": "orderbook",
+          "label": "Shared perp trigger order row rendering (orderbook, risk and openOrders callers)",
+          "target": "node115",
+          "start": 37612016,
+          "end": 37613417,
+          "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "target_body_sha256": "44a7d701614ddfd0ff82ee167c40a6eed514bed23012154ade6c3d1247b04562",
+          "source_kind": "Independent Rust market projection",
+          "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+          "source": {
+            "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 2848,
+            "body_sha256": "8131ce45c385ccc33ddbb316fba7b1e84f495d8ff96290dd2ad99dab9638ccee"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -22283,25 +22383,18 @@
       "target": "node115",
       "start": 37610336,
       "end": 37612007,
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "target_body_sha256": "09019b4302e6da4206d3da21d939917e5f4836d7fa106538aa194813f63719b4",
-      "source_kind": "Independent Rust market projection",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 114800,
+        "offset": 324926,
         "length": 1671,
-        "body_sha256": "cf387036021de50cd9ae8cffbd26d224395fddc4c0151346186374c4319261f6"
+        "body_sha256": "09019b4302e6da4206d3da21d939917e5f4836d7fa106538aa194813f63719b4"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          45,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-order-slab-23de360",
         "component": "orderbook",
@@ -22309,23 +22402,50 @@
         "target": "node115",
         "start": 37610336,
         "end": 37612007,
-        "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "target_body_sha256": "09019b4302e6da4206d3da21d939917e5f4836d7fa106538aa194813f63719b4",
         "source_kind": "Independent Rust market projection",
         "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
         "source": {
-          "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 4249,
-          "body_sha256": "068f5924237ae011f89aae9474fa8be8d68a148ddda04fcd2e4f7e35183ce7df"
+          "offset": 114800,
+          "length": 1671,
+          "body_sha256": "cf387036021de50cd9ae8cffbd26d224395fddc4c0151346186374c4319261f6"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            3,
+            45,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-order-slab-23de360",
+          "component": "orderbook",
+          "label": "Shared spot trigger order row rendering (orderbook, risk and openOrders callers)",
+          "target": "node115",
+          "start": 37610336,
+          "end": 37612007,
+          "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+          "target_body_sha256": "09019b4302e6da4206d3da21d939917e5f4836d7fa106538aa194813f63719b4",
+          "source_kind": "Independent Rust market projection",
+          "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+          "source": {
+            "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 4249,
+            "body_sha256": "068f5924237ae011f89aae9474fa8be8d68a148ddda04fcd2e4f7e35183ce7df"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
