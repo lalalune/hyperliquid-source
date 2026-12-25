@@ -793,14 +793,27 @@ class Machine:
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op in ('shl', 'shr', 'sar'):
-                n = ops[1][1] & 63
+                n = ops[1][1] & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
                 if op == 'sar':
-                    res = signed(a, ins.width) >> n
+                    res = (signed(a, ins.width) >> n) & ((1 << ins.width) - 1)
                 else:
-                    res = a << n if op == 'shl' else a >> n
-                res &= (1 << ins.width) - 1
-                self.nz(res, ins.width)
+                    res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif op == 'shr':
+                        self.cf = bool(a >> (n - 1) & 1) if n <= ins.width else False
+                    else:
+                        self.cf = bool(a >> (n - 1) & 1) if n < ins.width else bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)

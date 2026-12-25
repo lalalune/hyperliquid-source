@@ -528,6 +528,10 @@ fn fill_context(fill: &PerpFill) -> [u8; 0x240] {
 
 #[cfg(test)]
 impl Trading {
+    pub(crate) fn aggregate_for_test(&self) -> i64 {
+        self.aggregate
+    }
+
     pub(crate) fn sample() -> Self {
         let guard = |bucket_millis, last_bucket| BucketGuard { bucket_millis, last_bucket };
         Self {

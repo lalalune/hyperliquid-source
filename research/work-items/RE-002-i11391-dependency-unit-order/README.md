@@ -88,7 +88,10 @@ pairs lie in all 16 units, the 89 chrono pairs in 15. The best of 200 shuffles s
 Controls: in every build the functions of each crate follow (unit, name) in the build's own
 address order, with at most 1 exception. Any swap of two neighbouring pairs in #115 is seen.
 
-The other six windows do not decide:
+The other six windows do not decide here. `RE-002-i11391-unset-codegen-units` gives the reason: every
+build of this packet sets the count, and #115 was built without the setting. All eight windows are
+in order then.
+
 
 | Crate | Pairs at 16 | Misplaced at 16 | Why it does not decide |
 | --- | ---: | ---: | --- |
@@ -100,8 +103,7 @@ The other six windows do not decide:
 | rayon-core 1.12.1 | 18 | 5 | no build gives the order |
 
 In the last three most units appear as closed runs, but the runs stand in another order than
-the unit numbers of any build. Units are numbered by size, so some item in these
-crates probably differs from the harness (a feature or a dependency version). Trials of
+the unit numbers of any build. Trials of
 rust_decimal without `std`, without `serde`, and with `maths` or `serde-with-str` at 16 units
 gave the same order of runs; they are not recorded here.
 
@@ -162,7 +164,7 @@ With the corrected reading:
 
 - `codegen-units = 16` for tokio 1.53.1 and chrono 0.4.38. Together with the first-party
   result this leaves one global value, the release default, as the only reading that needs no
-  override. A `[profile.release.package."*"]` override with another count is excluded, because
+  override. (Default and explicit 16 are the same for these two crates, not for small ones.) A `[profile.release.package."*"]` override with another count is excluded, because
   it would cover tokio and chrono.
 - `debug = 2` (`true`, `"full"`) was not set for tokio and chrono. Without debug info,
   `debug = 1` and line tables cannot be told apart by this test. The file is stripped, so this
@@ -176,8 +178,7 @@ With the corrected reading:
 
 ## Limitations
 
-- An override for one single other dependency is not excluded. For http, rust_decimal and
-  rayon-core the partition of #115 is not reproduced at any count.
+- An override for one single other dependency is not excluded.
 - 249 of the 396 tokio functions in the window are not paired (body not unique, or not built
   by the harness). They are not tested.
 - "Any order" comes from a local search, so the true minimum may be lower. It favours high unit
@@ -188,6 +189,5 @@ With the corrected reading:
   the main series was built twice with the same result.
 - That LLVM groups the records by CIE is observed on these objects, not taken from its source.
 
-Next question: which feature or version changes the unit order of http, rust_decimal and
-rayon-core? The correct one must give 0 misplaced pairs, so this order is also a test for the
-dependency features that #11387 lists as unrecovered.
+The next step, why http, rust_decimal and rayon-core stand in another order, is answered in
+`RE-002-i11391-unset-codegen-units`.

@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 from byte_progress import load_registry
+from census_evidence import owned_repeat_extents, repeats_owned_window
 from node115_thinlto import RUSTC, build_objects
 
 SRC_PATH = HERE / "main.rs"
@@ -384,9 +385,14 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
 
     other: list[tuple[int, int, str, bool]] = []
     owners = {}
+    repeats = {}
     rows = {int(w["start_va"], 16): w for w in windows}
     if BYTE_WINDOWS_PATH.exists():
         bw = load_registry(REPO)
+        # The registry holds the claims. Where exactly one row covers a window of this packet at its extent and #115
+        # digest, a later packet may measure the function again (unwind records, relocation placement).
+        held = owned_repeat_extents(REPO, {"windows": bw["windows"]}, "node115-")
+        repeats = {k: v for k, v in held.items() if k[0] in rows and rows[k[0]].get("target_sha256") == v}
         for w in bw.get("windows", []):
             if w.get("target") != "node115":
                 continue
@@ -415,6 +421,8 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
                     args = (rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)
                     if same_rate_body(*args) or same_citation(*args) or same_table_placement(*args):
                         continue
+                if repeats_owned_window(repeats, w, *iv):
+                    continue
                 other.append((iv[0], iv[1], p.parent.name, False))
 
     for s, e, lbl in own:
