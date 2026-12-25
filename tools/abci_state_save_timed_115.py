@@ -334,6 +334,30 @@ class Machine(cpu.Machine):
             old = self.xmm[reg] or bytes(16)
             self.xmm[reg] = struct.pack("<d", float(v)) + old[8:]
             return True
+        if two == 0xD9:
+            # PSUBUSW xmm, xmm/m128 takes a mandatory 66h prefix; the
+            # unprefixed MMX form and the F2h/F3h forms stay refused
+            # (returning False lets the shared evaluator fail closed).
+            if not insn.wide16 or insn.rep:
+                return False
+            reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at & 15:
+                    cpu.fail(f"unaligned psubusw operand at {insn.va:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            dst = self.xmm[reg]
+            if src is None or dst is None:
+                cpu.fail(f"psubusw operand unknown at {insn.va:#x}")
+            self.pc = insn.va + insn.size
+            self.xmm[reg] = struct.pack(
+                "<8H", *(max(a - b, 0) for a, b in zip(
+                    struct.unpack("<8H", dst), struct.unpack("<8H", src))))
+            return True
         if two in (0x14, 0x15, 0x5C, 0x58, 0x59, 0x5E, 0x2E):
             # The prefix selects the instruction: 0F 14/15 are unpckl/hps
             # bare and unpckl/hpd with 66; F2 0F 58/59/5C/5E are the scalar
