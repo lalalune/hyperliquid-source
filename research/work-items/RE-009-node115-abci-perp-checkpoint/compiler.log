@@ -1,0 +1,116 @@
+RE-009 #3923 Exchange slot 1 | node #115 Linux x86-64 | static
+Base 3ec973d625a1aced38545d4d46000651ed099323 with typed-checkpoint core, spot, perp and local shlex lock update
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+Python 3.12.3
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a3cf07dd96326a70b2b6d0e95438f1ed42f1b37db9d8ff9a616f937bdefb9f50  src/node115-abci/Cargo.toml
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+aadb7298021b8bd68e804e10dbe60b2a4c8a56adeb8c66d556705132f2e747c3  src/node115-abci/src/state.rs
+999fb960bcb66ec054b7ecf4d514e60b7efaa28237c8ce22d706f7ad38dd0d57  src/node115-abci/src/state/named_checkpoint_typed.rs
+a71ee3c3f6e4302f67d04fd978e30456677b04bda1ad651371e9783afb2cd166  src/node115-abci/src/state/named_checkpoint_typed/spot.rs
+a444bb56ad265313a84d8cc4ab31609d86d672c5bd5d282809d4eeaea1e9b157  src/node115-abci/src/state/named_checkpoint_typed/exchange.rs
+4d29755346a1600788e6f9ed30b33b89a5d9ffcf52a5c94b4fe90eca74cd0a74  src/node115-abci/src/state/named_checkpoint_typed/wire.rs
+da51ba3f794d2497cf87fb5d2000fd38753ca51df1d9c9127e3b7c8d78f7f95f  src/node115-abci/src/state/named_checkpoint_typed/locus.rs
+02ef49df614edd3798328bdf455f57a5fb07dd3993aadfc9b689c5fe07bef8d6  src/node115-abci/src/state/named_checkpoint_typed/perp.rs
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+ffc68ca5ba5268c13fa2d150b27f60bceddefbc3596ba99f1d71ac26090a0919  research/work-items/RE-009-node115-abci-perp-checkpoint/verify.py
+rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/perp.rs
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1 cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --lib named_checkpoint_typed::perp:: -- --test-threads=1
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `test` profile [unoptimized] target(s) in 4.30s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-ab24a4ed95773e7c)
+
+running 7 tests
+test state::named_checkpoint_typed::perp::tests::complete_values_only ... ok
+test state::named_checkpoint_typed::perp::tests::editing_nested_data_regenerates_values_and_checks_uniqueness ... ok
+test state::named_checkpoint_typed::perp::tests::named_controls_follow_the_recorded_target_outcomes ... ok
+test state::named_checkpoint_typed::perp::tests::omission_combinations_and_nonfinite_table_values ... ok
+test state::named_checkpoint_typed::perp::tests::perp_book_domains_agree_with_the_two_native_arms ... ok
+test state::named_checkpoint_typed::perp::tests::populated_writer_preserves_ordered_tables_and_sorting ... ok
+test state::named_checkpoint_typed::perp::tests::second_dex_sparse_members_and_full_width_words ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.08s

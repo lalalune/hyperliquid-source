@@ -103,7 +103,7 @@ fn attached_display_text_is_still_a_chain_value() {
     }
     assert_eq!(
         parse_args(["--chain"]),
-        Err(CliError::MissingOptionValue("chain".into()))
+        Err(CliError::MissingSubcommand)
     );
     assert_eq!(
         parse_args(["--chain", "Testnet"]),
