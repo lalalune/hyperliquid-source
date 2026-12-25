@@ -185,7 +185,7 @@ def sx(v, bits):
 
 
 class Insn:
-    __slots__ = ('va', 'size', 'op', 'a', 'b', 'w', 'raw', 'rel', 'immlen', 'cc')
+    __slots__ = ('va', 'size', 'op', 'a', 'b', 'w', 'raw', 'rel', 'immlen', 'cc', 'aligned')
 
 
 ALU_NAMES = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')
@@ -206,6 +206,7 @@ def decode(img, va):
     width = 64 if W else (opsz or 32)
     ins = Insn()
     ins.va, ins.w, ins.a, ins.b, ins.rel, ins.immlen = va, width, None, None, None, 0
+    ins.aligned = False
 
     def modrm():
         nonlocal p
@@ -372,11 +373,11 @@ def decode(img, va):
             if op2 == 0xb6:
                 low8(rm)
         elif op2 in (0x10, 0x28) and not rep and opsz is None:
-            reg, rm = modrm()  # movups / movaps load (alignment is not modelled)
-            ins.op, ins.a, ins.b = 'xload', reg, rm
+            reg, rm = modrm()  # movups (0f 10) / movaps (0f 28) load
+            ins.op, ins.a, ins.b, ins.aligned = 'xload', reg, rm, op2 == 0x28
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
-            reg, rm = modrm()  # movups / movaps store
-            ins.op, ins.a, ins.b = 'xstore', rm, reg
+            reg, rm = modrm()  # movups (0f 11) / movaps (0f 29) store
+            ins.op, ins.a, ins.b, ins.aligned = 'xstore', rm, reg, op2 == 0x29
         elif 0xc8 <= op2 <= 0xcf and not W:
             ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
         elif op2 == 0x0b:
@@ -706,10 +707,16 @@ class Machine:
         elif op in ('call', 'callr'):
             return self.call(ins, nxt)
         elif op == 'xload':
+            # movaps (0f 28) faults on an unaligned memory operand (#GP);
+            # only movups (0f 10) tolerates it.
+            if ins.aligned and ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault(f'unaligned movaps load at {ins.va:#x}')
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op == 'xstore':
             if ins.a[0] != 'm':
                 raise Fault('register-to-register xmm move not modelled')
+            if ins.aligned and self.addr(ins.a, nxt) % 16:
+                raise Fault(f'unaligned movaps store at {ins.va:#x}')
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Stop('ud2')

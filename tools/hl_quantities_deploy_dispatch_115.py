@@ -336,7 +336,7 @@ def decode(read, va):
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
     if byte == 0x98:
-        return finish("cdqe" if wide else "cwde")
+        return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
@@ -445,12 +445,16 @@ def decode(read, va):
             reg, rm = modrm(True)
             if reg & 7 not in (4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrad" if reg & 7 == 4 else "pslld", rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 != 2:
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
         if two == 0xAB:
@@ -478,6 +482,8 @@ def decode(read, va):
             return finish("nop")                                      # endbr64
         if two == 0x13:
             reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movlps register operand at %#x" % va)
             return finish("movq", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
@@ -1000,6 +1006,8 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "cbw":
+            self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
             self.regs[RAX] = ((self.regs[RAX] & 0xFFFF) ^ 0x8000) - 0x8000 & MASK[4]
         elif op == "cdqe":

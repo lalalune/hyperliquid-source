@@ -213,7 +213,8 @@ def decode(image, va):
         names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
-        v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+        # 81 /n takes an imm16 under a 66 prefix (no REX.W), an imm32 otherwise.
+        v = sx(imm(1), 8) if op == 0x83 else sx(imm(2), 16) if size == 2 else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and op in (0x05, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
         names = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}

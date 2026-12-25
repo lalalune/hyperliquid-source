@@ -16,6 +16,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -163,6 +164,17 @@ def roles_for(image, start):
 
 
 # ---------------------------------------------------------------- evaluator with stubs
+
+def _ieee_div(a, b):
+    # Hardware divpd/divsd follow IEEE-754: a zero divisor yields a
+    # signed infinity (sign = xor of operand signs, so -0.0 counts)
+    # or NaN for 0.0/0.0, never an exception like Python's `/`.
+    if b == 0.0:
+        if a == 0.0 or math.isnan(a):
+            return math.nan
+        return math.copysign(math.inf, a) * math.copysign(1.0, b)
+    return a / b
+
 
 def f64_bits(x):
     if type(x) is not float:
@@ -316,6 +328,20 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<d", float(v)) + old[8:]
             return True
         if two in (0x14, 0x15, 0x5C, 0x58, 0x5E, 0x2E):
+            # The prefix selects the instruction: 0F 14/15 are unpckl/hps
+            # bare and unpckl/hpd with 66; F2 0F 58/5C/5E are the scalar
+            # addsd/subsd/divsd (low lane only) and 66 forms are the packed
+            # addpd/subpd/divpd; ucomisd is 66 0F 2E only.  Other prefixes
+            # (addps/subps/divps/ucomiss/addss/...) are not modelled here,
+            # so refuse them instead of executing the wrong instruction.
+            if scalar and packed66:
+                return False
+            if two in (0x14, 0x15) and insn.rep:
+                return False
+            if two in (0x58, 0x5C, 0x5E) and not (scalar or packed66):
+                return False
+            if two == 0x2E and not packed66:
+                return False
             operand = self.operand(insn)
             self.pc = insn.va + insn.size
             if operand[0] == "r":
@@ -331,17 +357,28 @@ class Machine(cpu.Machine):
                 cpu.fail(f"scalar double operand unknown at {insn.va:#x}")
             d0, d1 = struct.unpack("<dd", dst)
             s0, s1 = struct.unpack("<dd", src)
-            if two == 0x14:                           # unpcklps: dwords d0 s0 d1 s1
+            if two == 0x14 and packed66:              # unpcklpd: low of dst, low of src
+                self.xmm[reg] = dst[:8] + src[:8]
+            elif two == 0x14:                         # unpcklps: dwords d0 s0 d1 s1
                 dw, sw = struct.unpack("<4I", dst), struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", dw[0], sw[0], dw[1], sw[1])
-            elif two == 0x15:                         # unpckhpd (66): high of dst, high of src
+            elif two == 0x15 and packed66:            # unpckhpd (66): high of dst, high of src
                 self.xmm[reg] = dst[8:] + src[8:]
+            elif two == 0x15:                         # unpckhps: dwords d2 s2 d3 s3
+                dw, sw = struct.unpack("<4I", dst), struct.unpack("<4I", src)
+                self.xmm[reg] = struct.pack("<4I", dw[2], sw[2], dw[3], sw[3])
+            elif two == 0x5C and scalar:              # subsd: low lane, high preserved
+                self.xmm[reg] = struct.pack("<d", d0 - s0) + dst[8:]
             elif two == 0x5C:                         # subpd (66)
                 self.xmm[reg] = struct.pack("<dd", d0 - s0, d1 - s1)
+            elif two == 0x58 and packed66:            # addpd (66): both lanes
+                self.xmm[reg] = struct.pack("<dd", d0 + s0, d1 + s1)
             elif two == 0x58:                         # addsd
                 self.xmm[reg] = struct.pack("<d", d0 + s0) + dst[8:]
+            elif two == 0x5E and packed66:            # divpd (66): both lanes
+                self.xmm[reg] = struct.pack("<dd", _ieee_div(d0, s0), _ieee_div(d1, s1))
             elif two == 0x5E:                         # divsd
-                self.xmm[reg] = struct.pack("<d", d0 / s0) + dst[8:]
+                self.xmm[reg] = struct.pack("<d", _ieee_div(d0, s0)) + dst[8:]
             else:                                     # ucomisd: ZF set when equal or unordered
                 unordered = d0 != d0 or s0 != s0
                 self.flags = [d0 < s0 or unordered, d0 == s0 or unordered, False, False]

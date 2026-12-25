@@ -286,7 +286,7 @@ def mapping(secs, va, length, *, executable=False):
     # (size=True reads one byte) the caller never named as ints.
     if type(va) is not int or type(length) is not int or va < 0 or length <= 0:
         raise ValueError("invalid address or length")
-    matches = [s for s in secs if s["type"] != 8 and s["size"] and
+    matches = [s for s in secs if s["type"] != 8 and (s.get("flags", 2) & 2) and s["size"] and
                (not executable or s["flags"] & 4) and s["address"] <= va and
                va + length <= s["address"] + s["size"]]
     if len(matches) != 1:

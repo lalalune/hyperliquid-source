@@ -332,7 +332,7 @@ def mapped_offset(data, secs, va, size):
             or va + size > (1 << 64):
         raise ValueError('invalid address or size')
     matches = [s for s in secs if _exact_field(s, 'type') != 8
-               and _exact_field(s, 'size') > 0
+               and (_exact_field(s, 'flags') & 2 if 'flags' in s else 2) and _exact_field(s, 'size') > 0
                and _exact_field(s, 'address') <= va
                and va + size <= _exact_field(s, 'address')
                + _exact_field(s, 'size')]

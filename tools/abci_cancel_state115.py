@@ -391,7 +391,7 @@ def mapped_offset(data, secs, va, size):
     for sec in secs:
         start = _exact_field(sec, 'address')
         extent = _exact_field(sec, 'size')
-        if _exact_field(sec, 'type') != 8 and start <= va \
+        if _exact_field(sec, 'type') != 8 and (_exact_field(sec, 'flags') & 2 if 'flags' in sec else 2) and start <= va \
                 and va + size <= start + extent:
             off = _exact_field(sec, 'offset') + va - start
             if off < 0 or off + size > len(data):

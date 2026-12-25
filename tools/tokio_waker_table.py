@@ -155,6 +155,8 @@ def read(data: bytes, va: int, size: int) -> bytes:
     if size <= 0:
         raise ValueError('read requires positive size')
     for sec in sections(data):
+        if not (sec.get("flags", 2) & 2):
+            continue
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
             off = sec["offset"] + va - start
