@@ -1261,7 +1261,7 @@ class Machine:
             elif op == "mulsd":
                 result = left * right
             elif op == "divsd":
-                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
             elif op == "minsd":
                 result = left if left < right else right
             else:

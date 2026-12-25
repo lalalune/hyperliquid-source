@@ -1,4 +1,4 @@
-"""Forms that emulators got wrong when compared with a real CPU: bt* [mem], reg, rotate flags and sqrt of -0.0."""
+"""Forms that emulators got wrong when compared with a real CPU: bt* [mem], reg, rotate flags and sqrt of -0.0, NaN in divisions."""
 import importlib
 import pathlib
 import sys
@@ -100,6 +100,17 @@ class CpuCorrections(unittest.TestCase):
                     m = machine(mod)
                     m.xmm[1] = source
                     step(mod, m, (prefix, 0x0F, 0x51, 0xC1))
+                    self.assertEqual(m.xmm[0], want)
+
+    def test_divsd_keeps_a_nan_and_returns_the_negative_default_nan(self):
+        for name in SQRT:
+            mod = importlib.import_module(name)
+            for left, right, want in ((0, 1 << 63, 0xFFF8000000000000), (0xFFF8000000000001, 0, 0xFFF8000000000001),
+                                      (0x7FF8000000000005, 1 << 63, 0x7FF8000000000005)):
+                with self.subTest(tool=name, left=hex(left), right=hex(right)):
+                    m = machine(mod)
+                    m.xmm[0], m.xmm[1] = left, right
+                    step(mod, m, (0xF2, 0x0F, 0x5E, 0xC1))
                     self.assertEqual(m.xmm[0], want)
 
 

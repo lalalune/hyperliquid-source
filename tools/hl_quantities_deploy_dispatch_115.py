@@ -146,8 +146,10 @@ def fdiv(left, right):
         raise ValueError('fdiv requires exact float operands')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
-        if left == 0 or left != left:
-            return math.nan
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
         return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
     return left / right
 

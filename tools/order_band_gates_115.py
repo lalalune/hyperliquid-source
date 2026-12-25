@@ -1108,7 +1108,7 @@ class Machine:
                 result = left + right
             elif op == "divsd":
                 if right == 0.0:
-                    result = math.nan if left == 0.0 or left != left else math.copysign(math.inf, left) * math.copysign(1.0, right)
+                    result = left + left if left != left else -math.nan if left == 0.0 else math.copysign(math.inf, left) * math.copysign(1.0, right)
                 else:
                     result = left / right
             elif op == "subsd":

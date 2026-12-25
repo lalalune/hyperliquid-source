@@ -1218,8 +1218,7 @@ class Machine:
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
             for shift in (0, 64):
-                one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
-                lanes.append(to_bits(one + two if op == "addpd" else fdiv(one, two)))
+                lanes.append(sse_arith("add" if op == "addpd" else "div", (left >> shift) & MASK[8], (right >> shift) & MASK[8]))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
