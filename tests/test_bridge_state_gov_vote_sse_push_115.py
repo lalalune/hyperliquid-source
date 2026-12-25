@@ -80,12 +80,9 @@ class BridgeStateTest(unittest.TestCase):
         self.assertEqual(m.xmm[0], 0xabcd)  # memory load zeroes upper
 
     def test_movsxd_operand_size(self):
-        m = run_bridge(bytes.fromhex('6663c3c3'),  # movsxd ax, bx
-                       regs={0: 0x1111111111110000, 3: 0x2222222280008001})
-        self.assertEqual(m.regs[0], 0x1111111111118001)
-        m = run_bridge(bytes.fromhex('63c3c3'),  # movsxd eax, ebx
-                       regs={0: 0x1111111111111111, 3: 0x2222222280000001})
-        self.assertEqual(m.regs[0], 0x80000001)
+        for code in ('6663c3c3', '63c3c3'):  # the shared decoder refuses it without REX.W
+            with self.assertRaises(S.Reject):
+                run_bridge(bytes.fromhex(code), regs={3: 0x80008001})
         m = run_bridge(bytes.fromhex('4863c3c3'),  # movsxd rax, ebx
                        regs={3: 0x80000001})
         self.assertEqual(m.regs[0], 0xffffffff80000001)

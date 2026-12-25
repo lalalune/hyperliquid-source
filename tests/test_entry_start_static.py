@@ -130,6 +130,10 @@ class ExactNativeTypeTests(unittest.TestCase):
         data[0:4] = bytes.fromhex('f30f1efa')
         struct.pack_into('<I', data, 0x100 + 24, 1)
         data[0x180:0x185] = b'\0abc\0'
+        # The section header of .dynsym (index 1) links to .dynstr (index 2).
+        struct.pack_into('<Q', data, 40, 0x190)
+        struct.pack_into('<H', data, 58, 16)
+        struct.pack_into('<I', data, 0x190 + 16 + 40, 2)
         self.data = bytes(data)
         self.saved = subject.sections
         subject.sections = lambda d: [
