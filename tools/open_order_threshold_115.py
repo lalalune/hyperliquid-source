@@ -383,7 +383,7 @@ def decode_one(code, i, va):
         rel = imm(4)[1]
         return done('call' if b == 0xe8 else 'jmp', (('t', va + (i - start) + rel),))
     if b == 0x98:
-        return done('cdqe' if w else 'cwde', ())
+        return done('cdqe' if w else ('cbw' if p66 else 'cwde'), ())
     if b == 0x99:
         return done('cqo' if w else 'cdq', ())
     if b == 0xeb:
@@ -863,6 +863,9 @@ class Machine:
                 self.cf = self.of = full != signed(full & U64, 64)
             elif op == 'not':
                 self.wr(ops[0], ~self.rd(ops[0]))
+            elif op == 'cbw':
+                al = self.regs[0] & 0xFF
+                self.regs[0] = (self.regs[0] & ~0xFFFF) | (((al ^ 0x80) - 0x80) & 0xFFFF)
             elif op == 'cdqe':
                 self.regs[0] = signed(self.regs[0] & 0xffffffff, 32) & U64
             elif op == 'cqo':

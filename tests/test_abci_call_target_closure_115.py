@@ -1,5 +1,6 @@
 """RE-009 abci call-target closure (issue 3923): targets.tsv lists every function that a counted abci
-function calls, jumps to or takes the address of, and an independent objdump decode agrees with it."""
+function calls, jumps to or takes the address of, and an independent objdump decode agrees with it.
+The counted functions are those of the inventory copy kept with the table, so an inventory rerun leaves it valid."""
 import csv
 import hashlib
 import json
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-node115-abci-call-target-closure"
 CURRENT = PACKET / "current"
 PREVIOUS = PACKET / "inventory-d2e7fc80"
-INVENTORY = PACKET.parent / "RE-009-node115-abci-function-inventory/inventory.tsv"
+INVENTORY = CURRENT / "inventory.tsv"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 COLS = ("target_va", "size", "counted_callers", "inventory_set", "how")
 sys.path.insert(0, str(ROOT / "tools"))
@@ -31,8 +32,8 @@ class AbciCallTargetClosureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        subprocess.run([sys.executable, str(PACKET / "calltargets.py"), "--out", cls.tmp.name], check=True, cwd=ROOT,
-                       capture_output=True)
+        subprocess.run([sys.executable, str(PACKET / "calltargets.py"), "--inventory", str(INVENTORY),
+                        "--out", cls.tmp.name], check=True, cwd=ROOT, capture_output=True)
         cls.out = Path(cls.tmp.name)
         cls.rows = read_targets(cls.out)
         cls.committed = read_targets(CURRENT)
@@ -46,10 +47,14 @@ class AbciCallTargetClosureTests(unittest.TestCase):
     def test_binary_columns_reproduce(self):
         self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
                          [tuple(r[c] for c in COLS) for r in self.committed])
-        self.assertEqual(len(self.committed), 2286)
+        self.assertEqual(len(self.committed), 2350)
         summary = json.loads((CURRENT / "summary.json").read_text())
         self.assertEqual(summary["inventory_sha256"], hashlib.sha256(INVENTORY.read_bytes()).hexdigest())
-        self.assertEqual(summary["counted_functions"], 2392)
+        with INVENTORY.open() as stream:
+            counted = [r["start_va"] for r in csv.DictReader(stream, delimiter="\t") if r["set"] in ("A", "B", "C", "M")]
+        self.assertEqual(len(set(counted)), len(counted))
+        self.assertEqual(summary["counted_functions"], len(counted))
+        self.assertEqual(len(counted), 2410)
 
     def test_classes_only_move_towards_registered(self):
         self.assertEqual([r["target_va"] for r in self.rows],

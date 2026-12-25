@@ -18,6 +18,8 @@ Independently authored Rust reconstruction of the `evm` component
     transient storage (`TLOAD`/`TSTORE`), and EIP-6780 `CREATE`/`SELFDESTRUCT`.
   - Checkpoint `LtHash` (`0x810` bytes, 1024 wrapping big-endian `u16` lanes + saturating
     `n_elements`/`n_bytes`) and `lt_hashes.json` serialization (`0x38c2580`, `0x38c2690`, `0x3915d30`).
+    `EvmStateAdapter` keeps the three hashes up to date with every change; they equal those of #115's own commit
+    `0x38c3240` (`state_hashes_match_115`).
 - **EVM Bytecode Interpreter & Dual-Block Executor (`u256.rs`, `field256.rs`, `ecrecover.rs`, `bn254.rs`, `bn254_pairing.rs`, `bls12_381/`, `p256.rs`, `sha256.rs`, `ripemd160.rs`, `modexp.rs`, `blake2f.rs`, `interpreter.rs`, `executor.rs`, `system_contracts.rs`)**:
   - Independently authored Cancun/Prague/Osaka EVM bytecode interpreter (`Machine`) with
     63/64 gas forwarding, memory expansion, `CALL`/`CALLCODE`/`DELEGATECALL`/`STATICCALL`,
@@ -37,7 +39,8 @@ Independently authored Rust reconstruction of the `evm` component
     Outcome, gas, output, logs and slots equal #115 in 708 calls (`tests/system_contract_gas_115.rs`);
     size, hash and bytes of the code differ.
   - `build_evm_block_from_pools`: a whole block from the pools of both lanes, equal to the builder `0x29a6b90`
-    up to the block hash in 74 chains (`src/hl-node/tests/evm_whole_blocks.rs`).
+    up to the block hash in 74 chains, and in 175 chains with system transactions, which it runs first
+    (`system_transactions.rs`; `src/hl-node/tests/evm_whole_blocks.rs`).
 - **Precompiles, Gas, Address Reads & Micro-Crates (`precompiles.rs`, `address_reads.rs`, `gas.rs`, `deposit_logs.rs`, `system.rs`, `archive.rs`)**:
   - All 21 HyperEVM read precompiles (`0x0800..=0x0814`) with exact node #115 gas formula
     (`input.len() <= 2000`, `1000 + 33 * (in + out)`), `0x0809` (`L1BlockNumber`, `0x38e3b40`),
@@ -82,7 +85,7 @@ belong in `evm` by binary entrypoint and call-site provenance in node #115:
 
 - All 18 Ethereum standard precompiles (`0x01..=0x11` and `0x0100`, plus all 7/7 scaled
   entries) and all 21 HyperEVM read precompiles (`0x0800..=0x0814`) are implemented inline.
-- EIP-7702 authorization-list execution, persisted RocksDB `Ea`/`Ec`/`Es` value wire encoding,
-  and per-write `LtHash` element encoding remain open.
+- EIP-7702 authorization-list execution, and persisted RocksDB `Ea`/`Ec`/`Es` value wire encoding
+  remain open.
 - See `research/work-items/RE-012-node115-evm-built-closure/README.md` and
   `research/work-items/RE-011-node115-evm-closure/README.md` for full verification evidence.

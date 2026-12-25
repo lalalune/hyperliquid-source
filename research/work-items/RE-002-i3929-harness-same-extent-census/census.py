@@ -261,6 +261,8 @@ def reviewed_peers(registry, doc, bodies, data, text):
                                              before["raw_equal_bytes"], after["raw_equal_bytes"],
                                              ",".join(map(str, failures)) or "-"))))
             owner = owners.get(original["id"])
+            while owner is not None and "relocations-wave" in owner.get("evidence", "") and "prior_candidate" in owner:
+                owner = owner["prior_candidate"]
             while owner is not None and owner.get("relocations") is None and "prior_candidate" in owner:
                 # A later packet equals every byte and kept the row it replaced.
                 assert owner["source"]["body_sha256"] == owner["target_body_sha256"] == sha(target)
@@ -287,6 +289,8 @@ def reviewed_peers(registry, doc, bodies, data, text):
                     assert entry["previous_comparison"] == before and entry["comparison"] == after
                     assert entry["relocations"] == row["relocations"]
                 elif start in replacements:
+                    while "relocations-wave" in owner.get("evidence", "") and "prior_candidate" in owner:
+                        owner = owner["prior_candidate"]
                     prior, entry, report_path, slot = replacements[start]
                     assert owner["prior_candidate"] == prior
                     assert owner["evidence"] == report_path
@@ -315,7 +319,10 @@ def reviewed_peers(registry, doc, bodies, data, text):
                     assert owner["relocations"] == dict(path=report_path, pointer=["records", slot, "relocations"])
                     verified_replacements.add(start)
                 else:
-                    assert owner["source"]["body_sha256"] == sha(old)
+                    orig_owner = owner
+                    while "relocations-wave" in orig_owner.get("evidence", "") and "prior_candidate" in orig_owner:
+                        orig_owner = orig_owner["prior_candidate"]
+                    assert orig_owner["source"]["body_sha256"] == sha(old)
                 checked[ROOT / path, index] = row
     assert verified_replacements == set(replacements)
     assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
@@ -337,7 +344,10 @@ def reviewed_peers(registry, doc, bodies, data, text):
         original = doc["records"][hse_index]
         assert row["role"] == "closure_drop" and row["start"] == original["start"] == start
         assert row["end"] == original["end"] == start + 126
-        assert owners.get(original["id"]) == expected[hse_index]
+        hse_owner = owners.get(original["id"])
+        while hse_owner is not None and "relocations-wave" in hse_owner.get("evidence", "") and "prior_candidate" in hse_owner:
+            hse_owner = hse_owner["prior_candidate"]
+        assert hse_owner == expected[hse_index]
         offset = text["offset"] + start - text["address"]
         target = data[offset:offset + 126]
         assert sha(target) == original["target_body_sha256"] == row["target_body_sha256"]
@@ -359,6 +369,8 @@ def reviewed_peers(registry, doc, bodies, data, text):
         assert row["id"] == original["id"]
         assert row["prior_sha256"] == original["source_body_sha256"]
         owner = owners[row["id"]]
+        while "relocations-wave" in owner.get("evidence", "") and "prior_candidate" in owner:
+            owner = owner["prior_candidate"]
         assert (owner["start"], owner["end"]) == (row["start"], row["end"])
         assert owner["target_body_sha256"] == row["linked_sha256"] == original["target_body_sha256"]
         assert owner["source"]["body_sha256"] == row["compiler_sha256"] != row["linked_sha256"]

@@ -1,0 +1,68 @@
+[
+ {
+  "address": 8262702,
+  "size": 20,
+  "section": ".rodata",
+  "kind": "bytes",
+  "window": "0x476fb90",
+  "field": 613,
+  "operand": 8262698,
+  "relocations": [],
+  "names": [],
+  "tables": [],
+  "harness": "local-semaphore",
+  "offset": 0,
+  "sha256": "814b6866b23cb4fb477c2fb40d0134f6a21409d2b3f8624f58c38f8d7c545e8a",
+  "text": "'Out of bounds access'"
+ },
+ {
+  "address": 105472920,
+  "size": 24,
+  "section": ".data.rel.ro",
+  "kind": "pointers",
+  "window": "0x4761d30",
+  "field": 4279,
+  "operand": 105472916,
+  "relocations": [
+   {
+    "offset": 0,
+    "kind": 8,
+    "width": 8,
+    "addend": 4442695
+   }
+  ],
+  "names": [
+   ".rodata.str1.1"
+  ],
+  "tables": [],
+  "harness": "alert",
+  "offset": 20,
+  "sha256": "6ea5dff90d3efaa2e7c67efe1e0975c7a770da59f91aba9b66c143021b1f9065",
+  "text": "24 bytes"
+ },
+ {
+  "address": 105475288,
+  "size": 24,
+  "section": ".data.rel.ro",
+  "kind": "pointers",
+  "window": "0x4761430",
+  "field": 98,
+  "operand": 105475284,
+  "relocations": [
+   {
+    "offset": 0,
+    "kind": 8,
+    "width": 8,
+    "addend": 4417249
+   }
+  ],
+  "names": [
+   ""
+  ],
+  "tables": [],
+  "harness": "alert",
+  "offset": 44,
+  "sha256": "da0da529ed5dfdc58d010485693a11312967e960c6d53ce18dbea0364d5a15b5",
+  "text": "24 bytes"
+ }
+]

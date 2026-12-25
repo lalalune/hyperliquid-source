@@ -12,24 +12,32 @@
 ## RE-009 #3923 direct calls from the revised inventory
 
 The [ABCI inventory](../RE-009-node115-abci-function-inventory/inventory.tsv)
-at `094b568c5bef2108e9023ec4404817bcd19fcde1` has SHA-256
-`ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18`.
-The previous 2,423-caller expectation failed the binary-column check.
-Recomputing sets A, B, C and M gives 2,392 callers. Capstone and GNU
-objdump agree on 8,111 edge sites and 2,286 distinct target starts.
+at `0f5df707fd2a13eb6b337b48278b24b2b4dea532` has SHA-256
+`6413d27886e0dd014334d1eb1f75f120cf676ade8c44aaa9b666efaf5b5e0aa5`.
+[current/inventory.tsv](current/inventory.tsv) is a copy of it, and the
+table, [verify.py](verify.py) and the test read this copy. Before, they read
+the inventory of the day: `5b26cdeaec` and `0f5df707fd` reran it without the
+closure, and the test failed although no recorded edge was wrong.
+
+Recomputing sets A, B, C and M gives 2,410 callers. Capstone and GNU
+objdump agree on 8,310 edge sites and 2,350 distinct target starts.
 The independent check rejected both removed callers and the one-byte
 shift. See the [Linux replay](current/offline.log).
 
-Of the [targets](current/targets.tsv), 2,066 also occur in the previous
-table. There are 220 additions and 124 removals. The [new snapshot](current/summary.json)
-counts 651 inventory targets, 1,597 registered targets outside the counted
-set and 38 unregistered targets totaling 111,058 bytes. Of these 38,
-32 have a caller with a comparison window. The inventory labels 14 as
-library, leaves 10 open and omits the other 14. These labels alone do
+The table before this one was decoded from the inventory with SHA-256
+`ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18`: 2,392
+callers, 8,111 sites and 2,286 targets. Its files are in commit `43896ed90c`.
+Of the [targets](current/targets.tsv), 2,282 also occur there. There are 68
+additions and 4 removals. The [new snapshot](current/summary.json)
+counts 673 inventory targets, 1,652 registered targets outside the counted
+set and 25 unregistered targets totaling 84,887 bytes. Of these 25,
+22 have a caller with a comparison window. The inventory labels 12 as
+library, leaves 3 open and omits the other 10. These labels alone do
 not establish ownership. The comparison tests recheck all recorded
 window extents and ELF digests across the three snapshots, including
-the 2,234 targets with a window in this run. No new comparison credit
-or gate change follows from identifying an edge.
+the 2,321 targets with a window in this run. The 4 removed targets are in
+both older snapshots, so their windows are still checked. No new comparison
+credit or gate change follows from identifying an edge.
 
 ## #17906 replay of the previous inventory
 
@@ -133,8 +141,14 @@ state readers. Neither is first-party abci code; closing them helps abci identit
 - The class column reads the registry at the time of writing. The test accepts classes that move from unregistered
   to registered; the binary columns (target, size, counted callers, inventory row) must reproduce exactly.
 - The default output directory is now `current/`. Retain the original files when refreshing the current inventory.
+- The current table covers the counted functions of `current/inventory.tsv`. Functions that a later inventory adds are
+  missing from it until `calltargets.py` runs again. `cmp` of the copy and the inventory shows whether that is due.
 
 ## Reproduce
 
-    python3 research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py
-    python3 research/work-items/RE-009-node115-abci-call-target-closure/verify.py
+    P=research/work-items/RE-009-node115-abci-call-target-closure
+    python3 $P/calltargets.py --inventory $P/current/inventory.tsv --out work/check
+    python3 $P/verify.py
+
+Without arguments `calltargets.py` decodes the inventory as it is now and replaces the table and the copy in `current/`.
+The two totals in the test then have to follow.

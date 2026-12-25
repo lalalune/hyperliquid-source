@@ -32,7 +32,8 @@ class OwnedInventory(unittest.TestCase):
             classified = list(csv.DictReader(handle, delimiter="\t"))
         counted = {r["start_va"]: r for r in classified if r["set"] in ("A", "B", "C", "M")}
         summary = json.loads((inventory / "summary.json").read_text())["total_function_windows"]
-        self.assertEqual(len(counted), progress["total_function_windows"])
+        newer = json.loads((PACKET.with_name("RE-010-node115-action-wire-binary-inventory") / "summary.json").read_text())
+        self.assertEqual(newer["total_function_windows"]["functions"], progress["total_function_windows"])
         self.assertEqual(len(counted), summary["functions"])
         self.assertEqual(sum(int(r["size"]) for r in counted.values()), summary["bytes"])
         self.assertFalse(progress["gates"]["identity"])
