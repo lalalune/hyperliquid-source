@@ -15,6 +15,7 @@ Words after the script are its arguments. A Python script given arguments runs w
 retry). For a shell script the word OUT stands for a fresh build directory OUTDIR/<dump>/build: after the run every
 relocatable ELF .o under it is copied into the dump (named by its path) and the build directory is deleted.
 """
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -43,8 +44,21 @@ def is_rel(p):
     return h[:4] == b'\x7fELF' and len(h) == 18 and h[16] == 1
 
 
+def _snapshot(root):
+    """{path: (mtime_ns, size)} for every .o under root, before a run."""
+    if not root.is_dir():
+        return {}
+    snap = {}
+    for p in root.rglob('*.o'):
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        snap[p] = (st.st_mtime_ns, st.st_size)
+    return snap
+
+
 def run_shell(script, dump, args=None):
-    start = time.time()
     if args and 'OUT' in args:
         build = dump / 'build'
         shutil.rmtree(build, ignore_errors=True)
@@ -52,13 +66,25 @@ def run_shell(script, dump, args=None):
                            capture_output=True, text=True, timeout=7200)
         for p in build.rglob('*.o'):
             if p.is_file() and 'no-opt' not in p.name and is_rel(p):
-                shutil.copy(p, dump / str(p.relative_to(build)).replace('/', '-'))
+                # Flattening with '-' collided: a-b/c.o and a/b-c.o both
+                # became a-b-c.o, one overwriting the other.
+                rel = str(p.relative_to(build))
+                dest = dump / (hashlib.sha256(rel.encode()).hexdigest()[:12] + '-' + p.name)
+                shutil.copy(p, dest)
         shutil.rmtree(build, ignore_errors=True)
         return r
+    work = ROOT / 'work'
+    before = _snapshot(work)
     r = subprocess.run(['bash', str(script)] + (args or []), cwd=ROOT, capture_output=True, text=True, timeout=1800)
-    for p in (ROOT / 'work').rglob('*.o'):
-        if p.stat().st_mtime >= start - 1:
-            shutil.copy(p, dump / (p.parent.name + '-' + p.name))
+    for p in sorted(work.rglob('*.o')):
+        st = p.stat()
+        if before.get(p) == (st.st_mtime_ns, st.st_size):
+            continue  # not written by this run (the old start-1 window also
+            # captured the previous packet's last-second objects)
+        # Parent-name + filename collided across target dirs (deps-x.o).
+        rel = str(p.relative_to(work))
+        dest = dump / (hashlib.sha256(rel.encode()).hexdigest()[:12] + '-' + p.name)
+        shutil.copy(p, dest)
     return r
 
 
