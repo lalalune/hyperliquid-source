@@ -1,5 +1,6 @@
 import hashlib
 import json
+import struct
 import sys
 import unittest
 from pathlib import Path
@@ -10,40 +11,74 @@ sys.path.insert(0, str(REPO / "tools"))
 import byte_progress
 import elf_index
 
+SIZE = 2109
 IDS = {0x5919780: "node115-fp-orderbook-p03-trigger-insert-5919780", 0x5919FC0: "node115-fp-orderbook-p03-trigger-insert-5919fc0"}
-TARGET = {0x5919780: (2109, 434), 0x5919FC0: (2109, 434)}
-BUILT = {0x5919780: (2106, 248), 0x5919FC0: (2106, 248)}
+
+
+def place(body, fields, start):
+    blob = bytearray(body)
+    for r in fields:
+        struct.pack_into("<i", blob, r["offset"], r["base"] + r["addend"] - start - r["offset"])
+    return bytes(blob)
 
 
 class TriggerInsert115(unittest.TestCase):
-    def test_partial_bodies_and_registry(self):
+    @classmethod
+    def setUpClass(cls):
         node = (REPO / "artifacts/node/115/hl-node").read_bytes()
-        self.assertEqual(hashlib.sha256(node).hexdigest(),
-                         "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
+        assert hashlib.sha256(node).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
-        data = json.loads((PACKET / "compiled.json").read_text())
+        cls.data = json.loads((PACKET / "compiled.json").read_text())
         blob = (PACKET / "bodies.bin").read_bytes()
-        windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
-        self.assertEqual(sorted(r["start"] for r in data["records"]), sorted(IDS))
-        for rec in data["records"]:
+        cls.rows = []
+        for rec in cls.data["records"]:
             off = text["offset"] + rec["start"] - text["address"]
-            native = node[off:off + rec["end"] - rec["start"]]
             body = blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
-            self.assertEqual(len(native), TARGET[rec["start"]][0])
-            self.assertEqual(len(body), BUILT[rec["start"]][0])
+            cls.rows.append((rec, body, node[off:off + rec["end"] - rec["start"]]))
+
+    def test_placed_bodies_equal_node(self):
+        self.assertEqual([r["start"] for r, _, _ in self.rows], sorted(IDS))
+        for rec, body, native in self.rows:
+            fields = rec["relocations"]
+            self.assertEqual((len(body), len(native), len(fields)), (SIZE, SIZE, 41))
             self.assertEqual(hashlib.sha256(native).hexdigest(), rec["target_body_sha256"])
             self.assertEqual(hashlib.sha256(body).hexdigest(), rec["source_body_sha256"])
-            self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0x528", "0x4e8"))
-            masked = rec["instruction_alignment"]["registers_masked"]
-            self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (TARGET[rec["start"]][1], BUILT[rec["start"]][1]))
-            w = windows[IDS[rec["start"]]]
-            self.assertEqual((w["start"], w["end"], w["comparison_mode"], w["component"]),
-                             (rec["start"], rec["end"], "extent-mismatch", "orderbook"))
-            self.assertEqual((w["source"]["length"], w["source"]["body_sha256"]),
-                             (len(body), rec["source_body_sha256"]))
-            hits = [i for i, x in windows.items() if x.get("target") == "node115"
-                    and x["start"] < rec["end"] and x["end"] > rec["start"]]
-            self.assertEqual(hits, [IDS[rec["start"]]])
+            self.assertEqual(place(body, fields, rec["start"]), native)
+            stats = byte_progress.compare(body, native, fields)
+            self.assertTrue(stats["relocation_qualified"])
+            self.assertEqual((stats["raw_equal_bytes"], stats["relocation_bytes"]), (1971, 164))
+
+    def test_corruption_is_rejected(self):
+        for rec, body, native in self.rows:
+            fields = rec["relocations"]
+            mask = {r["offset"] + i for r in fields for i in range(4)}
+            for i in sorted(set(range(SIZE)) - mask)[::7]:
+                bad = bytearray(body)
+                bad[i] ^= 1
+                self.assertNotEqual(place(bad, fields, rec["start"]), native)
+                self.assertFalse(byte_progress.compare(bytes(bad), native, fields)["relocation_qualified"])
+            for i, r in enumerate(fields):
+                shifted = fields[:i] + [dict(r, base=r["base"] + 1)] + fields[i + 1:]
+                self.assertNotEqual(place(body, shifted, rec["start"]), native)
+
+    def test_layouts_differ_only_where_recorded(self):
+        (a, first, _), (b, second, _) = self.rows
+        self.assertEqual((a["layout_words"], b["layout_words"]), (600, 234))
+        self.assertEqual([(r["offset"], r["role"]) for r in a["relocations"]], [(r["offset"], r["role"]) for r in b["relocations"]])
+        self.assertEqual({r["role"] for r, q in zip(a["relocations"], b["relocations"]) if r["base"] != q["base"]}, {"gate"})
+        bodies = {rec["source_body_sha256"] for rec, _, _ in self.rows}
+        self.assertEqual(len(self.data["controls"]), 3)
+        for control in self.data["controls"].values():
+            self.assertFalse(bodies & {v["body_sha256"] for v in control.values()})
+
+    def test_registry(self):
+        windows = [w for w in byte_progress.load_registry(REPO)["windows"] if w.get("target") == "node115"]
+        for rec, _, _ in self.rows:
+            hits = [w for w in windows if w["start"] < rec["end"] and w["end"] > rec["start"]]
+            self.assertEqual([(w["id"], w["start"], w["end"], w["component"]) for w in hits],
+                             [(IDS[rec["start"]], rec["start"], rec["end"], "orderbook")])
+            self.assertNotIn("comparison_mode", hits[0])
+            self.assertEqual(hits[0]["source"]["body_sha256"], rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

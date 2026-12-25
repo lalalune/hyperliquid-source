@@ -1,19 +1,20 @@
-RE-006 #3915 · Waiting trigger insertion pair 0x5919780 / 0x5919fc0 (partial)
+RE-006 #3915 · Waiting trigger insertion pair 0x5919780 / 0x5919fc0 (matched)
 =============================================================================
 
 Orderbook. Static Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF VAs, exclusive ends.
-**Partial: neither function is reproduced.** Both windows are unmatched same-extent candidates with unequal lengths.
+Both complete FDE extents are reproduced: 2,109 bytes each, 0 bytes differ outside 41 relocation fields, and the
+placed bodies equal the target. This replaces the 2,106-byte extent-mismatch candidates under the same window ids.
 
 Reproduce (rustc 1.95.0, Python 3 with capstone and pyelftools, target materialised):
 
     p=research/work-items/RE-006-node115-orderbook-p03-trigger-insert-5919780
     (cd "$p" && sha256sum -c MANIFEST.sha256)
-    python3 "$p/record.py" --out "$TMPDIR/ins"              checks bodies.bin and compiled.json
-    python3 "$p/record.py" --out "$TMPDIR/ins" --variants   negative results
-    python3 tools/run_tests.py --only tests/test_orderbook_p03_trigger_insert_5919780_115.py
+    python3 "$p/record.py" --out "$TMPDIR/ins"
+    python3 -m unittest tests.test_orderbook_p03_trigger_insert_5919780_115
 
-[offline.log](offline.log) holds the raw output behind every number below. Nothing built or captured is run.
+[offline.log](offline.log) holds the raw output. No captured code is run; the only built code that runs is the
+source's own boundary test of the asset code.
 
 Observations (from the #115 disassembly)
 ----------------------------------------
@@ -24,7 +25,7 @@ except for every field of the sixth argument from +0x70 on, which sits 0xb70 byt
 (0x5495680 / 0x5495210). Every other direct callee is shared. Callers are 0x5568cf1 and 0x5569271
 (see RE-006-i3915-insert-gates).
 
-Arguments: RDI result (40 bytes, u16 tag), RSI book, RDX market, RCX the 0xd8-byte waiting order by pointer,
+Arguments: RDI result (112 bytes, u16 tag; 40 are written here), RSI book, RDX market, RCX the 0xd8-byte waiting order by pointer,
 R8 user (20 bytes), R9 exchange, stack the event vector (0x2b8-byte events). In order:
 
 1. book +0x110 differs from the market: tag 0x67.
@@ -50,29 +51,41 @@ R8 user (20 bytes), R9 exchange, stack the event vector (0x2b8-byte events). In 
 Interpretation
 --------------
 
-[insert.rs](insert.rs) writes this as one generic `insert<const N>` instantiated for both layouts
-(`insert_600`, `insert_234`). Names (WrongMarket, UserTooMany, TooMany, Gate, NoDex, Placement, Flush) are
-inferred. Book, Terms, Trig, Waiting, UserState and L1Map follow RE-006-node115-orderbook-p03-modify-58f9270;
-Row, Clock and the tag-3 event follow the MIT RE-006-i3915-levelperp/event.rs. The 0xc8/0xdf/0xe0/0x67 reading
-agrees with RE-006-i3915-insert-gates. Callees are opaque local `#[inline(never)]` stubs, so the call targets
-and their bodies are not compared here.
+[insert.rs](insert.rs) is one generic `insert<const N>` instantiated for both layouts; [types.rs](types.rs) holds the
+layout projections as an upstream crate. Names (WrongMarket, UserTooMany, TooMany, Gate, NoDex, Placement, Flush) are
+inferred. Book, Terms, Trig, Waiting, UserState and L1Map follow RE-006-node115-orderbook-p03-modify-58f9270; Row and
+the tag-3 event follow the MIT RE-006-i3915-levelperp/event.rs.
 
-Comparison (offline.log)
-------------------------
+What the match depends on, and what supports it:
 
-| Window | Target | Built | Frame T / B | Raw equal bytes | Instr. equal, regs masked | regs + stack masked |
-|---|---|---|---|---|---|---|
-| 0x5919780 | 2109 | 2106 | 0x528 / 0x4e8 | 213 | 248 / 434 | 331 / 434 |
-| 0x5919fc0 | 2109 | 2106 | 0x528 / 0x4e8 | 214 | 248 / 434 | 331 / 434 |
+| Property | Support |
+|---|---|
+| The error is 112 bytes with alignment 16 | Read from #115: the Debug vtable at 0x648c5f8 is {0x44e0810, 112, 16, 0x46ef6d0} |
+| The flag and 32 bytes at +0x100 are one `Option<[u8; 32]>` | The payload is at the odd offset +0x101; written that way the store order matches |
+| `user` is declared before the clock although the clock is laid out first | rustc sorts the clock first when its date has a niche (NonZeroI32) |
+| The gate selector is a named local of 32 bytes | It has its own stack slot, shared with nothing; the temporary form is a negative control |
+| Children of the replaced order are released first, then the rest | Loads of both variants are merged before the first free |
+| Asset arm for +100,000 is cold; first test is market / 10,000 == 0 | `cmp 0x270f; ja` and the out-of-line arm; the cold hint is also in RE-006-node115-i3915-pair-a/admission.rs |
+| The failing unwrap is at l1/src/dex_registry/clearinghouses.rs:11:29 | Location 0x648b990 in #115. insert.rs has the lookup inline, so its own Location differs |
 
-Raw equality counts relocated fields as different (the build leaves them zero).
+Assumptions that are not inferred to be original source: 2 codegen units, the type names, `Op` (it only makes the
+error drop able to unwind, as the cleanup pad at +0x7e7 shows), the 0x60-byte payload `Wide`, and the unchecked index
+after the explicit bounds test.
 
-Known gaps: the count check is tail-duplicated into both lookup paths in the build (one merged compare in the
-target); the +100,000 arm of the asset code is out of line in the target; the old-value drop uses cmove in the
-target and sete-indexed loads in the build; Vec::push grows through the GOT in the target and through a local
-grow_one in the build; the build frame is 0x40 smaller. Negative results (--variants): codegen units 1, 2, 3, 5,
-16 (3 and above give 2047 B with 282 / 434 masked), a range-match and a try_from asset code, `>= 10`, and
-reading the caps after the lookup (2055 B, 260 / 434).
+Comparison scope
+----------------
 
-Unknowns: the real names and full layouts of the exchange, the error type of the gate and the stats value; which
+Callees are opaque local `#[inline(never)]` stubs. Their bodies are not compared here; `hash_user` is a stand-in, not
+the algorithm of 0x4ef4560. record.py checks that each destination is an FDE start, a GOT slot with the expected
+symbol or function, or the expected constant, and that the relocated call fields of #115 lead there. Which stub stands
+for which callee follows from position and argument registers.
+
+Unwind: the CIE is equal. The 124-byte LSDA differs in two bytes: the call-site record of 0x421dc00 starts at +0x5ed in
+the build and at +0x5e5 in #115 (one call-site start and the length of that record). Seven source variants of that call
+did not move it. This gap is outside the function extent and is not closed.
+
+Negative controls: 16 codegen units (2,157 bytes), an error without an aligned payload (2,137 bytes), the selector as a
+temporary (2,109 bytes, different body).
+
+Unknowns: the real names and full layouts of the exchange and the stats value, the remaining error variants, and which
 market kinds the two exchange layouts serve.
