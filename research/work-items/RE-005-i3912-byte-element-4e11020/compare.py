@@ -172,7 +172,7 @@ def predict(node, ref, built=None):
         return [va for va in node.pointers if holds(node, ref, va)]
     if 'arms' in ref:
         ro = node.im.secs['.rodata']
-        return [va for va in range(ro['address'], ro['address'] + ro['size'] - 4 * ARMS, 4)
+        return [va for va in range(ro['address'], ro['address'] + ro['size'] - 4 * ARMS + 1, 4)
                 if struct.unpack('<i', node.read(va, 4))[0] + va - START == ref['arms'][0] and holds(node, ref, va)]
     if 'import' in ref:
         return [va for va, name in node.imports.items() if name == ref['import']]
