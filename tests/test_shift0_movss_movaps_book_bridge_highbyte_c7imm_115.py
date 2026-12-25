@@ -156,7 +156,7 @@ class BridgeHighByteAndC7(unittest.TestCase):
 
     def test_c7_66_only_imm16_control(self):
         ins = bridge.decode(StubImage(bytes.fromhex("66c7c0ffff")), 0x1000)
-        self.assertEqual(ins.length, 6)
+        self.assertEqual(ins.length, 5)
         self.assertEqual(ins.imm, 0xFFFF)
         self.assertEqual(ins.size, 2)
 
