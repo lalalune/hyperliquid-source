@@ -1,0 +1,48 @@
+== RE-008-p09-untriggered-enum-readers offline log (rustc 1.95.0, x86_64 Linux box, 2026-12-24). OUT is a scratch target dir.
+== Build from this packet harness, compare (writes bodies.bin and census.json), verify against the rebuild
++ cd research/work-items/RE-008-p09-untriggered-enum-readers/harness
++ CARGO_INCREMENTAL=0
++ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
++ CARGO_TARGET_DIR=$TMPDIR/uo-t
++ grep -E '^(error|warning: unused)|Compiling alt|could not compile'
++ RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0'
++ cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu
++ head
+   Compiling alt_u256 v0.0.0 (./research/work-items/RE-008-p09-untriggered-enum-readers/harness/u)
+   Compiling alt_state_decode v0.0.0 (./research/work-items/RE-008-p09-untriggered-enum-readers/harness/l)
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+warning: unused import: `std::num::NonZeroU64`
+   Compiling alt_state_decode_bin v0.0.0 (./research/work-items/RE-008-p09-untriggered-enum-readers/harness/b)
+error: linking with `cc` failed: exit status: 1
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
++ cd ../../../..
++ python3 research/work-items/RE-008-p09-untriggered-enum-readers/compare.py $TMPDIR/uo-t/x86_64-unknown-linux-gnu/release/deps
+0x17b7a90 656 UntriggeredOrder enum reader open equal outside 13 fields, 0 fields disagree, {'function': 6, 'got-external': 2, 'got-function': 1, 'plt-or-data': 3, 'relocated-data': 1}, callees equal/different/elsewhere [6, 0, 1]
+0x17ba230 656 UntriggeredOrder enum reader open equal outside 13 fields, 0 fields disagree, {'function': 6, 'got-external': 2, 'got-function': 1, 'plt-or-data': 3, 'relocated-data': 1}, callees equal/different/elsewhere [6, 0, 1]
+0x4788840 656 UntriggeredOrder enum reader open equal outside 13 fields, 0 fields disagree, {'function': 6, 'got-external': 2, 'got-function': 1, 'plt-or-data': 3, 'relocated-data': 1}, callees equal/different/elsewhere [6, 0, 1]
+0x4789100 656 UntriggeredOrder enum reader open equal outside 13 fields, 0 fields disagree, {'function': 6, 'got-external': 2, 'got-function': 1, 'plt-or-data': 3, 'relocated-data': 1}, callees equal/different/elsewhere [6, 0, 1]
+('foundation', 'vendored-crates') 4 2624
+windows 4 bytes 2624 {}
++ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-p09-untriggered-enum-readers --verify --rebuild $TMPDIR/uo-t/x86_64-unknown-linux-gnu/release/deps
+verified 4 windows 2624 bytes 2439 raw-equal
+
+== Negative control: same harness with the RE-008-alt-order-tuple-decoders book.rs (variant order s TrailingStop, t Trigger)
++ cd $TMPDIR/neg/harness
++ cp ./research/work-items/RE-008-alt-order-tuple-decoders/harness/l/src/book.rs l/src/book.rs
++ CARGO_INCREMENTAL=0
++ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
++ CARGO_TARGET_DIR=$TMPDIR/neg/t
++ RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0'
++ cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu
++ grep -E 'could not compile'
++ head -2
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
++ cd .
++ python3 research/work-items/RE-008-p09-untriggered-enum-readers/compare.py --check $TMPDIR/neg/t/x86_64-unknown-linux-gnu/release/deps
+0x17b7a90 656 UntriggeredOrder enum reader open no equal body
+0x17ba230 656 UntriggeredOrder enum reader open no equal body
+0x4788840 656 UntriggeredOrder enum reader open no equal body
+0x4789100 656 UntriggeredOrder enum reader open no equal body
++ size of the enum reader in the negative build
+deserialize_enum::<UntriggeredOrder visitor> 638 bytes PerpMarket
+deserialize_enum::<UntriggeredOrder visitor> 638 bytes SpotMarket

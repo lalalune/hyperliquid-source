@@ -1,19 +1,38 @@
-main: ff11645bf7
-$ bash research/work-items/RE-011-i3912-action-wire-serializer-literals/build.sh $TMPDIR/lit
+main: f685242089
+$ bash research/work-items/RE-011-i3912-action-wire-serializer-literals/build.sh $TMPDIR/lit (three runs; settings already built are kept)
 ok u24
 ok u3
 ok u3-sep-inl
 ok u16-inl
 ok u4-sep
+ok u15
+ok u12
+ok u6
+ok u2
+ok u7-inl
+ok u5-inl
+ok u4-inl
+ok u2-inl
+ok u3-sep
 $ python3 research/work-items/RE-011-i3912-action-wire-serializer-literals/replay.py $TMPDIR/lit --register
+(the second run failed for u12 u6 u2 u7-inl u5-inl u4-inl u2-inl u3-sep: the fixed source symlink was removed during the run, cargo: No such file or directory; their folders were deleted and the third run built them)
 u24 RE-010-alt-action-serializers/harness cumulative 8 178
 u3 RE-010-alt-action-serializers/harness cumulative 19 545
 u3-sep-inl RE-010-alt-action-serializers/harness cumulative 46 982
 u16-inl RE-010-alt-action-serializers/harness cumulative 46 982
 u4-sep RE-010-alt-action-serializers/harness cumulative 53 1143
+u15 RE-010-alt-action-serializers/harness cumulative 53 1143
+u12 RE-010-alt-action-serializers/harness cumulative 53 1143
+u6 RE-010-alt-action-serializers/harness cumulative 53 1143
+u2 RE-010-alt-action-serializers/harness cumulative 56 1186
+u7-inl RE-010-alt-action-serializers/harness cumulative 57 1205
+u5-inl RE-010-alt-action-serializers/harness cumulative 59 1253
+u4-inl RE-010-alt-action-serializers/harness cumulative 60 1279
+u2-inl RE-010-alt-action-serializers/harness cumulative 60 1279
+u3-sep RE-010-alt-action-serializers/harness cumulative 60 1279
 already registered by other evidence, left out: 0
 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-{"builds": {"u24": 8, "u3": 11, "u3-sep-inl": 27, "u4-sep": 7}, "bytes": 1143, "components": {"action-wire": 46, "action-wire/vendored-crates": 1, "evm/vendored-crates": 2, "foundation/vendored-crates": 3, "staking/vendored-crates": 1}, "consumers": 32, "distinct_payloads": 47, "instructions": {"lea": 52, "movups": 1}, "sections": 53, "skipped_registered": 0} ce08475a2bbd0b3f205bedb17515c96e48a406cb6951f12eaf7eb72a6ba4c20c
+{"builds": {"u2": 3, "u24": 8, "u3": 11, "u3-sep-inl": 27, "u4-inl": 1, "u4-sep": 7, "u5-inl": 2, "u7-inl": 1}, "bytes": 1279, "components": {"action-wire": 53, "action-wire/vendored-crates": 1, "evm/vendored-crates": 2, "foundation/vendored-crates": 3, "staking/vendored-crates": 1}, "consumers": 37, "distinct_payloads": 53, "instructions": {"lea": 59, "movups": 1}, "sections": 60, "skipped_registered": 0} dc518bb20ec75949a2221e073096f7ca0b3bbe47e03336254a3b24d01e4c3afc
 All input bytes equal without masks. Both shifts and three bit flips per section rejected.
 exit 0
 $ python3 research/work-items/RE-011-i3912-action-wire-serializer-literals/refs.py
@@ -31,4 +50,4 @@ references to them by consumer evidence packet (top 12):
 62 research/work-items/RE-001-node115-alt-vote-ordering
 57 research/work-items/RE-005-i3912-json-action-readers
 40 research/work-items/RE-007-alt-serde-visitor-links
-sections of this packet that contain an open constant: 47 bytes 844
+sections of this packet that contain an open constant: 54 bytes 980

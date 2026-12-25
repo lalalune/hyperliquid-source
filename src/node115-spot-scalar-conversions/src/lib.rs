@@ -288,16 +288,41 @@ pub fn batch_side_two(
 /// the selected 104-byte value (excluding the ring key) and the rows
 /// referenced at event +16. Assumes overflow diagnostics return normally.
 pub fn accumulate_side_two(value: &mut [u8; 104], rows: &[[u8; 648]]) {
+    accumulate_reporting(value, rows, |_| {});
+}
+
+/// Tag 418 diagnostic sites, in terms of the overflowing addition.
+/// Repeated overflows at the same site each emit a diagnostic.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QuantityOverflow {
+    RowAmount,
+    RowFixed,
+    StoredAmount,
+    StoredFixed,
+}
+
+fn accumulate_reporting(
+    value: &mut [u8; 104],
+    rows: &[[u8; 648]],
+    mut report: impl FnMut(QuantityOverflow),
+) {
     fn read(bytes: &[u8], offset: usize) -> u64 {
         u64::from_le_bytes(bytes[offset..offset + 8].try_into().unwrap())
     }
 
+    let mut add = |a: u64, b, site| {
+        a.checked_add(b).unwrap_or_else(|| {
+            report(site);
+            u64::MAX
+        })
+    };
     let Some(first) = rows.first() else { return };
     let mut amount = 0u64;
     let mut fixed = 0u64;
     for row in rows {
-        amount = amount.saturating_add(read(row, 608));
-        fixed = fixed.saturating_add(read(row, 616));
+        // Both diagnostics precede the key check at 0x2d30688.
+        amount = add(amount, read(row, 608), QuantityOverflow::RowAmount);
+        fixed = add(fixed, read(row, 616), QuantityOverflow::RowFixed);
         if row[600..608] != first[600..608] {
             return;
         }
@@ -306,8 +331,11 @@ pub fn accumulate_side_two(value: &mut [u8; 104], rows: &[[u8; 648]]) {
     if amount == 0 || amount > fixed {
         return;
     }
-    for (offset, delta) in [(48, amount), (56, fixed)] {
-        let next = read(value, offset).saturating_add(delta);
+    for (offset, delta, site) in [
+        (48, amount, QuantityOverflow::StoredAmount),
+        (56, fixed, QuantityOverflow::StoredFixed),
+    ] {
+        let next = add(read(value, offset), delta, site);
         value[offset..offset + 8].copy_from_slice(&next.to_le_bytes());
     }
 }
@@ -540,6 +568,22 @@ pub fn side_two_times(stored: [u8; 12], context: [u8; 12]) -> [[u8; 12]; 3] {
     [bytes(first), context, bytes(adjusted)]
 }
 
+fn scheduled_time(first: [u8; 12], context_time: [u8; 12], adjusted: [u8; 12]) -> [u8; 12] {
+    // 0x2d31122 compares the first word signed, then two unsigned.
+    let order = |t: [u8; 12]| {
+        (
+            i32::from_le_bytes(t[..4].try_into().unwrap()),
+            u32::from_le_bytes(t[4..8].try_into().unwrap()),
+            u32::from_le_bytes(t[8..].try_into().unwrap()),
+        )
+    };
+    if order(first) < order(context_time) {
+        adjusted
+    } else {
+        first
+    }
+}
+
 /// Decoded caller inputs. The account identifies this store. The key
 /// selects a value within it. Rows are used only for tag 418.
 pub struct SideTwoEvent<'a> {
@@ -568,19 +612,7 @@ impl SideTwoStore {
             self.event_quantities(event.key, event.tag, event.word, event.rows, pairs, tokens)?;
         let action = match effect {
             QuantityEffect::Accumulated | QuantityEffect::Bypassed => {
-                // 0x2d31122 compares the first word signed, then two unsigned.
-                let order = |t: [u8; 12]| {
-                    (
-                        i32::from_le_bytes(t[..4].try_into().unwrap()),
-                        u32::from_le_bytes(t[4..8].try_into().unwrap()),
-                        u32::from_le_bytes(t[8..].try_into().unwrap()),
-                    )
-                };
-                let time = if order(first) < order(context_time) {
-                    adjusted
-                } else {
-                    first
-                };
+                let time = scheduled_time(first, context_time, adjusted);
                 self.selected(event.key)
                     .map(|value| advance_side_two(value, event.key, time, event.account))
             }

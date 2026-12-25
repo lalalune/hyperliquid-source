@@ -69,7 +69,8 @@ def _window_rows(registry, what, required):
     return rows
 
 
-def _load_registry_file(root, relative, what, windows_required):
+def _load_registry_file(root, relative, what, windows_required,
+                        allow_shards=False):
     """Load and validate one registry file; return (path, object, rows)."""
     path = _contained_file(root, relative, what)
     registry = json.loads(path.read_text(encoding="utf-8"),
@@ -86,6 +87,14 @@ def _load_registry_file(root, relative, what, windows_required):
             and type(registry["data_windows"]) is not list:
         raise ValueError(
             "%s \"data_windows\" is not a list of records" % what)
+    if not allow_shards and registry.get("shards"):
+        # Only the index lists shards (the reader refuses a
+        # nested list): rewriting such a shard preserved the
+        # nested list while the windows it names stayed outside
+        # the replacement, leaving a registry load_registry
+        # refuses and rows replace_windows never reached.
+        raise ValueError(
+            "%s lists nested shards: only the registry index may" % what)
     return path, registry, _window_rows(registry, what, windows_required)
 
 
@@ -128,7 +137,8 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
         raise ValueError("evidence_sha256 must map paths to digests")
     root = Path(root).resolve()
     index_path, index, index_rows = _load_registry_file(
-        root, registry_rel, "byte registry index", windows_required=False)
+        root, registry_rel, "byte registry index", windows_required=False,
+        allow_shards=True)
     # Read and validate every shard and resolve every requested id before
     # writing anything: a malformed shard or a missing id must not leave
     # earlier shards rewritten while the index still describes the old
