@@ -366,6 +366,13 @@ def decode(read, va):
         # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
         # there is no 32-bit form and REX.W is redundant.
         return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
+    if byte == 0xC9:
+        return finish("leave")
+    if byte == 0xC8:
+        alloc = immediate(2) & 0xFFFF
+        level = window[pos] & 31
+        pos += 1
+        return finish("enter", ("i", alloc), ("i", level), w=8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -1031,6 +1038,15 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "leave":
+            self.regs[RSP] = self.regs[RBP]
+            self.regs[RBP] = self.pop()
+        elif op == "enter":
+            if row.b[1]:
+                raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
+            self.push(self.regs[RBP])
+            self.regs[RBP] = self.regs[RSP]
+            self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
