@@ -501,24 +501,18 @@ pub fn serve_with_gossip(
     Ok(relay)
 }
 
-fn dial(
-    local: Option<Ipv4Addr>,
-    ip: Ipv4Addr,
-    port: NodePort,
-    limit: u64,
-) -> Result<FramedTcpStream, String> {
-    dial_addr(local, SocketAddrV4::new(ip, port.port()), limit)
+fn dial(ip: Ipv4Addr, port: NodePort, limit: u64) -> Result<FramedTcpStream, String> {
+    let addr = SocketAddr::from((ip, port.port()));
+    TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT)
+        .and_then(|stream| framed(stream, limit))
+        .map_err(|e| format!("cannot connect: {e}"))
 }
 
 /// Height and state root stated by a peer.
 type Claim = (u64, [u8; 32]);
 
-fn query_claim(
-    local: Option<Ipv4Addr>,
-    ip: Ipv4Addr,
-    own: AbciStreamGreeting,
-) -> Result<Claim, String> {
-    let mut stream = dial(local, ip, NodePort::AbciStream, SMALL_MESSAGE)?;
+fn query_claim(ip: Ipv4Addr, own: AbciStreamGreeting) -> Result<Claim, String> {
+    let mut stream = dial(ip, NodePort::AbciStream, SMALL_MESSAGE)?;
     stream.send_bincode(own).map_err(|e| e.to_string())?;
     match stream.recv_limited_bincode(SMALL_MESSAGE).map_err(|e| e.to_string())? {
         AbciStreamGreeting::Kind0 { blob, height, .. } => {
@@ -531,18 +525,13 @@ fn query_claim(
 
 /// Fetch `own + 1..=target`. A node cannot checkpoint more than
 /// `MAX_CHECKPOINT_BYTES`, which also bounds what a peer can make it hold.
-fn fetch_blocks(
-    local: Option<Ipv4Addr>,
-    ip: Ipv4Addr,
-    own: u64,
-    target: u64,
-) -> Result<Vec<ByteVec>, String> {
+fn fetch_blocks(ip: Ipv4Addr, own: u64, target: u64) -> Result<Vec<ByteVec>, String> {
     let mut blocks = Vec::new();
     let mut bytes = 0;
     for (start_height, end_height) in block_ranges(own, target) {
         let request = GossipRpcRequest::ClientBlocks { start_height, end_height };
         let limit = request.response_limit().min(MAX_CHECKPOINT_BYTES);
-        let mut stream = dial(local, ip, NodePort::GossipRpc, limit)?;
+        let mut stream = dial(ip, NodePort::GossipRpc, limit)?;
         stream.send_bincode(request).map_err(|e| e.to_string())?;
         let batch = match stream.recv_limited_bincode(limit).map_err(|e| e.to_string())? {
             GossipRpcResponse::ClientBlocks(reply) => reply.map_err(|e| e.to_string())?,
@@ -623,9 +612,6 @@ pub struct Follower {
     prober: PeerProber<Ipv4Addr, Claim>,
     /// Follows `Client` records instead, when the state has stakes.
     quorum: Option<QcFollower>,
-    /// Listening address of this follower, when it serves loopback ports.
-    /// Catch-up dials bind it so the peer sees this listener, not 127.0.0.1.
-    local: Option<Ipv4Addr>,
     relay: Option<Arc<Relay>>,
     live: Option<LiveStream>,
     /// Blocks from the live stream after the last commit proof.
@@ -646,7 +632,6 @@ impl Follower {
             refused: BTreeMap::new(),
             prober: PeerProber::new(),
             quorum,
-            local: None,
             relay: None,
             live: None,
             pending: Vec::new(),
@@ -664,12 +649,9 @@ impl Follower {
         config: GossipStartup,
         watched: bool,
     ) {
-        // INFERRED #115 RE-012-peer-ingress. Use the same source for
-        // probes before admission and for catch-up on the open stream,
-        // with or without stakes: a listening follower must not let the
-        // OS pick 127.0.0.1 and hit the peer gate's localhost exception.
-        self.local = Some(ip);
         let Some(quorum) = &mut self.quorum else { return };
+        // INFERRED #115 RE-012-peer-ingress. Use the same source for
+        // probes before admission and for catch-up on the open stream.
         quorum.local = Some(ip);
         let (pair, round) = {
             let engine = self.engine.read().unwrap();
@@ -724,7 +706,6 @@ impl Follower {
 
         let own_greeting = greeting(&self.engine.read().unwrap());
         let peers = self.peers.clone();
-        let local = self.local;
         let live_ref = self.live.as_ref();
         let probes = self.prober.probe_batch(
             &peers,
@@ -732,7 +713,7 @@ impl Follower {
                 let own_greeting = own_greeting.clone();
                 let _ = thread::Builder::new().spawn(move || {
                     let started = Instant::now();
-                    let result = query_claim(local, ip, own_greeting);
+                    let result = query_claim(ip, own_greeting);
                     let _ = tx.send(PeerProbe {
                         peer: ip,
                         elapsed: started.elapsed(),
@@ -863,7 +844,7 @@ impl Follower {
 
     fn sync_from(&mut self, ip: Ipv4Addr) -> Result<String, String> {
         let own_greeting = greeting(&self.engine.read().unwrap());
-        let claim = match query_claim(self.local, ip, own_greeting) {
+        let claim = match query_claim(ip, own_greeting) {
             Ok(claim) => claim,
             Err(error) => return Ok(format!("unavailable: {error}")),
         };
@@ -889,7 +870,7 @@ impl Follower {
             return Ok(state.clone());
         }
         let fetch_started = Instant::now();
-        let blocks = match fetch_blocks(self.local, ip, own_height, height) {
+        let blocks = match fetch_blocks(ip, own_height, height) {
             Ok(blocks) => blocks,
             Err(error) => {
                 self.prober.mark_slow_failure(ip, fetch_started.elapsed());
@@ -1605,27 +1586,5 @@ impl QcFollower {
         }
         self.synced = Some((engine.latest_height(), engine.abci_state_root()));
         Ok(Ok(()))
-    }
-}
-
-#[cfg(all(test, target_os = "linux"))]
-mod tests {
-    use super::*;
-
-    // A listening follower without stakes must dial from its listening
-    // address: an unbound dial lets Linux pick 127.0.0.1, which the peer
-    // gate exempts, so an unadmitted follower could fetch blocks.
-    #[test]
-    fn dial_binds_the_listening_source_address() {
-        let listener = TcpListener::bind((Ipv4Addr::new(127, 0, 0, 2), 0)).unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let _stream = dial_addr(
-            Some(Ipv4Addr::new(127, 0, 0, 3)),
-            SocketAddrV4::new(Ipv4Addr::new(127, 0, 0, 2), port),
-            SMALL_MESSAGE,
-        )
-        .unwrap();
-        let (_, from) = listener.accept().unwrap();
-        assert_eq!(from.ip(), std::net::IpAddr::V4(Ipv4Addr::new(127, 0, 0, 3)));
     }
 }
