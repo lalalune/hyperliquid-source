@@ -438,6 +438,10 @@ def decode_one(code, i, va):
             raise EvidenceError(f'{va:#x}: unlisted shift /{reg}')
         return done({4: 'shl', 5: 'shr', 7: 'sar'}[reg], (rm, ('i', v[1] & 0xff)))
     if b == 0xc3:
+        if p66 and not w:
+            # 66h C3 is RETW: it pops a 2-byte return address, not
+            # the 8-byte slot the ret semantics below consume.
+            raise EvidenceError(f'{va:#x}: 66h ret form not modelled')
         return done('ret', ())
     if b == 0xc7:
         reg, rm = modrm(width)
@@ -464,6 +468,10 @@ def decode_one(code, i, va):
         if reg == 0:
             return done('inc', (rm,))
         if reg == 2:
+            if p66 and not w:
+                # 66h FF /2 is CALL r/m16: word target and a 2-byte
+                # return-address push, not the r/m64 form modelled.
+                raise EvidenceError(f'{va:#x}: 66h indirect call form not modelled')
             return done('call', (rm,), 64)
         raise EvidenceError(f'{va:#x}: unlisted ff /{reg}')
     raise EvidenceError(f'{va:#x}: unlisted opcode {b:02x}')
