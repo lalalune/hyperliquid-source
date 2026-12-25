@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11389-w7-rayon-helper-row112-29f8bc0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 44010432,
+      "end": 44011315,
+      "target_body_sha256": "3b9c526fbdca92e31aa3bfc4614b72cff66658a0be1dfd5bea5c2c4d50d51e7a",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<0x70-byte Row112>, MapConsumer<FilterMapConsumer<ListVecConsumer>>> (0x29f8bc0, 883 B)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 883,
+        "body_sha256": "28ad9de7ccb563628181b2a380578c1a37e2e9c544bba52baceda1e23d171b23"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i11389-w7-rayon-helper-row112-29fb660",
+      "target": "node115",
+      "component": "foundation",
+      "start": 44021344,
+      "end": 44022227,
+      "target_body_sha256": "060d7b565af0f46ae782bf5948dcab2b5b2c11d637b3cf427986a2b5e008bd02",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<0x70-byte Row112>, MapConsumer<FilterMapConsumer<ListVecConsumer>>> twin (0x29fb660, 883 B)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 883,
+        "length": 883,
+        "body_sha256": "28ad9de7ccb563628181b2a380578c1a37e2e9c544bba52baceda1e23d171b23"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i11389-w7-rayon-core-join-dropb-35c8800",
+      "target": "node115",
+      "component": "foundation",
+      "start": 56395776,
+      "end": 56397018,
+      "target_body_sha256": "0b77597df028573dc40b6ded22f58b5c4abc35be0c06dede1189c04e31d80243",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "rayon-core 1.12.1 + crossbeam-deque 0.8.5 join_context closure for CollectResult<Vec<Option<DropErr112>>> (0x35c8800, 1,242 B)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 1766,
+        "length": 1242,
+        "body_sha256": "4af5deb48426cba6c66ffbba90bb8bf2ea4a8b15d3af12c0468c7a82cfbe8a21"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i11389-w7-rayon-core-join-drop40-35c8ce0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 56397024,
+      "end": 56398252,
+      "target_body_sha256": "8f2f2c15026f494c0db94a09f6512de13a75d846c511f7de4e15ef9fa3a266d2",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "rayon-core 1.12.1 + crossbeam-deque 0.8.5 join_context closure for CollectResult<Drop40> (0x35c8ce0, 1,228 B)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-002-i11389-vendor-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 3008,
+        "length": 1228,
+        "body_sha256": "fefd877ae3bacda60e481f1e43c760debf78913001fdc94c51fb4733d7b6a652"
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}

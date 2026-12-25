@@ -43,6 +43,17 @@ class Imm16Tests(unittest.TestCase):
                 row = dec(tool, [0x66, 0xC7, 0xC3, 0x34, 0x12])
                 self.assertEqual((row["len"], row["imm"]), (5, 0x1234))
 
+    def test_mov_imm16_keeps_the_upper_register_bits(self):
+        for tool in TOOLS:
+            for raw, want in (([0x66, 0xB8, 0x34, 0x12], 0xAAAAAAAAAAAA1234),
+                              ([0xB8, 0x34, 0x12, 0, 0], 0x1234)):
+                with self.subTest(tool=tool.__name__, raw=raw):
+                    machine = tool.Machine(None)
+                    machine.regs[0] = 0xAAAAAAAAAAAAAAAA
+                    machine.cache[0] = dec(tool, raw)
+                    machine.step(0)
+                    self.assertEqual(machine.regs[0], want)
+
     def test_imm32_controls_unchanged(self):
         for tool in TOOLS:
             with self.subTest(tool=tool.__name__):
