@@ -88,7 +88,7 @@ impl OfflineNode {
         if let Some(wallet) = self.signer {
             home_node::check_wallet(&engine, wallet);
         }
-        hardfork::check_version(&engine, hardfork::binary_version());
+        hardfork::check_version(&engine, hardfork::binary_version(self.chain, &self.data_dir));
         let engine = Arc::new(RwLock::new(engine));
         // #115 launches this before its listeners and its block thread
         // (0x2aecd56, 0x2cb8376), in both modes.

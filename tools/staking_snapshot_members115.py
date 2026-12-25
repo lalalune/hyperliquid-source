@@ -296,7 +296,7 @@ def decode(read, va):
     if byte == 0x98:
         return finish("cdqe" if wide else "cwde")
     if byte == 0xA9:
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte == 0xA8:
         value = immediate(1)
@@ -396,6 +396,8 @@ def decode(read, va):
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)

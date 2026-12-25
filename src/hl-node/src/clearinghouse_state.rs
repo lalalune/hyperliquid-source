@@ -279,10 +279,6 @@ pub(crate) fn withdrawable_of(ledger: &PerpLedger, user: &Address) -> Result<u64
 
 /// An account that does not exist is answered like an empty one (`0x2b91fba`).
 /// Values that #115 would stop at, and state that is not stored, are an error.
-pub(crate) fn has_positions(ledger: &PerpLedger, user: &Address) -> Result<bool, String> {
-    Ok(holdings(ledger, user)?.1.iter().any(|row| row.held.size != 0))
-}
-
 pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Result<String, String> {
     // The first DEX has no name. No other one exists here.
     if !dex.is_empty() {
@@ -326,6 +322,11 @@ pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Res
         time: time_ms,
     };
     serde_json::to_string(&reply).map_err(|e| e.to_string())
+}
+
+/// The reply for a DEX without accounts. `0x2b91f90` then reads the empty record at `0x64fda80`.
+pub fn empty_json(time_ms: u64) -> Result<String, String> {
+    json(&PerpLedger::default(), &[0; 20], "", time_ms)
 }
 
 #[cfg(test)]

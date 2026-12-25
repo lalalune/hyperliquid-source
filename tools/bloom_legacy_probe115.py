@@ -161,7 +161,8 @@ class Machine(base.Machine):
             mask = (1 << size) - 1
             b = self.get(f["rm"], size, f, va)
             self.set_reg(f["reg"], size, (b * (f["imm"] & mask)) & mask, f)
-            self.of = None
+            full = (b - (1 << size) if b >> (size - 1) else b) * f["imm"]
+            self.cf = self.of = not -(1 << (size - 1)) <= full < 1 << (size - 1)
             return nxt
         if op == 0x88:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)
