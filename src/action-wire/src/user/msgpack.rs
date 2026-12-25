@@ -314,6 +314,29 @@ impl MultiSigEnvelope<'_> {
         Ok(out.bytes)
     }
 
+    /// The packed `MultiSigVecData` of 0x3d37e80. `msgpack_action` is then a
+    /// whole signed action body with its selector byte.
+    pub(super) fn record(&self) -> Result<Vec<u8>, LengthOverflow> {
+        let mut out = Writer {
+            bytes: Vec::new(),
+            mode: ContainerMode::Array,
+        };
+        out.structure(5);
+        out.u256(self.signature_chain_id_le)?;
+        out.string(&prefixed_hex(&self.payload.payload_multi_sig_user)?)?;
+        out.array(self.signatures.len())?;
+        for sig in self.signatures {
+            out.signature(sig)?;
+        }
+        out.string(&prefixed_hex(&self.payload.outer_signer)?)?;
+        write_blob(self.msgpack_action, false, &mut |part: &[u8]| {
+            out.bytes.extend_from_slice(part);
+            Ok::<_, WriteFailure<LengthOverflow>>(())
+        })
+        .map_err(|_| LengthOverflow)?;
+        Ok(out.bytes)
+    }
+
     pub fn signing_digest(&self, context: &ActionContext) -> Result<[u8; 32], LengthOverflow> {
         let hash = rmp_signable::connection_id(
             &self.encode_signable()?,
