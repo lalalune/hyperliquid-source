@@ -61,13 +61,30 @@ def load_json(path: Path):
 
 
 def test_only_module(path: Path) -> bool:
-    """Whether the module above declares this file under `#[cfg(test)]`."""
-    parents = [path.parent / name for name in ('mod.rs', 'lib.rs', 'main.rs')]
-    parents.append(path.parent.with_suffix('.rs'))
-    declared = re.compile(r'((?:#\[[^\]]*\]\s*)*)(?:pub(?:\([^)]*\))?\s+)?mod\s+' + re.escape(path.stem) + r'\s*;')
-    found = [m[1] for p in parents if p.is_file() and p != path
-             for m in declared.finditer(p.read_text(encoding='utf-8'))]
-    return bool(found) and all('#[cfg(test)]' in attributes for attributes in found)
+    """Whether every module declaring this file (directly or via an ancestor) gates it under `#[cfg(test)]`."""
+    if path.name == 'mod.rs':
+        mod_name = path.parent.name
+        base = path.parent.parent
+    else:
+        mod_name = path.stem
+        base = path.parent
+    parents = [base / name for name in ('mod.rs', 'lib.rs', 'main.rs')]
+    parents.append(base.with_suffix('.rs'))
+    declared = re.compile(
+        r'((?:#\[[^\]]*\]\s*)*)(?:pub(?:\([^)]*\))?\s+)?mod\s+'
+        + re.escape(mod_name)
+        + r'\s*;'
+    )
+    matches = [
+        (parent, m[1])
+        for parent in parents
+        if parent.is_file() and parent != path
+        for m in declared.finditer(parent.read_text(encoding='utf-8'))
+    ]
+    return bool(matches) and all(
+        '#[cfg(test)]' in attributes or test_only_module(parent)
+        for parent, attributes in matches
+    )
 
 
 def without_test_functions(text: str) -> str:
