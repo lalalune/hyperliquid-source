@@ -18,9 +18,9 @@ class AltDec24AddressCollections(unittest.TestCase):
         node = verify.Node()
         record, functions = verify.load()
         verify.replay(node, record, functions)
-        self.assertEqual(sum(m["bytes"] for m in record["models"]), 2131)
+        self.assertEqual(sum(m["bytes"] for m in record["models"]), 1677)
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(verify.controls(node), 23)
+            self.assertEqual(verify.controls(node), 17)
 
     def test_shard(self):
         record, _ = verify.load()

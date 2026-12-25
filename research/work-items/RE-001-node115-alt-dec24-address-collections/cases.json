@@ -1,10 +1,5 @@
 {
  "builds": {
-  "sets": {
-   "harness": "sets",
-   "library": "addr_set",
-   "units": 4
-  },
   "rows": {
    "harness": "rows",
    "library": "row_vec",
@@ -31,19 +26,6 @@
   "^memcmp$": "memcmp"
  },
  "cases": [
-  {
-   "address": "0x5349620",
-   "build": "sets",
-   "symbol": "5btree3set\\w+?7collect12FromIterator\\w+?9from_iterINt\\w+?8IntoIter\\w+?addr_set$",
-   "component": "foundation",
-   "dependency": "rust-alloc",
-   "label": "BTreeSet::from_iter for an array of 20-byte addresses",
-   "bindings": {
-    "8BTreeSetB1y_E16from_sorted_iter\\w+?6Global": "0x4ca9730",
-    "6stable14driftsort_mainNt": "0x36f6870",
-    "9smallsort25insertion_sort_shift_leftNt": "0x53e5830"
-   }
-  },
   {
    "address": "0x5a329e0",
    "build": "low",

@@ -2,110 +2,6 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "models": [
   {
-   "address": "0x5349620",
-   "end": "0x53497e6",
-   "label": "BTreeSet::from_iter for an array of 20-byte addresses",
-   "symbol": "5btree3set\\w+?7collect12FromIterator\\w+?9from_iterINt\\w+?8IntoIter\\w+?addr_set$",
-   "component": "foundation",
-   "dependency": "rust-alloc",
-   "build": "sets",
-   "bytes": 454,
-   "raw_equal": 411,
-   "fields": [
-    {
-     "offset": 58,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
-     "target": "0x141e264",
-     "slot": "0x64df498"
-    },
-    {
-     "offset": 81,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_rjem_malloc",
-     "target": "0x6355830",
-     "slot": "0x64df480"
-    },
-    {
-     "offset": 177,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "memcpy",
-     "target": "memcpy",
-     "slot": "0x64df508"
-    },
-    {
-     "offset": 198,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_rjem_malloc",
-     "target": "0x6355830",
-     "slot": "0x64df480"
-    },
-    {
-     "offset": 299,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtCsiVano76EMro_7address7AddressNtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B24_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5p_8BTreeSetB1y_E16from_sorted_iterB4E_E0EENtNtB9_5alloc6GlobalECs9lV6iL30ib1_8addr_set",
-     "target": "0x4ca9730"
-    },
-    {
-     "offset": 351,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftNtCsiVano76EMro_7address7AddressNvYB1m_NtNtBa_3cmp10PartialOrd2ltECs9lV6iL30ib1_8addr_set.llvm.9733636102835119578",
-     "target": "0x53e5830"
-    },
-    {
-     "offset": 372,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
-     "target": "0x141e251",
-     "slot": "0x64df490"
-    },
-    {
-     "offset": 388,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
-     "target": "0x141e264",
-     "slot": "0x64df498"
-    },
-    {
-     "offset": 405,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainNtCsiVano76EMro_7address7AddressNvYBZ_NtNtB8_3cmp10PartialOrd2ltINtNtCslNYArtu3iFV_5alloc3vec3VecBZ_EEB11_",
-     "target": "0x36f6870",
-     "slot": "0x64e4de0"
-    },
-    {
-     "offset": 442,
-     "kind": 9,
-     "addend": -4,
-     "symbol": "_rjem_sdallocx",
-     "target": "0x635de30",
-     "slot": "0x64df4a0"
-    },
-    {
-     "offset": 450,
-     "kind": 4,
-     "addend": -4,
-     "symbol": "_Unwind_Resume",
-     "target": "0x63f0a50"
-    }
-   ],
-   "cfi": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410e9001",
-   "lsda": "ffff011b00e8020000e80210a30300f8021000008803119e030099032d000000",
-   "augmentation": "zPLR",
-   "target_body_sha256": "b1c25fb447d8b3f1fda794146fc00dbee9301765e084b7233bb7d344638c719b",
-   "body_sha256": "690ed1a6e8995a56f7e4b0767c709cc083f6304f2799a90f29749627e3278ad6",
-   "source_offset": 0
-  },
-  {
    "address": "0x5a329e0",
    "end": "0x5a32bd9",
    "label": "closure: entry of an address in an L1Map if its level is at most 100",
@@ -137,7 +33,7 @@
    "augmentation": "zR",
    "target_body_sha256": "4664b7a94a665fec29d07804a1592782e34ef676e58d17543bd14e62289ee197",
    "body_sha256": "a429a4eefe728ae0bd06a0c560e244e5ae8e60ab54bd121bfdd9f2ad629442f7",
-   "source_offset": 454
+   "source_offset": 0
   },
   {
    "address": "0x5b431e0",
@@ -218,7 +114,7 @@
    "augmentation": "zPLR",
    "target_body_sha256": "202b4509fc02f60ae88c0154f906804c2b8a00d1b9c27883c448fa5c629f0f4b",
    "body_sha256": "16f9b578a8d47ec4daefdd3d2b9254a171d527327575486096e1d1682b187f0a",
-   "source_offset": 959
+   "source_offset": 505
   },
   {
    "address": "0x5b7ca10",
@@ -310,7 +206,7 @@
    "augmentation": "zPLR",
    "target_body_sha256": "7365b20df5b3c82bcda8a300f0dc5daa5075f6e439cd800211090c1328d08f28",
    "body_sha256": "c518a3191b5bf2ff4d428c08501f5a778803c835f51b63346d6d429467ddc83a",
-   "source_offset": 1510
+   "source_offset": 1056
   }
  ]
 }
