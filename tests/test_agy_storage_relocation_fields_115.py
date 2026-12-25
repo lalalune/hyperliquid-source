@@ -37,7 +37,7 @@ class TestAgyStorageRelocationFields115(unittest.TestCase):
 
         st_fp = [w for w in ws if w["component"] == "storage" and "dependency" not in w]
         # 9b47f3206e records the tracker once, under its generic's owner.
-        self.assertEqual(len(st_fp), 142)
+        self.assertEqual(len(st_fp), 142 - 12)  # 12 moved to their owners: RE-009-i3910-disputed-owners
         tracker, = [w for w in ws if w["target"] == "node115" and w["start"] == 0x51EB190]
         self.assertEqual((tracker["end"], tracker["component"], tracker["dependency"]),
                          (0x51EB7E9, "storage", "rust-alloc"))
