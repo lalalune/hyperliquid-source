@@ -496,12 +496,12 @@ def decode(read, va):
             return finish("movmskps", ("r", reg), rm, 4)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 not in (2, 6):
+            if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psllw" if reg & 7 == 6 else "psrlw", rm, ("i", value), 16)
+            return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -512,12 +512,12 @@ def decode(read, va):
             return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 not in (2, 7):
+            if reg & 7 not in (2, 3, 6, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrlq" if reg & 7 == 2 else "pslldq", rm, ("i", value), 16)
+            return finish({2: "psrlq", 3: "psrldq", 6: "psllq", 7: "pslldq"}[reg & 7], rm, ("i", value), 16)
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
             return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
@@ -1669,6 +1669,12 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+        elif op == "psllq":
+            value = self.xmm[row.a[1]]
+            self.xmm[row.a[1]] = (((value & MASK[8]) << row.b[1]) & MASK[8]
+                                  | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
+        elif op == "psrldq":
+            self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
@@ -1696,11 +1702,14 @@ class Machine:
         elif op == "packuswb":
             words = [(value >> (16 * index)) & 0xFFFF for value in (self.xmm[row.a[1]], self.vector(row.b)) for index in range(8)]
             self.xmm[row.a[1]] = sum((0 if w & 0x8000 else min(w, 0xFF)) << (8 * index) for index, w in enumerate(words))
-        elif op in ("psllw", "psrlw"):
+        elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
                 lane = (value >> shift) & 0xFFFF
-                lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
+                if op == "psraw":
+                    lane = ((lane - (1 << 16) if lane & 0x8000 else lane) >> row.b[1]) & 0xFFFF
+                else:
+                    lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
         elif op == "shufpd":
