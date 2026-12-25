@@ -1,0 +1,8 @@
+$ python3 -B verify.py
+two fresh offline builds agree; both source controls differ
+0x3db2850 1182 bytes, 1119 raw-equal, 16 fields: Vec<V>::from_iter over the 32-byte values of a ring-or-tree map with 20-byte keys
+0x5b885c0 641 bytes, 593 raw-equal, 14 fields: Vec<20 B>::from_iter over one field of the 48-byte rows of a BTreeSet
+0x3d6d960 721 bytes, 666 raw-equal, 14 fields: Vec<48 B>::from_iter over a BTreeSet
+0x234c640 660 bytes, 609 raw-equal, 14 fields: Vec<(20 B, u64)>::from_iter over a BTreeSet of 20-byte keys with one captured word
+0x2362050 1233 bytes, 1174 raw-equal, 16 fields: Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values, iterator drop inlined
+PASS 5 FDEs, 4437 bytes, 4161 raw-equal, 0 non-relocation differences, 4141 byte flips rejected

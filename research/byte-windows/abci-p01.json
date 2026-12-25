@@ -1504,100 +1504,128 @@
       "source_kind": "published-crate rebuild",
       "target_body_sha256": "2bea9d123dda67fc7185dd989355e741343627fcc30ca20d4d3e1077598e89f8",
       "boundary_basis": "Complete node #115 .text FDE body (369 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1113,
+        "offset": 107822,
         "length": 369,
-        "body_sha256": "3b1f8ee745d68928fce35bf85abf5191040d340cbda1e30369d1b851e31ca963"
+        "body_sha256": "4163f0b2048e128b34c0ceae9a9431c3c5079ca6c0da6f773c0371233ed71a76"
       },
       "relocations": {
-        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          3,
+          38,
           "relocations"
         ]
       },
       "dependency": "rust-alloc",
       "prior_candidate": {
-        "id": "node115-xcopy-2370b00",
-        "label": "exact copy of node115-risk-filter-collect-5b90730 (0x5b90730); every callee and data referent is equivalent. Source window: Filtered iterator vector collector (0x5b90730)",
-        "component": "risk",
-        "dependency": "rust-alloc",
+        "id": "node115-ob-user-order-filter-collect-2370b00",
+        "component": "orderbook",
         "target": "node115",
         "start": 37161728,
         "end": 37162097,
+        "label": "Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator (0x2370b00)",
+        "source_kind": "published-crate rebuild",
         "target_body_sha256": "2bea9d123dda67fc7185dd989355e741343627fcc30ca20d4d3e1077598e89f8",
+        "boundary_basis": "Complete node #115 .text FDE body (369 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
         "source": {
-          "path": "research/work-items/RE-001-node115-linked-dispatch-20261217/linked.hex",
-          "encoding": "hex",
-          "offset": 708,
+          "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+          "encoding": "binary",
+          "offset": 1113,
           "length": 369,
-          "body_sha256": "abe3f727f1ad0ae4eea53ed279db47d59df086e3ce054e2d17afa3a9fc13a8b4"
+          "body_sha256": "3b1f8ee745d68928fce35bf85abf5191040d340cbda1e30369d1b851e31ca963"
         },
-        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
-        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "relocations": [
-          {
-            "offset": 29,
-            "kind": 4,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc",
+        "prior_candidate": {
+          "id": "node115-xcopy-2370b00",
+          "label": "exact copy of node115-risk-filter-collect-5b90730 (0x5b90730); every callee and data referent is equivalent. Source window: Filtered iterator vector collector (0x5b90730)",
+          "component": "risk",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 37161728,
+          "end": 37162097,
+          "target_body_sha256": "2bea9d123dda67fc7185dd989355e741343627fcc30ca20d4d3e1077598e89f8",
+          "source": {
+            "path": "research/work-items/RE-001-node115-linked-dispatch-20261217/linked.hex",
+            "encoding": "hex",
+            "offset": 708,
+            "length": 369,
+            "body_sha256": "abe3f727f1ad0ae4eea53ed279db47d59df086e3ce054e2d17afa3a9fc13a8b4"
           },
-          {
-            "offset": 56,
-            "kind": 9,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          },
-          {
-            "offset": 129,
-            "kind": 9,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          },
-          {
-            "offset": 198,
-            "kind": 4,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          },
-          {
-            "offset": 238,
-            "kind": 4,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          },
-          {
-            "offset": 328,
-            "kind": 9,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          },
-          {
-            "offset": 357,
-            "kind": 9,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          },
-          {
-            "offset": 365,
-            "kind": 4,
-            "width": 4,
-            "addend": -4,
-            "filled_in_source": true
-          }
-        ]
+          "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "relocations": [
+            {
+              "offset": 29,
+              "kind": 4,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 56,
+              "kind": 9,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 129,
+              "kind": 9,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 198,
+              "kind": 4,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 238,
+              "kind": 4,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 328,
+              "kind": 9,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 357,
+              "kind": 9,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            },
+            {
+              "offset": 365,
+              "kind": 4,
+              "width": 4,
+              "addend": -4,
+              "filled_in_source": true
+            }
+          ]
+        }
       }
     },
     {
@@ -2639,21 +2667,48 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "e809bc52d6bc0aba6a6e33c9ce1dea830190c3b2c32a8a9295803f82e6fcec08",
       "boundary_basis": "Complete node #115 .text FDE body (518 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 511715,
         "length": 518,
-        "body_sha256": "d8fa271c0ce74a5e9ea3ed05d1952d49f9b8300e43276baea483a829f0cf7a1c"
+        "body_sha256": "5ff50a4838995a925d6f1bbacac60708890017e1797faef11d71096072911c54"
       },
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          113,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-exchange-multisig-json-3bf2570",
+        "component": "exchange",
+        "target": "node115",
+        "start": 62858608,
+        "end": 62859126,
+        "label": "exchange: derived Serialize (serde_json PrettyFormatter) of the struct with the field user_to_multi_sig_signers (0x3bf2570)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "e809bc52d6bc0aba6a6e33c9ce1dea830190c3b2c32a8a9295803f82e6fcec08",
+        "boundary_basis": "Complete node #115 .text FDE body (518 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 518,
+          "body_sha256": "d8fa271c0ce74a5e9ea3ed05d1952d49f9b8300e43276baea483a829f0cf7a1c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2720,21 +2775,48 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "63cb2ee248577172525d984429e6191db3dd702cd680373805acb940fafb4b4b",
       "boundary_basis": "Complete node #115 .text FDE body (595 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-abci-nm-pair-json/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-nm-pair-json/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 571612,
         "length": 595,
-        "body_sha256": "3b0c088e4a4a410adf620b6a7f9dd4eb22397eac7c69eb3067e759ac47e37e97"
+        "body_sha256": "f313a114d94c9629e9a4eb34434351e3feb9ed13135194e7b768113d5c3e1faf"
       },
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-nm-pair-json/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          136,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-exchange-nm-json-420bfb0",
+        "component": "exchange",
+        "target": "node115",
+        "start": 69255088,
+        "end": 69255683,
+        "label": "exchange: derived Serialize (serde_json PrettyFormatter) of the struct with fields n (skipped when zero) and m (0x420bfb0)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "63cb2ee248577172525d984429e6191db3dd702cd680373805acb940fafb4b4b",
+        "boundary_basis": "Complete node #115 .text FDE body (595 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-abci-nm-pair-json/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-nm-pair-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 595,
+          "body_sha256": "3b0c088e4a4a410adf620b6a7f9dd4eb22397eac7c69eb3067e759ac47e37e97"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-nm-pair-json/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

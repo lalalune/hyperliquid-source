@@ -60,7 +60,7 @@ class Node:
         # Only the header states the size: the node refuses it before a body arrives.
         import socket
         with socket.create_connection(('127.0.0.1', self.port), 10) as s:
-            s.sendall(b'POST /evm HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 1048577\r\n\r\n')
+            s.sendall(b'POST /evm HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 2097153\r\n\r\n')
             big = int(s.recv(64).split()[1])
         return {'health_status': health, 'exchange_status': info('exchangeStatus'), 'meta_status': info('meta'),
                 'clearinghouse_state_status': info('clearinghouseState', user='0x' + '11' * 20), 'evm_chain_id_status': evm,
