@@ -169,13 +169,11 @@ def decode(image, va):
     raw = image.read(va, 16)
     i = 0
     opsize16 = rep = False
-    mand = None  # last 66h/f3h seen: the mandatory SSE prefix
     while raw[i] in (0x66, 0xf3):
         if raw[i] == 0x66:
             opsize16 = True
         else:
             rep = True
-        mand = raw[i]
         i += 1
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
@@ -302,10 +300,10 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6f and (rep or opsize16):
-        # Last mandatory prefix wins: 66h (incl. f3 66) is movdqa, the
-        # aligned form; f3h (incl. 66 f3) is movdqu, unaligned allowed.
+        # f3h wins over 66h in either order: movdqu, unaligned allowed.
+        # 66h alone is movdqa, the aligned form.
         reg, rm, _ = modrm()
-        kw.update(op='movdqa_load' if mand == 0x66 else 'movups_load',
+        kw.update(op='movups_load' if rep else 'movdqa_load',
                   reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()

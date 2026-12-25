@@ -115,15 +115,13 @@ def run_gov(code, regs=None, xmm=None, mem=None):
 class GovVoteTest(unittest.TestCase):
     def test_mandatory_prefix_order_movdqa_vs_movdqu(self):
         blob = bytes(range(16))
-        with self.assertRaises(G.Reject):  # f3 66 0f 6f = movdqa, unaligned
-            run_gov(bytes.fromhex('f3660f6f00c3'), regs={0: SCRATCH + 1},
-                    mem={SCRATCH + 1: blob})
         with self.assertRaises(G.Reject):  # 66 0f 6f = movdqa, unaligned
             run_gov(bytes.fromhex('660f6f00c3'), regs={0: SCRATCH + 8},
                     mem={SCRATCH + 8: blob})
-        m = run_gov(bytes.fromhex('66f30f6f00c3'), regs={0: SCRATCH + 1},
-                    mem={SCRATCH + 1: blob})  # 66 f3 = movdqu, unaligned ok
-        self.assertEqual(m.xmm[0], int.from_bytes(blob, 'little'))
+        for code in ('66f30f6f00c3', 'f3660f6f00c3'):  # f3 wins: movdqu, unaligned ok
+            m = run_gov(bytes.fromhex(code), regs={0: SCRATCH + 1},
+                        mem={SCRATCH + 1: blob})
+            self.assertEqual(m.xmm[0], int.from_bytes(blob, 'little'))
         m = run_gov(bytes.fromhex('660f6f00c3'), regs={0: SCRATCH},
                     mem={SCRATCH: blob})  # aligned movdqa control
         self.assertEqual(m.xmm[0], int.from_bytes(blob, 'little'))
