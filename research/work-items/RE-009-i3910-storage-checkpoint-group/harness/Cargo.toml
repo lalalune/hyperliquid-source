@@ -1,0 +1,40 @@
+[workspace]
+members = ["base", "db", "app"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+# The unit counts of these small crates decide what is inlined; they are a property of this harness.
+[profile.release.package.base]
+codegen-units = 6
+
+[profile.release.package.db]
+codegen-units = 16
+
+[patch.crates-io]
+librocksdb-sys = { path = "rocks-sys" }
+shlex2 = { package = "shlex", path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+getrandom = { path = "../../../../src/net-utils/vendor/getrandom-0.2.17" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+ppv-lite86 = { path = "../../../../src/net-utils/vendor/ppv-lite86-0.2.21" }
+rand = { path = "../../../../src/net-utils/vendor/rand-0.8.5" }
+rand_chacha = { path = "../../../../src/net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "../../../../src/net-utils/vendor/rand_core-0.6.4" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+zerocopy = { path = "../../../../src/net-utils/vendor/zerocopy-0.8.66" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+rocksdb = { path = "../../../../src/node115-db/vendor/rocksdb-0.21.0" }
+shlex = { path = "../../../../src/node115-db/vendor/shlex-1.3.0" }
+cc = { path = "../../../../src/node115-db/vendor/cc-1.13.0" }
+find-msvc-tools = { path = "../../../../src/node115-db/vendor/find-msvc-tools-0.1.17" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
