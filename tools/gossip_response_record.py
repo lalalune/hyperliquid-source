@@ -27,7 +27,7 @@ def need(ok,msg):
  if not ok:raise ValueError(msg)
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(data,secs,va,n):
- hits=[s for s in secs if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
+ hits=[s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <=va and va+n<=s['address']+s['size']]
  need(len(hits)==1,'ambiguous/unmapped image VA');s=hits[0];off=s['offset']+va-s['address'];return off,data[off:off+n]
 def analyze(data):
  need(len(data)==105896032 and sha(data)==SHA,'target identity differs')
