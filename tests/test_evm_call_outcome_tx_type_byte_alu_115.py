@@ -39,8 +39,9 @@ class _Image:
         return self._code[va - BASE:va - BASE + n]
 
 
-def _run(mod, code, regs=None, mem=None):
+def _run(mod, code, regs=None, mem=None, cf=False):
     mach = mod.Machine(_Image(code), {})
+    mach.cf = cf
     for addr, value in (mem or {}).items():
         mach.store(addr, value, 1)
     for r, v in (regs or {}).items():
@@ -82,6 +83,33 @@ class ByteAluTest(unittest.TestCase):
             # 02 03: add al, [rbx]; 66 prefix does not widen a byte form.
             m = _run(mod, b"\x66\x02\x03", {0: 0x1122334455667701, 3: DATA}, {DATA: 0x02})
             self.assertEqual(m.regs[0], 0x1122334455667703)
+
+    def test_byte_adc_sbb_consume_carry(self):
+        for mod in MODULES:
+            # 10 d8: adc al, bl with CF in: 0xff + 0x00 + 1 wraps to
+            # 0x00 (CF+ZF set, upper accumulator bits preserved).
+            m = _run(mod, b"\x10\xd8", {0: 0x11223344556677FF, 3: 0x00}, cf=True)
+            self.assertEqual(m.regs[0], 0x1122334455667700)
+            self.assertTrue(m.cf and m.zf)
+            # 12 d8: adc bl, al without carry: 0x7f + 0x01 = 0x80 (OF+SF).
+            m = _run(mod, b"\x12\xd8", {0: 0x01, 3: 0x7F})
+            self.assertEqual(m.regs[3] & 0xFF, 0x80)
+            self.assertTrue(m.of and m.sf)
+            self.assertFalse(m.cf)
+            # 18 d8: sbb al, bl with borrow in: 0x00 - 0x00 - 1 = 0xff.
+            m = _run(mod, b"\x18\xd8", {0: 0x1122334455667700, 3: 0x00}, cf=True)
+            self.assertEqual(m.regs[0], 0x11223344556677FF)
+            self.assertTrue(m.cf)
+            # 1a d8: sbb bl, al without borrow: 0x80 - 0x01 = 0x7f (OF).
+            m = _run(mod, b"\x1a\xd8", {0: 0x01, 3: 0x80})
+            self.assertEqual(m.regs[3] & 0xFF, 0x7F)
+            self.assertTrue(m.of)
+            self.assertFalse(m.cf)
+            # Byte ADC/SBB refuse legacy high-byte registers too.
+            with self.assertRaises(mod.Reject):
+                _run(mod, b"\x10\xe0")  # adc al, ah
+            with self.assertRaises(mod.Reject):
+                _run(mod, b"\x18\xc4")  # sbb ah, al
 
     def test_rex_and_high_byte_refusal(self):
         for mod in MODULES:
