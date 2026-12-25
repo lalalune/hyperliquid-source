@@ -339,6 +339,13 @@ def decode(read, va):
         if reg & 7:
             raise EvidenceError("unsupported group 1a opcode at %#x" % va)
         return finish("popm", rm, w=8)
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
+        # there is no 32-bit form and REX.W is redundant.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
+    if byte in (0x9E, 0x9F):
+        # SAHF/LAHF always move AH, with or without REX or 66.
+        return finish("sahf" if byte == 0x9E else "lahf", w=1)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -730,7 +737,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
@@ -808,7 +815,9 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
-        self.unsupported_flags.add("pf")  # parity is defined by x86 but not implemented here
+        # Parity and auxiliary carry are defined by x86 but not
+        # implemented here; consumers (JP, LAHF, PUSHF) refuse them.
+        self.unsupported_flags.update(("pf", "af"))
         self.sf = bool(result & SIGN[width])
 
     def add_sub(self, left, right, carry, width, subtract):
@@ -823,7 +832,7 @@ class Machine:
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
-        self.unsupported_flags.add("pf")
+        self.unsupported_flags.update(("pf", "af"))
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         return result
@@ -845,7 +854,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
-        self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf"))
+        self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
 
     def run(self, entry, args, stack=()):
         self.df = False  # the ABI requires DF clear at entry
@@ -984,7 +993,7 @@ class Machine:
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.unsupported_flags.discard("cf")
-            self.unsupported_flags.update(("of", "sf", "pf"))
+            self.unsupported_flags.update(("of", "sf", "pf", "af"))
             if op == "btsr":
                 self.put(row.a, width, value | 1 << bit)
             elif op == "btr":
@@ -1097,7 +1106,7 @@ class Machine:
             self.regs[RDX] = (product >> 64) & MASK[8]
             self.cf = self.of = not -(1 << 63) <= product < 1 << 63
             self.unsupported_flags.difference_update(("cf", "of"))
-            self.unsupported_flags.update(("zf", "sf", "pf"))
+            self.unsupported_flags.update(("zf", "sf", "pf", "af"))
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
@@ -1110,7 +1119,7 @@ class Machine:
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
             self.unsupported_flags.difference_update(("cf", "of"))
-            self.unsupported_flags.update(("zf", "sf", "pf"))
+            self.unsupported_flags.update(("zf", "sf", "pf", "af"))
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -1119,7 +1128,7 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.unsupported_flags.difference_update(("cf", "of"))
-            self.unsupported_flags.update(("zf", "sf", "pf"))
+            self.unsupported_flags.update(("zf", "sf", "pf", "af"))
             self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
@@ -1167,7 +1176,7 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.unsupported_flags.difference_update(("cf", "of"))
-            self.unsupported_flags.update(("zf", "sf", "pf"))
+            self.unsupported_flags.update(("zf", "sf", "pf", "af"))
             self.put(row.a, width, product)
         elif op in ("clc", "stc", "cmc"):
             if op == "cmc":
@@ -1178,6 +1187,56 @@ class Machine:
                 self.unsupported_flags.discard("cf")
         elif op in ("cld", "std"):
             self.df = op == "std"
+        elif op == "lahf":
+            # AH = SF:ZF:0:AF:0:PF:1:CF. Integer PF/AF are unmodeled
+            # here, so this refuses after ALU ops exactly as JP does;
+            # it succeeds only when every bit it copies is supplied
+            # (SAHF, POPF, POPCNT, UCOMISD, entry state).
+            self.require_flags(("sf", "zf", "af", "pf", "cf"))
+            ah = (int(self.sf) << 7 | int(self.zf) << 6 | int(self.af) << 4
+                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
+        elif op == "sahf":
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected. The
+            # loaded PF/AF are concrete, so later LAHF/JP may use them.
+            ah = self.regs[RAX] >> 8 & 0xFF
+            self.sf = bool(ah & 0x80)
+            self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
+            self.pf = bool(ah & 0x04)
+            self.cf = bool(ah & 0x01)
+            self.unsupported_flags.difference_update(("sf", "zf", "af", "pf", "cf"))
+        elif op == "pushf":
+            # Status bits plus the reserved 1 and IF, the ordinary
+            # CPL3 image (IOPL/NT/AC/ID are not modeled and read 0).
+            # Refuses when a status bit it would copy is unmodeled.
+            self.require_flags(("cf", "pf", "af", "zf", "sf", "of"))
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2 | int(self.af) << 4
+                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(self.df) << 10 | int(self.of) << 11)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
+        elif op == "popf":
+            value = self.memory.read(self.regs[RSP], width)
+            if value & 0x100:
+                # TF would single-step the next instruction; that trap
+                # is not modeled, so refuse instead of dropping it.
+                raise Halt("unmodeled POPF trap flag at %#x" % row.va)
+            self.regs[RSP] += width
+            # Only the modeled status flags and DF load. IF/IOPL/NT/VM
+            # cannot load at CPL3; AC/ID/RF are not modeled.
+            self.cf = bool(value & 0x001)
+            self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
+            self.zf = bool(value & 0x040)
+            self.sf = bool(value & 0x080)
+            self.df = bool(value & 0x400)
+            self.of = bool(value & 0x800)
+            self.unsupported_flags.difference_update(
+                ("cf", "pf", "af", "zf", "sf", "of"))
         elif op == "xlat":
             addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
             self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
@@ -1235,16 +1294,16 @@ class Machine:
             source = self.get(row.b, width)
             self.zf = source == 0
             self.unsupported_flags.discard("zf")
-            self.unsupported_flags.update(("cf", "of", "sf", "pf"))
+            self.unsupported_flags.update(("cf", "of", "sf", "pf", "af"))
             if source == 0:
                 raise Halt("%s of zero at %#x" % (op, row.va))
             index = source.bit_length() - 1 if op == "bsr" else (source & -source).bit_length() - 1
             self.put(row.a, width, index)
         elif op == "popcnt":
             source = self.get(row.b, width)
-            self.cf = self.of = self.sf = self.pf = False
+            self.cf = self.of = self.sf = self.pf = self.af = False
             self.zf = source == 0
-            self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
+            self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf", "af"))
             self.put(row.a, width, bin(source).count("1"))
         elif op == "lzcnt":
             source = self.get(row.b, width)
@@ -1253,7 +1312,7 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.unsupported_flags.difference_update(("cf", "zf"))
-            self.unsupported_flags.update(("of", "sf", "pf"))
+            self.unsupported_flags.update(("of", "sf", "pf", "af"))
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             if width not in (2, 4, 8):
@@ -1283,6 +1342,7 @@ class Machine:
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 self.unsupported_flags.difference_update(("cf", "sf", "zf", "pf"))
+                self.unsupported_flags.add("af")
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
                     self.unsupported_flags.discard("of")
@@ -1307,7 +1367,7 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
-            self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+            self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
         elif op == "idiv":
             bits = 8 * width
             raw_divisor = self.get(row.a, width)
@@ -1332,7 +1392,7 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
-            self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+            self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -1383,7 +1443,7 @@ class Machine:
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = False
+            self.of = self.sf = self.af = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
@@ -1452,7 +1512,7 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.unsupported_flags.difference_update(("cf", "zf"))
-            self.unsupported_flags.update(("of", "sf", "pf"))
+            self.unsupported_flags.update(("of", "sf", "pf", "af"))
             self.put(row.a, row.width, count)
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
