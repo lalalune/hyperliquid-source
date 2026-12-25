@@ -1,0 +1,113 @@
+$ python3 research/work-items/RE-010-node115-hash-signature-tracker-add-537aa60/compare.py OUT kept orig arr iterchain mixed mapinto
+kept
+  a537aa60 3552 B 715 ins, target 3591 B 727 ins, equal 615
+  a368d380 3859 B 770 ins, target 3933 B 787 ins, equal 597
+  a368acd0 3316 B 654 ins, target 3316 B 654 ins, equal 654
+  a368b9d0 3035 B 648 ins, target 3035 B 648 ins, equal 648
+  a368e2e0 3020 B 645 ins, target 3020 B 645 ins, equal 645
+orig
+  a537aa60 3500 B 712 ins, target 3591 B 727 ins, equal 543
+  a368d380 3823 B 766 ins, target 3933 B 787 ins, equal 606
+  a368acd0 3316 B 654 ins, target 3316 B 654 ins, equal 654
+  a368b9d0 3035 B 648 ins, target 3035 B 648 ins, equal 648
+  a368e2e0 3020 B 645 ins, target 3020 B 645 ins, equal 645
+arr
+  a537aa60 3676 B 745 ins, target 3591 B 727 ins, equal 425
+  a368d380 3909 B 781 ins, target 3933 B 787 ins, equal 590
+  a368acd0 3273 B 649 ins, target 3316 B 654 ins, equal 446
+  a368b9d0 2929 B 632 ins, target 3035 B 648 ins, equal 414
+  a368e2e0 2986 B 641 ins, target 3020 B 645 ins, equal 442
+iterchain
+  a537aa60 3500 B 696 ins, target 3591 B 727 ins, equal 409
+  a368d380 3708 B 739 ins, target 3933 B 787 ins, equal 495
+  a368acd0 3144 B 629 ins, target 3316 B 654 ins, equal 398
+  a368b9d0 2830 B 608 ins, target 3035 B 648 ins, equal 436
+  a368e2e0 2907 B 622 ins, target 3020 B 645 ins, equal 416
+mixed
+  a537aa60 3564 B 734 ins, target 3591 B 727 ins, equal 438
+  a368d380 3784 B 766 ins, target 3933 B 787 ins, equal 481
+  a368acd0 3226 B 644 ins, target 3316 B 654 ins, equal 497
+  a368b9d0 2987 B 637 ins, target 3035 B 648 ins, equal 586
+  a368e2e0 2972 B 634 ins, target 3020 B 645 ins, equal 586
+mapinto
+  a537aa60 3612 B 721 ins, target 3591 B 727 ins, equal 408
+  a368d380 3724 B 750 ins, target 3933 B 787 ins, equal 477
+  a368acd0 2898 B 600 ins, target 3316 B 654 ins, equal 131
+  a368b9d0 2722 B 588 ins, target 3035 B 648 ins, equal 187
+  a368e2e0 2759 B 600 ins, target 3020 B 645 ins, equal 159
+
+$ objdump -d --start-address=0x537aa60 --stop-address=0x537b867 artifacts/node/115/hl-node | grep call   (target, call targets)
+call   QWORD PTR [rip+0x1164e34]        # 64dfb50 
+call   QWORD PTR [rip+0x116bcdd]        # 64e6ac0 
+call   57f7210 
+call   QWORD PTR [rip+0x1164b94]        # 64dfb50 
+call   57f93d0 
+call   4e40990 
+call   4dc4c70 
+call   4da4b90 
+call   QWORD PTR [rip+0x1164984]        # 64dfb50 
+call   57f93d0 
+call   4dc1c20 
+call   4da7c80 
+call   5373810 
+call   4dd4f80 
+call   4dd26f0 
+call   5373810 
+call   52396c0 
+call   583a870 
+call   521b8a0 
+call   5856030 
+call   53da5e0 
+call   5b97f30 
+call   QWORD PTR [rip+0x1163d01]        # 64df4a0 
+call   QWORD PTR [rip+0x1164023]        # 64df830 
+call   QWORD PTR [rip+0x1164014]        # 64df830 
+call   53d8250 
+call   QWORD PTR [rip+0x1163c7f]        # 64df4c0 
+call   53da5e0 
+call   63f0a50 
+call   QWORD PTR [rip+0x1163c59]        # 64df4c0 
+
+$ objdump -d of probe a537aa60 (kept build) | grep call
+call   QWORD PTR [rip+0x388a4]        # be3e0 <memcmp@GLIBC_2.2.5>
+call   QWORD PTR [rip+0x387de]        # be3d8 <_DYNAMIC+0x2d8>
+call   4cd20 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17ha08a21891bd8ddfcE>
+call   QWORD PTR [rip+0x38624]        # be3e0 <memcmp@GLIBC_2.2.5>
+call   4c020 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h22f46484d6072287E>
+call   893e0 <_ZN4base6SatSum7sat_sum17h382bb5041ea4f980E>
+call   7d410 <_ZN4base18L1Map$LT$K$C$V$GT$5entry17hc87b64bc18191c77E>
+call   7b7d0 <_ZN4base18Entry$LT$K$C$V$GT$10or_default17hda44b459a9f34f6aE>
+call   QWORD PTR [rip+0x38414]        # be3e0 <memcmp@GLIBC_2.2.5>
+call   4c020 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h22f46484d6072287E>
+call   7c750 <_ZN4base18L1Map$LT$K$C$V$GT$5entry17h911f3a61dda74355E>
+call   7b220 <_ZN4base18Entry$LT$K$C$V$GT$10or_default17h828ecc14914873b1E>
+call   7f990 <_ZN20signature_pair_probe22Votes$LT$A$C$B$C$V$GT$6quorum17h52e2dee332637bbcE>
+call   7f080 <_ZN4base18L1Map$LT$K$C$V$GT$6insert17hdce2445d22e24001E>
+call   7eac0 <_ZN4base18L1Map$LT$K$C$V$GT$6insert17h9409f24daa051dafE>
+call   7f990 <_ZN20signature_pair_probe22Votes$LT$A$C$B$C$V$GT$6quorum17h52e2dee332637bbcE>
+call   57a60 <_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17ha
+call   4f9b0 <_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h4b04eeca38bbdc62E>
+call   58130 <_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hd
+call   50720 <_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17he465363b894a3459E>
+call   80d10 <_ZN4core3ptr141drop_in_place$LT$$LP$signature_pair_probe..Votes$LT$base..Digest$C$base..Address$C$signature_pair_probe..Signat
+call   64970 <_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h2dbd554d9a
+call   QWORD PTR [rip+0x37da0]        # be348 <_DYNAMIC+0x248>
+call   QWORD PTR [rip+0x37e7a]        # be490 <_DYNAMIC+0x390>
+call   QWORD PTR [rip+0x37e6b]        # be490 <_DYNAMIC+0x390>
+call   81490 <_ZN4core3ptr86drop_in_place$LT$base..L1Map$LT$base..Digest$C$signature_pair_probe..Signature$GT$$GT$17h2d979451de96ebcfE>
+call   QWORD PTR [rip+0x37e8e]        # be4d8 <_DYNAMIC+0x3d8>
+call   80d10 <_ZN4core3ptr141drop_in_place$LT$$LP$signature_pair_probe..Votes$LT$base..Digest$C$base..Address$C$signature_pair_probe..Signat
+call   bb3c0 <_Unwind_Resume@plt>
+call   QWORD PTR [rip+0x37e68]        # be4d8 <_DYNAMIC+0x3d8>
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*(64e6ac0|64dfb50) "   (GOT slots of the two indirect calls)
+00000000064e6ac0  0000000000000008 R_X86_64_RELATIVE                         37141b0
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+
+$ python3 research/work-items/RE-010-node115-hash-signature-tracker-add-537aa60/compare.py OUT kept   (rerun after the probe doc-comment edit)
+kept
+  a537aa60 3552 B 715 ins, target 3591 B 727 ins, equal 615
+  a368d380 3859 B 770 ins, target 3933 B 787 ins, equal 597
+  a368acd0 3316 B 654 ins, target 3316 B 654 ins, equal 654
+  a368b9d0 3035 B 648 ins, target 3035 B 648 ins, equal 648
+  a368e2e0 3020 B 645 ins, target 3020 B 645 ins, equal 645
