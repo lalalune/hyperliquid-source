@@ -324,7 +324,7 @@ def section_map(data):
 
 
 def file_offset(sections_, va, size):
-    matches = [s for s in sections_ if s['type'] != 8 and s['address'] <= va and
+    matches = [s for s in sections_ if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and
                va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'Ambiguous or missing VA mapping')
     s = matches[0]
