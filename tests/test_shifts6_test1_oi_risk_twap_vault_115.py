@@ -1,0 +1,40 @@
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import oi_fold_scale_115  # noqa: E402
+import risk_position_update115  # noqa: E402
+import twap_finish_115  # noqa: E402
+import vault_withdraw_gate_115  # noqa: E402
+
+MODS = (oi_fold_scale_115, risk_position_update115, twap_finish_115, vault_withdraw_gate_115,)
+
+
+def _reader(raw):
+    buf = bytes(raw) + b"\x90" * 16
+    return lambda va, n: buf[va - 0x1000:va - 0x1000 + n]
+
+
+class TestShiftsSlash6AndF6F7Test1(unittest.TestCase):
+    def test_f6_f7_slash1_test_alias(self):
+        for mod in MODS:
+            # F6 C8 0F -> test al, 0x0f (ModRM /1 alias of /0)
+            r1 = mod.decode(_reader(b"\xf6\xc8\x0f"), 0x1000)
+            self.assertEqual(r1.op, "test", mod.__name__)
+            self.assertEqual(r1.b, ("i", 0x0F), mod.__name__)
+            # 48 F7 C8 01 00 00 00 -> test rax, 1 (ModRM /1 alias of /0)
+            r2 = mod.decode(_reader(b"\x48\xf7\xc8\x01\x00\x00\x00"), 0x1000)
+            self.assertEqual(r2.op, "test", mod.__name__)
+            self.assertEqual(r2.b, ("i", 1), mod.__name__)
+
+    def test_shifts_slash6_sal_alias_risk_position_update(self):
+        # 48 C1 F0 03 -> sal/shl rax, 3 (ModRM /6)
+        row = risk_position_update115.decode(_reader(b"\x48\xc1\xf0\x03"), 0x1000)
+        self.assertEqual(row.op, "shl")
+
+
+if __name__ == "__main__":
+    unittest.main()
