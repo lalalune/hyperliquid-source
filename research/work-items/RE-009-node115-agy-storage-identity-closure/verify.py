@@ -4,26 +4,26 @@
 Independently verifies all six acceptance pillars for component `storage` on Linux x86-64
 node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
 
-  1. Denominator & scope reconciliation: all 145 counted functions in
+  1. Denominator & scope reconciliation: all 130 counted functions in
      RE-009-i3910-storage-function-inventory/inventory.tsv (and ledger.tsv) are registered
      under `storage` in research/byte-windows.json (0 missing, 0 reassigned).
-  2. Code identity: all 145/145 (100.00%) pinned first-party `storage` windows equal #115
+  2. Code identity: all 130/130 (100.00%) pinned first-party `storage` windows equal #115
      .text in every byte (115,773/115,773 B, 0 byte diffs), with exact .eh_frame_hdr FDE
      extents and 0 global overlaps across the byte-window registry.
   3. Call & GOT closure: all 349/349 direct .text FDE call/jump targets registered, 1/1 .plt
      (_Unwind_Resume), and all 118/118 .got slots accounted for (0 unregistered .text targets).
   4. Data & pointer-table closure: all audited .rodata/.data.rel.ro references across all
-     145 windows are covered by research/data-windows.json (incl. data-wave3/wave4 + 0x7cb39e)
+     130 windows are covered by research/data-windows.json (incl. data-wave3/wave4 + 0x7cb39e)
      plus the 4 all-pointer .data.rel.ro tables (0x6408c50, 0x6479df0, 0x648c7d0, 0x64b1038)
      independently verified in RE-009-node115-agy-storage-data-wave4 and rebuilt in
      RE-009-node115-storage-4of4-dec24-pointer-tables (0 uncovered).
-  5. Unwind & exception-table closure: 145/145 (100.00%) first-party storage windows and
+  5. Unwind & exception-table closure: 130/130 (100.00%) first-party storage windows and
      456/456 (100.00%) pinned storage dependency windows have verified `equal` unwind records
      (455 in TSV unwind ledgers + 0x2a978d0 in RE-009-node115-i3910-point-unwind).
   6. Progress gate consistency: research/progress.json records storage 4/4 (`identity: true`),
-     `total_function_windows == 145`, `raw_equal_bodies == 145`, `normalized_only_bodies == 0`.
+     `total_function_windows == 130`, `raw_equal_bodies == 130`, `normalized_only_bodies == 0`.
 
-Scoped strictly to the pinned 145-function denominator (and 456-function dependency unwind set)
+Scoped strictly to the pinned 130-function denominator (and 456-function dependency unwind set)
 as subsets of the live registry so unrelated upstream xcopy/dcopy additions cannot break CI.
 
 Static parsing only; never executes artifacts/node/115/hl-node.
@@ -48,6 +48,10 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 R_X86_64_RELATIVE = 8
 POINTER_TABLES = (0x6408C50, 0x6479DF0, 0x648C7D0, 0x64B1038)
 POINT_UNWIND_DEP_VA = 0x2A978D0
+# Counted before 2026-12-25; since moved to their owners (RE-009-i3910-disputed-owners).
+MOVED = {va: ("foundation", None) for va in (0x15024A0, 0x15028F0, 0x1505A50, 0x1535FD0)}
+MOVED |= {va: ("abci", None) for va in (0x14CEAA0, 0x14CEAC0, 0x3EF3790, 0x3EF37B0, 0x430A290, 0x430A2B0, 0x4671620, 0x4671640)}
+MOVED |= {va: ("foundation", "vendored-crates") for va in (0x25EABA0, 0x3D525A0, 0x57D0EC0)}
 
 
 def check(ok: bool, msg: str) -> None:
@@ -190,12 +194,12 @@ def load_pinned_inventory(root: Path) -> list:
     hdr = inv_lines[0].split("\t")
     va_c, set_c = hdr.index("start_va"), hdr.index("set")
     counted = sorted({int(line.split("\t")[va_c], 0) for line in inv_lines[1:] if line.split("\t")[set_c] in ("A", "C")})
-    check(len(counted) == 145, f"expected 145 counted storage functions, got {len(counted)}")
+    check(len(counted) == 130, f"expected 130 counted storage functions, got {len(counted)}")
 
     # Cross-check against RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv
     led_lines = (root / "research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv").read_text(encoding="utf-8").splitlines()
     led_vas = sorted(int(line.split("\t")[0], 0) for line in led_lines[1:] if line.strip())
-    check(led_vas == counted, "inventory.tsv 145-function denominator differs from identity-ledger/ledger.tsv")
+    check(led_vas == counted, "inventory.tsv differs from identity-ledger/ledger.tsv")
     return counted
 
 
@@ -245,7 +249,7 @@ def scan_edges_and_data(img: NodeImage, st_fp: list, code_starts: set, data_span
                 elif img.in_sec(img.rodata, dest) or img.in_sec(img.relro, dest):
                     data_refs.add(dest)
 
-    # 3. Direct E8 (call rel32) and FF 15/25 (call/jmp [rip+disp32]) scan across ALL 145 windows
+    # 3. Direct E8 (call rel32) and FF 15/25 (call/jmp [rip+disp32]) scan across ALL 130 windows
     for w in st_fp:
         start, size = w["start"], w["end"] - w["start"]
         tb = img.read_text(start, size)
@@ -299,7 +303,7 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     for (a1, b1, id1), (a2, b2, id2) in zip(spans, spans[1:]):
         check(b1 <= a2, f"overlap {id1} ({a1:#x}..{b1:#x}) vs {id2} ({a2:#x}..{b2:#x})")
 
-    # Pillar 1: Pinned 145-function denominator (subset check so future xcopy/dcopy additions cannot break)
+    # Pillar 1: Pinned 130-function denominator (subset check so future xcopy/dcopy additions cannot break)
     counted_vas = load_pinned_inventory(root)
     st_fp = []
     for va in counted_vas:
@@ -308,7 +312,10 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
         check(w["component"] == "storage" and "dependency" not in w, f"VA {va:#x} is not first-party storage")
         st_fp.append(w)
 
-    # Pillar 2: 145/145 byte-for-byte raw-equal against #115 .text + exact FDE extents
+    for va, owner in MOVED.items():
+        check(va in by_va and (by_va[va]["component"], by_va[va].get("dependency")) == owner, f"moved VA {va:#x} is not under {owner}")
+
+    # Pillar 2: 130/130 byte-for-byte raw-equal against #115 .text + exact FDE extents
     src_cache = {}
     raw_bytes = 0
     for w in st_fp:
@@ -331,7 +338,7 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     check(len(edges["got_slots_unaccounted"]) == 0, f"unaccounted GOT slots: {edges['got_slots_unaccounted']}")
     check(len(edges["data_refs_uncovered"]) == 0, f"uncovered data refs: {edges['data_refs_uncovered']}")
 
-    # Cross-check identity-ledger totals (423 total data refs, 414 in data-windows + 4 all-pointer tables)
+    # Cross-check identity-ledger totals (386 total data refs, 377 in data-windows; the other 9 go to the 4 all-pointer tables)
     led_lines = (root / "research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv").read_text(encoding="utf-8").splitlines()
     hdr = led_lines[0].split("\t")
     dc, rc = hdr.index("data"), hdr.index("registered")
@@ -340,7 +347,7 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     unreg_pts = [int(x, 0) for x in (root / "research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/unregistered.txt").read_text(encoding="utf-8").split()]
     check(sorted(unreg_pts) == sorted(POINTER_TABLES), "identity-ledger unregistered.txt mismatch")
 
-    # Pillar 5: 145/145 first-party unwind + 456/456 storage dependency unwind (subset check)
+    # Pillar 5: 130/130 first-party unwind + 456/456 storage dependency unwind (subset check)
     eq_unwind = load_equal_unwind_vas(root)
     missing_fp_unwind = [va for va in counted_vas if va not in eq_unwind]
     check(len(missing_fp_unwind) == 0, f"missing fp unwind: {[hex(x) for x in missing_fp_unwind[:10]]}")
@@ -356,8 +363,8 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     prog = json.loads((root / "research/progress.json").read_text(encoding="utf-8"))
     st_prog = prog["components"]["storage"]
     check(st_prog["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": True}, f"unexpected storage gates: {st_prog['gates']}")
-    check(st_prog["total_function_windows"] == 145, f"unexpected total_function_windows: {st_prog['total_function_windows']}")
-    check(st_prog["raw_equal_bodies"] == 145, f"unexpected raw_equal_bodies: {st_prog['raw_equal_bodies']}")
+    check(st_prog["total_function_windows"] == 130, f"unexpected total_function_windows: {st_prog['total_function_windows']}")
+    check(st_prog["raw_equal_bodies"] == 130, f"unexpected raw_equal_bodies: {st_prog['raw_equal_bodies']}")
     check(st_prog["normalized_only_bodies"] == 0, f"unexpected normalized_only_bodies: {st_prog['normalized_only_bodies']}")
 
     return dict(
@@ -484,7 +491,7 @@ def main() -> int:
             f"got={p['call_and_got_closure']['got_slots_accounted']}/{p['call_and_got_closure']['got_slots_total']}, "
             f"data_refs={p['data_and_pointer_tables']['audited_data_refs_covered']}/{p['data_and_pointer_tables']['audited_data_refs_covered']} "
             f"(ledger {p['data_and_pointer_tables']['identity_ledger_data_refs_in_data_windows']}/{p['data_and_pointer_tables']['identity_ledger_data_refs_total']} + 4/4 ptr tables), "
-            f"unwind={p['unwind_and_exceptions']['first_party_equal']}/145 fp + {p['unwind_and_exceptions']['dependency_equal']}/456 dep{c_msg}"
+            f"unwind={p['unwind_and_exceptions']['first_party_equal']}/130 fp + {p['unwind_and_exceptions']['dependency_equal']}/456 dep{c_msg}"
         )
     return 0
 

@@ -21,7 +21,7 @@ class ScopeReconciliation(unittest.TestCase):
     def test_every_function_has_a_reason(self):
         run = subprocess.run([sys.executable, '-B', PACKET / 'reconcile.py'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn('counted 142; every extent is a complete FDE', run.stdout)
+        self.assertIn('counted 130; every extent is a complete FDE', run.stdout)
 
 
 if __name__ == '__main__':

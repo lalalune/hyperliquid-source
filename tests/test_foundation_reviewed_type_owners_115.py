@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
+vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-reviewed-type-owners"
 # Later packets that settled an owner from callers in the ELF; their own tests check that evidence.
 TRANSPORT = ROOT / "research/work-items/RE-012-node115-transport-owner-corrections"
@@ -56,7 +57,7 @@ class ReviewedTypeOwnersTests(unittest.TestCase):
             if r["start_va"] in settled:
                 self.assertEqual(r["type"], "PendingWithdrawals")
                 owner = "staking"
-            self.assertEqual(before([reg[r["window_id"]]])[0]["component"], owner, r["window_id"])
+            self.assertEqual(before(vaults_before([reg[r["window_id"]]]))[0]["component"], owner, r["window_id"])
 
 
 if __name__ == "__main__":

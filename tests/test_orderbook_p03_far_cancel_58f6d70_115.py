@@ -37,6 +37,8 @@ class FarCancel115(unittest.TestCase):
             self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (347, 300))
             # The active row is the equal one of RE-006-node115-book-far-cancel; it keeps the row of this packet.
             w = windows[IDS[rec["start"]]]
+            while w.get("evidence") != "research/work-items/RE-006-node115-book-far-cancel/records.json" and "prior_candidate" in w:
+                w = w["prior_candidate"]
             self.assertEqual(w["evidence"], "research/work-items/RE-006-node115-book-far-cancel/records.json")
             w = w["prior_candidate"]
             self.assertEqual((w["start"], w["end"], w["comparison_mode"], w["component"]),

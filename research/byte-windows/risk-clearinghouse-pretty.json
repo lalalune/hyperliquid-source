@@ -346,30 +346,22 @@
     },
     {
       "id": "node115-exchange-outcome-deployer-pretty-3c0ab30",
+      "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred) (0x3c0ab30)",
       "component": "exchange",
       "target": "node115",
       "start": 62958384,
       "end": 62958886,
-      "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred) (0x3c0ab30)",
-      "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "68faa5c4f5b7217a95c855c736c52634f7149e08f34d2b0047efc237b0bf5e8e",
-      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 513387,
+        "offset": 1303289,
         "length": 502,
-        "body_sha256": "10fa8228d55268595d6f93ce412e7486399e992cfe42d5e22a245b1c242eefd3"
+        "body_sha256": "68faa5c4f5b7217a95c855c736c52634f7149e08f34d2b0047efc237b0bf5e8e"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          116,
-          "relocations"
-        ]
-      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-exchange-outcome-deployer-pretty-3c0ab30",
         "component": "exchange",
@@ -380,11 +372,84 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "68faa5c4f5b7217a95c855c736c52634f7149e08f34d2b0047efc237b0bf5e8e",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 513387,
+          "length": 502,
+          "body_sha256": "10fa8228d55268595d6f93ce412e7486399e992cfe42d5e22a245b1c242eefd3"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            116,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-exchange-outcome-deployer-pretty-3c0ab30",
+          "component": "exchange",
+          "target": "node115",
+          "start": 62958384,
+          "end": 62958886,
+          "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred) (0x3c0ab30)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "68faa5c4f5b7217a95c855c736c52634f7149e08f34d2b0047efc237b0bf5e8e",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 7354,
+            "length": 502,
+            "body_sha256": "9a409135fec2bd27f51f64635fb01a91548b4685275d494e27358b54f8ed75bb"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              7,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-exchange-outcome-deployer-pretty-275af60",
+      "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), second instance (0x275af60)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 41267040,
+      "end": 41267542,
+      "target_body_sha256": "24ed0b3399ca6403f381d8c546ca740609d0617517292fb102cfeea60bdcc872",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 713121,
+        "length": 502,
+        "body_sha256": "24ed0b3399ca6403f381d8c546ca740609d0617517292fb102cfeea60bdcc872"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-outcome-deployer-pretty-275af60",
+        "component": "exchange",
+        "target": "node115",
+        "start": 41267040,
+        "end": 41267542,
+        "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), second instance (0x275af60)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "24ed0b3399ca6403f381d8c546ca740609d0617517292fb102cfeea60bdcc872",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
         "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
         "source": {
           "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
           "encoding": "binary",
-          "offset": 7354,
+          "offset": 7856,
           "length": 502,
           "body_sha256": "9a409135fec2bd27f51f64635fb01a91548b4685275d494e27358b54f8ed75bb"
         },
@@ -392,92 +457,76 @@
           "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
           "pointer": [
             "records",
-            7,
+            8,
             "relocations"
           ]
         }
       }
     },
     {
-      "id": "node115-exchange-outcome-deployer-pretty-275af60",
-      "component": "exchange",
-      "target": "node115",
-      "start": 41267040,
-      "end": 41267542,
-      "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), second instance (0x275af60)",
-      "source_kind": "first-party clean-room rebuild",
-      "target_body_sha256": "24ed0b3399ca6403f381d8c546ca740609d0617517292fb102cfeea60bdcc872",
-      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
-      "source": {
-        "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
-        "encoding": "binary",
-        "offset": 7856,
-        "length": 502,
-        "body_sha256": "9a409135fec2bd27f51f64635fb01a91548b4685275d494e27358b54f8ed75bb"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-exchange-outcome-deployer-pretty-4d7b7d0",
+      "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), third instance (0x4d7b7d0)",
       "component": "exchange",
       "target": "node115",
       "start": 81246160,
       "end": 81246662,
-      "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), third instance (0x4d7b7d0)",
-      "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "99f6d9fe967bb1efceac85847b2ccd05bdad1fd68e53247c66e3d041fe24b905",
-      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 8358,
+        "offset": 1913747,
         "length": 502,
-        "body_sha256": "9a409135fec2bd27f51f64635fb01a91548b4685275d494e27358b54f8ed75bb"
+        "body_sha256": "99f6d9fe967bb1efceac85847b2ccd05bdad1fd68e53247c66e3d041fe24b905"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-outcome-deployer-pretty-4d7b7d0",
+        "component": "exchange",
+        "target": "node115",
+        "start": 81246160,
+        "end": 81246662,
+        "label": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), third instance (0x4d7b7d0)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "99f6d9fe967bb1efceac85847b2ccd05bdad1fd68e53247c66e3d041fe24b905",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "encoding": "binary",
+          "offset": 8358,
+          "length": 502,
+          "body_sha256": "9a409135fec2bd27f51f64635fb01a91548b4685275d494e27358b54f8ed75bb"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
       "id": "node115-exchange-reserve-accumulator-pretty-420f0c0",
+      "label": "ReserveAccumulator pretty JSON writer (spot, order_ntl, max_px, ema) (0x420f0c0)",
       "component": "exchange",
       "target": "node115",
       "start": 69267648,
       "end": 69268202,
-      "label": "ReserveAccumulator pretty JSON writer (spot, order_ntl, max_px, ema) (0x420f0c0)",
-      "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "10839f2c5409c6d333b218b213915f8e3d9997544a81439fe3b884919811d2bc",
-      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <ReserveAccumulator as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 572207,
+        "offset": 1507846,
         "length": 554,
-        "body_sha256": "630637ad09b2b8eda229325b09a5734049544e4d7b7b2df6bcd5c83ee471649a"
+        "body_sha256": "10839f2c5409c6d333b218b213915f8e3d9997544a81439fe3b884919811d2bc"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          137,
-          "relocations"
-        ]
-      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <ReserveAccumulator as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-exchange-reserve-accumulator-pretty-420f0c0",
         "component": "exchange",
@@ -488,21 +537,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "10839f2c5409c6d333b218b213915f8e3d9997544a81439fe3b884919811d2bc",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <ReserveAccumulator as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 8860,
+          "offset": 572207,
           "length": 554,
-          "body_sha256": "59342bd3f234b06f33a45b78e001c51d69f2d623de6a690940576bb685bd34e7"
+          "body_sha256": "630637ad09b2b8eda229325b09a5734049544e4d7b7b2df6bcd5c83ee471649a"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            10,
+            137,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-exchange-reserve-accumulator-pretty-420f0c0",
+          "component": "exchange",
+          "target": "node115",
+          "start": 69267648,
+          "end": 69268202,
+          "label": "ReserveAccumulator pretty JSON writer (spot, order_ntl, max_px, ema) (0x420f0c0)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "10839f2c5409c6d333b218b213915f8e3d9997544a81439fe3b884919811d2bc",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <ReserveAccumulator as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 8860,
+            "length": 554,
+            "body_sha256": "59342bd3f234b06f33a45b78e001c51d69f2d623de6a690940576bb685bd34e7"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              10,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -587,25 +663,18 @@
       "start": 71912720,
       "end": 71913458,
       "label": "Order-book PriorityKey pretty JSON writer (r, o) (0x4494d10)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 327159,
+        "offset": 749246,
         "length": 738,
-        "body_sha256": "b5a4ec5746d16cbaba1038fe7eed620dba20c45cfda9437a93e11300c2165912"
+        "body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230"
       },
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          160,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-orderbook-priority-key-pretty-4494d10",
         "component": "orderbook",
@@ -616,21 +685,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 10670,
+          "offset": 327159,
           "length": 738,
-          "body_sha256": "cd7af77e63a8c53da7f191cf57e648ee433ed434cb186ab10ca282ce54810e62"
+          "body_sha256": "b5a4ec5746d16cbaba1038fe7eed620dba20c45cfda9437a93e11300c2165912"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            14,
+            160,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-orderbook-priority-key-pretty-4494d10",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 71912720,
+          "end": 71913458,
+          "label": "Order-book PriorityKey pretty JSON writer (r, o) (0x4494d10)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 10670,
+            "length": 738,
+            "body_sha256": "cd7af77e63a8c53da7f191cf57e648ee433ed434cb186ab10ca282ce54810e62"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              14,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -765,22 +861,15 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "486331d21f80b2b6f770c1ecd7a92bbdfab285a0f2222f0962137ff9caef0738",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <StakeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (type name inferred)",
-      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-008-node115-agy-staking-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-staking-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 264318,
+        "offset": 583538,
         "length": 673,
-        "body_sha256": "fc552c9b498bf9067ef00cc839667e3a202f58477cd0d9945ab2014edc03cc8a"
+        "body_sha256": "486331d21f80b2b6f770c1ecd7a92bbdfab285a0f2222f0962137ff9caef0738"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          103,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-staking-row-cme-pretty-4222950",
         "component": "staking",
@@ -791,21 +880,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "486331d21f80b2b6f770c1ecd7a92bbdfab285a0f2222f0962137ff9caef0738",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <StakeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (type name inferred)",
-        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 13046,
+          "offset": 264318,
           "length": 673,
-          "body_sha256": "d89d240dbca6e1ae79e0a40940e7cfc07da1510e043495bd095599d6dda2e95f"
+          "body_sha256": "fc552c9b498bf9067ef00cc839667e3a202f58477cd0d9945ab2014edc03cc8a"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            17,
+            103,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-staking-row-cme-pretty-4222950",
+          "component": "staking",
+          "target": "node115",
+          "start": 69347664,
+          "end": 69348337,
+          "label": "Staking sequence element pretty JSON writer (keys c, m, e; type name not established) (0x4222950)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "486331d21f80b2b6f770c1ecd7a92bbdfab285a0f2222f0962137ff9caef0738",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <StakeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (type name inferred)",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 13046,
+            "length": 673,
+            "body_sha256": "d89d240dbca6e1ae79e0a40940e7cfc07da1510e043495bd095599d6dda2e95f"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              17,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -893,22 +1009,15 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "86e1cce50523aa69534f69e38ebfe82b2955f39e5e214bda278f5b1e7b941297",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <EpochTracker as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-008-node115-agy-staking-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-staking-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 187052,
+        "offset": 507503,
         "length": 692,
-        "body_sha256": "06c41e9ea03626d25d1e536f0dfd3ff3bc3a06daeecf018111d3c96e72c9f195"
+        "body_sha256": "86e1cce50523aa69534f69e38ebfe82b2955f39e5e214bda278f5b1e7b941297"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          65,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-staking-epoch-tracker-pretty-36c6290",
         "component": "staking",
@@ -919,50 +1028,69 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "86e1cce50523aa69534f69e38ebfe82b2955f39e5e214bda278f5b1e7b941297",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <EpochTracker as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 15815,
+          "offset": 187052,
           "length": 692,
-          "body_sha256": "5afdd77a56bebd304483ce1641dcb786e6aad4a3a18d8353d3fde8cd62981587"
+          "body_sha256": "06c41e9ea03626d25d1e536f0dfd3ff3bc3a06daeecf018111d3c96e72c9f195"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "path": "research/work-items/RE-009-i3928-staking-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            21,
+            65,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-staking-epoch-tracker-pretty-36c6290",
+          "component": "staking",
+          "target": "node115",
+          "start": 57434768,
+          "end": 57435460,
+          "label": "Staking epoch tracker pretty JSON writer (epoch_states, active_epoch, cur_epoch_state, cur_epoch, epoch_duration_seconds, allowed_validators) (0x36c6290)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "86e1cce50523aa69534f69e38ebfe82b2955f39e5e214bda278f5b1e7b941297",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <EpochTracker as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 15815,
+            "length": 692,
+            "body_sha256": "5afdd77a56bebd304483ce1641dcb786e6aad4a3a18d8353d3fde8cd62981587"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              21,
+              "relocations"
+            ]
+          }
         }
       }
     },
     {
       "id": "node115-exchange-pt-state-pretty-3bf00b0",
+      "label": "Pretty JSON writer of the Exchange state field pt (keys gpa, gpc, pgp, prp, mdb); the type name GpState is a stand-in (0x3bf00b0)",
       "component": "exchange",
       "target": "node115",
       "start": 62849200,
       "end": 62849824,
-      "label": "Pretty JSON writer of the Exchange state field pt (keys gpa, gpc, pgp, prp, mdb); the type name GpState is a stand-in (0x3bf00b0)",
-      "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "e534360f5087360d906cb24167377cf9474a259b11fe1df6c5a1c99841b825b9",
-      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 510406,
+        "offset": 1284436,
         "length": 624,
-        "body_sha256": "6dbad3837a6e80eaa03d5cf1950b3287c7b12af2e926397c79c73deb6e22a4fa"
+        "body_sha256": "e534360f5087360d906cb24167377cf9474a259b11fe1df6c5a1c99841b825b9"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          111,
-          "relocations"
-        ]
-      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-exchange-pt-state-pretty-3bf00b0",
         "component": "exchange",
@@ -973,21 +1101,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "e534360f5087360d906cb24167377cf9474a259b11fe1df6c5a1c99841b825b9",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 17200,
+          "offset": 510406,
           "length": 624,
-          "body_sha256": "68863f3cf3d30421de41e25552cbc2271b96a34a46aa8c011c6a8e15d1f2e983"
+          "body_sha256": "6dbad3837a6e80eaa03d5cf1950b3287c7b12af2e926397c79c73deb6e22a4fa"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            23,
+            111,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-exchange-pt-state-pretty-3bf00b0",
+          "component": "exchange",
+          "target": "node115",
+          "start": 62849200,
+          "end": 62849824,
+          "label": "Pretty JSON writer of the Exchange state field pt (keys gpa, gpc, pgp, prp, mdb); the type name GpState is a stand-in (0x3bf00b0)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "e534360f5087360d906cb24167377cf9474a259b11fe1df6c5a1c99841b825b9",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 17200,
+            "length": 624,
+            "body_sha256": "68863f3cf3d30421de41e25552cbc2271b96a34a46aa8c011c6a8e15d1f2e983"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+            "pointer": [
+              "records",
+              23,
+              "relocations"
+            ]
+          }
         }
       }
     }

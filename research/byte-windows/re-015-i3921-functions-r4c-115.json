@@ -1,113 +1,193 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-info-api-i3921-r4-vote-state-voters-26994a0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 40473760,
-   "end": 40474443,
-   "label": "voters of a vote state: two nested zero-size-key map lookups, then an ordered address set (0x26994a0)",
-   "target_body_sha256": "c5aadd60b6c7157c71298023ebdf1f583ea84c18138bf65551012bb7730ce6ed",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 683,
-    "body_sha256": "c3564de1554c514609cfdf81dfa57b635cb5d37e33aff3bbb883b9bd91fd5a70"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r4-votes-of-user-collect-235ed60",
-   "component": "info-api",
-   "target": "node115",
-   "start": 37088608,
-   "end": 37089657,
-   "label": "Vec::from_iter of the 0x30-byte rows of the proposals that a user voted on (0x235ed60)",
-   "target_body_sha256": "0bad0fde72a36e14a987bab445540e2ef876644706aab340dd027490b5370ec9",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 683,
-    "length": 1049,
-    "body_sha256": "7b68f165eaf84710ca44e99f06b7de8fe0ef58771b9b0d2e9207a34026c33305"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r4-vaults-led-by-collect-23703e0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 37159904,
-   "end": 37161072,
-   "label": "Vec::from_iter of the name and address of the open vaults that a user leads (0x23703e0)",
-   "target_body_sha256": "2f062c40608ccf45e41fbb4b944cba7d4875d159851c08e484a974a26f1e848e",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 1732,
-    "length": 1168,
-    "body_sha256": "8b2a486135f073f04507ead6d1296bd7648ecda17b974634a59ab5d68b6d3144"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-    "pointer": [
-     "models",
-     2,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r4-interest-history-collect-2343d20",
-   "component": "info-api",
-   "target": "node115",
-   "start": 36977952,
-   "end": 36979166,
-   "label": "Vec::from_iter of dated rows whose two wei amounts are divided by a power of ten (0x2343d20)",
-   "target_body_sha256": "a63d6df17ff1ddfadb1cee46d4e929f17fae4423b16d87a1e6d75f1894ff20e9",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 2900,
-    "length": 1214,
-    "body_sha256": "743af0057276f46e1e5252c655bfacfeb67897fd05d26d9e227c29853ef9ac32"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
-    "pointer": [
-     "models",
-     3,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-r4-vote-state-voters-26994a0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 40473760,
+      "end": 40474443,
+      "label": "voters of a vote state: two nested zero-size-key map lookups, then an ordered address set (0x26994a0)",
+      "target_body_sha256": "c5aadd60b6c7157c71298023ebdf1f583ea84c18138bf65551012bb7730ce6ed",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 34873,
+        "length": 683,
+        "body_sha256": "c5aadd60b6c7157c71298023ebdf1f583ea84c18138bf65551012bb7730ce6ed"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r4-vote-state-voters-26994a0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 40473760,
+        "end": 40474443,
+        "label": "voters of a vote state: two nested zero-size-key map lookups, then an ordered address set (0x26994a0)",
+        "target_body_sha256": "c5aadd60b6c7157c71298023ebdf1f583ea84c18138bf65551012bb7730ce6ed",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 683,
+          "body_sha256": "c3564de1554c514609cfdf81dfa57b635cb5d37e33aff3bbb883b9bd91fd5a70"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r4-votes-of-user-collect-235ed60",
+      "component": "info-api",
+      "target": "node115",
+      "start": 37088608,
+      "end": 37089657,
+      "label": "Vec::from_iter of the 0x30-byte rows of the proposals that a user voted on (0x235ed60)",
+      "target_body_sha256": "0bad0fde72a36e14a987bab445540e2ef876644706aab340dd027490b5370ec9",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 20654,
+        "length": 1049,
+        "body_sha256": "0bad0fde72a36e14a987bab445540e2ef876644706aab340dd027490b5370ec9"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r4-votes-of-user-collect-235ed60",
+        "component": "info-api",
+        "target": "node115",
+        "start": 37088608,
+        "end": 37089657,
+        "label": "Vec::from_iter of the 0x30-byte rows of the proposals that a user voted on (0x235ed60)",
+        "target_body_sha256": "0bad0fde72a36e14a987bab445540e2ef876644706aab340dd027490b5370ec9",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 683,
+          "length": 1049,
+          "body_sha256": "7b68f165eaf84710ca44e99f06b7de8fe0ef58771b9b0d2e9207a34026c33305"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r4-vaults-led-by-collect-23703e0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 37159904,
+      "end": 37161072,
+      "label": "Vec::from_iter of the name and address of the open vaults that a user leads (0x23703e0)",
+      "target_body_sha256": "2f062c40608ccf45e41fbb4b944cba7d4875d159851c08e484a974a26f1e848e",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 22966,
+        "length": 1168,
+        "body_sha256": "2f062c40608ccf45e41fbb4b944cba7d4875d159851c08e484a974a26f1e848e"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r4-vaults-led-by-collect-23703e0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 37159904,
+        "end": 37161072,
+        "label": "Vec::from_iter of the name and address of the open vaults that a user leads (0x23703e0)",
+        "target_body_sha256": "2f062c40608ccf45e41fbb4b944cba7d4875d159851c08e484a974a26f1e848e",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1732,
+          "length": 1168,
+          "body_sha256": "8b2a486135f073f04507ead6d1296bd7648ecda17b974634a59ab5d68b6d3144"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r4-interest-history-collect-2343d20",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36977952,
+      "end": 36979166,
+      "label": "Vec::from_iter of dated rows whose two wei amounts are divided by a power of ten (0x2343d20)",
+      "target_body_sha256": "a63d6df17ff1ddfadb1cee46d4e929f17fae4423b16d87a1e6d75f1894ff20e9",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 19107,
+        "length": 1214,
+        "body_sha256": "a63d6df17ff1ddfadb1cee46d4e929f17fae4423b16d87a1e6d75f1894ff20e9"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r4-interest-history-collect-2343d20",
+        "component": "info-api",
+        "target": "node115",
+        "start": 36977952,
+        "end": 36979166,
+        "label": "Vec::from_iter of dated rows whose two wei amounts are divided by a power of ten (0x2343d20)",
+        "target_body_sha256": "a63d6df17ff1ddfadb1cee46d4e929f17fae4423b16d87a1e6d75f1894ff20e9",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 2900,
+          "length": 1214,
+          "body_sha256": "743af0057276f46e1e5252c655bfacfeb67897fd05d26d9e227c29853ef9ac32"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r4c-115/records.json",
+          "pointer": [
+            "models",
+            3,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -1,0 +1,11 @@
+[package]
+name = "l1"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+indexmap = "=2.10.0"
+chrono = { version = "=0.4.38", default-features = false }
+node115-base = { path = "../../../../../src/node115-base" }
+tikv-jemallocator = "=0.6.0"

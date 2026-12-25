@@ -6,26 +6,46 @@
       "target": "node115",
       "component": "abci",
       "label": "Ust MessagePack buffered row, dynamic a key (0x2414400)",
-      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 37831680,
       "end": 37833504,
       "target_body_sha256": "540b0b79173d2c02f926c9650b801c496b12c618374431bb4e5d6d0842277745",
-      "evidence": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "boundary_basis": "Complete #115 FDE and STT_FUNC, checked sequence, operands, CIE and FDE",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-ust-fields/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 102616,
         "length": 1824,
-        "body_sha256": "61951da24a377ae0e35feb84bcdde9110aa5e88164f3acec7d17d55238267984"
+        "body_sha256": "540b0b79173d2c02f926c9650b801c496b12c618374431bb4e5d6d0842277745"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-ust-fields-2414400",
+        "target": "node115",
+        "component": "abci",
+        "label": "Ust MessagePack buffered row, dynamic a key (0x2414400)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 37831680,
+        "end": 37833504,
+        "target_body_sha256": "540b0b79173d2c02f926c9650b801c496b12c618374431bb4e5d6d0842277745",
+        "evidence": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC, checked sequence, operands, CIE and FDE",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-ust-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1824,
+          "body_sha256": "61951da24a377ae0e35feb84bcdde9110aa5e88164f3acec7d17d55238267984"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -33,26 +53,46 @@
       "target": "node115",
       "component": "abci",
       "label": "Ust MessagePack buffered row, constant a key (0x421f880)",
-      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 69335168,
       "end": 69336978,
       "target_body_sha256": "bb25a895e5dc0d136ecc09ad632d1501a20aa40cd4922e69b44801f97a26de46",
-      "evidence": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "boundary_basis": "Complete #115 FDE and STT_FUNC, checked sequence, operands, CIE and FDE",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-ust-fields/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1824,
+        "offset": 566056,
         "length": 1810,
-        "body_sha256": "e926dc7e053478fea82adbc7f994c7759f5f88c6905dc3a24f35882cd627b449"
+        "body_sha256": "bb25a895e5dc0d136ecc09ad632d1501a20aa40cd4922e69b44801f97a26de46"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-ust-fields-421f880",
+        "target": "node115",
+        "component": "abci",
+        "label": "Ust MessagePack buffered row, constant a key (0x421f880)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 69335168,
+        "end": 69336978,
+        "target_body_sha256": "bb25a895e5dc0d136ecc09ad632d1501a20aa40cd4922e69b44801f97a26de46",
+        "evidence": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC, checked sequence, operands, CIE and FDE",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-ust-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 1824,
+          "length": 1810,
+          "body_sha256": "e926dc7e053478fea82adbc7f994c7759f5f88c6905dc3a24f35882cd627b449"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -60,26 +100,46 @@
       "target": "node115",
       "component": "abci",
       "label": "Ust MessagePack buffered row, constant a key (0x54a8da0)",
-      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "start": 88772000,
       "end": 88773810,
       "target_body_sha256": "ab4fb7c87b9e7de9bfccc25b7e264d2ee4d3bbd0ce914576f3aefb9841dc3206",
-      "evidence": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
       "boundary_basis": "Complete #115 FDE and STT_FUNC, checked sequence, operands, CIE and FDE",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-ust-fields/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1824,
+        "offset": 862436,
         "length": 1810,
-        "body_sha256": "e926dc7e053478fea82adbc7f994c7759f5f88c6905dc3a24f35882cd627b449"
+        "body_sha256": "ab4fb7c87b9e7de9bfccc25b7e264d2ee4d3bbd0ce914576f3aefb9841dc3206"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-ust-fields-54a8da0",
+        "target": "node115",
+        "component": "abci",
+        "label": "Ust MessagePack buffered row, constant a key (0x54a8da0)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 88772000,
+        "end": 88773810,
+        "target_body_sha256": "ab4fb7c87b9e7de9bfccc25b7e264d2ee4d3bbd0ce914576f3aefb9841dc3206",
+        "evidence": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC, checked sequence, operands, CIE and FDE",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-ust-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 1824,
+          "length": 1810,
+          "body_sha256": "e926dc7e053478fea82adbc7f994c7759f5f88c6905dc3a24f35882cd627b449"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-ust-fields/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

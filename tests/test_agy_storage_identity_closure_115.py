@@ -39,8 +39,8 @@ class AgyStorageIdentityClosure115Tests(unittest.TestCase):
         self.assertGreaterEqual(done, 72)
         row = prog["components"]["storage"]
         self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": True})
-        self.assertEqual(row["total_function_windows"], 145)
-        self.assertEqual(row["raw_equal_bodies"], 145)
+        self.assertEqual(row["total_function_windows"], 130)
+        self.assertEqual(row["raw_equal_bodies"], 130)
         self.assertEqual(row["normalized_only_bodies"], 0)
         self.assertIn(
             "research/work-items/RE-009-node115-agy-storage-identity-closure/records.json",
@@ -53,15 +53,15 @@ class AgyStorageIdentityClosure115Tests(unittest.TestCase):
         live = verify.compute_audit(ROOT)
         self.assertEqual(live, committed)
         p = live["pillars"]
-        self.assertEqual(p["denominator"]["total_function_windows"], 145)
-        self.assertEqual(p["denominator"]["first_party_raw_equal"], 145)
-        self.assertEqual(p["denominator"]["first_party_bytes"], 115773)
+        self.assertEqual(p["denominator"]["total_function_windows"], 130)
+        self.assertEqual(p["denominator"]["first_party_raw_equal"], 130)
+        self.assertEqual(p["denominator"]["first_party_bytes"], 111507)
         self.assertEqual(p["code_identity"]["global_overlaps"], 0)
         self.assertEqual(p["call_and_got_closure"]["direct_targets_unregistered"], 0)
         self.assertEqual(p["call_and_got_closure"]["got_slots_unaccounted"], 0)
         self.assertEqual(p["data_and_pointer_tables"]["audited_data_refs_uncovered"], 0)
         self.assertEqual(p["data_and_pointer_tables"]["all_pointer_tables_entries"], 66)
-        self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 145)
+        self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 130)
         self.assertEqual(p["unwind_and_exceptions"]["dependency_equal"], 456)
         self.assertEqual(p["unwind_and_exceptions"]["dependency_missing"], 0)
 

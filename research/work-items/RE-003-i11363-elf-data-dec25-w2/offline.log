@@ -1,0 +1,115 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ register.py --check
+131 records recomputed (0 with an owner that changed since)
+$ register.py --self-test
+rejected: first byte flipped: table differs
+rejected: call-site byte flipped: table differs
+rejected: last byte flipped: table differs
+rejected: table one word later: table address
+rejected: function window gone: function window
+rejected: function window one byte longer: function window
+self-test passed; 131 uncorrupted records accepted
+$ replay.py (first builds): packet, exit, objects, seconds, records
+RE-002-node115-foundation-scheduler-setup exit 1 objs 0 3s+0s rec 0
+RE-005-i3912-spot-deploy-readers exit 1 objs 446 194s+0s rec 6
+RE-012-node115-cli-structopt-derive exit 1 objs 0 3s+0s rec 0
+RE-002-i11388-hyper-unit-grouping exit 1 objs 0 21s+0s rec 0
+RE-002-node115-hyper-client-objects exit 1 objs 0 14s+0s rec 0
+RE-002-i11389-h2-unit-rows exit 1 objs 0 2s+0s rec 0
+RE-005-node115-action-drop-partitions exit 124 objs 487 242s+1s rec 7
+RE-002-node115-hyper-h2-instances exit 2 objs 0 1s+0s rec 0
+RE-002-i11388-hyper-client-task-units exit 1 objs 0 18s+0s rec 0
+RE-011-i3922-lock-scoped-rpc-handlers exit 1 objs 70 139s+0s rec 0
+RE-007-risk-spot-clearinghouse-dispatch exit 124 objs 251 242s+1s rec 4
+RE-005-i3912-decoders-unit-layouts exit 1 objs 0 19s+0s rec 0
+RE-005-node115-seqmap-cautious-readers exit 124 objs 69 242s+1s rec 0
+RE-002-node115-hyper-fork-vendored-lock exit 1 objs 0 77s+0s rec 0
+RE-010-node115-abci-bole-pool-json exit 124 objs 232 242s+1s rec 4
+RE-011-alt-evm-decoders exit 124 objs 199 242s+1s rec 10
+RE-005-i3912-action-drop-units-2 exit 124 objs 509 241s+1s rec 5
+RE-010-node115-agy-wire-delayed-action exit 1 objs 440 184s+1s rec 8
+RE-007-node115-dex-registry-identity-batch-12 exit 0 objs 449 215s+2s rec 1
+RE-005-i3912-eip712-encode-digests exit 1 objs 0 6s+0s rec 0
+RE-002-node115-rayon-group-joins exit 0 objs 122 102s+0s rec 7
+RE-006-i3915-perploop exit 124 objs 65 241s+0s rec 0
+RE-008-i3912-oid-global-set-readers exit 124 objs 564 241s+1s rec 5
+RE-001-node115-staking-epoch-default exit 0 objs 162 211s+1s rec 4
+RE-001-node115-http-client-units exit 0 objs 0 7s+0s rec 0
+RE-010-i3912-payload-recovery exit 1 objs 0 2s+0s rec 0
+RE-001-node115-btree-bulk-push-layouts exit 124 objs 98 241s+0s rec 5
+RE-010-i3917-bridge2-third-reader exit 0 objs 278 228s+1s rec 3
+RE-007-risk-spot-clearinghouse-sequence exit 124 objs 234 242s+1s rec 3
+RE-009-i3923-abci-json-hst exit 1 objs 194 112s+2s rec 2
+RE-011-i3922-paired-request-polls exit 1 objs 117 51s+0s rec 4
+RE-008-staking-cstaking-bytes exit 1 objs 0 0s+0s rec 0
+RE-002-node115-config-median-user-state-readers exit 124 objs 376 242s+2s rec 2
+RE-001-node115-foundation-slack-alert-block-on exit 1 objs 0 10s+0s rec 0
+RE-002-hyper-dns-caller exit 1 objs 0 8s+0s rec 0
+RE-002-alloy-block-roots exit 101 objs 0 4s+0s rec 0
+RE-007-risk-oracle-dispatch exit 1 objs 269 213s+1s rec 17
+RE-002-i11389-typeid-rebuilt-rows exit 1 objs 0 3s+0s rec 0
+RE-009-node115-abci-state-decode-thread exit 2 objs 0 1s+0s rec 0
+RE-005-i3912-json-vote-register exit 0 objs 0 10s+0s rec 0
+RE-002-node115-hyper-fork-unit-sweep exit 2 objs 0 14s+0s rec 0
+RE-015-node115-info-api-identity-batch-2 exit 124 objs 94 242s+1s rec 4
+RE-005-i3912-user-outcome-json exit 124 objs 430 242s+3s rec 4
+RE-002-node115-sysinfo-jobs-link exit 1 objs 0 1s+0s rec 0
+RE-015-node115-info-api-identity-batch-10 exit 124 objs 509 242s+2s rec 1
+RE-012-node115-node-runtime-rejection-task exit 124 objs 541 242s+1s rec 0
+RE-010-node115-single-key-handlers exit 1 objs 97 126s+0s rec 11
+RE-006-i3915-unlinks exit 1 objs 4 50s+0s rec 0
+RE-001-node115-harness-units exit 0 objs 0 18s+0s rec 0
+RE-001-node115-nested-blocking-captures exit 0 objs 3 3s+0s rec 0
+RE-005-i3912-buffered-actions exit 124 objs 391 241s+1s rec 2
+RE-001-node115-foundation-map-lookup exit 1 objs 263 176s+1s rec 24
+RE-009-node115-hash-quorum-json exit 0 objs 300 227s+1s rec 2
+RE-010-i11390-state-part-clones exit 0 objs 116 209s+0s rec 5
+RE-005-i3912-inline-action-drop exit 0 objs 0 31s+0s rec 0
+RE-008-node115-l1map-entry-layouts exit 1 objs 17 3s+0s rec 0
+RE-010-i3925-vault-modification-readers exit 124 objs 204 243s+1s rec 0
+RE-005-i3912-eip712-struct-hash-bytes exit 1 objs 0 5s+0s rec 0
+RE-012-i3911-gossip-request-inlined exit 101 objs 375 113s+1s rec 1
+RE-007-i3920-main-hip3-single exit 1 objs 0 3s+0s rec 0
+RE-002-node115-btree-ancestor-repair exit 1 objs 0 2s+0s rec 0
+$ replay.py (second builds)
+RE-007-risk-spot-clearinghouse-dispatch exit 124 objs 270 301s+1s rec 6
+RE-015-node115-info-api-identity-batch-2 exit 0 objs 117 257s+1s rec 4
+RE-002-node115-config-median-user-state-readers exit 124 objs 371 302s+1s rec 2
+RE-005-node115-action-drop-partitions exit 124 objs 486 301s+2s rec 5
+RE-011-alt-evm-decoders exit 124 objs 194 301s+1s rec 9
+RE-007-risk-spot-clearinghouse-sequence exit 124 objs 229 301s+1s rec 3
+RE-015-node115-info-api-identity-batch-10 exit 124 objs 515 302s+1s rec 1
+RE-005-i3912-user-outcome-json exit 124 objs 429 303s+1s rec 2
+RE-010-node115-abci-bole-pool-json exit 124 objs 232 303s+0s rec 4
+RE-008-i3912-oid-global-set-readers exit 124 objs 417 303s+1s rec 0
+RE-005-i3912-buffered-actions exit 124 objs 435 302s+1s rec 1
+RE-005-i3912-action-drop-units-2 exit 124 objs 506 301s+1s rec 3
+RE-001-node115-btree-bulk-push-layouts exit 124 objs 78 301s+0s rec 3
+RE-010-i3917-bridge2-third-reader exit 124 objs 175 301s+3s rec 2
+RE-009-node115-hash-quorum-json exit 124 objs 221 301s+3s rec 2
+RE-007-node115-dex-registry-identity-batch-12 exit 124 objs 245 301s+2s rec 0
+RE-007-risk-oracle-dispatch exit 124 objs 251 301s+2s rec 12
+RE-001-node115-staking-epoch-default exit 124 objs 151 301s+3s rec 0
+RE-010-i11390-state-part-clones exit 124 objs 109 302s+0s rec 5
+RE-005-i3912-spot-deploy-readers exit 1 objs 91 27s+0s rec 0
+RE-010-node115-agy-wire-delayed-action exit 124 objs 375 304s+2s rec 0
+RE-001-node115-foundation-map-lookup exit 1 objs 264 271s+1s rec 24
+RE-010-node115-single-key-handlers exit 1 objs 97 199s+1s rec 11
+RE-010-node115-fallible-handlers exit 1 objs 100 198s+0s rec 11
+RE-012-i3911-gossip-request-inlined exit 101 objs 375 215s+1s rec 1
+RE-009-i3923-abci-json-hst exit 1 objs 194 218s+1s rec 2
+RE-002-node115-rayon-group-joins exit 0 objs 123 216s+0s rec 7
+RE-011-i3922-paired-request-polls exit 1 objs 118 110s+0s rec 4
+$ replay.py (second builds again, longer limit)
+RE-007-risk-oracle-dispatch exit 1 objs 267 412s+2s rec 17
+RE-008-i3912-oid-global-set-readers exit 124 objs 383 702s+5s rec 0
+RE-005-i3912-buffered-actions exit 124 objs 391 703s+4s rec 0
+RE-010-node115-agy-wire-delayed-action exit 124 objs 421 703s+6s rec 4
+RE-005-node115-action-drop-partitions exit 124 objs 475 702s+4s rec 2
+RE-011-alt-evm-decoders exit 124 objs 181 702s+5s rec 9
+RE-005-i3912-spot-deploy-readers exit 124 objs 206 703s+1s rec 0
+RE-005-i3912-action-drop-units-2 exit 124 objs 426 704s+3s rec 0
+RE-007-node115-dex-registry-identity-batch-12 exit 124 objs 252 704s+3s rec 0
+RE-005-i3912-user-outcome-json exit 124 objs 429 703s+3s rec 2
+RE-010-i3917-bridge2-third-reader exit 124 objs 220 703s+3s rec 2
+RE-001-node115-staking-epoch-default exit 124 objs 149 703s+3s rec 3

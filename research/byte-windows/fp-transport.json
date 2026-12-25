@@ -826,38 +826,58 @@
       "end": 94558088,
       "target_body_sha256": "eec912f65577a85838b8e434c28c154baa448aed9e80d78cf2f517b8e58ff216",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 542996,
         "length": 584,
-        "body_sha256": "6a9fb4263d8fc1a94e1315af895bb18874ebc9ce69372f6f6aa1600e47910f71"
+        "body_sha256": "eec912f65577a85838b8e434c28c154baa448aed9e80d78cf2f517b8e58ff216"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "id": "node115-fp-w7-transport-5a2d540",
+        "label": "node::nv_stream <&ClientBlocksError as core::fmt::Debug>::fmt (inlined first-party Debug body, 0x5a2d540) (RE-005-node115-transport-runtime-logic-byte-matches)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94557504,
+        "end": 94558088,
+        "target_body_sha256": "eec912f65577a85838b8e434c28c154baa448aed9e80d78cf2f517b8e58ff216",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 8489,
-          "body_sha256": "12aca3a2ef8ede327737277ff7e33c1787d1cb8fcbfb1d0f602225b717d28c6c"
+          "offset": 0,
+          "length": 584,
+          "body_sha256": "6a9fb4263d8fc1a94e1315af895bb18874ebc9ce69372f6f6aa1600e47910f71"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            29,
+            0,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+            "encoding": "binary",
+            "offset": 8489,
+            "body_sha256": "12aca3a2ef8ede327737277ff7e33c1787d1cb8fcbfb1d0f602225b717d28c6c"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+            "pointer": [
+              "records",
+              29,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -870,38 +890,58 @@
       "end": 94562835,
       "target_body_sha256": "ab59a525adf788f1618f756790a50d8e0da0f8dd3fe3ec08a3bb0c5217fea145",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 584,
+        "offset": 543790,
         "length": 739,
-        "body_sha256": "879148c009554d9c3efc5218b5eb23d180b376d1c8a5bc2654aac5a4c2ecb51d"
+        "body_sha256": "ab59a525adf788f1618f756790a50d8e0da0f8dd3fe3ec08a3bb0c5217fea145"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "id": "node115-fp-w7-transport-5a2e730",
+        "label": "node::gossip_rpc <&GossipRpcResponse as core::fmt::Debug>::fmt (inlined first-party 3-variant niche Debug body, 0x5a2e730) (RE-005-node115-transport-runtime-logic-byte-matches)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94562096,
+        "end": 94562835,
+        "target_body_sha256": "ab59a525adf788f1618f756790a50d8e0da0f8dd3fe3ec08a3bb0c5217fea145",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 9073,
-          "body_sha256": "22eaf77349aee1e798216b9cd250cc741331c50f30df4b3fba2349e602e94294"
+          "offset": 584,
+          "length": 739,
+          "body_sha256": "879148c009554d9c3efc5218b5eb23d180b376d1c8a5bc2654aac5a4c2ecb51d"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            30,
+            1,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+            "encoding": "binary",
+            "offset": 9073,
+            "body_sha256": "22eaf77349aee1e798216b9cd250cc741331c50f30df4b3fba2349e602e94294"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+            "pointer": [
+              "records",
+              30,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -914,38 +954,58 @@
       "end": 95068746,
       "target_body_sha256": "351c11c2052e69d82e5ba0e5fa35b4776afa903e6af843fa2ceef1b42fabbfcd",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1323,
+        "offset": 597043,
         "length": 394,
-        "body_sha256": "cb18286f41df00b8a9910b4aee0e3100a623cd9389fcf8ffc3915c890b9a3b81"
+        "body_sha256": "351c11c2052e69d82e5ba0e5fa35b4776afa903e6af843fa2ceef1b42fabbfcd"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "id": "node115-fp-w7-transport-5aaa0c0",
+        "label": "node::nv_stream <ClientBlocksError as core::fmt::Display>::fmt (7-variant wire error Display, 0x5aaa0c0) (RE-005-node115-transport-runtime-logic-byte-matches)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 95068352,
+        "end": 95068746,
+        "target_body_sha256": "351c11c2052e69d82e5ba0e5fa35b4776afa903e6af843fa2ceef1b42fabbfcd",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 11422,
-          "body_sha256": "e85c347b95798d80902963859e1cdde318e6c505f6bdd95d39e2fe4c34f64692"
+          "offset": 1323,
+          "length": 394,
+          "body_sha256": "cb18286f41df00b8a9910b4aee0e3100a623cd9389fcf8ffc3915c890b9a3b81"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            32,
+            2,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+            "encoding": "binary",
+            "offset": 11422,
+            "body_sha256": "e85c347b95798d80902963859e1cdde318e6c505f6bdd95d39e2fe4c34f64692"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+            "pointer": [
+              "records",
+              32,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1318,38 +1378,58 @@
       "end": 42682784,
       "target_body_sha256": "3f08833988e2062af4c6953222564f89168b44471dd7d9cebf181f8be0db512a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2729,
+        "offset": 413455,
         "length": 672,
-        "body_sha256": "024bf17208ac677b8647a3c1ecc9f87ac511e3c135c316bf55da93e831540acc"
+        "body_sha256": "3f08833988e2062af4c6953222564f89168b44471dd7d9cebf181f8be0db512a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          7,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-transport-28b4700",
+        "label": "transport struct serialize GossipPriorityGasAuction (0x28b4700)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42682112,
+        "end": 42682784,
+        "target_body_sha256": "3f08833988e2062af4c6953222564f89168b44471dd7d9cebf181f8be0db512a",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 20583,
-          "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          "offset": 2729,
+          "length": 672,
+          "body_sha256": "024bf17208ac677b8647a3c1ecc9f87ac511e3c135c316bf55da93e831540acc"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            32,
+            7,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 20583,
+            "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              32,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1362,38 +1442,58 @@
       "end": 69270928,
       "target_body_sha256": "13b51599a96ce656de61d713c5f2432a6062cfea5b6afa7c1747fe65cb1766c7",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3401,
+        "offset": 736850,
         "length": 672,
-        "body_sha256": "2b208db02923d5330796c303063b9c0db568143cf79b8626c93a43e593d56b49"
+        "body_sha256": "13b51599a96ce656de61d713c5f2432a6062cfea5b6afa7c1747fe65cb1766c7"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-transport-420faf0",
+        "label": "transport struct serialize GossipPriorityGasAuction (0x420faf0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 69270256,
+        "end": 69270928,
+        "target_body_sha256": "13b51599a96ce656de61d713c5f2432a6062cfea5b6afa7c1747fe65cb1766c7",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 58001,
-          "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          "offset": 3401,
+          "length": 672,
+          "body_sha256": "2b208db02923d5330796c303063b9c0db568143cf79b8626c93a43e593d56b49"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            99,
+            8,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 58001,
+            "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              99,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1442,38 +1542,58 @@
       "end": 87543040,
       "target_body_sha256": "8fba0b6261c16d0cc3ee20277039a56d0861ded924b00e63ea4982000afc0003",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4073,
+        "offset": 943297,
         "length": 672,
-        "body_sha256": "fa8c2d56702aa18d5a927e01c87948b626f89b197c3fe2dba24639451c55e350"
+        "body_sha256": "8fba0b6261c16d0cc3ee20277039a56d0861ded924b00e63ea4982000afc0003"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-transport-537ca60",
+        "label": "transport struct serialize GossipPriorityGasAuction (0x537ca60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 87542368,
+        "end": 87543040,
+        "target_body_sha256": "8fba0b6261c16d0cc3ee20277039a56d0861ded924b00e63ea4982000afc0003",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 94348,
-          "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          "offset": 4073,
+          "length": 672,
+          "body_sha256": "fa8c2d56702aa18d5a927e01c87948b626f89b197c3fe2dba24639451c55e350"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            170,
+            9,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 94348,
+            "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              170,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2076,37 +2196,57 @@
     },
     {
       "id": "node115-fp-tcp-4785a10",
-      "label": "Compression::get (0x4785a10) [other inlining limits; flags -inline-threshold=205 -inlinehint-threshold=205]",
+      "label": "Compression::get (0x4785a10)",
       "component": "transport",
       "target": "node115",
       "start": 74996240,
       "end": 74997261,
       "target_body_sha256": "249006c3c80cc5fd8ee8e2d4397fa663b98d1f2cc08e9b530a12cd2ea436aa58",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-builds/placed.bin",
         "encoding": "binary",
-        "offset": 1058,
+        "offset": 0,
         "length": 1021,
         "body_sha256": "249006c3c80cc5fd8ee8e2d4397fa663b98d1f2cc08e9b530a12cd2ea436aa58"
       },
-      "source_kind": "first-party rebuild [other inlining limits; flags -inline-threshold=205 -inlinehint-threshold=205]",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, no flags",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 37 relocation fields placed, 4 of them read from #115; equal frame instructions and LSDA call-site table (8 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-builds/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-012-node115-registry-keys/records.json",
+        "id": "node115-fp-tcp-4785a10",
+        "label": "Compression::get (0x4785a10) [other inlining limits; flags -inline-threshold=205 -inlinehint-threshold=205]",
+        "component": "transport",
+        "target": "node115",
+        "start": 74996240,
+        "end": 74997261,
+        "target_body_sha256": "249006c3c80cc5fd8ee8e2d4397fa663b98d1f2cc08e9b530a12cd2ea436aa58",
         "source": {
-          "path": "research/work-items/RE-012-node115-registry-keys/rebuilt.hex",
-          "encoding": "hex",
+          "path": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/placed.bin",
+          "encoding": "binary",
           "offset": 1058,
-          "body_sha256": "17d4bb52dbdc725b9da884babdc30a6530ddbcfa882773c09c4093ab8b39ead5"
+          "length": 1021,
+          "body_sha256": "249006c3c80cc5fd8ee8e2d4397fa663b98d1f2cc08e9b530a12cd2ea436aa58"
         },
-        "relocations": {
-          "path": "research/work-items/RE-012-node115-registry-keys/records.json",
-          "pointer": [
-            "records",
-            1,
-            "relocations"
-          ]
+        "source_kind": "first-party rebuild [other inlining limits; flags -inline-threshold=205 -inlinehint-threshold=205]",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json",
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-012-node115-registry-keys/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-registry-keys/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 1058,
+            "body_sha256": "17d4bb52dbdc725b9da884babdc30a6530ddbcfa882773c09c4093ab8b39ead5"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-registry-keys/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2921,42 +3061,62 @@
     },
     {
       "id": "node115-fp-chunk-write-5ab5be0",
-      "label": "TCP write body poll (0x5ab5be0) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]",
+      "label": "TCP write body poll (0x5ab5be0)",
       "component": "transport",
       "target": "node115",
       "start": 95116256,
       "end": 95120604,
       "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
       "source": {
-        "path": "research/work-items/RE-012-node115-tcp-write-polls/write-body.placed.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
+        "encoding": "binary",
+        "offset": 8319,
         "length": 4348,
         "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
       },
-      "source_kind": "first-party clean-room rebuild (relocations placed)",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
-      "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified lz4_flex 0.11.6",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 111 relocation fields placed, 32 of them read from #115; equal frame instructions and LSDA call-site table (43 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
       "relocations": null,
       "prior_candidate": {
         "id": "node115-fp-chunk-write-5ab5be0",
-        "label": "TCP write body poll (0x5ab5be0)",
+        "label": "TCP write body poll (0x5ab5be0) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]",
         "component": "transport",
         "target": "node115",
         "start": 95116256,
         "end": 95120604,
         "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
         "source": {
-          "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+          "path": "research/work-items/RE-012-node115-tcp-write-polls/write-body.placed.hex",
           "encoding": "hex",
-          "offset": 4386,
-          "body_sha256": "15b810822f64094a5c2e5e67bd18dd688b154d1cbc980600612166b3cd7548c7",
-          "length": 3819
+          "offset": 0,
+          "length": 4348,
+          "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
         },
-        "source_kind": "first-party rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP write or cancellation call path",
-        "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
-        "comparison_mode": "extent-mismatch"
+        "source_kind": "first-party clean-room rebuild (relocations placed)",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
+        "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+        "relocations": null,
+        "prior_candidate": {
+          "id": "node115-fp-chunk-write-5ab5be0",
+          "label": "TCP write body poll (0x5ab5be0)",
+          "component": "transport",
+          "target": "node115",
+          "start": 95116256,
+          "end": 95120604,
+          "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
+          "source": {
+            "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 4386,
+            "body_sha256": "15b810822f64094a5c2e5e67bd18dd688b154d1cbc980600612166b3cd7548c7",
+            "length": 3819
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP write or cancellation call path",
+          "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
+          "comparison_mode": "extent-mismatch"
+        }
       }
     },
     {
@@ -3174,53 +3334,73 @@
     },
     {
       "id": "node115-fp-async-greeting-2ce1590",
-      "label": "TCP greeting Decode instance (0x2ce1590) [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>]",
+      "label": "TCP greeting Decode instance (0x2ce1590)",
       "component": "transport",
       "target": "node115",
       "start": 47060368,
       "end": 47060782,
       "target_body_sha256": "a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb",
       "source": {
-        "path": "research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/placed.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
+        "encoding": "binary",
+        "offset": 13397,
         "length": 414,
         "body_sha256": "a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb"
       },
-      "source_kind": "first-party rebuild [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>]",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust STT_FUNC from the net-utils enum decoders with a specialized slice reader. Non-default code generation: SROA and MemCpyOpt run before default<O3>, and the comparison source expands one `?` on the bool field into an explicit match. Six relocations placed. The plain profile still differs in 34 bytes (prior candidate).",
-      "evidence": "research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/results.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, no added compiler pass",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 6 relocation fields placed, 2 of them read from #115; equal frame instructions and LSDA call-site table (0 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
       "relocations": null,
       "prior_candidate": {
+        "id": "node115-fp-async-greeting-2ce1590",
+        "label": "TCP greeting Decode instance (0x2ce1590) [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>]",
+        "component": "transport",
+        "target": "node115",
+        "start": 47060368,
+        "end": 47060782,
+        "target_body_sha256": "a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb",
         "source": {
-          "path": "research/work-items/RE-012-node115-transport-greeting-decode/rebuilt.hex",
+          "path": "research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/placed.hex",
           "encoding": "hex",
           "offset": 0,
           "length": 414,
-          "body_sha256": "154241cb2d61a04a1f2cd720d4c1dd90355508f7471361228933354507f0b24c"
+          "body_sha256": "a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb"
         },
-        "source_kind": "first-party rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE and ThinLTO TcpGreeting::decode STT_FUNC with specialized slice reader. Equal extent, residual error-path differences.",
-        "evidence": "research/work-items/RE-012-node115-transport-greeting-decode/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-node115-transport-greeting-decode/records.json",
-          "pointer": [
-            "object",
-            "relocations"
-          ]
-        },
+        "source_kind": "first-party rebuild [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>]",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust STT_FUNC from the net-utils enum decoders with a specialized slice reader. Non-default code generation: SROA and MemCpyOpt run before default<O3>, and the comparison source expands one `?` on the bool field into an explicit match. Six relocations placed. The plain profile still differs in 34 bytes (prior candidate).",
+        "evidence": "research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/results.json",
+        "relocations": null,
         "prior_candidate": {
           "source": {
-            "path": "research/work-items/RE-012-node115-async-greeting/rebuilt.hex",
+            "path": "research/work-items/RE-012-node115-transport-greeting-decode/rebuilt.hex",
             "encoding": "hex",
-            "offset": 2089,
-            "body_sha256": "df96725c5b6891763f3e9f1e2bf798cb5640cdfdf7f7b14ee9d58bd02d7ac23c",
-            "length": 350
+            "offset": 0,
+            "length": 414,
+            "body_sha256": "154241cb2d61a04a1f2cd720d4c1dd90355508f7471361228933354507f0b24c"
           },
           "source_kind": "first-party rebuild",
-          "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
-          "evidence": "research/work-items/RE-012-node115-async-greeting/records.json",
-          "comparison_mode": "extent-mismatch"
+          "boundary_basis": "Complete #115 .eh_frame FDE and ThinLTO TcpGreeting::decode STT_FUNC with specialized slice reader. Equal extent, residual error-path differences.",
+          "evidence": "research/work-items/RE-012-node115-transport-greeting-decode/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-transport-greeting-decode/records.json",
+            "pointer": [
+              "object",
+              "relocations"
+            ]
+          },
+          "prior_candidate": {
+            "source": {
+              "path": "research/work-items/RE-012-node115-async-greeting/rebuilt.hex",
+              "encoding": "hex",
+              "offset": 2089,
+              "body_sha256": "df96725c5b6891763f3e9f1e2bf798cb5640cdfdf7f7b14ee9d58bd02d7ac23c",
+              "length": 350
+            },
+            "source_kind": "first-party rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
+            "evidence": "research/work-items/RE-012-node115-async-greeting/records.json",
+            "comparison_mode": "extent-mismatch"
+          }
         }
       }
     },
@@ -3262,42 +3442,62 @@
     },
     {
       "id": "node115-fp-greeting-write-2b7a290",
-      "label": "TCP timed write poll with inlined body (0x2b7a290) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]",
+      "label": "TCP timed write poll with inlined body (0x2b7a290)",
       "component": "transport",
       "target": "node115",
       "start": 45589136,
       "end": 45593891,
       "target_body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb",
       "source": {
-        "path": "research/work-items/RE-012-node115-tcp-write-polls/write-timed.placed.hex",
-        "encoding": "hex",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
+        "encoding": "binary",
         "offset": 0,
         "length": 4755,
         "body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb"
       },
-      "source_kind": "first-party clean-room rebuild (relocations placed)",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 118 relocation fields placed (2 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (47 rows)",
-      "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified lz4_flex 0.11.6",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 118 relocation fields placed, 35 of them read from #115; equal frame instructions and LSDA call-site table (47 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
       "relocations": null,
       "prior_candidate": {
         "id": "node115-fp-greeting-write-2b7a290",
-        "label": "TCP listener write with inlined body (0x2b7a290)",
+        "label": "TCP timed write poll with inlined body (0x2b7a290) [the same code comes from the unmodified lz4_flex 0.11.6: RE-006-node115-transport-4of4-dec24-lz4-release]",
         "component": "transport",
         "target": "node115",
         "start": 45589136,
         "end": 45593891,
         "target_body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb",
         "source": {
-          "path": "research/work-items/RE-012-node115-greeting-write/rebuilt.hex",
+          "path": "research/work-items/RE-012-node115-tcp-write-polls/write-timed.placed.hex",
           "encoding": "hex",
-          "offset": 1286,
-          "body_sha256": "2eb9a6be5a1dcae62cd0d8dc4a75376069e82ae4a1ca92044f3d1241d66fbbe9",
-          "length": 3027
+          "offset": 0,
+          "length": 4755,
+          "body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb"
         },
-        "source_kind": "first-party rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
-        "evidence": "research/work-items/RE-012-node115-greeting-write/records.json",
-        "comparison_mode": "extent-mismatch"
+        "source_kind": "first-party clean-room rebuild (relocations placed)",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 118 relocation fields placed (2 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (47 rows)",
+        "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+        "relocations": null,
+        "prior_candidate": {
+          "id": "node115-fp-greeting-write-2b7a290",
+          "label": "TCP listener write with inlined body (0x2b7a290)",
+          "component": "transport",
+          "target": "node115",
+          "start": 45589136,
+          "end": 45593891,
+          "target_body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb",
+          "source": {
+            "path": "research/work-items/RE-012-node115-greeting-write/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 1286,
+            "body_sha256": "2eb9a6be5a1dcae62cd0d8dc4a75376069e82ae4a1ca92044f3d1241d66fbbe9",
+            "length": 3027
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
+          "evidence": "research/work-items/RE-012-node115-greeting-write/records.json",
+          "comparison_mode": "extent-mismatch"
+        }
       }
     },
     {
@@ -3459,36 +3659,56 @@
     },
     {
       "id": "node115-fp-tcp-timing-47855c0",
-      "label": "Sample TCP codec timing after counter increments (0x47855c0) [LLVM does not infer nounwind; flags -disable-nounwind-inference]",
+      "label": "Sample TCP codec timing after counter increments (0x47855c0)",
       "component": "transport",
       "target": "node115",
       "start": 74995136,
       "end": 74996234,
       "target_body_sha256": "d4d408bb2fa0bdb5ba0776820883bdd9ce6268bac61c7ca988c2fd3f43c358cd",
       "source": {
-        "path": "research/work-items/RE-012-node115-lz4-timing/sampler-placement/placed.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-012-i3911-transport-plain-builds/placed.bin",
+        "encoding": "binary",
+        "offset": 1021,
         "length": 1098,
         "body_sha256": "d4d408bb2fa0bdb5ba0776820883bdd9ce6268bac61c7ca988c2fd3f43c358cd"
       },
-      "source_kind": "first-party rebuild [LLVM does not infer nounwind; flags -disable-nounwind-inference]",
-      "boundary_basis": "Complete #115 .eh_frame FDE, GOT slot 0x64e7798 and its four codec callers. Standalone first-party probe sample.rs, not yet the src/net-utils timing module. Non-default code generation: edition 2024, -O, LLVM nounwind inference disabled; draw, observer construction and update are opaque externals. 46 relocations placed. The net-utils build measured 837 bytes (prior candidate).",
-      "evidence": "research/work-items/RE-012-node115-lz4-timing/sampler-placement/results.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, no flags",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 46 relocation fields placed, 9 of them read from #115; equal frame instructions and LSDA call-site table (9 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-builds/records.json",
+      "relocations": null,
       "prior_candidate": {
+        "id": "node115-fp-tcp-timing-47855c0",
+        "label": "Sample TCP codec timing after counter increments (0x47855c0) [LLVM does not infer nounwind; flags -disable-nounwind-inference]",
+        "component": "transport",
+        "target": "node115",
+        "start": 74995136,
+        "end": 74996234,
+        "target_body_sha256": "d4d408bb2fa0bdb5ba0776820883bdd9ce6268bac61c7ca988c2fd3f43c358cd",
         "source": {
-          "path": "research/work-items/RE-012-node115-lz4-timing/rebuilt.hex",
+          "path": "research/work-items/RE-012-node115-lz4-timing/sampler-placement/placed.hex",
           "encoding": "hex",
-          "offset": 847,
-          "body_sha256": "47dd070c78378a5c1ecc132333fa4dc0023495de0a2538a451bed22b13d424a8",
-          "length": 837
+          "offset": 0,
+          "length": 1098,
+          "body_sha256": "d4d408bb2fa0bdb5ba0776820883bdd9ce6268bac61c7ca988c2fd3f43c358cd"
         },
-        "source_kind": "first-party rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC from the LZ4 read and write paths",
-        "evidence": "research/work-items/RE-012-node115-lz4-timing/records.json",
-        "comparison_mode": "extent-mismatch"
-      },
-      "relocations": null
+        "source_kind": "first-party rebuild [LLVM does not infer nounwind; flags -disable-nounwind-inference]",
+        "boundary_basis": "Complete #115 .eh_frame FDE, GOT slot 0x64e7798 and its four codec callers. Standalone first-party probe sample.rs, not yet the src/net-utils timing module. Non-default code generation: edition 2024, -O, LLVM nounwind inference disabled; draw, observer construction and update are opaque externals. 46 relocations placed. The net-utils build measured 837 bytes (prior candidate).",
+        "evidence": "research/work-items/RE-012-node115-lz4-timing/sampler-placement/results.json",
+        "prior_candidate": {
+          "source": {
+            "path": "research/work-items/RE-012-node115-lz4-timing/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 847,
+            "body_sha256": "47dd070c78378a5c1ecc132333fa4dc0023495de0a2538a451bed22b13d424a8",
+            "length": 837
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC from the LZ4 read and write paths",
+          "evidence": "research/work-items/RE-012-node115-lz4-timing/records.json",
+          "comparison_mode": "extent-mismatch"
+        },
+        "relocations": null
+      }
     },
     {
       "id": "node115-fp-i3911-rwlock-record-delay-4771f70",
@@ -7010,22 +7230,42 @@
       "end": 40541288,
       "target_body_sha256": "606caef508451aa13fb858b4ead5696cc42033724944e86c207739fc7812f1c6",
       "source": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1568,
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 118234,
         "length": 56,
-        "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        "body_sha256": "606caef508451aa13fb858b4ead5696cc42033724944e86c207739fc7812f1c6"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
-      "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-        "pointer": [
-          "callees",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3911-response-decode-26a9c30",
+        "label": "node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x26a9c30)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 40541232,
+        "end": 40541288,
+        "target_body_sha256": "606caef508451aa13fb858b4ead5696cc42033724944e86c207739fc7812f1c6",
+        "source": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1568,
+          "length": 56,
+          "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
+        "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+          "pointer": [
+            "callees",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -7037,22 +7277,42 @@
       "end": 92109256,
       "target_body_sha256": "05df95aa64a9a2b6f98205afe4127de7c96b63a610e9d4acdadd1748049bb4e6",
       "source": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1568,
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 536234,
         "length": 56,
-        "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        "body_sha256": "05df95aa64a9a2b6f98205afe4127de7c96b63a610e9d4acdadd1748049bb4e6"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
-      "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
-        "pointer": [
-          "callees",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3911-response-decode-57d7990",
+        "label": "node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x57d7990)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 92109200,
+        "end": 92109256,
+        "target_body_sha256": "05df95aa64a9a2b6f98205afe4127de7c96b63a610e9d4acdadd1748049bb4e6",
+        "source": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1568,
+          "length": 56,
+          "body_sha256": "4c224b613165d19f0787aeeb2c89bad6c44996625ad1a4c185fe51ea31637c76"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 FDE and Rust ThinLTO STT_FUNC from a comparison driver (6 driver, 64 dependency codegen units). Relocation fields masked.",
+        "evidence": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-transport-response-decode/records.json",
+          "pointer": [
+            "callees",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -7487,48 +7747,41 @@
     },
     {
       "id": "node115-re008-compact-peer-26a71c0",
-      "target": "node115",
+      "label": "Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)",
       "component": "transport",
-      "label": "Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0) [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry]",
+      "target": "node115",
       "start": 40530368,
       "end": 40530733,
       "target_body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 3724,
+        "offset": 12667,
         "length": 365,
         "body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600"
       },
-      "source_kind": "first-party clean-room Rust NodeIp Serialize derive [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry]",
-      "boundary_basis": "Complete #115 .text FDE, peer log and consensus field calls and Rust STT_FUNC",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room Rust NodeIp Serialize derive, plain rustc, unmodified serde 1.0.229 and serde_json 1.0.152",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 8 relocation fields placed, 1 of them read from #115; equal frame instructions and LSDA call-site table (0 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-re008-compact-peer-26a71c0",
         "target": "node115",
         "component": "transport",
-        "label": "Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)",
+        "label": "Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0) [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry]",
         "start": 40530368,
         "end": 40530733,
         "target_body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 323,
+          "offset": 3724,
           "length": 365,
-          "body_sha256": "d3bb844a6df0672214a7789d272991727bdd6faba71f454f08e1b93f1c80c647"
+          "body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600"
         },
-        "source_kind": "first-party clean-room Rust NodeIp Serialize derive",
+        "source_kind": "first-party clean-room Rust NodeIp Serialize derive [needs an edited library source; serde_core 1.0.229 with #[inline(always)] on SerializeMap::serialize_entry]",
         "boundary_basis": "Complete #115 .text FDE, peer log and consensus field calls and Rust STT_FUNC",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            2,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-re008-compact-peer-26a71c0",
           "target": "node115",
@@ -7538,70 +7791,90 @@
           "end": 40530733,
           "target_body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600",
           "source": {
-            "path": "research/work-items/RE-008-node115-error-ip/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 0,
+            "offset": 323,
             "length": 365,
-            "body_sha256": "6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0"
+            "body_sha256": "d3bb844a6df0672214a7789d272991727bdd6faba71f454f08e1b93f1c80c647"
           },
           "source_kind": "first-party clean-room Rust NodeIp Serialize derive",
           "boundary_basis": "Complete #115 .text FDE, peer log and consensus field calls and Rust STT_FUNC",
-          "evidence": "research/work-items/RE-008-node115-error-ip/census.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-008-node115-error-ip/census.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              0,
-              "relocations"
+              2,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-re008-compact-peer-26a71c0",
+            "target": "node115",
+            "component": "transport",
+            "label": "Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)",
+            "start": 40530368,
+            "end": 40530733,
+            "target_body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600",
+            "source": {
+              "path": "research/work-items/RE-008-node115-error-ip/bodies.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "length": 365,
+              "body_sha256": "6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0"
+            },
+            "source_kind": "first-party clean-room Rust NodeIp Serialize derive",
+            "boundary_basis": "Complete #115 .text FDE, peer log and consensus field calls and Rust STT_FUNC",
+            "evidence": "research/work-items/RE-008-node115-error-ip/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-008-node115-error-ip/census.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cee240",
+      "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240)",
       "component": "transport",
       "target": "node115",
       "start": 47112768,
       "end": 47113282,
-      "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 15238,
+        "offset": 13811,
         "length": 514,
         "body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cee240",
         "component": "transport",
         "target": "node115",
         "start": 47112768,
         "end": 47113282,
-        "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240)",
+        "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 7513,
+          "offset": 15238,
           "length": 514,
-          "body_sha256": "12452dc096892b6bc0714139c9300744a79da7f7062ed3b3bed552164a1333cc"
+          "body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            7,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cee240",
           "component": "transport",
@@ -7611,69 +7884,89 @@
           "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240)",
           "target_body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 0,
-            "body_sha256": "d52ee9ecc7af60969778f905dedadba803a5269ecf8036ed3d146ad4e3f1366e"
+            "offset": 7513,
+            "length": 514,
+            "body_sha256": "12452dc096892b6bc0714139c9300744a79da7f7062ed3b3bed552164a1333cc"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              0,
-              "relocations"
+              7,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cee240",
+            "component": "transport",
+            "target": "node115",
+            "start": 47112768,
+            "end": 47113282,
+            "label": "Metered channel constructor for external tx, 24-byte payload probe (0x2cee240)",
+            "target_body_sha256": "7f9fe2aced4f424ef2bd4388445109fe39f01294241d93da46376597fb42f679",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "body_sha256": "d52ee9ecc7af60969778f905dedadba803a5269ecf8036ed3d146ad4e3f1366e"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cee450",
+      "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450)",
       "component": "transport",
       "target": "node115",
       "start": 47113296,
       "end": 47113810,
-      "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 15752,
+        "offset": 14325,
         "length": 514,
         "body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 5 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cee450",
         "component": "transport",
         "target": "node115",
         "start": 47113296,
         "end": 47113810,
-        "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450)",
+        "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 8027,
+          "offset": 15752,
           "length": 514,
-          "body_sha256": "bb957f7d636a5dec267e5abe16e0643730ac64d034bcc4297d70f41f70902630"
+          "body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            8,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cee450",
           "component": "transport",
@@ -7683,69 +7976,89 @@
           "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450)",
           "target_body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 514,
-            "body_sha256": "b0079a5c76c4a056accaa9b194611a931f71fa76c49cff1ce3a4a6a5c2dc678d"
+            "offset": 8027,
+            "length": 514,
+            "body_sha256": "bb957f7d636a5dec267e5abe16e0643730ac64d034bcc4297d70f41f70902630"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              1,
-              "relocations"
+              8,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cee450",
+            "component": "transport",
+            "target": "node115",
+            "start": 47113296,
+            "end": 47113810,
+            "label": "Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450)",
+            "target_body_sha256": "8578f433dbf8b657b58b3ab9889fd1e97d9b2e0db38a6306e07ad9e1a4f9e8fd",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 514,
+              "body_sha256": "b0079a5c76c4a056accaa9b194611a931f71fa76c49cff1ce3a4a6a5c2dc678d"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                1,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cee660",
+      "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660)",
       "component": "transport",
       "target": "node115",
       "start": 47113824,
       "end": 47114338,
-      "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 16266,
+        "offset": 14839,
         "length": 514,
         "body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cee660",
         "component": "transport",
         "target": "node115",
         "start": 47113824,
         "end": 47114338,
-        "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660)",
+        "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 8541,
+          "offset": 16266,
           "length": 514,
-          "body_sha256": "334f904962ad7b94062e128138e8f0c94e6f555f0563ffffc618d4a8ca23f208"
+          "body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            9,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cee660",
           "component": "transport",
@@ -7755,69 +8068,89 @@
           "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660)",
           "target_body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 1028,
-            "body_sha256": "6492664a05897ecf0b796497a1b3603e574183668755fd9d3d9dacbc134fb0c8"
+            "offset": 8541,
+            "length": 514,
+            "body_sha256": "334f904962ad7b94062e128138e8f0c94e6f555f0563ffffc618d4a8ca23f208"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              2,
-              "relocations"
+              9,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cee660",
+            "component": "transport",
+            "target": "node115",
+            "start": 47113824,
+            "end": 47114338,
+            "label": "Metered channel constructor for execution state, 176-byte payload probe (0x2cee660)",
+            "target_body_sha256": "14797d8c56a334e3260c71e6ad98e10539470b2014236a397bd46bee740897c0",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 1028,
+              "body_sha256": "6492664a05897ecf0b796497a1b3603e574183668755fd9d3d9dacbc134fb0c8"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                2,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cee870",
+      "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870)",
       "component": "transport",
       "target": "node115",
       "start": 47114352,
       "end": 47114866,
-      "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 16780,
+        "offset": 15353,
         "length": 514,
         "body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cee870",
         "component": "transport",
         "target": "node115",
         "start": 47114352,
         "end": 47114866,
-        "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870)",
+        "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 9055,
+          "offset": 16780,
           "length": 514,
-          "body_sha256": "7d5606864c89b90b59c3d05bc55e5d0b5f88e1be00d4d116559bd757acdb89f8"
+          "body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            10,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cee870",
           "component": "transport",
@@ -7827,69 +8160,89 @@
           "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870)",
           "target_body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 1542,
-            "body_sha256": "9ca1f629c77e4a333e5570962f9cda17858ea23fbfdc41cfb8f134000e328fda"
+            "offset": 9055,
+            "length": 514,
+            "body_sha256": "7d5606864c89b90b59c3d05bc55e5d0b5f88e1be00d4d116559bd757acdb89f8"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              3,
-              "relocations"
+              10,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cee870",
+            "component": "transport",
+            "target": "node115",
+            "start": 47114352,
+            "end": 47114866,
+            "label": "Metered channel constructor for in msg, 64-byte payload probe (0x2cee870)",
+            "target_body_sha256": "aa6c8ab05f246415468f0894ce054b3f8184dc9dd85aea582cfeb53aacdf776a",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 1542,
+              "body_sha256": "9ca1f629c77e4a333e5570962f9cda17858ea23fbfdc41cfb8f134000e328fda"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                3,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2ceea80",
+      "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80)",
       "component": "transport",
       "target": "node115",
       "start": 47114880,
       "end": 47115394,
-      "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 17294,
+        "offset": 15867,
         "length": 514,
         "body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 5 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2ceea80",
         "component": "transport",
         "target": "node115",
         "start": 47114880,
         "end": 47115394,
-        "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80)",
+        "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 9569,
+          "offset": 17294,
           "length": 514,
-          "body_sha256": "7e8206ebd092d8c8e5d36381a915b483e0cffd822214a8ef6f509c1f06979973"
+          "body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            11,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2ceea80",
           "component": "transport",
@@ -7899,69 +8252,89 @@
           "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80)",
           "target_body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 2056,
-            "body_sha256": "9d7ea2da919583bbb3af5c38bf7575fcde144491143a05cc4c7c162d778df619"
+            "offset": 9569,
+            "length": 514,
+            "body_sha256": "7e8206ebd092d8c8e5d36381a915b483e0cffd822214a8ef6f509c1f06979973"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              4,
-              "relocations"
+              11,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2ceea80",
+            "component": "transport",
+            "target": "node115",
+            "start": 47114880,
+            "end": 47115394,
+            "label": "Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80)",
+            "target_body_sha256": "1a00e32abe4a48808b0b760037c1cd6cb0ce58bd3f02b44fa443248fed4be31b",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 2056,
+              "body_sha256": "9d7ea2da919583bbb3af5c38bf7575fcde144491143a05cc4c7c162d778df619"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                4,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2ceec90",
+      "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90)",
       "component": "transport",
       "target": "node115",
       "start": 47115408,
       "end": 47115922,
-      "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 17808,
+        "offset": 16381,
         "length": 514,
         "body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2ceec90",
         "component": "transport",
         "target": "node115",
         "start": 47115408,
         "end": 47115922,
-        "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90)",
+        "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 10083,
+          "offset": 17808,
           "length": 514,
-          "body_sha256": "3192641e91ea4450294dd4b74f93f39bf9afc783b4b0c7509299205375876a84"
+          "body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            12,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2ceec90",
           "component": "transport",
@@ -7971,69 +8344,89 @@
           "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90)",
           "target_body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 2570,
-            "body_sha256": "020c1f38ea0463a12dcf2bf5500b3e86b784457338c43e514c4a324248e8e5fc"
+            "offset": 10083,
+            "length": 514,
+            "body_sha256": "3192641e91ea4450294dd4b74f93f39bf9afc783b4b0c7509299205375876a84"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              5,
-              "relocations"
+              12,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2ceec90",
+            "component": "transport",
+            "target": "node115",
+            "start": 47115408,
+            "end": 47115922,
+            "label": "Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90)",
+            "target_body_sha256": "6755f389566b1bd222f799adfce7e8c4aa87cd2f29469e0dfcc67fede0de3505",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 2570,
+              "body_sha256": "020c1f38ea0463a12dcf2bf5500b3e86b784457338c43e514c4a324248e8e5fc"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                5,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2ceeea0",
+      "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0)",
       "component": "transport",
       "target": "node115",
       "start": 47115936,
       "end": 47116450,
-      "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 18322,
+        "offset": 16895,
         "length": 514,
         "body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 5 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2ceeea0",
         "component": "transport",
         "target": "node115",
         "start": 47115936,
         "end": 47116450,
-        "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0)",
+        "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 10597,
+          "offset": 18322,
           "length": 514,
-          "body_sha256": "4784dda0d5128667af5f006aaf99ced1f8481f406cf25b1ff3a1374d57ba0a80"
+          "body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            13,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2ceeea0",
           "component": "transport",
@@ -8043,69 +8436,89 @@
           "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0)",
           "target_body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 3084,
-            "body_sha256": "9d7ea2da919583bbb3af5c38bf7575fcde144491143a05cc4c7c162d778df619"
+            "offset": 10597,
+            "length": 514,
+            "body_sha256": "4784dda0d5128667af5f006aaf99ced1f8481f406cf25b1ff3a1374d57ba0a80"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              6,
-              "relocations"
+              13,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2ceeea0",
+            "component": "transport",
+            "target": "node115",
+            "start": 47115936,
+            "end": 47116450,
+            "label": "Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0)",
+            "target_body_sha256": "ca56e6c915477d915661198bc006115b34d72d03877c0494298c73bb4857195d",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 3084,
+              "body_sha256": "9d7ea2da919583bbb3af5c38bf7575fcde144491143a05cc4c7c162d778df619"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                6,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cef0b0",
+      "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0)",
       "component": "transport",
       "target": "node115",
       "start": 47116464,
       "end": 47116981,
-      "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 18836,
+        "offset": 17409,
         "length": 517,
         "body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cef0b0",
         "component": "transport",
         "target": "node115",
         "start": 47116464,
         "end": 47116981,
-        "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0)",
+        "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 11111,
+          "offset": 18836,
           "length": 517,
-          "body_sha256": "c9c4c558a98110f5ed275d903430fc7420f9577f531471a8b1d3e2b46e31c8ce"
+          "body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            14,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cef0b0",
           "component": "transport",
@@ -8115,69 +8528,89 @@
           "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0)",
           "target_body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 3598,
-            "body_sha256": "4ad4886efaa33c7c6f93a67a2f230263278509e04bfc1234e257fed61ddc3685"
+            "offset": 11111,
+            "length": 517,
+            "body_sha256": "c9c4c558a98110f5ed275d903430fc7420f9577f531471a8b1d3e2b46e31c8ce"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              7,
-              "relocations"
+              14,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cef0b0",
+            "component": "transport",
+            "target": "node115",
+            "start": 47116464,
+            "end": 47116981,
+            "label": "Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0)",
+            "target_body_sha256": "584ab38395b908692b36e41c154ac1fbbe8bd16eb83dc71de017f0f206baf12f",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 3598,
+              "body_sha256": "4ad4886efaa33c7c6f93a67a2f230263278509e04bfc1234e257fed61ddc3685"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                7,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cef2c0",
+      "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0)",
       "component": "transport",
       "target": "node115",
       "start": 47116992,
       "end": 47117509,
-      "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 19353,
+        "offset": 17926,
         "length": 517,
         "body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cef2c0",
         "component": "transport",
         "target": "node115",
         "start": 47116992,
         "end": 47117509,
-        "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0)",
+        "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 11628,
+          "offset": 19353,
           "length": 517,
-          "body_sha256": "e4de134a899e51613bb5248d3d04d8a8b3671c10732534d5807f4a7df7d854ad"
+          "body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            15,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cef2c0",
           "component": "transport",
@@ -8187,69 +8620,89 @@
           "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0)",
           "target_body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 4115,
-            "body_sha256": "1f87af538104bb56efe1e4d9004b8cbfc8dedf4c5ed43609ed3d502407d5efdf"
+            "offset": 11628,
+            "length": 517,
+            "body_sha256": "e4de134a899e51613bb5248d3d04d8a8b3671c10732534d5807f4a7df7d854ad"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              8,
-              "relocations"
+              15,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cef2c0",
+            "component": "transport",
+            "target": "node115",
+            "start": 47116992,
+            "end": 47117509,
+            "label": "Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0)",
+            "target_body_sha256": "dca27ef580f7ec58a79ea836a399a247499ba8384c7eb3ad40e82bbddcb19e02",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 4115,
+              "body_sha256": "1f87af538104bb56efe1e4d9004b8cbfc8dedf4c5ed43609ed3d502407d5efdf"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                8,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cef4d0",
+      "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0)",
       "component": "transport",
       "target": "node115",
       "start": 47117520,
       "end": 47118037,
-      "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 19870,
+        "offset": 18443,
         "length": 517,
         "body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cef4d0",
         "component": "transport",
         "target": "node115",
         "start": 47117520,
         "end": 47118037,
-        "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0)",
+        "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 12145,
+          "offset": 19870,
           "length": 517,
-          "body_sha256": "0eaec7af4be059269c254be741ca4b3c21dde9d6da50230364ea2087a8ffbefb"
+          "body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            16,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cef4d0",
           "component": "transport",
@@ -8259,69 +8712,89 @@
           "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0)",
           "target_body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 4632,
-            "body_sha256": "154acf8aa397e46a709cd468361b15e8aca5bb55f624533f403b8c681b4a1542"
+            "offset": 12145,
+            "length": 517,
+            "body_sha256": "0eaec7af4be059269c254be741ca4b3c21dde9d6da50230364ea2087a8ffbefb"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              9,
-              "relocations"
+              16,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cef4d0",
+            "component": "transport",
+            "target": "node115",
+            "start": 47117520,
+            "end": 47118037,
+            "label": "Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0)",
+            "target_body_sha256": "b42f4b1dc276c9eff9a4869f2f7f6581ff156a0f15117d2f0b23ac2ec6eac6cb",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 4632,
+              "body_sha256": "154acf8aa397e46a709cd468361b15e8aca5bb55f624533f403b8c681b4a1542"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                9,
+                "relocations"
+              ]
+            }
           }
         }
       }
     },
     {
       "id": "node115-residual-stream-channels-2cef6e0",
+      "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0)",
       "component": "transport",
       "target": "node115",
       "start": 47118048,
       "end": 47118565,
-      "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
       "target_body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-release-bodies/placed.bin",
         "encoding": "binary",
-        "offset": 20387,
+        "offset": 18960,
         "length": 517,
         "body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e"
       },
-      "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
-      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, unmodified Tokio 1.53.1",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 13 relocation fields placed, 6 of them read from #115; equal frame instructions and LSDA call-site table (7 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-release-bodies/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-residual-stream-channels-2cef6e0",
         "component": "transport",
         "target": "node115",
         "start": 47118048,
         "end": 47118565,
-        "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0)",
+        "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0) [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "target_body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 12662,
+          "offset": 20387,
           "length": 517,
-          "body_sha256": "fee4836a6a9d56bdcd2e97c4baab544dc35afab644a4de8a281b76def9fd9344"
+          "body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e"
         },
-        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation [needs an edited library source; Tokio 1.53.1 with the handle_alloc_error call of sync/mpsc/block.rs hidden behind a pointer]",
         "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            17,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-residual-stream-channels-2cef6e0",
           "component": "transport",
@@ -8331,21 +8804,48 @@
           "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0)",
           "target_body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e",
           "source": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 5149,
-            "body_sha256": "0ce300b1b53fb4ab8c74622919d0c427f373eb6edbe8f96b2c0086dfb16695ff"
+            "offset": 12662,
+            "length": 517,
+            "body_sha256": "fee4836a6a9d56bdcd2e97c4baab544dc35afab644a4de8a281b76def9fd9344"
           },
           "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
           "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
-          "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              10,
-              "relocations"
+              17,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-residual-stream-channels-2cef6e0",
+            "component": "transport",
+            "target": "node115",
+            "start": 47118048,
+            "end": 47118565,
+            "label": "Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0)",
+            "target_body_sha256": "a64c79239ead5291ed7821b6063887e0b17a26b91aa048687040ddb4a268518e",
+            "source": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/bodies.bin",
+              "encoding": "binary",
+              "offset": 5149,
+              "body_sha256": "0ce300b1b53fb4ab8c74622919d0c427f373eb6edbe8f96b2c0086dfb16695ff"
+            },
+            "source_kind": "Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation",
+            "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+            "evidence": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-residual-stream-channels/comparison.json",
+              "pointer": [
+                "records",
+                10,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -8378,48 +8878,41 @@
     },
     {
       "id": "node115-fp-transport-forward-capture-5a5ba50",
-      "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50) [ThinLTO imports every function; flags -force-import-all -inline-threshold=225]",
+      "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50)",
       "component": "transport",
       "target": "node115",
       "start": 94747216,
       "end": 94747339,
       "target_body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-plain-builds/placed.bin",
         "encoding": "binary",
-        "offset": 83379,
+        "offset": 2119,
         "length": 123,
         "body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c"
       },
-      "source_kind": "first-party clean-room rebuild [ThinLTO imports every function; flags -force-import-all -inline-threshold=225]",
-      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "source_kind": "first-party clean-room rebuild (relocations placed), plain rustc, no flags",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO function; 9 relocation fields placed, 5 of them read from #115; equal frame instructions and LSDA call-site table (5 rows)",
+      "evidence": "research/work-items/RE-012-i3911-transport-plain-builds/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fp-transport-forward-capture-5a5ba50",
-        "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50)",
+        "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50) [ThinLTO imports every function; flags -force-import-all -inline-threshold=225]",
         "component": "transport",
         "target": "node115",
         "start": 94747216,
         "end": 94747339,
         "target_body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c",
         "source": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 35850,
+          "offset": 83379,
           "length": 123,
-          "body_sha256": "dd4bd0052d714f1ca75606e9d2e41f226ab1bd3b6b5a5c92656b2265e68d18d5"
+          "body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c"
         },
-        "source_kind": "first-party clean-room rebuild",
+        "source_kind": "first-party clean-room rebuild [ThinLTO imports every function; flags -force-import-all -inline-threshold=225]",
         "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            48,
-            "surviving_relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-fp-transport-forward-capture-5a5ba50",
           "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50)",
@@ -8429,21 +8922,48 @@
           "end": 94747339,
           "target_body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c",
           "source": {
-            "path": "research/work-items/RE-012-i3911-forward-capture/rebuilt.bin",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 0,
-            "body_sha256": "7a0a54989580962e7cf761f7db513e4f4514d662dd742fd55940540b2b5eb2b8"
+            "offset": 35850,
+            "length": 123,
+            "body_sha256": "dd4bd0052d714f1ca75606e9d2e41f226ab1bd3b6b5a5c92656b2265e68d18d5"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-          "evidence": "research/work-items/RE-012-i3911-forward-capture/records.json",
+          "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-012-i3911-forward-capture/records.json",
+            "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              0,
-              "relocations"
+              48,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-fp-transport-forward-capture-5a5ba50",
+            "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50)",
+            "component": "transport",
+            "target": "node115",
+            "start": 94747216,
+            "end": 94747339,
+            "target_body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c",
+            "source": {
+              "path": "research/work-items/RE-012-i3911-forward-capture/rebuilt.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "body_sha256": "7a0a54989580962e7cf761f7db513e4f4514d662dd742fd55940540b2b5eb2b8"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+            "evidence": "research/work-items/RE-012-i3911-forward-capture/records.json",
+            "relocations": {
+              "path": "research/work-items/RE-012-i3911-forward-capture/records.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -8889,21 +9409,41 @@
       "end": 94638535,
       "target_body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd",
       "source": {
-        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "7edb21617223b598bd44e0ec666d60276b9084fd6e3f53e2af531565192d34db"
+        "offset": 551843,
+        "length": 455,
+        "body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-5a41000",
+        "label": "Gossip RPC exchange future drop (0x5a41000)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94638080,
+        "end": 94638535,
+        "target_body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "7edb21617223b598bd44e0ec666d60276b9084fd6e3f53e2af531565192d34db"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9105,21 +9645,41 @@
       "end": 45526687,
       "target_body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "c4986b288f16245b2b0579af1105716a46501926e708c95ce09034c46d136c4a"
+        "offset": 167854,
+        "length": 4479,
+        "body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2b69d20",
+        "label": "Timed gossip RPC exchange poll (0x2b69d20)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 45522208,
+        "end": 45526687,
+        "target_body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "c4986b288f16245b2b0579af1105716a46501926e708c95ce09034c46d136c4a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9203,21 +9763,41 @@
       "end": 44960023,
       "target_body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "d7f6fb9c814e17ef6c68d82b45c49cf42851da2c36788e3965c489271a8eaa5a"
+        "offset": 154710,
+        "length": 2071,
+        "body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2ae0100",
+        "label": "Gossip RPC request poll, timeout setup inlined (0x2ae0100)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 44957952,
+        "end": 44960023,
+        "target_body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "d7f6fb9c814e17ef6c68d82b45c49cf42851da2c36788e3965c489271a8eaa5a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9229,21 +9809,41 @@
       "end": 46867811,
       "target_body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2071,
-        "body_sha256": "6370229102f4c4bfdfb9850d39a30dca0a43c9a786eab3f02d2dc359ec96cc4b"
+        "offset": 199038,
+        "length": 1715,
+        "body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2cb1eb0",
+        "label": "Gossip RPC request poll, timeout setup called (0x2cb1eb0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46866096,
+        "end": 46867811,
+        "target_body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 2071,
+          "body_sha256": "6370229102f4c4bfdfb9850d39a30dca0a43c9a786eab3f02d2dc359ec96cc4b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9255,21 +9855,41 @@
       "end": 46704119,
       "target_body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3786,
-        "body_sha256": "486f96e6503c2d9b0c3f920f79a5a0534f07e4900a88504b8c21bd860433899f"
+        "offset": 183306,
+        "length": 711,
+        "body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-2c8a330",
+        "label": "Gossip RPC exchange future drop, retry drop inlined (0x2c8a330)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46703408,
+        "end": 46704119,
+        "target_body_sha256": "a4e13d71aa28e6079940e9306ab68fb2dc62e4025b44b925d40829375547c39d",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 3786,
+          "body_sha256": "486f96e6503c2d9b0c3f920f79a5a0534f07e4900a88504b8c21bd860433899f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-polls/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -9281,21 +9901,41 @@
       "end": 94814122,
       "target_body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-inlined/rebuilt.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "db9f18679941dfad76065aa8e205e9d954727a64e6d1c0b81edd9a83ab36de40"
+        "offset": 569859,
+        "length": 6506,
+        "body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
-      "evidence": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-exchange-5a6a640",
+        "label": "Gossip RPC request poll with the exchange inlined (0x5a6a640)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94807616,
+        "end": 94814122,
+        "target_body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-inlined/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "db9f18679941dfad76065aa8e205e9d954727a64e6d1c0b81edd9a83ab36de40"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+        "evidence": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

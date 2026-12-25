@@ -1,0 +1,32 @@
+[workspace]
+members = ["cap", "get"]
+resolver = "2"
+[package]
+name = "h"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+cap = { path = "cap" }
+get = { path = "get" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 1
+[profile.release.package.get]
+codegen-units = 8
+[patch.crates-io]
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+lock_api = { path = "../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../src/net-utils/vendor/smallvec-1.16.6" }
+tokio = { path = "../../../src/net-utils/vendor/tokio-1.53.1" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../RE-012-node115-tcp-write-polls/sys" }

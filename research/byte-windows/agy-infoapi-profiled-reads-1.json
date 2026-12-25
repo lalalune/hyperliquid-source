@@ -9,24 +9,17 @@
       "end": 44346448,
       "target_body_sha256": "8d159aee304ae2c0a8a76d0081d92c94db09b577c1e0fb5edc9661d4f87eefd3",
       "label": "info-api profiled-lock read closure over 0x78-byte row Vec calling 0x235d840 (0x2a4a560)",
-      "source_kind": "Independent Rust profiled lock read",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 66075,
+        "offset": 199918,
         "length": 1776,
-        "body_sha256": "edd85920f65dfe36b0a56579d1328be4300d68bb415b2eb12e7cb651a8599791"
+        "body_sha256": "8d159aee304ae2c0a8a76d0081d92c94db09b577c1e0fb5edc9661d4f87eefd3"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          56,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-infoapi-2a4a560",
         "component": "info-api",
@@ -37,22 +30,49 @@
         "label": "info-api profiled-lock read closure over 0x78-byte row Vec calling 0x235d840 (0x2a4a560)",
         "source_kind": "Independent Rust profiled lock read",
         "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-        "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 66075,
           "length": 1776,
-          "body_sha256": "f09c15bed40d04aed0a70706bb15465291e1280ec99833b146cac258511f5b60"
+          "body_sha256": "edd85920f65dfe36b0a56579d1328be4300d68bb415b2eb12e7cb651a8599791"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            0,
-            "compiler",
-            "fields"
+            "records",
+            56,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-infoapi-2a4a560",
+          "component": "info-api",
+          "target": "node115",
+          "start": 44344672,
+          "end": 44346448,
+          "target_body_sha256": "8d159aee304ae2c0a8a76d0081d92c94db09b577c1e0fb5edc9661d4f87eefd3",
+          "label": "info-api profiled-lock read closure over 0x78-byte row Vec calling 0x235d840 (0x2a4a560)",
+          "source_kind": "Independent Rust profiled lock read",
+          "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+          "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1776,
+            "body_sha256": "f09c15bed40d04aed0a70706bb15465291e1280ec99833b146cac258511f5b60"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+            "pointer": [
+              "windows",
+              0,
+              "compiler",
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -64,24 +84,17 @@
       "end": 44274088,
       "target_body_sha256": "1d857b61d9a309a1eb8ab8c4060a9293be056e6e4bb7fee23ba2899a1a80b07f",
       "label": "info-api profiled-lock read closure returning 80-byte reply from 0x2b91db0 (0x2a389f0)",
-      "source_kind": "Independent Rust profiled lock read",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 40667,
+        "offset": 142967,
         "length": 1976,
-        "body_sha256": "e6e1c824f7596c0cbe310d8acd68e6ffd3fccc247a16545761a9c35a69b30371"
+        "body_sha256": "1d857b61d9a309a1eb8ab8c4060a9293be056e6e4bb7fee23ba2899a1a80b07f"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          43,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-infoapi-2a389f0",
         "component": "info-api",
@@ -92,22 +105,49 @@
         "label": "info-api profiled-lock read closure returning 80-byte reply from 0x2b91db0 (0x2a389f0)",
         "source_kind": "Independent Rust profiled lock read",
         "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-        "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 1776,
+          "offset": 40667,
           "length": 1976,
-          "body_sha256": "d1a4d2c2682a601d382afb32450a0423e1711a6b5d3b90342a3c7304d02c2bb4"
+          "body_sha256": "e6e1c824f7596c0cbe310d8acd68e6ffd3fccc247a16545761a9c35a69b30371"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            1,
-            "compiler",
-            "fields"
+            "records",
+            43,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-infoapi-2a389f0",
+          "component": "info-api",
+          "target": "node115",
+          "start": 44272112,
+          "end": 44274088,
+          "target_body_sha256": "1d857b61d9a309a1eb8ab8c4060a9293be056e6e4bb7fee23ba2899a1a80b07f",
+          "label": "info-api profiled-lock read closure returning 80-byte reply from 0x2b91db0 (0x2a389f0)",
+          "source_kind": "Independent Rust profiled lock read",
+          "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+          "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+            "encoding": "binary",
+            "offset": 1776,
+            "length": 1976,
+            "body_sha256": "d1a4d2c2682a601d382afb32450a0423e1711a6b5d3b90342a3c7304d02c2bb4"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+            "pointer": [
+              "windows",
+              1,
+              "compiler",
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -119,24 +159,17 @@
       "end": 44405074,
       "target_body_sha256": "54abae4a4a69619d6d49aec58412b5b6430d1117c7d2e3ca5e7bd1167b75d10e",
       "label": "outcomeTemplates profiled-lock read closure over L1Map +0x1f8 calling 0x2ee5920 (0x2a588d0)",
-      "source_kind": "Independent Rust profiled lock read",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 97178,
+        "offset": 235098,
         "length": 2178,
-        "body_sha256": "3448e11dcf5ffc8f96e11234ef7a45e2dba2ce9dd391f4b589b707dff1cf0fa3"
+        "body_sha256": "54abae4a4a69619d6d49aec58412b5b6430d1117c7d2e3ca5e7bd1167b75d10e"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          71,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-infoapi-2a588d0",
         "component": "info-api",
@@ -147,22 +180,49 @@
         "label": "outcomeTemplates profiled-lock read closure over L1Map +0x1f8 calling 0x2ee5920 (0x2a588d0)",
         "source_kind": "Independent Rust profiled lock read",
         "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-        "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 3752,
+          "offset": 97178,
           "length": 2178,
-          "body_sha256": "d7134b55d606836c9b6e86345346ad6204a0016063342e8a90163b4aa771ebed"
+          "body_sha256": "3448e11dcf5ffc8f96e11234ef7a45e2dba2ce9dd391f4b589b707dff1cf0fa3"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            2,
-            "compiler",
-            "fields"
+            "records",
+            71,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-infoapi-2a588d0",
+          "component": "info-api",
+          "target": "node115",
+          "start": 44402896,
+          "end": 44405074,
+          "target_body_sha256": "54abae4a4a69619d6d49aec58412b5b6430d1117c7d2e3ca5e7bd1167b75d10e",
+          "label": "outcomeTemplates profiled-lock read closure over L1Map +0x1f8 calling 0x2ee5920 (0x2a588d0)",
+          "source_kind": "Independent Rust profiled lock read",
+          "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+          "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+            "encoding": "binary",
+            "offset": 3752,
+            "length": 2178,
+            "body_sha256": "d7134b55d606836c9b6e86345346ad6204a0016063342e8a90163b4aa771ebed"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+            "pointer": [
+              "windows",
+              2,
+              "compiler",
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -174,24 +234,17 @@
       "end": 44402894,
       "target_body_sha256": "bfaef3d49391744d06d47a7923238bb06a278c96a39753946a2786d712eeae94",
       "label": "info-api profiled-lock read closure over L1Map +0x1588 calling 0x2382fa0 (0x2a58040)",
-      "source_kind": "Independent Rust profiled lock read",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 94988,
+        "offset": 232908,
         "length": 2190,
-        "body_sha256": "72d3d60620ccac102571da520917d441088e0f18050269ba0c06ddd6a77832db"
+        "body_sha256": "bfaef3d49391744d06d47a7923238bb06a278c96a39753946a2786d712eeae94"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          70,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-infoapi-2a58040",
         "component": "info-api",
@@ -202,22 +255,49 @@
         "label": "info-api profiled-lock read closure over L1Map +0x1588 calling 0x2382fa0 (0x2a58040)",
         "source_kind": "Independent Rust profiled lock read",
         "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-        "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 5930,
+          "offset": 94988,
           "length": 2190,
-          "body_sha256": "d8c179c83b18e060c405be811a84b530fdd331f7dda98f405bdb945727090839"
+          "body_sha256": "72d3d60620ccac102571da520917d441088e0f18050269ba0c06ddd6a77832db"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            3,
-            "compiler",
-            "fields"
+            "records",
+            70,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-infoapi-2a58040",
+          "component": "info-api",
+          "target": "node115",
+          "start": 44400704,
+          "end": 44402894,
+          "target_body_sha256": "bfaef3d49391744d06d47a7923238bb06a278c96a39753946a2786d712eeae94",
+          "label": "info-api profiled-lock read closure over L1Map +0x1588 calling 0x2382fa0 (0x2a58040)",
+          "source_kind": "Independent Rust profiled lock read",
+          "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+          "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+            "encoding": "binary",
+            "offset": 5930,
+            "length": 2190,
+            "body_sha256": "d8c179c83b18e060c405be811a84b530fdd331f7dda98f405bdb945727090839"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+            "pointer": [
+              "windows",
+              3,
+              "compiler",
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -229,24 +309,17 @@
       "end": 44289703,
       "target_body_sha256": "878f8a0d25f64dbb1750548bfe30b0494ce221e9321db63711971b713694b8cc",
       "label": "allBorrowLendReserveStates profiled-lock read closure over L1Map +0x6c8 calling 0x2cfcc30 (0x2a3c600)",
-      "source_kind": "Independent Rust profiled lock read",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 44805,
+        "offset": 156435,
         "length": 2215,
-        "body_sha256": "93bdfd18676f7fa64ad22edc39559f58bfb5fee560ac490e621f20e44f884fe2"
+        "body_sha256": "878f8a0d25f64dbb1750548bfe30b0494ce221e9321db63711971b713694b8cc"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          45,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-infoapi-2a3c600",
         "component": "info-api",
@@ -257,22 +330,49 @@
         "label": "allBorrowLendReserveStates profiled-lock read closure over L1Map +0x6c8 calling 0x2cfcc30 (0x2a3c600)",
         "source_kind": "Independent Rust profiled lock read",
         "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
-        "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 8120,
+          "offset": 44805,
           "length": 2215,
-          "body_sha256": "362a6abd91600bcff5f09729e8b1898c71aaefdb16eb671cfec7b0c67744c58c"
+          "body_sha256": "93bdfd18676f7fa64ad22edc39559f58bfb5fee560ac490e621f20e44f884fe2"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            4,
-            "compiler",
-            "fields"
+            "records",
+            45,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-infoapi-2a3c600",
+          "component": "info-api",
+          "target": "node115",
+          "start": 44287488,
+          "end": 44289703,
+          "target_body_sha256": "878f8a0d25f64dbb1750548bfe30b0494ce221e9321db63711971b713694b8cc",
+          "label": "allBorrowLendReserveStates profiled-lock read closure over L1Map +0x6c8 calling 0x2cfcc30 (0x2a3c600)",
+          "source_kind": "Independent Rust profiled lock read",
+          "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+          "evidence": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/bodies.bin",
+            "encoding": "binary",
+            "offset": 8120,
+            "length": 2215,
+            "body_sha256": "362a6abd91600bcff5f09729e8b1898c71aaefdb16eb671cfec7b0c67744c58c"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-agy-infoapi-profiled-reads-1/records.json",
+            "pointer": [
+              "windows",
+              4,
+              "compiler",
+              "fields"
+            ]
+          }
         }
       }
     }

@@ -80,6 +80,22 @@ class Machine(cpu.Machine):
     def two_byte(self, insn, key, bits, rexr, here):
         data = self.image.data
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 2 and key[1] == 0xdb and insn.wide16 and not insn.rep:
+            # 66 0F DB pand: dest &= src128 for any xmm/m128 source;
+            # a legacy SSE m128 operand must be aligned (#GP), and an
+            # unknown operand keeps the result unknown.
+            operand = self.operand(insn)
+            dest = self.xmm[reg]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError("unaligned m128 source at %#x" % at)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            self.xmm[reg] = None if dest is None or src is None else bytes(a & b for a, b in zip(dest, src))
+            return
         if len(key) == 2 and key[1] == 0x76 and insn.wide16:
             # 66 0F 76 pcmpeqd: per-dword equality against any xmm/m128
             # source, not only the same-register all-ones form.
@@ -115,6 +131,20 @@ class Machine(cpu.Machine):
             signed = value - (1 << width) if value >> (width - 1) else value
             dest = self.xmm[reg]
             self.xmm[reg] = struct.pack("<d", float(signed)) + (dest[8:] if dest is not None else bytes(8))
+            return
+        if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf3 and not insn.wide16:
+            # F3 0F 2A cvtsi2ss reads r/m32, F3 REX.W 0F 2A reads r/m64;
+            # only the low dword of the destination changes.
+            width = 64 if insn.rex & 8 else 32
+            value = self.read(self.operand(insn), width)
+            if value is None:
+                self.xmm[reg] = None
+                return
+            signed = value - (1 << width) if value >> (width - 1) else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
+            dest = self.xmm[reg]
+            self.xmm[reg] = struct.pack("<f", float(signed)) + (dest[4:] if dest is not None else bytes(12))
             return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
             operand = self.operand(insn)

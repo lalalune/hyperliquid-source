@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""GNU word bounds for macOS sed (\\bword\\b), then the sed stand-in of RE-008-node115-staking-data-objects. New code, MIT."""
+import os, re, sys
+from pathlib import Path
+real = Path(__file__).resolve().parents[2] / 'RE-008-node115-staking-data-objects/cross/sed'
+os.execv(sys.executable, [sys.executable, str(real)] + [re.sub(r'\\b([\w$]+)\\b', r'[[:<:]]\1[[:>:]]', a) for a in sys.argv[1:]])

@@ -160,7 +160,7 @@ The dependency set covers 457 functions, 38,396 instructions and
 copies](../RE-009-i3910-twin35/) were checked. The [destination table](functions.tsv)
 covers 462 distinct call or text-address destinations of the first-party
 functions. All 462 destination bodies now agree byte for byte. Among 498
-destinations of the dependencies, 495 agree and three retain nine
+destinations of the dependencies, 496 agree and two retain four
 four-byte fields. The sets overlap. A destination with equal text can
 still refer to another function whose internal operands are unresolved. Four first-party and five dependency data references
 are represented by pointer tables checked slot by slot. Only those slots
@@ -615,3 +615,7 @@ python3 -B tools/run_tests.py --only tests/test_exact_copy_registration_115.py \
 The evidence supports the registered inventory under its stated rules.
 The open runtime targets, conditional placements and native boundaries
 remain visible. No milestone is raised here.
+
+2026-12-25: 12 of the 142 functions were moved to `foundation` and `abci` (`RE-009-i3910-disputed-owners`). This packet keeps the
+scope and owner names it was made with; `edges.py` lists the 12 and requires their new owners in the registry. The live count is in
+`RE-009-i3910-storage-function-inventory`: 130.

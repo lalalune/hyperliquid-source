@@ -1,0 +1,41 @@
+[package]
+name = "vt_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["serde"] }
+base = { path = "base" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[[bin]]
+name = "vtmain"
+path = "src/main.rs"
+
+[patch.crates-io]
+serde = { path = "@ROOT@/src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "@ROOT@/src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "@ROOT@/src/node-runtime/vendor/serde_derive-1.0.229" }
+rmp-serde = { path = "@ROOT@/src/node-runtime/vendor/rmp-serde-1.3.0" }
+rmp = { path = "@ROOT@/src/node115-db/vendor/rmp-0.8.14" }
+byteorder = { path = "@ROOT@/src/node-runtime/vendor/byteorder-1.5.0" }
+num-traits = { path = "@ROOT@/src/node-runtime/vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "@ROOT@/src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "@ROOT@/src/node-runtime/vendor/quote-1.0.47" }
+syn = { path = "@ROOT@/src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "@ROOT@/src/node-runtime/vendor/unicode-ident-1.0.27" }
+autocfg = { path = "@ROOT@/src/node-runtime/vendor/autocfg-1.5.1" }
+paste = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }

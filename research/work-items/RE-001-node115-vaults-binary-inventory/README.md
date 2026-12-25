@@ -1,6 +1,6 @@
 # RE-001 #3925: function list of vaults, decided from the binary
 
-- Component: `vaults` (part of #3925). No gate changes. Nothing is matched here.
+- Component: `vaults` (part of #3925). 86 windows change their owner. No gate changes, and nothing is matched here.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
@@ -16,9 +16,11 @@
 | of these, proved by a type, key set, Location or receiver (strong) | 261 | 385,897 |
 | probable (the three copies of a list writer, R2b) | 3 | 11,083 |
 | weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 8 | 7,675 |
-| Registered under vaults when this version was made | 236 | 362,055 |
+| Registered under vaults, after the moves below | 252 | 401,584 |
 
-Every owned function has a window: 180 are raw-equal and 92 are equal outside relocation fields. [open.tsv](open.tsv), the list of
+Every owned function has a window: on main 268 are raw-equal and 4 (`0x1df1b70`, `0x22a79f0`, `0x4515ea0`, `0x4d43240`) are equal outside relocation fields. Raw-equal is not proof of
+operand content: 256 of the 268 had masked relocation fields in an earlier registry row and got their field values from a later relocation packet, 88 of them on 2026-12-25 from packets of
+audited field placement (such as [this one](../RE-001-node115-agy-vaults-relocation-fields/README.md)) that fill in the values of #115. Only 12 never had a mask. [open.tsv](open.tsv), the list of
 owned functions without such a window, is empty. That is a statement about code bytes, not about the parts listed under "The other parts".
 [inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 2,314 functions examined.
 
@@ -26,8 +28,15 @@ owned functions without such a window, is empty. That is a statement about code 
 [type-owners.tsv](../RE-001-node115-function-owners/type-owners.tsv) gives the type to action-wire, because #115 reads it only inside `VoteGlobalAction`. This table
 follows that. Four of the 27 (`0x203a710`, `0x2113660`, `0x39a25e0`, `0x573a440`) still have a library tag on main.
 
-[moves.tsv](moves.tsv) lists every owner change that a strong or probable row asks for. Scope `now` can be applied; `peer` touches
-action-wire, bridge, fees or transport and waits for a yes. A weak row never changes an owner.
+**Owner moves.** [moved.tsv](moved.tsv) lists the 86 windows that this packet moved, each with window id, old and new owner, rule, strength and evidence:
+51 into vaults (51,550 B; from foundation 41, abci 3, risk 3, info-api 2, staking 2) and 35 out (12,021 B; to `foundation/vendored-crates` 14, exchange 7,
+dex-registry 6, info-api 4, orderbook 3, foundation 1). They are also in [moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv). Only the owner changed; one row
+(`0x41ca680`) got the sentence about the move in its label. [vaults_moves.py](vaults_moves.py) gives earlier packets and tests the owners they were built with; three
+replays and seven test files call it, and the record of `0x41ca680` in RE-001-node115-exact-copy-registration follows the move.
+
+[moves.tsv](moves.tsv) lists the 26 changes still to make. 25 (`peer`) touch action-wire or bridge and wait for a yes: 22 readers of VaultSpotMode in, two rows to action-wire and one
+to bridge. One (`now`), `0x1df1b70` (378 B, reader of VaultRelationship, now `foundation/vendored-crates`), stands in the registry index itself and not in a shard, where this packet could not
+change it. A weak row never changes an owner.
 
 ## What the review found, and the cause of each miss
 
@@ -41,8 +50,8 @@ action-wire, bridge, fees or transport and waits for a yes. A weak row never cha
 | One list writer tagged library, its two copies vaults | each address decided alone | the three copies `0x2248b10`, `0x413fd30`, `0x52962f0` get one answer (R2b, probable) |
 | Weak rows looked like proof | no strength column | columns rule and strength; weak.tsv |
 
-[differences.tsv](differences.tsv) lists all 58 functions on which this table does not follow `effects.tsv` of the rules, with the reason. 27 are
-those of `VoteGlobalVaultModification`. 21 of the 24 functions called equal to `0x2861470` (a visit_enum of VaultSpotMode) are not of that enum. The bodies and their
+[differences.tsv](differences.tsv) lists the 4 functions on which this table does not follow `effects.tsv` of the rules (third round), with the reason. The second round
+differed on 54 more; the third agrees with this table on all of them. Among them were 21 of the 24 functions once called equal to `0x2861470` (a visit_enum of VaultSpotMode): the bodies and their
 callees are equal, but one call deeper the variant names differ. Only `0x2861470`, `0x44403d0` and `0x4d61060` reach `D` and `U`.
 
 ## Undecided
@@ -64,15 +73,15 @@ callees are equal, but one call deeper the variant names differ. Only `0x2861470
 | --- | ---: | --- |
 | Unwind records ([unwind.tsv](unwind.tsv)) | 272 | all equal |
 | `.rodata` addresses ([data.tsv](data.tsv)) | 449 | all in a registered data window |
-| `.data.rel.ro` addresses | 200 | 196 in a registered data window; not `0x64200b8`, `0x6424d70` (used by `0x1e8fbd0`), `0x647b3a8`, `0x647fda0` (used by `0x4010050`) |
+| `.data.rel.ro` addresses | 200 | all in a registered data window |
 | `.data` addresses | 6 | all in a registered data window |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 927 | 926 have an exact or relocation-qualified window; `0x4e386d0` (2,193 B, called by `0x4d7f3b0`) has none. It is a MessagePack integer writer, library code by its body |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 927 | all have a raw-equal or relocation-qualified window; the same limit on placed operand fields holds for them |
 | Functions only taken by address | 12 | all have such a window |
 | Imported functions | 4 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy` |
 | Calls and jumps through a register or a table | 211 | no static target; not resolved |
 
-**Not measured here:** the content of masked operands. The 92 windows that are equal outside relocation fields leave those fields to other
-records, and an operand that a packet filled from the target counts as open. No total for that is given.
+**Not measured here:** the content of masked or placed operands. Which of the 256 later placed windows have proof of what each operand
+names, and which were only filled from the target, was not checked here; the second kind counts as open, and so do the masked fields of the other 4. No total for that is given.
 
 ## How a function is decided
 

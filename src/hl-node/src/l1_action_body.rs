@@ -1,0 +1,533 @@
+//! MessagePack bodies of parsed L1 actions for `send-signed-action`
+//! (Linux x86-64 node #115, SHA-256
+//! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
+//!
+//! The L1 route of the signer `0x36c5350` (`0x36aaf10`) hashes the
+//! MessagePack form of the `Action` that `0x2bd34f0` read from the JSON. It
+//! is written with the map flag set and the human-readable flag clear
+//! (RE-005-node115-action-named-wire), which is `rmp_serde::to_vec_named`.
+//! The reader and the writer are separate reconstructed crates with their
+//! own types, so each covered payload is copied field by field here. A
+//! payload that is not covered returns `None` and the command stops
+//! before it signs.
+use node115_alt_trading_action_deserialize as r;
+use node115_alt_trading_action_serialize as w;
+
+/// The named MessagePack body of `action`, or `None` when its payload is
+/// not covered by this conversion.
+pub fn encode(action: &r::Action) -> Option<Vec<u8>> {
+    let action = convert(action)?;
+    Some(rmp_serde::to_vec_named(&action).expect("an action body always encodes"))
+}
+
+/// Indices (into the 92-entry tables) of the payloads `encode` covers.
+pub const COVERED: [usize; 37] = [
+    2, 3, 4, 6, 7, 12, 14, 15, 18, 19, 22, 26, 28, 31, 32, 33, 35, 36, 37, 38, 39, 42, 43, 44, 55, 64, 65, 66, 74, 78,
+    79, 80, 81, 82, 84, 89, 91,
+];
+
+fn convert(action: &r::Action) -> Option<w::Action> {
+    use r::Action as A;
+    use w::payloads as p;
+    Some(match action {
+        A::BatchModify(a) => w::Action::BatchModify(p::BatchModifyAction {
+            modifies: w::unvalidated::UnvalidatedCollection(a.modifies.0.iter().map(modify_wire).collect()),
+            a: a.a,
+        }),
+        A::Cancel(a) => w::Action::Cancel(p::CancelAction {
+            cancels: w::unvalidated::UnvalidatedCollection(
+                a.cancels.0.iter().map(|c| w::types::Cancel { a: asset(&c.a), o: w::types::Oid(c.o.0) }).collect(),
+            ),
+            f: a.f,
+        }),
+        A::CancelByCloid(a) => w::Action::CancelByCloid(p::CancelByCloidAction {
+            cancels: w::unvalidated::UnvalidatedCollection(
+                a.cancels
+                    .0
+                    .iter()
+                    .map(|c| w::types::CancelByCloid { asset: asset(&c.asset), cloid: cloid(&c.cloid) })
+                    .collect(),
+            ),
+            f: a.f,
+        }),
+        A::CreateSubAccount(a) => w::Action::CreateSubAccount(p::CreateSubAccountAction { name: text(&a.name) }),
+        A::Modify(a) => w::Action::Modify(p::ModifyAction { oid: order_id(&a.oid), order: order(&a.order), a: a.a }),
+        A::Order(a) => w::Action::Order(p::OrderAction {
+            orders: a.orders.iter().map(order).collect(),
+            grouping: grouping(&a.grouping),
+            builder: a.builder.as_ref().map(|b| w::types::OrderBuilderInfo {
+                b: user(&b.b),
+                f: w::types::Decibps(b.f.0),
+                s: b.s.iter().map(|s| w::types::SubBuilder { b: user(&s.b), s: w::types::Decibps(s.s.0) }).collect(),
+            }),
+        }),
+        A::RegisterReferrer(a) => w::Action::RegisterReferrer(p::RegisterReferrerAction { code: text(&a.code) }),
+        A::ScheduleCancel(a) => {
+            w::Action::ScheduleCancel(p::ScheduleCancelAction { time: a.time.as_ref().map(|t| w::types::Nonce(t.0)) })
+        }
+        A::SetDisplayName(a) => {
+            w::Action::SetDisplayName(p::SetDisplayNameAction { display_name: text(&a.display_name) })
+        }
+        A::SetReferrer(a) => w::Action::SetReferrer(p::SetReferrerAction { code: text(&a.code) }),
+        A::TwapCancel(a) => {
+            w::Action::TwapCancel(p::TwapCancelAction { a: asset(&a.a), t: w::types::Units(a.t.0) })
+        }
+        A::TwapOrder(a) => w::Action::TwapOrder(p::TwapOrderAction {
+            twap: w::types::Twap {
+                asset: a.twap.asset,
+                is_buy: a.twap.is_buy,
+                sz: a.twap.sz,
+                reduce_only: a.twap.reduce_only,
+                minutes: a.twap.minutes,
+                randomize: a.twap.randomize,
+            },
+            details: a.details.as_ref().map(|d| w::types::TwapDetailsWire {
+                t: d.t.as_ref().map(|t| w::types::TwapTriggerWire { p: text(&t.p), a: t.a }),
+                s: d.s.as_ref().map(text),
+            }),
+        }),
+        A::UpdateIsolatedMargin(a) => w::Action::UpdateIsolatedMargin(p::UpdateIsolatedMarginAction {
+            asset: asset(&a.asset),
+            is_buy: a.is_buy,
+            ntli: w::types::Plain(a.ntli.0),
+        }),
+        A::TopUpStrictIsolatedMargin(a) => w::Action::TopUpStrictIsolatedMargin(
+            p::TopUpStrictIsolatedMarginAction { asset: asset(&a.asset), leverage: text(&a.leverage) },
+        ),
+        A::UpdateUserLeverage(a) => w::Action::UpdateUserLeverage(p::UpdateUserLeverageAction {
+            asset: asset(&a.asset),
+            is_cross: a.is_cross,
+            leverage: w::types::Leverage(a.leverage.0),
+        }),
+        A::ReassessFees(_) => w::Action::ReassessFees(w::user::TestnetReassessFeesAction {}),
+        A::EvmUserModify(a) => {
+            w::Action::EvmUserModify(p::EvmUserModifyAction { using_big_blocks: a.using_big_blocks })
+        }
+        A::ReserveRequestWeight(a) => w::Action::ReserveRequestWeight(p::ReserveRequestWeightAction {
+            weight: w::types::Units(a.weight.0),
+            destination: a.destination.as_ref().map(address),
+        }),
+        A::CreateVault(a) => w::Action::CreateVault(p::CreateVaultAction {
+            name: text(&a.name),
+            description: text(&a.description),
+            initial_usd: units(&a.initial_usd),
+            nonce: nonce(&a.nonce),
+            max_usdc_fee: a.max_usdc_fee,
+        }),
+        A::ValidatorL1Stream(a) => {
+            w::Action::ValidatorL1Stream(p::ValidatorL1StreamAction { risk_free_rate: text(&a.risk_free_rate) })
+        }
+        A::SpotUser(r::user::SpotUserAction::ToggleSpotDusting { opt_out }) => {
+            w::Action::SpotUser(w::user::SpotUserAction::ToggleSpotDusting { opt_out: *opt_out })
+        }
+        A::SubAccountModify(a) => w::Action::SubAccountModify(p::SubAccountModifyAction {
+            sub_account_user: address(&a.sub_account_user),
+            name: a.name.as_ref().map(text),
+        }),
+        A::SubAccountTransfer(a) => w::Action::SubAccountTransfer(p::SubAccountTransferAction {
+            sub_account_user: address(&a.sub_account_user),
+            is_deposit: a.is_deposit,
+            usd: units(&a.usd),
+        }),
+        A::SubAccountSpotTransfer(a) => w::Action::SubAccountSpotTransfer(p::SubAccountSpotTransferAction {
+            sub_account_user: address(&a.sub_account_user),
+            is_deposit: a.is_deposit,
+            token: text(&a.token),
+            amount: text(&a.amount),
+        }),
+        A::VaultDistribute(a) => w::Action::VaultDistribute(p::VaultDistributeAction {
+            vault_address: address(&a.vault_address),
+            usd: units(&a.usd),
+        }),
+        A::VaultModify(a) => w::Action::VaultModify(p::VaultModifyAction {
+            vault_address: address(&a.vault_address),
+            allow_deposits: a.allow_deposits,
+            always_close_on_withdraw: a.always_close_on_withdraw,
+        }),
+        A::VaultTransfer(a) => w::Action::VaultTransfer(p::VaultTransferAction {
+            vault_address: address(&a.vault_address),
+            is_deposit: a.is_deposit,
+            usd: units(&a.usd),
+        }),
+        A::StartFeeTrial(a) => w::Action::StartFeeTrial(p::StartFeeTrialAction {
+            perp_add_base_rate: text(&a.perp_add_base_rate),
+            perp_cross_base_rate: text(&a.perp_cross_base_rate),
+            spot_add_base_rate: text(&a.spot_add_base_rate),
+            spot_cross_base_rate: text(&a.spot_cross_base_rate),
+        }),
+        A::Bole(a) => w::Action::Bole(p::BoleAction {
+            operation: match a.operation {
+                r::types::BoleOperation::Borrow => w::types::BoleOperation::Borrow,
+                r::types::BoleOperation::Supply => w::types::BoleOperation::Supply,
+                r::types::BoleOperation::Repay => w::types::BoleOperation::Repay,
+                r::types::BoleOperation::Withdraw => w::types::BoleOperation::Withdraw,
+            },
+            token: nonce(&a.token),
+            amount: a.amount.as_ref().map(text),
+        }),
+        A::AgentSetAbstraction(a) => {
+            w::Action::AgentSetAbstraction(p::AgentSetAbstractionAction { abstraction: abstraction(&a.abstraction) })
+        }
+        A::UserOutcome(a) => w::Action::UserOutcome(user_outcome(a)),
+        A::GossipPriorityBid(a) => w::Action::GossipPriorityBid(p::GossipPriorityBidAction {
+            slot_id: units(&a.slot_id),
+            ip: text(&a.ip),
+            max_gas: a.max_gas.as_ref().map(nonce),
+        }),
+        A::AgentSendAsset(a) => w::Action::AgentSendAsset(p::AgentSendAssetAction {
+            destination: text(&a.destination),
+            source_dex: text(&a.source_dex),
+            destination_dex: text(&a.destination_dex),
+            token: text(&a.token),
+            amount: w::types::Amount(a.amount.0.clone()),
+            from_sub_account: text(&a.from_sub_account),
+            nonce: nonce(&a.nonce),
+        }),
+        A::Hip3LiquidatorTransfer(a) => w::Action::Hip3LiquidatorTransfer(p::Hip3LiquidatorTransferAction {
+            dex: text(&a.dex),
+            ntl: units(&a.ntl),
+            is_deposit: a.is_deposit,
+        }),
+        A::AuthorizeAqav2Role(a) => w::Action::AuthorizeAqav2Role(w::deploy::AuthorizeAqav2RoleAction {
+            token: w::types::Index(a.token.0.0 as u64),
+            role: match a.role {
+                r::deploy::Aqav2Role::Technical => w::deploy::Aqav2Role::Technical,
+                r::deploy::Aqav2Role::Treasury => w::deploy::Aqav2Role::Treasury,
+            },
+        }),
+        A::TrailingStopOrder(a) => w::Action::TrailingStopOrder(p::TrailingStopOrderAction {
+            asset: asset(&a.asset),
+            is_buy: a.is_buy,
+            sz: text(&a.sz),
+            reduce_only: a.reduce_only,
+            retracement: match &a.retracement {
+                r::types::RetracementWire::Pct(pct) => w::types::RetracementWire::Pct(text(pct)),
+                r::types::RetracementWire::Px(px) => w::types::RetracementWire::Px(w::types::Text(px.0.0.clone())),
+            },
+            activation_px: a.activation_px.as_ref().map(text),
+        }),
+        A::CDeposit2(a) => w::Action::CDeposit2(p::CDepositAction2 { wei: units(&a.wei) }),
+        _ => return None,
+    })
+}
+
+fn units(u: &r::types::Units) -> w::types::Units {
+    w::types::Units(u.0)
+}
+
+fn nonce(n: &r::types::Nonce) -> w::types::Nonce {
+    w::types::Nonce(n.0)
+}
+
+fn abstraction(a: &r::types::Abstraction) -> w::types::Abstraction {
+    use r::types::Abstraction as R;
+    use w::types::Abstraction as W;
+    match a {
+        R::E => W::E,
+        R::I => W::I,
+        R::Z => W::Z,
+        R::UnifiedAccount => W::UnifiedAccount,
+        R::PortfolioMargin => W::PortfolioMargin,
+    }
+}
+
+fn user_outcome(a: &r::user::UserOutcomeAction) -> w::user::UserOutcomeAction {
+    use r::user::UserOutcomeAction as R;
+    use w::unvalidated::Unvalidated as U;
+    use w::user::UserOutcomeAction as W;
+    let outcome = |o: &r::types::Unvalidated<r::user::Outcome>| U(w::user::Outcome(o.0.0));
+    let question = |q: &r::types::Unvalidated<r::user::Question>| U(w::user::Question(q.0.0));
+    let amount = |d: &r::types::Unvalidated<r::types::DecimalString>| U(w::types::DecimalString(d.0.0.clone()));
+    match a {
+        R::SplitOutcome { outcome: o, amount: d } => W::SplitOutcome { outcome: outcome(o), amount: amount(d) },
+        R::MergeOutcome { outcome: o, amount: d } => {
+            W::MergeOutcome { outcome: outcome(o), amount: d.as_ref().map(amount) }
+        }
+        R::MergeQuestion { question: q, amount: d } => {
+            W::MergeQuestion { question: question(q), amount: d.as_ref().map(amount) }
+        }
+        R::NegateOutcome { question: q, outcome: o, amount: d } => {
+            W::NegateOutcome { question: question(q), outcome: outcome(o), amount: amount(d) }
+        }
+    }
+}
+
+fn text(s: &r::types::UnvalidatedString) -> w::types::Text {
+    w::types::Text(s.0.0.clone())
+}
+
+fn asset(a: &r::types::Asset) -> w::types::Asset {
+    w::types::Asset(a.0)
+}
+
+fn cloid(c: &r::types::Cloid) -> w::types::Cloid {
+    w::types::Cloid(c.0.0)
+}
+
+fn address(a: &r::types::Address) -> w::types::Address {
+    w::types::Address(w::types::H160(a.0.0))
+}
+
+fn user(u: &r::vote_global::User) -> w::vote_global::User {
+    w::vote_global::User(address(&u.0))
+}
+
+fn order_id(o: &r::types::OidOrCloid) -> w::types::OrderId {
+    match o {
+        r::types::OidOrCloid::Oid(oid) => w::types::OrderId::Oid(w::types::Oid(oid.0)),
+        r::types::OidOrCloid::Cloid(c) => w::types::OrderId::Cloid(cloid(c)),
+    }
+}
+
+fn modify_wire(m: &r::types::ModifyWire) -> w::types::ModifyWire {
+    w::types::ModifyWire { oid: order_id(&m.oid), order: order(&m.order) }
+}
+
+fn order(o: &r::types::Order) -> w::types::Order {
+    w::types::Order {
+        asset: o.asset,
+        is_buy: o.is_buy,
+        limit_px: o.limit_px,
+        sz: o.sz,
+        reduce_only: o.reduce_only,
+        order_type: match &o.order_type {
+            r::types::OrderTypeWire::Limit { tif: t } => w::types::OrderTypeWire::Limit { tif: tif(*t) },
+            r::types::OrderTypeWire::Trigger(t) => w::types::OrderTypeWire::Trigger(w::types::Trigger {
+                is_market: t.is_market,
+                trigger_px: t.trigger_px,
+                tpsl: match t.tpsl {
+                    r::types::Tpsl::Tp => w::types::Tpsl::Tp,
+                    r::types::Tpsl::Sl => w::types::Tpsl::Sl,
+                },
+            }),
+        },
+        cloid: o.cloid.as_ref().map(cloid),
+    }
+}
+
+fn tif(t: r::types::Tif) -> w::types::Tif {
+    match t {
+        r::types::Tif::Alo => w::types::Tif::Alo,
+        r::types::Tif::Ioc => w::types::Tif::Ioc,
+        r::types::Tif::Gtc => w::types::Tif::Gtc,
+        r::types::Tif::FrontendMarket => w::types::Tif::FrontendMarket,
+        r::types::Tif::LiquidationMarket => w::types::Tif::LiquidationMarket,
+    }
+}
+
+fn grouping(g: &r::types::GroupingSerde) -> w::types::GroupingSerde {
+    match g {
+        r::types::GroupingSerde::Na => w::types::GroupingSerde::Na,
+        r::types::GroupingSerde::NormalTpsl => w::types::GroupingSerde::NormalTpsl,
+        r::types::GroupingSerde::PositionTpsl => w::types::GroupingSerde::PositionTpsl,
+        r::types::GroupingSerde::P(rate) => w::types::GroupingSerde::P(w::types::PriorityRate(rate.0)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use action_wire::eip712::ChainSelector;
+    use action_wire::rmp_signable;
+
+    const NAMED: &str = include_str!("../../../research/work-items/RE-005-node115-action-named-wire/named.tsv");
+
+    fn hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    fn unhex(text: &str) -> Vec<u8> {
+        (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap()).collect()
+    }
+
+    /// The target's body as JSON, keys in their MessagePack order. Byte
+    /// strings become 0x-prefixed hex text.
+    fn json_of(wire: &[u8]) -> String {
+        let mut out = String::new();
+        let rest = value(wire, &mut out);
+        assert!(rest.is_empty(), "trailing bytes");
+        out
+    }
+
+    fn value<'a>(input: &'a [u8], out: &mut String) -> &'a [u8] {
+        let be = |b: &[u8]| b.iter().fold(0u64, |n, &x| n << 8 | u64::from(x));
+        let (head, rest) = input.split_first().unwrap();
+        let text = |len: usize, rest: &'a [u8], out: &mut String| {
+            out.push_str(&serde_json::to_string(std::str::from_utf8(&rest[..len]).unwrap()).unwrap());
+            &rest[len..]
+        };
+        let items = |n: usize, map: bool, mut rest: &'a [u8], out: &mut String| {
+            out.push(if map { '{' } else { '[' });
+            for i in 0..n {
+                if i > 0 {
+                    out.push(',');
+                }
+                rest = value(rest, out);
+                if map {
+                    out.push(':');
+                    rest = value(rest, out);
+                }
+            }
+            out.push(if map { '}' } else { ']' });
+            rest
+        };
+        match *head {
+            b @ 0x00..=0x7f => {
+                out.push_str(&b.to_string());
+                rest
+            }
+            b @ 0x80..=0x8f => items(usize::from(b & 0x0f), true, rest, out),
+            b @ 0x90..=0x9f => items(usize::from(b & 0x0f), false, rest, out),
+            b @ 0xa0..=0xbf => text(usize::from(b & 0x1f), rest, out),
+            0xc0 => {
+                out.push_str("null");
+                rest
+            }
+            0xc2 | 0xc3 => {
+                out.push_str(if *head == 0xc3 { "true" } else { "false" });
+                rest
+            }
+            0xc4 => {
+                let len = usize::from(rest[0]);
+                out.push_str(&format!("\"0x{}\"", hex(&rest[1..1 + len])));
+                &rest[1 + len..]
+            }
+            b @ 0xcc..=0xcf => {
+                let len = 1 << (b - 0xcc);
+                out.push_str(&be(&rest[..len]).to_string());
+                &rest[len..]
+            }
+            b @ 0xd0..=0xd3 => {
+                let len = 1 << (b - 0xd0);
+                let shift = 64 - 8 * len as u32;
+                out.push_str(&(((be(&rest[..len]) << shift) as i64) >> shift).to_string());
+                &rest[len..]
+            }
+            0xd9 => text(usize::from(rest[0]), &rest[1..], out),
+            0xda => text(be(&rest[..2]) as usize, &rest[2..], out),
+            0xdc => items(be(&rest[..2]) as usize, false, &rest[2..], out),
+            0xde => items(be(&rest[..2]) as usize, true, &rest[2..], out),
+            b @ 0xe0..=0xff => {
+                out.push_str(&(b as i8).to_string());
+                rest
+            }
+            b => panic!("marker {b:#x}"),
+        }
+    }
+
+    fn read(json: &str) -> r::Action {
+        serde_json::from_str(json).unwrap_or_else(|e| panic!("{json}: {e}"))
+    }
+
+    /// Rows whose zero-filled probe the reader refuses: a zero leverage is
+    /// not a `NonZeroU32`. They are checked with a one-field change below.
+    const REFUSED_PROBES: [usize; 1] = [39];
+
+    #[test]
+    fn covered_bodies_and_digests_equal_the_target_rows() {
+        let mut rows = 0;
+        for line in NAMED.lines().skip(1) {
+            let cols: Vec<&str> = line.split('\t').collect();
+            let index: usize = cols[0].parse().unwrap();
+            let wire = unhex(cols[4]);
+            let json = json_of(&wire);
+            if !COVERED.contains(&index) {
+                // Every other L1 payload stays unsigned, whatever its probe.
+                if let Ok(action) = serde_json::from_str::<r::Action>(&json) {
+                    assert_eq!(encode(&action), None, "index {index}");
+                }
+                continue;
+            }
+            if REFUSED_PROBES.contains(&index) {
+                assert!(serde_json::from_str::<r::Action>(&json).is_err(), "{json}");
+                continue;
+            }
+            assert_eq!(crate::send_signed::action_index(&json), Some(index), "{json}");
+            let body = encode(&read(&json)).unwrap();
+            assert_eq!(hex(&body), cols[4], "index {index}: {json}");
+            let (chain, vault, expiry) = match cols[2] {
+                "0" => (ChainSelector::Local, None, None),
+                "3" => (ChainSelector::Mainnet, Some([3u8; 20]), Some(123)),
+                case => panic!("case {case}"),
+            };
+            let digest = rmp_signable::signing_digest(chain, &body, 0x0123456789abcdef, vault, expiry);
+            assert_eq!(hex(&digest), cols[5], "index {index} case {}", cols[2]);
+            rows += 1;
+        }
+        // 36 covered indices with a readable probe, cases 0 and 3 each.
+        assert_eq!(rows, 72);
+    }
+
+    #[test]
+    fn a_nonzero_leverage_keeps_the_target_layout() {
+        let line = NAMED.lines().find(|l| l.starts_with("39\t0x")).unwrap();
+        let wire = unhex(line.split('\t').nth(4).unwrap());
+        // The probe ends with `leverage: 0` (`a8 "leverage" 00`).
+        assert_eq!(&wire[wire.len() - 10..], b"\xa8leverage\x00");
+        let json = json_of(&wire).replace("\"leverage\":0", "\"leverage\":7");
+        let body = encode(&read(&json)).unwrap();
+        let mut expected = wire.clone();
+        *expected.last_mut().unwrap() = 7;
+        assert_eq!(body, expected);
+    }
+
+    /// The probes fill every bool with `false`, so a swap of two bool
+    /// fields would still match them. Setting one at a time to `true` must
+    /// change only its own `c2` byte of the target row to `c3`.
+    #[test]
+    fn each_bool_of_a_covered_row_is_its_own_field() {
+        let mut flips = 0;
+        for line in NAMED.lines().skip(1) {
+            let cols: Vec<&str> = line.split('\t').collect();
+            let index: usize = cols[0].parse().unwrap();
+            if cols[2] != "0" || !COVERED.contains(&index) || REFUSED_PROBES.contains(&index) {
+                continue;
+            }
+            let wire = unhex(cols[4]);
+            let json = json_of(&wire);
+            for (at, _) in json.match_indices(":false") {
+                let flipped = format!("{}:true{}", &json[..at], &json[at + 6..]);
+                let body = encode(&read(&flipped)).unwrap();
+                assert_eq!(body.len(), wire.len(), "{flipped}");
+                let diffs: Vec<usize> = (0..wire.len()).filter(|&i| body[i] != wire[i]).collect();
+                assert_eq!(diffs.len(), 1, "{flipped}");
+                assert_eq!((wire[diffs[0]], body[diffs[0]]), (0xc2, 0xc3), "{flipped}");
+                flips += 1;
+            }
+        }
+        assert_eq!(flips, FALSE_FIELDS);
+    }
+
+    /// `false` fields in the case-0 probes of the covered indices.
+    const FALSE_FIELDS: usize = 18;
+
+    #[test]
+    fn user_json_takes_the_target_field_order_and_forms() {
+        // Keys in another order, long aliases, decimal strings and an
+        // omitted `f` give the same body as the target's short form.
+        let long = r#"{"type":"order","grouping":"na","orders":[{"orderType":{"limit":{"tif":"Gtc"}},"reduceOnly":false,"sz":"1.5","limitPx":"20.10","isBuy":true,"asset":3}]}"#;
+        let short = r#"{"type":"order","orders":[{"a":3,"b":true,"p":"20.1","s":"1.5","r":false,"t":{"limit":{"tif":"Gtc"}}}],"grouping":"na"}"#;
+        let body = encode(&read(long)).unwrap();
+        assert_eq!(body, encode(&read(short)).unwrap());
+        assert_eq!(json_of(&body), short);
+        let cancel = encode(&read(r#"{"type":"cancel","cancels":[{"asset":1,"oid":2}],"f":false}"#)).unwrap();
+        assert_eq!(json_of(&cancel), r#"{"type":"cancel","cancels":[{"a":1,"o":2}]}"#);
+        let forced = encode(&read(r#"{"type":"cancel","cancels":[],"f":true}"#)).unwrap();
+        assert_eq!(json_of(&forced), r#"{"type":"cancel","cancels":[],"f":true}"#);
+        let scheduled = encode(&read(r#"{"type":"scheduleCancel","time":1700000000000}"#)).unwrap();
+        assert_eq!(json_of(&scheduled), r#"{"type":"scheduleCancel","time":1700000000000}"#);
+    }
+
+    #[test]
+    fn uncovered_payloads_stay_unsigned() {
+        for json in [
+            r#"{"type":"noop"}"#,
+            r#"{"type":"evmRawTx","data":"0x00"}"#,
+            r#"{"type":"SystemSpotSendAction","destination":"0x0000000000000000000000000000000000000000","token":0,"wei":0}"#,
+        ] {
+            if let Ok(action) = serde_json::from_str::<r::Action>(json) {
+                assert_eq!(encode(&action), None, "{json}");
+            }
+        }
+    }
+}

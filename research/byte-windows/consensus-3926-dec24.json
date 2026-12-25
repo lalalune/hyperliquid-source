@@ -33,33 +33,27 @@
     "research/work-items/RE-008-node115-c3926-epoch-signers/records.json": "3322ce7f61d07b98f898af9e2f3bcba34a1b0502a73aa0f6386d6b032b7b77e4",
     "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex": "d3c41d7045c8e6d28b3d9549b5860498a81472cd03e93b807419c1680dfe28da",
     "research/work-items/RE-008-node115-c3926-execution-snapshot/records.json": "357c1da82d2c49924577808f55deb8a930aa2b79413c12d4dbb7714aae5b6eac",
-    "research/work-items/RE-008-node115-c3926-execution-snapshot/rebuilt.hex": "3dd4e3814daa809a1cdc365b56c7ed338ede4e09104d982e6db187544f0023ec"
+    "research/work-items/RE-008-node115-c3926-execution-snapshot/rebuilt.hex": "3dd4e3814daa809a1cdc365b56c7ed338ede4e09104d982e6db187544f0023ec",
+    "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json": "9ef0c4c61b1df9b5ca87e7a0643e5d9d4a788e4f8bda886c241f117af93b5b84",
+    "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/rebuilt.hex": "320ab65a404752d777c5ed648d9afc7c007fae2e4b7ebaa86f77fe35ed577cb6"
   },
   "schema_version": 1,
   "windows": [
     {
-      "boundary_basis": "Whole #115 .text FDE and three callers versus complete rustc 1.95.0 ThinLTO CGU16 STT_FUNC (same extent)",
+      "boundary_basis": "Exact #115 .text FDE; 10 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
       "component": "consensus",
       "end": 48369903,
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "id": "node115-consensus-ancestor-walk-2e20b00",
       "label": "Consensus pending ancestor walk and transaction set (0x2e20b00)",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          153,
-          "relocations"
-        ]
-      },
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 86887,
+        "offset": 118105,
         "length": 1519,
-        "body_sha256": "d43ee724024bd8bd1e8d0ade76276be1fd96a80562a4d7d68597b167c007692e"
+        "body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 48368384,
       "target": "node115",
       "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83",
@@ -67,351 +61,126 @@
         "boundary_basis": "Whole #115 .text FDE and three callers versus complete rustc 1.95.0 ThinLTO CGU16 STT_FUNC (same extent)",
         "component": "consensus",
         "end": 48369903,
-        "evidence": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "id": "node115-consensus-ancestor-walk-2e20b00",
         "label": "Consensus pending ancestor walk and transaction set (0x2e20b00)",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
-            "walk_relocations"
+            "records",
+            153,
+            "relocations"
           ]
         },
         "source": {
-          "body_sha256": "61bbf79dbd45b054ff8d2f1a4a90cf86bf1df01e1bc75c2ae2f71e3fef42c448",
-          "encoding": "hex",
-          "offset": 0,
-          "path": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex"
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 86887,
+          "length": 1519,
+          "body_sha256": "d43ee724024bd8bd1e8d0ade76276be1fd96a80562a4d7d68597b167c007692e"
         },
         "source_kind": "first-party clean-room rebuild",
         "start": 48368384,
         "target": "node115",
-        "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83"
+        "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83",
+        "prior_candidate": {
+          "boundary_basis": "Whole #115 .text FDE and three callers versus complete rustc 1.95.0 ThinLTO CGU16 STT_FUNC (same extent)",
+          "component": "consensus",
+          "end": 48369903,
+          "evidence": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+          "id": "node115-consensus-ancestor-walk-2e20b00",
+          "label": "Consensus pending ancestor walk and transaction set (0x2e20b00)",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json",
+            "pointer": [
+              "walk_relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "61bbf79dbd45b054ff8d2f1a4a90cf86bf1df01e1bc75c2ae2f71e3fef42c448",
+            "encoding": "hex",
+            "offset": 0,
+            "path": "research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 48368384,
+          "target": "node115",
+          "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83"
+        }
       }
     },
     {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "boundary_basis": "Exact #115 .text FDE; 26 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
       "component": "consensus",
       "end": 44005248,
-      "evidence": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "id": "node115-c3926-connection-admission-29f7280",
       "label": "Consensus admission: count and start a consensus connection (0x29f7280)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
       "source": {
-        "body_sha256": "fcc29e8e3153100448009929a361df04512973ac9adb3e1d6e2335109fa75c7b",
-        "encoding": "hex",
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex"
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 55161,
+        "length": 1280,
+        "body_sha256": "2447c7305d6e627220d4aa9659970aaca7f23d2d8bfc8505e523f238cedabf7b"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 44003968,
       "target": "node115",
-      "target_body_sha256": "2447c7305d6e627220d4aa9659970aaca7f23d2d8bfc8505e523f238cedabf7b"
+      "target_body_sha256": "2447c7305d6e627220d4aa9659970aaca7f23d2d8bfc8505e523f238cedabf7b",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "component": "consensus",
+        "end": 44005248,
+        "evidence": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+        "id": "node115-c3926-connection-admission-29f7280",
+        "label": "Consensus admission: count and start a consensus connection (0x29f7280)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "fcc29e8e3153100448009929a361df04512973ac9adb3e1d6e2335109fa75c7b",
+          "encoding": "hex",
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 44003968,
+        "target": "node115",
+        "target_body_sha256": "2447c7305d6e627220d4aa9659970aaca7f23d2d8bfc8505e523f238cedabf7b"
+      }
     },
     {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "boundary_basis": "Exact #115 .text FDE; 22 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
       "component": "consensus",
       "end": 44006414,
-      "evidence": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "id": "node115-c3926-connection-admission-29f7780",
       "label": "Consensus admission: count and start an external transaction connection (0x29f7780)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
       "source": {
-        "body_sha256": "fc1fb98d7fb7a1b457124814dceddaf7df2ae52e7490b64decce7c2d5740e7e7",
-        "encoding": "hex",
-        "offset": 1280,
-        "path": "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex"
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 56441,
+        "length": 1166,
+        "body_sha256": "9da763749d74d681321441f4e33eee99990852aaacfa1370fd1e9972033d02cb"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 44005248,
       "target": "node115",
-      "target_body_sha256": "9da763749d74d681321441f4e33eee99990852aaacfa1370fd1e9972033d02cb"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-      "component": "consensus",
-      "end": 45064511,
-      "evidence": "research/work-items/RE-008-node115-c3926-connection-task/records.json",
-      "id": "node115-c3926-connection-task-2af9c10",
-      "label": "Consensus server: poll the task of an external transaction connection (0x2af9c10)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-connection-task/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "788562cb3fe25b0325e587709a85f512b12443a98fc91f4959975eb4caa3b147",
-        "encoding": "hex",
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-connection-task/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 45063184,
-      "target": "node115",
-      "target_body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-      "component": "consensus",
-      "end": 83558337,
-      "evidence": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
-      "id": "node115-c3926-rpc-store-task-4faf9c0",
-      "label": "Consensus RPC store: poll the update task (0x4faf9c0)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "02b4a8d48f012f44787aed3bab69be5e5597bd81aa05d335f6306d69ca245d02",
-        "encoding": "hex",
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 83556800,
-      "target": "node115",
-      "target_body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-      "component": "consensus",
-      "end": 45053934,
-      "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher/records.json",
-      "id": "node115-c3926-execution-publisher-2af7150",
-      "label": "Consensus execution state: publish the update (0x2af7150)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-execution-publisher/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "d4c3fa7da98955d8437a3da3a1dfd33d63d238f6325ecc44b6fabb0f57336bc3",
-        "encoding": "hex",
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 45052240,
-      "target": "node115",
-      "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-      "component": "consensus",
-      "end": 44368671,
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "id": "node115-c3926-home-validator-read-2a4fc50",
-      "label": "Consensus server: read the home validator index (0x2a4fc50)",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          56,
-          "relocations"
-        ]
-      },
-      "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 47868,
-        "length": 1743,
-        "body_sha256": "ce69a7465b72a348151150b08d853ea58ffdb306d44787dcd5a92d54fd05ffa8"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 44366928,
-      "target": "node115",
-      "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346",
+      "target_body_sha256": "9da763749d74d681321441f4e33eee99990852aaacfa1370fd1e9972033d02cb",
       "prior_candidate": {
         "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
         "component": "consensus",
-        "end": 44368671,
-        "evidence": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
-        "id": "node115-c3926-home-validator-read-2a4fc50",
-        "label": "Consensus server: read the home validator index (0x2a4fc50)",
+        "end": 44006414,
+        "evidence": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+        "id": "node115-c3926-connection-admission-29f7780",
+        "label": "Consensus admission: count and start an external transaction connection (0x29f7780)",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
-          "pointer": [
-            "records",
-            0,
-            "relocations"
-          ]
-        },
-        "source": {
-          "body_sha256": "02c1ae58d50d24d102cc235332f2f2da321c572ed3d6a77b85afaaea3de40dd2",
-          "encoding": "hex",
-          "offset": 0,
-          "path": "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex"
-        },
-        "source_kind": "first-party clean-room rebuild",
-        "start": 44366928,
-        "target": "node115",
-        "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346"
-      }
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-      "component": "consensus",
-      "end": 48341272,
-      "evidence": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
-      "id": "node115-c3926-round-advance-2e19920",
-      "label": "Consensus: advance the HotStuff round (0x2e19920)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "de867782f0f316b9646e2a79a83afad3dbfe461d7587a765037d676db233fd3a",
-        "encoding": "hex",
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 48339232,
-      "target": "node115",
-      "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-      "component": "consensus",
-      "end": 48306939,
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "id": "node115-c3926-timeout-quorum-2e112f0",
-      "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          150,
-          "relocations"
-        ]
-      },
-      "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 82963,
-        "length": 2059,
-        "body_sha256": "68cce30b1f8c87c50013c7c0e41588869a00a3b62951f7ba6e154d549058b6f7"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 48304880,
-      "target": "node115",
-      "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b",
-      "prior_candidate": {
-        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
-        "component": "consensus",
-        "end": 48306939,
-        "evidence": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
-        "id": "node115-c3926-timeout-quorum-2e112f0",
-        "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
-        "relocations": {
-          "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
-          "pointer": [
-            "records",
-            0,
-            "relocations"
-          ]
-        },
-        "source": {
-          "body_sha256": "5243fd4a597b632e2e8d72f006309d4db513d150e29d10b5812b50ef7efb8745",
-          "encoding": "hex",
-          "offset": 0,
-          "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex"
-        },
-        "source_kind": "first-party clean-room rebuild",
-        "start": 48304880,
-        "target": "node115",
-        "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
-      }
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 94896715,
-      "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
-      "id": "node115-c3926-outbound-worker-5a7f6f0",
-      "label": "Consensus: outbound worker poll (0x5a7f6f0)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "cbc6fce9ade8fc17993e18d77dd167ccea9b4c73b9e4eea217540c6e81bbfa26",
-        "encoding": "hex",
-        "length": 2907,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 94893808,
-      "target": "node115",
-      "target_body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 94738419,
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "id": "node115-c3926-outbound-worker-drop-5a59630",
-      "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          309,
-          "relocations"
-        ]
-      },
-      "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 196159,
-        "length": 451,
-        "body_sha256": "b71b1661f71c5ebdb1c9572f3edbc36e1ea1397f9b1238c205d027a6444c15d7"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 94737968,
-      "target": "node115",
-      "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad",
-      "prior_candidate": {
-        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-        "component": "consensus",
-        "end": 94738419,
-        "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
-        "id": "node115-c3926-outbound-worker-drop-5a59630",
-        "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
-        "relocations": {
-          "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+          "path": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
           "pointer": [
             "records",
             1,
@@ -419,53 +188,44 @@
           ]
         },
         "source": {
-          "body_sha256": "6515c3d7254657a691c9ca9bd230e76fb3510b4556597ad02824dc006ff545d0",
+          "body_sha256": "fc1fb98d7fb7a1b457124814dceddaf7df2ae52e7490b64decce7c2d5740e7e7",
           "encoding": "hex",
-          "length": 451,
-          "offset": 2907,
-          "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+          "offset": 1280,
+          "path": "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex"
         },
         "source_kind": "first-party clean-room rebuild",
-        "start": 94737968,
+        "start": 44005248,
         "target": "node115",
-        "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad"
+        "target_body_sha256": "9da763749d74d681321441f4e33eee99990852aaacfa1370fd1e9972033d02cb"
       }
     },
     {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "boundary_basis": "Exact #115 .text FDE; 44 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
       "component": "consensus",
-      "end": 94892949,
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "id": "node115-c3926-peer-supervisor-5a7e540",
-      "label": "Consensus: peer supervisor poll (0x5a7e540)",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          315,
-          "relocations"
-        ]
-      },
+      "end": 45064511,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-connection-task-2af9c10",
+      "label": "Consensus server: poll the task of an external transaction connection (0x2af9c10)",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 199495,
-        "length": 3669,
-        "body_sha256": "b17f46be90039e46c94b2c96ba11fd1caa72a6cca06f4a34ced51214e792744f"
+        "offset": 80366,
+        "length": 1327,
+        "body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 94889280,
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 45063184,
       "target": "node115",
-      "target_body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352",
+      "target_body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e",
       "prior_candidate": {
-        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
         "component": "consensus",
-        "end": 94892949,
-        "evidence": "research/work-items/RE-008-node115-c3926-peer-supervisor/records.json",
-        "id": "node115-c3926-peer-supervisor-5a7e540",
-        "label": "Consensus: peer supervisor poll (0x5a7e540)",
+        "end": 45064511,
+        "evidence": "research/work-items/RE-008-node115-c3926-connection-task/records.json",
+        "id": "node115-c3926-connection-task-2af9c10",
+        "label": "Consensus server: poll the task of an external transaction connection (0x2af9c10)",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-c3926-peer-supervisor/records.json",
+          "path": "research/work-items/RE-008-node115-c3926-connection-task/records.json",
           "pointer": [
             "records",
             0,
@@ -473,16 +233,486 @@
           ]
         },
         "source": {
-          "body_sha256": "16040736612698a68bcaec5dad0771bd7f8e89323423edb950bc96c7ce737fcf",
+          "body_sha256": "788562cb3fe25b0325e587709a85f512b12443a98fc91f4959975eb4caa3b147",
           "encoding": "hex",
-          "length": 3669,
           "offset": 0,
-          "path": "research/work-items/RE-008-node115-c3926-peer-supervisor/rebuilt.hex"
+          "path": "research/work-items/RE-008-node115-c3926-connection-task/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 45063184,
+        "target": "node115",
+        "target_body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 56 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 83558337,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-rpc-store-task-4faf9c0",
+      "label": "Consensus RPC store: poll the update task (0x4faf9c0)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 218616,
+        "length": 1537,
+        "body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 83556800,
+      "target": "node115",
+      "target_body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "component": "consensus",
+        "end": 83558337,
+        "evidence": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
+        "id": "node115-c3926-rpc-store-task-4faf9c0",
+        "label": "Consensus RPC store: poll the update task (0x4faf9c0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "02b4a8d48f012f44787aed3bab69be5e5597bd81aa05d335f6306d69ca245d02",
+          "encoding": "hex",
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 83556800,
+        "target": "node115",
+        "target_body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 37 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 45053934,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-execution-publisher-2af7150",
+      "label": "Consensus execution state: publish the update (0x2af7150)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 78672,
+        "length": 1694,
+        "body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 45052240,
+      "target": "node115",
+      "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "component": "consensus",
+        "end": 45053934,
+        "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher/records.json",
+        "id": "node115-c3926-execution-publisher-2af7150",
+        "label": "Consensus execution state: publish the update (0x2af7150)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-execution-publisher/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "d4c3fa7da98955d8437a3da3a1dfd33d63d238f6325ecc44b6fabb0f57336bc3",
+          "encoding": "hex",
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 45052240,
+        "target": "node115",
+        "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 48 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 44368671,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-home-validator-read-2a4fc50",
+      "label": "Consensus server: read the home validator index (0x2a4fc50)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 57607,
+        "length": 1743,
+        "body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 44366928,
+      "target": "node115",
+      "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "component": "consensus",
+        "end": 44368671,
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "id": "node115-c3926-home-validator-read-2a4fc50",
+        "label": "Consensus server: read the home validator index (0x2a4fc50)",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            56,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 47868,
+          "length": 1743,
+          "body_sha256": "ce69a7465b72a348151150b08d853ea58ffdb306d44787dcd5a92d54fd05ffa8"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 44366928,
+        "target": "node115",
+        "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346",
+        "prior_candidate": {
+          "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+          "component": "consensus",
+          "end": 44368671,
+          "evidence": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+          "id": "node115-c3926-home-validator-read-2a4fc50",
+          "label": "Consensus server: read the home validator index (0x2a4fc50)",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "02c1ae58d50d24d102cc235332f2f2da321c572ed3d6a77b85afaaea3de40dd2",
+            "encoding": "hex",
+            "offset": 0,
+            "path": "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 44366928,
+          "target": "node115",
+          "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346"
+        }
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 32 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 48341272,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-round-advance-2e19920",
+      "label": "Consensus: advance the HotStuff round (0x2e19920)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 113505,
+        "length": 2040,
+        "body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 48339232,
+      "target": "node115",
+      "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "component": "consensus",
+        "end": 48341272,
+        "evidence": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
+        "id": "node115-c3926-round-advance-2e19920",
+        "label": "Consensus: advance the HotStuff round (0x2e19920)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "de867782f0f316b9646e2a79a83afad3dbfe461d7587a765037d676db233fd3a",
+          "encoding": "hex",
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 48339232,
+        "target": "node115",
+        "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 19 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 48306939,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-timeout-quorum-2e112f0",
+      "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 109569,
+        "length": 2059,
+        "body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 48304880,
+      "target": "node115",
+      "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+        "component": "consensus",
+        "end": 48306939,
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "id": "node115-c3926-timeout-quorum-2e112f0",
+        "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            150,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 82963,
+          "length": 2059,
+          "body_sha256": "68cce30b1f8c87c50013c7c0e41588869a00a3b62951f7ba6e154d549058b6f7"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 48304880,
+        "target": "node115",
+        "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b",
+        "prior_candidate": {
+          "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+          "component": "consensus",
+          "end": 48306939,
+          "evidence": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+          "id": "node115-c3926-timeout-quorum-2e112f0",
+          "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "5243fd4a597b632e2e8d72f006309d4db513d150e29d10b5812b50ef7efb8745",
+            "encoding": "hex",
+            "offset": 0,
+            "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 48304880,
+          "target": "node115",
+          "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
+        }
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 94 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 94896715,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-outbound-worker-5a7f6f0",
+      "label": "Consensus: outbound worker poll (0x5a7f6f0)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 321396,
+        "length": 2907,
+        "body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 94893808,
+      "target": "node115",
+      "target_body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 94896715,
+        "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+        "id": "node115-c3926-outbound-worker-5a7f6f0",
+        "label": "Consensus: outbound worker poll (0x5a7f6f0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "cbc6fce9ade8fc17993e18d77dd167ccea9b4c73b9e4eea217540c6e81bbfa26",
+          "encoding": "hex",
+          "length": 2907,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 94893808,
+        "target": "node115",
+        "target_body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 21 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 94738419,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-outbound-worker-drop-5a59630",
+      "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 296106,
+        "length": 451,
+        "body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 94737968,
+      "target": "node115",
+      "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 94738419,
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "id": "node115-c3926-outbound-worker-drop-5a59630",
+        "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            309,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 196159,
+          "length": 451,
+          "body_sha256": "b71b1661f71c5ebdb1c9572f3edbc36e1ea1397f9b1238c205d027a6444c15d7"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 94737968,
+        "target": "node115",
+        "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad",
+        "prior_candidate": {
+          "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+          "component": "consensus",
+          "end": 94738419,
+          "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+          "id": "node115-c3926-outbound-worker-drop-5a59630",
+          "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "6515c3d7254657a691c9ca9bd230e76fb3510b4556597ad02824dc006ff545d0",
+            "encoding": "hex",
+            "length": 451,
+            "offset": 2907,
+            "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 94737968,
+          "target": "node115",
+          "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad"
+        }
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 72 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 94892949,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-peer-supervisor-5a7e540",
+      "label": "Consensus: peer supervisor poll (0x5a7e540)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 316887,
+        "length": 3669,
+        "body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 94889280,
+      "target": "node115",
+      "target_body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 94892949,
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "id": "node115-c3926-peer-supervisor-5a7e540",
+        "label": "Consensus: peer supervisor poll (0x5a7e540)",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            315,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 199495,
+          "length": 3669,
+          "body_sha256": "b17f46be90039e46c94b2c96ba11fd1caa72a6cca06f4a34ced51214e792744f"
         },
         "source_kind": "first-party clean-room rebuild",
         "start": 94889280,
         "target": "node115",
-        "target_body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352"
+        "target_body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352",
+        "prior_candidate": {
+          "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+          "component": "consensus",
+          "end": 94892949,
+          "evidence": "research/work-items/RE-008-node115-c3926-peer-supervisor/records.json",
+          "id": "node115-c3926-peer-supervisor-5a7e540",
+          "label": "Consensus: peer supervisor poll (0x5a7e540)",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-c3926-peer-supervisor/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "16040736612698a68bcaec5dad0771bd7f8e89323423edb950bc96c7ce737fcf",
+            "encoding": "hex",
+            "length": 3669,
+            "offset": 0,
+            "path": "research/work-items/RE-008-node115-c3926-peer-supervisor/rebuilt.hex"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 94889280,
+          "target": "node115",
+          "target_body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352"
+        }
       }
     },
     {
@@ -513,28 +743,20 @@
       "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db"
     },
     {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "boundary_basis": "Exact #115 .text FDE; 46 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
       "component": "consensus",
       "end": 48269125,
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "id": "node115-c3926-try-vote-2e07a00",
       "label": "Consensus: vote on a proposal (0x2e07a00)",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          148,
-          "relocations"
-        ]
-      },
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 79166,
+        "offset": 104669,
         "length": 3397,
-        "body_sha256": "dc6bd5bf6ff79cc07c69b4992a1a8d88de59c985d415ffe9b59feaf1ef3d719c"
+        "body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 48265728,
       "target": "node115",
       "target_body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0",
@@ -542,11 +764,84 @@
         "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
         "component": "consensus",
         "end": 48269125,
-        "evidence": "research/work-items/RE-008-node115-c3926-try-vote/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "id": "node115-c3926-try-vote-2e07a00",
         "label": "Consensus: vote on a proposal (0x2e07a00)",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-c3926-try-vote/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            148,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 79166,
+          "length": 3397,
+          "body_sha256": "dc6bd5bf6ff79cc07c69b4992a1a8d88de59c985d415ffe9b59feaf1ef3d719c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 48265728,
+        "target": "node115",
+        "target_body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0",
+        "prior_candidate": {
+          "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+          "component": "consensus",
+          "end": 48269125,
+          "evidence": "research/work-items/RE-008-node115-c3926-try-vote/records.json",
+          "id": "node115-c3926-try-vote-2e07a00",
+          "label": "Consensus: vote on a proposal (0x2e07a00)",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-c3926-try-vote/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "b5a32c38856d91e33506fc529b172fddd209208aa09d7755dcd22d9d411de60a",
+            "encoding": "hex",
+            "length": 3397,
+            "offset": 0,
+            "path": "research/work-items/RE-008-node115-c3926-try-vote/rebuilt.hex"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 48265728,
+          "target": "node115",
+          "target_body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0"
+        }
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 83 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 94884736,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-external-tx-workers-5a7c7d0",
+      "label": "Consensus: start of the external-transaction workers (0x5a7c7d0)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 312240,
+        "length": 2992,
+        "body_sha256": "c749500280c83e8594cc4cfa1faae539d0823b84be6c3604a7032c61e620a360"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 94881744,
+      "target": "node115",
+      "target_body_sha256": "c749500280c83e8594cc4cfa1faae539d0823b84be6c3604a7032c61e620a360",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 94884736,
+        "evidence": "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json",
+        "id": "node115-c3926-external-tx-workers-5a7c7d0",
+        "label": "Consensus: start of the external-transaction workers (0x5a7c7d0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json",
           "pointer": [
             "records",
             0,
@@ -554,27 +849,303 @@
           ]
         },
         "source": {
-          "body_sha256": "b5a32c38856d91e33506fc529b172fddd209208aa09d7755dcd22d9d411de60a",
+          "body_sha256": "4d3dbc8173ff6281a82ff0db6b9ac8b9f3c440af75b5deeefb979d148d54533f",
           "encoding": "hex",
-          "length": 3397,
+          "length": 2992,
           "offset": 0,
-          "path": "research/work-items/RE-008-node115-c3926-try-vote/rebuilt.hex"
+          "path": "research/work-items/RE-008-node115-c3926-external-tx-workers/rebuilt.hex"
         },
         "source_kind": "first-party clean-room rebuild",
-        "start": 48265728,
+        "start": 94881744,
         "target": "node115",
-        "target_body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0"
+        "target_body_sha256": "c749500280c83e8594cc4cfa1faae539d0823b84be6c3604a7032c61e620a360"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 83 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 38505087,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-config-constructor-24b7920",
+      "label": "Consensus: configuration constructor (0x24b7920)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 38401,
+        "length": 4447,
+        "body_sha256": "89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 38500640,
+      "target": "node115",
+      "target_body_sha256": "89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 38505087,
+        "evidence": "research/work-items/RE-008-node115-c3926-config-constructor/records.json",
+        "id": "node115-c3926-config-constructor-24b7920",
+        "label": "Consensus: configuration constructor (0x24b7920)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-config-constructor/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "42c1e6c6e7536bae46d7a201323655ab98ce8cd28c4202546f7a8f9e12215cd8",
+          "encoding": "hex",
+          "length": 4447,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-config-constructor/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 38500640,
+        "target": "node115",
+        "target_body_sha256": "89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 35 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 82608100,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-json-shorten-4ec7b10",
+      "label": "Consensus: shortening of a logged JSON value (0x4ec7b10)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 198666,
+        "length": 1236,
+        "body_sha256": "80c34f610189ad7c18bb0fc80e36c11353c7f0cd7a28f8b42a787defa7602ccc"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 82606864,
+      "target": "node115",
+      "target_body_sha256": "80c34f610189ad7c18bb0fc80e36c11353c7f0cd7a28f8b42a787defa7602ccc",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 82608100,
+        "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+        "id": "node115-c3926-json-shorten-4ec7b10",
+        "label": "Consensus: shortening of a logged JSON value (0x4ec7b10)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "268ae256363f9449659fb1ffdbd37264ad786bd6191ff08b6921228d2d135e5c",
+          "encoding": "hex",
+          "length": 1236,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 82606864,
+        "target": "node115",
+        "target_body_sha256": "80c34f610189ad7c18bb0fc80e36c11353c7f0cd7a28f8b42a787defa7602ccc"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 11 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 88332964,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-json-object-loop-543d7a0",
+      "label": "Consensus: loop that rebuilds a logged JSON object (0x543d7a0)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 239724,
+        "length": 772,
+        "body_sha256": "803db9dc0e7f0222a034c21e95467317399d5348138b0ca366555c6c367491bd"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 88332192,
+      "target": "node115",
+      "target_body_sha256": "803db9dc0e7f0222a034c21e95467317399d5348138b0ca366555c6c367491bd",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 88332964,
+        "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+        "id": "node115-c3926-json-object-loop-543d7a0",
+        "label": "Consensus: loop that rebuilds a logged JSON object (0x543d7a0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "c2c577a1f9ea9b371026a5be8447e2949503ab5a59940615b70457c812a7cac5",
+          "encoding": "hex",
+          "length": 772,
+          "offset": 1236,
+          "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 88332192,
+        "target": "node115",
+        "target_body_sha256": "803db9dc0e7f0222a034c21e95467317399d5348138b0ca366555c6c367491bd"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 11 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 93724733,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-json-array-5961e40",
+      "label": "Consensus: logged JSON array shortened in place (0x5961e40)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 275373,
+        "length": 509,
+        "body_sha256": "5960e8c481702f86e115f41871104c397b852820d491973fa0d6f097a913db11"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 93724224,
+      "target": "node115",
+      "target_body_sha256": "5960e8c481702f86e115f41871104c397b852820d491973fa0d6f097a913db11",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 93724733,
+        "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+        "id": "node115-c3926-json-array-5961e40",
+        "label": "Consensus: logged JSON array shortened in place (0x5961e40)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "40e26d1cc0056db0c13e4a09a58f08d6c7aa7784dc56f5c5d5b24c542c6a6cea",
+          "encoding": "hex",
+          "length": 509,
+          "offset": 2008,
+          "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 93724224,
+        "target": "node115",
+        "target_body_sha256": "5960e8c481702f86e115f41871104c397b852820d491973fa0d6f097a913db11"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 8 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 81787746,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-epoch-signers-4dff980",
+      "label": "Consensus: weights and signers of one epoch for the execution state (0x4dff980)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 189447,
+        "length": 482,
+        "body_sha256": "2b2be4ce18f751c37bbb8cf77d58070fb30c6d3be357787ee0a0d082530b02dc"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 81787264,
+      "target": "node115",
+      "target_body_sha256": "2b2be4ce18f751c37bbb8cf77d58070fb30c6d3be357787ee0a0d082530b02dc",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 81787746,
+        "evidence": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
+        "id": "node115-c3926-epoch-signers-4dff980",
+        "label": "Consensus: weights and signers of one epoch for the execution state (0x4dff980)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "d769285957828ccd832bb4f7279f1483ac52a9ca7e84c1895412bdef7d752ee9",
+          "encoding": "hex",
+          "length": 482,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 81787264,
+        "target": "node115",
+        "target_body_sha256": "2b2be4ce18f751c37bbb8cf77d58070fb30c6d3be357787ee0a0d082530b02dc"
+      }
+    },
+    {
+      "boundary_basis": "Exact #115 .text FDE; 29 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "component": "consensus",
+      "end": 45052236,
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "id": "node115-c3926-execution-snapshot-2af6580",
+      "label": "Snapshot of the execution state (0x2af6580)",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 75652,
+        "length": 3020,
+        "body_sha256": "438ec0820bae14a6139b4c8d1f66fee8e50e20e418ad86151ad8ec8bb70e8ef1"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "start": 45049216,
+      "target": "node115",
+      "target_body_sha256": "438ec0820bae14a6139b4c8d1f66fee8e50e20e418ad86151ad8ec8bb70e8ef1",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 45052236,
+        "evidence": "research/work-items/RE-008-node115-c3926-execution-snapshot/records.json",
+        "id": "node115-c3926-execution-snapshot-2af6580",
+        "label": "Snapshot of the execution state (0x2af6580)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-execution-snapshot/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "4711dbf41a34855ce57e986243c088943707c734b3805790c0770f9436d94cd5",
+          "encoding": "hex",
+          "length": 3020,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-execution-snapshot/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 45049216,
+        "target": "node115",
+        "target_body_sha256": "438ec0820bae14a6139b4c8d1f66fee8e50e20e418ad86151ad8ec8bb70e8ef1"
       }
     },
     {
       "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
       "component": "consensus",
-      "end": 94884736,
-      "evidence": "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json",
-      "id": "node115-c3926-external-tx-workers-5a7c7d0",
-      "label": "Consensus: start of the external-transaction workers (0x5a7c7d0)",
+      "end": 81787257,
+      "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
+      "id": "node115-c3926-execution-publisher-snapshot-4dfe6d0",
+      "label": "Execution state publisher with its snapshot inlined (0x4dfe6d0)",
       "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json",
+        "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
         "pointer": [
           "records",
           0,
@@ -582,178 +1153,16 @@
         ]
       },
       "source": {
-        "body_sha256": "4d3dbc8173ff6281a82ff0db6b9ac8b9f3c440af75b5deeefb979d148d54533f",
+        "body_sha256": "cdcce50c129a3037b9b29f058d2132c73b77bdaf9e0fad848250b47ae775a642",
         "encoding": "hex",
-        "length": 2992,
+        "length": 4777,
         "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-external-tx-workers/rebuilt.hex"
+        "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/rebuilt.hex"
       },
       "source_kind": "first-party clean-room rebuild",
-      "start": 94881744,
+      "start": 81782480,
       "target": "node115",
-      "target_body_sha256": "c749500280c83e8594cc4cfa1faae539d0823b84be6c3604a7032c61e620a360"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 38505087,
-      "evidence": "research/work-items/RE-008-node115-c3926-config-constructor/records.json",
-      "id": "node115-c3926-config-constructor-24b7920",
-      "label": "Consensus: configuration constructor (0x24b7920)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-config-constructor/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "42c1e6c6e7536bae46d7a201323655ab98ce8cd28c4202546f7a8f9e12215cd8",
-        "encoding": "hex",
-        "length": 4447,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-config-constructor/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 38500640,
-      "target": "node115",
-      "target_body_sha256": "89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 82608100,
-      "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
-      "id": "node115-c3926-json-shorten-4ec7b10",
-      "label": "Consensus: shortening of a logged JSON value (0x4ec7b10)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "268ae256363f9449659fb1ffdbd37264ad786bd6191ff08b6921228d2d135e5c",
-        "encoding": "hex",
-        "length": 1236,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 82606864,
-      "target": "node115",
-      "target_body_sha256": "80c34f610189ad7c18bb0fc80e36c11353c7f0cd7a28f8b42a787defa7602ccc"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 88332964,
-      "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
-      "id": "node115-c3926-json-object-loop-543d7a0",
-      "label": "Consensus: loop that rebuilds a logged JSON object (0x543d7a0)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "c2c577a1f9ea9b371026a5be8447e2949503ab5a59940615b70457c812a7cac5",
-        "encoding": "hex",
-        "length": 772,
-        "offset": 1236,
-        "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 88332192,
-      "target": "node115",
-      "target_body_sha256": "803db9dc0e7f0222a034c21e95467317399d5348138b0ca366555c6c367491bd"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 93724733,
-      "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
-      "id": "node115-c3926-json-array-5961e40",
-      "label": "Consensus: logged JSON array shortened in place (0x5961e40)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "40e26d1cc0056db0c13e4a09a58f08d6c7aa7784dc56f5c5d5b24c542c6a6cea",
-        "encoding": "hex",
-        "length": 509,
-        "offset": 2008,
-        "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 93724224,
-      "target": "node115",
-      "target_body_sha256": "5960e8c481702f86e115f41871104c397b852820d491973fa0d6f097a913db11"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 81787746,
-      "evidence": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
-      "id": "node115-c3926-epoch-signers-4dff980",
-      "label": "Consensus: weights and signers of one epoch for the execution state (0x4dff980)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "d769285957828ccd832bb4f7279f1483ac52a9ca7e84c1895412bdef7d752ee9",
-        "encoding": "hex",
-        "length": 482,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 81787264,
-      "target": "node115",
-      "target_body_sha256": "2b2be4ce18f751c37bbb8cf77d58070fb30c6d3be357787ee0a0d082530b02dc"
-    },
-    {
-      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
-      "component": "consensus",
-      "end": 45052236,
-      "evidence": "research/work-items/RE-008-node115-c3926-execution-snapshot/records.json",
-      "id": "node115-c3926-execution-snapshot-2af6580",
-      "label": "Snapshot of the execution state (0x2af6580)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-execution-snapshot/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "source": {
-        "body_sha256": "4711dbf41a34855ce57e986243c088943707c734b3805790c0770f9436d94cd5",
-        "encoding": "hex",
-        "length": 3020,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-execution-snapshot/rebuilt.hex"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "start": 45049216,
-      "target": "node115",
-      "target_body_sha256": "438ec0820bae14a6139b4c8d1f66fee8e50e20e418ad86151ad8ec8bb70e8ef1"
+      "target_body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7"
     }
   ]
 }

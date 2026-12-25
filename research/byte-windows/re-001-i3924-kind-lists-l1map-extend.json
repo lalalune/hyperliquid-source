@@ -1,59 +1,97 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3924-kind-lists-l1map-extend-2cf9c20",
-   "component": "action-dispatch",
-   "target": "node115",
-   "start": 47160352,
-   "end": 47160954,
-   "label": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x2cf9c20) [stand-in type names]",
-   "target_body_sha256": "ada9a149ba304a995d7ba3c4c13baa9d4bee3dc435f95363ea1a428cd890ca43",
-   "source": {
-    "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 602,
-    "body_sha256": "961f13d1766bf009110901d44135eca10a571fa638cee81042cfe0115f5adb30"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program, every relocation field bound (callee bodies not proven here; see README)",
-   "evidence": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3924-kind-lists-l1map-extend-4d52900",
-   "component": "action-dispatch",
-   "target": "node115",
-   "start": 81078528,
-   "end": 81079130,
-   "label": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x4d52900) [stand-in type names]",
-   "target_body_sha256": "06e7eb1e80b91ade3438f61117d0653f7e12745839e3d470ba34a4d97d72b05c",
-   "source": {
-    "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/bodies.bin",
-    "encoding": "binary",
-    "offset": 602,
-    "length": 602,
-    "body_sha256": "961f13d1766bf009110901d44135eca10a571fa638cee81042cfe0115f5adb30"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program, every relocation field bound (callee bodies not proven here; see README)",
-   "evidence": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3924-kind-lists-l1map-extend-2cf9c20",
+      "component": "action-dispatch",
+      "target": "node115",
+      "start": 47160352,
+      "end": 47160954,
+      "label": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x2cf9c20) [stand-in type names]",
+      "target_body_sha256": "ada9a149ba304a995d7ba3c4c13baa9d4bee3dc435f95363ea1a428cd890ca43",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 686289,
+        "length": 602,
+        "body_sha256": "ada9a149ba304a995d7ba3c4c13baa9d4bee3dc435f95363ea1a428cd890ca43"
+      },
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
+      "boundary_basis": "Complete #115 FDE, equal unwind program, every relocation field bound (callee bodies not proven here; see README)",
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-kind-lists-l1map-extend-2cf9c20",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 47160352,
+        "end": 47160954,
+        "label": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x2cf9c20) [stand-in type names]",
+        "target_body_sha256": "ada9a149ba304a995d7ba3c4c13baa9d4bee3dc435f95363ea1a428cd890ca43",
+        "source": {
+          "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 602,
+          "body_sha256": "961f13d1766bf009110901d44135eca10a571fa638cee81042cfe0115f5adb30"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program, every relocation field bound (callee bodies not proven here; see README)",
+        "evidence": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3924-kind-lists-l1map-extend-4d52900",
+      "component": "action-dispatch",
+      "target": "node115",
+      "start": 81078528,
+      "end": 81079130,
+      "label": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x4d52900) [stand-in type names]",
+      "target_body_sha256": "06e7eb1e80b91ade3438f61117d0653f7e12745839e3d470ba34a4d97d72b05c",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 686891,
+        "length": 602,
+        "body_sha256": "06e7eb1e80b91ade3438f61117d0653f7e12745839e3d470ba34a4d97d72b05c"
+      },
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
+      "boundary_basis": "Complete #115 FDE, equal unwind program, every relocation field bound (callee bodies not proven here; see README)",
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-kind-lists-l1map-extend-4d52900",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 81078528,
+        "end": 81079130,
+        "label": "L1Map<Key16, NonZeroU64>::extend over the per-kind list FlatMap ([Kind;3] zip three Vec<(u64, NonZeroU64)>, Key::B(kind, a) -> b) (0x4d52900) [stand-in type names]",
+        "target_body_sha256": "06e7eb1e80b91ade3438f61117d0653f7e12745839e3d470ba34a4d97d72b05c",
+        "source": {
+          "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/bodies.bin",
+          "encoding": "binary",
+          "offset": 602,
+          "length": 602,
+          "body_sha256": "961f13d1766bf009110901d44135eca10a571fa638cee81042cfe0115f5adb30"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program, every relocation field bound (callee bodies not proven here; see README)",
+        "evidence": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3924-kind-lists-l1map-extend/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

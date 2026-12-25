@@ -315,6 +315,19 @@ class Machine:
         if 0xb8 <= b <= 0xbf:
             self.setr(b - 0xb8 | (rex & 1) << 3, size, self.imm(size, False))
             return
+        if 0xb0 <= b <= 0xb7:
+            # MOV r8, imm8: only the addressed byte changes and no flag
+            # moves.  Without any REX, B4-B7 name AH/CH/DH/BH (bits
+            # 8-15 of rax/rcx/rdx/rbx); with a REX they name the low
+            # bytes spl/bpl/sil/dil, and REX.B extends to r8b-r15b.
+            v = self.imm(1, False)
+            reg = b - 0xb0
+            if not rex and reg >= 4:
+                i = reg - 4
+                self.r[i] = (self.r[i] & ~0xff00 & M64) | (v << 8)
+            else:
+                self.setr(reg | (rex & 1) << 3, 1, v)
+            return
         if b == 0x3c:
             self.arith('cmp', self.getr(0, 1), self.imm(1, False), 1)
             return

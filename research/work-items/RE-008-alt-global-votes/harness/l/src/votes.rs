@@ -41,8 +41,8 @@ type Un<T> = Unvalidated<T>;
 #[derive(De)] #[serde(deny_unknown_fields)] pub struct EvmEscrowLimits { pub n: Un<u64>, pub m: Un<std::num::NonZeroU64> }
 
 #[derive(De)] #[serde(deny_unknown_fields)] pub enum SetUsdcEvmContract {
-    #[serde(rename = "d")] Disable, #[serde(rename = "b")] Block, #[serde(rename = "l")] Link { a: Address }, #[serde(rename = "L")] Linked(bool),
-    #[serde(rename = "i")] Initial(UnvalidatedMap<User, u64>), #[serde(rename = "o")] Open(bool),
+    #[serde(rename = "l")] Link { a: Address }, #[serde(rename = "L")] Linked(bool), #[serde(rename = "i")] Initial(UnvalidatedMap<User, u64>),
+    #[serde(rename = "d")] Disable, #[serde(rename = "b")] Block, #[serde(rename = "o")] Open(bool),
 }
 #[derive(De)] #[serde(deny_unknown_fields)] pub enum GossipPriorityGasAuctionChange { #[serde(rename = "D")] Disable, #[serde(rename = "E")] EnableAndRestart { n: Un<u64>, p: GasAuctionChangeParams } }
 #[derive(De)] #[serde(deny_unknown_fields)] pub enum SetGossipPriority { G(GossipPriorityGasAuctionChange), #[serde(rename = "P")] Params { g: Un<u64> } }

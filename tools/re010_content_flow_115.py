@@ -412,11 +412,11 @@ def decode(img, va):
             if op2 == 0xb6:
                 low8(rm)
         elif op2 in (0x10, 0x28) and not rep and opsz is None:
-            reg, rm = modrm()  # movups / movaps load (alignment is not modelled)
-            ins.op, ins.a, ins.b = 'xload', reg, rm
+            reg, rm = modrm()  # movups load / movaps load (movaps faults unaligned)
+            ins.op, ins.a, ins.b = ('xload_a' if op2 == 0x28 else 'xload'), reg, rm
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
             reg, rm = modrm()  # movups / movaps store
-            ins.op, ins.a, ins.b = 'xstore', rm, reg
+            ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
         elif 0xc8 <= op2 <= 0xcf:
             ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
         elif op2 == 0x0b:
@@ -974,11 +974,15 @@ class Machine:
             return ret
         elif op in ('call', 'callr'):
             return self.call(ins, nxt)
-        elif op == 'xload':
+        elif op in ('xload', 'xload_a'):
+            if op == 'xload_a' and ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault('misaligned movaps load at %#x' % self.addr(ins.b, nxt))
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
-        elif op == 'xstore':
+        elif op in ('xstore', 'xstore_a'):
             if ins.a[0] != 'm':
                 raise Fault('register-to-register xmm move not modelled')
+            if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
+                raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Stop('ud2')

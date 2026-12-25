@@ -8,24 +8,43 @@
       "start": 48054192,
       "end": 48055056,
       "target_body_sha256": "1f48543895cb519e6c64f5c59b199b85491dc1043899b326f1149501af1f3cb2",
-      "evidence": "research/work-items/RE-008-i3926-consensus-unjail-cooldown-2dd3fb0/records.json",
-      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-unjail-cooldown-2dd3fb0/bodies.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 95237,
         "length": 864,
-        "body_sha256": "e3777590d221e86b8db8f476445b312848cc9e972463b3715ce4b63a38d52286"
+        "body_sha256": "1f48543895cb519e6c64f5c59b199b85491dc1043899b326f1149501af1f3cb2"
       },
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-unjail-cooldown-2dd3fb0/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "label": "consensus-unjail-cooldown 0x2dd3fb0"
+      "label": "consensus-unjail-cooldown 0x2dd3fb0",
+      "boundary_basis": "Exact #115 .text FDE; 10 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "prior_candidate": {
+        "id": "node115-fp-i3926-consensus-unjail-cooldown-2dd3fb0",
+        "component": "consensus",
+        "target": "node115",
+        "start": 48054192,
+        "end": 48055056,
+        "target_body_sha256": "1f48543895cb519e6c64f5c59b199b85491dc1043899b326f1149501af1f3cb2",
+        "evidence": "research/work-items/RE-008-i3926-consensus-unjail-cooldown-2dd3fb0/records.json",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-consensus-unjail-cooldown-2dd3fb0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 864,
+          "body_sha256": "e3777590d221e86b8db8f476445b312848cc9e972463b3715ce4b63a38d52286"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-consensus-unjail-cooldown-2dd3fb0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "label": "consensus-unjail-cooldown 0x2dd3fb0"
+      }
     }
   ]
 }

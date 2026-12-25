@@ -62,7 +62,10 @@ class PeriodicAbciStatePathTests(unittest.TestCase):
         self.assertEqual(hits[0]["target_body_sha256"], self.rec["function"]["node_sha256"])
         self.assertEqual(hits[0]["component"], "abci")
         # Wave 2 placed only the resolved fields and retained the original compiler evidence.
+        wave = "research/work-items/RE-009-i3923-abci-relocations-wave2-115"
         active = hits[0]
+        while active.get("evidence") != wave + "/comparison.json" and "prior_candidate" in active:
+            active = active["prior_candidate"]
         self.assertEqual(active["target"], "node115")
         prior = active["prior_candidate"]
         for key in ("id", "start", "end", "target_body_sha256", "component", "target"):

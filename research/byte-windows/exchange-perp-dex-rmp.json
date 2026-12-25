@@ -1,86 +1,143 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-exchange-perp-dex-rmp-4200e90",
-   "component": "exchange",
-   "target": "node115",
-   "start": 69209744,
-   "end": 69210190,
-   "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink (0x4200e90)",
-   "source_kind": "first-party clean-room rebuild",
-   "target_body_sha256": "dfd0d03bb6da37e08432f507c64eb37b8fa4e400a429f586caafd9aefa89e152",
-   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
-   "evidence": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
-   "source": {
-    "path": "research/work-items/RE-007-i3916-perp-dex-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 446,
-    "body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-exchange-perp-dex-rmp-2895f10",
-   "component": "exchange",
-   "target": "node115",
-   "start": 42557200,
-   "end": 42557646,
-   "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90) (0x2895f10)",
-   "source_kind": "first-party clean-room rebuild",
-   "target_body_sha256": "3b67a11b95b9d6fe08d0ce9ab7ee3ceda22331d23546fbe1f45e98ccfe1d8b9a",
-   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
-   "evidence": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
-   "source": {
-    "path": "research/work-items/RE-007-i3916-perp-dex-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 446,
-    "length": 446,
-    "body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-exchange-perp-dex-rmp-535ef10",
-   "component": "exchange",
-   "target": "node115",
-   "start": 87420688,
-   "end": 87421134,
-   "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90) (0x535ef10)",
-   "source_kind": "first-party clean-room rebuild",
-   "target_body_sha256": "95913b977093f949e3b541a47dfe83d29331de5974d821353270b4f695ce5bd7",
-   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
-   "evidence": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
-   "source": {
-    "path": "research/work-items/RE-007-i3916-perp-dex-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 892,
-    "length": 446,
-    "body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-exchange-perp-dex-rmp-4200e90",
+      "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink (0x4200e90)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 69209744,
+      "end": 69210190,
+      "target_body_sha256": "dfd0d03bb6da37e08432f507c64eb37b8fa4e400a429f586caafd9aefa89e152",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1501975,
+        "length": 446,
+        "body_sha256": "dfd0d03bb6da37e08432f507c64eb37b8fa4e400a429f586caafd9aefa89e152"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-perp-dex-rmp-4200e90",
+        "component": "exchange",
+        "target": "node115",
+        "start": 69209744,
+        "end": 69210190,
+        "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink (0x4200e90)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "dfd0d03bb6da37e08432f507c64eb37b8fa4e400a429f586caafd9aefa89e152",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+        "evidence": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-perp-dex-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 446,
+          "body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-exchange-perp-dex-rmp-2895f10",
+      "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90) (0x2895f10)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 42557200,
+      "end": 42557646,
+      "target_body_sha256": "3b67a11b95b9d6fe08d0ce9ab7ee3ceda22331d23546fbe1f45e98ccfe1d8b9a",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 726378,
+        "length": 446,
+        "body_sha256": "3b67a11b95b9d6fe08d0ce9ab7ee3ceda22331d23546fbe1f45e98ccfe1d8b9a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-perp-dex-rmp-2895f10",
+        "component": "exchange",
+        "target": "node115",
+        "start": 42557200,
+        "end": 42557646,
+        "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90) (0x2895f10)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "3b67a11b95b9d6fe08d0ce9ab7ee3ceda22331d23546fbe1f45e98ccfe1d8b9a",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+        "evidence": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-perp-dex-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 446,
+          "length": 446,
+          "body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-exchange-perp-dex-rmp-535ef10",
+      "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90) (0x535ef10)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 87420688,
+      "end": 87421134,
+      "target_body_sha256": "95913b977093f949e3b541a47dfe83d29331de5974d821353270b4f695ce5bd7",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1966397,
+        "length": 446,
+        "body_sha256": "95913b977093f949e3b541a47dfe83d29331de5974d821353270b4f695ce5bd7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-perp-dex-rmp-535ef10",
+        "component": "exchange",
+        "target": "node115",
+        "start": 87420688,
+        "end": 87421134,
+        "label": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90) (0x535ef10)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "95913b977093f949e3b541a47dfe83d29331de5974d821353270b4f695ce5bd7",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+        "evidence": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-perp-dex-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 892,
+          "length": 446,
+          "body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-perp-dex-rmp/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

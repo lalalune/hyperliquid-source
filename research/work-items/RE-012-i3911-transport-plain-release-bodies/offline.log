@@ -1,0 +1,105 @@
+$ python3 -B build.py collect   (empty target folder)
+polls {'0x2b7a290': 4755, '0x477e950': 1766, '0x477f040': 1798, '0x5ab5be0': 4348}
+peer {'0x26a71c0': 365, '0x5a2ff40': 365}
+greeting {'0x2ce1590': 414}
+channels {'0x2cee240': 514, '0x2cee450': 514, '0x2cee660': 514, '0x2cee870': 514, '0x2ceea80': 514, '0x2ceec90': 514, '0x2ceeea0': 514, '0x2cef0b0': 517, '0x2cef2c0': 517, '0x2cef4d0': 517, '0x2cef6e0': 517}
+$ python3 -B build.py again   (empty target folder)
+polls second build equal to the first: {'0x2b7a290': 4755, '0x477e950': 1766, '0x477f040': 1798, '0x5ab5be0': 4348}
+peer second build equal to the first: {'0x26a71c0': 365, '0x5a2ff40': 365}
+greeting second build equal to the first: {'0x2ce1590': 414}
+channels second build equal to the first: {'0x2cee240': 514, '0x2cee450': 514, '0x2cee660': 514, '0x2cee870': 514, '0x2ceea80': 514, '0x2ceec90': 514, '0x2ceeea0': 514, '0x2cef0b0': 517, '0x2cef2c0': 517, '0x2cef4d0': 517, '0x2cef6e0': 517}
+$ python3 -B verify.py --check --self-test
+0x2b7a290 4755 bytes, build polls: 4277/4277 equal outside 118 fields, 47 call sites, basis {'compiled content equal': 22, 'compiled body equal outside its fields': 56, 'read from #115': 35, 'import name': 5}, problems []
+   +0x408 0x64e7798 compiled _ZN4wire11Compression6recordE has 55 bytes, #115 1098
+   +0x677 0x644b050 Location wire/src/lib.rs:68:91 against net_utils/src/tcp/write.rs:15:120
+   +0x684 0x644b050 Location wire/src/lib.rs:68:91 against net_utils/src/tcp/write.rs:15:120
+   +0x6dd 0x644b020 Location wire/src/lib.rs:75:101 against net_utils/src/tcp/write.rs:34:17
+   +0x6ef 0x644b020 Location wire/src/lib.rs:75:101 against net_utils/src/tcp/write.rs:34:17
+   +0x71b 0x6447288 Location lu/src/lib.rs:7:102 against base/src/lu.rs:16:16
+   +0x72d 0x6447288 Location lu/src/lib.rs:7:102 against base/src/lu.rs:16:16
+   +0x752 0x6447140 Location lu/src/lib.rs:15:117 against base/src/lu.rs:33:16
+   +0x764 0x6447140 Location lu/src/lib.rs:15:117 against base/src/lu.rs:33:16
+   +0xa3f 0x6447128 Location lu/src/lib.rs:17:18 against base/src/lu.rs:35:15
+   +0xa45 0x64e0848 compiled _ZN5tokio7runtime9scheduler6Handle7currentE has 228 bytes, #115 228
+   +0xc48 0x64e0510 compiled _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructor has 217 bytes, #115 255
+   +0xd4b 0x5cdfc90 compiled _ZN5tokio2io12poll_evented20PollEvented$LT$E$GT$10poll_write has 443 bytes, #115 443
+   +0xdf8 0x64e1358 compiled _ZN5tokio4time7timeout10poll_delayE has 229 bytes, #115 247
+   +0xe9a 0x2abc7e0 compiled _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio has 210 bytes, #115 136
+   +0x1118 0x6447128 Location lu/src/lib.rs:17:18 against base/src/lu.rs:35:15
+   +0x113b 0x644b038 Location wire/src/lib.rs:93:29 against net_utils/src/tcp/write.rs:54:13
+   +0x114a 0x644b038 Location wire/src/lib.rs:93:29 against net_utils/src/tcp/write.rs:54:13
+   +0x1159 0x644af48 Location wire/src/lib.rs:62:65 against net_utils/src/tcp/tcp_stream.rs:60:82
+   +0x1168 0x644af48 Location wire/src/lib.rs:62:65 against net_utils/src/tcp/tcp_stream.rs:60:82
+   +0x1198 0x2abc7e0 compiled _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio has 210 bytes, #115 136
+0x477e950 1766 bytes, build polls: 1542/1542 equal outside 56 fields, 0 call sites, basis {'compiled body equal outside its fields': 29, 'compiled content equal': 27}, problems []
+0x477f040 1798 bytes, build polls: 1574/1574 equal outside 56 fields, 0 call sites, basis {'compiled body equal outside its fields': 29, 'compiled content equal': 27}, problems []
+0x5ab5be0 4348 bytes, build polls: 3901/3901 equal outside 111 fields, 43 call sites, basis {'compiled content equal': 21, 'compiled body equal outside its fields': 51, 'read from #115': 32, 'import name': 7}, problems []
+   +0x392 0x64e7798 compiled _ZN4wire11Compression6recordE has 55 bytes, #115 1098
+   +0x53d 0x64bb170 Location wire/src/lib.rs:75:101 against net_utils/src/tcp/write.rs:34:17
+   +0x54a 0x64bb170 Location wire/src/lib.rs:75:101 against net_utils/src/tcp/write.rs:34:17
+   +0x55c 0x64b81f0 Location lu/src/lib.rs:7:102 against base/src/lu.rs:16:16
+   +0x573 0x64b81f0 Location lu/src/lib.rs:7:102 against base/src/lu.rs:16:16
+   +0x5cf 0x64b8160 Location lu/src/lib.rs:15:117 against base/src/lu.rs:33:16
+   +0x5e1 0x64b8160 Location lu/src/lib.rs:15:117 against base/src/lu.rs:33:16
+   +0x91b 0x64b8148 Location lu/src/lib.rs:17:18 against base/src/lu.rs:35:15
+   +0x921 0x64e0848 compiled _ZN5tokio7runtime9scheduler6Handle7currentE has 228 bytes, #115 228
+   +0xafe 0x64e0510 compiled _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructor has 217 bytes, #115 255
+   +0xc0d 0x5cdfc90 compiled _ZN5tokio2io12poll_evented20PollEvented$LT$E$GT$10poll_write has 443 bytes, #115 443
+   +0xcbc 0x64e1358 compiled _ZN5tokio4time7timeout10poll_delayE has 229 bytes, #115 247
+   +0xd2e 0x5a52490 compiled _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio has 210 bytes, #115 136
+   +0xf9e 0x64b8148 Location lu/src/lib.rs:17:18 against base/src/lu.rs:35:15
+   +0xfc1 0x64bb188 Location wire/src/lib.rs:93:29 against net_utils/src/tcp/write.rs:54:13
+   +0xfd0 0x64bb188 Location wire/src/lib.rs:93:29 against net_utils/src/tcp/write.rs:54:13
+   +0xfdf 0x64bb098 Location wire/src/lib.rs:62:65 against net_utils/src/tcp/tcp_stream.rs:60:82
+   +0xfee 0x64bb098 Location wire/src/lib.rs:62:65 against net_utils/src/tcp/tcp_stream.rs:60:82
+   +0x100c 0x5a52490 compiled _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio has 210 bytes, #115 136
+0x26a71c0 365 bytes, build peer: 333/333 equal outside 8 fields, 0 call sites, basis {'compiled content equal': 1, 'compiled body equal outside its fields': 6, 'read from #115': 1}, problems []
+   +0x91 0x25bd380 compiled _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Se has 648 bytes, #115 382
+0x5a2ff40 365 bytes, build peer: 333/333 equal outside 8 fields, 0 call sites, basis {'compiled content equal': 1, 'compiled body equal outside its fields': 6, 'read from #115': 1}, problems []
+   +0x91 0x50a2ad0 compiled _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Se has 648 bytes, #115 382
+0x2ce1590 414 bytes, build greeting: 390/390 equal outside 6 fields, 0 call sites, basis {'read from #115': 2, 'compiled content equal': 4}, problems []
+   +0x60 0x2cd79c0 compiled _ZN37_$LT$u32$u20$as$u20$codec..Decode$GT$6decodeE has 236 bytes, #115 243
+   +0xd3 0x2cd79c0 compiled _ZN37_$LT$u32$u20$as$u20$codec..Decode$GT$6decodeE has 236 bytes, #115 243
+0x2cee240 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1ce 0x2c82360 compiled _ZN4core3ptr97drop_in_place$LT$tokio..sync..mpsc..unbounded. has 78 bytes, #115 80
+   +0x1d8 0x2cac3f0 compiled _ZN4core3ptr95drop_in_place$LT$tokio..sync..mpsc..unbounded. has 618 bytes, #115 213
+   +0x1f0 0x2c8dca0 compiled _ZN4core3ptr150drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 261 bytes, #115 227
+0x2cee450 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 5, 'import name': 2, 'compiled body equal outside its fields': 6}, problems []
+   +0x1ce 0x2ca3c80 compiled _ZN4core3ptr79drop_in_place$LT$tokio..sync..mpsc..unbounded. has 78 bytes, #115 80
+   +0x1d8 0x2ca3730 compiled _ZN4core3ptr77drop_in_place$LT$tokio..sync..mpsc..unbounded. has 618 bytes, #115 80
+0x2cee660 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1ce 0x2c89370 compiled _ZN4core3ptr101drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1d8 0x2c87bf0 compiled _ZN4core3ptr99drop_in_place$LT$tokio..sync..mpsc..unbounded. has 618 bytes, #115 213
+   +0x1f0 0x2c90380 compiled _ZN4core3ptr154drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 211 bytes, #115 199
+0x2cee870 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1ce 0x2c82c20 compiled _ZN4core3ptr100drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1d8 0x2c823b0 compiled _ZN4core3ptr98drop_in_place$LT$tokio..sync..mpsc..unbounded. has 618 bytes, #115 213
+   +0x1f0 0x2c8e400 compiled _ZN4core3ptr153drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 189 bytes, #115 196
+0x2ceea80 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 5, 'import name': 2, 'compiled body equal outside its fields': 6}, problems []
+   +0x1ce 0x2c8aa60 compiled _ZN4core3ptr100drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1d8 0x2c8a600 compiled _ZN4core3ptr98drop_in_place$LT$tokio..sync..mpsc..unbounded. has 618 bytes, #115 80
+0x2ceec90 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1ce 0x2c83580 compiled _ZN4core3ptr101drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1d8 0x2c82750 compiled _ZN4core3ptr99drop_in_place$LT$tokio..sync..mpsc..unbounded. has 618 bytes, #115 213
+   +0x1f0 0x2c8e830 compiled _ZN4core3ptr154drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 211 bytes, #115 199
+0x2ceeea0 514 bytes, build channels: 462/462 equal outside 13 fields, 7 call sites, basis {'read from #115': 5, 'import name': 2, 'compiled body equal outside its fields': 6}, problems []
+   +0x1ce 0x2c85f20 compiled _ZN4core3ptr114drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1d8 0x2c84cb0 compiled _ZN4core3ptr112drop_in_place$LT$tokio..sync..mpsc..unbounded has 618 bytes, #115 80
+0x2cef0b0 517 bytes, build channels: 465/465 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1d1 0x2c89a60 compiled _ZN4core3ptr125drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1db 0x2c88f60 compiled _ZN4core3ptr123drop_in_place$LT$tokio..sync..mpsc..unbounded has 618 bytes, #115 213
+   +0x1f3 0x2c90640 compiled _ZN4core3ptr178drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 244 bytes, #115 246
+0x2cef2c0 517 bytes, build channels: 465/465 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1d1 0x2c8da50 compiled _ZN4core3ptr143drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1db 0x2c8d820 compiled _ZN4core3ptr141drop_in_place$LT$tokio..sync..mpsc..unbounded has 618 bytes, #115 80
+   +0x1f3 0x2c91df0 compiled _ZN4core3ptr196drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 246 bytes, #115 247
+0x2cef4d0 517 bytes, build channels: 465/465 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1d1 0x2c8d170 compiled _ZN4core3ptr203drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1db 0x2c8cdb0 compiled _ZN4core3ptr201drop_in_place$LT$tokio..sync..mpsc..unbounded has 618 bytes, #115 80
+   +0x1f3 0x2c91b60 compiled _ZN4core3ptr256drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 95 bytes, #115 230
+0x2cef6e0 517 bytes, build channels: 465/465 equal outside 13 fields, 7 call sites, basis {'read from #115': 6, 'import name': 2, 'compiled body equal outside its fields': 5}, problems []
+   +0x1d1 0x2c87ba0 compiled _ZN4core3ptr185drop_in_place$LT$tokio..sync..mpsc..unbounded has 78 bytes, #115 80
+   +0x1db 0x2c87830 compiled _ZN4core3ptr183drop_in_place$LT$tokio..sync..mpsc..unbounded has 618 bytes, #115 213
+   +0x1f3 0x2c8fe60 compiled _ZN4core3ptr238drop_in_place$LT$alloc..sync..ArcInner$LT$tok has 95 bytes, #115 196
+18 functions, 19477 bytes equal #115 after placement, 506 fields
+self-test: 776 corrupted inputs rejected

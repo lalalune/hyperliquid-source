@@ -56,14 +56,17 @@ class CheckpointFields(unittest.TestCase):
             key, size, raw, fixed, count = EXPECTED[va]
             self.assertEqual((w['target'], w['component'], w['start'], w['end']),
                              ('node115', 'abci', va, va+size))
-            self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
+            orig = w
+            while orig.get('relocations') is None and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['relocations']['pointer'], ['records', i, 'relocations'])
             self.assertEqual((r['key'], r['end'], len(r['relocations'])), (key, va+size, count))
             n = r['source_offset']
             src = self.blob[n:n+size]
             native = self.read(va, size)
             self.assertEqual(bytes.fromhex(r['target']), native)
-            self.assertEqual(w['source']['offset'], n)
-            self.assertEqual((w['source']['body_sha256'], w['target_body_sha256']), (sha(src), sha(native)))
+            self.assertEqual(orig['source']['offset'], n)
+            self.assertEqual((orig['source']['body_sha256'], w['target_body_sha256']), (sha(src), sha(native)))
             result = compare(src, native, r['relocations'])
             self.assertEqual(result, r['comparison'])
             self.assertTrue(result['relocation_qualified'])

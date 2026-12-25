@@ -633,6 +633,9 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8)
+        if two == 0x2A and rep and not (opsize or repne):
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, 8)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -1587,6 +1590,15 @@ class Machine:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
             value = self.get(row.b, 8)
             self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+        elif op == "cvtsi2ss":
+            if not self.encoding_rex(row) & 8:
+                raise Halt("unmodeled 32-bit integer-to-float conversion")
+            value = self.get(row.b, 8)
+            signed = value - (1 << 64) if value & SIGN[8] else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
+            bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":

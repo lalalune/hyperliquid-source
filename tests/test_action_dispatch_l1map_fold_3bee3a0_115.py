@@ -68,8 +68,11 @@ class ActionDispatchL1MapFold3bee3a0Test(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"]) for w in covering], [(0x3BEE3A0, 0x3BEE48D)])
         window = covering[0]
         self.assertEqual(window["target_body_sha256"], self.doc["target"]["body_sha256"])
-        self.assertEqual(ROOT / window["source"]["path"], PACKET / "body.bin")
-        self.assertEqual(window["source"]["body_sha256"], self.doc["compiled"]["body_sha256"])
+        base = window
+        while "prior_candidate" in base and (ROOT / base["source"]["path"]) != (PACKET / "body.bin"):
+            base = base["prior_candidate"]
+        self.assertEqual(ROOT / base["source"]["path"], PACKET / "body.bin")
+        self.assertEqual(base["source"]["body_sha256"], self.doc["compiled"]["body_sha256"])
 
     def test_manifest_hashes_match(self):
         lines = [

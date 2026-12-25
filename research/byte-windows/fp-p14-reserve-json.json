@@ -10,21 +10,40 @@
       "end": 45867926,
       "target_body_sha256": "acf59eae8e79d7fd09f760f381b89b27eeeefa9a19acd7c5d992997d8613c04d",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "00f752f676751d30eb577db23ea97034711ab3a84aa8440f9a63b0ca172e6e3b"
+        "offset": 753991,
+        "length": 1094,
+        "body_sha256": "acf59eae8e79d7fd09f760f381b89b27eeeefa9a19acd7c5d992997d8613c04d"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-reserve-json-2bbdf50",
+        "label": "Serialize for Reserve (trading-state encoder library of RE-002-node115-trading-state-encoders, Reserve y/v always written) [callee size differs at +0x94, +0x151, +0x19b, +0x1d5, +0x2b6] (0x2bbdf50)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 45866832,
+        "end": 45867926,
+        "target_body_sha256": "acf59eae8e79d7fd09f760f381b89b27eeeefa9a19acd7c5d992997d8613c04d",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "00f752f676751d30eb577db23ea97034711ab3a84aa8440f9a63b0ca172e6e3b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -36,23 +55,15 @@
       "end": 57270470,
       "target_body_sha256": "ddacc042ff87ddf79e54aa7d3035181ce795e1fa2ffaa8b67fec4584aadc061b",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 463204,
+        "offset": 1236866,
         "length": 1094,
-        "body_sha256": "17cf4eca6e2d04397740e4c324d6909a38dd242b1f23ca91d6525d10185a786d"
+        "body_sha256": "ddacc042ff87ddf79e54aa7d3035181ce795e1fa2ffaa8b67fec4584aadc061b"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          97,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-reserve-json-369dc80",
         "label": "Serialize for Reserve (trading-state encoder library of RE-002-node115-trading-state-encoders, Reserve y/v always written) [callee size differs at +0x94, +0x151, +0x19b, +0x1d5] (0x369dc80)",
@@ -61,6 +72,78 @@
         "start": 57269376,
         "end": 57270470,
         "target_body_sha256": "ddacc042ff87ddf79e54aa7d3035181ce795e1fa2ffaa8b67fec4584aadc061b",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 463204,
+          "length": 1094,
+          "body_sha256": "17cf4eca6e2d04397740e4c324d6909a38dd242b1f23ca91d6525d10185a786d"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            97,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-reserve-json-369dc80",
+          "label": "Serialize for Reserve (trading-state encoder library of RE-002-node115-trading-state-encoders, Reserve y/v always written) [callee size differs at +0x94, +0x151, +0x19b, +0x1d5] (0x369dc80)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 57269376,
+          "end": 57270470,
+          "target_body_sha256": "ddacc042ff87ddf79e54aa7d3035181ce795e1fa2ffaa8b67fec4584aadc061b",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "00f752f676751d30eb577db23ea97034711ab3a84aa8440f9a63b0ca172e6e3b"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-p14-reserve-json-5a09eb0",
+      "label": "Serialize for Reserve (trading-state encoder library of RE-002-node115-trading-state-encoders, Reserve y/v always written) [callee size differs at +0x94, +0x151, +0x19b, +0x1d5] (0x5a09eb0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 94412464,
+      "end": 94413558,
+      "target_body_sha256": "4630bca971dd44d5731b4cf2699289dbcb0044e1f107e71dc680fdde68f51b27",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2092678,
+        "length": 1094,
+        "body_sha256": "4630bca971dd44d5731b4cf2699289dbcb0044e1f107e71dc680fdde68f51b27"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-reserve-json-5a09eb0",
+        "label": "Serialize for Reserve (trading-state encoder library of RE-002-node115-trading-state-encoders, Reserve y/v always written) [callee size differs at +0x94, +0x151, +0x19b, +0x1d5] (0x5a09eb0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 94412464,
+        "end": 94413558,
+        "target_body_sha256": "4630bca971dd44d5731b4cf2699289dbcb0044e1f107e71dc680fdde68f51b27",
         "source": {
           "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/bodies.bin",
           "encoding": "binary",
@@ -74,36 +157,10 @@
           "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
           "pointer": [
             "records",
-            1,
+            2,
             "relocations"
           ]
         }
-      }
-    },
-    {
-      "id": "node115-p14-reserve-json-5a09eb0",
-      "label": "Serialize for Reserve (trading-state encoder library of RE-002-node115-trading-state-encoders, Reserve y/v always written) [callee size differs at +0x94, +0x151, +0x19b, +0x1d5] (0x5a09eb0)",
-      "component": "exchange",
-      "target": "node115",
-      "start": 94412464,
-      "end": 94413558,
-      "target_body_sha256": "4630bca971dd44d5731b4cf2699289dbcb0044e1f107e71dc680fdde68f51b27",
-      "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/bodies.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "00f752f676751d30eb577db23ea97034711ab3a84aa8440f9a63b0ca172e6e3b"
-      },
-      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-reserve-json/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
       }
     }
   ]

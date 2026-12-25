@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decide for every candidate function of node #115 whether it belongs to vaults. See README.md.
 
-  inventory.py --write    inventory.tsv, open.tsv, weak.tsv, moves.tsv and summary.json, with owner and compare state read from the registry
+  inventory.py --write    inventory.tsv, open.tsv, weak.tsv, moves.tsv (moves still to make) and summary.json, with owner and compare state read from the registry
   inventory.py --check    decide again from the binary and compare; checks and corruption controls
 
 The rules (R1 to R7) are those of RE-001-node115-ownership-rules. A weak row never changes an owner. The binary is read as data and never run.

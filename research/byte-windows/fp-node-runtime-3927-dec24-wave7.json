@@ -1,60 +1,80 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w7-4847fc0",
-   "label": "derived Deserialize visit_seq of VisorTimeLock (time, 32-byte hash, two bools) over a byte sequence of rmp-serde (0x4847fc0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 75792320,
-   "end": 75793233,
-   "target_body_sha256": "bfbd971f0ce3a2c82c8d25ca2f1d3457802bff37e1ef7b3dfa87bb670190cab1",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 913,
-    "body_sha256": "eb663ba0e93f9a84d9bf554d6e4e1e71af47cd39a986bea493e17cd5c845cadb"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w7-4d9a8d0",
-   "label": "Debug::fmt for &L1Map with 24-byte rows (layout representatives) (0x4d9a8d0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 81373392,
-   "end": 81373720,
-   "target_body_sha256": "b6d99a6e999cb7abc4e01157fe05bd2790efa3359a03d095887e694c718b2137",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/bodies.bin",
-    "encoding": "binary",
-    "offset": 913,
-    "length": 328,
-    "body_sha256": "f653fab3647d9262b7b37c7e6f97208f3671457adef9bad97b8596132aae4545"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   },
-   "dependency": "rust-core"
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w7-4847fc0",
+      "label": "derived Deserialize visit_seq of VisorTimeLock (time, 32-byte hash, two bools) over a byte sequence of rmp-serde (0x4847fc0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 75792320,
+      "end": 75793233,
+      "target_body_sha256": "bfbd971f0ce3a2c82c8d25ca2f1d3457802bff37e1ef7b3dfa87bb670190cab1",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 251166,
+        "length": 913,
+        "body_sha256": "bfbd971f0ce3a2c82c8d25ca2f1d3457802bff37e1ef7b3dfa87bb670190cab1"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w7-4847fc0",
+        "label": "derived Deserialize visit_seq of VisorTimeLock (time, 32-byte hash, two bools) over a byte sequence of rmp-serde (0x4847fc0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 75792320,
+        "end": 75793233,
+        "target_body_sha256": "bfbd971f0ce3a2c82c8d25ca2f1d3457802bff37e1ef7b3dfa87bb670190cab1",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 913,
+          "body_sha256": "eb663ba0e93f9a84d9bf554d6e4e1e71af47cd39a986bea493e17cd5c845cadb"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w7-4d9a8d0",
+      "label": "Debug::fmt for &L1Map with 24-byte rows (layout representatives) (0x4d9a8d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81373392,
+      "end": 81373720,
+      "target_body_sha256": "b6d99a6e999cb7abc4e01157fe05bd2790efa3359a03d095887e694c718b2137",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 913,
+        "length": 328,
+        "body_sha256": "f653fab3647d9262b7b37c7e6f97208f3671457adef9bad97b8596132aae4545"
+      },
+      "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  ]
 }

@@ -1,24 +1,31 @@
 $ python3 research/work-items/RE-001-node115-ownership-rules/check.py --target
 rows 13561, travelling lines 179, answers 1024
-  round 1 agree probable   65
-  round 1 agree strong    147
-  round 1 no    probable   58
+  round 1 agree probable   70
+  round 1 agree strong    142
+  round 1 no    probable   53
   round 1 no    strong    198
+  round 1 open  weak        5
   round 2 agree probable  185
   round 2 agree strong    366
   round 2 no    probable    5
-  scope five  claim        63 functions    234377 B
-  scope five  keep       8074 functions   7792326 B
-  scope five  move       1102 functions   1334432 B
+  round 3 no    probable  156
+  round 3 no    strong     77
+  round 3 no    weak       20
+  round 3 open  weak       83
+  round 3 yes   probable  554
+  round 3 yes   strong    206
+  scope five  claim        53 functions    211142 B
+  scope five  keep       8134 functions   7864676 B
+  scope five  move       1036 functions   1285849 B
   scope five  retag      1028 functions    334041 B
-  scope other claim       140 functions   1049753 B
-  scope other keep        454 functions    683538 B
-  scope other move       1199 functions    280427 B
+  scope other claim       134 functions   1020135 B
+  scope other keep        484 functions    730152 B
+  scope other move       1200 functions    280484 B
   scope other retag         1 functions      2427 B
-  scope other undecided   933 functions   2744346 B
-  scope peer  claim         4 functions    139576 B
-  scope peer  move        563 functions    491490 B
+  scope other undecided   916 functions   2714044 B
+  scope peer  claim         7 functions    144181 B
+  scope peer  move        568 functions    499602 B
 first-party Location records: 1359, lines: 825
-checked: 14585 bodies, 2549 drop glue, 260 own lines, 835 one-key writers
+checked: 15681 bodies, 2630 drop glue, 260 own lines, 842 one-key writers and other library bodies, 266 rows that show the stated text, 262 rows that show the stated array
 errors 0
 exit 0

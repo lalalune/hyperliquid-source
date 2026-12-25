@@ -751,8 +751,9 @@ class Machine:
         elif op == "xadd":
             old, add = self.get(i.a, w, i), self.get(i.b, w, i)
             r = self.alu("add", old, add, w)
-            self.put(i.b, old, w, i)
-            self.put(i.a, r, w, i)
+            self.put(i.a, r, w, i)  # a memory operand uses its address before the register changes
+            if i.a != i.b:
+                self.put(i.b, old, w, i)
         elif op == "movups":
             if i.a[0] == "x":
                 self.xmm[i.a[1]] = self.xmm[i.b[1]] if i.b[0] == "x" else self.mem.u(self.addr(i.b, i), 16)

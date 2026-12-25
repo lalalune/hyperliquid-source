@@ -10,23 +10,16 @@
       "end": 43495047,
       "target_body_sha256": "f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc45368a34a1dc68836",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 34883,
+        "offset": 102571,
         "length": 455,
-        "body_sha256": "64ab8cfbf6e610b6ea84abb98996eedd6bb80cc84bbfd38c877f7d03cb4413b5"
+        "body_sha256": "f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc45368a34a1dc68836"
       },
-      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          35,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3921-user-rows-query-297acc0",
         "label": "subAccounts reader (name check, DEX lookup, user rows collect into Result<Option<Vec<_>>, Error>; layout model)",
@@ -36,22 +29,49 @@
         "end": 43495047,
         "target_body_sha256": "f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc45368a34a1dc68836",
         "source": {
-          "path": "research/work-items/RE-012-i3921-user-rows-query-297acc0/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 34883,
           "length": 455,
-          "body_sha256": "07071bab209ac232af3f4fc85d4b0d86431e46427d7c75af15dcdf4265e4185b"
+          "body_sha256": "64ab8cfbf6e610b6ea84abb98996eedd6bb80cc84bbfd38c877f7d03cb4413b5"
         },
         "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            35,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3921-user-rows-query-297acc0",
+          "label": "subAccounts reader (name check, DEX lookup, user rows collect into Result<Option<Vec<_>>, Error>; layout model)",
+          "component": "info-api",
+          "target": "node115",
+          "start": 43494592,
+          "end": 43495047,
+          "target_body_sha256": "f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc45368a34a1dc68836",
+          "source": {
+            "path": "research/work-items/RE-012-i3921-user-rows-query-297acc0/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 455,
+            "body_sha256": "07071bab209ac232af3f4fc85d4b0d86431e46427d7c75af15dcdf4265e4185b"
+          },
+          "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

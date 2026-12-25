@@ -383,6 +383,20 @@ class Emu:
         elif b == 0x3c:
             self.cmpflags(r[0], self.u8(p), 1)
             p += 1
+        elif 0xb0 <= b <= 0xb7:
+            # MOV r8, imm8: only the addressed byte changes and no flag
+            # moves.  Without any REX, B4-B7 name AH/CH/DH/BH (bits
+            # 8-15 of rax/rcx/rdx/rbx); with a REX they name the low
+            # bytes spl/bpl/sil/dil, and REX.B extends to r8b-r15b.
+            v = self.u8(p)
+            p += 1
+            reg = b - 0xb0
+            if not rex and reg >= 4:
+                i = reg - 4
+                r[i] = (r[i] & ~0xff00 & M64) | (v << 8)
+            else:
+                dst = reg | B
+                r[dst] = (r[dst] & ~0xff & M64) | v
         elif 0xb8 <= b <= 0xbf:
             # REX.W makes this MOVABS r64, imm64: eight immediate bytes, not four.
             n = 8 if rex & 8 else 4

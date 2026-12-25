@@ -6,6 +6,14 @@
 - **Gate status:** Closes **`storage.gates.identity = true` (`4/4` gates complete)** in `research/progress.json`,
   bringing overall Node `#115` progress to **`72 / 92` gates (`3 / 23` complete: `constants`, `serialization`, `storage`)**.
 
+## Change on 2026-12-25: 130 functions instead of 145
+
+15 of the 145 functions belong to other modules (evidence: `RE-009-i3910-disputed-owners`) and are now registered there: seven under
+`foundation`, eight under `abci`. `verify.py` lists them, requires each under its new owner, and runs the pillars on the remaining
+**130 functions, 111,507 B**. All pillars pass, with the same call, GOT, data and dependency-unwind totals. Where the table below and
+the scope note say 145 functions, 115,773 B and 414/423 data references (now 377/386), they describe the closure as first made. The owner of `0x2ddea30`, which stays
+counted, is open.
+
 ## Six-Pillar Closure Summary
 
 | Pillar | Status | Verified Result (`verify.py --self-test`) |

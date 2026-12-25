@@ -10,22 +10,42 @@
       "label": "GossipArtifacts policy snapshot profiled read (CGU 1) (0x2a51460)",
       "target_body_sha256": "6519875d2b3c1628946f003132fc63b6d5029e06c972d26296afe091ac83440c",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch2/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 122717,
         "length": 2214,
-        "body_sha256": "79473bac8ee4bea0bbb7a88e7466e21794bf31565bd4bb8c61461ac2d279a1ec"
+        "body_sha256": "6519875d2b3c1628946f003132fc63b6d5029e06c972d26296afe091ac83440c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 53 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch2-2a51460",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 44373088,
+        "end": 44375302,
+        "label": "GossipArtifacts policy snapshot profiled read (CGU 1) (0x2a51460)",
+        "target_body_sha256": "6519875d2b3c1628946f003132fc63b6d5029e06c972d26296afe091ac83440c",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch2/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2214,
+          "body_sha256": "79473bac8ee4bea0bbb7a88e7466e21794bf31565bd4bb8c61461ac2d279a1ec"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 53 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "GossipArtifacts policy snapshot profiled read (CGU 2) (0x4fc08b0)",
       "target_body_sha256": "b4ec287ba7a3493b25ac58ead8d2cd837f90e9e2310511d77d2b95af37c8a80e",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch2/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2214,
+        "offset": 360297,
         "length": 2214,
-        "body_sha256": "79473bac8ee4bea0bbb7a88e7466e21794bf31565bd4bb8c61461ac2d279a1ec"
+        "body_sha256": "b4ec287ba7a3493b25ac58ead8d2cd837f90e9e2310511d77d2b95af37c8a80e"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 53 bound relocation fields",
-      "evidence": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-runtime-batch2-4fc08b0",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 83626160,
+        "end": 83628374,
+        "label": "GossipArtifacts policy snapshot profiled read (CGU 2) (0x4fc08b0)",
+        "target_body_sha256": "b4ec287ba7a3493b25ac58ead8d2cd837f90e9e2310511d77d2b95af37c8a80e",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch2/bodies.bin",
+          "encoding": "binary",
+          "offset": 2214,
+          "length": 2214,
+          "body_sha256": "79473bac8ee4bea0bbb7a88e7466e21794bf31565bd4bb8c61461ac2d279a1ec"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE matched to rustc 1.95.0 -Csave-temps STT_FUNC body with equal CFI, augmentation, LSDA, and 53 bound relocation fields",
+        "evidence": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-runtime-batch2/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     }
   ]

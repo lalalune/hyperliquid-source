@@ -1153,22 +1153,42 @@
       "end": 88552746,
       "target_body_sha256": "27edf8ffb8d06969c13fd1708942cc84b20d7bf3fba309235830233ab934b79f",
       "source": {
-        "path": "research/work-items/RE-002-node115-integrated-node-windows/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3912,
+        "offset": 450216,
         "length": 810,
-        "body_sha256": "3b305eb39e27d0c2a7b975a82fbb21ecde3798809cb68171a28d81dea6589c96"
+        "body_sha256": "27edf8ffb8d06969c13fd1708942cc84b20d7bf3fba309235830233ab934b79f"
       },
-      "source_kind": "function of the linked src/hl-node executable",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE equals a complete function of the linked hl-node outside its relocation fields; callees, imports and the start of referenced constants correspond",
-      "evidence": "research/work-items/RE-002-node115-integrated-node-windows/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-integrated-node-windows/records.json",
-        "pointer": [
-          "records",
-          29,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-integrated-node-5473200",
+        "label": "gossip config file field visitor visit_bytes (0x5473200)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 88551936,
+        "end": 88552746,
+        "target_body_sha256": "27edf8ffb8d06969c13fd1708942cc84b20d7bf3fba309235830233ab934b79f",
+        "source": {
+          "path": "research/work-items/RE-002-node115-integrated-node-windows/bodies.bin",
+          "encoding": "binary",
+          "offset": 3912,
+          "length": 810,
+          "body_sha256": "3b305eb39e27d0c2a7b975a82fbb21ecde3798809cb68171a28d81dea6589c96"
+        },
+        "source_kind": "function of the linked src/hl-node executable",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals a complete function of the linked hl-node outside its relocation fields; callees, imports and the start of referenced constants correspond",
+        "evidence": "research/work-items/RE-002-node115-integrated-node-windows/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-integrated-node-windows/records.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {

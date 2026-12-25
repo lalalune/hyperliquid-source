@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w20-5444cb0",
-   "label": "cold quorum worker: closure of rayon ThreadPool::install with the node.rs check inlined (0x5444cb0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 88362160,
-   "end": 88362906,
-   "target_body_sha256": "6009b35176418baad49c347ca3f9994b980965b2bf53a0b2412d2c7175cb7c99",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 746,
-    "body_sha256": "16b776a697eac9d787804d96c922bf16fd68be6c87f0452c36763ce7bf6a25b7"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w20-59ed8f0",
-   "label": "cold quorum worker: rayon Registry::in_worker with the same node.rs check inlined (0x59ed8f0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94296304,
-   "end": 94297158,
-   "target_body_sha256": "dd2a2e707655f07a1a07f09992a257e3e52e95721b91485a13b782b265fae2be",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/bodies.bin",
-    "encoding": "binary",
-    "offset": 746,
-    "length": 854,
-    "body_sha256": "f836472ecfbdd6bec581d92a3e98b1b181f223ab39c6ce71b46753747d0d113b"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w20-5444cb0",
+      "label": "cold quorum worker: closure of rayon ThreadPool::install with the node.rs check inlined (0x5444cb0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 88362160,
+      "end": 88362906,
+      "target_body_sha256": "6009b35176418baad49c347ca3f9994b980965b2bf53a0b2412d2c7175cb7c99",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 449204,
+        "length": 746,
+        "body_sha256": "6009b35176418baad49c347ca3f9994b980965b2bf53a0b2412d2c7175cb7c99"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w20-5444cb0",
+        "label": "cold quorum worker: closure of rayon ThreadPool::install with the node.rs check inlined (0x5444cb0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 88362160,
+        "end": 88362906,
+        "target_body_sha256": "6009b35176418baad49c347ca3f9994b980965b2bf53a0b2412d2c7175cb7c99",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 746,
+          "body_sha256": "16b776a697eac9d787804d96c922bf16fd68be6c87f0452c36763ce7bf6a25b7"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w20-59ed8f0",
+      "label": "cold quorum worker: rayon Registry::in_worker with the same node.rs check inlined (0x59ed8f0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94296304,
+      "end": 94297158,
+      "target_body_sha256": "dd2a2e707655f07a1a07f09992a257e3e52e95721b91485a13b782b265fae2be",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 541820,
+        "length": 854,
+        "body_sha256": "dd2a2e707655f07a1a07f09992a257e3e52e95721b91485a13b782b265fae2be"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w20-59ed8f0",
+        "label": "cold quorum worker: rayon Registry::in_worker with the same node.rs check inlined (0x59ed8f0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94296304,
+        "end": 94297158,
+        "target_body_sha256": "dd2a2e707655f07a1a07f09992a257e3e52e95721b91485a13b782b265fae2be",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/bodies.bin",
+          "encoding": "binary",
+          "offset": 746,
+          "length": 854,
+          "body_sha256": "f836472ecfbdd6bec581d92a3e98b1b181f223ab39c6ce71b46753747d0d113b"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave20/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

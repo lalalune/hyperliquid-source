@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""patch -s -o OUT IN < DIFF, and patch -s -p1 [-d DIR] < DIFF, for unified diffs whose lines fit exactly; macOS patch refuses hunks without context. New code, MIT."""
+import re, sys
+from pathlib import Path
+
+
+def apply(old, hunks):
+    out, at = [], 0
+    for start, count, body in hunks:
+        begin = start - 1 if count else start
+        out += old[at:begin]
+        have = [x[1:] for x in body if x[:1] in ' -']
+        if old[begin:begin + len(have)] != have:
+            raise SystemExit('patch: hunk at line %d does not fit' % start)
+        out += [x[1:] for x in body if x[:1] in ' +']
+        at = begin + len(have)
+    return out + old[at:]
+
+
+files, now = [], None
+for line in sys.stdin.read().split('\n'):
+    m = re.match(r'@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@', line)
+    if line.startswith('+++ '):
+        now = []
+        files.append((line[4:].split('\t')[0], now))
+    elif m:
+        body = []
+        now.append((int(m[1]), int(m[2] or 1), body))
+    elif now and line[:1] in (' ', '+', '-') and not line.startswith('--- '):
+        now[-1][2].append(line)
+args, home = [a for a in sys.argv[1:] if not a.startswith('-') or a in ('-o', '-d')], Path('.')
+if '-d' in args:
+    i = args.index('-d')
+    home, args = Path(args[i + 1]), args[:i] + args[i + 2:]
+if '-o' in args:
+    i = args.index('-o')
+    out, src = args[i + 1], (args[:i] + args[i + 2:])[0]
+    Path(out).write_text('\n'.join(apply(Path(src).read_text().split('\n'), files[0][1])))
+else:
+    for name, hunks in files:
+        p = home / name.split('/', 1)[1]
+        p.write_text('\n'.join(apply(p.read_text().split('\n'), hunks)))

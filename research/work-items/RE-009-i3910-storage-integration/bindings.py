@@ -434,6 +434,9 @@ def mapped(reg):
     exports, totals = [], Counter()
     for key in sorted(initial, key=address):
         a, row = address(key), rows[key]
+        if a in edges.FORMER:
+            require(row['counted'] != 'yes' and row['registry_owner'] in ('foundation', 'abci'), 'moved owner ' + key)
+            row = dict(row, counted='yes', registry_owner='storage')
         state, size, owner, masked, raw = reg.function(a)
         require(state in ('equal', 'normalized') and owner == row['registry_owner'] and
                 size == int(row['bytes']) == int(initial[key]['size']) and

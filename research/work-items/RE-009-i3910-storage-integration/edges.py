@@ -27,6 +27,10 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SECTIONS = ('.text', '.rodata', '.data.rel.ro', '.data', '.bss', '.got', '.got.plt', '.plt',
             '.eh_frame', '.eh_frame_hdr', '.gcc_except_table', '.rela.dyn')
 LANES = ('storage', 'dependency')
+# Storage when this graph was made, since registered under foundation and abci (RE-009-i3910-disputed-owners).
+# The graph keeps the scope and the owner names it was made with.
+FORMER = {0x14ceaa0, 0x14ceac0, 0x15024a0, 0x15028f0, 0x1505a50, 0x1535fd0,
+          0x3ef3790, 0x3ef37b0, 0x430a290, 0x430a2b0, 0x4671620, 0x4671640}
 
 
 def require(condition, what):
@@ -124,6 +128,9 @@ class Registry:
             for w in registry.get('windows', ()):
                 if w['target'] == 'node115':
                     require(w['start'] not in self.code, 'duplicate code address')
+                    if w['start'] in FORMER:
+                        require(w['component'] in ('foundation', 'abci') and not w.get('dependency'), 'moved owner')
+                        w = dict(w, component='storage')
                     self.code[w['start']] = w
             for w in registry.get('data_windows', ()):
                 if w['target'] == 'node115':
