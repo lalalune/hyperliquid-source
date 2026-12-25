@@ -1,0 +1,70 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "cases": 568,
+ "mismatches_vs_model": 0,
+ "copy_disagreements": 0,
+ "halts": {},
+ "outcomes": {
+  "selected": 34,
+  "skipped": 152,
+  "stored": 382
+ },
+ "bodies": {
+  "0x28aeac0": {
+   "instructions": 1276,
+   "reached": 1188,
+   "fde": [
+    "0x28aeac0",
+    "0x28b02a9"
+   ],
+   "sha256": "09203c426cc7ba453053bd3c3bc23121312872751d74c3f0a63ac385a3b9cf3b"
+  },
+  "0x28b2f10": {
+   "instructions": 1276,
+   "reached": 1188,
+   "fde": [
+    "0x28b2f10",
+    "0x28b46f9"
+   ],
+   "sha256": "a535f9c0ab2676da98f8e1a58815ac0b799fe6926143ed155e164d75687e6ed7"
+  }
+ },
+ "twin_shape": {
+  "equal_length": true,
+  "shape_equal": true,
+  "bytes": 6121,
+  "instructions": 1276,
+  "differing_instructions": {
+   "rel32_target": 29,
+   "rip_displacement": 19
+  }
+ },
+ "negative_controls_caught_cases": {
+  "address_first": 158,
+  "address_unchecked": 130,
+  "selected_conflict_admitted": 53,
+  "existing_counted": 17,
+  "selected_counted": 10,
+  "families_merged": 2,
+  "limit_plus_one": 25,
+  "limit_minus_one": 12,
+  "keep_old_signature": 89,
+  "level_triggered": 93,
+  "collect_early": 4
+ }
+}
+{
+ "sites": 129,
+ "killed": 122,
+ "survived_reached": [
+  "0x28afb2f",
+  "0x28afb52",
+  "0x28afb83",
+  "0x28afbb5",
+  "0x28afbcb",
+  "0x28afbf6"
+ ],
+ "unreached": [
+  "0x28b028c"
+ ]
+}
