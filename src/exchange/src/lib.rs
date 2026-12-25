@@ -31,6 +31,7 @@ pub mod liquidation_scan;
 pub mod liquidation_step;
 pub mod liquidation_trades;
 pub mod liquidation_transfer;
+pub mod market_liquidation;
 pub mod margin_acceptance;
 pub mod oracle_refresh;
 pub mod orchestrator;
