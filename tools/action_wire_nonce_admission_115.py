@@ -1011,6 +1011,8 @@ class Machine:
                 self.sf = bool(value & SIGN[width])
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            else:  # a zero count still clears the upper half of a 32-bit register
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

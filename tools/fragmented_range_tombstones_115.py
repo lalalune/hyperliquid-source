@@ -384,7 +384,9 @@ class TombstoneCache:
 
     def __init__(self, index_entries=None, ready=False):
         _require_fields('Cleanable')
-        self.index = list(index_entries or [])  # (arg, fn-id) pairs
+        # (arg, fn-id) pairs; None is the null +0xc0 begin the cache
+        # ctor leaves (0x5f374ec) until an entry array is allocated.
+        self.index = None if index_entries is None else list(index_entries)
         self.ready = ready  # +0xb8 flag byte
         self.cleanable = Cleanable()  # +0x98
         self.nodes_80 = []  # +0x80 list of 0x30-byte nodes (names)
@@ -402,14 +404,16 @@ class TombstoneCache:
             # 0x5f0a6a8: movb $0x0,0xb8(%r12) clears the ready byte up front.
             self.ready = 0
             trace.append("ready_sort")
-            self.index = dedup_sorted(sort_index(self.index))
+            if self.index is not None:
+                self.index = dedup_sorted(sort_index(self.index))
             trace.append("ready_dedup")
-            for arg, fn_id in self.index:
-                fn = fn_registry[fn_id]
-                trace.append(("entry_dtor", arg, fn_id))
-                fn(arg)
-            # 0x5f0a799: mov %rbp,0xc8(%r12) resets index end = begin.
-            self.index = []
+            if self.index is not None:
+                for arg, fn_id in self.index:
+                    fn = fn_registry[fn_id]
+                    trace.append(("entry_dtor", arg, fn_id))
+                    fn(arg)
+                # 0x5f0a799: mov %rbp,0xc8(%r12) resets index end = begin.
+                self.index = []
             # 0x5f0a7a1..0x5f0a80b: if head fn (+0x98) is null, skip the
             # +0xb0 chain and jump directly to zeroing +0x98 and +0xb0
             # (leaving +0xa0/+0xa8 untouched).
@@ -423,7 +427,7 @@ class TombstoneCache:
             self.cleanable.fn = None
             self.cleanable.chain = []
             trace.append("zero_98_b0")
-        # Common tail.
+        # Common tail. 0x5f0a590..0x5f0a593: a null begin skips the free.
         if self.index is not None:
             trace.append("free_index_array")
         self.cleanable.do_cleanup(trace)  # no-op after the ready path zeroed it
