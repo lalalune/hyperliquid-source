@@ -36,6 +36,12 @@ TYPEINFO_NAME = 0x975620
 
 # Packed use/weak-count value meaning use == 1 and weak == 1.
 PACKED_LAST = 0x100000001
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
 
 def _exact(value, name, mask=0xFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
@@ -137,7 +143,7 @@ class Status:
     def is_empty(self):
         return (_exact(self.code, "status code") == 0
                 and _exact(self.subcode, "status subcode", 0xFFFF) == 0
-                and self.state is None)
+                and _is_null_qword(self.state))
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, state=%r)" % (
@@ -216,7 +222,7 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return self.obj is None and self.control is None
+        return _is_null_qword(self.obj) and _is_null_qword(self.control)
 
 
 def _exact_status(out):
@@ -230,14 +236,14 @@ def _exact_status(out):
 
 
 def _exact_slot(slot, allow_none=False):
-    if slot is None and allow_none:
-        return slot
+    if _is_null_qword(slot) and allow_none:
+        return None
     if type(slot) is not SharedPtr \
             or set(slot.__dict__) != {"obj", "control"} \
             or any(type(k) is not str for k in slot.__dict__):
         raise ValueError("slot must be an exact SharedPtr")
     control = slot.control
-    if control is not None:
+    if not _is_null_qword(control):
         if type(control) is not CountedBase \
                 or set(control.__dict__) != {
                     "use", "weak", "dispose", "destroy",
@@ -284,12 +290,12 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
     slot = _exact_slot(dest[0], allow_none=True)
     if (len(id_string) == 2 and id_string[:2] == b"id"
             and len(name_string) == 0):
-        if slot is None:
+        if _is_null_qword(slot):
             # 0x6078109 reads the control block at 0x8(%rax) with no
             # null test on the slot pointer loaded at 0x60780be: a
             # null slot faults here, it never yields an OK Status.
             raise ValueError("id fast path dereferences a null slot")
-        if slot.control is not None:
+        if not _is_null_qword(slot.control):
             _exact(selector_zero, "selector byte", 0xFF)
             if dispose_fn is not None and not callable(dispose_fn):
                 raise ValueError("dispose_fn must be callable or None")
@@ -299,7 +305,7 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
         control = slot.control
         slot.obj = None
         slot.control = None
-        if control is not None:
+        if not _is_null_qword(control):
             control.release(selector_zero, dispose_fn)
         out.code, out.subcode, out.state = 0, 0, None
         return out
@@ -341,7 +347,7 @@ def create_host_contract(out, config_options, name_string, slot):
         previous = slot.control
         slot.obj = "StatisticsImpl"
         slot.control = CountedBase()
-        if previous is not None:
+        if not _is_null_qword(previous):
             previous.release(1)
         return "default"
     return "parse_path"
