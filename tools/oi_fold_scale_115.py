@@ -360,6 +360,21 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
+        if two == 0x1E and rep and window[pos] == 0xFA:
+            pos += 1
+            return finish("nop")                                      # endbr64
+        if two == 0x18 and not (opsize or rep or repne):
+            # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
+            # never dereferenced and a bad one faults nothing, so the
+            # interpreter state is untouched; /4-/7 are reserved hints.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("prefetch register operand at %#x" % va)
+            return finish({0: "prefetchnta", 1: "prefetcht0",
+                           2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+        if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
+            modrm()                                                   # hint nop
+            return finish("nop")
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -841,7 +856,8 @@ class Machine:
             self.regs[RDX] = MASK[8] if self.regs[RAX] & SIGN[8] else 0
         elif op == "imul2":
             self.multiply(row.a, width, self.get(row.a, width), self.get(row.b, width))
-        elif op == "nop":
+        elif op in ("nop", "prefetchnta", "prefetcht0",
+                    "prefetcht1", "prefetcht2"):
             pass
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
