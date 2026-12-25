@@ -79,7 +79,7 @@ masking linked addresses. Another 2.7 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **97%** | 434 of 437 | 482 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 370 of 371 | 416 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,860 of 4,879 | 5,639 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,576 of 6,642 | 5,135 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,577 of 6,643 | 5,137 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,022 of 1,043 | 1,182 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **91%** | 585 of 597 | 1,009 KB |
@@ -92,7 +92,7 @@ masking linked addresses. Another 2.7 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **81%** | 1,677 of 1,753 | 2,619 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **80%** | 629 of 689 | 976 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 631 of 678 | 449 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,218 of 1,402 | 3,493 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,218 of 1,401 | 3,491 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **57%** | 772 of 818 | 666 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **49%** | 836 of 937 | 1,261 KB |
 
