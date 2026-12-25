@@ -2,9 +2,9 @@
 """Regression tests for node #115 evaluator defects (book_insert_ring, bridge_event_name_codec).
 
 book_insert_ring_115:
-- A zero-count shift (immediate 0, or CL masked to 0 at 32-bit width) must
-  leave the destination register -- including the upper half a 32-bit write
-  would zero -- and the flags untouched.
+- A zero-count shift (immediate 0, or CL masked to 0 at 32-bit width) leaves
+  the flags alone but clears bits 63:32 of a 32-bit destination, as x86-64
+  processors do.
 - F3 0F 10/11 is movss (one dword), not a 16-byte movups; 0F 28/29 movaps
   and 66 0F 6F movdqa require 16-byte alignment; bare 0F 6F (movq MM) and
   F2-prefixed forms must not run as 16-byte XMM moves.
@@ -66,19 +66,19 @@ def book_machine(code, regs=None, xmm=None):
 
 
 class BookShiftZeroCount(unittest.TestCase):
-    def test_shl_eax_imm0_preserves_upper_half_and_flags(self):
+    def test_shl_eax_imm0_clears_upper_half_and_keeps_flags(self):
         machine, row = book_machine(bytes.fromhex("c1e000"), {book.RAX: 0x1_00000001})
         machine.cf = machine.zf = True
         machine.step(row)
-        self.assertEqual(machine.regs[book.RAX], 0x1_00000001)
+        self.assertEqual(machine.regs[book.RAX], 1)
         self.assertTrue(machine.cf and machine.zf)
 
-    def test_shr_eax_cl_masked_to_zero_preserves_upper_half(self):
+    def test_shr_eax_cl_masked_to_zero_clears_upper_half(self):
         # D3 E8 = shr eax, cl; CL=32 masks to 0 at 32-bit width.
         machine, row = book_machine(bytes.fromhex("d3e8"),
                                     {book.RAX: 0x2_80000000, book.RCX: 32})
         machine.step(row)
-        self.assertEqual(machine.regs[book.RAX], 0x2_80000000)
+        self.assertEqual(machine.regs[book.RAX], 0x80000000)
 
     def test_shl_eax_1_still_zero_extends(self):
         machine, row = book_machine(bytes.fromhex("c1e001"), {book.RAX: 0x1_00000001})
