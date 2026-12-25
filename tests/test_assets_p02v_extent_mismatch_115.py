@@ -10,9 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-i3908-p02v-assets-near-miss-extents'
 REL = PACKET.relative_to(ROOT).as_posix()
-# Matched since; the windows now have the evidence of RE-005-i3912-register-asset2-content and
-# RE-004-i3908-spot-deployer-check.
-MATCHED_ELSEWHERE = {0x46afc60, 0x55cee20, 0x55cf140}
+# Matched since; the window now has the evidence of RE-005-i3912-register-asset2-content.
+MATCHED_ELSEWHERE = {0x46afc60}
+# Replaced by full matches in research/byte-windows/re-004-node115-spot-deployer-check.json.
+REPLACED = {0x55cee20, 0x55cf140}
 
 
 def load():
@@ -38,13 +39,16 @@ class P02vExtentMismatch(unittest.TestCase):
         records = json.loads((PACKET / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/assets-p02.json').read_text())['windows']
         mine = dict((w['start'], w) for w in shard if w['id'].startswith('node115-fp-i3908-p02v-'))
-        self.assertEqual(len(mine), 11)
+        self.assertEqual(len(mine), 11 - len(REPLACED))
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
         for n in ('records.json', 'bodies.bin'):
             self.assertEqual(pins[REL + '/' + n], hashlib.sha256((PACKET / n).read_bytes()).hexdigest())
         for r in records:
             same = 'relocations' in r
             start, end = (r['start'], r['end']) if same else (int(r['start'], 16), int(r['end'], 16))
+            if start in REPLACED:
+                self.assertNotIn(start, mine)
+                continue
             w = mine[start]
             if start in MATCHED_ELSEWHERE:
                 self.assertNotIn('comparison_mode', w)

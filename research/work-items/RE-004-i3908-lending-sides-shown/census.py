@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compare the Rust rebuild of node #115 0x55cee20 and 0x55cf140 with the node.
+"""Compare the Rust rebuild of node #115 0x2f0f090 with the node.
 
-  --build DIR [--generate]  read check_deployer from the save-temps objects in DIR (replay.sh) and
+  --build DIR [--generate]  read shown from the save-temps objects in DIR (replay.sh) and
                             check (or with --generate write) bodies.bin and windows.json
   --verify                  check the committed files against node #115 (default)
 
@@ -21,24 +21,34 @@ ROOT = next(p for p in HERE.parents if (p / "tools/byte_progress.py").is_file())
 REL = HERE.relative_to(ROOT).as_posix()
 TARGET = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-LABEL = ("Deployer check of a spot deploy action: the token (or the pair's base token) must belong to the user, or "
-         "have no deployer for an active validator or the zero address ({:#x})")
+LABEL = ("Both sides of a lending position of one token as (basis, value) decimals: scaled amount times the "
+         "side's index over 1e14, both over 10^decimals of the token ({:#x})")
 
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
-# symbol part, destination: function start, ("got", callee), ("bytes", text), ("loc", file, line, column) or ("table",),
-# a jump table whose entries must select the same instructions as in the rebuild
-UNWRAP = [("", ("loc", b"l1/src/spot_meta.rs", 119, 33)), ("option13unwrap_failed", ("got", 0x1680C10))]
-FREE = ("_rjem_sdallocx", ("got", 0x635DE30))
-FIELDS = [(".rodata.", ("table",)), ("_rjem_malloc", ("got", 0x6355830)),
-          ("base19is_active_validator", ("got", 0x36C8430)), *UNWRAP, FREE, FREE, ("box_new_uninit", 0x543BF40),
-          ("", ("bytes", b"deployer has not deployed a spot token")), *UNWRAP,
-          ("handle_alloc_error", ("got", 0x141E251)), ("", ("loc", b"l1/src/spot_meta.rs", 590, 25)),
-          ("panic_bounds_check", ("got", 0x1680CBF)), FREE, ("_Unwind_Resume", 0x63F0A50)]
-COPIES = [(0x55CEE20, 0x55CF132, FIELDS), (0x55CF140, 0x55CF452, FIELDS)]
+# symbol part, destination: function start, ("got", callee), ("const", bytes) compared with both the rebuilt object
+# and the node, or ("loc", file, line, column)
+def powers():
+    """10^0 to 10^255 by repeated multiplication."""
+    table = [1.0]
+    while len(table) < 256:
+        table.append(table[-1] * 10.0)
+    return struct.pack("<256d", *table)
+
+
+def const(*values):
+    return (".LCPI", ("const", struct.pack(f"<{len(values)}Q", *values)))
+
+
+TWO_52, TWO_84 = 0x4330000000000000, 0x4530000000000000
+SIDE = [("search", 0x35BF460), ("main3map6search", 0x4556410), ("__udivti3", ("got", 0x63EFEC0)),
+        const(0xFFFFFFFF, 0xFFFFFFFF), const(TWO_52, TWO_52), const(TWO_84, TWO_84),
+        ("main6POWERS", ("const", powers())), const(TWO_84 + 0x100000, TWO_84 + 0x100000)]
+FIELDS = SIDE + SIDE + [("", ("loc", b"l1/src/spot_meta.rs", 119, 33)), ("unwrap_failed", ("got", 0x1680C10))]
+COPIES = [(0x2F0F090, 0x2F0F3A6, FIELDS)]
 
 
 def sha(data):
@@ -110,7 +120,14 @@ def parse_obj_funcs(obj_path: Path):
                 if not name and 0 < shndx < len(shdrs):
                     so = shdrs[e_shstrndx]['offset'] + shdrs[shndx]['name_off']
                     name = data[so:data.index(0, so)].decode()
+                constant = {}
+                if name.startswith('.LCPI') or 'main6POWERS' in name:
+                    # Constant pool entry or the table: keep its bytes for the comparison with the node.
+                    size = 2048 if 'main6POWERS' in name else 16 if shdrs[shndx]['entsize'] == 16 else 8
+                    so = shdrs[shndx]['offset'] + sym_rows[r_info >> 32][3]
+                    constant = {'constant': data[so:so + size].hex()}
                 rows.append({
+                    **constant,
                     'symbol': name,
                     'offset': r_offset,
                     'kind': r_info & 0xffffffff,
@@ -128,18 +145,13 @@ def parse_obj_funcs(obj_path: Path):
         body = data[sec['offset'] + val:sec['offset'] + val + sz]
         frelas = sorted(
             [
-                {'offset': r['offset'] - val, 'kind': r['kind'], 'addend': r['addend'], 'width': 4, 'symbol': r['symbol']}
+                {'offset': r['offset'] - val, 'kind': r['kind'], 'addend': r['addend'], 'width': 4, 'symbol': r['symbol'],
+                 **({'constant': r['constant']} if 'constant' in r else {})}
                 for r in relas.get(shndx, [])
                 if val <= r['offset'] < val + sz
             ],
             key=lambda x: x['offset'],
         )
-        for row in frelas:
-            # Entries of a 32-bit jump table: relocation S + A - P against .text, relative to the table here.
-            table = next((s for s in shdrs if row['symbol'].startswith('.rodata.') and s['type'] == 1
-                          and data[(n := shdrs[e_shstrndx]['offset'] + s['name_off']):data.index(0, n)].decode() == row['symbol']), None)
-            if table and table['idx'] in relas and table['size'] % 4 == 0:
-                row['table'] = [r['addend'] - r['offset'] - val for r in sorted(relas[table['idx']], key=lambda r: r['offset'])]
         funcs.append({
             'obj': obj_path.name,
             'symbol': nm,
@@ -151,15 +163,13 @@ def parse_obj_funcs(obj_path: Path):
 
 
 def built(build):
-    funcs = [f for obj in sorted(Path(build).glob("main.*.o")) for f in parse_obj_funcs(obj) if "check_deployer" in f["symbol"]]
-    if len(funcs) != len(COPIES):
-        raise ValueError(f"expected {len(COPIES)} copies in {build}, found {len(funcs)}")
-    for row in (row for f in funcs for row in f["relocations"]):
+    funcs = [f for obj in sorted(Path(build).glob("main.*.o")) for f in parse_obj_funcs(obj) if "main5shown" in f["symbol"]]
+    if len(funcs) != 1:
+        raise ValueError(f"expected one shown in {build}, found {len(funcs)}")
+    for row in funcs[0]["relocations"]:
         # The ThinLTO promotion suffix depends on the build directory; drop it.
         row["symbol"] = re.sub(r"[.]llvm[.][0-9]+$", "", row["symbol"])
-    # The offset of the staking state, in the first `lea rdi, [r12 + offset]` after the allocation, orders them.
-    funcs.sort(key=lambda f: -struct.unpack_from("<I", f["body"], f["body"].index(bytes.fromhex("498dbc24")) + 4)[0])
-    return funcs
+    return funcs[0]
 
 
 def check_fields(target, rows, copy):
@@ -173,16 +183,11 @@ def check_fields(target, rows, copy):
         dest = start + at + struct.unpack_from("<i", body, at)[0] - row["addend"]
         ok = part in row["symbol"]
         if isinstance(want, int):
-            ok &= dest == want and (dest in target.ends or part == "_Unwind_Resume")
+            ok &= dest == want and dest in target.ends
         elif want[0] == "got":
             ok &= slots.get(dest) == want[1] and want[1] in target.ends
-        elif want[0] == "bytes":
-            ok &= target.read(dest, len(want[1])) == (".rodata", want[1])
-        elif want[0] == "table":
-            entries = row["table"]
-            section, raw = target.read(dest, 4 * len(entries))
-            ok &= section == ".rodata" and len(entries) == 16
-            ok &= [dest + e - start for e in struct.unpack(f"<{len(entries)}i", raw)] == entries
+        elif want[0] == "const":
+            ok &= bytes.fromhex(row["constant"]) == want[1] and target.read(dest, len(want[1])) == (".rodata", want[1])
         else:
             size, line, column = struct.unpack("<QII", target.read(dest + 8, 16)[1])
             ok &= (target.read(slots[dest], size)[1], line, column) == want[1:]
@@ -201,23 +206,21 @@ def check(target, body, rows, copy):
     return result
 
 
-def documents(target, funcs):
-    windows, equal, offset = [], [], 0
-    for copy, ((start, end, _), func) in enumerate(zip(COPIES, funcs)):
+def documents(target, func):
+    windows, equal = [], []
+    for copy, (start, end, _) in enumerate(COPIES):
         equal.append(check(target, func["body"], func["relocations"], copy)["raw_equal_bytes"])
         windows.append(dict(
-            id=f"node115-fp-i3908-p02v-{start:x}", label=LABEL.format(start), component="assets",
+            id=f"node115-i3908-lending-sides-shown-{start:x}", label=LABEL.format(start), component="assets",
             target="node115", start=start, end=end, target_body_sha256=sha(target.body(start, end)),
-            source=dict(path=f"{REL}/bodies.bin", encoding="binary", offset=offset, length=len(func["body"]),
+            source=dict(path=f"{REL}/bodies.bin", encoding="binary", offset=0, length=len(func["body"]),
                         body_sha256=sha(func["body"])),
             source_kind="first-party clean-room rebuild",
             boundary_basis="Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
             evidence=f"{REL}/windows.json",
-            relocations=dict(path=f"{REL}/windows.json", pointer=["relocations", copy])))
-        offset += len(func["body"])
-    return dict(schema_version=1, work_item=HERE.name, target_sha256=TARGET_SHA256,
-                bodies_sha256=sha(b"".join(f["body"] for f in funcs)), windows=windows,
-                relocations=[f["relocations"] for f in funcs], raw_equal_bytes=equal)
+            relocations=dict(path=f"{REL}/windows.json", pointer=["relocations", 0])))
+    return dict(schema_version=1, work_item=HERE.name, target_sha256=TARGET_SHA256, bodies_sha256=sha(func["body"]),
+                windows=windows, relocations=[func["relocations"]], raw_equal_bytes=equal)
 
 
 def verify(target=None, bodies=None):
@@ -228,12 +231,9 @@ def verify(target=None, bodies=None):
         raise ValueError("bodies.bin digest mismatch")
     results = []
     for copy, (start, end, _) in enumerate(COPIES):
-        window = doc["windows"][copy]
-        at, size = window["source"]["offset"], window["source"]["length"]
-        body = bodies[at:at + size]
-        result = check(target, body, doc["relocations"][copy], copy)
+        window, result = doc["windows"][copy], check(target, bodies, doc["relocations"][0], copy)
         if (window["start"], window["end"], window["source"]["body_sha256"], window["target_body_sha256"]) != (
-                start, end, sha(body), sha(target.body(start, end))) or result["raw_equal_bytes"] != doc["raw_equal_bytes"][copy]:
+                start, end, sha(bodies), sha(target.body(start, end))) or result["raw_equal_bytes"] != doc["raw_equal_bytes"][copy]:
             raise ValueError("windows.json differs")
         results.append(result)
     return results
@@ -247,15 +247,14 @@ def main():
     args = ap.parse_args()
     target = Target()
     if args.build:
-        funcs = built(args.build)
-        bodies = b"".join(f["body"] for f in funcs)
-        text = json.dumps(documents(target, funcs), indent=1) + "\n"
+        func = built(args.build)
+        text = json.dumps(documents(target, func), indent=1) + "\n"
         if args.generate:
-            (HERE / "bodies.bin").write_bytes(bodies)
+            (HERE / "bodies.bin").write_bytes(func["body"])
             (HERE / "windows.json").write_text(text)
-        if (HERE / "bodies.bin").read_bytes() != bodies or (HERE / "windows.json").read_text() != text:
+        if (HERE / "bodies.bin").read_bytes() != func["body"] or (HERE / "windows.json").read_text() != text:
             raise ValueError("build differs from the committed bodies.bin / windows.json")
-        print("build reproduces bodies.bin", sha(bodies))
+        print("build reproduces bodies.bin", sha(func["body"]))
     for (start, _, names), r in zip(COPIES, verify(target)):
         print(f"{start:#x} {r['bytes']} B equal outside relocations, raw-equal {r['raw_equal_bytes']}, "
               f"{len(names)} relocation fields bound")

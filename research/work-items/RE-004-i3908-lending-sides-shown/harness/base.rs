@@ -1,5 +1,4 @@
-//! Boundaries and layouts of the spot deployer check: jemalloc, the metadata and the validator query. MIT.
-use std::hint::black_box;
+//! jemalloc as in the node and the metadata layout. MIT.
 unsafe extern "C" {
     fn _rjem_malloc(size: usize) -> *mut u8;
     fn _rjem_mallocx(size: usize, flags: i32) -> *mut u8;
@@ -22,35 +21,16 @@ unsafe impl std::alloc::GlobalAlloc for Jemalloc {
     }
 }
 
-pub type User = [u8; 20];
-/// Not `#[inline]` and with a call, so that it is only inlined at link time.
-pub fn zero() -> User {
-    Default::default()
-}
-
+/// Row of 0x158 bytes; only the decimals at +0x49 are read.
 #[repr(C)]
 pub struct Token {
-    pub pre: [u64; 40],
-    pub tail: [u8; 2],
-    pub deployer: Option<User>,
-    pub end: u8,
-}
-#[repr(C)]
-pub struct Spot {
-    pub base: usize,
-    pub quote: usize,
-    pub rest: [u64; 2],
+    pub pre: [u64; 9],
+    pub sz_decimals: u8,
+    pub decimals: u8,
+    pub rest: [u8; 270],
 }
 #[repr(C)]
 pub struct Meta {
-    pub spots: Vec<Spot>,
+    pub spots: Vec<[u64; 4]>,
     pub tokens: Vec<Token>,
-}
-
-pub struct Staking(pub u64);
-/// Boundary for 0x36c8430.
-#[inline(never)]
-pub fn is_active_validator(s: &Staking, user: &User) -> bool {
-    black_box(user);
-    black_box(s.0) != 0
 }
