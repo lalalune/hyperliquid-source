@@ -1,0 +1,17 @@
+# RE-012-i11358-move-token offline log (2026-12-25T10:59Z)
+$ python3 -B research/work-items/RE-012-i11358-move-token/verify.py | diff -u research/work-items/RE-012-i11358-move-token/observations.txt -
+identical
+source fault 'deposit limit ignored': thread 'block_actions::move_token::tests::every_interpreted_move_of_node_115' panicked at src/block_actions/move_token.rs:258:13: test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 468 filtered out; finished in 0.01s 
+source fault 'no undo of the source leg': thread 'block_actions::move_token::tests::every_interpreted_move_of_node_115' panicked at src/block_actions/move_token.rs:282:13: test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 468 filtered out; finished in 0.01s 
+source fault 'spot free amount not divided by 100': thread 'block_actions::move_token::tests::every_interpreted_move_of_node_115' panicked at src/block_actions/move_token.rs:258:13: test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 468 filtered out; finished in 0.01s 
+source fault 'vault accounts move': thread 'block_actions::move_token::tests::every_interpreted_move_of_node_115' panicked at src/block_actions/move_token.rs:258:13: test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 468 filtered out; finished in 0.01s 
+source fault 'destination token checked before the source leg': thread 'block_actions::move_token::tests::every_interpreted_move_of_node_115' panicked at src/block_actions/move_token.rs:283:13: test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 468 filtered out; finished in 0.01s 
+$ cargo test (restored)
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... ok
+test block_actions::move_token::tests::dex_pass_moves_whole_withdrawable_to_spot ... ok
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... ok
+test block_actions::account_class::tests::every_interpreted_dex_pass_of_node_115 ... ok
+test block_actions::move_token::tests::every_interpreted_move_of_node_115 ... ok
+test block_actions::account_class::tests::every_interpreted_transition_of_node_115 ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 463 filtered out; finished in 0.03s
