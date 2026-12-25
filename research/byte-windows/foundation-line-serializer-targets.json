@@ -10,23 +10,16 @@
       "label": "Catch-up digest quorum, compact JSON (0x28b5950)",
       "target_body_sha256": "ff902936d0d219a423c2f5d394ef1f16abd7293a220179147669ea522778c91c",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 74076,
+        "offset": 159660,
         "length": 281,
-        "body_sha256": "1e7871cdc27902103d1b30f25603784aa09e6ab3714cf8b0a5b90d18b34ba6a7"
+        "body_sha256": "ff902936d0d219a423c2f5d394ef1f16abd7293a220179147669ea522778c91c"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 7 verified operands",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          91,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3906-line-serializer-28b5950",
         "target": "node115",
@@ -36,22 +29,49 @@
         "label": "Catch-up digest quorum, compact JSON (0x28b5950)",
         "target_body_sha256": "ff902936d0d219a423c2f5d394ef1f16abd7293a220179147669ea522778c91c",
         "source": {
-          "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 74076,
           "length": 281,
-          "body_sha256": "faa12e5eb9fd910ac0e693264e65da253e1a18ed21b32705d5608b12eab98a05"
+          "body_sha256": "1e7871cdc27902103d1b30f25603784aa09e6ab3714cf8b0a5b90d18b34ba6a7"
         },
         "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
         "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 7 verified operands",
-        "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            91,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3906-line-serializer-28b5950",
+          "target": "node115",
+          "component": "abci",
+          "start": 42686800,
+          "end": 42687081,
+          "label": "Catch-up digest quorum, compact JSON (0x28b5950)",
+          "target_body_sha256": "ff902936d0d219a423c2f5d394ef1f16abd7293a220179147669ea522778c91c",
+          "source": {
+            "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 281,
+            "body_sha256": "faa12e5eb9fd910ac0e693264e65da253e1a18ed21b32705d5608b12eab98a05"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+          "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 7 verified operands",
+          "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -64,23 +84,16 @@
       "label": "Live digest quorum, compact JSON (0x537d7b0)",
       "target_body_sha256": "e345311b200649a11802c796f0b7fee836ea17fd147f844ed3d5b2bd4fc1de64",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 282781,
+        "offset": 835185,
         "length": 281,
-        "body_sha256": "056e006129b377d2786d83ad6260d8d32702805d351ba01513bb543c4f6cb424"
+        "body_sha256": "e345311b200649a11802c796f0b7fee836ea17fd147f844ed3d5b2bd4fc1de64"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 7 verified operands",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          303,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3906-line-serializer-537d7b0",
         "target": "node115",
@@ -90,22 +103,49 @@
         "label": "Live digest quorum, compact JSON (0x537d7b0)",
         "target_body_sha256": "e345311b200649a11802c796f0b7fee836ea17fd147f844ed3d5b2bd4fc1de64",
         "source": {
-          "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 282781,
           "length": 281,
-          "body_sha256": "faa12e5eb9fd910ac0e693264e65da253e1a18ed21b32705d5608b12eab98a05"
+          "body_sha256": "056e006129b377d2786d83ad6260d8d32702805d351ba01513bb543c4f6cb424"
         },
         "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
         "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 7 verified operands",
-        "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            303,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3906-line-serializer-537d7b0",
+          "target": "node115",
+          "component": "abci",
+          "start": 87545776,
+          "end": 87546057,
+          "label": "Live digest quorum, compact JSON (0x537d7b0)",
+          "target_body_sha256": "e345311b200649a11802c796f0b7fee836ea17fd147f844ed3d5b2bd4fc1de64",
+          "source": {
+            "path": "research/work-items/RE-001-i3906-line-serializer-targets/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 281,
+            "body_sha256": "faa12e5eb9fd910ac0e693264e65da253e1a18ed21b32705d5608b12eab98a05"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact JSON projection",
+          "boundary_basis": "Complete STT_FUNC and #115 .text FDE with matching unwind and 7 verified operands",
+          "evidence": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-i3906-line-serializer-targets/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },

@@ -28956,59 +28956,24 @@
       "end": 53476289,
       "target_body_sha256": "67ebe98c1dcb1db3e241174ce81f4d2008ee927028c4af03f16c72a592261fec",
       "source": {
-        "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 95623,
+        "offset": 239020,
         "length": 9633,
-        "body_sha256": "1157570e4bed4fd9ba79ac2023da5cd03093ac8f003b6fb6fed7e0486797da74"
+        "body_sha256": "67ebe98c1dcb1db3e241174ce81f4d2008ee927028c4af03f16c72a592261fec"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/census.json",
-        "pointer": [
-          "windows",
-          99,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-dex-decode9-33b2a30",
-      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x33b2a30)",
-      "component": "abci",
-      "target": "node115",
-      "start": 54209072,
-      "end": 54218705,
-      "target_body_sha256": "95110972138b732cbf502343031af32787ab8b6f5eb32a417bbe20c78eac27d0",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
-        "encoding": "binary",
-        "offset": 1819980,
-        "length": 9633,
-        "body_sha256": "6b739c978d5d4d0e104e3bab8b0a8250ffcf26d634756ae22318e8d86c94a29d"
-      },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          1448,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-dex-decode9-33b2a30",
-        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x33b2a30)",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "id": "node115-dex-decode9-32fd620",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x32fd620)",
+        "component": "abci",
         "target": "node115",
-        "start": 54209072,
-        "end": 54218705,
-        "target_body_sha256": "95110972138b732cbf502343031af32787ab8b6f5eb32a417bbe20c78eac27d0",
+        "start": 53466656,
+        "end": 53476289,
+        "target_body_sha256": "67ebe98c1dcb1db3e241174ce81f4d2008ee927028c4af03f16c72a592261fec",
         "source": {
           "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/bodies.bin",
           "encoding": "binary",
@@ -29023,9 +28988,84 @@
           "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/census.json",
           "pointer": [
             "windows",
-            101,
+            99,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-dex-decode9-33b2a30",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x33b2a30)",
+      "component": "abci",
+      "target": "node115",
+      "start": 54209072,
+      "end": 54218705,
+      "target_body_sha256": "95110972138b732cbf502343031af32787ab8b6f5eb32a417bbe20c78eac27d0",
+      "source": {
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 248653,
+        "length": 9633,
+        "body_sha256": "95110972138b732cbf502343031af32787ab8b6f5eb32a417bbe20c78eac27d0"
+      },
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-dex-decode9-33b2a30",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x33b2a30)",
+        "component": "abci",
+        "target": "node115",
+        "start": 54209072,
+        "end": 54218705,
+        "target_body_sha256": "95110972138b732cbf502343031af32787ab8b6f5eb32a417bbe20c78eac27d0",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 1819980,
+          "length": 9633,
+          "body_sha256": "6b739c978d5d4d0e104e3bab8b0a8250ffcf26d634756ae22318e8d86c94a29d"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            1448,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-dex-decode9-33b2a30",
+          "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x33b2a30)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 54209072,
+          "end": 54218705,
+          "target_body_sha256": "95110972138b732cbf502343031af32787ab8b6f5eb32a417bbe20c78eac27d0",
+          "source": {
+            "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/bodies.bin",
+            "encoding": "binary",
+            "offset": 95623,
+            "length": 9633,
+            "body_sha256": "1157570e4bed4fd9ba79ac2023da5cd03093ac8f003b6fb6fed7e0486797da74"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-9/census.json",
+            "pointer": [
+              "windows",
+              101,
+              "relocations"
+            ]
+          }
         }
       }
     },
