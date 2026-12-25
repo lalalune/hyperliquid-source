@@ -1,9 +1,9 @@
-# RE-008 #3928: 115 staking windows are raw-equal once their recorded destinations are placed
+# RE-008 #3928: 118 staking windows are raw-equal once their recorded destinations are placed
 
 - Component: staking (issue #3928); task RE-008
 - Target: Linux x86-64 hl-node #115, artifacts/node/115/hl-node, SHA-256
   a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-- Claim status: observation (115 bodies equal the node byte for byte). No gate changes; staking identity stays open.
+- Claim status: observation (118 bodies equal the node byte for byte). No gate changes; staking identity stays open.
 - Static only: the node is read as data, nothing is executed.
 
 ## Question
@@ -14,12 +14,12 @@ the packet that matched the code already record the destination of every relocat
 ## Method
 
 1. A window is a candidate when every relocation has a recorded destination address or GOT slot. The destination
-   stands in the relocation record itself (49 windows) or in the bindings list of the same window (66, of which 17
-   in a row that a later packet had replaced). 115 windows from 78 packets, among them the five MessagePack and JSON
+   stands in the relocation record itself (49 windows) or in the bindings list of the same window (69, of which 17
+   in a row that a later packet had replaced). 118 windows from 81 packets, among them the five MessagePack and JSON
    map readers of CStaking (21 to 25 KB each) and the reward distribution 0x422abf0.
 2. rebuild.py takes the unlinked compiled body and the records of that packet and computes each field as S + A - P.
-   Three record forms occur: the destination itself (3,324 fields), a GOT slot (143) and, when the addend is not
-   negative, the referenced address inside an object (49).
+   Three record forms occur: the destination itself (3,447 fields), a GOT slot (143) and, when the addend is not
+   negative, the referenced address inside an object (55).
 3. All destinations are checked and all fields are computed before the .text of these windows is read.
 4. The placed body is then compared with the node.
 
@@ -27,34 +27,33 @@ the packet that matched the code already record the destination of every relocat
 
 | Measure | Value |
 | --- | ---: |
-| Windows, all raw-equal | 115 |
-| Code bytes | 223,318 |
-| Raw-equal bytes before | 211,060 |
-| Gain | +12,258 |
-| Relocations placed | 3,516 |
+| Windows, all raw-equal | 118 |
+| Code bytes | 233,083 |
+| Raw-equal bytes before | 220,342 |
+| Gain | +12,741 |
+| Relocations placed | 3,645 |
 | Relocations left | 0 |
 
 How each destination was checked here:
 
 | Check | Fields |
 | --- | ---: |
-| start of a registered function window | 1,899 |
+| start of a registered function window | 1,959 |
 | GOT slot whose dynamic relocation resolves to the recorded target | 143 |
-| GOT slot that resolves to a registered function or an import | 378 |
+| GOT slot that resolves to a registered function or an import | 423 |
 | GOT slot that resolves to a data object | 31 |
-| GOT slot that resolves to code without a registered window | 2 |
 | PLT entry whose import name is the recorded symbol | 22 |
-| PLT entry of an import; the record gives no symbol name | 39 |
+| PLT entry of an import; the record gives no symbol name | 43 |
 | literal bytes at the destination equal the recorded literal | 47 |
-| data address taken from the source packet, not checked again here | 955 |
+| data address taken from the source packet, not checked again here | 977 |
 
-Controls: each of the 3,516 destinations moved by 8 bytes is rejected, as are one changed instruction byte and a
-4-byte shift of the window in all 115 windows.
+Controls: each of the 3,645 destinations moved by 8 bytes is rejected, as are one changed instruction byte and a
+4-byte shift of the window in all 118 windows.
 
 ## Limits
 
 - The destinations are not predicted here. The source packets identified them while matching the code, by callee
-  code, literals, pointees, jump tables or import names; how is described in each source packet. The 955 data
+  code, literals, pointees, jump tables or import names; how is described in each source packet. The 977 data
   addresses of the last row rest on that work alone.
 - Being equal to the node shows that the recorded destinations are the linked ones. It does not show that a
   separate link of this source would lay them out there.

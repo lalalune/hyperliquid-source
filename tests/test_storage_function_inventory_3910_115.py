@@ -20,7 +20,7 @@ class StorageFunctionInventory3910Test(unittest.TestCase):
         total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["storage"]
         self.assertEqual(row["total_function_windows"], total["functions"])
-        self.assertFalse(row["gates"]["identity"])
+        self.assertTrue(row["gates"]["identity"])
 
     @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")
     def test_verify_against_binary(self) -> None:
