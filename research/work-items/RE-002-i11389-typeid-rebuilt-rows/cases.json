@@ -1,0 +1,145 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "env": {
+    "RUSTC_WRAPPER": "harness/rustc_metadata.py"
+   },
+   "mangling": "legacy"
+  }
+ },
+ "bindings": {
+  "^\\.data\\._ZN5hyper5proto2h14role6Client10set_length10__CALLSITE17h582b89268598d454E(\\.llvm\\.\\d+)?$": "0x64f2ba8",
+  "^\\.data\\._ZN5hyper5proto2h14role6Client10set_length10__CALLSITE17h632b469c4f05a02bE(\\.llvm\\.\\d+)?$": "0x64f2b90",
+  "^\\.data\\._ZN5hyper5proto2h14role6Server14encode_headers10__CALLSITE17h0d8cdf31dc4c0a54E(\\.llvm\\.\\d+)?$": "0x64f20c8",
+  "^\\.data\\._ZN5hyper5proto2h14role6Server14encode_headers10__CALLSITE17h227c166f790b2296E(\\.llvm\\.\\d+)?$": "0x64f20f8",
+  "^\\.data\\._ZN5hyper5proto2h14role6Server14encode_headers10__CALLSITE17h374499d3655bacb4E(\\.llvm\\.\\d+)?$": "0x64f20e0",
+  "^\\.data\\._ZN5hyper5proto2h14role6Server14encode_headers10__CALLSITE17h4bd779438c77afa1E(\\.llvm\\.\\d+)?$": "0x64f20b0",
+  "^\\.data\\._ZN5hyper5proto2h14role6Server14encode_headers10__CALLSITE17h8cf7db4d51e1dc10E(\\.llvm\\.\\d+)?$": "0x64f2110",
+  "^\\.data\\._ZN5hyper5proto2h14role6Server14encode_headers10__CALLSITE17ha283e63ac9fb802dE(\\.llvm\\.\\d+)?$": "0x64f2098",
+  "^\\.data\\._ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Client\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode10__CALLSITE17h46ed9ac9193c2555E(\\.llvm\\.\\d+)?$": "0x64f2cb0",
+  "^\\.data\\._ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Client\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode10__CALLSITE17hcd05a931fa94f38dE(\\.llvm\\.\\d+)?$": "0x64f2cc8",
+  "^\\.data\\._ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode10__CALLSITE17h2b13fc59093228e4E(\\.llvm\\.\\d+)?$": "0x64f21d0",
+  "^\\.data\\._ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode10__CALLSITE17h455883ee68e5d680E(\\.llvm\\.\\d+)?$": "0x64f21b8",
+  "^\\.data\\._ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode10__CALLSITE17h8a30530447a2475aE(\\.llvm\\.\\d+)?$": "0x64f21e8",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.63a6c1ca28ace26bd9f8533f03506039\\.91(\\.llvm\\.\\d+)?$": "0x64590d8",
+  "^_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_(\\.llvm\\.\\d+)?$": "0x141e080",
+  "^_RNvNtCsgEmfK2I1SDS_4core3fmt5write(\\.llvm\\.\\d+)?$": "0x1680500",
+  "^_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed(\\.llvm\\.\\d+)?$": "0x1680bd0",
+  "^_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail(\\.llvm\\.\\d+)?$": "0x16817e0",
+  "^_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt(\\.llvm\\.\\d+)?$": "0x1689420",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN12tracing_core10dispatcher11get_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d004c0",
+  "^_ZN12tracing_core8callsite15DefaultCallsite8register17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d000d0",
+  "^_ZN12tracing_core8metadata9MAX_LEVEL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fee60",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e8b6e0",
+  "^_ZN4core3ptr41drop_in_place\\$LT\\$http\\.\\.request\\.\\.Parts\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aafcc0",
+  "^_ZN4core3ptr44drop_in_place\\$LT\\$hyper\\.\\.error\\.\\.ErrorImpl\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e71b40",
+  "^_ZN4core3ptr46drop_in_place\\$LT\\$hyper\\.\\.ext\\.\\.HeaderCaseMap\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e59650",
+  "^_ZN4core3ptr49drop_in_place\\$LT\\$http\\.\\.extensions\\.\\.Extensions\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e597d0",
+  "^_ZN4core3ptr49drop_in_place\\$LT\\$http\\.\\.header\\.\\.map\\.\\.HeaderMap\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e59820",
+  "^_ZN4core3ptr74drop_in_place\\$LT\\$http\\.\\.request\\.\\.Request\\$LT\\$hyper\\.\\.body\\.\\.body\\.\\.Body\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2abe4f0",
+  "^_ZN4core3ptr79drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$\\$LP\\$\\$RP\\$\\$C\\$hyper\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e59a00",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$10try_entry217h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e7fcd0",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$17try_with_capacity17h1665d6a624a69399E(\\.llvm\\.\\d+)?$": "0x2e63b50",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$17try_with_capacity17h31ea75f550e602ddE(\\.llvm\\.\\d+)?$": "0x2e63d60",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$5clear17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e811c0",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$6remove17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e81600",
+  "^_ZN4http6header3map18remove_extra_value17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e652b0",
+  "^_ZN4http6header3map20VacantEntry\\$LT\\$T\\$GT\\$10try_insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e82a30",
+  "^_ZN4http6status10StatusCode16canonical_reason17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e50150",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e5a4f0",
+  "^_ZN50_\\$LT\\$\\$RF\\$mut\\$u20\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e74740",
+  "^_ZN53_\\$LT\\$http\\.\\.uri\\.\\.Uri\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e4f8b0",
+  "^_ZN57_\\$LT\\$http\\.\\.method\\.\\.Method\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e50600",
+  "^_ZN59_\\$LT\\$http\\.\\.version\\.\\.Version\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e54900",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h299bbdbe1995ca39E(\\.llvm\\.\\d+)?$": "0x2e8dbe0",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h8e3d696a1dd586aaE(\\.llvm\\.\\d+)?$": "0x2e6b740",
+  "^_ZN5hyper5proto2h14role18set_content_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e76950",
+  "^_ZN5hyper5proto2h14role27write_headers_original_case17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e77070",
+  "^_ZN5hyper5proto2h14role6Server33encode_headers_with_original_case17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e5a640",
+  "^_ZN5hyper6common4date6extend17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6e6b0",
+  "^_ZN5hyper7headers11add_chunked17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e96770",
+  "^_ZN5hyper7headers11is_chunked_17h0e7cb5834d3ccacfE(\\.llvm\\.\\d+)?$": "0x2e6d390",
+  "^_ZN5hyper7headers11is_chunked_17hf72f2558de610f4bE(\\.llvm\\.\\d+)?$": "0x2e96d30",
+  "^_ZN5hyper7headers16connection_close17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6d4f0",
+  "^_ZN5hyper7headers24content_length_parse_all17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e971d0",
+  "^_ZN61_\\$LT\\$http\\.\\.status\\.\\.StatusCode\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e50800",
+  "^_ZN66_\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h3cea9b566931843fE(\\.llvm\\.\\d+)?$": "0x2e77930",
+  "^_ZN66_\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17he228bf959b8422baE(\\.llvm\\.\\d+)?$": "0x2e5c960",
+  "^_ZN69_\\$LT\\$http\\.\\.header\\.\\.value\\.\\.HeaderValue\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e54bb0",
+  "^_ZN75_\\$LT\\$http\\.\\.header\\.\\.map\\.\\.Drain\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e658b0",
+  "^_ZN79_\\$LT\\$hashbrown\\.\\.raw\\.\\.RawTable\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e75c80",
+  "^_ZN7tracing15__macro_support12__is_enabled17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cffdc0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy"
+ },
+ "cases": [
+  {
+   "address": "0x14da3d0",
+   "symbol": "^_ZN4http10extensions10Extensions6remove17h37e189731a296006E(\\.llvm\\.\\d+)?$",
+   "label": "http 0.2.12 Extensions::remove::<h2::ext::Protocol>",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr68drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$dyn\\$u20\\$core\\.\\.any\\.\\.Any\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x14d5a10"
+   }
+  },
+  {
+   "address": "0x16d0190",
+   "symbol": "^_ZN4http10extensions10Extensions6remove17h37e189731a296006E(\\.llvm\\.\\d+)?$",
+   "label": "http 0.2.12 Extensions::remove::<h2::ext::Protocol>",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr68drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$dyn\\$u20\\$core\\.\\.any\\.\\.Any\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x16cf090"
+   }
+  },
+  {
+   "address": "0x29f6e50",
+   "symbol": "^_ZN4http10extensions10Extensions6remove17h37e189731a296006E(\\.llvm\\.\\d+)?$",
+   "label": "http 0.2.12 Extensions::remove::<h2::ext::Protocol>",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4core3ptr68drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$dyn\\$u20\\$core\\.\\.any\\.\\.Any\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29f02e0"
+   }
+  },
+  {
+   "address": "0x2a5f020",
+   "symbol": "^_ZN103_\\$LT\\$http\\.\\.request\\.\\.Request\\$LT\\$B\\$GT\\$\\$u20\\$as\\$u20\\$axum_core\\.\\.ext_traits\\.\\.request\\.\\.RequestExt\\$LT\\$B\\$GT\\$\\$GT\\$17into_limited_body17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "label": "axum-core 0.3.4 RequestExt::into_limited_body for http::Request<hyper::Body>",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x2e5ef30",
+   "symbol": "^_ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "label": "hyper 0.14.29 h1 Server::encode",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4http6header4name14StandardHeader6as_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e5a4d0"
+   }
+  },
+  {
+   "address": "0x2e7a850",
+   "symbol": "^_ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Client\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode17h6a790fe39a1c44edE(\\.llvm\\.\\d+)?$",
+   "label": "hyper 0.14.16 (z_forks/hyper-fork) h1 Client::encode",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN4http6header4name14StandardHeader6as_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e768f0"
+   }
+  }
+ ]
+}

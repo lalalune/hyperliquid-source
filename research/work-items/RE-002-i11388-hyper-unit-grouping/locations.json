@@ -1,0 +1,1497 @@
+{
+ "body/body.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    511,
+    27,
+    "unreachable!(\"want_r"
+   ],
+   [
+    547,
+    73,
+    "expect(\"just sent Ok"
+   ]
+  ]
+ },
+ "body/length.rs": {
+  "form": "published",
+  "sites": [
+   [
+    58,
+    13,
+    "warn!(\"content-lengt"
+   ],
+   [
+    67,
+    17,
+    "*known -= amt;"
+   ]
+  ]
+ },
+ "body/to_bytes.rs": {
+  "form": "published",
+  "sites": [
+   [
+    50,
+    1,
+    "{"
+   ],
+   [
+    67,
+    15,
+    "first.remaining() + "
+   ]
+  ]
+ },
+ "client/client.rs": {
+  "form": "published",
+  "sites": [
+   [
+    171,
+    21,
+    "warn!(\"CONNECT is no"
+   ],
+   [
+    196,
+    40,
+    "{"
+   ],
+   [
+    214,
+    21,
+    "trace!("
+   ],
+   [
+    229,
+    49,
+    "{"
+   ],
+   [
+    244,
+    17,
+    "warn!(\"Connection is"
+   ],
+   [
+    253,
+    47,
+    "expect(\"authority im"
+   ],
+   [
+    260,
+    22,
+    "expect(\"uri host is "
+   ],
+   [
+    338,
+    60,
+    "{"
+   ],
+   [
+    374,
+    29,
+    "trace!(\"background c"
+   ],
+   [
+    462,
+    37,
+    "trace!(\"ALPN negotia"
+   ],
+   [
+    484,
+    47,
+    "async move {"
+   ],
+   [
+    487,
+    29,
+    "trace!(\"handshake co"
+   ],
+   [
+    489,
+    50,
+    "debug!(\"client conne"
+   ],
+   [
+    594,
+    9,
+    "warn!(\"Request has u"
+   ],
+   [
+    771,
+    36,
+    "expect(\"path is vali"
+   ],
+   [
+    800,
+    13,
+    "warn!(\"HTTP/1.1 CONN"
+   ],
+   [
+    807,
+    36,
+    "expect(\"authority is"
+   ],
+   [
+    810,
+    13,
+    "unreachable!(\"author"
+   ],
+   [
+    833,
+    13,
+    "debug!(\"Client requi"
+   ],
+   [
+    845,
+    10,
+    "expect(\"domain is va"
+   ],
+   [
+    856,
+    45,
+    "expect(\"slash is a v"
+   ],
+   [
+    857,
+    35,
+    "expect(\"scheme is va"
+   ]
+  ]
+ },
+ "client/conn.rs": {
+  "form": "published",
+  "sites": [
+   [
+    230,
+    65,
+    "{"
+   ],
+   [
+    233,
+    32,
+    "unwrap().poll_ready("
+   ],
+   [
+    234,
+    38,
+    "unwrap()))"
+   ],
+   [
+    327,
+    35,
+    "panic!(\"dispatch dro"
+   ],
+   [
+    332,
+    17,
+    "debug!(\"connection w"
+   ],
+   [
+    395,
+    35,
+    "panic!(\"dispatch dro"
+   ],
+   [
+    400,
+    17,
+    "debug!(\"connection w"
+   ],
+   [
+    502,
+    51,
+    "unwrap()).poll(cx))?"
+   ],
+   [
+    513,
+    21,
+    "unreachable!(\"Upgrad"
+   ],
+   [
+    872,
+    9,
+    "async move {"
+   ],
+   [
+    873,
+    13,
+    "trace!(\"client hands"
+   ]
+  ]
+ },
+ "client/connect/dns.rs": {
+  "form": "published",
+  "sites": [
+   [
+    121,
+    24,
+    "tokio::task::spawn_b"
+   ],
+   [
+    122,
+    13,
+    "debug!(\"resolving ho"
+   ],
+   [
+    149,
+    21,
+    "panic!(\"gai backgrou"
+   ],
+   [
+    358,
+    1,
+    "{"
+   ]
+  ]
+ },
+ "client/connect/http.rs": {
+  "form": "published",
+  "sites": [
+   [
+    280,
+    27,
+    ""
+   ],
+   [
+    287,
+    5,
+    "if config.enforce_ht"
+   ],
+   [
+    335,
+    81,
+    "{"
+   ],
+   [
+    364,
+    13,
+    "warn!(\"tcp set_nodel"
+   ],
+   [
+    494,
+    21,
+    "assert!(matching_url"
+   ],
+   [
+    515,
+    28,
+    "tokio::time::sleep(f"
+   ],
+   [
+    546,
+    55,
+    "t / (addrs.len() as "
+   ],
+   [
+    558,
+    85,
+    "{"
+   ],
+   [
+    576,
+    21,
+    "debug!(\"connected to"
+   ],
+   [
+    580,
+    21,
+    "trace!(\"connect erro"
+   ],
+   [
+    648,
+    13,
+    "warn!(\"tcp set_keepa"
+   ],
+   [
+    681,
+    13,
+    "warn!(\"tcp set_reuse"
+   ],
+   [
+    687,
+    13,
+    "warn!(\"tcp set_buffe"
+   ],
+   [
+    693,
+    13,
+    "warn!(\"tcp set_recv_"
+   ],
+   [
+    698,
+    8,
+    "async move {"
+   ],
+   [
+    700,
+    32,
+    "tokio::time::timeout"
+   ],
+   [
+    712,
+    67,
+    "{"
+   ]
+  ]
+ },
+ "client/dispatch.rs": {
+  "form": "published",
+  "sites": [
+   [
+    91,
+    45,
+    "expect(\"envelope not"
+   ],
+   [
+    129,
+    45,
+    "expect(\"envelope not"
+   ],
+   [
+    155,
+    61,
+    "expect(\"envelope not"
+   ],
+   [
+    236,
+    7,
+    "{"
+   ],
+   [
+    246,
+    31,
+    "expect(\"polled after"
+   ],
+   [
+    251,
+    40,
+    "unwrap().poll_cancel"
+   ],
+   [
+    252,
+    21,
+    "trace!(\"send_when ca"
+   ],
+   [
+    256,
+    31,
+    "expect(\"polled after"
+   ]
+  ]
+ },
+ "client/pool.rs": {
+  "form": "published",
+  "sites": [
+   [
+    158,
+    48,
+    "unwrap();"
+   ],
+   [
+    166,
+    21,
+    "trace!(\"HTTP/2 conne"
+   ],
+   [
+    214,
+    52,
+    "unwrap();"
+   ],
+   [
+    250,
+    9,
+    "debug!(\"reuse idle c"
+   ],
+   [
+    287,
+    17,
+    "trace!(\"removing clo"
+   ],
+   [
+    297,
+    17,
+    "trace!(\"removing exp"
+   ],
+   [
+    326,
+    13,
+    "trace!(\"put; existin"
+   ],
+   [
+    329,
+    9,
+    "trace!(\"put; add idl"
+   ],
+   [
+    335,
+    49,
+    "expect(\"value alread"
+   ],
+   [
+    358,
+    17,
+    "trace!(\"put; removin"
+   ],
+   [
+    372,
+    25,
+    "trace!(\"max idle per"
+   ],
+   [
+    376,
+    21,
+    "debug!(\"pooling idle"
+   ],
+   [
+    388,
+    21,
+    "trace!(\"put; found w"
+   ],
+   [
+    420,
+    23,
+    "tokio::time::interva"
+   ],
+   [
+    450,
+    32,
+    "expect(\"interval ass"
+   ],
+   [
+    458,
+    21,
+    "trace!(\"idle interva"
+   ],
+   [
+    462,
+    21,
+    "trace!(\"idle interva"
+   ],
+   [
+    503,
+    29,
+    "expect(\"not dropped\""
+   ],
+   [
+    507,
+    29,
+    "expect(\"not dropped\""
+   ],
+   [
+    538,
+    17,
+    "trace!(\"pool dropped"
+   ],
+   [
+    607,
+    62,
+    "unwrap();"
+   ],
+   [
+    610,
+    17,
+    "trace!(\"take? {:?}: "
+   ],
+   [
+    636,
+    17,
+    "trace!(\"checkout wai"
+   ],
+   [
+    644,
+    17,
+    "assert!(Pin::new(&mu"
+   ],
+   [
+    678,
+    13,
+    "trace!(\"checkout dro"
+   ],
+   [
+    755,
+    21,
+    "trace!(\"pool closed,"
+   ],
+   [
+    764,
+    21,
+    "trace!(\"idle interva"
+   ]
+  ]
+ },
+ "common/buf.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    42,
+    43,
+    "[0];"
+   ],
+   [
+    63,
+    13,
+    "vecs += buf.chunks_v"
+   ],
+   [
+    63,
+    49,
+    "[vecs..]);"
+   ]
+  ]
+ },
+ "common/exec.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    46,
+    21,
+    "tokio::task::spawn(f"
+   ]
+  ]
+ },
+ "common/lazy.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    69,
+    17,
+    "unreachable!()"
+   ],
+   [
+    71,
+    18,
+    "unreachable!(\"lazy s"
+   ]
+  ]
+ },
+ "error.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    385,
+    43,
+    "expect(\"h2::Error::i"
+   ]
+  ]
+ },
+ "headers.rs": {
+  "form": "published",
+  "sites": [
+   [
+    142,
+    23,
+    "line.as_bytes().len("
+   ],
+   [
+    149,
+    14,
+    "expect(\"original hea"
+   ]
+  ]
+ },
+ "proto/h1/conn.rs": {
+  "form": "published",
+  "sites": [
+   [
+    188,
+    9,
+    "trace!(\"Conn::read_h"
+   ],
+   [
+    217,
+    9,
+    "debug!(\"incoming bod"
+   ],
+   [
+    240,
+    17,
+    "debug!(\"ignoring exp"
+   ],
+   [
+    266,
+    13,
+    "debug!("
+   ],
+   [
+    276,
+    13,
+    "debug!(\"read eof\");"
+   ],
+   [
+    293,
+    29,
+    "debug!(\"incoming bod"
+   ],
+   [
+    303,
+    29,
+    "error!(\"incoming bod"
+   ],
+   [
+    314,
+    25,
+    "debug!(\"incoming bod"
+   ],
+   [
+    322,
+    21,
+    "trace!(\"automaticall"
+   ],
+   [
+    331,
+    18,
+    "unreachable!(\"poll_r"
+   ],
+   [
+    377,
+    13,
+    "debug!(\"received an "
+   ],
+   [
+    385,
+    17,
+    "trace!(\"found unexpe"
+   ],
+   [
+    388,
+    17,
+    "trace!(\"found EOF on"
+   ],
+   [
+    397,
+    9,
+    "debug!("
+   ],
+   [
+    415,
+    13,
+    "trace!(\"found unexpe"
+   ],
+   [
+    428,
+    13,
+    "trace!(\"force_io_rea"
+   ],
+   [
+    457,
+    29,
+    "trace!(\"maybe_notify"
+   ],
+   [
+    467,
+    25,
+    "trace!(\"maybe_notify"
+   ],
+   [
+    471,
+    25,
+    "trace!(\"maybe_notify"
+   ],
+   [
+    645,
+    18,
+    "unreachable!(\"write_"
+   ],
+   [
+    665,
+    18,
+    "unreachable!(\"write_"
+   ],
+   [
+    731,
+    9,
+    "trace!(\"flushed({}):"
+   ],
+   [
+    738,
+    17,
+    "trace!(\"shut down IO"
+   ],
+   [
+    742,
+    17,
+    "debug!(\"error shutti"
+   ],
+   [
+    755,
+    17,
+    "trace!(\"body drained"
+   ],
+   [
+    790,
+    9,
+    "trace!(\"{}: prepare "
+   ],
+   [
+    904,
+    13,
+    "trace!(\"remote disab"
+   ],
+   [
+    943,
+    9,
+    "trace!(\"State::close"
+   ],
+   [
+    950,
+    9,
+    "trace!(\"State::close"
+   ],
+   [
+    956,
+    9,
+    "trace!(\"State::close"
+   ],
+   [
+    975,
+    21,
+    "trace!("
+   ]
+  ]
+ },
+ "proto/h1/decode.rs": {
+  "form": "published",
+  "sites": [
+   [
+    106,
+    9,
+    "trace!(\"decode; stat"
+   ],
+   [
+    134,
+    25,
+    "trace!(\"end of chunk"
+   ],
+   [
+    211,
+    9,
+    "trace!(\"Read chunk h"
+   ],
+   [
+    255,
+    9,
+    "trace!(\"read_size_lw"
+   ],
+   [
+    271,
+    9,
+    "trace!(\"read_extensi"
+   ],
+   [
+    292,
+    9,
+    "trace!(\"Chunk size i"
+   ],
+   [
+    298,
+    21,
+    "debug!(\"incoming chu"
+   ],
+   [
+    315,
+    9,
+    "trace!(\"Chunked read"
+   ],
+   [
+    335,
+    9,
+    "*rem -= count as u64"
+   ],
+   [
+    372,
+    9,
+    "trace!(\"read_trailer"
+   ]
+  ]
+ },
+ "proto/h1/dispatch.rs": {
+  "form": "published",
+  "sites": [
+   [
+    178,
+    9,
+    "trace!(\"poll_loop yi"
+   ],
+   [
+    200,
+    29,
+    "trace!(\"body receive"
+   ],
+   [
+    212,
+    37,
+    "trace!(\"body receive"
+   ],
+   [
+    242,
+    17,
+    "trace!(\"dispatch no "
+   ],
+   [
+    268,
+    17,
+    "debug!(\"read_head er"
+   ],
+   [
+    335,
+    25,
+    "trace!("
+   ],
+   [
+    353,
+    33,
+    "trace!(\"discarding e"
+   ],
+   [
+    360,
+    33,
+    "trace!(\"discarding e"
+   ],
+   [
+    378,
+    13,
+    "debug!(\"error writin"
+   ],
+   [
+    572,
+    29,
+    "trace!(\"request canc"
+   ],
+   [
+    590,
+    21,
+    "trace!(\"client tx cl"
+   ],
+   [
+    619,
+    29,
+    "trace!(\"canceling qu"
+   ],
+   [
+    638,
+    25,
+    "trace!(\"callback rec"
+   ]
+  ]
+ },
+ "proto/h1/encode.rs": {
+  "form": "published",
+  "sites": [
+   [
+    114,
+    17,
+    "trace!(\"encoding chu"
+   ],
+   [
+    121,
+    17,
+    "trace!(\"sized write,"
+   ],
+   [
+    133,
+    17,
+    "trace!(\"close delimi"
+   ],
+   [
+    149,
+    17,
+    "trace!(\"encoding chu"
+   ],
+   [
+    159,
+    17,
+    "trace!(\"sized write,"
+   ],
+   [
+    177,
+    17,
+    "trace!(\"close delimi"
+   ],
+   [
+    205,
+    17,
+    "trace!(\"encoding chu"
+   ],
+   [
+    287,
+    44,
+    "expect(\"CHUNK_SIZE_M"
+   ],
+   [
+    295,
+    9,
+    "(self.len - self.pos"
+   ],
+   [
+    300,
+    20,
+    "[self.pos.into()..se"
+   ],
+   [
+    306,
+    9,
+    "self.pos += cnt as u"
+   ],
+   [
+    322,
+    25,
+    "[self.len.into()..])"
+   ],
+   [
+    324,
+    14,
+    "expect(\"&mut [u8].wr"
+   ],
+   [
+    325,
+    9,
+    "self.len += num.len("
+   ]
+  ]
+ },
+ "proto/h1/io.rs": {
+  "form": "published",
+  "sites": [
+   [
+    92,
+    9,
+    "assert!("
+   ],
+   [
+    133,
+    9,
+    "self.read_buf.capaci"
+   ],
+   [
+    205,
+    21,
+    "debug!(\"parsed {} he"
+   ],
+   [
+    221,
+    25,
+    "debug!(\"max_buf_size"
+   ],
+   [
+    231,
+    33,
+    "tracing::warn!(\"read"
+   ],
+   [
+    239,
+    17,
+    "trace!(\"parse eof\");"
+   ],
+   [
+    261,
+    17,
+    "trace!(\"received {} "
+   ],
+   [
+    306,
+    80,
+    "[..len]))?"
+   ],
+   [
+    312,
+    17,
+    "debug!(\"flushed {} b"
+   ],
+   [
+    316,
+    21,
+    "trace!("
+   ],
+   [
+    334,
+    13,
+    "debug!(\"flushed {} b"
+   ],
+   [
+    340,
+    17,
+    "trace!("
+   ],
+   [
+    459,
+    5,
+    "(::std::usize::MAX >"
+   ],
+   [
+    491,
+    12,
+    "self.bytes.capacity("
+   ],
+   [
+    518,
+    9,
+    "self.bytes.as_ref()."
+   ],
+   [
+    523,
+    29,
+    "[self.pos..]"
+   ],
+   [
+    529,
+    9,
+    "self.pos += cnt;"
+   ],
+   [
+    569,
+    17,
+    "trace!("
+   ],
+   [
+    589,
+    17,
+    "trace!("
+   ],
+   [
+    626,
+    9,
+    "self.headers.remaini"
+   ],
+   [
+    647,
+    28,
+    "cnt - hrem;"
+   ],
+   [
+    657,
+    9,
+    "self.queue.chunks_ve"
+   ]
+  ]
+ },
+ "proto/h1/role.rs": {
+  "form": "published",
+  "sites": [
+   [
+    84,
+    17,
+    "debug!(\"resetting h1"
+   ],
+   [
+    88,
+    17,
+    "debug!(\"setting h1 h"
+   ],
+   [
+    89,
+    65,
+    "tokio::time::sleep_u"
+   ],
+   [
+    908,
+    17,
+    "trace!(bytes = buf.l"
+   ],
+   [
+    917,
+    25,
+    "trace!(\"Response.par"
+   ],
+   [
+    918,
+    68,
+    "unwrap())?;"
+   ],
+   [
+    933,
+    54,
+    "unwrap() == 1 {"
+   ],
+   [
+    944,
+    25,
+    "trace!(\"Response.par"
+   ],
+   [
+    970,
+    43,
+    "[..headers_len] {"
+   ],
+   [
+    973,
+    28,
+    "header_name!(&slice["
+   ],
+   [
+    973,
+    47,
+    "[header.name.0..head"
+   ],
+   [
+    1046,
+    9,
+    "trace!("
+   ],
+   [
+    1068,
+    17,
+    "debug!(\"request with"
+   ],
+   [
+    1071,
+    22,
+    "panic!(\"unexpected r"
+   ],
+   [
+    1127,
+    17,
+    "trace!(\"ignoring inf"
+   ],
+   [
+    1144,
+    17,
+    "trace!(\"Client::deco"
+   ],
+   [
+    1154,
+    17,
+    "debug!(\"HTTP/1.0 can"
+   ],
+   [
+    1159,
+    17,
+    "trace!(\"not chunked,"
+   ],
+   [
+    1165,
+    13,
+    "debug!(\"illegal Cont"
+   ],
+   [
+    1168,
+    13,
+    "trace!(\"neither Tran"
+   ],
+   [
+    1197,
+    17,
+    "trace!(\"removing ill"
+   ],
+   [
+    1219,
+    21,
+    "warn!(\"user provided"
+   ],
+   [
+    1278,
+    13,
+    "unreachable!(\"BodyLe"
+   ],
+   [
+    1333,
+    13,
+    "debug!(\"header name "
+   ],
+   [
+    1336,
+    26,
+    "header.name.as_ptr()"
+   ],
+   [
+    1337,
+    24,
+    "name_start + header."
+   ],
+   [
+    1338,
+    27,
+    "header.value.as_ptr("
+   ],
+   [
+    1339,
+    25,
+    "value_start + header"
+   ]
+  ]
+ },
+ "proto/h2/client.rs": {
+  "form": "published",
+  "sites": [
+   [
+    116,
+    1,
+    "{"
+   ],
+   [
+    138,
+    35,
+    "expect(\"conn.ping_po"
+   ],
+   [
+    149,
+    21,
+    "debug!(\"connection k"
+   ],
+   [
+    161,
+    33,
+    "debug!(\"connection e"
+   ],
+   [
+    179,
+    1,
+    "{"
+   ],
+   [
+    188,
+    13,
+    "trace!(\"send_request"
+   ],
+   [
+    222,
+    25,
+    "trace!(\"connection g"
+   ],
+   [
+    234,
+    25,
+    "trace!(\"request call"
+   ],
+   [
+    254,
+    29,
+    "warn!(\"h2 connect re"
+   ],
+   [
+    266,
+    29,
+    "debug!(\"client send "
+   ],
+   [
+    277,
+    41,
+    "debug!(\"client reque"
+   ],
+   [
+    316,
+    37,
+    "warn!(\"h2 connect re"
+   ],
+   [
+    351,
+    29,
+    "debug!(\"client respo"
+   ],
+   [
+    360,
+    21,
+    "trace!(\"client::disp"
+   ],
+   [
+    367,
+    25,
+    "trace!(\"connection t"
+   ]
+  ]
+ },
+ "proto/h2/mod.rs": {
+  "form": "published",
+  "sites": [
+   [
+    39,
+    51,
+    "unwrap(),"
+   ],
+   [
+    40,
+    57,
+    "unwrap(),"
+   ],
+   [
+    48,
+    13,
+    "warn!(\"Connection he"
+   ],
+   [
+    58,
+    13,
+    "warn!(\"TE headers no"
+   ],
+   [
+    62,
+    9,
+    "warn!(\"TE headers il"
+   ],
+   [
+    66,
+    9,
+    "warn!("
+   ],
+   [
+    70,
+    47,
+    "unwrap();"
+   ],
+   [
+    151,
+    21,
+    "debug!(\"stream recei"
+   ],
+   [
+    160,
+    25,
+    "trace!("
+   ],
+   [
+    193,
+    21,
+    "debug!(\"stream recei"
+   ],
+   [
+    230,
+    9,
+    "debug!(\"send body us"
+   ],
+   [
+    236,
+    9,
+    "trace!(\"send body eo"
+   ],
+   [
+    329,
+    18,
+    "put_slice(&self.buf["
+   ],
+   [
+    356,
+    28,
+    "[..cnt], false)"
+   ]
+  ]
+ },
+ "proto/h2/ping.rs": {
+  "form": "published",
+  "sites": [
+   [
+    70,
+    25,
+    "tokio::time::sleep(i"
+   ],
+   [
+    222,
+    40,
+    "unwrap();"
+   ],
+   [
+    239,
+    13,
+    "*bytes += len;"
+   ],
+   [
+    259,
+    44,
+    "unwrap();"
+   ],
+   [
+    280,
+    44,
+    "unwrap();"
+   ],
+   [
+    297,
+    45,
+    "unwrap();"
+   ],
+   [
+    318,
+    22,
+    "expect(\"pong receive"
+   ],
+   [
+    321,
+    17,
+    "trace!(\"recv pong\");"
+   ],
+   [
+    332,
+    46,
+    "expect(\"bdp enabled "
+   ],
+   [
+    334,
+    21,
+    "trace!(\"received BDP"
+   ],
+   [
+    344,
+    17,
+    "debug!(\"pong error: "
+   ],
+   [
+    377,
+    17,
+    "trace!(\"sent ping\");"
+   ],
+   [
+    380,
+    17,
+    "debug!(\"error sendin"
+   ],
+   [
+    398,
+    27,
+    "expect(\"keep_alive e"
+   ],
+   [
+    427,
+    9,
+    "trace!(\"current band"
+   ],
+   [
+    440,
+    24,
+    "(bytes * 2).min(BDP_"
+   ],
+   [
+    441,
+    13,
+    "trace!(\"BDP increase"
+   ],
+   [
+    454,
+    13,
+    "self.stable_count +="
+   ],
+   [
+    510,
+    17,
+    "trace!(\"keep-alive i"
+   ],
+   [
+    526,
+    17,
+    "trace!(\"keep-alive t"
+   ]
+  ]
+ },
+ "service/oneshot.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    60,
+    35,
+    "unreachable!(),"
+   ],
+   [
+    67,
+    22,
+    "unreachable!(),"
+   ]
+  ]
+ },
+ "upgrade.rs": {
+  "form": "formatted",
+  "sites": [
+   [
+    217,
+    9,
+    "trace!(\"pending upgr"
+   ]
+  ]
+ }
+}

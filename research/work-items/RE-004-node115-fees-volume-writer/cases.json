@@ -1,0 +1,21 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [
+    "--cfg",
+    "wl",
+    "--cfg",
+    "wv"
+   ],
+   "units": 8
+  }
+ },
+ "auto_readme": {
+  "title": "Volume and fee writer of a perpetual fill (0x44896f0)",
+  "issues": "#3913 #3929",
+  "notes": "**What the function does (observed in the node).** Arguments: the dex, the fill, one side (one byte) and the fee tracker. The fill holds two parties of 0x120 bytes, the asset at +0x248, the notional at +0x258, the date at +0x268 and the aggressor side at +0x274. A party holds the optional fee at +0x30 (tag 2 = none) and the user at +0xf8.\n\n1. Two factors come from the dex. Without the block at +0x378 they are 1 and 0. With it, a set option at +0x408 gives factor 5.0 and mode 0; otherwise the asset is looked up in the IndexMap at +0x3c0 (rows of 0x30 bytes, factor +0, mode +8), a missing asset gives factor 1.0 and mode 1. Mode 3 gives (1, 0), mode 0 gives (0.1, 0.1 * min(factor, 1)), the others (1, min(factor, 1)).\n2. Three amounts: notional * first factor, notional, notional * second factor, each times the rate at +0x4e0 (amounts above u64::MAX / 100 are not scaled, results are limited to i64::MAX / 100 and are not negative), divided by 10,000.\n3. If the party has a fee: the first amount goes to `0x3c1a3f0` (credit of the user in the token at +0x58), a clone of the fee goes through `0x46a6860` (all amounts times 100) and the result to `0x3c1ae50`.\n4. The row of the user (IndexMap at +0x60) gets the three amounts at +0x50, +0x58 and +0x60. The first amount is also added to one of the two lanes of the date in the window at +0x28 of the row: the second lane if the side is the aggressor.\n5. The set of users at +0x110 follows the word at +0x20 of the row: the user is removed when it changed to 0 and inserted when it changed from 0.\n6. For the second side the dex window at +0x2f8 gets the first two amounts in the lanes of the date.\n\n**What the instructions showed about the source.** The clone reads the parts of the fee in the order gross, rebate, primary, splits, protocol, which is not the order in memory, so the compiler has sorted the fields. The address is cloned through a function body (zero, then `copy_from_slice`), as `fixed-hash` 0.8 does it; with a plain copy the address of the remainder is not computed before the rows are copied. The lookup of the factor is a function of the dex that returns an option of (mode, factor) in this order.\n\n**Inferred.** All names; the meaning of the modes, of the word at +0x20 and of the option at +0x408; the types behind untouched fields. The bodies of the callees are taken from RE-004-node115-fees-distribution (ledger) or are written from the operand list (`scaled`); only the call sites count here unless a case below names them.\n\n**Build devices.** Eight codegen units, one filler in each of the modules `ledger`, `volume` (cfg `wl`, `wv`) and `wei` that keeps them units of their own, second users of the maps and of the set, `#[inline(never)]` on the entry points, and a second crate (`outside`) with the overflow report, the global allocator and `finite_clamp`. In the same crate LLVM merges the two comparisons of `finite_clamp` into one of the absolute value. None of this is a claim about the node's own source.\n"
+ },
+ "bindings": {},
+ "cases": []
+}

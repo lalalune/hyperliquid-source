@@ -1,0 +1,79 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange: lending health of a user before and after an operation (0x2a8a360, 0x2a8a000, 0x55a22c0, 0x55a2550)",
+  "issues": "#3919, #3929",
+  "notes": "Two steps around an operation that changes the lending state of a user; 0x2a892f0 and its copies 0x55a03c0 and 0x55a05d0 call them before and after 0x2a89500 (0x55a07e0, 0x55a12e0).\n\n**0x2a8a360, 0x55a22c0, 0x55a2550** (observed): look the user up in the table at +0x670 (0x369a210), clone the 0x38-byte row (24 bytes at +0x20 first, then the map at +0: a ring of 40-byte pairs or a B-tree), call the summary 0x2bbc750 / 0x5494720 with the clone, state+0x6c8, state+0x90 and 0. On an error the result is 0x8000000000000001 with the error byte at +8 and the clone is dropped. Otherwise 0x4215880 turns the six words of the summary and the user into one signed number, and the result is the clone with that number at +0x38. The two later copies do not leave the result pointer in `rax`; 0x2a8a360 does.\n\n**0x2a8a000** (observed): takes the state, a user, such a row by value and a signed limit. It computes the same number on the present row without a clone. An error is returned. If the number is below zero and below the limit and the user is not twenty times 0xbb, the user is inserted in the B-tree set at +0xb78. The row is only dropped. The return value is 0x11 for success. Its copies for the other layouts, 0x55a2050 and 0x55a1de0, are registered by RE-007-node115-exchange-mark-negative; there the insertion is a call.\n\nWhat decided the match, after two partial packets (RE-007-node115-exchange-user-state-snapshot, RE-004-node115-exchange-lending-health-probe):\n\n- The summary and the number are computed in a helper that is neither generic nor `#[inline]`. rustc then keeps the call, LLVM inlines it, the tag is tested with `cmp byte, 0; je` and its 54-byte temporary moves the other slots (frame 0x110).\n- The map is a struct around the enum, both with a derived `Clone`, and the row is cloned with the derived `clone()`.\n- The summary has another caller that passes a flag other than 0, or LLVM removes the argument.\n- 0x2a8a360 has a caller in another codegen unit, the later copies have not.\n\nInferred: all names, the meaning of the set and of the row passed by value, and the types of the 24 bytes and of the map values. `State<N, C>` stands for the state layouts; `C` only separates two equal layouts, and which of the two later copies belongs to which layout follows from their callers, not from their bytes.\n\nBuild devices: `inner` and `outer` stand for the callers; two closures use the owning B-tree iterator so that its step stays a function; the bodies of 0x369a210, 0x4215880 and 0x2bbc750 are stand-ins with the right signatures."
+ },
+ "bindings": {
+  "^_ZN7base_l15Users3get17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x369a210",
+  "^_ZN7base_l16Health3net17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4215880",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryNtCs[0-9A-Za-z]+_7base_l14UserNtNtB9_7set_val9SetValZSTE12insert_entryCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x26dc590",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10"
+ },
+ "cases": [
+  {
+   "address": "0x2a8a000",
+   "build": "main-u16",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_6health6healthINtNtB4_5state5StateKj490_Kj1_E4markB4_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange lending health: enters a user whose net value is negative and fell in the set at +0xb78",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_6health6health6health(\\.llvm\\.\\d+)?$": "0x2bbc750",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs[0-9A-Za-z]+_7base_l17BalanceE10dying_nextCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x2444fa0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7base_l19UserStateECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x2ab5ee0"
+   }
+  },
+  {
+   "address": "0x2a8a360",
+   "build": "main-u16",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_6health6healthINtNtB4_5state5StateKj490_Kj0_E8snapshotB4_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange lending health: copy of the user's state (+0x670) and its net value, first state layout",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_6health6health6health(\\.llvm\\.\\d+)?$": "0x2bbc750",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs[0-9A-Za-z]+_7base_l17BalanceE10dying_nextCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x2444fa0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7base_l19UserStateECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x2ab5ee0",
+    "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeyNtCs[0-9A-Za-z]+_7base_l17BalanceNtNtBe_5alloc6GlobalECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x2465020",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTyNtCs[0-9A-Za-z]+_7base_l17BalanceEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x24f1660"
+   }
+  },
+  {
+   "address": "0x55a22c0",
+   "build": "main-u16",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_6health6healthINtNtB4_5state5StateKj1000_Kj2_E8snapshotB4_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange lending health: copy of the user's state (+0x670) and its net value, copy called by 0x55a05d0",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_6health6health6health(\\.llvm\\.\\d+)?$": "0x5494720",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs[0-9A-Za-z]+_7base_l17BalanceE10dying_nextCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x51e06d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7base_l19UserStateECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x5636db0",
+    "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeyNtCs[0-9A-Za-z]+_7base_l17BalanceNtNtBe_5alloc6GlobalECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x522eeb0",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTyNtCs[0-9A-Za-z]+_7base_l17BalanceEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x5853850"
+   }
+  },
+  {
+   "address": "0x55a2550",
+   "build": "main-u16",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_6health6healthINtNtB4_5state5StateKj1000_Kj2_E8snapshotB4_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange lending health: copy of the user's state (+0x670) and its net value, copy called by 0x55a03c0",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_6health6health6health(\\.llvm\\.\\d+)?$": "0x5494720",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs[0-9A-Za-z]+_7base_l17BalanceE10dying_nextCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x51e06d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7base_l19UserStateECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x5636db0",
+    "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeyNtCs[0-9A-Za-z]+_7base_l17BalanceNtNtBe_5alloc6GlobalECs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x522eeb0",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTyNtCs[0-9A-Za-z]+_7base_l17BalanceEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_6health(\\.llvm\\.\\d+)?$": "0x5853850"
+   }
+  }
+ ]
+}
