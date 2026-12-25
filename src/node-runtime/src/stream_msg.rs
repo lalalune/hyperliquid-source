@@ -19,7 +19,9 @@ mod visor;
 pub use latency::{AbciLatencyMetric, AbciTimingInput, BlockTimingAux};
 pub use observers::{AbciDriver, AbciTimingLog, AbciTimingObserver};
 pub use replica::{ReplicaBlock, ReplicaMessage};
-pub use visor::{SlowAbciReader, VisorAbciState, VisorStateInput, VisorStatePublisher};
+pub use visor::{
+    SlowAbciReader, VisorAbciState, VisorStateInput, VisorStatePublisher, write_visor_snapshot,
+};
 
 /// Serialized payload wrapped in `Arc<Vec<u8>>` for zero-copy fan-out,
 /// matching `node/src/stream_msg.rs:43:48` (`0x4e09ab0..0x4e09bff`, 40-byte `ArcInner<Vec<u8>>`).
