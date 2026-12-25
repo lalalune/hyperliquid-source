@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 0.25s
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.02s
+Envelope 864dc36dae3eb3eb2f9ccf72db5951f23fdb599a8435dc2b9807fe689fa15a8c 1c2c0fa58811f5ee85773ecb6f3175d64212e946c11c79ce52b446e78b04f5b8 .text._ZN5probe8envelope17h5a6f12bc2fe18b71E
+Envelope 864dc36dae3eb3eb2f9ccf72db5951f23fdb599a8435dc2b9807fe689fa15a8c 1c2c0fa58811f5ee85773ecb6f3175d64212e946c11c79ce52b446e78b04f5b8 .text._ZN5probe8envelope17h5a6f12bc2fe18b71E
+Envelope 0x36c5720 {'bytes': 851, 'raw_equal_bytes': 790, 'relocation_bytes': 64, 'non_relocation_bytes': 787, 'equal_non_relocation_bytes': 787, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [53, 54, 55, 56, 84, 85, 86, 87, 182, 183, 184, 185, 280, 281, 282, 296, 297, 298, 299, 317, 318, 319, 320, 389, 390, 391, 392, 418, 419, 420, 421, 550, 551, 552, 553, 565, 566, 567, 568, 772, 773, 774, 775, 783, 784, 791, 792, 793, 794, 823, 824, 825, 826, 839, 840, 841, 842, 847, 848, 849, 850], 'non_relocation_difference_offsets': []}
+All 92 PC32 table entries, 15 calls, 2 callers and 3 LSDA ranges verified
+test_native_and_negative_controls (test_action_wire_envelope_payload_115.EnvelopePayload.test_native_and_negative_controls) ... Replayed both callers and all 15 calls. Rejected all 92 table and 92 RELA mutations, code, label, CFI and LSDA changes.
+ok
+test_offline_envelope_packet (test_action_wire_envelope_payload_115.EnvelopePayload.test_offline_envelope_packet) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.381s
+
+OK
+Isolated byte_progress.load_coverage {'bytes': 851, 'raw_equal_bytes': 790, 'relocation_bytes': 64, 'non_relocation_bytes': 787, 'equal_non_relocation_bytes': 787, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}

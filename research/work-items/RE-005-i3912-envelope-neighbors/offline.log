@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 0.47s
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.02s
+prefix 3a73d058b254c1353ec55aef0ed9c64c02e98edc0bea277fe90727994f504aef 68303c3c8b762c04a973f62e14e921c2d75d4f31ba17d074aebb5d93e471227e .text._ZN5probe8identify17h8539241d6109a1f9E
+prefix 3a73d058b254c1353ec55aef0ed9c64c02e98edc0bea277fe90727994f504aef 68303c3c8b762c04a973f62e14e921c2d75d4f31ba17d074aebb5d93e471227e .text._ZN5probe8identify17h8539241d6109a1f9E
+prefix 0x36ac200 {'bytes': 540, 'raw_equal_bytes': 521, 'relocation_bytes': 20, 'non_relocation_bytes': 520, 'equal_non_relocation_bytes': 520, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [65, 66, 67, 340, 341, 342, 343, 365, 366, 367, 368, 382, 383, 384, 385, 428, 429, 430, 431], 'non_relocation_difference_offsets': []} 5 checked calls
+test_prefix_packet (test_action_wire_envelope_neighbors_115.EnvelopeNeighbors.test_prefix_packet) ... ok
+test_replay_and_rejections (test_action_wire_envelope_neighbors_115.EnvelopeNeighbors.test_replay_and_rejections) ... Offline digest, FDE, CFI, fixed bytes, ELF RELAs and inbound and outbound call controls passed
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.847s
+
+OK
+Isolated byte_progress.load_coverage {'bytes': 540, 'raw_equal_bytes': 521, 'relocation_bytes': 20, 'non_relocation_bytes': 520, 'equal_non_relocation_bytes': 520, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}

@@ -1,0 +1,272 @@
+--- main.rs
++++ main.rs
+@@ -1,4 +1,66 @@
+-//! RE-009 #3923. The Order branch measured by the ABCI observer.
++#![allow(dead_code)]
++mod action;
++mod l1_map;
++use action::{Order as Row, OrderTypeWire, Tif, Tpsl, Trigger};
++#[inline(never)]
++pub fn row_bytes(row: &Row) -> Vec<u8> {
++    let (kind, price) = match row.order_type {
++        OrderTypeWire::Limit { tif } => (
++            match tif {
++                Tif::Alo => 1,
++                Tif::Ioc => 3,
++                Tif::Gtc => 2,
++                Tif::FrontendMarket => 8,
++                Tif::LiquidationMarket => 9,
++            },
++            None,
++        ),
++        OrderTypeWire::Trigger(Trigger {
++            is_market,
++            trigger_px,
++            tpsl,
++        }) => (
++            match tpsl {
++                Tpsl::Tp => {
++                    if is_market {
++                        4
++                    } else {
++                        5
++                    }
++                }
++                Tpsl::Sl => {
++                    if is_market {
++                        6
++                    } else {
++                        7
++                    }
++                }
++            },
++            Some(trigger_px),
++        ),
++    };
++    let buy = row.is_buy;
++    let limit = row.limit_px;
++    let reduce = row.reduce_only;
++    let cloid = &row.cloid;
++    let has_id = cloid.is_some();
++    let asset = row.asset;
++    let size = row.sz;
++    let mut out = [
++        asset.to_be_bytes().to_vec(),
++        limit.to_be_bytes().to_vec(),
++        size.to_be_bytes().to_vec(),
++    ]
++    .concat();
++    out.push((buy as u8) | ((reduce as u8) << 1) | (kind << 2) | ((has_id as u8) << 6));
++    if let Some(p) = price {
++        out.extend(p.to_be_bytes())
++    }
++    if let Some(id) = cloid {
++        out.extend(id.0)
++    }
++    out
++}
+ #[cfg(not(test))]
+ #[global_allocator]
+ static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+@@ -20,7 +82,6 @@
+     address: [u8; 20],
+ }
+ #[allow(dead_code)]
+-struct Row([u64; 7]);
+ #[derive(Clone, Copy)]
+ pub enum Group {
+     None,
+@@ -39,16 +100,6 @@
+     End = 417,
+ }
+ type Output = Result<Option<Vec<u8>>, Status>;
+-#[cfg(not(test))]
+-unsafe extern "Rust" {
+-    safe fn encode(row: &Row, out: &mut Vec<u8>);
+-}
+-#[inline(never)]
+-fn row_bytes(row: &Row) -> Vec<u8> {
+-    let mut out = Vec::new();
+-    encode(row, &mut out);
+-    out
+-}
+ #[inline(never)]
+ pub fn message(o: &Order) -> Output {
+     let g = o.group;
+@@ -106,81 +157,112 @@
+     assert!(size_of::<Output>() == 112);
+ };
+
+-// Synthetic framing tests only. A marker reveals traversal order without
+-// assuming a format for the downstream row encoder.
+-#[cfg(test)]
+-fn encode(row: &Row, out: &mut Vec<u8>) {
+-    out.push(row.0[0] as u8);
+-}
+-
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    fn order(group: Group) -> Order {
+-        Order {
+-            rows: vec![],
+-            builder: None,
+-            group,
++    use action::Cloid;
++
++    fn row(order_type: OrderTypeWire) -> Row {
++        Row {
++            asset: 0x01020304,
++            limit_px: 0x1020304050607080,
++            sz: 9,
++            order_type,
++            is_buy: false,
++            reduce_only: false,
++            cloid: None,
+         }
+     }
+-    fn body(o: &Order) -> Vec<u8> {
+-        message(o).ok().flatten().unwrap()
+-    }
++
+     #[test]
+-    fn grouping() {
+-        for (g, code) in [
+-            (Group::None, 0u32),
+-            (Group::Normal, 1),
+-            (Group::Position, 2),
+-            (Group::P(0), 3),
+-            (Group::P(100_000_000), 100_000_003),
++    fn flags_and_big_endian() {
++        for (tif, kind) in [
++            (Tif::Alo, 1),
++            (Tif::Ioc, 3),
++            (Tif::Gtc, 2),
++            (Tif::FrontendMarket, 8),
++            (Tif::LiquidationMarket, 9),
+         ] {
+-            let bytes = body(&order(g));
+-            assert_eq!(bytes.len(), 6);
+-            assert_eq!(bytes[0], 1);
+-            assert_eq!(&bytes[1..5], &code.to_be_bytes());
+-            assert_eq!(bytes[5], 0);
++            let mut order = row(OrderTypeWire::Limit { tif });
++            for flags in 0..4 {
++                order.is_buy = flags & 1 != 0;
++                order.reduce_only = flags & 2 != 0;
++                assert_eq!(
++                    row_bytes(&order),
++                    [
++                        1,
++                        2,
++                        3,
++                        4,
++                        16,
++                        32,
++                        48,
++                        64,
++                        80,
++                        96,
++                        112,
++                        128,
++                        0,
++                        0,
++                        0,
++                        0,
++                        0,
++                        0,
++                        0,
++                        9,
++                        flags | (kind << 2)
++                    ]
++                );
++            }
+         }
+-        for p in [100_000_001, u32::MAX - 3, u32::MAX] {
+-            assert!(matches!(
+-                message(&order(Group::P(p))),
+-                Err(Status::Priority)
+-            ));
++    }
++
++    #[test]
++    fn triggered_rows_and_id() {
++        for (tpsl, is_market, kind) in [
++            (Tpsl::Tp, true, 4),
++            (Tpsl::Tp, false, 5),
++            (Tpsl::Sl, true, 6),
++            (Tpsl::Sl, false, 7),
++        ] {
++            let mut order = row(OrderTypeWire::Trigger(Trigger {
++                is_market,
++                trigger_px: 0x102,
++                tpsl,
++            }));
++            order.cloid = Some(Cloid([0xcc; 16]));
++            let b = row_bytes(&order);
++            assert_eq!(b[20], 64 + kind * 4);
++            assert_eq!(b[21..29], [0, 0, 0, 0, 0, 0, 1, 2]);
++            assert_eq!(b[29..], [0xcc; 16]);
+         }
+     }
++
+     #[test]
+-    fn builder_and_rows() {
+-        for n in [0, 1, 255, 256] {
+-            let mut o = order(Group::Position);
+-            o.builder = Some(Builder {
+-                fee: 0x1020304050607080,
+-                address: [0xcc; 20],
+-                shares: (0..n)
+-                    .map(|i| Share {
+-                        address: [i as u8; 20],
+-                        share: i + 1,
+-                    })
+-                    .collect(),
+-            });
+-            o.rows = vec![Row([0x90; 7]), Row([0x40; 7])];
+-            if n == 256 {
+-                assert!(matches!(message(&o), Err(Status::TooMany)));
+-                o.group = Group::P(100_000_001);
+-                assert!(matches!(message(&o), Err(Status::Priority)));
+-                continue;
+-            }
+-            let mut v = vec![1, 0, 0, 0, 2, if n == 0 { 2 } else { 3 }];
+-            v.extend([0xcc; 20]);
+-            v.extend([16, 32, 48, 64, 80, 96, 112, 128]);
+-            if n > 0 {
+-                v.push(n as u8);
+-                for i in 0..n {
+-                    v.extend([i as u8; 20]);
+-                    v.extend([0, 0, 0, 0, 0, 0, 0, (i + 1) as u8]);
+-                }
+-            }
+-            v.extend([0x90, 0x40]);
+-            assert_eq!(body(&o), v);
++    fn empty_then_many_rows() {
++        let mut order = Order {
++            rows: vec![],
++            builder: None,
++            group: Group::None,
++        };
++        let Ok(Some(first)) = message(&order) else {
++            panic!("unexpected result")
++        };
++        assert_eq!(first, [1, 0, 0, 0, 0, 0]);
++        order.rows = (0..103)
++            .map(|i| {
++                let mut r = row(OrderTypeWire::Limit { tif: Tif::Gtc });
++                r.asset = i;
++                r
++            })
++            .collect();
++        let Ok(Some(b)) = message(&order) else {
++            panic!("unexpected result")
++        };
++        assert_eq!(b.len(), 6 + 103 * 21);
++        for (i, frame) in b[6..].chunks_exact(21).enumerate() {
++            assert_eq!(frame[..4], (i as u32).to_be_bytes());
++            assert_eq!(frame[20], 8);
+         }
+     }
+ }
