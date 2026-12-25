@@ -23,8 +23,8 @@
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
 | Exact across all published releases | **85** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **36** | — |
-| Range — open code diff | **10** | — |
+| Range — proven indistinguishable on Linux x86-64 | **39** | — |
+| Range — open code diff | **7** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -101,6 +101,12 @@ All 10 are now exhaustively verified across every published crates.io release:
   - `alloy-eips` (`2.3.0..2.4.2`): `eip2718`/`eip7685` diffs are doc-only, `kzg` (`c_kzg`) is absent, and `eip7594`/`sidecar.rs`/`eip7910`/`eip8282` (`BEACON_ROOTS`, `BUILDER_DEPOSIT_CONTRACT`, and both 20-byte EIP-8282 contract addresses) are all absent from `#115`.
   - `const-oid` (`0.9.0..0.9.6`): all 4 descriptors (`0x6407680..0x64076c8`) live solely in the 2 functions at `0x167b8a0..0x167bb80` (715 B, byte-identical across all 7 releases under `rustc 1.95.0 -O`), while `const-oid/src/{db,encoder,parser,error}.rs` and `"malformed OID"`/`"arc too big"`/`"trailing base128"` are absent from `#115`.
 
+### Additional refinements (v2.6)
+
+- **Binary witness #31 — `jsonrpsee-core` narrowed to `0.25.0..0.26.1` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `prepare_error` (`0x2e38869..0x2e38a65`) calls `serde_json::from_slice::<InvalidRequest>` (`0x1d782c0 -> 0x1f91a70`, checking `'['`/`'{'` at `0x1f91aef`) directly, returning `"Invalid request"` (`0x616792`) on `Ok` and `"Parse error"` (`0x616787`) on `Err` with no `&RawValue` / `starts_with('{')` pre-check — excluding `0.26.2` (and coupled `jsonrpsee-types 0.26.2`). Across `0.25.0..0.26.1`, `jsonrpsee-core/src/server/subscription.rs` (`SubscriptionId`/`SubscriptionPermit`/`unsubscribe`) and `src/middleware/` (`RpcLogger`) are absent from `#115`.
+- **Binary witness #32 — `alloy-evm` (`0.37.0`/`0.37.1`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole `#115` file `alloy-evm/src/eth/env.rs` is byte-identical across `0.37.0`/`0.37.1` and does not reference `EvmInternals` or `BlockEnvironment`; all 5 changed files (`src/{env,evm,precompiles,traits}.rs`, `src/eth/block.rs`) and `EvmInternals`/`BlockEnvironment`/`PrecompilesMap`/`EthBlockExecutor`/`DynPrecompile` are absent from `#115`.
+- **Binary witness #33 — `arrayvec` (`0.7.4`, `0.7.6..0.7.9`) -> `proven_indistinguishable_on_linux_x86_64`**: `arrayvec/src/arrayvec.rs`, `ArrayVec: largest supported capacity`, and `cfg(feature = "borsh")` (`"Expected a string no more than"`) are absent from `#115`; in `src/array_string.rs`, `#[repr(C)] { len: u32, xs: [u8; CAP] }` matches x86-64 `#[repr(Rust)]` alignment-sorted layout, `pop()` `chars().rev().next() == chars().next_back()`, and `as_ptr`/`AsRef<Path>` are purely additive.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -113,9 +119,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 30 binary witnesses directly on `#115`, runs 39 fail-closed corruption controls (including 12 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 33 binary witnesses directly on `#115`, runs 41 fail-closed corruption controls (including 13 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- 10 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
+- 7 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
 - `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.

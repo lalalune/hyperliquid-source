@@ -23,6 +23,7 @@ REJECTED httparse 1.9.5 kept despite 1.9.4 avx2->sse42 witness
 REJECTED mio 1.2.0 kept despite 1.2.1+ epoll_wait clamp witness
 REJECTED alloy-trie 0.9.4 kept despite 0.9.5+ RlpNode 34B align-1 witness
 REJECTED lru 0.16.1 kept despite hashbrown-0.16.1 call-graph witness
+REJECTED jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness
 REJECTED memchr 2.8.2 with every column shifted by one
 REJECTED impl-serde 0.4.0 with every column shifted by one
 REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)
@@ -37,4 +38,5 @@ REJECTED httparse 0x2e5725e flipped byte in avx2->sse42 tail-call
 REJECTED mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp
 REJECTED alloy-trie 0x14248a1 flipped RlpNode size 0x22 -> 0x24
 REJECTED lru 0x24a614e flipped call to hashbrown-0.16.1
-PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 85, 'range': 46, 'range_proven_indistinguishable': 36, 'range_open_code_diff': 10, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE bdd39b2eb091752b57eae567deff4cb28e10531f8e4728ac45b69d28d527f83e
+REJECTED jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'exact': 85, 'range': 46, 'range_proven_indistinguishable': 39, 'range_open_code_diff': 7, 'unknown': 0, 'with_evidenced_features': 20, 'total_published_releases_scored': 7269} 131/131 directories TABLE da19e9ee02e6f7e3144f48cd3bc8734fabcfcda8c5f3e2b9d020e8d27fc63fa2

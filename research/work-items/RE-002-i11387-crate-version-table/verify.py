@@ -61,7 +61,7 @@ ITOA_DEC_DIGITS_LUT = ''.join(f'{i:02d}' for i in range(100)).encode('ascii')
 RANGE_EXPLANATIONS = {
     'alloy-consensus': ('open_code_diff', '2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)'),
     'alloy-eips': ('proven_indistinguishable_on_linux_x86_64', '2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ only in docs (eip2718/eip7685), cfg(feature="kzg") (c_kzg absent), additive EIP-8070 sidecar encoding (eip7594/sidecar.rs absent), and EIP-7910/8282 (BEACON_ROOTS, BUILDER_DEPOSIT_CONTRACT, eip7910, eip8282, and both 20-byte EIP-8282 contract addresses all absent from #115)'),
-    'alloy-evm': ('open_code_diff', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; differ only in BlockEnvironment trait bound and reserve() helper'),
+    'alloy-evm': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; sole #115 file alloy-evm/src/eth/env.rs is byte-identical across 0.37.0/0.37.1 and does not reference EvmInternals or BlockEnvironment; all 5 diffed files (src/{env,evm,precompiles,traits}.rs, src/eth/block.rs) and EvmInternals/BlockEnvironment/PrecompilesMap/EthBlockExecutor/DynPrecompile are absent from #115'),
     'alloy-primitives': ('open_code_diff', '1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.6.1..1.8.1 fit all 3 Locations; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
     'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
     'alloy-rpc-types-eth': ('open_code_diff', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff'),
@@ -69,7 +69,7 @@ RANGE_EXPLANATIONS = {
     'alloy-trie': ('proven_indistinguishable_on_linux_x86_64', '0.9.3/0.9.4 excluded by #115 HashBuilder::update Vec<RlpNode> grow_amortized at 0x142489a (align=1, size=0x22=34B) and 0x14239f0/0x1423a30 (1-byte movb $0 at stride 0x22, matching 0.9.5+ RlpNode{len:u8,buf:[MaybeUninit<u8>;33]} vs 0.9.3/0.9.4 ArrayVec<u8,33> 36B align 4); 0.9.5..0.9.8 differ only in cfg(feature="account-ext"), TrieAccount::new, and src/proof/verify.rs (alloy-trie/src/account.rs, account_extension, alloy-trie/src/proof/verify.rs, ProofVerificationError, and ValueMismatch are all absent from #115)'),
     'anyhow': ('open_code_diff', '1.0.80..1.0.86 and 1.0.101 fit all 3 Locations; standalone rustc 1.95.0 probe matches identical 16/79 bodies across all 8'),
     'arc-swap': ('proven_indistinguishable_on_linux_x86_64', '1.7.0..1.9.4 fit all 9 Locations; Pointer not aligned enough for RefCnt::TAG, arc-swap/src/weak.rs, and arc-swap/src/strategy/rw_lock.rs are absent from #115 (weak/rwlock-strategy OFF); for Arc/Option<Arc> (TAG=0), Debt::encode and check_tag fold out at compile time and Relaxed/Acquire/Release->SeqCst atomic loads/CAS emit identical x86-64 mov/lock cmpxchg'),
-    'arrayvec': ('open_code_diff', '0.7.4 and 0.7.6..0.7.9 fit the single Location'),
+    'arrayvec': ('proven_indistinguishable_on_linux_x86_64', '0.7.4 and 0.7.6..0.7.9 fit the single array_string.rs Location; arrayvec/src/arrayvec.rs and cfg(feature="borsh") strings are absent from #115; in src/array_string.rs, #[repr(C)] {len:u32, xs:[u8;CAP]} matches x86-64 #[repr(Rust)] alignment-sorted layout, pop() chars().rev().next() == chars().next_back(), and as_ptr/AsRef<Path> are purely additive'),
     'axum-extra': ('open_code_diff', '0.4.0-rc.1..0.8.0 fit the single Location and axum 0.6.x'),
     'bzip2-sys': ('proven_indistinguishable_on_linux_x86_64', '0.1.3..0.1.7 bundle bzip2 1.0.6 and are excluded by #115 bzip2 1.0.8 native match; 0.1.8+1.0.8..0.1.12+1.0.8 bundle identical bzip2 1.0.8 C sources and differ only in build.rs and cfg(not(windows))'),
     'const-hex': ('proven_indistinguishable_on_linux_x86_64', 'RE-002-i11387-const-hex-release-ambiguity proves 1.14.0 and 1.14.1 produce identical Linux x86-64 code/data'),
@@ -86,8 +86,8 @@ RANGE_EXPLANATIONS = {
     'icu_collections': ('open_code_diff', '1.4.0 vs 1.5.0 fit all 19 Locations; coupled to icu_normalizer 1.4.3 (~1.4.0) vs 1.5.0 (~1.5.0)'),
     'icu_normalizer': ('open_code_diff', '1.4.3 vs 1.5.0 fit all 6 Locations and idna_adapter 1.2.0 ^1.4.3; differ in properties.rs singleton check'),
     'impl-serde': ('proven_indistinguishable_on_linux_x86_64', '0.4.0 vs 0.5.0 have identical src/serialize.rs; primitive-types 0.12.x requires ^0.4.0 when optional impl-serde feature is used'),
-    'jsonrpsee-core': ('open_code_diff', '0.25.0..0.26.2 fit all 12 Locations under tab-aware rule; differ in logger.rs, subscription.rs, and helpers.rs'),
-    'jsonrpsee-types': ('proven_indistinguishable_on_linux_x86_64', '0.25.0..0.26.2 have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<\'_>/ParamsSequence<\'_>); coupled to jsonrpsee-core'),
+    'jsonrpsee-core': ('proven_indistinguishable_on_linux_x86_64', '0.26.2 excluded by #115 prepare_error at 0x2e38869..0x2e38a65 calling serde_json::from_slice::<InvalidRequest> (0x1d782c0 -> 0x1f91a70 checking \'[\'/\'{\') directly with no &RawValue / starts_with(\'{\') pre-check; across 0.25.0..0.26.1, jsonrpsee-core/src/server/subscription.rs (SubscriptionId/SubscriptionPermit/unsubscribe) and src/middleware/ (RpcLogger) are absent from #115, leaving only lifetime elision and additive ToRpcParams'),
+    'jsonrpsee-types': ('proven_indistinguishable_on_linux_x86_64', '0.25.0..0.26.1 (0.26.2 excluded via jsonrpsee-core coupling) have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<\'_>/ParamsSequence<\'_>)'),
     'k256': ('proven_indistinguishable_on_linux_x86_64', '0.13.3 vs 0.13.4 differ only in src/schnorr* (adding sign_raw/verify_raw); #115 contains no k256 schnorr paths or BIP0340 symbols'),
     'keccak-asm': ('proven_indistinguishable_on_linux_x86_64', '0.1.5..0.1.8 have zero non-comment Rust source diff; RE-002-node115-keccak-version-compare also shows sha3-asm assembly is identical across 0.1.8/0.1.9'),
     'lru': ('proven_indistinguishable_on_linux_x86_64', '0.16.1 (hashbrown ^0.15.2) and 0.17.0..0.18.2 (hashbrown ^0.17.0) excluded by #115 lru put at 0x24a614e calling 0x2502130 -> 0x6431990 (z_vendor/hashbrown-0.16.1/src/raw/mod.rs:91:9); 0.16.2->0.16.3 is a Miri Stacked Borrows cast provenance fix with identical x86-64 codegen, and 0.16.3->0.16.4 only adds *_with_key wrappers whose delegation inlines identically'),
@@ -767,6 +767,49 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'All 4 descriptors belong solely to the 2 functions at 0x167b8a0..0x167bb80 (715 B, byte-identical across 0.9.0..0.9.6); db/encoder/parser/error modules are absent from #115',
     }
 
+    # 31. jsonrpsee-core 0.25.0..0.26.1 (excluding 0.26.2): #115 prepare_error at 0x2e38869..0x2e38a65 calls
+    #     serde_json::from_slice::<InvalidRequest> (0x1d782c0 -> 0x1f91a70 checking '['/'{') directly without
+    #     0.26.2's &RawValue / starts_with('{') pre-check; subscription.rs and middleware/RpcLogger are absent.
+    need(node.read(0x2E38869, 18).hex() == '488d7c2420488b7424184889eae845faf3fe', 'jsonrpsee-core prepare_error call 0x1d782c0 mismatch at 0x2e38869')
+    need(node.read(0x2E38885, 18).hex() == '488b442420498d4f034839c80f8538010000', 'jsonrpsee-core prepare_error Ok/Err branch mismatch at 0x2e38885')
+    need(node.read(0x2E3890F, 7).hex() == '488d0571de7dfd' and node.read(0x616787, 11) == b'Parse error', 'jsonrpsee-core Parse error branch mismatch at 0x2e3890f')
+    need(node.read(0x2E38A5E, 7).hex() == '488d052ddd7dfd' and node.read(0x616792, 15) == b'Invalid request', 'jsonrpsee-core Invalid request branch mismatch at 0x2e38a5e')
+    need(node.read(0x1F91AEF, 17).hex() == '83fe5b0f840202000083fe7b0f854b0500', 'InvalidRequest::deserialize [/{{ check mismatch at 0x1f91aef')
+    for lit in (b'jsonrpsee-core/src/server/subscription.rs', b'jsonrpsee-core/src/middleware/', b'SubscriptionId', b'SubscriptionPermit', b'unsubscribe'):
+        need(lit not in node.data, f'unexpected jsonrpsee-core subscription/middleware literal in #115: {lit!r}')
+    exclusions['jsonrpsee-core'] = {
+        '0.26.2': 'binary_witness:0x2e38869..0x2e38a65:prepare_error_direct_InvalidRequest_no_RawValue_check'
+    }
+    witnesses['jsonrpsee-core'] = {
+        'prepare_error_call_va': '0x2e38869',
+        'invalid_request_deser_va': '0x1d782c0',
+        'parse_error_va': '0x2e3890f',
+        'invalid_request_va': '0x2e38a5e',
+        'meaning': 'prepare_error calls serde_json::from_slice::<InvalidRequest> directly with no &RawValue / starts_with(\'{\') check (excluding 0.26.2); subscription.rs and middleware/RpcLogger are absent, making 0.25.0..0.26.1 indistinguishable on Linux x86-64',
+    }
+
+    # 32. alloy-evm 0.37.0..0.37.1: sole #115 file alloy-evm/src/eth/env.rs is identical across both releases;
+    #     all 5 changed files and EvmInternals/BlockEnvironment/PrecompilesMap/EthBlockExecutor are absent.
+    for lit in (
+        b'alloy-evm/src/precompiles.rs', b'alloy-evm/src/traits.rs', b'alloy-evm/src/eth/block.rs',
+        b'alloy-evm/src/env.rs', b'alloy-evm/src/evm.rs',
+        b'EvmInternals', b'BlockEnvironment', b'PrecompilesMap', b'EthBlockExecutor', b'DynPrecompile',
+    ):
+        need(lit not in node.data, f'unexpected alloy-evm 0.37.0/0.37.1 diff literal in #115: {lit!r}')
+    witnesses['alloy-evm'] = {
+        'absent_modules_and_types': ['src/precompiles.rs', 'src/traits.rs', 'src/eth/block.rs', 'src/env.rs', 'src/evm.rs', 'EvmInternals', 'BlockEnvironment'],
+        'meaning': 'Only alloy-evm/src/eth/env.rs (identical across 0.37.0/0.37.1) appears in #115; all 5 diffed files and EvmInternals/BlockEnvironment are absent',
+    }
+
+    # 33. arrayvec 0.7.4, 0.7.6..0.7.9: arrayvec/src/arrayvec.rs and cfg(feature="borsh") are absent from #115;
+    #     in src/array_string.rs, #[repr(C)] matches x86-64 #[repr(Rust)] alignment-sorted layout and all other diffs are additive or identical.
+    for lit in (b'arrayvec/src/arrayvec.rs', b'ArrayVec: largest supported capacity', b'Expected a string no more than'):
+        need(lit not in node.data, f'unexpected arrayvec arrayvec.rs/borsh literal in #115: {lit!r}')
+    witnesses['arrayvec'] = {
+        'absent_literals': ['arrayvec/src/arrayvec.rs', 'ArrayVec: largest supported capacity', 'Expected a string no more than'],
+        'meaning': 'Only array_string.rs appears in #115; borsh and arrayvec.rs are absent, and array_string.rs layout/pop diffs compile identically on Linux x86-64',
+    }
+
     return exclusions, witnesses
 
 
@@ -1117,6 +1160,7 @@ def controls(t):
         ('mio 1.2.0 kept despite 1.2.1+ epoll_wait clamp witness', lambda d: row(d, 'mio').update(versions=['1.2.0', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.2.6'], status='range')),
         ('alloy-trie 0.9.4 kept despite 0.9.5+ RlpNode 34B align-1 witness', lambda d: row(d, 'alloy-trie').update(versions=['0.9.4', '0.9.5', '0.9.6', '0.9.7', '0.9.8'], status='range')),
         ('lru 0.16.1 kept despite hashbrown-0.16.1 call-graph witness', lambda d: row(d, 'lru').update(versions=['0.16.1', '0.16.2', '0.16.3', '0.16.4'], status='range')),
+        ('jsonrpsee-core 0.26.2 kept despite direct InvalidRequest prepare_error witness', lambda d: row(d, 'jsonrpsee-core').update(versions=['0.25.0', '0.25.1', '0.26.0', '0.26.1', '0.26.2'], status='range')),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -1175,6 +1219,7 @@ def controls(t):
         ('mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp', 0x5CEEDD0, node.read(0x5CEEDD0, 1)[0] ^ 0xFF),
         ('alloy-trie 0x14248a1 flipped RlpNode size 0x22 -> 0x24', 0x14248A1, 0x24),
         ('lru 0x24a614e flipped call to hashbrown-0.16.1', 0x24A614E, node.read(0x24A614E, 1)[0] ^ 0xFF),
+        ('jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest', 0x2E38876, node.read(0x2E38876, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))

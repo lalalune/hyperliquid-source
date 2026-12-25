@@ -32,6 +32,7 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertIn("REJECTED mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp", proc.stdout)
         self.assertIn("REJECTED alloy-trie 0x14248a1 flipped RlpNode size 0x22 -> 0x24", proc.stdout)
         self.assertIn("REJECTED lru 0x24a614e flipped call to hashbrown-0.16.1", proc.stdout)
+        self.assertIn("REJECTED jsonrpsee-core 0x2e38876 flipped prepare_error call to InvalidRequest", proc.stdout)
         self.assertIn("131/131 directories", proc.stdout)
 
     def test_table_invariants_and_manifest(self):
@@ -78,10 +79,11 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertEqual(by_dir["mio"]["versions"], ["1.2.1", "1.2.2", "1.2.3", "1.2.4", "1.2.5", "1.2.6"])
         self.assertEqual(by_dir["alloy-trie"]["versions"], ["0.9.5", "0.9.6", "0.9.7", "0.9.8"])
         self.assertEqual(by_dir["lru"]["versions"], ["0.16.2", "0.16.3", "0.16.4"])
-        for ind_dir in ("serde_path_to_error", "secp256k1", "openssl", "httpdate", "memchr", "crossbeam-epoch", "primitive-types", "mio", "parking_lot_core", "sha2", "alloy-trie", "lru", "arc-swap", "socket2", "alloy-eips", "const-oid"):
+        self.assertEqual(by_dir["jsonrpsee-core"]["versions"], ["0.25.0", "0.25.1", "0.26.0", "0.26.1"])
+        for ind_dir in ("serde_path_to_error", "secp256k1", "openssl", "httpdate", "memchr", "crossbeam-epoch", "primitive-types", "mio", "parking_lot_core", "sha2", "alloy-trie", "lru", "arc-swap", "socket2", "alloy-eips", "const-oid", "jsonrpsee-core", "alloy-evm", "arrayvec"):
             self.assertEqual(by_dir[ind_dir]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64", ind_dir)
-        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 36)
-        self.assertEqual(table["summary"]["range_open_code_diff"], 10)
+        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 39)
+        self.assertEqual(table["summary"]["range_open_code_diff"], 7)
         self.assertIn("net", by_dir["tokio"]["features"]["evidenced"])
         self.assertEqual(by_dir["tokio"]["features"]["closure"], "unrecovered")
         self.assertEqual(

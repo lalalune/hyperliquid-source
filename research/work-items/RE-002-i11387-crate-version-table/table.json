@@ -414,7 +414,18 @@
    "crate": "alloy-evm",
    "directory": "alloy-evm",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_modules_and_types": [
+      "src/precompiles.rs",
+      "src/traits.rs",
+      "src/eth/block.rs",
+      "src/env.rs",
+      "src/evm.rs",
+      "EvmInternals",
+      "BlockEnvironment"
+     ],
+     "meaning": "Only alloy-evm/src/eth/env.rs (identical across 0.37.0/0.37.1) appears in #115; all 5 diffed files and EvmInternals/BlockEnvironment are absent"
+    },
     "descriptors": 1,
     "example": {
      "column": 21,
@@ -467,8 +478,8 @@
     "tested": 90
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "constrained to 0.37.0/0.37.1 by revm 41.0.0; differ only in BlockEnvironment trait bound and reserve() helper"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "constrained to 0.37.0/0.37.1 by revm 41.0.0; sole #115 file alloy-evm/src/eth/env.rs is byte-identical across 0.37.0/0.37.1 and does not reference EvmInternals or BlockEnvironment; all 5 diffed files (src/{env,evm,precompiles,traits}.rs, src/eth/block.rs) and EvmInternals/BlockEnvironment/PrecompilesMap/EthBlockExecutor/DynPrecompile are absent from #115"
    },
    "refinement_excluded": [
     "0.29.0",
@@ -1861,7 +1872,14 @@
    "crate": "arrayvec",
    "directory": "arrayvec",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_literals": [
+      "arrayvec/src/arrayvec.rs",
+      "ArrayVec: largest supported capacity",
+      "Expected a string no more than"
+     ],
+     "meaning": "Only array_string.rs appears in #115; borsh and arrayvec.rs are absent, and array_string.rs layout/pop diffs compile identically on Linux x86-64"
+    },
     "descriptors": 1,
     "example": {
      "column": 33,
@@ -1917,8 +1935,8 @@
     "tested": 58
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.7.4 and 0.7.6..0.7.9 fit the single Location"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.7.4 and 0.7.6..0.7.9 fit the single array_string.rs Location; arrayvec/src/arrayvec.rs and cfg(feature=\"borsh\") strings are absent from #115; in src/array_string.rs, #[repr(C)] {len:u32, xs:[u8;CAP]} matches x86-64 #[repr(Rust)] alignment-sorted layout, pop() chars().rev().next() == chars().next_back(), and as_ptr/AsRef<Path> are purely additive"
    },
    "refinement_excluded": [
     "0.4.1",
@@ -5768,13 +5786,22 @@
   },
   {
    "basis": [
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "0.26.2": "binary_witness:0x2e38869..0x2e38a65:prepare_error_direct_InvalidRequest_no_RawValue_check"
+   },
    "crate": "jsonrpsee-core",
    "directory": "jsonrpsee-core",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "invalid_request_deser_va": "0x1d782c0",
+     "invalid_request_va": "0x2e38a5e",
+     "meaning": "prepare_error calls serde_json::from_slice::<InvalidRequest> directly with no &RawValue / starts_with('{') check (excluding 0.26.2); subscription.rs and middleware/RpcLogger are absent, making 0.25.0..0.26.1 indistinguishable on Linux x86-64",
+     "parse_error_va": "0x2e3890f",
+     "prepare_error_call_va": "0x2e38869"
+    },
     "descriptors": 17,
     "example": {
      "column": 18,
@@ -5815,10 +5842,12 @@
     "tested": 54
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.25.0..0.26.2 fit all 12 Locations under tab-aware rule; differ in logger.rs, subscription.rs, and helpers.rs"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.26.2 excluded by #115 prepare_error at 0x2e38869..0x2e38a65 calling serde_json::from_slice::<InvalidRequest> (0x1d782c0 -> 0x1f91a70 checking '['/'{') directly with no &RawValue / starts_with('{') pre-check; across 0.25.0..0.26.1, jsonrpsee-core/src/server/subscription.rs (SubscriptionId/SubscriptionPermit/unsubscribe) and src/middleware/ (RpcLogger) are absent from #115, leaving only lifetime elision and additive ToRpcParams"
    },
-   "refinement_excluded": [],
+   "refinement_excluded": [
+    "0.26.2"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -5843,18 +5872,13 @@
     "0.26.1": {
      "archive_sha256": "ba6e425d1828eb60a9e054f77b60e375fbf46aabff72c46b5ea24406566f7e91",
      "vcs_sha1": "bcc84901f3c882f4233f293e5acf018643cbd412"
-    },
-    "0.26.2": {
-     "archive_sha256": "8c49b1d295df10c352966ec9840127498707171fe59904d0bfaf0f3809737099",
-     "vcs_sha1": "278e4dd2b60de4e3ba3756f04d7a5bd5faaae73a"
     }
    },
    "versions": [
     "0.25.0",
     "0.25.1",
     "0.26.0",
-    "0.26.1",
-    "0.26.2"
+    "0.26.1"
    ]
   },
   {
@@ -5924,7 +5948,7 @@
    },
    "range_resolution": {
     "classification": "proven_indistinguishable_on_linux_x86_64",
-    "reason": "0.25.0..0.26.2 have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<'_>/ParamsSequence<'_>); coupled to jsonrpsee-core"
+    "reason": "0.25.0..0.26.1 (0.26.2 excluded via jsonrpsee-core coupling) have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<'_>/ParamsSequence<'_>)"
    },
    "refinement_excluded": [
     "0.23.1",
@@ -12451,8 +12475,8 @@
  "summary": {
   "exact": 85,
   "range": 46,
-  "range_open_code_diff": 10,
-  "range_proven_indistinguishable": 36,
+  "range_open_code_diff": 7,
+  "range_proven_indistinguishable": 39,
   "total_published_releases_scored": 7269,
   "unknown": 0,
   "with_evidenced_features": 20
