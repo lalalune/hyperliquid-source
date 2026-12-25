@@ -92,6 +92,37 @@ class ConstNameFlowTests(unittest.TestCase):
         m.step(decode(b"\x0f\x10\x07"))
         self.assertEqual(m.xmm[0], int.from_bytes(bytes(range(16, 32)), "little"))
 
+    def test_movdqa_requires_alignment_movdqu_does_not(self):
+        m = self.make_machine()
+        aligned = flow.HEAP_BASE + 0x40
+        unaligned = aligned + 8
+        m.memory.put_bytes(unaligned, bytes(range(16, 32)))
+        m.regs[7] = unaligned  # rdi
+        with self.assertRaises(flow.Halt):
+            m.step(decode(b"\x66\x0f\x6f\x07"))  # unaligned movdqa load
+        with self.assertRaises(flow.Halt):
+            m.step(decode(b"\x66\x0f\x7f\x07"))  # unaligned movdqa store
+        # movdqu (f3 0f 6f) has no alignment requirement.
+        m.step(decode(b"\xf3\x0f\x6f\x07"))
+        self.assertEqual(m.xmm[0], int.from_bytes(bytes(range(16, 32)), "little"))
+        # Bare 0f 6f is movq on an MM register and f2 0f 6f / f3 0f 28
+        # are not valid encodings: none may run as a 16-byte XMM move.
+        for code in (b"\x0f\x6f\x07", b"\xf2\x0f\x6f\x07",
+                     b"\xf3\x0f\x28\x07", b"\xf2\x0f\x29\x07"):
+            with self.assertRaises(flow.EvidenceError):
+                decode(code)
+
+    def test_bt_immediate_form_is_not_decoded(self):
+        # 0f ba /4 ib (bt r/m, imm8) is a different instruction whose
+        # offset the processor masks to 0-31/0-63; this decoder only
+        # emits "bt" for the register-offset form 0f a3, so the
+        # immediate form is refused rather than reaching the
+        # unmasked memory-bit-string path.
+        with self.assertRaises(flow.EvidenceError):
+            decode(b"\x0f\xba\xe0\xff")  # bt rax, 255
+        with self.assertRaises(flow.EvidenceError):
+            decode(b"\x48\x0f\xba\x20\xff")  # bt [rax], 255
+
 
 class AbciTimedSsePrefixTests(unittest.TestCase):
     def run_sse(self, two, rep=0, wide16=False, dst=(1.0, 2.0), src=(3.0, 4.0)):

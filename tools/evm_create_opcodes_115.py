@@ -227,8 +227,9 @@ def decode(code, va):
         p += 1
     elif op in (0x81, 0xc7):
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        n = 2 if opsize == 16 else 4
+        form["imm"] = int.from_bytes(code[p:p + n], "little", signed=True)
+        p += n
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
@@ -236,7 +237,7 @@ def decode(code, va):
             p += 4
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -691,6 +692,17 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+        elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
+            # movsd/movss move 8/4 bytes: a load clears the rest, a register form keeps it
+            rm, count = f["rm"], 8 if f["f2"] else 4
+            low = (1 << (8 * count)) - 1
+            if rm[0] == "r":
+                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
+                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
+            elif op == 0x0f10:
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
+            else:
+                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)

@@ -623,7 +623,7 @@ class Machine:
         elif op == 0xa8:
             self.flags_logic(self.regs[0] & f["imm"], 8)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], 64 if f["rex"] & 8 else size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -808,6 +808,17 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
+        elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
+            # movsd/movss move 8/4 bytes: a load clears the rest, a register form keeps it
+            rm, count = f["rm"], 8 if f["f2"] else 4
+            low = (1 << (8 * count)) - 1
+            if rm[0] == "r":
+                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
+                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
+            elif op == 0x0f10:
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
+            else:
+                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)

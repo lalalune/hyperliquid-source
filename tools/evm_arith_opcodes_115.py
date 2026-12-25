@@ -73,6 +73,16 @@ def decode(code, va):
         form["reg"] |= 3
         return form
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
+    if real in (0x0f50, 0x0feb):
+        # The mandatory prefix is the one closest to the opcode:
+        # movmskps (none) / movmskpd (66) reject F2/F3, and por is
+        # only the 128-bit SSE2 form with 66 (plain 0F EB is the
+        # 64-bit MMX form, which this evaluator does not model).
+        mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+        if real == 0x0f50 and mandatory in (0xf2, 0xf3):
+            fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
+        if real == 0x0feb and mandatory != 0x66:
+            fail(f"por without 66 mandatory prefix at {va:#x}")
     if real in SWAP:
         c = bytearray(code)
         if real > 0xff:
@@ -133,8 +143,14 @@ class XMachine(base.TraceMachine):
                 if a:
                     self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0f50:
+            if f["rm"][0] != "r":
+                fail(f"movmskps/pd memory source at {va:#x}")
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            if f["p66"]:  # movmskpd: sign bits of the two doubles
+                bits = ((v >> 63) & 1) | (((v >> 127) & 1) << 1)
+            else:  # movmskps: sign bits of the four floats
+                bits = sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1)
+            self.set_reg(f["reg"], 32, bits, f)
         elif op == 0x0f6e and f["p66"] and f["rex"] & 8:
             self.xmm[f["reg"]] = self.get(f["rm"], 64, f, va)
         elif op in (0x0f56, 0x0f54, 0x0f55):

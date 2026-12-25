@@ -692,7 +692,7 @@ class Machine:
         elif op == 0xa9:
             self.flags_logic(self.regs[0] & f["imm"] & ((1 << size) - 1), size)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], 64 if f["rex"] & 8 else size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -1045,6 +1045,8 @@ class Machine:
                 self.regs[0] = sext(self.regs[0] & M32, 32) & M64
             elif size == 32:
                 self.regs[0] = sext(self.regs[0] & 0xffff, 16) & M32
+            elif size == 16:  # cbw: ax = sign-extended al, upper bits of rax preserved
+                self.regs[0] = (self.regs[0] & ~0xffff) | (sext(self.regs[0] & 0xff, 8) & 0xffff)
             else:
                 fail(f"unsupported cwde form at {va:#x}")
         elif op == 0x0f10 and f["f2"]:  # movsd xmm, xmm/m64
