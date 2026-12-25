@@ -70,6 +70,9 @@ impl OfflineNode {
             .map_err(|e| format!("checkpoint restore failed: {e}"))?;
         let (chain, height, root) =
             (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
+        if let Some(wallet) = self.signer {
+            home_node::check_wallet(&engine, wallet);
+        }
         let engine = Arc::new(RwLock::new(engine));
         // For the tasks and threads whose end is the end of the node.
         let runtime = tokio::runtime::Builder::new_multi_thread()

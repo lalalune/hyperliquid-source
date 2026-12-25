@@ -16,16 +16,30 @@ use std::time::Duration;
 use action_wire::Address;
 use net_utils::rw_lock::ProfiledRwLock;
 use node_runtime::home_node::{HomeNodeCheck, HomeNodeState};
+use node_runtime::home_validator;
 
 use crate::engine::NodeEngine;
 use crate::live_stream::spawn_forever;
+use crate::nv_state;
+
+/// The checks of `run-validator` once it has a state (`0x24b7920`): `wallet`
+/// signs for a validator, and that has stake. #115 also compares the IP of the
+/// validator with its public one. This node asks nobody for that, and goes on
+/// with the warning of #115.
+///
+/// # Panics
+/// With the text of #115 if a check fails.
+pub fn check_wallet(engine: &NodeEngine, wallet: Address) {
+    let validators = engine.validators().validators.iter();
+    let ips = validators.map(|(&owner, row)| (owner, row.profile.node_ip.into())).collect();
+    let home = nv_state::home(engine);
+    let node_ips = nv_state::node_ips(engine, &home, &ips);
+    home_validator::check(&home, &ips, wallet, "", &node_ips, |text| eprintln!("WARN {text}"));
+}
 
 fn view(engine: &RwLock<NodeEngine>) -> HomeNodeState {
     let engine = engine.read().expect("the engine lock is not poisoned");
-    let mut view = HomeNodeState::new(engine.chain().into());
-    for (&validator, row) in &engine.validators().validators {
-        view.signers.insert(validator, row.profile.signer);
-    }
+    let mut view = nv_state::home(&engine);
     let disabled = engine.disabled_nodes();
     view.disabled_keys.clone_from(&disabled.validators);
     view.disabled_ips.clone_from(&disabled.ips);
