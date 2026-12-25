@@ -554,6 +554,7 @@ fn check_roots(config: &GossipConfigInner, chain: Chain, loopback_only: bool) ->
 fn follow_snapshot(
     initial: &GossipConfigInner,
     replacement: &GossipConfigInner,
+    checkpoint: bool,
 ) -> io::Result<GossipConfigInner> {
     check_roots(
         replacement,
@@ -561,7 +562,11 @@ fn follow_snapshot(
         initial.root_ips().all(|ip| ip.is_loopback()),
     )?;
     let mut snapshot = replacement.clone();
-    snapshot.try_new_peers &= initial.try_new_peers;
+    // The startup gate refuses public discovery for a checkpoint stream
+    // whose roots are all loopback; a reload to loopback-only roots must
+    // not keep discovery the startup check would have refused.
+    snapshot.try_new_peers &= initial.try_new_peers
+        && !(checkpoint && snapshot.root_ips().all(|ip| ip.is_loopback()));
     Ok(snapshot)
 }
 
@@ -620,12 +625,13 @@ fn observe(
     // #115 0x5a84ae9 polls on entry to each search. The greeting retry
     // edge at 0x5a86a77 stays inside that search. Preserve the command's
     // opt-in and referral budget across all searches.
+    let checkpoint_stream = checkpoint.is_some();
     let mut next_search = |config: &mut GossipConfigInner| -> io::Result<_> {
         if limit.is_none()
             && let Some(file) = tracker.as_mut()
             && file.poll_override_at(node115_base::time::utc_now())
         {
-            *config = follow_snapshot(initial, file.current())?;
+            *config = follow_snapshot(initial, file.current(), checkpoint_stream)?;
         }
         Ok(NvStreamCandidates::new(config))
     };
@@ -726,27 +732,36 @@ mod tests {
             initial.try_new_peers = consent;
             for enabled in [false, true] {
                 update.try_new_peers = enabled;
-                let active = follow_snapshot(&initial, &update).unwrap();
+                let active = follow_snapshot(&initial, &update, false).unwrap();
                 assert_eq!(active.try_new_peers, consent && enabled);
                 assert!(active.split_client_blocks);
             }
         }
         update.chain = Chain::Mainnet;
-        assert!(follow_snapshot(&initial, &update).is_err());
+        assert!(follow_snapshot(&initial, &update, false).is_err());
         update.chain = initial.chain;
         update.root_node_ips.clear();
-        assert!(follow_snapshot(&initial, &update).is_err());
+        assert!(follow_snapshot(&initial, &update, false).is_err());
         let external =
             GossipConfigInner::default_for_chain(initial.chain, vec![Ipv4Addr::new(192, 0, 2, 1)])
                 .unwrap();
-        assert!(follow_snapshot(&initial, &external).is_err());
+        assert!(follow_snapshot(&initial, &external, false).is_err());
         for ip in [
             Ipv4Addr::UNSPECIFIED,
             Ipv4Addr::BROADCAST,
             Ipv4Addr::new(224, 0, 0, 1),
         ] {
             let invalid = GossipConfigInner::default_for_chain(initial.chain, vec![ip]).unwrap();
-            assert!(follow_snapshot(&external, &invalid).is_err());
+            assert!(follow_snapshot(&external, &invalid, false).is_err());
         }
+        // Reloading a checkpoint stream from a public root to a
+        // loopback-only list disables discovery, matching the startup
+        // gate; a plain observation stream keeps it.
+        let mut public = external.clone();
+        public.try_new_peers = true;
+        let mut local = initial.clone();
+        local.try_new_peers = true;
+        assert!(!follow_snapshot(&public, &local, true).unwrap().try_new_peers);
+        assert!(follow_snapshot(&public, &local, false).unwrap().try_new_peers);
     }
 }
