@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: vendored-crates. Issues: #3923, #11389.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `9941845984`.
+- Base: `origin/main` `8828296a09`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -17,7 +17,7 @@ Builds: `main` is `harness/Cargo.toml`, 2 units, flags `['--cfg', 'w1', '--cfg',
 
 ### What the functions are
 
-* 0x26040b0 (8,984 bytes): `Content::serialize` of serde's private buffer for internally tagged enums, for the compact serde_json writer over `&mut Vec<u8>`. It writes one buffered value: 28 kinds selected by the tag byte, numbers through itoa and zmij, strings through the escape helper, nested values by calling itself (14 sites), and the raw-value marker `$serde_json::private::RawValue`. Its callers in the node are the two serializers 0x25c4aa0 and 0x25cd230 that end a buffered tuple or struct variant of an action. A second copy, 0x5109b40 (RE-005-content-5109b40), differs in one place: there the byte array is written by a separate function, here that loop is inlined.
+* 0x26040b0 (8,984 bytes): `Content::serialize` of serde's private buffer for internally tagged enums, for the compact serde_json writer over `&mut Vec<u8>`. It writes one buffered value: 28 kinds selected by the tag byte, numbers through itoa and zmij, strings through the escape helper, nested values by calling itself (14 sites), and the raw-value marker `$serde_json::private::RawValue`. Its callers in the node are the two serializers 0x25c4aa0 and 0x25cd230 that end a buffered tuple or struct variant of an action. A second copy, 0x5109b40 (RE-005-content-5109b40), writes the byte array through a separate function (0x50a3740); here that loop is inlined. The two copies also differ in tail merging: three arms that jump to the shared call of `Vec<u8>::extend_from_slice` at +0x51 here have their own call there (at +0x4a5, +0xd8c and +0x1045; 13 call sites against 10), and the common epilogue is placed elsewhere (return at +0x5e5 here, +0x1c5a there).
 * 0x531bff0 (616 bytes): `Vec<T>::serialize` for the MessagePack writer over the fallible byte buffer. It writes the array length, or buffers the elements when the length is unknown, and calls the element writer 0x531e200 (3,449 bytes, still open) at two sites. Its callers are the writer of the `resps` enum of the replica message (0x4d6d450) and the hash helper 0x4e36af0. The element type of the harness, `Deploy`, is only an example of the same size.
 
 ### Observed and inferred
