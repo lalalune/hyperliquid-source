@@ -1,15 +1,26 @@
-# BookFlags key `b` field writer at 0x37bb4f0 (#3919)
+# BookFlags key `b` field writer at 0x37bb4f0: the `er` field is an IndexMap (#3919)
 
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Static analysis only. Task: issue #3919 (exchange), smallest uncompared owned row in
 [RE-010-i3919-exchange-owned-inventory](../RE-010-i3919-exchange-owned-inventory/inventory.tsv)
 (`owned-caller-evidence`, literal `0x79c5cc`).
 
+## Status: evidence only, no window
+
+The window `0x37bb4f0..0x37bb695` was registered on main by
+[RE-009-i3923-abci-book-flags-b-37bb4f0](../RE-009-i3923-abci-book-flags-b-37bb4f0/README.md)
+(`node115-fp-i3923-abci-book-flags-b-37bb4f0`, 388/421 B raw-equal, relocations placed) while this packet
+was being pushed. That packet's bytes are stronger, so this packet registers nothing.
+What it adds is the type of the second field. RE-009 models `er` as `Option<Er72>`, a stand-in with a non-zero
+niche at `+0x30`. The binary shows `er: IndexMap<u64, V>`, written by `indexmap::map::serde_seq` and skipped by
+`IndexMap::is_empty` (Observations). The stand-in gives the same caller bytes, but it does not explain
+`collect_seq` at `0x418d3e0`, and a type that holds a `Vec` would not use that niche.
+
 ## Result
 
 | Window | Bytes | Relocation-field bytes | Differing outside them | Constants equal | Registry |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `0x37bb4f0..0x37bb695` `serialize_field` for BookFlags key `b`, rmp-serde | 421 | 40 | 0 | 3 of 3 | new |
+| `0x37bb4f0..0x37bb695` `serialize_field` for BookFlags key `b`, rmp-serde | 421 | 40 | 0 | 3 of 3 | none (registered by RE-009, above) |
 | `0x3699a90..0x369a18d` BookFlags `Serialize` (check only) | 1,789 | 192 | 0 | 13 of 13 | unchanged ([RE-010-p15-bookflags-abci-copy](../RE-010-p15-bookflags-abci-copy/README.md)) |
 
 The compiled function has the length of the #115 FDE and is equal to it outside its ten 4-byte relocation fields.
@@ -58,9 +69,10 @@ Two builds with an empty `CARGO_HOME`, `--offline --locked`, give identical `com
   map value stands for the record written by `0x3694d30`
   ([RE-002-node115-pc-field-writers](../RE-002-node115-pc-field-writers/README.md)); its identity is not claimed.
 - The component follows the caller and the base packet (`exchange`). No source path proves the owning crate.
-- Relocation fields are not placed; raw equality, callee identity and unwind identity remain open.
+- Relocation fields are not placed here; RE-009 places them for the registered window.
+- Callee identity and unwind identity remain open.
 
 ## Files
 
-`harness/`, `build.sh`, `plan.json`, `compare.py` (`--build DIR --write`, no argument verifies, `--register`),
+`harness/`, `build.sh`, `plan.json`, `compare.py` (`--build DIR --write`, no argument verifies; `--register` is not used),
 `comparison.json`, `bodies.bin`, `offline.log`, `MANIFEST.sha256`; test `tests/test_bookflags_b_field_115.py`.

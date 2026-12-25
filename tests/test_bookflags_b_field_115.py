@@ -90,19 +90,12 @@ class BookFlagsBFieldTests(unittest.TestCase):
         self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text())
         self.assertIn('#[inline(always)]', (PACKET / 'build.sh').read_text())
 
-    def test_registered_window(self):
+    def test_not_registered_here(self):
+        """The window belongs to RE-009-i3923-abci-book-flags-b-37bb4f0; this packet adds the field type only."""
         rows = [w for w in json.loads(SHARD.read_text())['windows'] if w['id'].startswith('node115-exchange-bookflags-b-')]
-        self.assertEqual([w['id'] for w in rows], ['node115-exchange-bookflags-b-37bb4f0'])
-        w, r = rows[0], self.rec
-        self.assertEqual((w['start'], w['end'], w['component']), (r['start'], r['end'], 'exchange'))
-        self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
-        self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
-        self.assertEqual(w['relocations']['pointer'], ['records', 0, 'relocations'])
+        self.assertEqual(rows, [])
         index = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        for name in ('bodies.bin', 'comparison.json'):
-            rel = (PACKET / name).relative_to(ROOT).as_posix()
-            self.assertEqual(index['evidence_sha256'][rel], sha256((PACKET / name).read_bytes()).hexdigest())
-
+        self.assertFalse([k for k in index['evidence_sha256'] if k.startswith(PACKET.relative_to(ROOT).as_posix())])
 
 if __name__ == '__main__':
     unittest.main()

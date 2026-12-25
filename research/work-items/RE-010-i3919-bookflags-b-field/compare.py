@@ -1,5 +1,7 @@
 """Compare the BookFlags key `b` field writer (0x37bb4f0) and its caller (0x3699a90, check only) with node #115.
 
+Evidence only: 0x37bb4f0 is registered by RE-009-i3923-abci-book-flags-b-37bb4f0; do not run --register.
+
   python3 compare.py                      verify the stored result against #115
   python3 compare.py --build DIR --write  extract the bodies from `sh build.sh DIR`
   python3 compare.py --register           write the registry shard (replacing the copy entries named in plan.json)
