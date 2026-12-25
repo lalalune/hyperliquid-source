@@ -1,0 +1,316 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x5349620",
+   "end": "0x53497e6",
+   "label": "BTreeSet::from_iter for an array of 20-byte addresses",
+   "symbol": "5btree3set\\w+?7collect12FromIterator\\w+?9from_iterINt\\w+?8IntoIter\\w+?addr_set$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "build": "sets",
+   "bytes": 454,
+   "raw_equal": 411,
+   "fields": [
+    {
+     "offset": 58,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 81,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 177,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 198,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 299,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtCsiVano76EMro_7address7AddressNtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B24_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5p_8BTreeSetB1y_E16from_sorted_iterB4E_E0EENtNtB9_5alloc6GlobalECs9lV6iL30ib1_8addr_set",
+     "target": "0x4ca9730"
+    },
+    {
+     "offset": 351,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftNtCsiVano76EMro_7address7AddressNvYB1m_NtNtBa_3cmp10PartialOrd2ltECs9lV6iL30ib1_8addr_set.llvm.9733636102835119578",
+     "target": "0x53e5830"
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "target": "0x141e251",
+     "slot": "0x64df490"
+    },
+    {
+     "offset": 388,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainNtCsiVano76EMro_7address7AddressNvYBZ_NtNtB8_3cmp10PartialOrd2ltINtNtCslNYArtu3iFV_5alloc3vec3VecBZ_EEB11_",
+     "target": "0x36f6870",
+     "slot": "0x64e4de0"
+    },
+    {
+     "offset": 442,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 450,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410e9001",
+   "lsda": "ffff011b00e8020000e80210a30300f8021000008803119e030099032d000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "b1c25fb447d8b3f1fda794146fc00dbee9301765e084b7233bb7d344638c719b",
+   "body_sha256": "690ed1a6e8995a56f7e4b0767c709cc083f6304f2799a90f29749627e3278ad6",
+   "source_offset": 0
+  },
+  {
+   "address": "0x5a329e0",
+   "end": "0x5a32bd9",
+   "label": "closure: entry of an address in an L1Map if its level is at most 100",
+   "symbol": "8function5implsQNCNv\\w+?5State3low0INt\\w+?8call_mut",
+   "component": "foundation",
+   "dependency": null,
+   "build": "low",
+   "bytes": 505,
+   "raw_equal": 498,
+   "fields": [
+    {
+     "offset": 106,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    },
+    {
+     "offset": 301,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs9MknucuFF1F_9low_value7AddressNtB19_5EntryEE16binary_search_byNCNvMNtB19_3mapINtB2g_5L1MapB17_B1F_E3get0EB19_",
+     "target": "0x57f6cd0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203dd010e38410e30420e28420e20420e18420e10410e08",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "4664b7a94a665fec29d07804a1592782e34ef676e58d17543bd14e62289ee197",
+   "body_sha256": "a429a4eefe728ae0bd06a0c560e244e5ae8e60ab54bd121bfdd9f2ad629442f7",
+   "source_offset": 454
+  },
+  {
+   "address": "0x5b431e0",
+   "end": "0x5b43407",
+   "label": "Vec::clone for a 144-byte row with a text and two optional numbers",
+   "symbol": "3VecNtCs\\w+?7row_vec3RowENt\\w+?5Clone5clone",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "build": "rows",
+   "bytes": 551,
+   "raw_equal": 526,
+   "fields": [
+    {
+     "offset": 51,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 83,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 379,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 402,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 500,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 516,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 539,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs38tT4RuKhBN_7row_vec3RowEEB1f_",
+     "target": "0x5b28850"
+    },
+    {
+     "offset": 547,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f03860203d1010e38410e30420e28420e20420e18420e10410e08410eb001",
+   "lsda": "ffff011000ea030000ea030e880400f8032f0000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "202b4509fc02f60ae88c0154f906804c2b8a00d1b9c27883c448fa5c629f0f4b",
+   "body_sha256": "16f9b578a8d47ec4daefdd3d2b9254a171d527327575486096e1d1682b187f0a",
+   "source_offset": 959
+  },
+  {
+   "address": "0x5b7ca10",
+   "end": "0x5b7cc7d",
+   "label": "Vec::from_iter over the entries selected by the closure 0x5a329e0",
+   "symbol": "18SpecFromIterNested\\w+?10filter_map9FilterMap\\w+?9from_iter",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "build": "low7",
+   "bytes": 621,
+   "raw_equal": 585,
+   "fields": [
+    {
+     "offset": 39,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCsgKlgU5Uszfm_9low_value7AddressNtNtB7_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+     "target": "0x5138730"
+    },
+    {
+     "offset": 74,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCNvMCsgKlgU5Uszfm_9low_valueNtBT_5State3low0INtB7_5FnMutTRNtBT_7AddressEE8call_mutBT_",
+     "target": "0x5a329e0"
+    },
+    {
+     "offset": 89,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCsgKlgU5Uszfm_9low_value7AddressNtNtB7_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+     "target": "0x5138730"
+    },
+    {
+     "offset": 169,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 340,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCsgKlgU5Uszfm_9low_value7AddressNtNtB7_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+     "target": "0x5138730"
+    },
+    {
+     "offset": 363,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCNvMCsgKlgU5Uszfm_9low_valueNtBT_5State3low0INtB7_5FnMutTRNtBT_7AddressEE8call_mutBT_",
+     "target": "0x5a329e0"
+    },
+    {
+     "offset": 449,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgKlgU5Uszfm_9low_value",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 574,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 609,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 617,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ec002",
+   "lsda": "ffff011700d0020000d0021fc40400aa031bc20400c503a801000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "7365b20df5b3c82bcda8a300f0dc5daa5075f6e439cd800211090c1328d08f28",
+   "body_sha256": "c518a3191b5bf2ff4d428c08501f5a778803c835f51b63346d6d429467ddc83a",
+   "source_offset": 1510
+  }
+ ]
+}

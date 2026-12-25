@@ -1,0 +1,85 @@
+{
+ "bindings": {
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "7raw_vec12handle_error$": "0x141e264",
+  "_Unwind_Resume$": "0x63f0a50",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "5ErrorNtNtCs\\w+?10serde_core2de5Error6customRe": "0x4891b10",
+  "panic_const24panic_const_add_overflow$": "0x1681da0",
+  "RawVecTNtCs\\w+?8seq_rows6NodeIpyEE8grow_one": "0x5962620",
+  "RawVecTNtCs\\w+?8seq_rows4SpotINt\\w+?5RangeEEE8grow_one": "0x5962770",
+  "5L1MapNtB4_6NodeIpyE16from_unique_rowsB4_$": "0x4dacc40",
+  "8Ipv4AddrNtB4_5NamedE16from_unique_rowsB4_$": "0x4daca80",
+  "3ptr13drop_in_placeINt\\w+?3VecTNt\\w+?8Ipv4AddrNt\\w+?5NamedEEE": "0x594c890"
+ },
+ "cases": [
+  {
+   "address": "0x5977f50",
+   "symbol": "^_RINvXNvXNtCs\\w+?8seq_rows4read\\w+?11deserializeINtB3_4RowsNtNtNtCs\\w+?4core3net7ip_addr8Ipv4AddrNtB8_5NamedENtBX_7Visitor9visit_mapQINtNt",
+   "component": "foundation",
+   "label": "L1Map reader: Ipv4Addr to a struct of text and number, from a MessagePack map",
+   "bindings": {
+    "^anon\\.[0-9a-f]+\\.3\\.llvm": "0x91b2f0",
+    "14FromStrVisitorNt\\w+?8Ipv4AddrEE": "0x4b837a0",
+    "12ArrayVisitorAhj4_EE": "0x4baf7d0",
+    "9any_innerNtNvXNvCs\\w+?5NamedNt\\w+?9___Visitor": "0x4941f00"
+   }
+  },
+  {
+   "address": "0x59825e0",
+   "symbol": "^_RINvXNvXNtCs\\w+?8seq_rows4read\\w+?11deserializeINtB3_4RowsNtB8_6NodeIpyENtBX_7Visitor9visit_mapQINtNt",
+   "component": "foundation",
+   "label": "L1Map reader: NodeIp to a number, from a MessagePack map",
+   "bindings": {
+    "^anon\\.[0-9a-f]+\\.4\\.llvm": "0x93a9f1",
+    "^anon\\.[0-9a-f]+\\.6\\.llvm": "0x64b7cb8",
+    "^anon\\.[0-9a-f]+\\.32\\.llvm": "0x6497718",
+    "16deserialize_enumNtNvXNvCs\\w+?6NodeIpNt": "0x478deb0",
+    "5implsyNt\\w+?16PrimitiveVisitorE": "0x14b7aa0"
+   }
+  },
+  {
+   "address": "0x5995f20",
+   "symbol": "^_RINvXNvXNtCs\\w+?8seq_rows4read\\w+?11deserializeINtB3_4RowsNtNtNtCs\\w+?4core3net7ip_addr8Ipv4AddrNtB8_5NamedENtBX_7Visitor9visit_seqINtNt\\w+?15SeqDeserializer",
+   "component": "foundation",
+   "label": "L1Map reader: Ipv4Addr to a struct of text and number, from a byte string",
+   "bindings": {
+    "12TupleVisitorNt\\w+?8Ipv4AddrNt\\w+?5NamedENt\\w+?8visit_u8": "0x589dd90",
+    "^anon\\.[0-9a-f]+\\.5\\.llvm": "0x649cef8"
+   }
+  },
+  {
+   "address": "0x5996930",
+   "symbol": "^_RINvXNvXNtCs\\w+?8seq_rows4read\\w+?11deserializeINtB3_4RowsNtB8_6NodeIpyENtBX_7Visitor9visit_seqQINtNt",
+   "component": "foundation",
+   "label": "L1Map reader: NodeIp to a number, from a MessagePack array",
+   "bindings": {
+    "9any_innerINt\\w+?12TupleVisitorNtCs\\w+?6NodeIpyEE": "0x4bc07c0"
+   }
+  },
+  {
+   "address": "0x59c13f0",
+   "symbol": "^_RINvXNvXNtCs\\w+?8seq_rows4read\\w+?11deserializeINtB3_4RowsNtNtNtCs\\w+?4core3net7ip_addr8Ipv4AddrNtB8_5NamedENtBX_7Visitor9visit_seqQINtNt",
+   "component": "foundation",
+   "label": "L1Map reader: Ipv4Addr to a struct of text and number, from a MessagePack array",
+   "bindings": {
+    "9any_innerINt\\w+?12TupleVisitorNt\\w+?8Ipv4AddrNt\\w+?5NamedEE": "0x494df40"
+   }
+  },
+  {
+   "address": "0x59c6ff0",
+   "symbol": "^_RINvXNvXNtCs\\w+?8seq_rows4read\\w+?11deserializeINtB3_4RowsNtB8_6NodeIpyENtBX_7Visitor9visit_seqINtNt\\w+?15SeqDeserializer",
+   "component": "foundation",
+   "label": "L1Map reader: NodeIp to a number, from a byte string",
+   "bindings": {
+    "12TupleVisitorNtCs\\w+?6NodeIpyENt\\w+?8visit_u8": "0x5891e90",
+    "^anon\\.[0-9a-f]+\\.5\\.llvm": "0x649cef8"
+   }
+  }
+ ],
+ "text": {
+  "0x93a9f1": "NodeIp",
+  "0x91b2f0": "IPv4 address"
+ }
+}
