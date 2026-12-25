@@ -1,0 +1,35 @@
+{
+ "replaces": {
+  "shard": "research/byte-windows/vaults-p01.json",
+  "id": "node115-i3925-p01-3d09390",
+  "comparison_mode": "extent-mismatch"
+ },
+ "window": {
+  "id": "node115-i3906-dec24-w19-3d09390",
+  "component": "foundation",
+  "target": "node115",
+  "dependency": "rust-core",
+  "label": "core::ptr::drop_in_place::<Bridge2>, third copy, with the deposit vote tracker drop inline (0x3d09390)",
+  "start": 64000912,
+  "end": 64001882,
+  "target_body_sha256": "0d8331f8f24f1289c220f5af8a9fce5ba2455b313b7a3c428052e79a357d057c",
+  "source": {
+   "path": "research/work-items/RE-001-i3906-foundation-dec24-wave19/bodies.bin",
+   "encoding": "binary",
+   "offset": 0,
+   "length": 970,
+   "body_sha256": "0ce18976eeb2e9fedb0ab984cadb72f1854c9c62e2a658ae8ffb154cb1951ecf"
+  },
+  "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+  "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+  "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave19/records.json",
+  "relocations": {
+   "path": "research/work-items/RE-001-i3906-foundation-dec24-wave19/records.json",
+   "pointer": [
+    "records",
+    0,
+    "relocations"
+   ]
+  }
+ }
+}
