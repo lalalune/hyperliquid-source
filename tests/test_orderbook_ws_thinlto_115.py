@@ -2,10 +2,13 @@
 import copy
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-006-node115-orderbook-ws-thinlto'
 
 
@@ -38,7 +41,7 @@ class OrderbookWsThinLto(unittest.TestCase):
                 hits = [r for r in rows if r['start'] < w['end'] and w['start'] < r['end']]
                 self.assertEqual([(r['start'], r['end']) for r in hits], [(w['start'], w['end'])])
                 if hits[0]['id'].startswith(self.census.PREFIX):
-                    self.assertEqual(hits[0], w)
+                    self.assertEqual(packet_row(self, hits[0], PACKET.name), w)
 
     def test_sysroot_generics_are_not_first_party(self):
         for w, r in zip(self.doc['windows'], self.doc['records']):
