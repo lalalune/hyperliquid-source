@@ -1,0 +1,37 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": 340,
+ "bytes": 9040,
+ "relocation_slots": 401,
+ "distinct_objects": 154,
+ "objects_bin_bytes": 4264,
+ "min_size": 16,
+ "components": {
+  "foundation": 185,
+  "action-wire": 18,
+  "evm": 17,
+  "assets": 16,
+  "exchange": 15,
+  "fees": 14,
+  "node-runtime": 13,
+  "dex-registry": 12,
+  "evm-rpc": 10,
+  "abci": 9,
+  "info-api": 8,
+  "staking": 7,
+  "orderbook": 7,
+  "risk": 6,
+  "consensus": 3
+ },
+ "stats": {
+  "copy accepted": 340,
+  "copy refused: .rela.dyn slots differ from the origin": 175,
+  "copy refused: .rodata target bytes differ": 644,
+  "copy refused: .text target compiles from another source": 433,
+  "copy refused: .text target is not a matched window start": 5,
+  "copy refused: no matched consumer": 63,
+  "copy refused: overlaps an accepted copy": 99,
+  "copy refused: target sections differ": 13,
+  "origin refused: C/C++ object (rustc only)": 1205
+ }
+}

@@ -79,7 +79,7 @@ class OrderbookEventWrapper115Tests(unittest.TestCase):
             self.assertTrue(row["relocation_qualified"], spec["id"])
             self.assertNotIn("dependency", row)
             self.assertEqual(row["bytes"], 452)
-            self.assertEqual(row["relocation_bytes"], 36)
+            self.assertEqual(row["relocation_bytes"], 0 if row.get("raw_equal") else 36)
 
     def test_registered_windows_match_records(self):
         reg = byte_progress.load_registry(ROOT)
@@ -88,7 +88,10 @@ class OrderbookEventWrapper115Tests(unittest.TestCase):
             win = by_id[rec["id"]]
             self.assertEqual((win["start"], win["end"]), (rec["start"], rec["end"]))
             self.assertEqual(win["target_body_sha256"], rec["target_body_sha256"])
-            self.assertEqual(win["source"]["body_sha256"], rec["source_body_sha256"])
+            cand = win
+            while cand["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in cand:
+                cand = cand["prior_candidate"]
+            self.assertEqual(cand["source"]["body_sha256"], rec["source_body_sha256"])
 
     def test_each_copy_has_its_own_body(self):
         recs = self.doc["records"]

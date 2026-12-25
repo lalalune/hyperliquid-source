@@ -1,0 +1,18 @@
+step	manifest	units	flags	cargo arguments
+structs-1	research/work-items/RE-002-node115-elf-json-struct-readers/Cargo.toml	-	-Csymbol-mangling-version=v0	--release
+structs-2	research/work-items/RE-002-node115-elf-json-struct-readers/Cargo.toml	-	-Csymbol-mangling-version=v0	--release --features second
+bridge2-1	research/work-items/RE-011-i3917-bridge2-json-reader/harness/Cargo.toml	-	-Csymbol-mangling-version=v0	--profile units12 -p alt_trading_json_decode_bin
+bridge2-2	research/work-items/RE-010-i3917-bridge2-json-reader/harness/Cargo.toml	-	-Csymbol-mangling-version=v0	--profile units12 --features second -p alt_trading_json_decode_bin
+state-1	research/work-items/RE-010-alt-trading-state-json-decoders/harness/Cargo.toml	-	-	--release
+state-2	research/work-items/RE-010-alt-trading-state-json-decoders/harness/Cargo.toml	-	-	--release --features second -p alt_trading_json_decode_bin
+wave3	research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml	-	-	--release
+wave5	research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness/Cargo.toml	-	-	--release
+state-writer	research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/harness_state/Cargo.toml	-	-	--release
+records-two	research/work-items/RE-002-node115-json-state-records/harness/Cargo.toml	-	--cfg=cent --cfg=lev	--release --config profile.release.package.json_state.codegen-units=2
+lists-3	research/work-items/RE-001-node115-list-writers/fields/Cargo.toml	-	-	--release --config profile.release.package.field-writers.codegen-units=3
+event-json	research/work-items/RE-011-i3917-bridge-event-json/Cargo.toml	-	-Csymbol-mangling-version=v0	--release --bin eventbin
+encoders-16	research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.toml	16	-	--release
+encoders-10	research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.toml	10	-	--release
+pretty-6	research/work-items/RE-004-i3908-p02g-order-core-pretty/harness/Cargo.toml	-	-	--release --config profile.release.package.trading_state_encoders.codegen-units=6
+action-ser-12	research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml	12	-	--release
+action-ser-6	research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml	6	-	--release

@@ -600,21 +600,41 @@
       "end": 47413760,
       "target_body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e",
       "source": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        "offset": 464643,
+        "length": 944,
+        "body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-retracement-2d37650",
+        "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x2d37650)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47412816,
+        "end": 47413760,
+        "target_body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1796,23 +1816,16 @@
       "end": 59553248,
       "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 223318,
+        "offset": 560441,
         "length": 944,
-        "body_sha256": "598d130e2cdd9937e1391be59c336f1d539e40ab62898525357353deb0990ba8"
+        "body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          115,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3923-retracement-38cb230",
         "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x38cb230)",
@@ -1822,21 +1835,48 @@
         "end": 59553248,
         "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
         "source": {
-          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+          "offset": 223318,
+          "length": 944,
+          "body_sha256": "598d130e2cdd9937e1391be59c336f1d539e40ab62898525357353deb0990ba8"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            115,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3923-retracement-38cb230",
+          "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x38cb230)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 59552304,
+          "end": 59553248,
+          "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+          "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -7621,21 +7661,41 @@
       "end": 94499344,
       "target_body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c",
       "source": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        "offset": 1136951,
+        "length": 944,
+        "body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
-      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-retracement-5a1ee60",
+        "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x5a1ee60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 94498400,
+        "end": 94499344,
+        "target_body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+        "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {

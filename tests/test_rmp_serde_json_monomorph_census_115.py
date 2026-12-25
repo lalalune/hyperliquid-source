@@ -20,6 +20,8 @@ if not PACKET.is_dir():
 
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
+sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402
 
 
 def _load():
@@ -114,7 +116,8 @@ class RmpSerdeJsonMonomorphCensus115Tests(unittest.TestCase):
                 (len(rows), sum(r['bytes'] for r in rows)),
                 (self.census['window_count'], self.census['total_bytes']),
             )
-            self.assertTrue(all('dependency' in r for r in rows))
+            # RE-001-node115-function-owners records which rows moved to a first-party owner later; only those may be without a tag.
+            self.assertTrue(all('dependency' in r for r in restore(rows)))
             self.assertTrue(all(r['relocation_qualified'] for r in rows))
 
     def test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak(self):

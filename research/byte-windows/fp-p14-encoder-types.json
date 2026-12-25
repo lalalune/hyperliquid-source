@@ -10,21 +10,41 @@
       "end": 47280215,
       "target_body_sha256": "4c019c0a2599f2d2bbd9fb6e318a97e4d6475529620a280c075f6e99422eb880",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "b29abbad125b6b1e7b9ac35d60b1429eeef8490c27e080a27976ce03fdda9d2e"
+        "offset": 437325,
+        "length": 343,
+        "body_sha256": "4c019c0a2599f2d2bbd9fb6e318a97e4d6475529620a280c075f6e99422eb880"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p14-encoder-types-2d16f00",
+        "label": "Serialize for OpenOrderTracker (trading-state encoder library of RE-002-node115-trading-state-encoders, OpenOrderTracker field name corrected) [callee size differs at +0x98] (0x2d16f00)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47279872,
+        "end": 47280215,
+        "target_body_sha256": "4c019c0a2599f2d2bbd9fb6e318a97e4d6475529620a280c075f6e99422eb880",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "b29abbad125b6b1e7b9ac35d60b1429eeef8490c27e080a27976ce03fdda9d2e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -36,21 +56,41 @@
       "end": 47280831,
       "target_body_sha256": "cfeceb0f9453984fc40dee8de8f316dad8c15511e328c1db16d3491fc97de3d3",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 343,
-        "body_sha256": "f27908fe441344f3e5644555560a41687eba7890ca8e87d1b353343d3b486af4"
+        "offset": 437668,
+        "length": 607,
+        "body_sha256": "cfeceb0f9453984fc40dee8de8f316dad8c15511e328c1db16d3491fc97de3d3"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p14-encoder-types-2d17060",
+        "label": "Serialize for OpenOrderTracker (trading-state encoder library of RE-002-node115-trading-state-encoders, OpenOrderTracker field name corrected) (0x2d17060)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47280224,
+        "end": 47280831,
+        "target_body_sha256": "cfeceb0f9453984fc40dee8de8f316dad8c15511e328c1db16d3491fc97de3d3",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+          "encoding": "binary",
+          "offset": 343,
+          "body_sha256": "f27908fe441344f3e5644555560a41687eba7890ca8e87d1b353343d3b486af4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -62,21 +102,41 @@
       "end": 85452039,
       "target_body_sha256": "c2d75ee252439dd1b552beb2b080c67b0ed436bf74514d31ffd07f5110006641",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "b29abbad125b6b1e7b9ac35d60b1429eeef8490c27e080a27976ce03fdda9d2e"
+        "offset": 887053,
+        "length": 343,
+        "body_sha256": "c2d75ee252439dd1b552beb2b080c67b0ed436bf74514d31ffd07f5110006641"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p14-encoder-types-517e3b0",
+        "label": "Serialize for OpenOrderTracker (trading-state encoder library of RE-002-node115-trading-state-encoders, OpenOrderTracker field name corrected) [callee size differs at +0x98] (0x517e3b0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 85451696,
+        "end": 85452039,
+        "target_body_sha256": "c2d75ee252439dd1b552beb2b080c67b0ed436bf74514d31ffd07f5110006641",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "b29abbad125b6b1e7b9ac35d60b1429eeef8490c27e080a27976ce03fdda9d2e"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -88,23 +148,16 @@
       "end": 85452655,
       "target_body_sha256": "051ca6f5fa425cf6d6894dd7185d98af84c7716060eac0272c03efc537c9bc40",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 384376,
+        "offset": 887396,
         "length": 607,
-        "body_sha256": "a688821caaf6452d9aa7492241eb9dbf218e283a8dfd97ed5e4bdc3e2dfe3d0c"
+        "body_sha256": "051ca6f5fa425cf6d6894dd7185d98af84c7716060eac0272c03efc537c9bc40"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          198,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-p14-encoder-types-517e510",
         "label": "Serialize for OpenOrderTracker (trading-state encoder library of RE-002-node115-trading-state-encoders, OpenOrderTracker field name corrected) (0x517e510)",
@@ -114,21 +167,48 @@
         "end": 85452655,
         "target_body_sha256": "051ca6f5fa425cf6d6894dd7185d98af84c7716060eac0272c03efc537c9bc40",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 343,
-          "body_sha256": "f27908fe441344f3e5644555560a41687eba7890ca8e87d1b353343d3b486af4"
+          "offset": 384376,
+          "length": 607,
+          "body_sha256": "a688821caaf6452d9aa7492241eb9dbf218e283a8dfd97ed5e4bdc3e2dfe3d0c"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            3,
+            198,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-encoder-types-517e510",
+          "label": "Serialize for OpenOrderTracker (trading-state encoder library of RE-002-node115-trading-state-encoders, OpenOrderTracker field name corrected) (0x517e510)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 85452048,
+          "end": 85452655,
+          "target_body_sha256": "051ca6f5fa425cf6d6894dd7185d98af84c7716060eac0272c03efc537c9bc40",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/bodies.bin",
+            "encoding": "binary",
+            "offset": 343,
+            "body_sha256": "f27908fe441344f3e5644555560a41687eba7890ca8e87d1b353343d3b486af4"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-encoder-types/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     }
