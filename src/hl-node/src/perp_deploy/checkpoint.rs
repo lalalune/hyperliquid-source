@@ -149,6 +149,10 @@ impl Deployment {
         for row in state.hip3_dexes() {
             put(&mut out, slot_row(row));
         }
+        // Left out when empty, as in checkpoints written before there were freeze sets.
+        if let Some(market) = state.spot_market.as_ref().filter(|market| !market.frozen.is_empty()) {
+            put(&mut out, &market.frozen);
+        }
         out
     }
 
@@ -187,6 +191,11 @@ impl Deployment {
         for _ in 0..count {
             let row = take::<SlotRow>(input)?;
             out.restore(row, chain, main, spot)?;
+        }
+        if !input.is_empty() {
+            let market = out.spot_market.as_mut().ok_or("freeze sets without a spot market")?;
+            market.frozen = take(input)?;
+            market.check_rows(spot)?;
         }
         Ok(Some(out))
     }

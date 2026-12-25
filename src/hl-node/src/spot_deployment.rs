@@ -72,6 +72,8 @@ pub struct SpotMarketInputs {
     pub outcome_links: BTreeMap<usize, usize>,
     pub pairs: SpotPairs,
     pub reserves: BTreeMap<u64, ReserveAccumulator>,
+    /// Token row `+0x10`: the frozen users of each token that has the freeze privilege.
+    pub frozen: BTreeMap<usize, BTreeSet<Address>>,
 }
 
 type Entry = SpotQuoteTokenStakeEntry<ExchangeTime>;
@@ -109,12 +111,36 @@ impl SpotMarketInputs {
         if listed.contains(&false) {
             return Err("spotDeploy pair missing from its base token".into());
         }
+        if self.frozen.keys().any(|&token| token >= spot.tokens.len()) {
+            return Err("spotDeploy freeze set of an unknown token".into());
+        }
         for pair in &self.pairs.pairs {
             if pair.base >= spot.tokens.len() || pair.quote >= spot.tokens.len() {
                 return Err("spotDeploy pair names an unknown token".into());
             }
         }
         Ok(())
+    }
+
+    /// The checks of `0x2948700`, with the resolved account and the outcome records for the
+    /// action's own token or, for registerSpot, both tokens.
+    pub(crate) fn gate(
+        &self,
+        signer: Address,
+        (class, class_4_open, other_classes_open): (u8, bool, bool),
+        tokens: [usize; 2],
+    ) -> DeployGate {
+        DeployGate {
+            switched_off: self.switched_off,
+            class_4_open,
+            other_classes_open,
+            classes: [(signer, class)].into(),
+            outcome_fixed: tokens.into_iter().filter(|id| self.outcome_fixed.contains(id)).collect(),
+            outcome_links: tokens
+                .into_iter()
+                .filter_map(|id| self.outcome_links.get(&id).map(|&link| (id, link)))
+                .collect(),
+        }
     }
 
     /// The same quote selection feeds the one-token limit (0x2c52ee8) and
@@ -227,7 +253,7 @@ impl SpotMarketInputs {
 }
 
 // 0x46aae30: ordinary spot assets use pair + 10_000.
-fn book(books: &Books<u32>, index: usize) -> Result<Option<&Book>, String> {
+pub(crate) fn book(books: &Books<u32>, index: usize) -> Result<Option<&Book>, String> {
     if index >= 100_000 {
         return Err("spot pair outside ordinary asset range".into());
     }
@@ -307,7 +333,7 @@ pub(crate) fn apply(
     market: Option<&mut SpotMarketInputs>,
     quote_tokens: Option<&mut QuoteTokenState>,
     (books, has_twaps): (&mut Books<u32>, bool),
-    (class, class_4_open, other_classes_open): (u8, bool, bool),
+    class: (u8, bool, bool),
     stake: impl FnOnce(Option<StakeRequirement>, &[Entry]) -> Result<u16, String>,
 ) -> Result<Result<(), u16>, String> {
     let market = market.ok_or("spotDeploy market inputs are not known")?;
@@ -317,19 +343,7 @@ pub(crate) fn apply(
     };
     let validators = selected(validators)?;
     let by = Registrant { sender: signer, validator: validators.is_active_validator(&signer).is_ok() };
-    // Provide the resolved account and the outcome records for the
-    // action's own token or, for registerSpot, both tokens.
-    let gate = DeployGate {
-        switched_off: market.switched_off,
-        class_4_open,
-        other_classes_open,
-        classes: [(signer, class)].into(),
-        outcome_fixed: tokens.into_iter().filter(|id| market.outcome_fixed.contains(id)).collect(),
-        outcome_links: tokens
-            .into_iter()
-            .filter_map(|id| market.outcome_links.get(&id).map(|&link| (id, link)))
-            .collect(),
-    };
+    let gate = market.gate(signer, class, tokens);
     market.check_rows(spot)?;
     let action = match request {
         Request::Register(base, quote) => {
@@ -514,7 +528,8 @@ impl SpotMarketInputs {
                 },
             );
         }
-        Ok(Self { switched_off, outcome_fixed, outcome_links, pairs, reserves })
+        // `Deployment` stores the freeze sets behind the DEXes.
+        Ok(Self { switched_off, outcome_fixed, outcome_links, pairs, reserves, frozen: BTreeMap::new() })
     }
 }
 

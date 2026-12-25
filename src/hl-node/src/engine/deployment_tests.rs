@@ -2084,3 +2084,5 @@ fn checkpoint_rejects_caps_outside_the_row_or_admissible_range() {
         assert_eq!(metadata(&node, "xyz"), before);
     }
 }
+
+mod token_actions;

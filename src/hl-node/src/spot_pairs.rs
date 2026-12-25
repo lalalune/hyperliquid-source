@@ -3,8 +3,7 @@
 //!
 //! Its callers are spotDeploy's `registerSpot` guard `0x2c56940` ([`SpotPairs::register_spot`]) and
 //! the `enableQuoteToken` arm `0x2c52d30`, which gives the token at exchange `+0x88` a pair in the
-//! new quote token ([`SpotPairs::list_native_pair`]). hl-node's blocks do not decode `spotDeploy`,
-//! so they do not reach this yet.
+//! new quote token ([`SpotPairs::list_native_pair`]). Signed blocks reach both via `spot_deployment`.
 
 use std::collections::BTreeMap;
 

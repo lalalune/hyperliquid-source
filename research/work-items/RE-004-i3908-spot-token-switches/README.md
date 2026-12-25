@@ -56,11 +56,11 @@ map or the reserve map changes. The captured binary is never executed.
 
 ## Not established
 
-- What the cancellations do; `switch_token` returns the pairs of a freeze as a list.
+- What the cancellations do; `switch_token` returns the pairs of a freeze as a list, and a block cancels
+  the orders in them.
 - `enableQuoteToken` (`0x2948982`) was not run through the handler; its functions are covered by the
   earlier quote token packets.
-- hl-node's blocks do not decode `setFullName` or the three freeze actions, and its ledgers have no frozen
-  users; nothing calls `switch_token` outside the test yet.
+- Signed blocks of hl-node reach `switch_token` since [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md).
 
 ```
 python3 research/work-items/RE-004-i3908-spot-token-switches/verify.py
