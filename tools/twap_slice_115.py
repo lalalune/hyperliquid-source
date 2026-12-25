@@ -461,6 +461,13 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
+            # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
+            # in this single-threaded model. Other group-15 forms
+            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
+            fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
+            pos += 1
+            return finish(fence)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -972,7 +979,8 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
-        elif op in ("nop", "prefetchnta", "prefetcht0",
+        elif op in ("nop", "lfence", "mfence", "sfence",
+                    "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
         elif op == "xchg":
