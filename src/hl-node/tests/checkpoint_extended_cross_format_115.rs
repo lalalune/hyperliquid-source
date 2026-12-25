@@ -1157,6 +1157,8 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     ]);
 
     let mut state = read_state_file(NAMED_RMP).unwrap();
+    state.exchange.fields[1] = None;
+    state.exchange.fields[2] = None;
     state.exchange.fields[3] = Some(&f3);
     state.exchange.fields[6] = Some(&f6);
     state.exchange.fields[8] = None;
@@ -3086,6 +3088,8 @@ fn populated_locus_cls_scl_and_full_slot_zero_match_compact_exchange_visitors() 
     for slot in EXTENDED_SLOTS {
         state.exchange.fields[slot] = None;
     }
+    state.exchange.fields[1] = None;
+    state.exchange.fields[2] = None;
     state.exchange.fields[8] = None;
     state.exchange.fields[10] = None;
     state.locus.fields[0] = Some(&ctx_rmp);
@@ -4444,6 +4448,8 @@ fn populated_bridge2_and_c_staking_match_compact_exchange_visitors() {
     ]);
 
     let mut state = read_state_file(NAMED_RMP).unwrap();
+    state.exchange.fields[1] = None;
+    state.exchange.fields[2] = None;
     for slot in EXTENDED_SLOTS {
         state.exchange.fields[slot] = None;
     }
@@ -4776,6 +4782,941 @@ fn populated_bridge2_and_c_staking_match_compact_exchange_visitors() {
             .unwrap();
 
     for slot in [8usize, 10] {
+        let named_slot = named_report.slots().nth(slot).unwrap();
+        let compact_slot = compact_report.slots().nth(slot).unwrap();
+        assert_eq!(
+            named_slot.capture, compact_slot.capture,
+            "slot {slot} ({}) mismatch between named MessagePack and #115 compact visitor",
+            named_slot.field
+        );
+        let Some(CaptureSlot::Value(n)) = named_slot.capture else {
+            panic!("named slot {slot} missing");
+        };
+        let Some(CaptureSlot::Value(c)) = compact_slot.capture else {
+            panic!("compact slot {slot} missing");
+        };
+        assert_eq!(
+            encode_reduction_node(n).unwrap(),
+            encode_reduction_node(c).unwrap(),
+            "encoded bytes mismatch on slot {slot}"
+        );
+    }
+}
+
+/// Full populated cross-format parity across Exchange slots 2 (`spot_books`)
+/// and 1 (`perp_dexs`): exercises all 8 `Book` fields (signed negative &
+/// positive levels, priority maps/queues, `oid_to_key`, `cloid_tracker`,
+/// `bod` Vacant + Occupied with `Relationships`/`Description::TwapSlice` +
+/// `Limit`/`Cloid`/`Builder`+`BuilderShare`/`Tif`/`priority_rate`, `user_states`
+/// with `BTreeSet<u64>`, `reduce_only_oids`, `Untriggered::Trigger` `tp`/`sl`,
+/// `Untriggered::Trailing` with `Retrace::Pct`/`Px`), all 9 `FundingTracker`
+/// fields, all 3 `TwapTracker<Perp>` collections, and `perp_to_annotation`
+/// across 2 `PerpDex` entries (second with empty `books`), verifying exact
+/// byte-for-byte parity between `from_state_file_extended` and the `#115`
+/// compact Exchange visitors (`spot_books.rs` & `perp_dexs.rs`).
+#[test]
+fn populated_spot_books_and_perp_dexs_match_compact_exchange_visitors() {
+    const HEIGHT: u64 = 115;
+    let a1 = [0x11u8; 20];
+    let a2 = [0x22u8; 20];
+    let a3 = [0x33u8; 20];
+    let a4 = [0x44u8; 20];
+    let t1 = "2025-07-01T00:00:00";
+    let t2 = "2025-07-02T12:34:56.789";
+    let f_one_five = 1.5_f64.to_bits();
+    let f_half = 0.5_f64.to_bits();
+    let f_neg_zero = 1u64 << 63;
+    let cloid1: [u8; 16] = [
+        0xa1, 0xa2, 0xa3, 0xa4, 0xa5, 0xa6, 0xa7, 0xa8, 0xa9, 0xaa, 0xab, 0xac, 0xad, 0xae, 0xaf,
+        0xb0,
+    ];
+    let cloid2: [u8; 16] = [
+        0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e,
+        0x1f,
+    ];
+    let mp_cloid = |c: &[u8; 16]| {
+        let mut s = String::from("0x");
+        for b in c {
+            s.push_str(&format!("{b:02x}"));
+        }
+        mp_str(&s)
+    };
+    let write_u32 = |buf: &mut [u8], off: usize, v: u32| {
+        buf[off..off + 4].copy_from_slice(&v.to_le_bytes());
+    };
+    let next_id = std::cell::Cell::new(70_000u64);
+    let push_alloc = |allocs: &mut BTreeMap<u64, Vec<u8>>, buf: Vec<u8>| -> u64 {
+        let id = next_id.get();
+        next_id.set(id + 1);
+        allocs.insert(id, buf);
+        id
+    };
+    let write_u64_set =
+        |buf: &mut [u8], off: usize, vals: &[u64], allocs: &mut BTreeMap<u64, Vec<u8>>| {
+            if vals.is_empty() {
+                write_word(buf, off, 0);
+                write_word(buf, off + 8, 0);
+                write_word(buf, off + 16, 0);
+                return;
+            }
+            assert!(vals.len() <= 11);
+            let mut node = vec![0u8; 0x68];
+            for (i, &v) in vals.iter().enumerate() {
+                write_word(&mut node, 8 + i * 8, v);
+            }
+            node[0x62..0x64].copy_from_slice(&(vals.len() as u16).to_le_bytes());
+            let id = push_alloc(allocs, node);
+            write_word(buf, off, id);
+            write_word(buf, off + 8, 0);
+            write_word(buf, off + 16, vals.len() as u64);
+        };
+    let write_dense = |buf: &mut [u8], off: usize, ptr: u64, len: u64| {
+        write_word(buf, off, len);
+        write_word(buf, off + 8, ptr);
+        write_word(buf, off + 16, len);
+        write_word(buf, off + 48, len);
+    };
+    let write_vec = |buf: &mut [u8], off: usize, ptr: u64, len: u64| {
+        write_word(buf, off, len);
+        write_word(buf, off + 8, ptr);
+        write_word(buf, off + 16, len);
+    };
+    let write_string_field =
+        |buf: &mut [u8], off: usize, text: &str, allocs: &mut BTreeMap<u64, Vec<u8>>| {
+            let ptr = if text.is_empty() {
+                0
+            } else {
+                push_alloc(allocs, text.as_bytes().to_vec())
+            };
+            write_vec(buf, off, ptr, text.len() as u64);
+        };
+
+    let build_full_book_rmp = |asset: u64| {
+        let core_full = mp_map(&[
+            (mp_str("t"), mp_u64(999)),
+            (mp_str("S"), mp_u64(50)),
+            (mp_str("r"), mp_bool(true)),
+            (
+                mp_str("R"),
+                mp_map(&[
+                    (mp_str("c"), mp_array(&[mp_u64(101), mp_u64(102)])),
+                    (mp_str("p"), mp_u64(77)),
+                    (mp_str("s"), mp_u64(88)),
+                ]),
+            ),
+            (mp_str("d"), mp_map(&[(mp_str("w"), mp_u64(42))])),
+            (mp_str("c"), mp_cloid(&cloid1)),
+            (
+                mp_str("b"),
+                mp_map(&[
+                    (mp_str("b"), mp_addr(&a3)),
+                    (mp_str("f"), mp_u64(15)),
+                    (
+                        mp_str("s"),
+                        mp_array(&[mp_map(&[
+                            (mp_str("b"), mp_addr(&a4)),
+                            (mp_str("s"), mp_u64(500)),
+                        ])]),
+                    ),
+                ]),
+            ),
+            (mp_str("s"), mp_str("B")),
+            (mp_str("l"), mp_u64(65536)),
+        ]);
+        let core_min = mp_map(&[(mp_str("s"), mp_str("A")), (mp_str("l"), mp_u64(200))]);
+        let trig_sl = mp_map(&[
+            (mp_str("c"), core_min.clone()),
+            (
+                mp_str("t"),
+                mp_map(&[
+                    (mp_str("m"), mp_bool(true)),
+                    (mp_str("p"), mp_u64(800)),
+                    (mp_str("t"), mp_str("sl")),
+                ]),
+            ),
+        ]);
+        let trig_tp = mp_map(&[
+            (mp_str("c"), core_min.clone()),
+            (
+                mp_str("t"),
+                mp_map(&[
+                    (mp_str("m"), mp_bool(false)),
+                    (mp_str("p"), mp_u64(900)),
+                    (mp_str("t"), mp_str("tp")),
+                ]),
+            ),
+        ]);
+        mp_map(&[
+            (
+                mp_str("halfs"),
+                mp_array(&[
+                    mp_map(&[(
+                        mp_str("levels"),
+                        mp_array(&[
+                            mp_array(&[
+                                mp_i64(-3),
+                                mp_map(&[(
+                                    mp_str("s"),
+                                    mp_map(&[(mp_str("s"), mp_u64(30)), (mp_str("n"), mp_u64(1))]),
+                                )]),
+                            ]),
+                            mp_array(&[
+                                mp_i64(-2),
+                                mp_map(&[
+                                    (mp_str("f"), mp_u64(0)),
+                                    (mp_str("l"), mp_u64(2)),
+                                    (
+                                        mp_str("p"),
+                                        mp_array(&[
+                                            mp_array(&[
+                                                mp_map(&[
+                                                    (mp_str("r"), mp_u64(4)),
+                                                    (mp_str("o"), mp_u64(6)),
+                                                ]),
+                                                mp_u64(10),
+                                            ]),
+                                            mp_array(&[
+                                                mp_map(&[
+                                                    (mp_str("r"), mp_u64(3)),
+                                                    (mp_str("o"), mp_u64(9)),
+                                                ]),
+                                                mp_u64(11),
+                                            ]),
+                                        ]),
+                                    ),
+                                    (
+                                        mp_str("q"),
+                                        mp_array(&[mp_map(&[
+                                            (mp_str("t"), mp_str(t1)),
+                                            (
+                                                mp_str("k"),
+                                                mp_map(&[
+                                                    (mp_str("r"), mp_u64(4)),
+                                                    (mp_str("o"), mp_u64(6)),
+                                                ]),
+                                            ),
+                                        ])]),
+                                    ),
+                                    (mp_str("z"), mp_u64(7)),
+                                    (
+                                        mp_str("s"),
+                                        mp_map(&[
+                                            (mp_str("s"), mp_u64(60)),
+                                            (mp_str("n"), mp_u64(3)),
+                                        ]),
+                                    ),
+                                ]),
+                            ]),
+                        ]),
+                    )]),
+                    mp_map(&[(
+                        mp_str("levels"),
+                        mp_array(&[mp_array(&[
+                            mp_i64(127),
+                            mp_map(&[(
+                                mp_str("s"),
+                                mp_map(&[(mp_str("s"), mp_u64(90)), (mp_str("n"), mp_u64(1))]),
+                            )]),
+                        ])]),
+                    )]),
+                ]),
+            ),
+            (
+                mp_str("oid_to_key"),
+                mp_array(&[
+                    mp_array(&[mp_u64(9), mp_u64(0)]),
+                    mp_array(&[mp_u64(2), mp_u64(1)]),
+                ]),
+            ),
+            (
+                mp_str("cloid_tracker"),
+                mp_map(&[(
+                    mp_str("user_trackers"),
+                    mp_array(&[mp_array(&[
+                        mp_addr(&a1),
+                        mp_map(&[
+                            (
+                                mp_str("o"),
+                                mp_array(&[
+                                    mp_array(&[mp_u64(9), mp_cloid(&cloid1)]),
+                                    mp_array(&[mp_u64(2), mp_cloid(&cloid2)]),
+                                ]),
+                            ),
+                            (
+                                mp_str("c"),
+                                mp_array(&[
+                                    mp_array(&[mp_cloid(&cloid1), mp_u64(9)]),
+                                    mp_array(&[mp_cloid(&cloid2), mp_u64(2)]),
+                                ]),
+                            ),
+                        ]),
+                    ])]),
+                )]),
+            ),
+            (
+                mp_str("bod"),
+                mp_map(&[
+                    (
+                        mp_str("e"),
+                        mp_array(&[
+                            mp_map(&[(
+                                mp_str("o"),
+                                mp_map(&[
+                                    (mp_str("p"), mp_u64(0)),
+                                    (mp_str("n"), mp_u64(1)),
+                                    (mp_str("i"), mp_bool(true)),
+                                    (mp_str("r"), mp_u64(25)),
+                                    (mp_str("O"), mp_u64(50)),
+                                    (mp_str("P"), mp_u64(777)),
+                                    (mp_str("u"), mp_addr(&a1)),
+                                    (mp_str("t"), mp_str("Gtc")),
+                                    (mp_str("c"), core_full),
+                                    (mp_str("o"), mp_u64(9)),
+                                ]),
+                            )]),
+                            mp_map(&[(
+                                mp_str("o"),
+                                mp_map(&[
+                                    (mp_str("u"), mp_addr(&a2)),
+                                    (mp_str("t"), mp_nil()),
+                                    (mp_str("c"), core_min.clone()),
+                                    (mp_str("o"), mp_u64(2)),
+                                ]),
+                            )]),
+                            mp_map(&[(mp_str("v"), mp_u64(5))]),
+                        ]),
+                    ),
+                    (mp_str("l"), mp_u64(2)),
+                    (mp_str("n"), mp_u64(3)),
+                ]),
+            ),
+            (mp_str("asset"), mp_u64(asset)),
+            (
+                mp_str("user_states"),
+                mp_map(&[(
+                    mp_addr(&a1),
+                    mp_map(&[
+                        (mp_str("b"), mp_array(&[mp_u64(0), mp_u64(2)])),
+                        (mp_str("r"), mp_array(&[mp_u64(9), mp_u64(2)])),
+                        (
+                            mp_str("U"),
+                            mp_map(&[
+                                (mp_u64(3), mp_map(&[(mp_str("s"), trig_tp.clone())])),
+                                (
+                                    mp_u64(4),
+                                    mp_map(&[(
+                                        mp_str("t"),
+                                        mp_map(&[
+                                            (mp_str("a"), mp_u64(40)),
+                                            (mp_str("b"), mp_u64(50)),
+                                            (mp_str("c"), core_min.clone()),
+                                            (mp_str("r"), mp_map(&[(mp_str("Pct"), mp_u64(13))])),
+                                        ]),
+                                    )]),
+                                ),
+                                (
+                                    mp_u64(6),
+                                    mp_map(&[(
+                                        mp_str("t"),
+                                        mp_map(&[
+                                            (mp_str("c"), core_min),
+                                            (mp_str("r"), mp_map(&[(mp_str("Px"), mp_u64(7))])),
+                                        ]),
+                                    )]),
+                                ),
+                                (mp_u64(9), mp_map(&[(mp_str("s"), trig_sl.clone())])),
+                            ]),
+                        ),
+                        (
+                            mp_str("u"),
+                            mp_array(&[
+                                mp_array(&[mp_u64(3), trig_tp]),
+                                mp_array(&[mp_u64(9), trig_sl]),
+                            ]),
+                        ),
+                    ]),
+                )]),
+            ),
+            (mp_str("last_trade_px"), mp_u64(65535)),
+            (mp_str("total_sz"), mp_u64(128)),
+        ])
+    };
+    let build_empty_book_rmp = |asset: u64| {
+        mp_map(&[
+            (
+                mp_str("halfs"),
+                mp_array(&[
+                    mp_map(&[(mp_str("levels"), mp_array(&[]))]),
+                    mp_map(&[(mp_str("levels"), mp_array(&[]))]),
+                ]),
+            ),
+            (mp_str("oid_to_key"), mp_array(&[])),
+            (
+                mp_str("cloid_tracker"),
+                mp_map(&[(mp_str("user_trackers"), mp_array(&[]))]),
+            ),
+            (
+                mp_str("bod"),
+                mp_map(&[
+                    (mp_str("e"), mp_array(&[])),
+                    (mp_str("l"), mp_u64(0)),
+                    (mp_str("n"), mp_u64(0)),
+                ]),
+            ),
+            (mp_str("asset"), mp_u64(asset)),
+            (mp_str("user_states"), mp_map(&[])),
+            (mp_str("last_trade_px"), mp_u64(1)),
+            (mp_str("total_sz"), mp_u64(0)),
+        ])
+    };
+
+    let spot_books_rmp = mp_array(&[build_full_book_rmp(256), build_empty_book_rmp(512)]);
+    let perp_dexs_rmp = mp_array(&[
+        mp_map(&[
+            (mp_str("books"), mp_array(&[build_full_book_rmp(10)])),
+            (
+                mp_str("funding_tracker"),
+                mp_map(&[
+                    (
+                        mp_str("asset_to_premiums"),
+                        mp_map(&[
+                            (
+                                mp_u64(1),
+                                mp_array(&[mp_f64_bits(f_one_five), mp_f64_bits(f_neg_zero)]),
+                            ),
+                            (mp_u64(3), mp_array(&[])),
+                        ]),
+                    ),
+                    (
+                        mp_str("override_impact_usd"),
+                        mp_array(&[
+                            mp_array(&[mp_u64(3), mp_u64(0x1234)]),
+                            mp_array(&[mp_u64(1), mp_u64(0)]),
+                        ]),
+                    ),
+                    (mp_str("default_clamp"), mp_f64_bits(f_neg_zero)),
+                    (mp_str("default_impact_usd"), mp_u64(100_000)),
+                    (mp_str("hl_only_perps"), mp_array(&[mp_u64(1), mp_u64(3)])),
+                    (mp_str("use_binance_formula"), mp_bool(true)),
+                    (
+                        mp_str("perp_to_funding_multiplier"),
+                        mp_array(&[mp_array(&[mp_u64(3), mp_f64_bits(f_one_five)])]),
+                    ),
+                    (
+                        mp_str("perp_to_funding_interest_rate"),
+                        mp_array(&[mp_array(&[mp_u64(1), mp_f64_bits(f_half)])]),
+                    ),
+                    (
+                        mp_str("perp_to_funding_clamp"),
+                        mp_array(&[mp_array(&[mp_u64(2), mp_f64_bits(f_one_five)])]),
+                    ),
+                ]),
+            ),
+            (
+                mp_str("twap_tracker"),
+                mp_map(&[
+                    (
+                        mp_str("running_heap"),
+                        mp_array(&[mp_map(&[
+                            (mp_str("next_slice_time"), mp_str(t1)),
+                            (mp_str("user"), mp_addr(&a1)),
+                            (mp_str("twap_id"), mp_u64(7)),
+                        ])]),
+                    ),
+                    (
+                        mp_str("user_to_id_to_state"),
+                        mp_map(&[(
+                            mp_addr(&a1),
+                            mp_map(&[(
+                                mp_u64(7),
+                                mp_map(&[
+                                    (mp_str("u"), mp_addr(&a1)),
+                                    (
+                                        mp_str("s"),
+                                        mp_map(&[
+                                            (mp_str("r"), mp_bool(true)),
+                                            (mp_str("R"), mp_bool(false)),
+                                            (mp_str("a"), mp_u64(10)),
+                                            (mp_str("s"), mp_str("B")),
+                                            (mp_str("z"), mp_u64(500)),
+                                            (mp_str("d"), mp_u64(300)),
+                                            (mp_str("sp"), mp_u64(9999)),
+                                        ]),
+                                    ),
+                                    (mp_str("t"), mp_u64(12)),
+                                    (mp_str("n"), mp_str(t2)),
+                                    (mp_str("e"), mp_u64(100)),
+                                    (mp_str("E"), mp_u64(200)),
+                                    (mp_str("S"), mp_u64(3)),
+                                ]),
+                            )]),
+                        )]),
+                    ),
+                    (
+                        mp_str("user_to_id_to_waiting"),
+                        mp_map(&[(
+                            mp_addr(&a2),
+                            mp_map(&[(
+                                mp_u64(8),
+                                mp_map(&[
+                                    (mp_str("u"), mp_addr(&a2)),
+                                    (
+                                        mp_str("t"),
+                                        mp_map(&[
+                                            (mp_str("a"), mp_bool(true)),
+                                            (mp_str("p"), mp_u64(4200)),
+                                        ]),
+                                    ),
+                                    (
+                                        mp_str("s"),
+                                        mp_map(&[
+                                            (mp_str("a"), mp_u64(10)),
+                                            (mp_str("s"), mp_str("A")),
+                                            (mp_str("z"), mp_u64(250)),
+                                            (mp_str("d"), mp_u64(600)),
+                                            (mp_str("sp"), mp_nil()),
+                                        ]),
+                                    ),
+                                    (mp_str("T"), mp_u64(55)),
+                                ]),
+                            )]),
+                        )]),
+                    ),
+                ]),
+            ),
+            (
+                mp_str("perp_to_annotation"),
+                mp_map(&[
+                    (
+                        mp_u64(1),
+                        mp_map(&[
+                            (mp_str("l"), mp_str(t1)),
+                            (mp_str("c"), mp_str("Dex")),
+                            (mp_str("d"), mp_str("desc1")),
+                            (mp_str("n"), mp_str("BTC-PERP")),
+                            (mp_str("k"), mp_array(&[mp_str("one"), mp_str("two")])),
+                        ]),
+                    ),
+                    (mp_u64(3), mp_map(&[(mp_str("c"), mp_str("Alt"))])),
+                ]),
+            ),
+        ]),
+        mp_map(&[
+            (mp_str("books"), mp_array(&[])),
+            (
+                mp_str("funding_tracker"),
+                mp_map(&[
+                    (mp_str("asset_to_premiums"), mp_map(&[])),
+                    (mp_str("override_impact_usd"), mp_array(&[])),
+                    (mp_str("default_clamp"), mp_f64_bits(f_half)),
+                    (mp_str("default_impact_usd"), mp_u64(50_000)),
+                    (mp_str("hl_only_perps"), mp_array(&[])),
+                    (mp_str("use_binance_formula"), mp_bool(false)),
+                    (mp_str("perp_to_funding_multiplier"), mp_array(&[])),
+                    (mp_str("perp_to_funding_interest_rate"), mp_array(&[])),
+                    (mp_str("perp_to_funding_clamp"), mp_array(&[])),
+                ]),
+            ),
+            (
+                mp_str("twap_tracker"),
+                mp_map(&[
+                    (mp_str("running_heap"), mp_array(&[])),
+                    (mp_str("user_to_id_to_state"), mp_map(&[])),
+                    (mp_str("user_to_id_to_waiting"), mp_map(&[])),
+                ]),
+            ),
+            (
+                mp_str("perp_to_annotation"),
+                mp_map(&[(
+                    mp_u64(0),
+                    mp_map(&[(mp_str("d"), mp_str("second")), (mp_str("n"), mp_str(""))]),
+                )]),
+            ),
+        ]),
+    ]);
+
+    let mut state = read_state_file(NAMED_RMP).unwrap();
+    for slot in EXTENDED_SLOTS {
+        state.exchange.fields[slot] = None;
+    }
+    state.exchange.fields[8] = None;
+    state.exchange.fields[10] = None;
+    for child in [1usize, 2, 3, 4, 7, 8, 10, 11, 12, 15] {
+        state.locus.fields[child] = None;
+    }
+    state.exchange.fields[1] = Some(&perp_dexs_rmp);
+    state.exchange.fields[2] = Some(&spot_books_rmp);
+    let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
+
+    // Materialize matching compact #115 Exchange image at +0x3ac0 (slot 1) & +0x3ad8 (slot 2).
+    let mut image = vec![0u8; 0x42c8];
+    write_word(&mut image, 0x28, HEIGHT);
+    let mut allocs = BTreeMap::new();
+
+    let build_core_bytes = |full: bool, allocs: &mut BTreeMap<u64, Vec<u8>>| -> [u8; 184] {
+        let mut c = [0u8; 184];
+        if full {
+            write_u32(&mut c, 0x00, 1);
+            write_word(&mut c, 0x08, 50);
+            write_u32(&mut c, 0x10, 1);
+            write_word(&mut c, 0x18, 77);
+            write_u32(&mut c, 0x20, 1);
+            write_word(&mut c, 0x28, 88);
+            let mut ch = Vec::new();
+            ch.extend_from_slice(&101u64.to_le_bytes());
+            ch.extend_from_slice(&102u64.to_le_bytes());
+            let ch_id = push_alloc(allocs, ch);
+            write_vec(&mut c, 0x30, ch_id, 2);
+            write_word(&mut c, 0x48, 9);
+            write_word(&mut c, 0x50, 42);
+            let mut sh = vec![0u8; 32];
+            write_word(&mut sh, 0, 500);
+            sh[8..28].copy_from_slice(&a4);
+            let sh_id = push_alloc(allocs, sh);
+            write_vec(&mut c, 0x58, sh_id, 1);
+            write_word(&mut c, 0x58 + 0x18, 15);
+            c[0x58 + 0x20..0x58 + 0x34].copy_from_slice(&a3);
+            write_word(&mut c, 0x90, 65536);
+            write_word(&mut c, 0x98, 999);
+            c[0xa0] = 1;
+            c[0xa1] = 1;
+            c[0xa2..0xb2].copy_from_slice(&cloid1);
+            c[0xb2] = 0;
+        } else {
+            write_word(&mut c, 0x58, 1u64 << 63);
+            write_word(&mut c, 0x90, 200);
+            c[0xb2] = 1;
+        }
+        c
+    };
+
+    let build_full_book_bytes = |asset: u64, allocs: &mut BTreeMap<u64, Vec<u8>>| -> [u8; 288] {
+        let mut b = [0u8; 288];
+        let mut o2k = vec![0u8; 48];
+        write_word(&mut o2k, 8, 9);
+        write_word(&mut o2k, 16, 0);
+        write_word(&mut o2k, 24 + 8, 2);
+        write_word(&mut o2k, 24 + 16, 1);
+        let o2k_id = push_alloc(allocs, o2k);
+        write_dense(&mut b, 0, o2k_id, 2);
+
+        let mut o2c = vec![0u8; 64];
+        o2c[0..16].copy_from_slice(&cloid1);
+        write_word(&mut o2c, 24, 9);
+        o2c[32..48].copy_from_slice(&cloid2);
+        write_word(&mut o2c, 32 + 24, 2);
+        let o2c_id = push_alloc(allocs, o2c);
+        let mut c2o = vec![0u8; 64];
+        c2o[0..16].copy_from_slice(&cloid1);
+        write_word(&mut c2o, 24, 9);
+        c2o[32..48].copy_from_slice(&cloid2);
+        write_word(&mut c2o, 32 + 24, 2);
+        let c2o_id = push_alloc(allocs, c2o);
+        let mut ct_row = vec![0u8; 160];
+        write_dense(&mut ct_row, 0, o2c_id, 2);
+        write_dense(&mut ct_row, 56, c2o_id, 2);
+        ct_row[136..156].copy_from_slice(&a1);
+        let ct_id = push_alloc(allocs, ct_row);
+        write_dense(&mut b, 56, ct_id, 1);
+
+        let mut bod = vec![0u8; 3 * 272];
+        {
+            let e = &mut bod[0..272];
+            write_u32(e, 0x00, 1);
+            write_word(e, 0x08, 0);
+            write_u32(e, 0x10, 1);
+            write_word(e, 0x18, 1);
+            let core = build_core_bytes(true, allocs);
+            e[0x20..0xd8].copy_from_slice(&core);
+            write_u32(e, 0xd8, 1);
+            write_u32(e, 0xdc, 777);
+            write_word(e, 0xe0, 25);
+            write_word(e, 0xe8, 50);
+            write_word(e, 0xf0, 9);
+            e[0xf8..0x10c].copy_from_slice(&a1);
+            e[0x10c] = 1;
+            e[0x10d] = 2;
+        }
+        {
+            let e = &mut bod[272..544];
+            let core = build_core_bytes(false, allocs);
+            e[0x20..0xd8].copy_from_slice(&core);
+            write_word(e, 0xf0, 2);
+            e[0xf8..0x10c].copy_from_slice(&a2);
+            e[0x10d] = 5;
+        }
+        {
+            let e = &mut bod[544..816];
+            write_u32(e, 0x00, 2);
+            write_word(e, 0x08, 5);
+        }
+        let bod_id = push_alloc(allocs, bod);
+        write_vec(&mut b, 128, bod_id, 3);
+        write_word(&mut b, 152, 2);
+        write_word(&mut b, 160, 3);
+
+        let mut lv0 = vec![0u8; 2 * 136];
+        lv0[0..8].copy_from_slice(&(-3i64).to_le_bytes());
+        write_word(&mut lv0, 8 + 112, 30);
+        write_word(&mut lv0, 8 + 120, 1);
+        {
+            let row = &mut lv0[136..272];
+            row[0..8].copy_from_slice(&(-2i64).to_le_bytes());
+            let lv = &mut row[8..136];
+            write_u32(lv, 0, 1);
+            write_word(lv, 8, 0);
+            write_u32(lv, 16, 1);
+            write_word(lv, 24, 2);
+            write_u32(lv, 32, 1);
+            write_word(lv, 40, 7);
+            let mut q = vec![0u8; 32];
+            write_word(&mut q, 0, 6);
+            write_u32(&mut q, 8, 4);
+            write_time(&mut q, 16, t1);
+            let q_id = push_alloc(allocs, q);
+            write_ring_header(lv, 48, 1, q_id, 0, 1);
+            let mut pr = vec![0u8; 48];
+            write_word(&mut pr, 0, 6);
+            write_u32(&mut pr, 8, 4);
+            write_word(&mut pr, 16, 10);
+            write_word(&mut pr, 24, 9);
+            write_u32(&mut pr, 24 + 8, 3);
+            write_word(&mut pr, 24 + 16, 11);
+            let pr_id = push_alloc(allocs, pr);
+            write_ring_header(lv, 80, 2, pr_id, 0, 2);
+            write_word(lv, 112, 60);
+            write_word(lv, 120, 3);
+        }
+        let lv0_id = push_alloc(allocs, lv0);
+        write_ring_header(&mut b, 168, 2, lv0_id, 0, 2);
+
+        let mut lv1 = vec![0u8; 136];
+        lv1[0..8].copy_from_slice(&127i64.to_le_bytes());
+        write_word(&mut lv1, 8 + 112, 90);
+        write_word(&mut lv1, 8 + 120, 1);
+        let lv1_id = push_alloc(allocs, lv1);
+        write_ring_header(&mut b, 200, 1, lv1_id, 0, 1);
+
+        let mut us = vec![0u8; 112];
+        us[0..20].copy_from_slice(&a1);
+        let mut ro = Vec::new();
+        ro.extend_from_slice(&9u64.to_le_bytes());
+        ro.extend_from_slice(&2u64.to_le_bytes());
+        let ro_id = push_alloc(allocs, ro);
+        write_ring_header(&mut us, 24, 2, ro_id, 0, 2);
+        let core_min_b = build_core_bytes(false, allocs);
+        let mut untr = vec![0u8; 4 * 224];
+        {
+            let r = &mut untr[0..224];
+            write_word(r, 0, 3);
+            let v = &mut r[8..224];
+            write_u32(v, 0, 2);
+            v[8..8 + 184].copy_from_slice(&core_min_b);
+            write_word(v, 8 + 0xb8, 900);
+            v[8 + 0xc0] = 0;
+            v[8 + 0xc1] = 0;
+        }
+        {
+            let r = &mut untr[224..448];
+            write_word(r, 0, 4);
+            let v = &mut r[8..224];
+            v[0..184].copy_from_slice(&core_min_b);
+            write_u32(v, 0xb8, 0);
+            write_word(v, 0xc0, 13);
+            write_word(v, 0xc8, 40);
+            write_word(v, 0xd0, 50);
+        }
+        {
+            let r = &mut untr[448..672];
+            write_word(r, 0, 6);
+            let v = &mut r[8..224];
+            v[0..184].copy_from_slice(&core_min_b);
+            write_u32(v, 0xb8, 1);
+            write_word(v, 0xc0, 7);
+            write_word(v, 0xc8, 0);
+            write_word(v, 0xd0, 0);
+        }
+        {
+            let r = &mut untr[672..896];
+            write_word(r, 0, 9);
+            let v = &mut r[8..224];
+            write_u32(v, 0, 2);
+            v[8..8 + 184].copy_from_slice(&core_min_b);
+            write_word(v, 8 + 0xb8, 800);
+            v[8 + 0xc0] = 1;
+            v[8 + 0xc1] = 1;
+        }
+        let untr_id = push_alloc(allocs, untr);
+        write_ring_header(&mut us, 56, 4, untr_id, 0, 4);
+        write_u64_set(&mut us, 88, &[0, 2], allocs);
+        let us_id = push_alloc(allocs, us);
+        write_ring_header(&mut b, 232, 1, us_id, 0, 1);
+
+        write_word(&mut b, 264, 65535);
+        write_word(&mut b, 272, asset);
+        write_word(&mut b, 280, 128);
+        b
+    };
+
+    let mut spot_vec = Vec::with_capacity(2 * 288);
+    spot_vec.extend_from_slice(&build_full_book_bytes(256, &mut allocs));
+    let mut empty_b = [0u8; 288];
+    write_word(&mut empty_b, 264, 1);
+    write_word(&mut empty_b, 272, 512);
+    spot_vec.extend_from_slice(&empty_b);
+    let spot_vec_id = push_alloc(&mut allocs, spot_vec);
+    write_vec(&mut image, 0x3ad8, spot_vec_id, 2);
+
+    let mut dexes = vec![0u8; 2 * 512];
+    {
+        let d = &mut dexes[0..512];
+        let b0 = build_full_book_bytes(10, &mut allocs).to_vec();
+        let b0_id = push_alloc(&mut allocs, b0);
+        write_vec(d, 0, b0_id, 1);
+
+        let ft = &mut d[24..392];
+        let mut ov = vec![0u8; 48];
+        write_word(&mut ov, 8, 3);
+        write_word(&mut ov, 16, 0x1234);
+        write_word(&mut ov, 24 + 8, 1);
+        write_word(&mut ov, 24 + 16, 0);
+        let ov_id = push_alloc(&mut allocs, ov);
+        write_dense(ft, 0, ov_id, 2);
+
+        let mut mult = vec![0u8; 24];
+        write_word(&mut mult, 8, 3);
+        write_word(&mut mult, 16, f_one_five);
+        let mult_id = push_alloc(&mut allocs, mult);
+        write_dense(ft, 72, mult_id, 1);
+
+        let mut ir = vec![0u8; 24];
+        write_word(&mut ir, 8, 1);
+        write_word(&mut ir, 16, f_half);
+        let ir_id = push_alloc(&mut allocs, ir);
+        write_dense(ft, 144, ir_id, 1);
+
+        let mut cl = vec![0u8; 24];
+        write_word(&mut cl, 8, 2);
+        write_word(&mut cl, 16, f_one_five);
+        let cl_id = push_alloc(&mut allocs, cl);
+        write_dense(ft, 216, cl_id, 1);
+
+        let mut p1_vals = Vec::new();
+        p1_vals.extend_from_slice(&f_one_five.to_le_bytes());
+        p1_vals.extend_from_slice(&f_neg_zero.to_le_bytes());
+        let p1_id = push_alloc(&mut allocs, p1_vals);
+        let mut ser = vec![0u8; 64];
+        write_word(&mut ser, 0, 1);
+        write_vec(&mut ser, 8, p1_id, 2);
+        write_word(&mut ser, 32, 3);
+        let ser_id = push_alloc(&mut allocs, ser);
+        write_ring_header(ft, 288, 2, ser_id, 0, 2);
+
+        write_word(ft, 320, f_neg_zero);
+        write_word(ft, 328, 100_000);
+        write_u64_set(ft, 336, &[1, 3], &mut allocs);
+        ft[360] = 1;
+
+        let tt = &mut d[392..480];
+        let mut heap = vec![0u8; 40];
+        write_word(&mut heap, 0, 7);
+        write_time(&mut heap, 8, t1);
+        heap[20..40].copy_from_slice(&a1);
+        let heap_id = push_alloc(&mut allocs, heap);
+        write_vec(tt, 0, heap_id, 1);
+
+        let mut st_row = vec![0u8; 112];
+        write_word(&mut st_row, 0, 7);
+        let st = &mut st_row[8..112];
+        write_word(st, 0, 10);
+        write_word(st, 8, 500);
+        write_word(st, 16, 300.0_f64.to_bits());
+        write_word(st, 24, 9999);
+        st[32] = 1;
+        st[33] = 0;
+        st[34] = 0;
+        write_word(st, 40, 12);
+        write_word(st, 48, 100);
+        write_word(st, 56, 200);
+        write_word(st, 64, 3);
+        write_time(st, 72, t2);
+        st[84..104].copy_from_slice(&a1);
+        let st_id = push_alloc(&mut allocs, st_row);
+        let mut l_outer = vec![0u8; 56];
+        l_outer[0..20].copy_from_slice(&a1);
+        write_ring_header(&mut l_outer, 24, 1, st_id, 0, 1);
+        let l_outer_id = push_alloc(&mut allocs, l_outer);
+        write_ring_header(tt, 24, 1, l_outer_id, 0, 1);
+
+        let mut wt_row = vec![0u8; 96];
+        write_word(&mut wt_row, 0, 8);
+        let wt = &mut wt_row[8..96];
+        write_word(wt, 0, 4200);
+        wt[8] = 1;
+        write_word(wt, 16, 10);
+        write_word(wt, 24, 250);
+        write_word(wt, 32, 600.0_f64.to_bits());
+        write_word(wt, 40, 0);
+        wt[48] = 0;
+        wt[49] = 0;
+        wt[50] = 1;
+        write_word(wt, 56, 55);
+        wt[64..84].copy_from_slice(&a2);
+        let wt_id = push_alloc(&mut allocs, wt_row);
+        let mut r_outer = vec![0u8; 56];
+        r_outer[0..20].copy_from_slice(&a2);
+        write_ring_header(&mut r_outer, 24, 1, wt_id, 0, 1);
+        let r_outer_id = push_alloc(&mut allocs, r_outer);
+        write_ring_header(tt, 56, 1, r_outer_id, 0, 1);
+
+        let mut ann = vec![0u8; 2 * 120];
+        {
+            let r = &mut ann[0..120];
+            write_word(r, 0, 1);
+            let a = &mut r[8..120];
+            write_string_field(a, 0, "Dex", &mut allocs);
+            write_string_field(a, 24, "desc1", &mut allocs);
+            let mut kws = vec![0u8; 48];
+            write_string_field(&mut kws, 0, "one", &mut allocs);
+            write_string_field(&mut kws, 24, "two", &mut allocs);
+            let kws_id = push_alloc(&mut allocs, kws);
+            write_vec(a, 48, kws_id, 2);
+            write_string_field(a, 72, "BTC-PERP", &mut allocs);
+            write_time(a, 96, t1);
+        }
+        {
+            let r = &mut ann[120..240];
+            write_word(r, 0, 3);
+            let a = &mut r[8..120];
+            write_string_field(a, 0, "Alt", &mut allocs);
+            write_word(a, 72, 1u64 << 63);
+            write_time(a, 96, "1970-01-01T00:00:00");
+        }
+        let ann_id = push_alloc(&mut allocs, ann);
+        write_ring_header(d, 480, 2, ann_id, 0, 2);
+    }
+    {
+        let d = &mut dexes[512..1024];
+        let ft = &mut d[24..392];
+        write_word(ft, 320, f_half);
+        write_word(ft, 328, 50_000);
+        let mut ann = vec![0u8; 120];
+        write_word(&mut ann, 0, 0);
+        let a = &mut ann[8..120];
+        write_string_field(a, 24, "second", &mut allocs);
+        write_time(a, 96, "1970-01-01T00:00:00");
+        let ann_id = push_alloc(&mut allocs, ann);
+        write_ring_header(d, 480, 1, ann_id, 0, 1);
+    }
+    let dexes_id = push_alloc(&mut allocs, dexes);
+    write_vec(&mut image, 0x3ac0, dexes_id, 2);
+
+    let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    let compact_report =
+        Node115RootReport::from_compact_exchange_with_allocations(&image, HEIGHT, &borrowed)
+            .unwrap();
+
+    for slot in [1usize, 2] {
         let named_slot = named_report.slots().nth(slot).unwrap();
         let compact_slot = compact_report.slots().nth(slot).unwrap();
         assert_eq!(

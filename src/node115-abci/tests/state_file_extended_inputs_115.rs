@@ -17,8 +17,8 @@ use node115_abci::state::{
 const FILE: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
 
-const EXTENDED_EXCHANGE_SLOTS: [usize; 20] = [
-    3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
+const EXTENDED_EXCHANGE_SLOTS: [usize; 22] = [
+    1, 2, 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
 const EXTENDED_LOCUS_CHILDREN: [usize; 10] = [1, 2, 3, 4, 7, 8, 10, 11, 12, 15];
 
@@ -170,12 +170,12 @@ fn base_state_without_extended<'a>() -> StateFile<'a> {
 fn named_rmp_nils_fail_closed_on_extended_while_absent_stays_none() {
     // named.rmp deliberately puts nil (0xc0) in unexamined slots; root_inputs()
     // ignores them (32/59, 6/16), while root_inputs_extended() refuses nil on
-    // slot 3 (`agent_tracker`).
+    // slot 1 (`perp_dexs`).
     let raw = read_state_file(FILE).unwrap();
     assert_eq!(raw.root_inputs().unwrap().slots.iter().flatten().count(), 32);
     assert_eq!(
         raw.root_inputs_extended(),
-        Err(InputError::UnsupportedField("agent_tracker"))
+        Err(InputError::UnsupportedField("perp_dexs"))
     );
 
     // When all 9+1 extended fields are absent (None), extended matches base
@@ -327,6 +327,18 @@ fn empty_collections_emit_exact_node115_shapes() {
     );
     state.exchange.fields[56] = Some(&empty_sig);
     state.exchange.fields[57] = Some(&empty_sig);
+    const PERP_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-perp-checkpoint/populated-1.rmp"
+    );
+    const PERP_ALT: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-perp-checkpoint/alternate-1.rmp"
+    );
+    const SPOT_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-spot-checkpoint/populated-2.rmp"
+    );
+    const SPOT_VARIANTS: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-spot-checkpoint/variants-2.rmp"
+    );
     const BRIDGE2_POP: &[u8] = include_bytes!(
         "../../../research/work-items/RE-009-node115-abci-bridge-checkpoint/populated-8.rmp"
     );
@@ -342,6 +354,8 @@ fn empty_collections_emit_exact_node115_shapes() {
     const SCL_POP: &[u8] = include_bytes!(
         "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-populated-2.rmp"
     );
+    state.exchange.fields[1] = Some(PERP_POP);
+    state.exchange.fields[2] = Some(SPOT_POP);
     state.exchange.fields[8] = Some(BRIDGE2_POP);
     state.exchange.fields[10] = Some(CSTAKING_POP);
     state.exchange.fields[58] = Some(&empty_emsc);
@@ -357,7 +371,19 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 53);
+    assert_eq!(out.slots.iter().flatten().count(), 55);
+    assert!(out.slots[1].is_some());
+    assert!(out.slots[2].is_some());
+    {
+        let mut alt = state.clone();
+        alt.exchange.fields[1] = Some(PERP_ALT);
+        alt.exchange.fields[2] = Some(SPOT_VARIANTS);
+        let alt_out = alt.root_inputs_extended().unwrap();
+        assert!(alt_out.slots[1].is_some());
+        assert!(alt_out.slots[2].is_some());
+        assert_ne!(alt_out.slots[1], out.slots[1]);
+        assert_ne!(alt_out.slots[2], out.slots[2]);
+    }
     assert_eq!(out.locus.iter().flatten().count(), 16);
     // All 16 Locus children are present, so Exchange slot 0 (`locus`) is assembled!
     let expected_slot0 = ReductionNode::Nested(
@@ -385,7 +411,7 @@ fn empty_collections_emit_exact_node115_shapes() {
     let mut state_alt = state.clone();
     state_alt.locus.fields[1] = Some(CLS_ALT);
     let out_alt = state_alt.root_inputs_extended().unwrap();
-    assert_eq!(out_alt.slots.iter().flatten().count(), 53);
+    assert_eq!(out_alt.slots.iter().flatten().count(), 55);
     assert_eq!(out_alt.locus.iter().flatten().count(), 16);
     assert_ne!(out_alt.locus[1], out.locus[1]);
     assert_ne!(out_alt.slots[0], out.slots[0]);
@@ -396,7 +422,7 @@ fn empty_collections_emit_exact_node115_shapes() {
         partial.locus.fields[omit] = None;
         let partial_out = partial.root_inputs_extended().unwrap();
         assert_eq!(partial_out.locus.iter().flatten().count(), 15);
-        assert_eq!(partial_out.slots.iter().flatten().count(), 52);
+        assert_eq!(partial_out.slots.iter().flatten().count(), 54);
         assert!(partial_out.slots[0].is_none());
     }
 
@@ -1026,6 +1052,8 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
     // Corrupt controls for slots 3, 6, 9, 18, 48, 53, 56, 57, 58 + Locus 7, 10, 11, 12, 15.
     let bad_empty_map = mp_map(&[]);
     for (slot, name) in [
+        (1, "perp_dexs"),
+        (2, "spot_books"),
         (3, "agent_tracker"),
         (6, "sub_account_tracker"),
         (8, "bridge2"),

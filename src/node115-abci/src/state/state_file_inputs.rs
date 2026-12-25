@@ -20,6 +20,8 @@ use super::{
         },
         exchange_misc,
         fees::{BolePool, BucketLimits, FeeDate, FeeRates, FeeTracker},
+        perp::PerpDexs,
+        spot::Books,
         spot_clearing::SpotClearinghouse,
         stake::{CStaking, EpochState, Staking},
         timers::{NodeIp, PriorityTracker},
@@ -27,6 +29,7 @@ use super::{
     },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
     state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Layout, StateFile},
+    state_file_inputs_books::{project_perp_dexs, project_spot_books},
     state_file_inputs_exchange::{project_bridge2, project_c_staking},
     state_file_inputs_locus::{project_locus_cls, project_locus_scl},
     state_gas_auctions::{EXCHANGE_GAS_AUCTIONS, GasAuction, read_gas_auctions},
@@ -2032,12 +2035,12 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 21 additional
+    /// Extended projection covering the 32 base Exchange slots + 23 additional
     /// recovered Exchange slots (0 `locus` when all 16 Locus children are present,
-    /// 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57,
-    /// 58 => 53/59) and all 16/16 Locus children (6 base + 10 extended: 1 `cls`,
-    /// 2 `scl`, 3 `ftr`, 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`,
-    /// 15 `msc`).
+    /// 1 `perp_dexs`, 2 `spot_books`, 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36,
+    /// 40, 48, 49, 52, 53, 56, 57, 58 => 55/59) and all 16/16 Locus children
+    /// (6 base + 10 extended: 1 `cls`, 2 `scl`, 3 `ftr`, 4 `ust`, 7 `uaR`,
+    /// 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc`).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -2046,6 +2049,14 @@ impl StateFile<'_> {
         use InputError::UnsupportedField as unsupported;
         let mut out = self.root_inputs()?;
 
+        if let Some(bytes) = self.exchange.fields[1] {
+            let dexes: PerpDexs = decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[1]))?;
+            out.slots[1] = Some(CaptureSlot::Value(project_perp_dexs(&dexes)));
+        }
+        if let Some(bytes) = self.exchange.fields[2] {
+            let books: Books = decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[2]))?;
+            out.slots[2] = Some(CaptureSlot::Value(project_spot_books(&books)));
+        }
         if let Some(bytes) = self.exchange.fields[3] {
             let tracker: AgentTracker =
                 decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[3]))?;
