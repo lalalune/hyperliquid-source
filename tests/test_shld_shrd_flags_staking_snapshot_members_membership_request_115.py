@@ -18,6 +18,7 @@ def run(tool, op, width, dest, src, count, use_cl=False):
     machine.regs[tool.RCX] = count if use_cl else 0
     # Preset flags opposite to most expectations below.
     machine.cf = machine.zf = machine.sf = machine.of = True
+    machine.pf = False
     machine.step(tool.Insn(0, 3, op, ("r", tool.RBX), ("r", tool.RDX),
                            width=width, target=None if use_cl else count))
     return machine
@@ -33,6 +34,9 @@ class ShldShrdTests(unittest.TestCase):
                 self.assertEqual(machine.cf, cf)
                 self.assertEqual(machine.zf, zf)
                 self.assertEqual(machine.sf, sf)
+                # PF = even parity of the result low byte only.
+                self.assertEqual(machine.pf,
+                                 bin(result & 0xFF).count("1") % 2 == 0)
                 if of is not None:
                     self.assertEqual(machine.of, of)
 
@@ -75,6 +79,23 @@ class ShldShrdTests(unittest.TestCase):
                     self.assertTrue(machine.zf)
                     self.assertTrue(machine.sf)
                     self.assertTrue(machine.of)
+                    self.assertFalse(machine.pf)
+
+    def test_pf_from_result_low_byte(self):
+        # Result 0x100: low byte is zero (even parity) -> PF set, even
+        # though the full result has an odd number of set bits.
+        self.check("shld", 4, 0x80, 0, 1, 0x100, False, False, False, False)
+        # Preset PF set, result 1 (odd parity) -> PF must clear.
+        for tool in TOOLS:
+            with self.subTest(tool=tool.__name__):
+                machine = tool.Machine(None)
+                machine.regs[tool.RBX] = 2
+                machine.regs[tool.RDX] = 0
+                machine.pf = True
+                machine.step(tool.Insn(0, 3, "shrd", ("r", tool.RBX),
+                                       ("r", tool.RDX), width=4, target=1))
+                self.assertEqual(machine.regs[tool.RBX], 1)
+                self.assertFalse(machine.pf)
 
     def test_decode_shld_cl_form(self):
         # 0F A5 /r is SHLD r/m, r, CL (0F AD is the SHRD CL form).
