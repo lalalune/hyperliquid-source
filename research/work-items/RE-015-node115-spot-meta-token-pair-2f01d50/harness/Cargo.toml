@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "hl_info_api_spot_meta_token_pair"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+ser_core = { path = "ser_core" }
+ser_json = { path = "ser_json" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
