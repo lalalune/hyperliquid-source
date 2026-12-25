@@ -1,0 +1,12 @@
+[package]
+name = "dual_lookup"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+base = { path = "base" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
