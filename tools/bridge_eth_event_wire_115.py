@@ -309,6 +309,8 @@ def decode(read, va):
         return finish("pushi", ("i", value), w=8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte == 0x99:
+        return finish("cqo" if wide else "cwd" if opsize else "cdq")
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -457,12 +459,12 @@ def decode(read, va):
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
-        if (two, opsize) in vector:
-            reg, rm = modrm(True)
-            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if (two, opsize) in vector:
+            reg, rm = modrm(True)
+            return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, width)
@@ -478,7 +480,7 @@ def decode(read, va):
         if two == 0x70 and (opsize or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
+            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -925,6 +927,12 @@ class Machine:
             self.regs[RAX] = (self.regs[RAX] & MASK[2]) | (MASK[4] ^ MASK[2] if self.regs[RAX] & SIGN[2] else 0)
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
+        elif op == "cwd":
+            self.regs[RDX] = (self.regs[RDX] & ~MASK[2]) | (MASK[2] if self.regs[RAX] & SIGN[2] else 0)
+        elif op == "cdq":
+            self.regs[RDX] = MASK[4] if self.regs[RAX] & SIGN[4] else 0
+        elif op == "cqo":
+            self.regs[RDX] = MASK[8] if self.regs[RAX] & SIGN[8] else 0
         elif op == "imul2":
             bits = 8 * width
             left, right = self.get(row.a, width), self.get(row.b, width)
@@ -943,10 +951,9 @@ class Machine:
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.zf = False
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)

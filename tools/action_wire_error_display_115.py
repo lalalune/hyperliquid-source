@@ -145,10 +145,11 @@ def decode(img, va):
         return dict(op=name, reg=reg, opd=opd, len=p + n - va)
     if op == 0x83 and w:
         mod, reg, opd, n = modrm(img, p, rex)
+        ext = reg & 7
         imm = struct.unpack('<b', img.read(p + n, 1))[0]
-        if mod != 3 or reg not in (0, 5):
+        if mod != 3 or ext not in (0, 5):
             raise Reject('83 form at %#x' % va)
-        return dict(op='add_i' if reg == 0 else 'sub_i', opd=opd, imm=imm, len=p + n + 1 - va)
+        return dict(op='add_i' if ext == 0 else 'sub_i', opd=opd, imm=imm, len=p + n + 1 - va)
     if 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | ((rex & 1) << 3)
         if w:
@@ -156,11 +157,12 @@ def decode(img, va):
         return dict(op='mov_i32', reg=r, imm=int.from_bytes(img.read(p, 4), 'little'), len=p + 4 - va)
     if op == 0xff:
         mod, reg, opd, n = modrm(img, p, rex)
-        if reg == 4:
+        ext = reg & 7
+        if ext == 4:
             return dict(op='jmp_rm', opd=opd, len=p + n - va)
-        if reg == 2:
+        if ext == 2:
             return dict(op='call_rm', opd=opd, len=p + n - va)
-        raise Reject('ff /%d' % reg)
+        raise Reject('ff /%d' % ext)
     if op == 0xc3 and not rex:
         return dict(op='ret', len=p - va)
     if op == 0xe9 and not rex:

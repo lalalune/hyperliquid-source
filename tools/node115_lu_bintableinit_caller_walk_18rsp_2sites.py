@@ -624,10 +624,12 @@ def parse_eh_frame(eh, base_off):
                             raise ValueError("CIE FDE encoding is truncated")
                         fde_enc = adata[pos]
                         pos += 1
-                    elif ch in "LBG":
+                    elif ch == "L":
                         if pos >= auglen:
                             raise ValueError("CIE augmentation is truncated")
                         pos += 1
+                    elif ch in "BG":
+                        pass
                     elif ch == "P":
                         if pos >= auglen:
                             raise ValueError("CIE personality is truncated")

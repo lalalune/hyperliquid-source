@@ -537,10 +537,12 @@ def parse_fdes(data, secs):
                             raise ValueError("CIE FDE encoding is truncated")
                         enc = adata[pos]
                         pos += 1
-                    elif ch in "LBG":
+                    elif ch == "L":
                         if pos >= alen:
                             raise ValueError("CIE augmentation is truncated")
                         pos += 1
+                    elif ch in "BG":
+                        pass
                     elif ch == "P":
                         if pos >= alen:
                             raise ValueError("CIE personality is truncated")
