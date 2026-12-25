@@ -11,6 +11,7 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import struct
 import sys
 from pathlib import Path
@@ -410,6 +411,35 @@ def run_controls(derived):
     return len(CONTROLS)
 
 
+def _output_report(out):
+    """The derived.json path for --output, refused before mkdir.
+
+    A subdirectory of the packet is still inside the evidence
+    packet: the exact-directory check this replaces let
+    PACKET/sub through, created it, and wrote derived.json into
+    the pinned packet. And a report name hardlinked to a pinned
+    input resolves to a different path on the same inode, so
+    write_text would truncate the evidence/target it attests.
+    Judge both before mkdir creates anything.
+    """
+    require(not out.is_file(), 'output is not a directory: %s' % out)
+    packet = PACKET.resolve()
+    resolved = out.resolve()
+    require(resolved != packet and packet not in resolved.parents,
+            'output would write into the evidence packet')
+    report = out / 'derived.json'
+    require(report.resolve() not in (EVIDENCE.resolve(),
+                                     TARGET.resolve()),
+            'output would overwrite a pinned input')
+    for pinned in (EVIDENCE, TARGET):
+        try:
+            same = os.path.samefile(report, pinned)
+        except OSError:
+            same = False
+        require(not same, 'output would overwrite a pinned input')
+    return report
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='node #115 RE-015 literal inventory')
     parser.add_argument('--output', default='', help='directory for a derived report')
@@ -441,13 +471,8 @@ def main(argv=None):
     print('evidence_matches_pinned_bytes: True')
     if args.output:
         out = Path(args.output)
-        require(not out.is_file(), 'output is not a directory: %s' % out)
-        require(out.resolve() != PACKET.resolve(),
-                'output would write into the evidence packet')
+        report = _output_report(out)
         out.mkdir(parents=True, exist_ok=True)
-        report = out / 'derived.json'
-        require(report.resolve() not in (EVIDENCE.resolve(), TARGET.resolve()),
-                'output would overwrite a pinned input')
         report.write_text(json.dumps(derived, indent=2, sort_keys=True) + '\n', encoding='utf-8')
         print('wrote: %s' % report)
     return 0
