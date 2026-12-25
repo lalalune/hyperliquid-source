@@ -229,6 +229,8 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op=names[sub], rm=rm, imm=imm(1), ext='imm')
     elif two and 0x0fc8 <= op <= 0x0fcf:
+        if size == 2:  # bswap r16 result is undefined (SDM)
+            raise Reject('bswap r16 undefined at 0x%x' % va)
         kw.update(op='bswap', reg=(op - 0x0fc8) | (rex_b << 3))
     elif two and 0x0f40 <= op <= 0x0f4f:
         reg, rm, _ = modrm()
