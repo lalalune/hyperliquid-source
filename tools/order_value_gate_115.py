@@ -667,14 +667,22 @@ class Machine:
             self.two_byte(insn, key, bits, rexr, here)
             return
         if 0x50 <= key <= 0x57:
-            sp = (self.regs[RSP].v - 8) & U64
+            # Operand size is 16 with 66 and no REX.W, else 64 (never 32 in
+            # 64-bit mode); push rsp stores the value from before the decrement.
+            size = 2 if bits == 16 else 8
+            value = self.get((key & 7) | ((insn.rex & 1) << 3), size * 8)
+            sp = (self.regs[RSP].v - size) & U64
             self.regs[RSP] = const(sp)
-            self.store(const(sp), 8, self.regs[(key & 7) | ((insn.rex & 1) << 3)])
+            self.store(const(sp), size, value)
             return
         if 0x58 <= key <= 0x5f:
+            size = 2 if bits == 16 else 8
             sp = self.regs[RSP].v
-            self.regs[(key & 7) | ((insn.rex & 1) << 3)] = self.load(const(sp), 8)
-            self.regs[RSP] = const(sp + 8)
+            value = self.load(const(sp), size)
+            self.regs[RSP] = const((sp + size) & U64)
+            # pop rsp: the loaded value wins over the increment; pop r16
+            # preserves the upper 48 bits via put(..., 16, ...).
+            self.put((key & 7) | ((insn.rex & 1) << 3), size * 8, value)
             return
         if key in (0x89, 0x8b, 0x88, 0x8a):
             width = bits if key in (0x89, 0x8b) else 8
@@ -688,7 +696,11 @@ class Machine:
         if key in (0xc7, 0xc6):
             width = bits if key == 0xc7 else 8
             size = 2 if width == 16 else 1 if width == 8 else 4
-            self.write(self.operand(insn), width, const(self.immediate(insn, size)))
+            imm = self.immediate(insn, size)
+            # imm32 sign-extends only for a 64-bit destination; a 32-bit
+            # destination zero-extends (upper half cleared, not all ones).
+            self.write(self.operand(insn), width,
+                       const(imm) if width == 64 else const(imm & ((1 << width) - 1)))
             return
         if 0xb8 <= key <= 0xbf:
             reg = (key & 7) | ((insn.rex & 1) << 3)
@@ -697,7 +709,16 @@ class Machine:
             self.put(reg, 64 if size == 8 else 32 if size == 4 else 16, const(value))
             return
         if 0xb0 <= key <= 0xb7:
-            self.put((key & 7) | ((insn.rex & 1) << 3), 8, const(data[insn.off + insn.size - 1]))
+            imm8 = data[insn.off + insn.size - 1]
+            if not insn.rex and key >= 0xb4:
+                # Without any REX, b4-b7 are ah/ch/dh/bh (bits 15:8 of
+                # rax/rcx/rdx/rbx), not spl/bpl/sil/dil.
+                reg = key - 0xb4
+                old = self.regs[reg]
+                self.regs[reg] = (None if old is None or old.a else
+                                  const((old.v & ~0xff00) | (imm8 << 8)))
+                return
+            self.put((key & 7) | ((insn.rex & 1) << 3), 8, const(imm8))
             return
         if key == 0x8d:
             operand = self.operand(insn)

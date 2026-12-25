@@ -221,8 +221,7 @@ class Machine(cpu.Machine):
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
         if not count:
-            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
-            return
+            return  # masked count 0: destination and flags are untouched
         mask = (1 << bits) - 1
         if two in (0xa4, 0xa5):
             pair = (value << bits) | fill
@@ -244,6 +243,14 @@ class Machine(cpu.Machine):
         return None if low is None or high is None else struct.pack("<QQ", low, high)
 
     def sse(self, insn, two, here):
+        # The xmm forms modelled here need the 66 prefix (pshuflw f2,
+        # pshufhw f3); without it these opcodes are the MMX forms on mm
+        # registers, which must not silently read/write xmm state.
+        if two == 0x70:
+            if insn.rep not in (0xf2, 0xf3) and not insn.wide16:
+                fail(f"pshufw (MMX) at {here:#x} is not modelled")
+        elif not insn.wide16 or insn.rep:
+            fail(f"MMX form {two:#x} at {here:#x} is not modelled")
         data = self.image.data
         modrm = data[insn.modrm]
         reg = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1)
@@ -256,9 +263,10 @@ class Machine(cpu.Machine):
             self.put(reg, 32, sum(1 << i for i in range(16) if src[i] & 0x80))
             return
         operand = self.operand(insn)
-        if two == 0x6e:                                                    # movd xmm, r/m32
-            value = self.read(operand, 32)
-            self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
+        if two == 0x6e:                                                    # movd/movq xmm, r/m32|r/m64
+            width = 64 if insn.rex & 8 else 32
+            value = self.read(operand, width)
+            self.xmm[reg] = None if value is None else value.to_bytes(8, "little") + bytes(8) if width == 64 else struct.pack("<I", value) + bytes(12)
             return
         if two in (0x74, 0x76) and operand == ("r", reg):                  # compare with itself: all ones
             self.xmm[reg] = b"\xff" * 16
@@ -277,6 +285,9 @@ class Machine(cpu.Machine):
             if insn.rep == 0xf2:                                           # pshuflw
                 words = [src[2 * ((imm >> (2 * i)) & 3):2 * ((imm >> (2 * i)) & 3) + 2] for i in range(4)]
                 self.xmm[reg] = b"".join(words) + src[8:]
+            elif insn.rep == 0xf3:                                         # pshufhw
+                words = [src[8 + 2 * ((imm >> (2 * i)) & 3):10 + 2 * ((imm >> (2 * i)) & 3)] for i in range(4)]
+                self.xmm[reg] = src[:8] + b"".join(words)
             elif insn.wide16:                                              # pshufd
                 self.xmm[reg] = b"".join(src[4 * ((imm >> (2 * i)) & 3):4 * ((imm >> (2 * i)) & 3) + 4] for i in range(4))
             else:
