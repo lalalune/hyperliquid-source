@@ -1,0 +1,34 @@
+{
+ "builds": {
+  "main-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8
+  }
+ },
+ "auto_readme": {
+  "title": "Fee solvency check: the serial leaf of the parallel search (0x3876290)",
+  "issues": "#3913",
+  "notes": "The function is `FilterMapFolder::consume` of rayon 1.10.0 for `find_first(|_| true)` over six scales and the notionals 1 to 10,000,000; the check of one pair is inlined into it. The split adapter 0x3ebfdb0 (RE-004-node115-agy-fees-solvency-rayon-helper) calls it, and the caller 0x36a58d0 (RE-004-node115-solvency-byte-match) builds the environment.\n\nObserved in the node code. The closure environment holds six references in the order of first use: min cross rate, max staking discount, max keep, inputs, min add rate, max cross rate (the names `args`, `max_keep`, `discounted_fee`, `max_fee`, `ntli`, `scale` are in the format templates at 0x44dbbc, 0x437d9b, 0x444e35; the others are inferred). For a pair (scale, n), with `n` converted to `i64` (panic location l1/src/qtys/mod.rs:847:1) and every float product turned into an integer by the finite clamp:\n\n1. `discounted_fee = min_cross * (1 - max_staking_discount) * scale * n`, `kept = max_keep * discounted_fee`; `kept < 0` gives failure 0 with the text \"invalid fees\" and max_keep, discounted_fee.\n2. `add = min_add * scale * n`; `discounted_fee - kept + add < 0` gives failure 1 \"invalid fees\" with ntli, scale. The two operations report overflow through 0x4524e40 (l1/src/qtys/impl_ntl.rs:16:1) and saturate.\n3. `max_fee = scale * max_cross * n`, `kept = max_keep * max_fee`; `kept < 0` gives failure 0 with max_keep, max_fee.\n4. `kept + max(max_fee, 0) + |add| >= n` (unsigned, reported at impl_ntl.rs:6:1) gives failure 1 \"invalid fee rounding\" with ntli, scale; otherwise nothing.\n\nWhat decided the match:\n\n- The signed amounts are a newtype with small methods. With plain `i64` values MIR value numbering removes the storage markers of `max_fee`, and the four stores of the failure tag are merged into one; the node merges only the two that lie after `max_fee`.\n- The reported addition falls back to `(a as i128 + b as i128).clamp(MIN, MAX)`. `saturating_add` computes the sum a second time; the node reuses the sum of the checked addition. A second spelling (a comparison of the wrapped with the saturated sum) also gave equal bytes, so the source form is inferred, not proven.\n\nBuild devices: 8 codegen units, the stand-in crate `qtys` for the float clamp, the overflow report and the bounded formatter, and `#[inline(never)]` on the report, the formatters and the outer function. Function and variant names are descriptive. `Inputs` is a stand-in: only a reference to it passes through this code."
+ },
+ "bindings": {
+  "^_RNvXs_Cs[0-9A-Za-z]+_4qtysINtB4_14LimitedDisplayNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsENtBL_7Display3fmtCs[0-9A-Za-z]+_26node115_fees_solvency_leaf(\\.llvm\\.\\d+)?$": "0x41ca900",
+  "^_RNvXs0_Cs[0-9A-Za-z]+_4qtysINtB5_14LimitedDisplayRNtNtCs[0-9A-Za-z]+_26node115_fees_solvency_leaf8solvency6InputsENtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmtBP_(\\.llvm\\.\\d+)?$": "0x41ca400",
+  "^_RNvXs0_Cs[0-9A-Za-z]+_4qtysINtB5_14LimitedDisplayRdENtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmtCs[0-9A-Za-z]+_26node115_fees_solvency_leaf(\\.llvm\\.\\d+)?$": "0x41ca580",
+  "^_RNvXs0_Cs[0-9A-Za-z]+_4qtysINtB5_14LimitedDisplayRNtNtCs[0-9A-Za-z]+_26node115_fees_solvency_leaf8solvency4NtliENtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmtBP_(\\.llvm\\.\\d+)?$": "0x41ca600",
+  "^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$": "0x141e3a0",
+  "^_ZN4qtys14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5rayon4iter15find_first_last10FindFolderNtNtCs[0-9A-Za-z]+_26node115_fees_solvency_leaf8solvency7FailureNCNvB1H_5checks0_0EEB1J_(\\.llvm\\.\\d+)?$": "0x38f2d80",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x3876290",
+   "build": "main-u8",
+   "symbol": "^_RNvXs4_NtNtCs[0-9A-Za-z]+_5rayon4iter10filter_mapINtB5_15FilterMapFolderINtNtB7_15find_first_last10FindFolderNtNtCs[0-9A-Za-z]+_26node115_fees_solvency_leaf8solvency7FailureNCNvB1K_5checks0_0ENCB2L_s_0EINtNtB7_8plumbing6FolderTdyEE7consumeB1M_(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "second pass of the fee solvency check: FilterMapFolder::consume of the rayon find_first search with the per-(scale, notional) fee check inlined"
+  }
+ ]
+}

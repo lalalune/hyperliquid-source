@@ -47,6 +47,8 @@ use crate::perp_ledger::{PerpLedger, exchange_time};
 use crate::quote_tokens::QuoteTokenState;
 use crate::register_asset_fee::{RegistrationCharge, pay_registration_fee};
 use crate::spot_deployment::{self, SpotMarketInputs};
+use crate::spot_deploy::Cancels;
+use crate::spot_token_actions;
 use crate::spot_token_deployment::{self, SpotTokenInputs};
 use crate::sub_accounts::{SubAccounts, moment};
 use crate::user_vaults::Vaults;
@@ -197,7 +199,7 @@ fn index_main(main: &mut House, perps: &PerpLedger) {
         .collect();
 }
 
-fn network(chain: ChainName) -> Chain {
+pub(crate) fn network(chain: ChainName) -> Chain {
     match chain {
         ChainName::Local => Chain::Local,
         ChainName::Sandbox => Chain::Sandbox,
@@ -676,6 +678,17 @@ impl Deployment {
         )
     }
 
+    pub(crate) fn apply_token(
+        &mut self,
+        action: spot_token_actions::Request,
+        signer: Address,
+        block: &Block<'_>,
+        accounts: spot_token_actions::Accounts<'_>,
+    ) -> Result<Result<Option<Cancels>, u16>, String> {
+        let (market, tokens) = (self.spot_market.as_mut(), self.spot_tokens.as_mut());
+        spot_token_actions::apply(action, signer, block, accounts, market, tokens, self.inputs.class(signer))
+    }
+
     pub(crate) fn apply_spot(
         &mut self,
         action: spot_deployment::Request,
@@ -684,7 +697,7 @@ impl Deployment {
         spot: &mut SpotClearinghouse,
         quotes: Option<&mut QuoteTokenState>,
         books: (&mut node115_orderbook::Books<u32>, bool),
-    ) -> Result<Result<(), u16>, String> {
+    ) -> Result<Result<Vec<usize>, u16>, String> {
         // Both further checks run over an empty selection for spotDeploy.
         spot_deployment::apply(
             action,

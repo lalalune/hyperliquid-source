@@ -23,7 +23,7 @@ Native shape, stated literally (wrapper window 0x5ebd130..0x5ebd1b8):
     and calls the selector as (rdi = selector object, esi = index,
     rdx = record 1 pointer, rcx = record 2 pointer).
   - The wrapper returns the selector's result with its low bit
-    flipped (xor $0x1 on the full return register at 0x5ebd19b).
+    flipped and upper 32 bits cleared (32-bit `xor $0x1,%eax` at 0x5ebd19b).
     For the selector's pinned 0/1 contract that is exactly NOT:
     selector 0 -> 1, selector 1 -> 0.
 
@@ -107,4 +107,5 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     result = _exact_int(
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
-    return _wrap64(result ^ 1)
+    # 0x5ebd19b: `83 f0 01 xor $0x1,%eax` operates at 32-bit width and zero-extends into rax.
+    return (result & MASK32) ^ 1

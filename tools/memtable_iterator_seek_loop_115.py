@@ -71,9 +71,11 @@ Binary facts (window 0x5f09050..0x5f09850, 2048 bytes, FDE 0x7455cc):
   length-prefix parse of the inner +0x18 buffer, otherwise calls the
   +0x50 virtual; the current slice is (entry ptr, parsed length - 8).
 - Compare: the +0x10 virtual of the +0x48 object's +0x20 subobject is
-  called with the target and current slices; observed sign-to-action
-  mapping: positive stops the seek, zero falls to the trailer check,
-  negative advances. Trailer check (only on a zero compare): the entry
+  called with the target slice in rsi and the current slice in rdx
+  (0x5f093ef/0x5f09420 and 0x5f093e1/0x5f09424); observed
+  sign-to-action mapping on the 32-bit eax: positive (target above
+  current) stops the seek, zero falls to the trailer check, negative
+  (target below current) advances. Trailer check (only on a zero compare): the entry
   trailer qword (8 bytes at entry + user length) vs the target trailer
   qword (last 8 bytes of the target), unsigned; entry trailer below the
   target trailer advances, otherwise the seek stops.
@@ -140,6 +142,20 @@ READER = 0x5F07670
 REPORTER = 0x5FCEDA0
 VARINT = 0x61BD4F0
 DETAIL_COPY = 0x61CF610
+
+
+def _is_null_qword(value):
+    # The probe table (cmpq $0x0,0x28(%rbx) at 0x5f0911b) and the
+    # timer start (cmpq $0x0 at 0x5f0944b and 0x5f09753) are tested
+    # as whole qwords: zero is null, like None.
+    return value is None or (type(value) is int
+                             and value & 0xFFFFFFFFFFFFFFFF == 0)
+
+
+def _i32(value):
+    # test %eax,%eax; jne/jns at 0x5f09434 and 0x5f09490.
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value & 0x80000000 else value
 
 
 def _exact_int(value, name):
@@ -263,7 +279,9 @@ class MemtableIteratorSeekLoop:
                  provider=None, comparator=None, prefix_gate=None,
                  hash_fn=None, acquire=None, inner_start=0,
                  probe_subtrahend=0, reposition=None):
-        self.entries = entries  # raw entry buffers: prefix + user key + trailer
+        # Raw entry buffers (prefix + user key + trailer), in the order
+        # the inner +0x28 virtual (0x5f094d0) visits them.
+        self.entries = entries
         self.target = target  # target slice bytes (user key + trailer)
         self.table = table  # (words, count, rounds) or None
         self.width = width
@@ -273,10 +291,10 @@ class MemtableIteratorSeekLoop:
         self.refresh = refresh  # hook(state) -> None, may set code
         self.reader = reader  # hook(buffer, width) -> code (0 ok)
         self.provider = provider  # hook(buffer) -> (offset, length)
-        self.comparator = comparator  # hook(current_user, target_user) -> int
+        self.comparator = comparator  # hook(target_user, current_user) -> int
         self.prefix_gate = prefix_gate  # hook(probe_slice_len) -> bool
         self.hash_fn = hash_fn  # hook(ptr_len) -> hash int
-        self.acquire = acquire  # hook(target) -> pointer-or-None
+        self.acquire = acquire  # hook(target) -> start qword, None/0 unset
         self.reposition = reposition  # hook(state) -> None (+0x20 gate inline seq)
         self.pos = inner_start
         self.probe_subtrahend = probe_subtrahend
@@ -289,9 +307,16 @@ class MemtableIteratorSeekLoop:
         self.perf_events = []
 
     # -- hooks with binary defaults -------------------------------------
+    def _code_clear(self):
+        # The code is installed as a dword (0x5f0953f) but every
+        # test reads its low byte: cmpb $0x0,0x68(%rbx) at
+        # 0x5f09383/0x5f09480/0x5f09505, cmpb $0x0,0x20(%rsp) at
+        # 0x5f09316 and test %al,%al at 0x5f09581.
+        return self.code & 0xFF == 0
+
     def _predicate(self):
         if self.known_predicate:
-            return self.ready and self.code == 0
+            return self.ready and self._code_clear()
         self.calls.append("predicate")
         return bool(self.predicate())
 
@@ -316,10 +341,10 @@ class MemtableIteratorSeekLoop:
         target_user = self.target[:-8]
         if self.comparator is not None:
             self.calls.append("compare")
-            return self.comparator(current, target_user)
-        if current < target_user:
+            return _i32(self.comparator(target_user, current))
+        if target_user < current:
             return -1
-        if current > target_user:
+        if target_user > current:
             return 1
         return 0
 
@@ -335,10 +360,11 @@ class MemtableIteratorSeekLoop:
         old_detail = self.detail
         self.code = code
         self.sub = 0
-        self.detail = "check-detail" if code else None
+        failed = not self._code_clear()
+        self.detail = "check-detail" if failed else None
         if old_detail is not None:
             self.calls.append("free-previous-detail")
-        if code:
+        if failed:
             self.calls.append("report")
             self.reports.append((3, self.detail))
 
@@ -351,7 +377,7 @@ class MemtableIteratorSeekLoop:
             self.calls.append("acquire")
             timer = self.acquire(self.target)
         # Probe.
-        if self.table is not None:
+        if not _is_null_qword(self.table):
             gate = True
             if self.prefix_gate is not None:
                 self.calls.append("prefix-gate")
@@ -369,7 +395,7 @@ class MemtableIteratorSeekLoop:
                     if self.perf_level > 1:
                         self.perf_events.append(0x208)
                     self.ready = False
-                    if timer is not None:
+                    if not _is_null_qword(timer):
                         self.calls.append("timer-destroy")
                     return SeekResult(None, self.ready, self.reports,
                                       self.perf_events, self.calls)
@@ -381,31 +407,36 @@ class MemtableIteratorSeekLoop:
             self.refresh(self)
         # Predicate gate / status copy.
         if self.known_predicate:
-            clean = self.ready and self.code == 0
+            clean = self.ready and self._code_clear()
         else:
             clean = self._predicate()
         if not clean:
             self.calls.append("status-copy")
-            copy_code = self.code
-            if copy_code != 0:
+            # The detail is copied and freed whenever it is non-null
+            # (test %rsi,%rsi at 0x5f092c6), on both code arms
+            # (0x5f09326 and 0x5f09795), before the +0x20 gate.
+            if self.detail is not None:
                 self.calls.append("free-copy-detail")
-            else:
+            if self._code_clear():
                 if self.reposition is not None:
                     self.calls.append("reposition")
                     self.reposition(self)
+                    # 0x5f09350..0x5f09353: the inner +0x10 result is
+                    # stored to ready after the +0x50 virtual.
+                    self.ready = self.pos < len(self.entries)
                 self.calls.append("refresh")
                 if self.refresh is not None:
                     self.refresh(self)
         # Fill gate (initial fill; no reader, no report here).
         if not self._fill_gate():
-            if timer is not None:
+            if not _is_null_qword(timer):
                 self.calls.append("timer-destroy")
             return SeekResult(None, self.ready, self.reports,
                               self.perf_events, self.calls)
         if self.pos >= len(self.entries):
             # Model guard: the binary's inner buffer past the end is not
             # pinned by this window, so a fill past the end is not run.
-            if timer is not None:
+            if not _is_null_qword(timer):
                 self.calls.append("timer-destroy")
             return SeekResult(None, self.ready, self.reports,
                               self.perf_events, self.calls)
@@ -431,7 +462,7 @@ class MemtableIteratorSeekLoop:
             if self.width:
                 # Predicate re-gate on the advance path.
                 gate_ok = self._predicate() if not self.known_predicate \
-                    else (self.ready and self.code == 0)
+                    else (self.ready and self._code_clear())
                 if gate_ok:
                     self._run_reader()
                 # Rejoin the fill gate: a False first call re-enters it,
@@ -441,7 +472,7 @@ class MemtableIteratorSeekLoop:
             else:
                 if not self._fill_gate():
                     break
-        if timer is not None:
+        if not _is_null_qword(timer):
             self.calls.append("timer-destroy")
         stopped = self.pos if self.pos < len(self.entries) else None
         return SeekResult(stopped, self.ready, self.reports,

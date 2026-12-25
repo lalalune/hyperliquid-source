@@ -1,0 +1,22 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-evm-state-replies/verify.py | diff -u research/work-items/RE-012-i11361-evm-state-replies/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib evm_state
+test http_server::evm_state_tests::the_state_reads_reply_as_node115_does ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 413 filtered out; finished in 4.14s
+
+The same test with http_server.rs, rpc_params.rs and evm_rpc_views.rs of the commit before:
+363 of 590:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 413 filtered out; finished in 4.32s
+
+$ bash research/work-items/RE-012-i11361-evm-state-replies/controls.sh
+control the nonce of L1 actions: rejected
+control a slot without an account: rejected
+control the other parent: rejected
+control no parameters in [ ]: rejected
+control another length of a long array: rejected
+control a number and a hash: rejected
+control a block that is not decoded: rejected

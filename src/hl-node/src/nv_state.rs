@@ -7,7 +7,7 @@
 //!
 //! | #115 field | Here |
 //! | --- | --- |
-//! | `S+0x18`, `S+0x20` hard fork version and round | `BINARY_HARDFORK_VERSION`, `epochs.history.anchor` |
+//! | `S+0x18`, `S+0x20` hard fork version and round | `NodeEngine::hardfork_pair` |
 //! | `S+0x30` last round | `latest_round` |
 //! | `S+0xdd0` rows: limit, stakes `+0x10` (first word) | `epochs.history` |
 //! | rows: address set `+0x30`, a copy of `S+0xdb8` | `l1_validators.members`, the live set |
@@ -32,7 +32,7 @@ use node_runtime::peer_sync::{
 use node115_base::l1_map::L1Map;
 use node115_staking::delegation::ActiveValidatorStake;
 
-use crate::engine::{BINARY_HARDFORK_VERSION, NodeEngine};
+use crate::engine::NodeEngine;
 
 /// Whether the state has the stakes that #115 checks a quorum against.
 /// `Local` has none (`0x4224ca0` panics with "invalid chain").
@@ -134,8 +134,7 @@ pub fn from_checkpoint(
 ) -> Option<(NvExecution<NvProposers>, NvExecutionPublisher)> {
     has_stakes(engine).then(|| {
         with_snapshot(engine, |home, snapshot| {
-            let pair = [BINARY_HARDFORK_VERSION, engine.epochs().history.anchor];
-            snapshot.initialize(pair, home, &mut ReplaySchedule::default())
+            snapshot.initialize(engine.hardfork_pair(), home, &mut ReplaySchedule::default())
         })
     })
 }

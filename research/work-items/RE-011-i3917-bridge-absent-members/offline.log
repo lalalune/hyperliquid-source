@@ -1,0 +1,41 @@
+$ python3 -B research/work-items/RE-011-i3917-bridge-absent-members/verify.py
+33 states read: 7 accepted, 26 refused
+63 functions pass a pointer on; 46 functions get it; other targets ['libc']
+  not followed 0x3c2ecb9 libc
+  not followed 0x3c2ecb9 libc
+  not followed 0x548d4ff libc
+  not followed 0x55f20ae libc
+reads of a: ['0x293dae0', '0x44f9bd0', '0x5b6aa70']
+45 places that start as one of the five names, 40 functions, 0 pointers in data
+  other ('lea',) 10 [('0x19c7de0', 19727), ('0x1e75780', 16844), ('0x30f5f90', 19433), ('0x40b5b20', 16812), ('0x4c1a1e0', 19727)]
+  other ('pcmpeqb',) 5 [('0x28621f0', 670), ('0x2862490', 670), ('0x4443710', 670), ('0x44439b0', 670), ('0x5ae3b70', 670)]
+  writer ('lea',) 1 [('0x291e600', 1088), ('0x291ea40', 922), ('0x293af60', 201), ('0x293b240', 201), ('0x293b660', 201), ('0x293bb30', 201), ('0x293d430', 92), ('0x293e600', 92), ('0x293e660', 92), ('0x2940ff0', 92), ('0x44d2370', 1066), ('0x44d27a0', 814), ('0x44f41d0', 201), ('0x44f42e0', 201), ('0x44f4830', 201), ('0x44f4a00', 201), ('0x44f78f0', 92), ('0x44f7b50', 92), ('0x44f85b0', 92), ('0x44fb690', 92), ('0x5afb5a0', 932), ('0x5afb950', 1076), ('0x5b66d80', 201), ('0x5b670f0', 201), ('0x5b67350', 201), ('0x5b67870', 201), ('0x5b68d80', 92), ('0x5b68ec0', 92), ('0x5b69340', 92), ('0x5b6b190', 92)]
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml --test absent_members_emulated
+test new_state_has_the_values_of_absent_members ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib ledger
+test bridge_ledger::tests::stored_dvpd_keeps_every_value_and_reads_an_absent_one_as_ten_seconds ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test bridge_ledger::tests::queue_after_prune_and_recheck_preserves_the_interpreted_bytes ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 408 filtered out; finished in 3.87s
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-absent-members/mutants.py
+killed   DEFAULT_DVPD: f64 = 10.0 -> DEFAULT_DVPD: f64 = 0.0
+killed   lfd: None, -> lfd: Some(BridgeTime::new(0, 0, 0)),
+killed   oaw: false, -> oaw: true,
+killed   0 => DEFAULT, ->
+killed   DEFAULT => 0, ->
+killed   from_bits(swap_default_dvpd(dvpd)) -> from_bits(dvpd)
+6/6 killed

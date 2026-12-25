@@ -29,12 +29,33 @@
    "sequence": "close_ro_market"
   },
   {
+   "at": "0x591c82f",
+   "copy": "0x591b88f",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "sell_follows"
+  },
+  {
+   "at": "0x591cb7d",
+   "copy": "0x591bbdd",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "sell_follows"
+  },
+  {
+   "at": "0x591c7dd",
+   "copy": "0x591b83d",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "triggers"
+  },
+  {
    "fields": "original offsets",
    "result": "stops"
   }
  ],
- "functions": 32838,
- "instructions": 13331171,
+ "functions": 33840,
+ "instructions": 17731690,
  "pairs": {
   "0x555d440": "0x555f0d0",
   "0x5569000": "0x5568a80",
@@ -42,7 +63,8 @@
   "0x58f1c20": "0x58ef750",
   "0x58fc770": "0x5900070",
   "0x5901dd0": "0x5909b30",
-  "0x5919fc0": "0x5919780"
+  "0x5919fc0": "0x5919780",
+  "0x591c1e0": "0x591b240"
  },
  "sets": {
   "RE-006-i3915-activation-minimum": {
@@ -62,6 +84,12 @@
    "same": 31,
    "sequences": 31,
    "vectors": "bd583fda7a526640f3e3b225e2f73209dc7b71a76c52d24ec215d456ae9a7b4c"
+  },
+  "RE-006-i3915-trailing-scan": {
+   "operations": 767,
+   "same": 46,
+   "sequences": 46,
+   "vectors": "3dc169c9402271b8280677988e4af84bcc664024d3b23e50e667aa046642f5e4"
   }
  },
  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"

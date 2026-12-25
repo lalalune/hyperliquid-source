@@ -15,6 +15,7 @@ window. Imports are append-only: committed records keep their order and source o
 
   register.py              import: committed records plus new extracted ones; write placed.bin, records.tsv,
                            summary.json, the shard and its pins
+  register.py --drop-taken  import as above, after dropping committed tables another shard now covers (merge race)
   register.py --check      recompute every committed table and the shard from the committed files
   register.py --self-test  corruption controls
 """
@@ -236,9 +237,13 @@ def write(out):
     (ROOT / 'research/data-windows.json').write_text(json.dumps(index, indent=2) + '\n')
 
 
-def do_import():
+def do_import(drop_taken=False):
     ctx, skipped = Context(), Counter()
     old = committed()
+    if drop_taken:  # a table another shard registered first (a merge race): drop it from this packet
+        taken = [r for r in old if verify(r, ctx) == 'meets a data window of another shard']
+        old = [r for r in old if r not in taken]
+        print(f'dropped {len(taken)} committed tables now covered by another shard')
     seen = {(r['table'], r['consumer']) for r in old}
     new = [r for r in extracted() if (r['table'], r['consumer']) not in seen]
     kept_old = select(old, ctx, skipped)
@@ -331,13 +336,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--drop-taken', action='store_true',
+                    help='import, first dropping committed tables that another shard now covers')
     args = ap.parse_args()
     if args.check:
         check()
     elif args.self_test:
         self_test()
     else:
-        do_import()
+        do_import(args.drop_taken)
 
 
 if __name__ == '__main__':

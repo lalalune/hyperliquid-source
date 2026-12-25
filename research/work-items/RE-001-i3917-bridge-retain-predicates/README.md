@@ -111,3 +111,11 @@ probe, so the rebuild check masks them; bodies and every other record field are 
 (node115-fp-foundation-bucket-run-422dbb0, timed bucket validator_l1_vote_tracker_prune_expired), and 0x3877970 is
 called only from 0x3cea030. Both rows are therefore foundation, not bridge; functions.py changed 0x3877970 from bridge
 to foundation (records.json component only, its body is unchanged).
+
+## Owner of the reset and deadline retains (2026-12-25, issue 3914)
+
+The direct callers named above are registered now: 0x2dceaf0, 0x4de0910 and 0x4de2e00 to exchange, 0x2dcdfa0, 0x2dce720,
+0x4de1d80 and 0x4de0540 to abci. RE-001-i3914-l1-shared-residual-ownership (eighth pass, anchor A) checks that they are
+the only users. functions.py now gives reset_amounts 0x24c0ee0/0x57f0120 to exchange and expire_by_closure 0x24c1690,
+0x24c3a60, 0x57f14a0 and 0x57f1690 to abci; only the component in records.json changes. drop_default_entries 0x454f450
+stays l1-shared as a lead.

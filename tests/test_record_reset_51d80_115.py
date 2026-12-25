@@ -185,6 +185,28 @@ def main():
                               TempString("t", 0, True)),
                   "null record raises")
 
+    # The object is first read at 0x5d51da1, after the record gate
+    # at 0x5d51d9c/0x5d51d9f: a zero gate byte returns with a null
+    # object, and a non-zero one faults on the flag read.
+    for null_obj in (None, 0, 1 << 64):
+        record = make_record(0, "old")
+        result, calls, events = run(null_obj, record,
+                                    TempString("t", 0, True))
+        check(result == "returned" and calls == [] and
+              events == ["early-return: record gate byte zero"],
+              "zero gate never reads a null object")
+        check(record == make_record(0, "old"),
+              "zero gate with null object leaves the record untouched")
+        events = []
+        expect_raises(lambda: record_reset(
+            null_obj, make_record(1, "old"), None, None, events),
+            "null object behind a non-zero gate raises")
+        check(events == [], "null object raises before the flag read")
+    for null_record in (None, 0, 1 << 64):
+        expect_raises(lambda: run(None, null_record,
+                                  TempString("t", 0, True)),
+                      "null record raises even with a null object")
+
     # Throwing emit: the landing pad disposes the temp and
     # unwinding resumes; the record reset does not run.
     for temp, disposal in (

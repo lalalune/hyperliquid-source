@@ -13,20 +13,20 @@ library code at all, whose is it, and why is it not matched?
 
 ## Result
 
-172 functions, 339,132 bytes, all with a row (from [offline.log](offline.log)):
+157 functions, 319,508 bytes, all with a row (from [offline.log](offline.log)):
 
 | Role | Functions | Bytes |
 |---|---:|---:|
-| library instance (core, alloc, std) | 52 | 59,925 |
+| library instance (core, alloc, std) | 50 | 58,255 |
 | drop glue | 8 | 5,224 |
-| vendored crate code | 15 | 20,227 |
-| first-party code that inlines library code | 84 | 239,473 |
-| undecided | 13 | 14,283 |
+| vendored crate code | 14 | 19,431 |
+| first-party code that inlines library code | 75 | 225,319 |
+| undecided | 10 | 11,279 |
 
-First-party rows by proposed component (bytes): exchange 11 (74,391), evm 5 (30,022), evm-rpc 5 (20,069), abci 13 (20,051),
-action-dispatch 10 (19,847), info-api 7 (11,218), risk 5 (10,344), assets 2 (8,604), dex-registry 5 (8,549),
-orderbook 6 (8,142), consensus 4 (6,248), action-wire 1 (6,219), bridge 1 (6,032), node-runtime 3 (4,021),
-foundation 3 (3,779), l1-shared 1 (909), fees 1 (755), storage 1 (273).
+First-party rows by proposed component (bytes): exchange 11 (74,391), evm 5 (30,022), evm-rpc 5 (20,069),
+action-dispatch 10 (19,847), risk 7 (15,582), info-api 7 (11,218), assets 2 (8,604), orderbook 6 (8,142), abci 5 (7,942),
+action-wire 1 (6,219), bridge 1 (6,032), consensus 4 (4,958), node-runtime 3 (4,021), foundation 3 (3,779),
+dex-registry 3 (3,311), l1-shared 1 (909), storage 1 (273).
 
 - **library**: a core, alloc or std body compiled for this binary. The component is the one that uses it.
 - **glue**: compiler-made `drop_in_place`, tagged rust-core as in the registry.
@@ -40,23 +40,31 @@ So 71% of the remaining bytes are inferred to be node code, not library code. co
 
 ## How far to trust it
 
-The first version had 199 rows at `e23637e7aa`. Others have since registered 23 of those functions without this ledger, and
+The first version had 199 rows at `e23637e7aa`. Others have since registered 34 of those functions, and
 [holdout.tsv](holdout.tsv) compares the two:
 
 | Question | Agrees |
 |---|---:|
-| library or vendored code against node code (dependency tag or none) | 20 of 23 |
-| exact dependency tag | 18 of 23 |
-| component | 15 of 23 |
-| tag and component | 12 of 23 |
+| library or vendored code against node code (dependency tag or none) | 31 of 34 |
+| exact dependency tag | 29 of 34 |
+| component | 21 of 34 |
+| tag and component | 18 of 34 |
 
 So the kind is a usable lead, and the component is only a **proposal**: part of the difference is convention (shared
-collectors are registered under foundation, three drops without a tag), but three first-party rows went to another
+collectors are registered under foundation, three drops without a tag), but 5 first-party rows went to another
 component. A first-party row needs its own evidence before a window is registered under the component named here.
+
+## Settled since by this lane
+
+[RE-010-i11390-state-part-clones](../RE-010-i11390-state-part-clones/README.md) matches four rows and removes them:
+`0x2456310` and `0x29f5860` (were undecided; node code of `orderbook`, the first had been proposed for `dex-registry`),
+`0x5b49e20` (`fees`) and `0x4fb4830` (`consensus`), the last two as proposed. It also corrects three rows that stay open:
+`0x565b440` and `0x2cd8720` clone the oracle record, so the proposal is now `risk` and not `dex-registry`, and `0x57bbd90` is
+node code that updates a record, not a clone.
 
 ## Files
 
-- [holdout.tsv](holdout.tsv): the 23 rows above, as written first and as registered later by others.
+- [holdout.tsv](holdout.tsv): the 34 rows above, as written first and as registered later by others.
 - [dispositions.tsv](dispositions.tsv): one row per function. `role`, `owner`, `dependency`, `basis` (kind of evidence:
   caller, callee, slot, location, string, shape of the body, or an earlier packet), `what`, `packet`,
   `packet_names_it` (no: the packet covers the caller or a sibling, not this address) and `open_because`.
@@ -73,7 +81,7 @@ component. A first-party row needs its own evidence before a window is registere
 - Callers are direct calls, jumps and calls through GOT slots. A function reached only through a vtable has a slot.
 - Byte counts quoted in `open_because` come from the packet in the row and were not rebuilt here.
 - The owner table is itself inferred. A sysroot function that it assigns to a component by mistake is not listed here.
-- The list is the open set at the base commit of this change. `verify.py --open` prints which rows were registered
+- The list is the open set at `7b3326d684`. `verify.py --open` prints which rows were registered
   since and fails if a library-owned function is open without a row.
 
 ## Reproduce

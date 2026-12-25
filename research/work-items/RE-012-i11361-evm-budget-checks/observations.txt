@@ -1,0 +1,11 @@
+the check of /evm and the charge of eth_getLogs: units, flag at +0x2c8, result, clock reads, sampler calls, lock afterwards
+  0x29c15b0 0 0 0 3 [] 0
+  0x29c15b0 0 1 0 3 [50] 0
+  0x2502740 1 0 0 3 [] 0
+  0x2502740 1 1 0 3 [50] 0
+  0x2502740 18446744073709551615 0 0 3 [] 0
+  0x29c15b0 has one return: xor eax, eax at 0x29c1da9, ret at 0x29c1dbc
+  0x29b30c0 has one return: xor eax, eax at 0x29b38b9, ret at 0x29b38cc
+control 0x29c1da9=0xb0, a check that returns its first byte: rejected
+control 0x29b38b9=0xb0, a charge that returns its first byte: rejected
+control 0x2a3511b=0x2, another sampling flag: rejected

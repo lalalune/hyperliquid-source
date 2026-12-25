@@ -1,0 +1,12 @@
+target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+double_build: bit-identical (1016 B, sha256=90d032616113ce8dc1fdcbf45b2e87b9fb0c6bcaa792e16ef9812399441ab545)
+byte_progress.compare: 862/1016 B raw-equal, 40 relocs, 0 non-reloc diffs
+unwind: cause=equal, differences=[]
+cargo test --release --offline --locked: PASS
+  test tests::tracker_layout_matches_node115_0x477dea0 ... ok
+  test tests::creates_missing_default_and_loads_existing_json ... ok
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+source_control[ctl_wrong_default_101]: rejected ({'rejected': True, 'size': 1016, 'non_reloc_diffs': 3})
+source_control[ctl_wrong_cadence_10s]: rejected ({'rejected': True, 'size': 1016, 'non_reloc_diffs': 1})
+byte_mutation_controls: 8/8 rejected

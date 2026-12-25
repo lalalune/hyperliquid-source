@@ -14,9 +14,13 @@ Following offset 22 in each outer body reaches its specialized `variant_seed`. F
 
 | Outer ELF VA | Variant text | Identified type | Review result |
 | --- | --- | --- | --- |
-| `0x23c1930` | accelerated, constitutional, ecosystem, electoral | `GovCategory` | Keep action-wire; correct the label |
+| `0x23c1930` | accelerated, constitutional, ecosystem, electoral | `ProposalCategory` | Move to staking (corrected 2026-12-25, see below) |
 | `0x268fe60` | Local, Sandbox, Testnet, Mainnet | `Chain` | Move to constants; retain the label |
 | `0x2690710` | borrow, supply, repay, withdraw | `BoleOperation` | Move to exchange; correct the label |
+
+Correction, 2026-12-25: this packet first called the type of `0x23c1930` `GovCategory` and kept it in action-wire. That name came from the comparison harness.
+The target has no such text. [RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md) ties the list to `enum ProposalCategory`,
+so the window moves to staking.
 
 Thus only one of the three proposed moves to constants holds. `records.json` retains every call destination, literal-table cell, string VA, length, body hash and registry transition. `target.objdump.txt` and `target-relocations.txt` retain the raw static observations.
 
@@ -54,6 +58,6 @@ No new Rust implementation and no new byte window are introduced. Existing sourc
 
 ## Results and limitations
 
-Two component assignments move and one remains action-wire; two labels are corrected. No full-scope acceptance gate is requested. This packet does not prove original source names beyond the observed serde type and variant strings, does not close any component inventory, and does not review the other same-shape copies still carrying `Chain` labels.
+All three component assignments move (the third after the correction above); two labels are corrected. No full-scope acceptance gate is requested. This packet does not prove original source names beyond the observed serde type and variant strings, does not close any component inventory, and does not review the other same-shape copies still carrying `Chain` labels.
 
 Next question: apply this callee-and-literal method to the remaining same-shape `Chain`-labelled copies, without assuming that their outer body establishes type identity.

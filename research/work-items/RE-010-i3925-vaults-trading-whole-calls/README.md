@@ -84,7 +84,7 @@ Controls:
 
 ## Results and limitations
 
-`hl-node` now runs these withdrawals. It still refuses a vault with an isolated
-position or linked orders. This compares behaviour and is no evidence of matching
-bytes, so the `identity` gate stays open. Next question: what does a withdrawal
-do with an isolated position, whose margin is not in the vault's balance?
+`hl-node` now runs these withdrawals. It still refuses a vault with linked
+orders. This compares behaviour and is no evidence of matching bytes, so the
+`identity` gate stays open. Isolated positions and three markets are in
+`RE-010-i3925-vaults-isolated-whole-calls`, which reuses this packet's code.
