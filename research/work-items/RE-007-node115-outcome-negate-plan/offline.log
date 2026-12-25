@@ -1,0 +1,60 @@
+$ build.sh work/neg-a; build.sh work/neg-b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+$ compare.py --objects work/neg-a/objects work/neg-b/objects --registry
+build 1: the same bodies and records
+build 2: the same bodies and records
+0x3c01a40..0x3c02183: 1859 bytes, 1752 raw equal, 1743 of 1743 equal outside 29 relocation fields; all equal after the fields are placed at the node's addresses
+  FDE range, call frame program, CIE, personality and exception table equal; padding behind the program: 6 bytes in the object, 2 in the node
+  0x47172c0 3_NtC8indexmap3mapINtB6_8IndexMapyNtNtC2l17outcome8QuestionE4hashyEBT_: 371 bytes in the node; built 355 bytes, equal outside fields False, frame equal False -> node115-w3-thinlto-vendored-crates-47172c0
+  0x3ed2b10 oreINtB5_12IndexMapCoreyNtNtC2l17outcome8QuestionE12get_index_ofyEB14_: 244 bytes in the node; built 244 bytes, equal outside fields True, frame equal True -> node115-w20-vendored-deps-3ed2b10
+  0x37c4aa0 et_val9SetValZSTENtNtNtNtC4core4iter6traits8iterator8Iterator4nextC2l1: 471 bytes in the node; built 439 bytes, equal outside fields False, frame equal False -> node115-rsc-37c4aa0
+  0x47172c0 s3_NtC8indexmap3mapINtB6_8IndexMapyNtNtC2l17outcome7OutcomeE4hashyEBT_: 371 bytes in the node; built 355 bytes, equal outside fields False, frame equal False -> node115-w3-thinlto-vendored-crates-47172c0
+  0x3ed2280 coreINtB5_12IndexMapCoreyNtNtC2l17outcome7OutcomeE12get_index_ofyEB14_: 244 bytes in the node; built 244 bytes, equal outside fields True, frame equal True -> node115-w20-vendored-deps-3ed2280
+  0x64e7b78 _RNvC3ext12parse_amount: 0x3c4a730; built 160 bytes, equal outside fields False, frame equal False -> node115-fp-i3908-b12-assets-3c4a730
+  0x4716cc0 tC8indexmap3mapINtB6_8IndexMapAhj14_NtNtC2l14spot8SpotUserE3getBO_EBY_: 205 bytes in the node; built 205 bytes, equal outside fields True, frame equal True -> node115-w20-vendored-deps-4716cc0
+  0x64fd958 data0: 88 bytes of .data, 1 pointers -> node115-fees-dataobj-64fd958
+  0x3d08df0 .text._RINvNtC4core3ptr13drop_in_placeNtNtC3ext3err5L1ErrEC2l1: 842 bytes in the node; built 1035 bytes, equal outside fields False, frame equal False -> node115-fp-action-dispatch-error-drop-copy-error_drop-c3d08df0-3d08df0
+  0x45584b0 spot7BalanceEE16binary_search_byNCNvMs_B1a_INtB1a_3MapyB18_E3get0EB1c_: 289 bytes in the node; built 289 bytes, equal outside fields True, frame equal True -> node115-foundation-map-search-45584b0
+  0x6487478 data1: l1/src/qtys/impl_wei.rs:6:1 -> node115-assets-site-6487478
+  0x64e4ea8 _RNvC3ext14overflow_event: 0x4524e40; built 16 bytes, equal outside fields False, frame equal False -> node115-fp-foundation-overflow-event-4524e40
+  0x64e95f0 _RNvMs3_NtC5alloc7raw_vecINtB5_6RawVecTyyEE8grow_oneC2l1: 0x43bbbf0; built 100 bytes, equal outside fields True, frame equal True -> node115-coll-w12-43bbbf0
+  0x64df4a0 _rjem_sdallocx: 0x635de30 -> node115-native-w3-tls-0320
+  0x6476b20 data2: 40 bytes of .data.rel.ro, 2 pointers -> node115-vaults-relro-6476b20
+  0x6476b48 data3: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20 -> node115-lib-deplocation-6476b48
+  0x64df9f0 _RNvMs0_NtNtNtNtC3std3sys4sync4once5futexNtB5_4Once4call: 0x5c87d50; built 540 bytes, equal outside fields True, frame equal True -> node115-std-5c87d50
+  0x6493b30 data4: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26 -> node115-ob-foreign-location-6493b30
+  0x64df620 _RNvNtC4core9panicking18panic_bounds_check: 0x1680cbf; built 61 bytes, equal outside fields True, frame equal True -> node115-std-1680cbf
+  0x63f0a50 _Unwind_Resume: _Unwind_Resume -> import _Unwind_Resume
+  controls refused 1822
+placed.bin: 1859 bytes, the bodies with S + A - P in their fields
+$ compare.py --check
+0x3c01a40..0x3c02183: 1859 bytes, 1752 raw equal, 1743 of 1743 equal outside 29 relocation fields; all equal after the fields are placed at the node's addresses
+  FDE range, call frame program, CIE, personality and exception table equal; padding behind the program: 6 bytes in the object, 2 in the node
+  0x47172c0 3_NtC8indexmap3mapINtB6_8IndexMapyNtNtC2l17outcome8QuestionE4hashyEBT_: 371 bytes in the node; built 355 bytes, equal outside fields False, frame equal False
+  0x3ed2b10 oreINtB5_12IndexMapCoreyNtNtC2l17outcome8QuestionE12get_index_ofyEB14_: 244 bytes in the node; built 244 bytes, equal outside fields True, frame equal True
+  0x37c4aa0 et_val9SetValZSTENtNtNtNtC4core4iter6traits8iterator8Iterator4nextC2l1: 471 bytes in the node; built 439 bytes, equal outside fields False, frame equal False
+  0x47172c0 s3_NtC8indexmap3mapINtB6_8IndexMapyNtNtC2l17outcome7OutcomeE4hashyEBT_: 371 bytes in the node; built 355 bytes, equal outside fields False, frame equal False
+  0x3ed2280 coreINtB5_12IndexMapCoreyNtNtC2l17outcome7OutcomeE12get_index_ofyEB14_: 244 bytes in the node; built 244 bytes, equal outside fields True, frame equal True
+  0x64e7b78 _RNvC3ext12parse_amount: 0x3c4a730; built 160 bytes, equal outside fields False, frame equal False
+  0x4716cc0 tC8indexmap3mapINtB6_8IndexMapAhj14_NtNtC2l14spot8SpotUserE3getBO_EBY_: 205 bytes in the node; built 205 bytes, equal outside fields True, frame equal True
+  0x64fd958 data0: 88 bytes of .data, 1 pointers
+  0x3d08df0 .text._RINvNtC4core3ptr13drop_in_placeNtNtC3ext3err5L1ErrEC2l1: 842 bytes in the node; built 1035 bytes, equal outside fields False, frame equal False
+  0x45584b0 spot7BalanceEE16binary_search_byNCNvMs_B1a_INtB1a_3MapyB18_E3get0EB1c_: 289 bytes in the node; built 289 bytes, equal outside fields True, frame equal True
+  0x6487478 data1: l1/src/qtys/impl_wei.rs:6:1
+  0x64e4ea8 _RNvC3ext14overflow_event: 0x4524e40; built 16 bytes, equal outside fields False, frame equal False
+  0x64e95f0 _RNvMs3_NtC5alloc7raw_vecINtB5_6RawVecTyyEE8grow_oneC2l1: 0x43bbbf0; built 100 bytes, equal outside fields True, frame equal True
+  0x64df4a0 _rjem_sdallocx: 0x635de30
+  0x6476b20 data2: 40 bytes of .data.rel.ro, 2 pointers
+  0x6476b48 data3: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  0x64df9f0 _RNvMs0_NtNtNtNtC3std3sys4sync4once5futexNtB5_4Once4call: 0x5c87d50; built 540 bytes, equal outside fields True, frame equal True
+  0x6493b30 data4: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26
+  0x64df620 _RNvNtC4core9panicking18panic_bounds_check: 0x1680cbf; built 61 bytes, equal outside fields True, frame equal True
+  0x63f0a50 _Unwind_Resume: _Unwind_Resume
+  controls refused 1822
+placed.bin: 1859 bytes, the bodies with S + A - P in their fields

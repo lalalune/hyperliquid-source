@@ -10,23 +10,15 @@
       "end": 45872045,
       "target_body_sha256": "2965524c44ec6a3d90df8b503c3947efe756b77a7442607646ab6e6b1c86071a",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 279415,
+        "offset": 347070,
         "length": 733,
-        "body_sha256": "24a327b9fe35f3afc3c1a7b08529d80978ae88c712e6573a88da0ee7e6d2b375"
+        "body_sha256": "2965524c44ec6a3d90df8b503c3947efe756b77a7442607646ab6e6b1c86071a"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          95,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-2bbf0d0",
         "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x6d, +0xbf, +0xf2] (0x2bbf0d0)",
@@ -36,21 +28,48 @@
         "end": 45872045,
         "target_body_sha256": "2965524c44ec6a3d90df8b503c3947efe756b77a7442607646ab6e6b1c86071a",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "73c3e3fed428599ac49378cb15a9c18cdd86ed3f7012de460d1f18f657477ca4"
+          "offset": 279415,
+          "length": 733,
+          "body_sha256": "24a327b9fe35f3afc3c1a7b08529d80978ae88c712e6573a88da0ee7e6d2b375"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            95,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-2bbf0d0",
+          "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x6d, +0xbf, +0xf2] (0x2bbf0d0)",
+          "component": "assets",
+          "target": "node115",
+          "start": 45871312,
+          "end": 45872045,
+          "target_body_sha256": "2965524c44ec6a3d90df8b503c3947efe756b77a7442607646ab6e6b1c86071a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "73c3e3fed428599ac49378cb15a9c18cdd86ed3f7012de460d1f18f657477ca4"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -63,21 +82,40 @@
       "end": 45872902,
       "target_body_sha256": "deb87fc0daafc29000468558d777cb85a2d1f5044233a6b4ca508266d31fd06b",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 733,
-        "body_sha256": "cac1e6cb59c24e964c26676bd7349ac3880255efb15a79e63c549824a64596a9"
+        "offset": 347803,
+        "length": 854,
+        "body_sha256": "deb87fc0daafc29000468558d777cb85a2d1f5044233a6b4ca508266d31fd06b"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-2bbf3b0",
+        "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc6, +0x124, +0x182, +0x1d8] (0x2bbf3b0)",
+        "component": "assets",
+        "target": "node115",
+        "start": 45872048,
+        "end": 45872902,
+        "target_body_sha256": "deb87fc0daafc29000468558d777cb85a2d1f5044233a6b4ca508266d31fd06b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 733,
+          "body_sha256": "cac1e6cb59c24e964c26676bd7349ac3880255efb15a79e63c549824a64596a9"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -89,21 +127,40 @@
       "end": 45873392,
       "target_body_sha256": "33e88e1c466c888b34a1e6fe6dd5f49a3f7e877b3d76ef6fa0975ccff1047f1d",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1587,
-        "body_sha256": "3ea4c574cb3e80ccab41371531ebbd21ea995f165ae4370cb2ff16d3dd37cf3b"
+        "offset": 348657,
+        "length": 480,
+        "body_sha256": "33e88e1c466c888b34a1e6fe6dd5f49a3f7e877b3d76ef6fa0975ccff1047f1d"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-2bbf710",
+        "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xad, +0xc7, +0xf6, +0x110, +0x13f, +0x155, +0x17b, +0x192] (0x2bbf710)",
+        "component": "assets",
+        "target": "node115",
+        "start": 45872912,
+        "end": 45873392,
+        "target_body_sha256": "33e88e1c466c888b34a1e6fe6dd5f49a3f7e877b3d76ef6fa0975ccff1047f1d",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1587,
+          "body_sha256": "3ea4c574cb3e80ccab41371531ebbd21ea995f165ae4370cb2ff16d3dd37cf3b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -142,23 +199,15 @@
       "end": 47283671,
       "target_body_sha256": "17b134381fe292053061586a96528091cbc8c336fb350f2b1481abc578557570",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 295442,
+        "offset": 367803,
         "length": 791,
-        "body_sha256": "f432c71ee6527d2dafb8610d3a773d597211a2e63a6982b0724f10ca17441c29"
+        "body_sha256": "17b134381fe292053061586a96528091cbc8c336fb350f2b1481abc578557570"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          115,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-2d17ac0",
         "label": "Serialize for OraclePx (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xd5] (0x2d17ac0)",
@@ -168,21 +217,48 @@
         "end": 47283671,
         "target_body_sha256": "17b134381fe292053061586a96528091cbc8c336fb350f2b1481abc578557570",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 2402,
-          "body_sha256": "71dd2ac5ccca203780f3f70ce651c6a8e054e8655068658a25478c26f52a54b7"
+          "offset": 295442,
+          "length": 791,
+          "body_sha256": "f432c71ee6527d2dafb8610d3a773d597211a2e63a6982b0724f10ca17441c29"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            4,
+            115,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-2d17ac0",
+          "label": "Serialize for OraclePx (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xd5] (0x2d17ac0)",
+          "component": "assets",
+          "target": "node115",
+          "start": 47282880,
+          "end": 47283671,
+          "target_body_sha256": "17b134381fe292053061586a96528091cbc8c336fb350f2b1481abc578557570",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 2402,
+            "body_sha256": "71dd2ac5ccca203780f3f70ce651c6a8e054e8655068658a25478c26f52a54b7"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              4,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -195,21 +271,40 @@
       "end": 47366980,
       "target_body_sha256": "4aa526ed79d74a5ccb6a294cd808efdb0ad93886a47bd83d14b5432f28c3d4cf",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3193,
-        "body_sha256": "3d1b18d0d6c9be8e07aa9f74a2ea1650ff4f3c11c8bdbba0311ec60c99f78729"
+        "offset": 818935,
+        "length": 804,
+        "body_sha256": "4aa526ed79d74a5ccb6a294cd808efdb0ad93886a47bd83d14b5432f28c3d4cf"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-2d2c020",
+        "label": "Serialize for TwapHeapKey (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc0] (0x2d2c020)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 47366176,
+        "end": 47366980,
+        "target_body_sha256": "4aa526ed79d74a5ccb6a294cd808efdb0ad93886a47bd83d14b5432f28c3d4cf",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3193,
+          "body_sha256": "3d1b18d0d6c9be8e07aa9f74a2ea1650ff4f3c11c8bdbba0311ec60c99f78729"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -356,21 +451,40 @@
       "end": 57274480,
       "target_body_sha256": "f4f62f5a3ca7fe89f827a24bc6bad18269d8ed8dfbb075929dbc54bd8a5d7298",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1587,
-        "body_sha256": "3ea4c574cb3e80ccab41371531ebbd21ea995f165ae4370cb2ff16d3dd37cf3b"
+        "offset": 569348,
+        "length": 480,
+        "body_sha256": "f4f62f5a3ca7fe89f827a24bc6bad18269d8ed8dfbb075929dbc54bd8a5d7298"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-369ee90",
+        "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc7, +0x110, +0x155, +0x192] (0x369ee90)",
+        "component": "assets",
+        "target": "node115",
+        "start": 57274000,
+        "end": 57274480,
+        "target_body_sha256": "f4f62f5a3ca7fe89f827a24bc6bad18269d8ed8dfbb075929dbc54bd8a5d7298",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1587,
+          "body_sha256": "3ea4c574cb3e80ccab41371531ebbd21ea995f165ae4370cb2ff16d3dd37cf3b"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -382,21 +496,40 @@
       "end": 57275334,
       "target_body_sha256": "9d54e8d9bcf737babf967f0ea8ba5acf285cc1b5d40536dea7fa450b74cfb718",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 733,
-        "body_sha256": "cac1e6cb59c24e964c26676bd7349ac3880255efb15a79e63c549824a64596a9"
+        "offset": 569828,
+        "length": 854,
+        "body_sha256": "9d54e8d9bcf737babf967f0ea8ba5acf285cc1b5d40536dea7fa450b74cfb718"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          12,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-369f070",
+        "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc6, +0x124, +0x182, +0x1d8] (0x369f070)",
+        "component": "assets",
+        "target": "node115",
+        "start": 57274480,
+        "end": 57275334,
+        "target_body_sha256": "9d54e8d9bcf737babf967f0ea8ba5acf285cc1b5d40536dea7fa450b74cfb718",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 733,
+          "body_sha256": "cac1e6cb59c24e964c26676bd7349ac3880255efb15a79e63c549824a64596a9"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -408,23 +541,15 @@
       "end": 57276077,
       "target_body_sha256": "1f10b1ad1a2cc4b9568cc3e1efba7e5a91faf757551e014676b744eddc6ca8a8",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 474247,
+        "offset": 570682,
         "length": 733,
-        "body_sha256": "b46bc0185efdfa55003b06aeee7a82112c54d02d6862d9fda9c0732f8f84db7a"
+        "body_sha256": "1f10b1ad1a2cc4b9568cc3e1efba7e5a91faf757551e014676b744eddc6ca8a8"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          157,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-369f3d0",
         "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x6d, +0xbf, +0xf2] (0x369f3d0)",
@@ -434,21 +559,48 @@
         "end": 57276077,
         "target_body_sha256": "1f10b1ad1a2cc4b9568cc3e1efba7e5a91faf757551e014676b744eddc6ca8a8",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "73c3e3fed428599ac49378cb15a9c18cdd86ed3f7012de460d1f18f657477ca4"
+          "offset": 474247,
+          "length": 733,
+          "body_sha256": "b46bc0185efdfa55003b06aeee7a82112c54d02d6862d9fda9c0732f8f84db7a"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            13,
+            157,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-369f3d0",
+          "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x6d, +0xbf, +0xf2] (0x369f3d0)",
+          "component": "assets",
+          "target": "node115",
+          "start": 57275344,
+          "end": 57276077,
+          "target_body_sha256": "1f10b1ad1a2cc4b9568cc3e1efba7e5a91faf757551e014676b744eddc6ca8a8",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "73c3e3fed428599ac49378cb15a9c18cdd86ed3f7012de460d1f18f657477ca4"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              13,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -488,23 +640,15 @@
       "end": 59474359,
       "target_body_sha256": "284f9c452378d7eb5f5db3cd5f34359ae6f88059dc2b10c9dfb53d449b865244",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 475524,
+        "offset": 575493,
         "length": 791,
-        "body_sha256": "94a0cb7cb32293f8059777e2621090750e0e6629c9711d1893b23bbf57357a49"
+        "body_sha256": "284f9c452378d7eb5f5db3cd5f34359ae6f88059dc2b10c9dfb53d449b865244"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          159,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-38b7ea0",
         "label": "Serialize for OraclePx (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xd5] (0x38b7ea0)",
@@ -514,21 +658,48 @@
         "end": 59474359,
         "target_body_sha256": "284f9c452378d7eb5f5db3cd5f34359ae6f88059dc2b10c9dfb53d449b865244",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 2402,
-          "body_sha256": "71dd2ac5ccca203780f3f70ce651c6a8e054e8655068658a25478c26f52a54b7"
+          "offset": 475524,
+          "length": 791,
+          "body_sha256": "94a0cb7cb32293f8059777e2621090750e0e6629c9711d1893b23bbf57357a49"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            15,
+            159,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-38b7ea0",
+          "label": "Serialize for OraclePx (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xd5] (0x38b7ea0)",
+          "component": "assets",
+          "target": "node115",
+          "start": 59473568,
+          "end": 59474359,
+          "target_body_sha256": "284f9c452378d7eb5f5db3cd5f34359ae6f88059dc2b10c9dfb53d449b865244",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 2402,
+            "body_sha256": "71dd2ac5ccca203780f3f70ce651c6a8e054e8655068658a25478c26f52a54b7"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              15,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -568,23 +739,15 @@
       "end": 85457383,
       "target_body_sha256": "545627b7f6bc505f748bf0a6206dccbc16a5c8855612817c2211ed1987cbe9a6",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 798242,
+        "offset": 967896,
         "length": 791,
-        "body_sha256": "e1462e4df77a16a1375bca6d439947d817702ff93c09b4d296038f827a80dfef"
+        "body_sha256": "545627b7f6bc505f748bf0a6206dccbc16a5c8855612817c2211ed1987cbe9a6"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          304,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-517f6d0",
         "label": "Serialize for OraclePx (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xd5] (0x517f6d0)",
@@ -594,21 +757,48 @@
         "end": 85457383,
         "target_body_sha256": "545627b7f6bc505f748bf0a6206dccbc16a5c8855612817c2211ed1987cbe9a6",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 2402,
-          "body_sha256": "71dd2ac5ccca203780f3f70ce651c6a8e054e8655068658a25478c26f52a54b7"
+          "offset": 798242,
+          "length": 791,
+          "body_sha256": "e1462e4df77a16a1375bca6d439947d817702ff93c09b4d296038f827a80dfef"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            17,
+            304,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-517f6d0",
+          "label": "Serialize for OraclePx (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xd5] (0x517f6d0)",
+          "component": "assets",
+          "target": "node115",
+          "start": 85456592,
+          "end": 85457383,
+          "target_body_sha256": "545627b7f6bc505f748bf0a6206dccbc16a5c8855612817c2211ed1987cbe9a6",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 2402,
+            "body_sha256": "71dd2ac5ccca203780f3f70ce651c6a8e054e8655068658a25478c26f52a54b7"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              17,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -621,23 +811,15 @@
       "end": 94416189,
       "target_body_sha256": "a302b49a5683b1e64673a61ecbd99d33dd0dd80961d2e2791ad8833d05b06c0a",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 857478,
+        "offset": 1056744,
         "length": 733,
-        "body_sha256": "6248b063fb667218d8d0fa0f936ad464826efa953c2b31e37694b4e3bea9401f"
+        "body_sha256": "a302b49a5683b1e64673a61ecbd99d33dd0dd80961d2e2791ad8833d05b06c0a"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          366,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-5a0aa60",
         "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x6d, +0xbf, +0xf2] (0x5a0aa60)",
@@ -647,21 +829,48 @@
         "end": 94416189,
         "target_body_sha256": "a302b49a5683b1e64673a61ecbd99d33dd0dd80961d2e2791ad8833d05b06c0a",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "73c3e3fed428599ac49378cb15a9c18cdd86ed3f7012de460d1f18f657477ca4"
+          "offset": 857478,
+          "length": 733,
+          "body_sha256": "6248b063fb667218d8d0fa0f936ad464826efa953c2b31e37694b4e3bea9401f"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            18,
+            366,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-5a0aa60",
+          "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x6d, +0xbf, +0xf2] (0x5a0aa60)",
+          "component": "assets",
+          "target": "node115",
+          "start": 94415456,
+          "end": 94416189,
+          "target_body_sha256": "a302b49a5683b1e64673a61ecbd99d33dd0dd80961d2e2791ad8833d05b06c0a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "73c3e3fed428599ac49378cb15a9c18cdd86ed3f7012de460d1f18f657477ca4"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              18,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -674,21 +883,40 @@
       "end": 94417046,
       "target_body_sha256": "914736962b2e0b99f78c2dfabe01516df14ddf4f17f7d6e7edc7cf8292146c98",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 733,
-        "body_sha256": "cac1e6cb59c24e964c26676bd7349ac3880255efb15a79e63c549824a64596a9"
+        "offset": 1057477,
+        "length": 854,
+        "body_sha256": "914736962b2e0b99f78c2dfabe01516df14ddf4f17f7d6e7edc7cf8292146c98"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          19,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-5a0ad40",
+        "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc6, +0x124, +0x182, +0x1d8] (0x5a0ad40)",
+        "component": "assets",
+        "target": "node115",
+        "start": 94416192,
+        "end": 94417046,
+        "target_body_sha256": "914736962b2e0b99f78c2dfabe01516df14ddf4f17f7d6e7edc7cf8292146c98",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 733,
+          "body_sha256": "cac1e6cb59c24e964c26676bd7349ac3880255efb15a79e63c549824a64596a9"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            19,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -700,21 +928,40 @@
       "end": 94417536,
       "target_body_sha256": "616ed46e9a83e78ad41e33abcc2bf9d7cc1a35d5845417632a8c69b718dc85e5",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1587,
-        "body_sha256": "3ea4c574cb3e80ccab41371531ebbd21ea995f165ae4370cb2ff16d3dd37cf3b"
+        "offset": 1058331,
+        "length": 480,
+        "body_sha256": "616ed46e9a83e78ad41e33abcc2bf9d7cc1a35d5845417632a8c69b718dc85e5"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
-        "pointer": [
-          "records",
-          20,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-state-encode-5a0b0a0",
+        "label": "Serialize for ReserveLegState (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0x4b, +0x82, +0xad, +0xc7, +0xf6, +0x110, +0x13f, +0x155, +0x17b, +0x192] (0x5a0b0a0)",
+        "component": "assets",
+        "target": "node115",
+        "start": 94417056,
+        "end": 94417536,
+        "target_body_sha256": "616ed46e9a83e78ad41e33abcc2bf9d7cc1a35d5845417632a8c69b718dc85e5",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1587,
+          "body_sha256": "3ea4c574cb3e80ccab41371531ebbd21ea995f165ae4370cb2ff16d3dd37cf3b"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "pointer": [
+            "records",
+            20,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -726,23 +973,15 @@
       "end": 94437828,
       "target_body_sha256": "c0f40a9b9746803e24e73bee43222f0935d8ea29b9e95baa8ae206b9b0f4e4e6",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 760706,
+        "offset": 2095212,
         "length": 804,
-        "body_sha256": "c45ef955e5a72e44c397a0cd4aed2cd0699143e884b6ed3aeea11e0f5f1a81b9"
+        "body_sha256": "c0f40a9b9746803e24e73bee43222f0935d8ea29b9e95baa8ae206b9b0f4e4e6"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          234,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-p14-state-encode-5a0fea0",
         "label": "Serialize for TwapHeapKey (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc0] (0x5a0fea0)",
@@ -752,21 +991,48 @@
         "end": 94437828,
         "target_body_sha256": "c0f40a9b9746803e24e73bee43222f0935d8ea29b9e95baa8ae206b9b0f4e4e6",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 3193,
-          "body_sha256": "3d1b18d0d6c9be8e07aa9f74a2ea1650ff4f3c11c8bdbba0311ec60c99f78729"
+          "offset": 760706,
+          "length": 804,
+          "body_sha256": "c45ef955e5a72e44c397a0cd4aed2cd0699143e884b6ed3aeea11e0f5f1a81b9"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            21,
+            234,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-state-encode-5a0fea0",
+          "label": "Serialize for TwapHeapKey (trading-state encoder library of RE-002-node115-trading-state-encoders) [callee size differs at +0xc0] (0x5a0fea0)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 94437024,
+          "end": 94437828,
+          "target_body_sha256": "c0f40a9b9746803e24e73bee43222f0935d8ea29b9e95baa8ae206b9b0f4e4e6",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 3193,
+            "body_sha256": "3d1b18d0d6c9be8e07aa9f74a2ea1650ff4f3c11c8bdbba0311ec60c99f78729"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-state-encoders/records.json",
+            "pointer": [
+              "records",
+              21,
+              "relocations"
+            ]
+          }
         }
       }
     },

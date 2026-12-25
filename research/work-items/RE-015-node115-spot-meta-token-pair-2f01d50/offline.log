@@ -1,0 +1,21 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-015-node115-spot-meta-token-pair-2f01d50/harness/Cargo.toml
+
+running 5 tests
+test tests::encodes_spot_meta_token_pairs_across_zero_small_and_u64_max ... ok
+test tests::appends_to_non_empty_json_object_key_prefix ... ok
+test tests::exercises_all_three_reserve_cold_paths ... ok
+test tests::serializer_error_uses_non_null_pointer_niche_size_8 ... ok
+test tests::preserves_element_order_and_boundary_digits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B research/work-items/RE-015-node115-spot-meta-token-pair-2f01d50/verify.py --check --controls --rebuild
+OK: 0x2f01d50..0x2f01e1d (205 B) verified against a6e2897cd051... (raw_equal=185/205, non_reloc=185/185, relocation_qualified=True, 5/5 external witnesses [2x write_u64@0x2ee1ee0, 3x reserve@0x2ef3770], 1 tail caller)
+OK: 6/6 single-byte tamper controls rejected:
+  - prologue_push_r14: Missing prologue push r14/rbx/rax + mov r14,rdi; mov rbx,[rsi] at +0x00
+  - open_bracket_0x5b: Missing '[' (0x5b) write and len increment at +0x13
+  - first_write_u64_disp: Direct call at +0x28 resolved to 0x2ee1edf, expected 0x2ee1ee0
+  - comma_byte_0x2c: Missing ',' (0x2c) write and len increment at +0x36
+  - reserve_cold_call_disp: Direct call at +0x86 resolved to 0x2ef376f, expected 0x2ef3770
+  - compiled_close_bracket_0x5d: relocation_qualified dropped to False (equal_non_reloc=184/185)

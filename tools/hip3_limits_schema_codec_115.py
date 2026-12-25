@@ -227,6 +227,19 @@ def decode(image, va):
         if sub != 4 or (not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7):
             raise Reject('unsupported c0 form at 0x%x' % va)
         kw.update(op='shl', rm=rm, imm=imm(1), size=1)
+    elif not two and op == 0xfe:
+        # FE /0 INC r/m8, FE /1 DEC r/m8: the byte forms of the
+        # FF /0-/1 pair.  Operand size is fixed at one byte --
+        # 66h and REX.W do not widen it (REX only selects the
+        # low byte registers / REX.B extension).  Without REX,
+        # r/m byte regs 4-7 are AH/CH/DH/BH, which get/put
+        # cannot address, so refuse them like the 88 form.
+        reg, rm, sub = modrm()
+        if sub not in (0, 1):
+            raise Reject('unsupported fe form at 0x%x' % va)
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
+        kw.update(op='inc' if sub == 0 else 'dec', rm=rm, size=1)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
         v = imm(8) if w else imm(2) if opsize16 else imm(4)
@@ -494,8 +507,9 @@ class Machine:
                 if ins.ext == 'aligned' and addr % 16:
                     raise Reject('misaligned movaps at 0x%x' % pc)
                 self.store(addr, self.xmm[ins.reg], 16)
-            elif op == 'inc':
-                r = (self.get(ins.rm, size) + 1) & m
+            elif op in ('inc', 'dec'):
+                # INC/DEC set ZF from the result and preserve CF.
+                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):

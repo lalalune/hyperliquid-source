@@ -109,7 +109,7 @@ class ReaderEvidence:
                     or len(body) != n or digest(body) != ref['body_sha256']):
                 return None
             fields = []
-            if link := row['relocations']:
+            if link := row.get('relocations'):
                 if link['path'] != row['evidence'] or link['pointer'][-1] != 'relocations':
                     return None
                 placed = self.record(dict(path=link['path'], pointer=link['pointer'][:-1]))
@@ -124,9 +124,9 @@ class ReaderEvidence:
                     records = self.record(dict(path=path, pointer=['records']))
                     self.direct[path] = {r['id']: r for r in records if 'id' in r}
                 placed = self.direct[path][own['id']]
-                if (placed['sha256'] != digest(target)
+                if (placed.get('sha256', placed.get('source_body_sha256')) != digest(target)
                         or placed.get('target_body_sha256', digest(target)) != digest(target)
-                        or placed.get('start', start) != start or placed.get('end', end) != end
+                        or (int(placed['start'], 0) if isinstance(placed.get('start'), str) else placed.get('start', start)) != start or (int(placed['end'], 0) if isinstance(placed.get('end'), str) else placed.get('end', end)) != end
                         or placed.get('length', n) != n
                         or placed.get('offset', placed.get('source_offset')) != off):
                     return None

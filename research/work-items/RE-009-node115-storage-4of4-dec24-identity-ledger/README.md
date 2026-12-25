@@ -11,20 +11,26 @@
 
 | Pillar | Result |
 | --- | --- |
-| Functions | 145, 115,773 bytes; each is one complete FDE |
-| Code | all 145 registered bodies equal #115 in every byte; the last was 0x2ddea30, placed by [route-release](../RE-009-i3910-storage-dec24-route-release/README.md) |
-| Unwind | 145 records called equal by an unwind packet; each digest is recomputed here from #115 |
-| Direct branches out | 573, each to an FDE start or the PLT |
-| Data references | 423, of which 414 are inside a registered data window |
+| Functions | 130, 111,507 bytes; each is one complete FDE |
+| Code | all 130 registered bodies equal #115 in every byte; the last was 0x2ddea30, placed by [route-release](../RE-009-i3910-storage-dec24-route-release/README.md) |
+| Unwind | 130 records called equal by an unwind packet; each digest is recomputed here from #115 |
+| Direct branches out | 552, each to an FDE start or the PLT |
+| Data references | 386, of which 377 are inside a registered data window |
 
 ## What stays open
 
-- **The denominator is 145, not 147.** The registry, the function inventory and `research/progress.json` give the same 145
-  functions ([scope reconciliation](../RE-009-node115-storage-4of4-dec24-scope-reconciliation/)). 0x3d48680 is now
-  registered under `evm` and 0x5a2ee00 under `consensus`; that these two explain the difference is an inference.
+- **The denominator is 130, the first-party storage functions of the registry on 2026-12-25.** This table had 145 rows that morning. Two decisions of
+  others took 15 away, all still raw-equal under their new owner:
+  - 0x25eaba0, 0x3d525a0 and 0x57d0ec0 are the `Debug` code of a MessagePack error type and count as `vendored-crates`
+    ([db-markers](../RE-009-i3910-db-markers/README.md));
+  - 0x15024a0, 0x15028f0, 0x1505a50 and 0x1535fd0 went to foundation, 0x14ceaa0, 0x14ceac0 and their six copies to abci
+    ([disputed-owners](../RE-009-i3910-disputed-owners/README.md)). That packet leaves the owner of 0x2ddea30 open.
+- **Other counts have not followed.** The [function inventory](../RE-009-i3910-storage-function-inventory/README.md) says 142. `research/progress.json`, the
+  [scope reconciliation](../RE-009-node115-storage-4of4-dec24-scope-reconciliation/) and the [closure](../RE-009-node115-agy-storage-identity-closure/README.md)
+  on which the closed identity gate rests say 145; the closure's `verify.py` fails on this registry. This packet changes none of them.
 - **It is a lower bound.** 0x51eb190 (1,625 bytes) is matched and registered under storage, but as `rust-alloc`, so it is
-  not one of the 145. It is `BTreeMap::Entry::or_insert_with` with a storage closure inside, as 0x3704210, 0x3704880,
-  0x3704e80, 0x51eb7f0 and 0x51ebd90 are, which count as storage. One rule for all six would give 146 or 140.
+  not one of the 130. It is `BTreeMap::Entry::or_insert_with` with a storage closure inside, as 0x3704210, 0x3704880,
+  0x3704e80, 0x51eb7f0 and 0x51ebd90 are, which count as storage. One rule for all six would give 131 or 125.
 - **Four addresses have no data window** ([unregistered.txt](unregistered.txt)): 0x6408c50, 0x6479df0, 0x648c7d0 and
   0x64b1038. Each table holds only pointers, and `compare_data` of `tools/byte_progress.py` rejects a window without
   other bytes. [pointer-tables](../RE-009-node115-storage-4of4-dec24-pointer-tables/README.md) rebuilds all four: every entry

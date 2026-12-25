@@ -1,0 +1,34 @@
+[workspace]
+members = ["node", "bl", "stake", "env", "exec", "seats"]
+resolver = "3"
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[[bin]]
+name = "probe"
+path = "main.rs"
+[dependencies]
+node = { path = "node" }
+exec = { path = "exec" }
+env = { path = "env" }
+bl = { path = "bl" }
+seats = { path = "seats" }
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[profile.release.package.exec]
+codegen-units = 6
+[patch.crates-io]
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }

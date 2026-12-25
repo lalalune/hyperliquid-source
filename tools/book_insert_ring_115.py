@@ -548,6 +548,13 @@ def decode(read, va):
         if two in (0xC0, 0xC1):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
+        if two in (0xA4, 0xAC):
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            return finish("shld" if two == 0xA4 else "shrd", rm, ("r", reg), width, target=value)
+        if two in (0xA5, 0xAD):
+            reg, rm = modrm()
+            return finish("shld" if two == 0xA5 else "shrd", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -930,6 +937,27 @@ class Machine:
             # An aliased register keeps the sum. For memory, use its address before updating the register.
             if row.a != row.b:
                 self.put(row.b, width, first)
+        elif op in ("shld", "shrd"):
+            bits = 8 * width
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
+            if count:
+                high, low = self.get(row.a, width), self.get(row.b, width)
+                if op == "shld":
+                    pair = high << bits | low
+                    value = pair << count >> bits & MASK[width]
+                    self.cf = bool(pair >> (2 * bits - count) & 1) if count <= 2 * bits else False
+                else:
+                    pair = low << bits | high
+                    value = pair >> count & MASK[width]
+                    self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            else:  # a zero count still clears the upper half of a 32-bit register
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1021,6 +1049,10 @@ class Machine:
                     break
             if nan_bits is not None and op not in ("minss", "maxss"):
                 result_bits = nan_bits
+            elif op in ("minss", "maxss"):
+                # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
+                left, right = f32(left_bits), f32(src)
+                result_bits = left_bits if (left < right if op == "minss" else left > right) else src
             else:
                 left, right = f32(left_bits), f32(src)
                 if op == "addss":
@@ -1031,10 +1063,6 @@ class Machine:
                     result = left * right
                 elif op == "divss":
                     result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
-                elif op == "minss":
-                    result = left if left < right else right
-                else:
-                    result = left if left > right else right
                 if result != result:
                     result_bits = 0xFFC00000
                 else:

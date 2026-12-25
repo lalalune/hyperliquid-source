@@ -1,59 +1,78 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "four-vote-global-slots-and-index-flags-44da4f0",
-   "component": "assets",
-   "target": "node115",
-   "start": 72197360,
-   "end": 72197950,
-   "label": "Changes a set of token indices by a map of flags (0x44da4f0)",
-   "target_body_sha256": "fc01ac1cb9a9d50dc3c334c2a0a9a430fbe2cd3f4436d13a45c69c45f1fa4c0c",
-   "source": {
-    "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 590,
-    "body_sha256": "c826bec7496dc63f8875f8f7369687d7c6213f63bb683190e78df6eb02090da0"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
-   "evidence": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "four-vote-global-slots-and-index-flags-420fe10",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 69271056,
-   "end": 69271737,
-   "label": "Builds the gas auctions of the gossip priority slots (0x420fe10)",
-   "target_body_sha256": "c16f86ee3874904e3fbbbd7dec4a04279c49a35eb8acccd8bde571b955469b13",
-   "source": {
-    "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/bodies.bin",
-    "encoding": "binary",
-    "offset": 590,
-    "length": 681,
-    "body_sha256": "e7b1680d2676469eabefa09bcde8df96779980242878c4b629649dee2ea5ef46"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
-   "evidence": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "four-vote-global-slots-and-index-flags-44da4f0",
+      "component": "assets",
+      "target": "node115",
+      "start": 72197360,
+      "end": 72197950,
+      "label": "Changes a set of token indices by a map of flags (0x44da4f0)",
+      "target_body_sha256": "fc01ac1cb9a9d50dc3c334c2a0a9a430fbe2cd3f4436d13a45c69c45f1fa4c0c",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 750374,
+        "length": 590,
+        "body_sha256": "fc01ac1cb9a9d50dc3c334c2a0a9a430fbe2cd3f4436d13a45c69c45f1fa4c0c"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "four-vote-global-slots-and-index-flags-44da4f0",
+        "component": "assets",
+        "target": "node115",
+        "start": 72197360,
+        "end": 72197950,
+        "label": "Changes a set of token indices by a map of flags (0x44da4f0)",
+        "target_body_sha256": "fc01ac1cb9a9d50dc3c334c2a0a9a430fbe2cd3f4436d13a45c69c45f1fa4c0c",
+        "source": {
+          "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 590,
+          "body_sha256": "c826bec7496dc63f8875f8f7369687d7c6213f63bb683190e78df6eb02090da0"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+        "evidence": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "four-vote-global-slots-and-index-flags-420fe10",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 69271056,
+      "end": 69271737,
+      "label": "Builds the gas auctions of the gossip priority slots (0x420fe10)",
+      "target_body_sha256": "c16f86ee3874904e3fbbbd7dec4a04279c49a35eb8acccd8bde571b955469b13",
+      "source": {
+        "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 681,
+        "body_sha256": "e7b1680d2676469eabefa09bcde8df96779980242878c4b629649dee2ea5ef46"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+      "evidence": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json",
+        "pointer": [
+          "models",
+          1,
+          "fields"
+        ]
+      }
+    }
+  ]
 }

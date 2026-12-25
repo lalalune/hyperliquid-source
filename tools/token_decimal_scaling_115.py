@@ -122,6 +122,26 @@ class Machine(cpu.Machine):
             self.store(at, 8, lo)
             self.store(at + 8, 8, hi)
             return
+        if two == 0x2d and insn.rep == 0xf2 and not insn.wide16 and bits in (32, 64):
+            # F2 0F 2D cvtsd2si r32/64, xmm/m64: round the low double to
+            # nearest-even (the MXCSR default; no rounding state is
+            # modelled here) into the GPR. NaN/infinity or a rounded
+            # result outside the signed destination width yields the
+            # indefinite integer 0x8000...0, as cvttsd2si does.
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                raw = None if src is None else struct.unpack("<Q", src[:8])[0]
+            else:
+                raw = self.load(self.address(operand), 8)
+            if raw is None:
+                self.put(reg, bits, None)
+                return
+            value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+            lim = 1 << (bits - 1)
+            rounded = round(value) if value == value and abs(value) != float("inf") else None
+            self.put(reg, bits, rounded if rounded is not None and -lim <= rounded < lim else lim)
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 

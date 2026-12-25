@@ -62,23 +62,15 @@
       "end": 45815921,
       "target_body_sha256": "37779a722718ae4c1074a3e92053f073b5ec0eee98d54adcea9686b622dacb19",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 174993,
+        "offset": 743739,
         "length": 497,
-        "body_sha256": "34d1ffa6f93c9d2c92484e5f82d290bc064d1f2dddb45c6621626b1290d3fd4a"
+        "body_sha256": "37779a722718ae4c1074a3e92053f073b5ec0eee98d54adcea9686b622dacb19"
       },
       "source_kind": "independent Rust rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          33,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-outcome-spec-pretty-2bb1680",
         "label": "exchange trading state: Serialize for OutcomeSpec, serde_json PrettyFormatter (no skip_serializing_if on d, D, f) (0x2bb1680)",
@@ -88,20 +80,47 @@
         "end": 45815921,
         "target_body_sha256": "37779a722718ae4c1074a3e92053f073b5ec0eee98d54adcea9686b622dacb19",
         "source": {
-          "path": "research/work-items/RE-002-node115-outcome-spec-pretty/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 631,
-          "body_sha256": "6f1890ef9f7d2238330fb7f56a90e0c9fcf188a34bfb398cd725c0b45d388bb0"
+          "offset": 174993,
+          "length": 497,
+          "body_sha256": "34d1ffa6f93c9d2c92484e5f82d290bc064d1f2dddb45c6621626b1290d3fd4a"
         },
         "source_kind": "independent Rust rebuild",
         "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
-        "evidence": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
-            "relocations",
-            1
+            "records",
+            33,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-outcome-spec-pretty-2bb1680",
+          "label": "exchange trading state: Serialize for OutcomeSpec, serde_json PrettyFormatter (no skip_serializing_if on d, D, f) (0x2bb1680)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 45815424,
+          "end": 45815921,
+          "target_body_sha256": "37779a722718ae4c1074a3e92053f073b5ec0eee98d54adcea9686b622dacb19",
+          "source": {
+            "path": "research/work-items/RE-002-node115-outcome-spec-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 631,
+            "body_sha256": "6f1890ef9f7d2238330fb7f56a90e0c9fcf188a34bfb398cd725c0b45d388bb0"
+          },
+          "source_kind": "independent Rust rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+          "evidence": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+            "pointer": [
+              "relocations",
+              1
+            ]
+          }
         }
       }
     }

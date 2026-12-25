@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-i3908-p02v-assets-near-miss-extents'
 REL = PACKET.relative_to(ROOT).as_posix()
 # Matched since; the windows now have the evidence of RE-005-i3912-register-asset2-content,
-# RE-004-node115-asset-name-index and RE-004-node115-fill-status (the last two).
-MATCHED_ELSEWHERE = {0x46afc60, 0x46aa760, 0x5a22c10, 0x5a22910}
+# RE-004-node115-asset-name-index, RE-004-node115-fill-status (0x5a22...) and RE-004-node115-quote-fee-payer (0x54e...).
+MATCHED_ELSEWHERE = {0x46afc60, 0x46aa760, 0x5a22c10, 0x5a22910, 0x54e46c0, 0x54e50b0}
 # Replaced by full matches in research/byte-windows/re-004-node115-spot-deployer-check.json (the first two)
 # and re-004-node115-spot-closeout.json.
 REPLACED = {0x55cee20, 0x55cf140, 0x54ef2c0, 0x54ef7b0}
@@ -52,17 +52,18 @@ class P02vExtentMismatch(unittest.TestCase):
                 self.assertNotIn(start, mine)
                 continue
             w = mine[start]
+            prior = w.get('prior_candidate', w)
             if start in MATCHED_ELSEWHERE:
                 self.assertNotIn('comparison_mode', w)
-                self.assertNotIn(REL, w['evidence'])
+                self.assertNotIn(REL, prior['evidence'])
                 continue
             self.assertEqual(w['end'], end)
-            self.assertEqual((w['source']['offset'], w['source']['length'], w['source']['body_sha256']),
+            self.assertEqual((prior['source']['offset'], prior['source']['length'], prior['source']['body_sha256']),
                              (r['source_offset'], r['source_length'], r['source_body_sha256']))
             self.assertEqual(w['end'] - w['start'] == r['source_length'], same)
             if same:
                 self.assertNotIn('comparison_mode', w)
-                self.assertEqual(w['relocations']['path'], REL + '/records.json')
+                self.assertEqual(prior['relocations']['path'], REL + '/records.json')
                 self.assertEqual('unmatched same-extent candidate' in w['label'], start != 0x46dfe20)
             else:
                 self.assertEqual(w['comparison_mode'], 'extent-mismatch')

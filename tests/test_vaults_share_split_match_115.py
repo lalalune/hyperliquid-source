@@ -51,7 +51,7 @@ class ShareSplitMatch(unittest.TestCase):
 
     def test_registered_window_is_the_packet_window(self):
         shard = json.loads((ROOT / "research/byte-windows/five-vaults-1225.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"] == PACKET.relative_to(ROOT).as_posix() + "/census.json"]
+        mine = [w for w in shard["windows"] if (w.get("prior_candidate") or w)["evidence"] == PACKET.relative_to(ROOT).as_posix() + "/census.json"]
         self.assertEqual([(w["id"], w["start"], w["end"], w["component"]) for w in mine],
                          [("node115-i3925-vaults-44af2f0", 0x44AF2F0, 0x44B04B6, "vaults")])
         self.assertNotIn("comparison_mode", mine[0])

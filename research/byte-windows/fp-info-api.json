@@ -22338,22 +22338,41 @@
       "end": 49344162,
       "target_body_sha256": "a3d16ef2271ba87f1edbb4c99bcc4f8369320413a68d5ed61587b730c143d130",
       "source": {
-        "path": "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 383682,
         "length": 322,
-        "body_sha256": "347a4a504ded3d317139128bcbdaf6635e01ef176f95011417b82e8ae45b3ecd"
+        "body_sha256": "a3d16ef2271ba87f1edbb4c99bcc4f8369320413a68d5ed61587b730c143d130"
       },
       "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3921-l1map-option-clear-2f0ed60",
+        "label": "L1Map<u64, 128-byte value> iter_mut pass clearing an Option<f64> at value+0x10 when its sortable key equals the f64 at value+0x70 (layout model; field meaning unknown)",
+        "component": "assets",
+        "target": "node115",
+        "start": 49343840,
+        "end": 49344162,
+        "target_body_sha256": "a3d16ef2271ba87f1edbb4c99bcc4f8369320413a68d5ed61587b730c143d130",
+        "source": {
+          "path": "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 322,
+          "body_sha256": "347a4a504ded3d317139128bcbdaf6635e01ef176f95011417b82e8ae45b3ecd"
+        },
+        "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -22486,22 +22505,41 @@
       "end": 43969889,
       "target_body_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013",
       "source": {
-        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 948351,
         "length": 65,
-        "body_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822"
+        "body_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013"
       },
-      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3921-evm-arc-pair-drop-29eed20",
+        "label": "drop glue releasing an Arc at +0x130 (0x800-byte no-drop payload) and an Arc at +0x208 with no landing pad between them (layout model; struct unknown; only caller is an evm cleanup pad in 0x29a6b90)",
+        "component": "evm",
+        "target": "node115",
+        "start": 43969824,
+        "end": 43969889,
+        "target_body_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013",
+        "source": {
+          "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 65,
+          "body_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822"
+        },
+        "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -22513,22 +22551,41 @@
       "end": 44480629,
       "target_body_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815",
       "source": {
-        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 948416,
         "length": 213,
-        "body_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe"
+        "body_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815"
       },
-      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3921-evm-precompile-set-spec-2a6b7a0",
+        "label": "HyperEVM precompile provider set_spec: on a new spec, select the OnceLock precompile slot via the from_spec_id table, store it and the spec, and rebuild the 20-byte address set through read_precompile_addresses_set 0x38be4a0; returns whether the spec changed",
+        "component": "evm",
+        "target": "node115",
+        "start": 44480416,
+        "end": 44480629,
+        "target_body_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815",
+        "source": {
+          "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 213,
+          "body_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe"
+        },
+        "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -22614,23 +22671,15 @@
       "end": 49304211,
       "target_body_sha256": "a37077812e3a646df707d2c7722aeb2c5075d336e39fff3b4ecf2f117da55626",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 302291,
+        "offset": 381646,
         "length": 339,
-        "body_sha256": "d0b7745764c62518bdaa0fe2f25228525cb824f37cfa27bff710f18be2ad6cad"
+        "body_sha256": "a37077812e3a646df707d2c7722aeb2c5075d336e39fff3b4ecf2f117da55626"
       },
       "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          121,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3921-annotation-brief-2f05140",
         "label": "Annotation brief view: stored annotation projected to the 0x48-byte {category, displayName?, keywords} payload by field clones; called through GOT 0x64e4dd8 from 0x22b5990 and assets 0x294cb00",
@@ -22640,22 +22689,49 @@
         "end": 49304211,
         "target_body_sha256": "a37077812e3a646df707d2c7722aeb2c5075d336e39fff3b4ecf2f117da55626",
         "source": {
-          "path": "research/work-items/RE-012-i3921-annotation-brief-2f05140/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 302291,
           "length": 339,
-          "body_sha256": "e0195714e05da8033259fd418cb5fd041851ec31c58201a33b5da5ee76fd9cc5"
+          "body_sha256": "d0b7745764c62518bdaa0fe2f25228525cb824f37cfa27bff710f18be2ad6cad"
         },
         "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-012-i3921-annotation-brief-2f05140/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-i3921-annotation-brief-2f05140/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            121,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3921-annotation-brief-2f05140",
+          "label": "Annotation brief view: stored annotation projected to the 0x48-byte {category, displayName?, keywords} payload by field clones; called through GOT 0x64e4dd8 from 0x22b5990 and assets 0x294cb00",
+          "component": "assets",
+          "target": "node115",
+          "start": 49303872,
+          "end": 49304211,
+          "target_body_sha256": "a37077812e3a646df707d2c7722aeb2c5075d336e39fff3b4ecf2f117da55626",
+          "source": {
+            "path": "research/work-items/RE-012-i3921-annotation-brief-2f05140/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 339,
+            "body_sha256": "e0195714e05da8033259fd418cb5fd041851ec31c58201a33b5da5ee76fd9cc5"
+          },
+          "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-012-i3921-annotation-brief-2f05140/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-i3921-annotation-brief-2f05140/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },

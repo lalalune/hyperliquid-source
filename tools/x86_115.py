@@ -1595,6 +1595,8 @@ class Machine:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
             value = self.get(row.b, 8)
             signed = value - (1 << 64) if value & SIGN[8] else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
             bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op == "andpd":

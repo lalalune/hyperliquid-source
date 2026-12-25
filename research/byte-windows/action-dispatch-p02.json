@@ -4878,166 +4878,23 @@
       "end": 90082597,
       "target_body_sha256": "3f4ca955d3600118e9dedc41f4079bc806ac8b527ed6fead5eaa6c534a146b66",
       "source": {
-        "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2032963,
         "length": 117,
-        "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+        "body_sha256": "3f4ca955d3600118e9dedc41f4079bc806ac8b527ed6fead5eaa6c534a146b66"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-i3924-exchange-state-pretty-55fc350",
-      "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
-      "component": "exchange",
-      "target": "node115",
-      "start": 90162000,
-      "end": 90164719,
-      "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
-      "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
-        "encoding": "binary",
-        "offset": 728479,
-        "length": 2719,
-        "body_sha256": "7773ada5b7e9e88b0ed93dbbdcb9fcf3e017687068fbd42afa5cceef3168e04b"
-      },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          209,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
-        "id": "node115-i3924-exchange-state-pretty-55fc350",
-        "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+        "id": "node115-i3924-user-info-55e8cb0",
+        "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55e8cb0)",
         "component": "exchange",
         "target": "node115",
-        "start": 90162000,
-        "end": 90164719,
-        "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
-        "source": {
-          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
-          "length": 2719,
-          "body_sha256": "e939197ed44eed3d45c14eb4b3246dbdfd2053b35ff34243bd79afb158c14044"
-        },
-        "source_kind": "first-party rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-        "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
-          "pointer": [
-            "records",
-            0,
-            "relocations"
-          ]
-        }
-      }
-    },
-    {
-      "id": "node115-i3924-exchange-state-pretty-55fcdf0",
-      "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
-      "component": "exchange",
-      "target": "node115",
-      "start": 90164720,
-      "end": 90167439,
-      "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
-      "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
-        "encoding": "binary",
-        "offset": 731198,
-        "length": 2719,
-        "body_sha256": "a55727f2c54e5d69fb314ed4c31625e361dbf1dc466e8dd75775785663d531a4"
-      },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          210,
-          "relocations"
-        ]
-      },
-      "prior_candidate": {
-        "id": "node115-i3924-exchange-state-pretty-55fcdf0",
-        "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
-        "component": "exchange",
-        "target": "node115",
-        "start": 90164720,
-        "end": 90167439,
-        "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
-        "source": {
-          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 2719,
-          "length": 2719,
-          "body_sha256": "80fd61e0c22d3e801e6b5e31105a1a380c302c361dd7b4dfebc8a6d7a1cef83c"
-        },
-        "source_kind": "first-party rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-        "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
-          "pointer": [
-            "records",
-            1,
-            "relocations"
-          ]
-        }
-      }
-    },
-    {
-      "id": "node115-i3924-user-info-55feb10",
-      "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
-      "component": "exchange",
-      "target": "node115",
-      "start": 90172176,
-      "end": 90172293,
-      "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
-      "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
-        "encoding": "binary",
-        "offset": 734034,
-        "length": 117,
-        "body_sha256": "2c328d8899e549a9080bb29a861984970a38a301d065eb673ee51b4a207852bd"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          212,
-          "relocations"
-        ]
-      },
-      "prior_candidate": {
-        "id": "node115-i3924-user-info-55feb10",
-        "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
-        "component": "exchange",
-        "target": "node115",
-        "start": 90172176,
-        "end": 90172293,
-        "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+        "start": 90082480,
+        "end": 90082597,
+        "target_body_sha256": "3f4ca955d3600118e9dedc41f4079bc806ac8b527ed6fead5eaa6c534a146b66",
         "source": {
           "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
           "encoding": "hex",
@@ -5052,9 +4909,228 @@
           "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
           "pointer": [
             "records",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3924-exchange-state-pretty-55fc350",
+      "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 90162000,
+      "end": 90164719,
+      "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2035695,
+        "length": 2719,
+        "body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-exchange-state-pretty-55fc350",
+        "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90162000,
+        "end": 90164719,
+        "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 728479,
+          "length": 2719,
+          "body_sha256": "7773ada5b7e9e88b0ed93dbbdcb9fcf3e017687068fbd42afa5cceef3168e04b"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            209,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-state-pretty-55fc350",
+          "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 90162000,
+          "end": 90164719,
+          "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 2719,
+            "body_sha256": "e939197ed44eed3d45c14eb4b3246dbdfd2053b35ff34243bd79afb158c14044"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+          "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-i3924-exchange-state-pretty-55fcdf0",
+      "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 90164720,
+      "end": 90167439,
+      "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2038414,
+        "length": 2719,
+        "body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-exchange-state-pretty-55fcdf0",
+        "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90164720,
+        "end": 90167439,
+        "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 731198,
+          "length": 2719,
+          "body_sha256": "a55727f2c54e5d69fb314ed4c31625e361dbf1dc466e8dd75775785663d531a4"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            210,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-exchange-state-pretty-55fcdf0",
+          "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 90164720,
+          "end": 90167439,
+          "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 2719,
+            "length": 2719,
+            "body_sha256": "80fd61e0c22d3e801e6b5e31105a1a380c302c361dd7b4dfebc8a6d7a1cef83c"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+          "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-i3924-user-info-55feb10",
+      "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 90172176,
+      "end": 90172293,
+      "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2042735,
+        "length": 117,
+        "body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-user-info-55feb10",
+        "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90172176,
+        "end": 90172293,
+        "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 734034,
+          "length": 117,
+          "body_sha256": "2c328d8899e549a9080bb29a861984970a38a301d065eb673ee51b4a207852bd"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            212,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-user-info-55feb10",
+          "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 90172176,
+          "end": 90172293,
+          "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 117,
+            "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+          "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -5583,22 +5659,41 @@
       "end": 46139357,
       "target_body_sha256": "f48ae708cfd57bdf840399de79fc8b59598b7ee8e895db8beebfaf3bdb5bcd15",
       "source": {
-        "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 761461,
         "length": 893,
-        "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+        "body_sha256": "f48ae708cfd57bdf840399de79fc8b59598b7ee8e895db8beebfaf3bdb5bcd15"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-spot-submit-2c00460",
+        "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, central exchange copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x2c00460)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 46138464,
+        "end": 46139357,
+        "target_body_sha256": "f48ae708cfd57bdf840399de79fc8b59598b7ee8e895db8beebfaf3bdb5bcd15",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 893,
+          "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+        "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5610,23 +5705,15 @@
       "end": 89049741,
       "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 720181,
+        "offset": 1996368,
         "length": 893,
-        "body_sha256": "c1f7ffc98d009360b6848290634c362c26116eb89bfa50197035415f3f7c8a30"
+        "body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          198,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-spot-submit-54ec710",
         "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, timed-router copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x54ec710)",
@@ -5636,22 +5723,49 @@
         "end": 89049741,
         "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
         "source": {
-          "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 893,
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 720181,
           "length": 893,
-          "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+          "body_sha256": "c1f7ffc98d009360b6848290634c362c26116eb89bfa50197035415f3f7c8a30"
         },
         "source_kind": "first-party rebuild",
         "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-        "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            198,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-spot-submit-54ec710",
+          "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, timed-router copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x54ec710)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 89048848,
+          "end": 89049741,
+          "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 893,
+            "length": 893,
+            "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+          "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -5664,23 +5778,15 @@
       "end": 89050637,
       "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 721074,
+        "offset": 1997261,
         "length": 893,
-        "body_sha256": "2b030f00136867b4d262ba28ae55a05222bf30c86c2d8b60ab92468be08fb16c"
+        "body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7"
       },
       "source_kind": "first-party rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          199,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3924-spot-submit-54eca90",
         "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, recording-router copy (halted flag +0x4e1c) [callees are stand-ins; the error enum, request and state are layout models] (0x54eca90)",
@@ -5690,22 +5796,49 @@
         "end": 89050637,
         "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
         "source": {
-          "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 1786,
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 721074,
           "length": 893,
-          "body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124"
+          "body_sha256": "2b030f00136867b4d262ba28ae55a05222bf30c86c2d8b60ab92468be08fb16c"
         },
         "source_kind": "first-party rebuild",
         "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-        "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            2,
+            199,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3924-spot-submit-54eca90",
+          "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, recording-router copy (halted flag +0x4e1c) [callees are stand-ins; the error enum, request and state are layout models] (0x54eca90)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 89049744,
+          "end": 89050637,
+          "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
+          "source": {
+            "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 1786,
+            "length": 893,
+            "body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+          "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },

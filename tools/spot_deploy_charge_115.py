@@ -125,6 +125,8 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
                 return
             signed = value - (1 << width) if value >> (width - 1) else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
             dest = self.xmm[reg]
             self.xmm[reg] = struct.pack("<f", float(signed)) + (dest[4:] if dest is not None else bytes(12))
             return

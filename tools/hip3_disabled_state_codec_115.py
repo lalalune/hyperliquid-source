@@ -303,6 +303,19 @@ def decode(image, va):
             # touch the wrong register's low byte.
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='shl', rm=rm, imm=imm(1), size=1, ext='imm')
+    elif not two and op == 0xfe:
+        # FE /0 INC r/m8, FE /1 DEC r/m8: the byte forms of the
+        # FF /0-/1 pair.  Operand size is fixed at one byte --
+        # 66h and REX.W do not widen it (REX only selects the
+        # low byte registers / REX.B extension).  Without REX,
+        # r/m byte regs 4-7 are AH/CH/DH/BH, which get/put
+        # cannot address, so refuse them like the 88 form.
+        reg, rm, sub = modrm()
+        if sub not in (0, 1):
+            raise Reject('unsupported fe form at 0x%x' % va)
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
+        kw.update(op='inc' if sub == 0 else 'dec', rm=rm, size=1)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
         v = imm(size)
