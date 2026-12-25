@@ -1,0 +1,60 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x3bf9d10",
+   "end": "0x3bfa109",
+   "label": "<genesis_total::Spot>::genesis_total [probe names]",
+   "symbol": "^_RNvMCs[0-9A-Za-z]+_13genesis_totalNtB2_4Spot13genesis_total(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 1017,
+   "raw_equal": 1006,
+   "fields": [
+    {
+     "offset": 180,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsfyydMIqzwWt_13genesis_total6l1_map4findyNtB4_7GenesisEB4_.llvm.16746894807799685887",
+     "target": "0x4555b00"
+    },
+    {
+     "offset": 580,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterAhj14_yENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextCsfyydMIqzwWt_13genesis_total",
+     "target": "0x37c4430"
+    },
+    {
+     "offset": 964,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryyENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextCsfyydMIqzwWt_13genesis_total",
+     "target": "0x37c3750"
+    }
+   ],
+   "cfi": "420e10420e18420e20420e28410e30440e800183068c058d048e038f0203de030e30410e28420e20420e18420e10420e08410e8001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "88af7a44be15a31f2de63b843f1b13bf173281fed569a59279a00642fedf9357",
+   "body_sha256": "781acecd7c82a96a403abe9361d0f2b37d14bbe623fd6aadb22b344c3fc64d09",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsfyydMIqzwWt_13genesis_total6l1_map4findyNtB4_7GenesisEB4_.llvm.16746894807799685887",
+   "target": "0x4555b00",
+   "basis": "different body: 313 bytes built, 311 in the node"
+  },
+  {
+   "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterAhj14_yENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextCsfyydMIqzwWt_13genesis_total",
+   "target": "0x37c4430",
+   "basis": "different body: 500 bytes built, 532 in the node"
+  },
+  {
+   "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryyENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextCsfyydMIqzwWt_13genesis_total",
+   "target": "0x37c3750",
+   "basis": "different body: 496 bytes built, 528 in the node"
+  }
+ ]
+}
