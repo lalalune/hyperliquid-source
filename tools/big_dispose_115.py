@@ -699,12 +699,19 @@ def _check_tree(mem, node, seen=None):
     or free a node twice below."""
     if seen is None:
         seen = set()
-    while node != 0:
-        if node in seen:
-            raise ValueError("tree cycle/shared node at %#x" % node)
-        seen.add(node)
-        _check_tree(mem, mem.read_qword(node + 0x18), seen)
-        node = mem.read_qword(node + 0x10)
+    # Iterative pre-order (node, child subtree, sibling): the
+    # recursive walk spent one Python frame per child level,
+    # so a deep child chain died with RecursionError instead
+    # of being checked -- the binary walks it in a loop.
+    stack = [node]
+    while stack:
+        node = stack.pop()
+        while node != 0:
+            if node in seen:
+                raise ValueError("tree cycle/shared node at %#x" % node)
+            seen.add(node)
+            stack.append(mem.read_qword(node + 0x10))
+            node = mem.read_qword(node + 0x18)
     return seen
 
 
@@ -716,16 +723,29 @@ def tree_destroy(mem, node, trace, _seen=None):
     if _seen is None:
         _check_memory(mem)
         _seen = set()
-    while node != 0:
-        if node in _seen:
-            raise ValueError("tree cycle/shared node at %#x" % node)
-        _seen.add(node)
-        tree_destroy(mem, mem.read_qword(node + 0x18), trace, _seen)
+    # Iterative frame walk with the recursive order preserved
+    # exactly: child subtree frees first, then the node (its
+    # +0x10 sibling read only after the subtree, as before),
+    # then the sibling chain. One Python frame per child level
+    # meant a deep child chain hit RecursionError part-way
+    # through, leaving the rest of the tree unfreed.
+    stack = [(node, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node == 0:
+            continue
+        if not expanded:
+            if node in _seen:
+                raise ValueError("tree cycle/shared node at %#x" % node)
+            _seen.add(node)
+            stack.append((node, True))
+            stack.append((mem.read_qword(node + 0x18), False))
+            continue
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
         trace["freed"].append((node, NODE_SIZE))
         trace["tree_frees"].append(node)
-        node = nxt
+        stack.append((nxt, False))
 
 
 def _free_vector(mem, state, begin_off, cap_off, trace):
