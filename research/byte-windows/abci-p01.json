@@ -8208,22 +8208,41 @@
       "end": 36617195,
       "target_body_sha256": "afad4d963a2b69aaa500dedb4fe03351c1264ac8c8dc12f4a9c1284fe3ad02ce",
       "source": {
-        "path": "research/work-items/RE-011-node115-evm-transaction-signed-u8/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 155,
-        "body_sha256": "cd88591cd9271eb58add9bb996910f1cb3ae91be48617d0c0c9e319da107a16d"
+        "body_sha256": "afad4d963a2b69aaa500dedb4fe03351c1264ac8c8dc12f4a9c1284fe3ad02ce"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, codegen-units 2)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC of equal length; relocation-qualified",
-      "evidence": "research/work-items/RE-011-node115-evm-transaction-signed-u8/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-node115-evm-transaction-signed-u8/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-evm-transaction-signed-u8-22ebb50",
+        "label": "<TransactionSigned as Deserialize>::deserialize::<U8Deserializer<rmp_serde::decode::Error>> (from TransactionSignedWire; invalid-type error path) (0x22ebb50)",
+        "component": "evm",
+        "target": "node115",
+        "start": 36617040,
+        "end": 36617195,
+        "target_body_sha256": "afad4d963a2b69aaa500dedb4fe03351c1264ac8c8dc12f4a9c1284fe3ad02ce",
+        "source": {
+          "path": "research/work-items/RE-011-node115-evm-transaction-signed-u8/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 155,
+          "body_sha256": "cd88591cd9271eb58add9bb996910f1cb3ae91be48617d0c0c9e319da107a16d"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO, codegen-units 2)",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC of equal length; relocation-qualified",
+        "evidence": "research/work-items/RE-011-node115-evm-transaction-signed-u8/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-evm-transaction-signed-u8/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

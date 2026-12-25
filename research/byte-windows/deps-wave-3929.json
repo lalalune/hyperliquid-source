@@ -68373,22 +68373,41 @@
       "end": 49816818,
       "target_body_sha256": "99ce1a7eb246b0c6280e5852d168a680d5e41ddf09776f476571d9ef87023c58",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 104667,
+        "offset": 79821,
         "length": 1154,
-        "body_sha256": "6b9400af6f41371349e6a003bf79b8f6165f4089f6f1f0412743860958dd07b0"
+        "body_sha256": "99ce1a7eb246b0c6280e5852d168a680d5e41ddf09776f476571d9ef87023c58"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          205,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-2f82070",
+        "label": "TxLegacyWire visit_seq (0x2f82070); body compiled from the same-shaped alloy_consensus 2.1.1 TxLegacy",
+        "component": "evm",
+        "target": "node115",
+        "start": 49815664,
+        "end": 49816818,
+        "target_body_sha256": "99ce1a7eb246b0c6280e5852d168a680d5e41ddf09776f476571d9ef87023c58",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 104667,
+          "length": 1154,
+          "body_sha256": "6b9400af6f41371349e6a003bf79b8f6165f4089f6f1f0412743860958dd07b0"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            205,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -68400,22 +68419,41 @@
       "end": 49819533,
       "target_body_sha256": "e49539205accf9f1ae4b4d4859b5163c4215cb0c1f91f6d125dda0b6ff50e506",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 105821,
+        "offset": 80975,
         "length": 1581,
-        "body_sha256": "ef50fbdfc617e2c9820d483d5f564648ae58d5234cb85cecf289ef716dadc4dc"
+        "body_sha256": "e49539205accf9f1ae4b4d4859b5163c4215cb0c1f91f6d125dda0b6ff50e506"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          206,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-2f82960",
+        "label": "TxEip1559Wire visit_seq (0x2f82960); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip1559",
+        "component": "evm",
+        "target": "node115",
+        "start": 49817952,
+        "end": 49819533,
+        "target_body_sha256": "e49539205accf9f1ae4b4d4859b5163c4215cb0c1f91f6d125dda0b6ff50e506",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 105821,
+          "length": 1581,
+          "body_sha256": "ef50fbdfc617e2c9820d483d5f564648ae58d5234cb85cecf289ef716dadc4dc"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            206,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -68427,22 +68465,41 @@
       "end": 49820895,
       "target_body_sha256": "b6772e5b1c1b4317b551d97099155587f499ef0bf53f73409d9b35275d6f6045",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 107402,
+        "offset": 82556,
         "length": 1359,
-        "body_sha256": "6e40730409c153a276a9830eead888bcff195d80c956f2f9217784ffc1a51295"
+        "body_sha256": "b6772e5b1c1b4317b551d97099155587f499ef0bf53f73409d9b35275d6f6045"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          207,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-2f82f90",
+        "label": "TxEip2930Wire visit_seq (0x2f82f90); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip2930",
+        "component": "evm",
+        "target": "node115",
+        "start": 49819536,
+        "end": 49820895,
+        "target_body_sha256": "b6772e5b1c1b4317b551d97099155587f499ef0bf53f73409d9b35275d6f6045",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 107402,
+          "length": 1359,
+          "body_sha256": "6e40730409c153a276a9830eead888bcff195d80c956f2f9217784ffc1a51295"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            207,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -68454,22 +68511,41 @@
       "end": 49823239,
       "target_body_sha256": "1c896c187154e841e5f12aabdc0dd4742bb1cd38965fc74ad59f5556907e4b01",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 108761,
+        "offset": 83915,
         "length": 2343,
-        "body_sha256": "d5851128e6ccef98f535f1795976450e867b95b4d4439ffd7484e8fdc6111136"
+        "body_sha256": "1c896c187154e841e5f12aabdc0dd4742bb1cd38965fc74ad59f5556907e4b01"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          208,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-2f834e0",
+        "label": "TxEip4844Wire visit_seq (0x2f834e0); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip4844",
+        "component": "evm",
+        "target": "node115",
+        "start": 49820896,
+        "end": 49823239,
+        "target_body_sha256": "1c896c187154e841e5f12aabdc0dd4742bb1cd38965fc74ad59f5556907e4b01",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 108761,
+          "length": 2343,
+          "body_sha256": "d5851128e6ccef98f535f1795976450e867b95b4d4439ffd7484e8fdc6111136"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            208,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -72281,22 +72357,41 @@
       "end": 72277029,
       "target_body_sha256": "7dba7daf825e76e330f2751626ddb1473e663ae96e688abac3122b2de2113ca8",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 141333,
+        "offset": 86258,
         "length": 629,
-        "body_sha256": "2c0c6c07176b3e61bb8485e2103337078179b8e930aae97d793118d27d120f6b"
+        "body_sha256": "7dba7daf825e76e330f2751626ddb1473e663ae96e688abac3122b2de2113ca8"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          416,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-44ed9b0",
+        "label": "Serialize for TxEip2930Wire (EVM wire, rmp-serde; body equal to the alloy_consensus TxEip2930 derive) (0x44ed9b0)",
+        "component": "evm",
+        "target": "node115",
+        "start": 72276400,
+        "end": 72277029,
+        "target_body_sha256": "7dba7daf825e76e330f2751626ddb1473e663ae96e688abac3122b2de2113ca8",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 141333,
+          "length": 629,
+          "body_sha256": "2c0c6c07176b3e61bb8485e2103337078179b8e930aae97d793118d27d120f6b"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            416,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -72308,22 +72403,41 @@
       "end": 72279852,
       "target_body_sha256": "579c93ee92f13748f8171010ef79a37f9001290a5f37b50bd2e189e8cfb56244",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 141962,
+        "offset": 86887,
         "length": 732,
-        "body_sha256": "90ca12c149baa9c94069f7331f132d21cbd421301b3b46700f3c211b606b1ac3"
+        "body_sha256": "579c93ee92f13748f8171010ef79a37f9001290a5f37b50bd2e189e8cfb56244"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          417,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-44ee450",
+        "label": "Serialize for TxEip4844Wire (EVM wire, rmp-serde; body equal to the alloy_consensus TxEip4844 derive) (0x44ee450)",
+        "component": "evm",
+        "target": "node115",
+        "start": 72279120,
+        "end": 72279852,
+        "target_body_sha256": "579c93ee92f13748f8171010ef79a37f9001290a5f37b50bd2e189e8cfb56244",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 141962,
+          "length": 732,
+          "body_sha256": "90ca12c149baa9c94069f7331f132d21cbd421301b3b46700f3c211b606b1ac3"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            417,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -72335,22 +72449,41 @@
       "end": 72281613,
       "target_body_sha256": "2a34e7963b0b230a1f658c8858411db5443f5a441d12cc4d3436e27c35e5bf32",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 142694,
+        "offset": 87619,
         "length": 701,
-        "body_sha256": "6cdb103b4f49e5903a0de6af288ac6ba5ca5db21660ab837002f96ec3ba7dd01"
+        "body_sha256": "2a34e7963b0b230a1f658c8858411db5443f5a441d12cc4d3436e27c35e5bf32"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          418,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-44eeb50",
+        "label": "Serialize for TxEip7702Wire (EVM wire, rmp-serde; body equal to the alloy_consensus TxEip7702 derive) (0x44eeb50)",
+        "component": "evm",
+        "target": "node115",
+        "start": 72280912,
+        "end": 72281613,
+        "target_body_sha256": "2a34e7963b0b230a1f658c8858411db5443f5a441d12cc4d3436e27c35e5bf32",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 142694,
+          "length": 701,
+          "body_sha256": "6cdb103b4f49e5903a0de6af288ac6ba5ca5db21660ab837002f96ec3ba7dd01"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            418,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -73538,22 +73671,41 @@
       "end": 75322338,
       "target_body_sha256": "95c3faf429b44cc0581f0198cae51ae6eda245207232cbf3ccf11c0adc54f5a8",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 104667,
+        "offset": 88320,
         "length": 1154,
-        "body_sha256": "6b9400af6f41371349e6a003bf79b8f6165f4089f6f1f0412743860958dd07b0"
+        "body_sha256": "95c3faf429b44cc0581f0198cae51ae6eda245207232cbf3ccf11c0adc54f5a8"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          451,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-47d4f60",
+        "label": "TxLegacyWire visit_seq (0x47d4f60); body compiled from the same-shaped alloy_consensus 2.1.1 TxLegacy",
+        "component": "evm",
+        "target": "node115",
+        "start": 75321184,
+        "end": 75322338,
+        "target_body_sha256": "95c3faf429b44cc0581f0198cae51ae6eda245207232cbf3ccf11c0adc54f5a8",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 104667,
+          "length": 1154,
+          "body_sha256": "6b9400af6f41371349e6a003bf79b8f6165f4089f6f1f0412743860958dd07b0"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            451,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -73565,22 +73717,41 @@
       "end": 75325053,
       "target_body_sha256": "36429d0a319510097272e3e4cdc4ee80f1a083d80cc869c64c856e1a3531eca5",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 105821,
+        "offset": 89474,
         "length": 1581,
-        "body_sha256": "ef50fbdfc617e2c9820d483d5f564648ae58d5234cb85cecf289ef716dadc4dc"
+        "body_sha256": "36429d0a319510097272e3e4cdc4ee80f1a083d80cc869c64c856e1a3531eca5"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          452,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-47d5850",
+        "label": "TxEip1559Wire visit_seq (0x47d5850); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip1559",
+        "component": "evm",
+        "target": "node115",
+        "start": 75323472,
+        "end": 75325053,
+        "target_body_sha256": "36429d0a319510097272e3e4cdc4ee80f1a083d80cc869c64c856e1a3531eca5",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 105821,
+          "length": 1581,
+          "body_sha256": "ef50fbdfc617e2c9820d483d5f564648ae58d5234cb85cecf289ef716dadc4dc"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            452,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -73592,22 +73763,41 @@
       "end": 75326415,
       "target_body_sha256": "91b3f8864a61b1fe5ab0757463d25f15b37040e83c4719d8b8bd178d33fb769e",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 107402,
+        "offset": 91055,
         "length": 1359,
-        "body_sha256": "6e40730409c153a276a9830eead888bcff195d80c956f2f9217784ffc1a51295"
+        "body_sha256": "91b3f8864a61b1fe5ab0757463d25f15b37040e83c4719d8b8bd178d33fb769e"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          453,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-47d5e80",
+        "label": "TxEip2930Wire visit_seq (0x47d5e80); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip2930",
+        "component": "evm",
+        "target": "node115",
+        "start": 75325056,
+        "end": 75326415,
+        "target_body_sha256": "91b3f8864a61b1fe5ab0757463d25f15b37040e83c4719d8b8bd178d33fb769e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 107402,
+          "length": 1359,
+          "body_sha256": "6e40730409c153a276a9830eead888bcff195d80c956f2f9217784ffc1a51295"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            453,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -73619,22 +73809,41 @@
       "end": 75328759,
       "target_body_sha256": "140d68bc5aa2df050df7e991e66e9ff2cd2bf273350797b658a89a55357865b6",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 108761,
+        "offset": 92414,
         "length": 2343,
-        "body_sha256": "d5851128e6ccef98f535f1795976450e867b95b4d4439ffd7484e8fdc6111136"
+        "body_sha256": "140d68bc5aa2df050df7e991e66e9ff2cd2bf273350797b658a89a55357865b6"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
-        "pointer": [
-          "records",
-          454,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-deps-wave-alloy-serde-47d63d0",
+        "label": "TxEip4844Wire visit_seq (0x47d63d0); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip4844",
+        "component": "evm",
+        "target": "node115",
+        "start": 75326416,
+        "end": 75328759,
+        "target_body_sha256": "140d68bc5aa2df050df7e991e66e9ff2cd2bf273350797b658a89a55357865b6",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+          "encoding": "binary",
+          "offset": 108761,
+          "length": 2343,
+          "body_sha256": "d5851128e6ccef98f535f1795976450e867b95b4d4439ffd7484e8fdc6111136"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+          "pointer": [
+            "records",
+            454,
+            "relocations"
+          ]
+        }
       }
     },
     {
