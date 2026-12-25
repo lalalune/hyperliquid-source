@@ -1,0 +1,453 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Crelocation-model=pie",
+    "-Ccodegen-units=16"
+  ],
+  "total_bytes": 3784,
+  "total_raw_equal_bytes": 3644,
+  "total_relocations": 37,
+  "deterministic_double_build": true,
+  "negative_controls": [
+    {
+      "name": "set_rate_len_bound_100_to_99",
+      "min_non_reloc_diffs": 1,
+      "rejected": true
+    },
+    {
+      "name": "set_rate_live_aux_shift_b70_to_b78",
+      "min_non_reloc_diffs": 5,
+      "rejected": true
+    },
+    {
+      "name": "has_role_invert_predicate",
+      "min_non_reloc_diffs": 60,
+      "rejected": true
+    },
+    {
+      "name": "check_users_err_tag_0x24_to_0x25",
+      "min_non_reloc_diffs": 3,
+      "rejected": true
+    },
+    {
+      "name": "check_users_live_aux_shift_b70_to_b78",
+      "min_non_reloc_diffs": 6,
+      "rejected": true
+    }
+  ],
+  "rust_unit_tests": [
+    "set_rate: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "has_role: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "check_users: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+  ],
+  "records": [
+    {
+      "id": "node115-i3924-exchange-set-rate-noop-2befe20",
+      "label": "action-dispatch Exchange<NoopAux>::set_rate (0x2befe20, 712 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 46071328,
+      "end": 46072040,
+      "target_body_sha256": "6e97c8f67bffdd7b814346701780bfb6819c9bf0d772b664d5025da841183a3d",
+      "source_body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9",
+      "source_offset": 0,
+      "source_length": 712,
+      "raw_equal_bytes": 677,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8set_rate7handler46_$LT$impl$u20$set_rate..Exchange2$LT$A$GT$$GT$8set_rate17hc38ea74b087c6b2bE",
+      "relocations": [
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h1a96037a5c509f15E",
+          "addend": -4,
+          "node_target": 56350464
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi13parse_decimal17h526b171c08788acbE",
+          "addend": -4,
+          "node_target": 105795168
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi14decimal_to_f6417h614692198402ed52E",
+          "addend": -4,
+          "node_target": 105795176
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN4core3ptr37drop_in_place$LT$ext_abi..L1Error$GT$17h5a03ebdb752d8f93E.llvm.4064032932231766286",
+          "addend": -4,
+          "node_target": 69411024
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi10apply_rate17h1e094875651c0f7bE",
+          "addend": -4,
+          "node_target": 105806248
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN8set_rate9other_cgu14find_val_small17h64fe5822653ea2d7E",
+          "addend": -4,
+          "node_target": 72710864
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4,
+          "node_target": 105772192
+        },
+        {
+          "offset": 700,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4,
+          "node_target": 105772192
+        },
+        {
+          "offset": 708,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4,
+          "node_target": 104794704
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-exchange-set-rate-live-54cc950",
+      "label": "action-dispatch Exchange<LiveAux>::set_rate (0x54cc950, 712 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 88918352,
+      "end": 88919064,
+      "target_body_sha256": "01ab48b1e212880dab2c6319defedd7eba9a4a0176d735e19688cf01a61ae9e9",
+      "source_body_sha256": "f698b1497397fd6b1ed57e5924e8129b0f32fdb463ef9d2d063956fdb54892d9",
+      "source_offset": 712,
+      "source_length": 712,
+      "raw_equal_bytes": 677,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8set_rate7handler46_$LT$impl$u20$set_rate..Exchange2$LT$A$GT$$GT$8set_rate17hdeea5fecfe2b72d4E",
+      "relocations": [
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h1a96037a5c509f15E",
+          "addend": -4,
+          "node_target": 56350464
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi13parse_decimal17h526b171c08788acbE",
+          "addend": -4,
+          "node_target": 105795168
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi14decimal_to_f6417h614692198402ed52E",
+          "addend": -4,
+          "node_target": 105795176
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN4core3ptr37drop_in_place$LT$ext_abi..L1Error$GT$17h5a03ebdb752d8f93E.llvm.4064032932231766286",
+          "addend": -4,
+          "node_target": 69411024
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi10apply_rate17h1e094875651c0f7bE",
+          "addend": -4,
+          "node_target": 105806248
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN8set_rate9other_cgu14find_val_small17h64fe5822653ea2d7E",
+          "addend": -4,
+          "node_target": 72710864
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4,
+          "node_target": 105772192
+        },
+        {
+          "offset": 700,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4,
+          "node_target": 105772192
+        },
+        {
+          "offset": 708,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4,
+          "node_target": 104794704
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-exchange-set-rate-sim-54ccc20",
+      "label": "action-dispatch Exchange<SimAux>::set_rate (0x54ccc20, 712 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 88919072,
+      "end": 88919784,
+      "target_body_sha256": "c12d5610f8441b46d6c59db559f2ac2f6434593c2e58780d7088d813b1b95f86",
+      "source_body_sha256": "6bc074c7f4c04abf407ef79b6dde203b3706f08fb39312fb9c0f9bf39b9c6de9",
+      "source_offset": 1424,
+      "source_length": 712,
+      "raw_equal_bytes": 677,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8set_rate7handler46_$LT$impl$u20$set_rate..Exchange2$LT$A$GT$$GT$8set_rate17hc38ea74b087c6b2bE",
+      "relocations": [
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h1a96037a5c509f15E",
+          "addend": -4,
+          "node_target": 56350464
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi13parse_decimal17h526b171c08788acbE",
+          "addend": -4,
+          "node_target": 105795168
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi14decimal_to_f6417h614692198402ed52E",
+          "addend": -4,
+          "node_target": 105795176
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN4core3ptr37drop_in_place$LT$ext_abi..L1Error$GT$17h5a03ebdb752d8f93E.llvm.4064032932231766286",
+          "addend": -4,
+          "node_target": 69411024
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN7ext_abi10apply_rate17h1e094875651c0f7bE",
+          "addend": -4,
+          "node_target": 105806248
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN8set_rate9other_cgu14find_val_small17h64fe5822653ea2d7E",
+          "addend": -4,
+          "node_target": 72710864
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4,
+          "node_target": 105772192
+        },
+        {
+          "offset": 700,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4,
+          "node_target": 105772192
+        },
+        {
+          "offset": 708,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4,
+          "node_target": 104794704
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-role-map-has-role-469dfb0",
+      "label": "action-dispatch L1Map<RoleKey, BTreeSet<Addr>>::has_role (0x469dfb0, 434 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 74047408,
+      "end": 74047842,
+      "target_body_sha256": "4db119cbe4e306f9ec46384185940b8ee495f5a5c7014b9bed6467d173bb30cc",
+      "source_body_sha256": "da894616ca738c7abfe73e19674f5e623debd8727ec1d07a937a32114c96f76e",
+      "source_offset": 2136,
+      "source_length": 434,
+      "raw_equal_bytes": 426,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN8has_role7handler8has_role17h5eedf25eaec48af8E",
+      "relocations": [
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN8has_role9other_cgu9find_role17hd262355cb5c558abE",
+          "addend": -4,
+          "node_target": 72716256
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4,
+          "node_target": 105773904
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-exchange-check-users-noop-51a5e50",
+      "label": "action-dispatch check_users<NoopAux> (0x51a5e50, 607 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 85614160,
+      "end": 85614767,
+      "target_body_sha256": "d871df535feba1289af391500645226fed20033be254cfb2fd08f84bcd43ad00",
+      "source_body_sha256": "236dda5809b14fcb30651c648b6f41c818ec897932cef0eceda1f1fc783fe9cf",
+      "source_offset": 2570,
+      "source_length": 607,
+      "raw_equal_bytes": 593,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN11check_users7handler11check_users17h5fb575cd5a71b39cE",
+      "relocations": [
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4,
+          "node_target": 105773904
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4,
+          "node_target": 105773904
+        },
+        {
+          "offset": 481,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN11check_users9other_cgu11find_val18417h48fa860af04a4cf8E",
+          "addend": -4,
+          "node_target": 92246000
+        },
+        {
+          "offset": 540,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN11check_users9other_cgu10check_pair17hf3a849cab3efe841E",
+          "addend": -4,
+          "node_target": 90174192
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-exchange-check-users-live-51a60b0",
+      "label": "action-dispatch check_users<LiveAux> (0x51a60b0, 607 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 85614768,
+      "end": 85615375,
+      "target_body_sha256": "53c268dc72faabf950ef064af6df11e12ae4594f9b7af6f8239b61fd987c9618",
+      "source_body_sha256": "d207453653afd626ff9f38cbd783894a576a1633251a15e2600e430cd008872d",
+      "source_offset": 3177,
+      "source_length": 607,
+      "raw_equal_bytes": 594,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN11check_users7handler11check_users17h318a752d6e8c7158E",
+      "relocations": [
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4,
+          "node_target": 105773904
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4,
+          "node_target": 105773904
+        },
+        {
+          "offset": 481,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN11check_users9other_cgu11find_val18417h48fa860af04a4cf8E",
+          "addend": -4,
+          "node_target": 92246000
+        },
+        {
+          "offset": 540,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN11check_users9other_cgu10check_pair17h025f704c6206dfd9E",
+          "addend": -4,
+          "node_target": 90173392
+        }
+      ]
+    }
+  ]
+}
