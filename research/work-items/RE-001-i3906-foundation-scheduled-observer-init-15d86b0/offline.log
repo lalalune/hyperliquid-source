@@ -1,0 +1,22 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3906-foundation-scheduled-observer-init-15d86b0/harness/Cargo.toml
+
+running 5 tests
+test tests::constructor_default_secondary_threshold_is_none_before_override ... ok
+test tests::initializes_unlocked_mutex_and_secondary_threshold_3_0 ... ok
+test tests::native_layouts_match_observed_sizes_and_offsets ... ok
+test tests::passes_expected_enabled_name_and_primary_threshold_arguments ... ok
+test tests::zero_fills_remaining_observer_words_cleanly ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B research/work-items/RE-001-i3906-foundation-scheduled-observer-init-15d86b0/verify.py --check --controls --rebuild
+OK: 0x15d86b0..0x15d8722 (114 B) verified against a6e2897cd051... (raw_equal=98/114, non_reloc=98/98, relocation_qualified=True, 4/4 external witnesses [.rodata 0x469bb4, 0x4593e0, .got 0x64e1020, 0x64df508], 4 LazyLock refs in FDE 4167)
+OK: 7/7 single-byte tamper controls rejected:
+  - prologue_sub_rsp_0x268: Missing prologue (push r14/rbx; sub rsp, 0x268; mov rbx, rdi) at +0x00
+  - rodata_name_disp: Name .rodata RIP-rel at +0x10 resolved to 0x469bb5, expected 0x469bb4
+  - rodata_primary_0_1_disp: Primary 0.1f64 .rodata RIP-rel at +0x1d resolved to 0x4593df, expected 0x4593e0
+  - observer_ctor_got_disp: Observer ctor GOT call at +0x30 resolved to 0x64e1021, expected 0x64e1020
+  - secondary_threshold_3_0: Missing Some(3.0f64) store or unlocked lock byte [rbx]=0 at +0x34
+  - memcpy_got_disp: memcpy GOT call at +0x60 resolved to 0x64df509, expected 0x64df508
+  - compiled_memcpy_len_0x260: relocation_qualified dropped to False (equal_non_reloc=97/98)
