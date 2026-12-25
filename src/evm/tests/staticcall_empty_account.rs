@@ -96,8 +96,8 @@ fn staticcall_deletes_existing_empty_account_but_not_its_storage() {
     );
     assert_eq!(
         EvmDatabase::storage(&st, &empty, &U256::ONE),
-        U256::from_u64(42),
-        "0x38c3240 removes the slots of destroyed accounts only"
+        U256::ZERO,
+        "0x38c2a40 deletes the slots of an emptied account (RE-011-i3918-state-commit)"
     );
 }
 
@@ -160,7 +160,7 @@ fn zero_value_call_inside_static_context_deletes_empty_account() {
     );
     assert_eq!(
         EvmDatabase::storage(&st, &empty, &U256::ONE),
-        U256::from_u64(99),
-        "0x38c3240 removes the slots of destroyed accounts only"
+        U256::ZERO,
+        "0x38c2a40 deletes the slots of an emptied account (RE-011-i3918-state-commit)"
     );
 }

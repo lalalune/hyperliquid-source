@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-load-account",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "records": [
+    {
+      "id": "node115-evm-load-account-4323870",
+      "label": "load one account into the EVM journal (0x4323870)",
+      "component": "evm",
+      "start": 70400112,
+      "end": 70401808,
+      "source_offset": 0,
+      "target_body_sha256": "f832dbf0163fe7c713e3dc9bccee5b242c30c0c03ac37cd9f79f5b876550cb45",
+      "source_body_sha256": "3a574e60c3f281f711cf778a9f013c690c13b1c3e0277a466581cf925e3bb910",
+      "operand_targets": {
+        ".Lanon.E.0#1": "0x4585a0",
+        ".data.rel.ro..Lanon.E.2#1": "0x6484fa0",
+        ".text._ZN4core3ptr43drop_in_place$LT$journal_state..Account$GT$E#1": "0x4355810",
+        ".text._ZN7journal5Table3getE#1": "0x3d48970",
+        ".text._ZN7journal5clearE#1": "0x43158c0",
+        ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1": "0x435059c",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1": "0x64df4c0",
+        "_Unwind_Resume#1": "0x63f0a50",
+        "_ZN13journal_state4Warm7is_warmE#1": "0x64ea6d8",
+        "_ZN13journal_state5EMPTYE#1": "0x64e6c78",
+        "_ZN13journal_state7Account13keep_originalE#1": "0x64ea6e0",
+        "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1": "0x64e4fa8",
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE#1": "0x64e68e8",
+        "_ZN89_$LT$journal_state..Account$u20$as$u20$core..convert..From$LT$journal_state..Info$GT$$GT$4fromE#1": "0x64e7020",
+        "_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VALE#1": "-0x578",
+        "_ZN8foldhash4seed6global10GlobalSeed9init_slowE#1": "0x64e22e8",
+        "_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGEE#1": "0x64dfa78",
+        "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entryE#1": "0x3ed7040",
+        "_rjem_sdallocx#1": "0x64df4a0",
+        "memcpy#1": "0x64df508"
+      },
+      "callee_facts": {
+        "11rustc_entry": "0x3ed7040",
+        "Table3get": "0x3d48970",
+        "7journal5clear": "0x43158c0",
+        "drop_in_place": "0x4355810",
+        "10initialize": "0x435059c",
+        "_Unwind_Resume": "0x63f0a50",
+        "7is_warm": "0x5bdf8e0",
+        "13keep_original": "0x5c3c6c0",
+        "4from": "0x5c3c370",
+        "9drop_slow": "0x5bde820",
+        "8grow_one": "0x43bc980",
+        "9init_slow": "0x1770b40",
+        "5EMPTY": "0x64fdfc0",
+        "GLOBAL_SEED_STORAGE": "0x64ffe90",
+        "PER_HASHER_NONDETERMINISM": "-0x578",
+        "panic_in_cleanup": "0x1680cab",
+        "_rjem_sdallocx": "0x635de30",
+        "memcpy": "memcpy"
+      },
+      "constants": {
+        "empty_code_hash": "0x4585a0",
+        "empty_slot_table": "0x6484fa0"
+      },
+      "slots": [
+        "0x64e6d58",
+        "0x64ea6d0"
+      ],
+      "relocations": [
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entryE#1"
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN13journal_state4Warm7is_warmE#1"
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN7journal5Table3getE#1"
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN89_$LT$journal_state..Account$u20$as$u20$core..convert..From$LT$journal_state..Info$GT$$GT$4fromE#1"
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 650,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN13journal_state5EMPTYE#1"
+        },
+        {
+          "offset": 707,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.E.0#1"
+        },
+        {
+          "offset": 719,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".Lanon.E.0#1"
+        },
+        {
+          "offset": 762,
+          "width": 4,
+          "kind": 23,
+          "addend": 0,
+          "symbol": "_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VALE#1"
+        },
+        {
+          "offset": 777,
+          "width": 4,
+          "kind": 23,
+          "addend": 0,
+          "symbol": "_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VALE#1"
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGEE#1"
+        },
+        {
+          "offset": 920,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.E.2#1"
+        },
+        {
+          "offset": 935,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".data.rel.ro..Lanon.E.2#1"
+        },
+        {
+          "offset": 998,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE#1"
+        },
+        {
+          "offset": 1060,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1242,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 1341,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN13journal_state4Warm7is_warmE#1"
+        },
+        {
+          "offset": 1393,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN7journal5clearE#1"
+        },
+        {
+          "offset": 1406,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN13journal_state7Account13keep_originalE#1"
+        },
+        {
+          "offset": 1572,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN13journal_state5EMPTYE#1"
+        },
+        {
+          "offset": 1577,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1"
+        },
+        {
+          "offset": 1598,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN8foldhash4seed6global10GlobalSeed9init_slowE#1"
+        },
+        {
+          "offset": 1613,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE#1"
+        },
+        {
+          "offset": 1654,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        },
+        {
+          "offset": 1678,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr43drop_in_place$LT$journal_state..Account$GT$E#1"
+        },
+        {
+          "offset": 1686,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        },
+        {
+          "offset": 1692,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 1696,
+        "raw_equal_bytes": 1582,
+        "relocation_bytes": 116,
+        "non_relocation_bytes": 1580,
+        "equal_non_relocation_bytes": 1580,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          81,
+          82,
+          83,
+          84,
+          167,
+          168,
+          169,
+          170,
+          239,
+          240,
+          241,
+          242,
+          302,
+          303,
+          304,
+          305,
+          572,
+          573,
+          574,
+          575,
+          608,
+          609,
+          610,
+          611,
+          650,
+          651,
+          652,
+          653,
+          707,
+          708,
+          709,
+          710,
+          719,
+          720,
+          721,
+          722,
+          762,
+          763,
+          764,
+          765,
+          777,
+          778,
+          779,
+          780,
+          803,
+          804,
+          805,
+          806,
+          920,
+          921,
+          922,
+          923,
+          935,
+          936,
+          937,
+          938,
+          998,
+          999,
+          1000,
+          1001,
+          1060,
+          1061,
+          1062,
+          1063,
+          1242,
+          1243,
+          1244,
+          1245,
+          1341,
+          1342,
+          1343,
+          1344,
+          1393,
+          1394,
+          1395,
+          1396,
+          1406,
+          1407,
+          1408,
+          1409,
+          1572,
+          1573,
+          1574,
+          1575,
+          1577,
+          1578,
+          1579,
+          1598,
+          1599,
+          1600,
+          1601,
+          1613,
+          1614,
+          1615,
+          1616,
+          1654,
+          1655,
+          1656,
+          1657,
+          1662,
+          1663,
+          1664,
+          1665,
+          1678,
+          1679,
+          1680,
+          1686,
+          1687,
+          1688,
+          1689,
+          1692,
+          1693,
+          1694,
+          1695
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

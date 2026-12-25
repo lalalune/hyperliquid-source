@@ -1,0 +1,95 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "perp_spot_links",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Action that links perp assets to spot pairs by token name (three copies)",
+  "issues": "#3908, #3927, #3929",
+  "notes": "The three functions are copies of one method on the exchange state. They differ only in the offset of the perp dex vector: pointer at +0x7c8 in 0x2bf9e20 and 0x54de500, at +0x1338 in 0x54dda00.\n\nWhat the code does (read from the disassembly; names are descriptive, not recovered):\n\n1. It takes the first perp dex of the vector (`get_mut(0).ok_or(0x156).unwrap()`, panic location clearinghouses.rs:17:33; row 0 only) and starts an empty map from asset to optional spot pair.\n2. The argument is a map from perp name to optional token name, passed by value. More than 10,000 rows give error 0x158.\n3. For each row: a perp name longer than 100 bytes gives error 0x158; 0x421a8b0 turns the name into an asset of the dex, its error is returned.\n4. No token name: the asset is stored with `None`. Otherwise 0x4308890 checks the name (its error is returned), and the token is searched by name in the spot metadata at +0x90 (rows of 0x158 bytes, name at +0x30). Not found gives error 0xfa.\n5. The token's list of spot pairs (+0x50) is searched for the first pair (32 bytes) whose second token is 0. No such pair, or 0x3c49e70(metadata, pair) true, gives error 0x195.\n6. `insert(asset, Some(pair))` (0x2dc1c50 or 0x4dd0660) stores the pair. After the last row 0x38bbd70 applies the map to the field at +0x148 of the dex; the result is `Ok(())`, tag 0x1a2.\n\nWhat decided the match:\n\n- The token search counts with an index up to the length and steps the row pointer apart from it: `(0..tokens.len()).zip(tokens.iter()).find(..)` (a `position` over the index range gives the same code). `iter().enumerate()` compares pointers and gives other code. The name is taken as `&String`, so its fields are loaded after the row pointer.\n- The functions that stand in for 0x421a8b0, 0x4308890 and 0x3c49e70 must be able to unwind. With a stand-in that cannot unwind the caller keeps the asset in another register.\n- The result pointer comes back in rax: the function is reached through a pointer, so its signature is not changed.\n- The optional name is checked in its own function (`as_ref().map(..).transpose()`) that LLVM, not rustc, inlines.\n\nBuild devices, not claims about the node: five small crates and 16 units; an unused empty `String` in small functions, which keeps rustc from inlining them early; second users of the error's drop glue (`pair`, `any_pair`) and of the map iterators (`walk_diffs`, `drop_rows`); stand-in bodies for the called functions; stand-in types with the observed sizes and offsets. The names of the types, of the crates and of the errors are inferred or invented; the error numbers are observed.\n"
+ },
+ "bindings": {
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN5rules13asset_by_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421a8b0",
+  "^_ZN5rules16check_token_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4308890",
+  "^bcmp(\\.llvm\\.\\d+)?$": "bcmp",
+  "^_ZN5rules8SpotMeta7special17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c49e70",
+  "^_RNvNtCs[0-9A-Za-z]+_15perp_spot_links9dex_links5apply(\\.llvm\\.\\d+)?$": "0x38bbd70",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2bf9e20",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_15perp_spot_links6actionINtB4_8ExchangeNtB4_7AuxNoopE10link_spotsB4_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "<perp_spot_links::Exchange<perp_spot_links::AuxNoop>>::link_spots [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr31drop_in_place\\$LT\\$err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d08df0",
+     "0x44e0810"
+    ],
+    "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapINtCs[0-9A-Za-z]+_5rules5UnvalNtNtB8_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB17_9TokenNameEENtNtNtB1X_3ops4drop4Drop4dropCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2474c20",
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTINtCs[0-9A-Za-z]+_5rules5UnvalNtNtB8_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB18_9TokenNameEEENtNtNtB1Y_3ops4drop4Drop4dropCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x24fdae0",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtBb_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB1a_9TokenNameEE10dying_nextCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2440700",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_3err5L1ErrECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2c94f00",
+    "^_RNvMs2_Cs[0-9A-Za-z]+_10base_l1mapINtB5_5L1MapjINtNtCs[0-9A-Za-z]+_4core6option6OptionjEE6insertCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2dc1c50",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCs[0-9A-Za-z]+_4core6option6OptionjEE10dying_nextCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2447830",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_5rules5UnvalINtCs[0-9A-Za-z]+_10base_l1map5L1MapIBH_NtNtCs[0-9A-Za-z]+_5alloc6string6StringEINtNtB4_6option6OptionNtBJ_9TokenNameEEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2c93ba0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map13L1MapIntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtCs[0-9A-Za-z]+_5alloc6string6StringEINtNtB4_6option6OptionNtB1r_9TokenNameEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2c935a0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map5L1MapjINtNtB4_6option6OptionjEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x2c8a6e0"
+   }
+  },
+  {
+   "address": "0x54dda00",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_15perp_spot_links6actionINtB4_8ExchangeNtB4_7AuxLiveE10link_spotsB4_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "<perp_spot_links::Exchange<perp_spot_links::AuxLive>>::link_spots [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr31drop_in_place\\$LT\\$err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d08df0",
+     "0x44e0810"
+    ],
+    "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapINtCs[0-9A-Za-z]+_5rules5UnvalNtNtB8_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB17_9TokenNameEENtNtNtB1X_3ops4drop4Drop4dropCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x52473b0",
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTINtCs[0-9A-Za-z]+_5rules5UnvalNtNtB8_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB18_9TokenNameEEENtNtNtB1Y_3ops4drop4Drop4dropCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x585f2d0",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtBb_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB1a_9TokenNameEE10dying_nextCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x51e0320",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_3err5L1ErrECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x5630000",
+    "^_RNvMs2_Cs[0-9A-Za-z]+_10base_l1mapINtB5_5L1MapjINtNtCs[0-9A-Za-z]+_4core6option6OptionjEE6insertCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x4dd0660",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCs[0-9A-Za-z]+_4core6option6OptionjEE10dying_nextCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x51da3a0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_5rules5UnvalINtCs[0-9A-Za-z]+_10base_l1map5L1MapIBH_NtNtCs[0-9A-Za-z]+_5alloc6string6StringEINtNtB4_6option6OptionNtBJ_9TokenNameEEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x562e9b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map13L1MapIntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtCs[0-9A-Za-z]+_5alloc6string6StringEINtNtB4_6option6OptionNtB1r_9TokenNameEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x562e190",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map5L1MapjINtNtB4_6option6OptionjEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x5626460"
+   }
+  },
+  {
+   "address": "0x54de500",
+   "build": "main",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_15perp_spot_links6actionINtB4_8ExchangeNtB4_7AuxNoopE10link_spotsB4_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "<perp_spot_links::Exchange<perp_spot_links::AuxNoop>>::link_spots [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr31drop_in_place\\$LT\\$err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3d08df0",
+     "0x44e0810"
+    ],
+    "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapINtCs[0-9A-Za-z]+_5rules5UnvalNtNtB8_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB17_9TokenNameEENtNtNtB1X_3ops4drop4Drop4dropCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x52473b0",
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTINtCs[0-9A-Za-z]+_5rules5UnvalNtNtB8_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB18_9TokenNameEEENtNtNtB1Y_3ops4drop4Drop4dropCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x585f2d0",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtBb_6string6StringEINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB1a_9TokenNameEE10dying_nextCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x51e0320",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_3err5L1ErrECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x5630000",
+    "^_RNvMs2_Cs[0-9A-Za-z]+_10base_l1mapINtB5_5L1MapjINtNtCs[0-9A-Za-z]+_4core6option6OptionjEE6insertCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x4dd0660",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCs[0-9A-Za-z]+_4core6option6OptionjEE10dying_nextCs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x51da3a0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_5rules5UnvalINtCs[0-9A-Za-z]+_10base_l1map5L1MapIBH_NtNtCs[0-9A-Za-z]+_5alloc6string6StringEINtNtB4_6option6OptionNtBJ_9TokenNameEEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x562e9b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map13L1MapIntoIterINtCs[0-9A-Za-z]+_5rules5UnvalNtNtCs[0-9A-Za-z]+_5alloc6string6StringEINtNtB4_6option6OptionNtB1r_9TokenNameEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x562e190",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_10base_l1map5L1MapjINtNtB4_6option6OptionjEEECs[0-9A-Za-z]+_15perp_spot_links(\\.llvm\\.\\d+)?$": "0x5626460"
+   }
+  }
+ ]
+}

@@ -28,8 +28,8 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "calltargets.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn('"counted_functions": 192', out.stdout)
-            self.assertIn('"distinct_targets": 651', out.stdout)
+            self.assertIn('"counted_functions": 194', out.stdout)
+            self.assertIn('"distinct_targets": 655', out.stdout)
             self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
 
@@ -63,7 +63,7 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("functions decoded 192, edges 2343, targets 651, got slots 133 (imports bcmp,memcpy,memmove), disagreements 0", out.stdout)
+        self.assertIn("functions decoded 194, edges 2363, targets 655, got slots 134 (imports bcmp,memcpy,memmove), disagreements 0", out.stdout)
         self.assertEqual(out.stdout.count(": detected"), 3)
 
 

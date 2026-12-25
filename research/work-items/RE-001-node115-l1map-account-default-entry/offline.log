@@ -1,0 +1,46 @@
+   Compiling account_entry v0.1.0 ($ROOT/research/work-items/RE-001-node115-l1map-account-default-entry/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/main.rs ($ROOT/work/target_t/debug/deps/account_entry-a79dc1a4c0964633)
+
+running 3 tests
+test tests::layout ... ok
+test tests::a_hit_keeps_the_stored_account ... ok
+test tests::a_miss_copies_the_users_account_or_the_empty_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling account_entry v0.1.0 ($ROOT/research/work-items/RE-001-node115-l1map-account-default-entry/harness)
+    Finished `release` profile [optimized] target(s) in 0.67s
+   Compiling account_entry v0.1.0 ($ROOT/research/work-items/RE-001-node115-l1map-account-default-entry/harness)
+    Finished `release` profile [optimized] target(s) in 0.47s
+two builds in new target folders give the saved bodies.bin and census.json
+0x3f198e0 by-address: 580 bytes, raw-equal 528, outside fields 524/524, 14 operands, exception table none, 524 bit flips rejected
+  +0x05c -> 0x4716be0 callee 150/214 bytes, different
+  +0x062 -> 0x64fda80 data operand, not compared
+  +0x078 -> 0x64fda80 data operand, not compared
+  +0x089 -> 0x3f47190 callee 154/456 bytes, different
+  +0x0d7 -> 0x370b570 callee 538/532 bytes, different
+  +0x193 -> 0x4548610 callee 282/283 bytes, different
+  +0x1e2 -> 0x7c624d data operand, not compared
+  +0x1e9 -> 0x647dc88 data operand, not compared
+  +0x1f4 -> 0x64df770 GOT slot, RELATIVE 0x1680bd0
+  +0x1fb -> 0x64fda80 data operand, not compared
+  +0x214 -> 0x64fda80 data operand, not compared
+  +0x21b -> 0x648c498 data operand, not compared
+  +0x222 -> 0x648c4c0 data operand, not compared
+  +0x238 -> 0x64df9f0 GOT slot, RELATIVE 0x5c87d50
+0x3f19270 by-request: 581 bytes, raw-equal 528, outside fields 525/525, 14 operands, exception table none, 525 bit flips rejected
+  +0x05d -> 0x4716be0 callee 150/214 bytes, different
+  +0x063 -> 0x64fda80 data operand, not compared
+  +0x079 -> 0x64fda80 data operand, not compared
+  +0x08a -> 0x3f47190 callee 154/456 bytes, different
+  +0x0d8 -> 0x370b570 callee 538/532 bytes, different
+  +0x194 -> 0x4548610 callee 282/283 bytes, different
+  +0x1e3 -> 0x7c624d data operand, not compared
+  +0x1ea -> 0x647dc88 data operand, not compared
+  +0x1f5 -> 0x64df770 GOT slot, RELATIVE 0x1680bd0
+  +0x1fc -> 0x64fda80 data operand, not compared
+  +0x215 -> 0x64fda80 data operand, not compared
+  +0x21c -> 0x648c498 data operand, not compared
+  +0x223 -> 0x648c4c0 data operand, not compared
+  +0x239 -> 0x64df9f0 GOT slot, RELATIVE 0x5c87d50

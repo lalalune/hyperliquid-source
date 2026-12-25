@@ -1,0 +1,9 @@
+PASS (REBUILD): rebuilt body and out-of-gas table match the committed ones
+CONTROL types in one codegen unit: 1174 B, non-relocation differences 74, table [17, 19, 18, 20, 21, 17]: rejected
+CONTROL one unit, reason conversion always inlined: 1222 B, non-relocation differences None, table [17, 19, 18, 20, 21, 17]: rejected
+CONTROL result moved out before the match: 1238 B, non-relocation differences None, table [17, 19, 18, 20, 21, 17]: rejected
+CONTROL empty revert data kept: 929 B, non-relocation differences None, table [17, 19, 18, 20, 21, 17]: rejected
+CONTROL nonce overflow kept as a halt: 1190 B, non-relocation differences None, table []: rejected
+CONTROL highest limit reported: 1174 B, non-relocation differences 486, table [17, 19, 18, 20, 21, 17]: rejected
+CONTROL memory causes exchanged: 1174 B, non-relocation differences 0, table [17, 18, 19, 20, 21, 17]: rejected
+PASS: 0x2a05ac0 1174 B, 1086 raw-equal, 22 relocations, 12 LSDA rows, unwind equal, 0 other differences, controls=5/5 rejected

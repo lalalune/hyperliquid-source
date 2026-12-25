@@ -1,0 +1,40 @@
+{
+ "builds": {
+  "u3_r0_g0_v1": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "profile.release.package.race.codegen-units=3",
+    "--features",
+    "race/r0 race/g0 race/v1"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Poll of the consensus RPC race, SelectOk over boxed requests, at 0x5862980",
+  "issues": "#3926 #11389",
+  "notes": "The function polls the race between the boxed consensus RPC requests: `futures_util::future::SelectOk<Pin<Box<F>>>`, source line select_ok.rs:59:37.\n\nObserved in the node code\n\n* The set is a `Vec` of 8-byte boxes. Each one is polled through 0x59f73d0, which gets the result slot, the address of the box and the context. Tag 0x2f of the result is Pending, 0x2e is success, and every lower value is an error.\n* A finished request is removed from the vector (memmove, length minus one; the bounds check panics in `Vec::remove`) and dropped by 0x594bfe0, which releases a block of 0x2a00 bytes with its state byte at +0x29f8.\n* Success returns the 24-byte value at +8 together with the remaining vector, which is replaced by an empty one. In a landing pad this value is dropped by 0x59572b0 as a `Vec` of 0x1b0-byte rows.\n* An error is returned only when no request is left. Otherwise it is dropped in place: tag 0x10 owns two strings, tags 0x13 and 0x20 own one. That is the enum of 46 variants whose separate drop glue is 0x59539d0.\n\nInferred: the names `Request`, `Committed` and `QcError` with its variants. The request future is a stand-in. Only its size, its state byte and the presence of a large poll and a large destructor are modelled, not its behaviour.\n\nBuild devices (no claim about the node's source)\n\n* Crate `race` has 3 codegen units, `types` is a separate crate, and the allocator is declared in the driver crate.\n* `weight.rs` is filler. Destructors of 96 `Vec` element types give weight to the unit of `alloc::raw_vec`. One shared inline filler joins the units of `alloc::vec` and `select_ok`. With this split the destructor of `RawVec<u8>` is outside the unit of the poll, so the error glue is inlined only during ThinLTO, and the result stays in one stack slot as in the node.\n* `select_ok`, the owning iterator and a check that returns the error are extra users of the destructors.\n* The stand-in destructors can unwind (`panic!`), which gives the `panic_in_cleanup` pad."
+ },
+ "bindings": {
+  "^_ZN72_\\$LT\\$core\\.\\.pin\\.\\.Pin\\$LT\\$P\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.future\\.\\.future\\.\\.Future\\$GT\\$4poll17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59f73d0",
+  "^memmove(\\.llvm\\.\\d+)?$": "memmove",
+  "^_ZN4core3ptr90drop_in_place\\$LT\\$core\\.\\.pin\\.\\.Pin\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$race\\.\\.request\\.\\.Request\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x594bfe0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNvMs_NtCs[0-9A-Za-z]+_5alloc3vecINtB6_3VecppE6remove13assert_failed(\\.llvm\\.\\d+)?$": "0x141e31e",
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$types\\.\\.QcError\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59539d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr60drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$types\\.\\.Committed\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59572b0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x5862980",
+   "build": "u3_r0_g0_v1",
+   "symbol": "^_ZN101_\\$LT\\$futures_util\\.\\.future\\.\\.select_ok\\.\\.SelectOk\\$LT\\$Fut\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.future\\.\\.future\\.\\.Future\\$GT\\$4poll17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "futures-util SelectOk::poll over the boxed consensus RPC requests (0x5862980)",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

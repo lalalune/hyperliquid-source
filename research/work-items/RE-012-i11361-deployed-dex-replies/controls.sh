@@ -23,7 +23,7 @@ PY
 status=0
 D=src/hl-node/src/http_server/deployed_dexs.rs R=src/hl-node/src/http_server/refused_writers.rs S=src/hl-node/src/http_server.rs
 fault $D 'wire_amount(limits.oi_sz_cap_per_perp as f64)' 'wire_amount(usd(limits.oi_sz_cap_per_perp))' "a divided size cap"
-fault $D 'let by_name: BTreeMap<_, _>' 'let by_name: Vec<_>' "caps in the order of the assets"
+fault $D 'by_coin(slot, caps).into_iter().collect()' 'caps.flat_map(|cap| by_coin(slot, std::iter::once(cap))).collect()' "caps in the order of the assets"
 fault $D '.filter(|_| same_dex)' '.filter(|_| same_dex || true)' "the name of an asset of another DEX"
 fault $D 'std::iter::once(None).chain(created.map(row))' 'created.map(row)' "no row for Main"
 fault $R 'let dexs = deployed_dexs::names(deployment);' 'let dexs = Vec::new();' "a created DEX refused as unknown"

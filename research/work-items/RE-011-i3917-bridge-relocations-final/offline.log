@@ -1,0 +1,155 @@
+$ python3 research/work-items/RE-011-i3917-bridge-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 235,
+ "bytes": 346332,
+ "raw_equal_windows": 232,
+ "raw_equal_bytes": 346222,
+ "fields": 5350,
+ "placed": 5296,
+ "predicted_independently": 241,
+ "read_from_115": 5055,
+ "left_open": {
+  "contradicted": 54
+ },
+ "by_rule": {
+  "got-import": 11,
+  "got-peer-symbol": 21,
+  "got-window-symbol": 89,
+  "jump-table": 48,
+  "plt": 20,
+  "read": 5055,
+  "unique-constant": 51,
+  "window-symbol": 1
+ },
+ "read_fields_also_checked_by": {
+  "body": 11,
+  "constant": 378,
+  "constant of another release": 8,
+  "nothing else": 4524,
+  "peer": 102,
+  "table": 32
+ },
+ "by_type": {
+  "GOTPCREL": 836,
+  "PC32": 1715,
+  "PLT32": 2745
+ },
+ "by_destination": {
+  ".data": 31,
+  ".data.rel.ro": 703,
+  ".rodata": 731,
+  "function": 2801,
+  "got function": 799,
+  "got import": 37,
+  "jump table": 80,
+  "plt": 114
+ },
+ "fields_with_addend_other_than_-4": 39
+}
+open node115-dcopy-2771420 0x2771420+87: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+100: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+201: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+222: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+238: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+373: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+445: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+529: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+565: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+584: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+591: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+602: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+629: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+668: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+684: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+690: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+697: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-2771420 0x2771420+703: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+87: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+100: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+201: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+222: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+238: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+373: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+445: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+529: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+565: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+584: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+591: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+602: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+629: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+668: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+684: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+690: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+697: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-36cbdb0 0x36cbdb0+703: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+87: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+100: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+201: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+222: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+238: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+373: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+445: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+529: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+565: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+584: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+591: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+602: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+629: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+668: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+684: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+690: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+697: contradicted: wrong source instance (contradicted.json has the reason)
+open node115-dcopy-593f610 0x593f610+703: contradicted: wrong source instance (contradicted.json has the reason)
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 235,
+ "flipped code byte refused": 235,
+ "moved destination refused (jump table)": 23,
+ "moved destination refused (predicted)": 128,
+ "moved destination refused (function)": 49,
+ "refuted window left unfilled": 82,
+ "moved destination refused (plt)": 41,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved destination refused (.rodata)": 25,
+ "moved jump table NOT noticed": 2,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 30,
+ "moved witness refused": 27
+}
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-relocations-final/rebuild.py --copies
+0x2771420+222 reads 'weiqueueuser_to_total_wi', the source window 0x44d3d10 reads 'usdstruct VoteAbciDigest'
+0x36cbdb0+222 reads 'weiqueueuser_to_total_wi', the source window 0x44d3d10 reads 'usdstruct VoteAbciDigest'
+0x593f610+222 reads 'weifield index 0 <= i < ', the source window 0x44d3d10 reads 'usdstruct VoteAbciDigest'
+{
+ "copied rows": 46,
+ "another text": 3,
+ "same texts, another callee body": 27,
+ "same texts, same callee bodies": 16
+}
+exit 0
+
+$ python3 research/work-items/RE-001-node115-relocation-engine/engine.py --audit bridge
+{
+ "component": "bridge",
+ "windows": 370,
+ "with relocation rows": 243,
+ "extent is not one unwind entry": 0,
+ "destinations: .data in a data window": 7,
+ "destinations: .data.rel.ro in a data window": 163,
+ "destinations: .rodata in a data window": 439,
+ "destinations: function start without a window": 1,
+ "destinations: named import": 3,
+ "destinations: registered window": 1012,
+ "fields leaving the window": 6533,
+ "fields: .data in a data window": 37,
+ "fields: .data.rel.ro in a data window": 789,
+ "fields: .rodata in a data window": 1151,
+ "fields: function start without a window": 3,
+ "fields: named import": 257,
+ "fields: registered window": 4296
+}
+exit 0

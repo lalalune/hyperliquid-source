@@ -110,7 +110,7 @@ pub fn reward_rate_per_step(
 }
 
 /// Bucketed periodic timer state matching `CStaking` offsets `+0x2a8..+0x2d8` (`0x3c3f780`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct StakingPeriodicBuckets {
     /// `[self + 0x2b8]`: stage-reward period in ms.
     pub stage_period_ms: u64,

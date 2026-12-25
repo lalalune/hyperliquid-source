@@ -1,0 +1,25 @@
+{
+ "builds": {
+  "entry": {
+   "codegen_units": 16,
+   "driver": "account_entry"
+  }
+ },
+ "windows": [
+  {
+   "role": "by-address",
+   "start": "0x3f198e0",
+   "build": "entry",
+   "symbol": "14or_insert_with.*by_address",
+   "label": "L1Map entry of a user account, copied from the user table or the lazy default on a miss"
+  },
+  {
+   "role": "by-request",
+   "start": "0x3f19270",
+   "build": "entry",
+   "symbol": "14or_insert_with.*by_request",
+   "label": "L1Map entry of a user account, second copy with the address at request +0x38"
+  }
+ ],
+ "title": "L1Map account entries with a copied default"
+}

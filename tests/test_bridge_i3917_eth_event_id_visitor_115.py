@@ -7,6 +7,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-eth-event-id-visitor"
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class EthEventIdVisitor(unittest.TestCase):
@@ -27,8 +29,11 @@ class EthEventIdVisitor(unittest.TestCase):
                     sys.modules[name] = old
         listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
         self.assertEqual(len(rows), 3)
+        # A later packet may have filled the fields; the row it replaced must be the one of this packet.
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
         for row in rows:
-            self.assertEqual(listed[row["id"]], row)
+            held = chain.pinned(listed[row["id"]], lambda w: w["source"]["path"] == row["source"]["path"])
+            self.assertEqual({key: held.get(key) for key in row}, row)
 
 
 if __name__ == "__main__":

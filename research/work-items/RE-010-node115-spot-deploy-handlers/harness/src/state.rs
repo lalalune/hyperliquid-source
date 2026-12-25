@@ -6,7 +6,7 @@ use std::hint::black_box;
 #[repr(C)] pub struct SpotMeta { pub universe: Vec<SpotInfo>, pub tokens: Vec<TokenInfo> }
 pub type Users = indexmap::IndexMap<User, UserRow>;
 #[repr(C)]
-pub struct State<const P: usize> { _p0: [u64; 16], pub ledger: SpotLedger, pub spot_meta: SpotMeta, _p1: [u8; 0x7b8 - 0xc0], pub policy: Policy, pub allow_portfolio: u8, _p2: [u8; P], pub users: Users, _p3: [u8; 0xb9a - 0x968 - std::mem::size_of::<Users>()], pub mode: Mode, _p4: [u8; 0x37d9 - 0xb9b], pub evm_open: bool, _p5: [u8; 0x42ac - 0x37da], pub halted: bool }
+pub struct State<const P: usize> { _p0: [u64; 16], pub ledger: SpotLedger, pub spot_meta: SpotMeta, _p1: [u8; 0x7b8 - 0xc0], pub policy: Policy, pub allow_portfolio: bool, _p2: [u8; P], pub users: Users, _p3: [u8; 0xb9a - 0x968 - std::mem::size_of::<Users>()], pub mode: Mode, _p4: [u8; 0x37d9 - 0xb9b], pub evm_open: bool, _p5: [u8; 0x42ac - 0x37da], pub halted: bool }
 pub type ShortState = State<{ 0x968 - 0x7ba }>;
 pub type LongState = State<{ 0x14d8 - 0x7ba }>;
 const _: [(); 0x968] = [(); std::mem::offset_of!(ShortState, users)];
@@ -25,10 +25,11 @@ impl Clone for Annotation { #[inline(never)] fn clone(&self) -> Self { Annotatio
 #[repr(C)] pub struct UserGenesis { pub users: Vec<(User, u64)>, pub existing: Vec<(usize, u64)>, pub blacklist: Option<Vec<(User, bool)>>, pub token: usize }
 #[repr(C)] pub struct Genesis { pub max_supply: String, pub token: usize, pub no_hyperliquidity: bool }
 #[repr(C)] pub struct Hyperliquidity { pub seeded: Option<usize>, pub start_px: String, pub order_sz: String, pub spot: usize, pub n_orders: usize }
-#[repr(C)] pub struct Contract { pub token: usize, pub address: User, pub flag: bool }
+#[repr(C)] pub struct EvmContract { pub token: usize, pub address: User, pub evm_extra_wei_decimals: i8 }
+#[repr(C)] pub struct Freeze { pub token: usize, pub address: User, pub flag: bool }
 #[repr(C)] pub struct Named { pub name: String, pub token: usize }
 #[repr(C)] pub struct Annotated { pub annotation: Annotation, pub token: usize }
-pub enum Action { A0(Spec), A1(Register), A2(UserGenesis), A3(Genesis), A4([usize; 2]), A5(Hyperliquidity), A6(Contract), A7(Named), A8(Annotated), A9(Named), A10(String), A11(usize), A12(Contract), A13(usize), A14(usize), A15(usize) }
+pub enum Action { A0(Spec), A1(Register), A2(UserGenesis), A3(Genesis), A4([usize; 2]), A5(Hyperliquidity), A6(EvmContract), A7(Named), A8(Annotated), A9(Named), A10(String), A11(usize), A12(Freeze), A13(usize), A14(usize), A15(usize) }
 const _: [(); 0x68] = [(); std::mem::size_of::<Action>()];
 /// Setting that decides for an account of kind K4; only the comparison with one of at least three values is observed.
 #[derive(Clone, Copy, PartialEq, Eq)] #[repr(u8)] pub enum Policy { P0, P1, P2 }
@@ -44,7 +45,7 @@ out! {
     genesis(mode: Mode, token: u64, max_supply: &str, no: bool) -> () = ();
     register_spot(user: &User, tokens: &[usize; 2]) -> usize = black_box(1);
     register_hyperliquidity(user: &User, spot: usize, start_px: &String, order_sz: &String, n_orders: usize, seeded: usize) -> () = ();
-    register_contract(token: usize, address: &User, flag: bool) -> () = ();
+    register_contract(token: usize, address: &User, evm_extra_wei_decimals: i8) -> () = ();
     set_full_name(token: usize, name: String) -> () = ();
     set_annotation(token: usize, annotation: Annotation) -> () = ();
     set_fee_share(token: usize, share: u64) -> () = ();
@@ -53,10 +54,12 @@ out! {
     freeze_user(token: usize, address: &User, flag: bool) -> () = ();
     revoke_freeze(token: usize) -> () = ();
     enable_quote(user: &User, token: usize, flag: bool) -> () = ();
-    enable_aligned(token: usize) -> () = ();
+    disable_quote(token: usize) -> () = ();
 }
 #[inline(never)] pub fn spec_guard(spec: Spec) -> R<Spec> { if spec.name.len() > 6 { return Err(L1Error::Text(spec.name)); } Ok(spec) }
 #[inline(never)] pub fn user_row<'a>(users: &'a Users, user: &User) -> Option<&'a UserRow> { users.get(user) }
+/// The row of an account or the shared empty row; one of the three copies of the handler calls it, the others contain it.
+#[cfg_attr(feature = "lookup-call", inline(never))]
 pub fn user_state<'a, const P: usize>(state: &'a State<P>, user: &User) -> &'a UserRow { user_row(&state.users, user).unwrap_or(&EMPTY) }
 pub fn is_last(mode: &Mode) -> bool { *mode == Mode::D }
 pub fn wire(n: usize) -> R<usize> { if n < usize::MAX / 20 { Ok(n) } else { Err(L1Error::OutOfRange(n)) } }

@@ -34,17 +34,23 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 831 | 601,774 | 828 (195 raw-equal) |
-| B own-location | 29 | 182,649 | 0 |
+| A registered | 837 | 617,801 | 834 (195 raw-equal), 610,104 B |
+| B own-location | 24 | 167,808 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 6 | 33,589 | 0 |
-| C private callee | 8 | 13,375 | 0 |
+| C private callee | 7 | 12,604 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **889** | **1,059,897** | **828** |
+| **Counted** | **889** | **1,060,312** | **834** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
 
-`total_function_windows` for node-runtime is 889, rerun on main f64066e846 (2026-12-25; 866 before: 31 rows join, 8 leave).
+`total_function_windows` for node-runtime is 889: 195 raw-equal, 639 equal only outside relocation
+fields, 0 differing and 55 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 889. New counted rows: `0x4fbcb40`, `0x4fbe360`, `0x5b8daf0`. No longer counted: `0x4fc6ad0`, `0x4fc92c0`, `0x57e77f0`,
+because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
+Registered since the last run, already counted or listed before: `0x51cf360`, `0x5a5d5a0`, `0x5a69e60`, `0x5a81650`, `0x5a897e0`.
+
+The earlier runs, newest first. The previous count was 889, rerun on main f64066e846 (2026-12-25; 866 before: 31 rows join, 8 leave).
 828 are compared (594,077 B): 195 raw-equal and 633 equal outside relocation fields. 61 functions (465,820 B) are not
 compared. Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): the drop-glue
 copies `0x2abfc90` and `0x2ca3ab0` leave, because the hourly copy job had dropped their recorded rust-core tag.

@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "Halt of one perpetual market (0x2bee760)",
+  "issues": "#3920, #3929",
+  "notes": "## What the function does\n\n`0x2bee760` (1,390 bytes) takes the state (short layout, clearinghouses at `+0x7c0`) and a perpetual asset number, and returns nothing. It is the third copy of the function that RE-006-node115-orderbook-perp-halt-match compares at `0x54ca190` and `0x54c9c70`. Callers: `0x28cd7a0`, `0x2913750` and the time gate `0x2bf2c70`.\n\n1. The clearinghouse row of DEX `asset / 10000` (stride `0x510`) is looked up; a missing one is error tag `0x156` and a panic (`clearinghouses.rs:17:33`). If the ordered set at `+0x4c8` holds the asset already, the build mode (`0x64f01c0`) is read and the function returns.\n2. The asset goes into the set. Here the search of the set is inlined and only `VacantEntry::insert_entry` (`0x26dbd40`) is called; the two known copies call the whole insertion.\n3. The book row of the DEX (stride `0x200`, state `+0x3ac0`, `perp_dex.rs:34:33`) and book `asset % 10000` (stride `0x120`, `books.rs:19:47`) are looked up. `0x23e8000` gets the book and `0x2d31e50` the object at `+0x188` of the row; both write into one list of 0x2b8-byte records, which goes to `0x2419810` with the DEX number.\n4. The clearinghouse row is looked up again. `0x4473440` returns a list of 0x278-byte records for the asset. The transaction hash comes from `0x421dc00` (chain byte `+0xb9a`, height `+0x28`, action counter `+0`, sub-index 0), or 32 zero bytes without a counter. `0x276d4d0` gets row, list, hash with tag 1, a null pointer, the constant `0x30003` and a new record list, which goes to `0x2419810` too.\n5. The build mode is read again (its value is not used).\n\nThat the set means \"halted\" and that step 4 settles positions is inferred from the order of the calls.\n\n## What the code shows about the source (inference)\n\n* The error of the book-row lookup is dropped with another copy of the drop function (`0x42320d0`) than the errors of the clearinghouse lookups (`0x44e0810`). The harness gets this by having the book-row lookup in another crate (`harness/rows`).\n* The chain byte is an argument of the hash helper and is read before the counter is tested. Read inside the test, the code is the same but the exception table is not (seen before in RE-010-node115-exchange-end-block-action).\n* Dropping a 0x278-byte record cannot unwind: the list's drop loop has no cleanup path, unlike in `0x54ca190`.\n\n## Harness and build devices\n\n* Callees, records and the state are stand-ins with the observed offsets, sizes and signatures; their bodies are not modelled. The two GOT calls go to exported functions of `harness/base`.\n* `discard`, `discard_one` and `rows::discard` are extra users of drop functions. `Weight for VacantEntry<Mark, Mark>` (4,096 `black_box` statements) keeps the unit of `btree::map::entry` apart, so that `insert_entry` stays a call while the drop functions share the unit of the function. 4 units; at 3, 5, 6 and 7 units the code differs. These are build devices, not claims about the node.\n* The static `BUILD_MODE` is private, so its six references are relative to its section: four of them are at `+0x18` (the state word of the `LazyLock`, node `0x64f01d8`), two at `+0` (node `0x64f01c0`). Both belong to one object in the build and in the node.\n"
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_4rows5L1ErrECs[0-9A-Za-z]+_19node115_halt_market(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryjNtNtB9_7set_val9SetValZSTE12insert_entryCs[0-9A-Za-z]+_19node115_halt_market(\\.llvm\\.\\d+)?$": "0x26dbd40",
+  "^_ZN4core3ptr32drop_in_place\\$LT\\$rows\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x42320d0",
+  "^_RNvNtCs[0-9A-Za-z]+_19node115_halt_market6callee11cancel_book(\\.llvm\\.\\d+)?$": "0x23e8000",
+  "^_RNvNtCs[0-9A-Za-z]+_19node115_halt_market6callee15cancel_triggers(\\.llvm\\.\\d+)?$": "0x2d31e50",
+  "^_RNvNtCs[0-9A-Za-z]+_19node115_halt_market6callee5flush(\\.llvm\\.\\d+)?$": "0x2419810",
+  "^ob_dex_positions_m(\\.llvm\\.\\d+)?$": "0x4473440",
+  "^_RNvNtCs[0-9A-Za-z]+_19node115_halt_market6callee7tx_hash(\\.llvm\\.\\d+)?$": "0x421dc00",
+  "^_RNvNtCs[0-9A-Za-z]+_19node115_halt_market6callee6settle(\\.llvm\\.\\d+)?$": "0x276d4d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_19node115_halt_market8PositionEBI_(\\.llvm\\.\\d+)?$": "0x23007c0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_19node115_halt_market8PositionEEB1f_(\\.llvm\\.\\d+)?$": "0x2c87910",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_4rows5EventEECs[0-9A-Za-z]+_19node115_halt_market(\\.llvm\\.\\d+)?$": "0x2c86c40"
+ },
+ "cases": [
+  {
+   "address": "0x2bee760",
+   "build": "main-u4",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_19node115_halt_market11halt_market(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "node115_halt_market::halt_market [probe names]",
+   "bindings": {
+    "^\\.data\\._RNvCsgYby3j4jZOQ_19node115_halt_market10BUILD_MODE(\\.llvm\\.\\d+)?$": [
+     "0x64f01c0",
+     "0x64f01d8"
+    ]
+   }
+  }
+ ]
+}

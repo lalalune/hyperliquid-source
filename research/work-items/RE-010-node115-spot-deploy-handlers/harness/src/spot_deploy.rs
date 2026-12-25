@@ -8,7 +8,7 @@ fn bounded<T: Length>(text: &T, limit: usize) -> R<&T> { if text.length() > limi
 /// Whether accounts of the signer's kind may deploy at present.
 fn kind_is_open<const P: usize>(state: &State<P>, user: &User) -> bool {
     let row = user_state(state, user);
-    if row.kind != Kind::K4 { state.allow_portfolio != 0 || matches!(row.kind, Kind::K0 | Kind::K1 | Kind::K2) } else { state.policy == Policy::P1 }
+    (row.kind == Kind::K4 && state.policy == Policy::P1) || (row.kind != Kind::K4 && (state.allow_portfolio || matches!(row.kind, Kind::K0 | Kind::K1 | Kind::K2)))
 }
 fn check_signer<const P: usize, T>(state: &mut State<P>, user: &User, action: &Action, _t: T) -> R<()> {
     fat!(T);
@@ -44,8 +44,8 @@ pub fn spot_deploy<const P: usize>(action: &Action, user: &User, state: &mut Sta
             register_hyperliquidity(state, user, spot, start_px, order_sz, n_orders, seeded)?;
             fee_sweep(state, 1);
             Ok(Reply::Done) }
-        Action::A6(Contract { token, address, flag }) => { let token = *token; let flag = *flag; evm_ready(state, mode, 0u8)?;
-            register_contract(state, state.spot_meta.check_token(token)?, address, flag)?;
+        Action::A6(EvmContract { token, address, evm_extra_wei_decimals }) => { let token = *token; let decimals = *evm_extra_wei_decimals; evm_ready(state, mode, 0u8)?;
+            register_contract(state, state.spot_meta.check_token(token)?, address, decimals)?;
             Ok(Reply::Done) }
         Action::A7(Named { name, token }) => { let token = *token; set_full_name(state, state.spot_meta.check_token(token)?, bounded(name, 100)?.clone())?;
             Ok(Reply::Done) }
@@ -59,13 +59,13 @@ pub fn spot_deploy<const P: usize>(action: &Action, user: &User, state: &mut Sta
             Ok(Reply::Done) }
         Action::A11(token) => { let token = *token; enable_freeze(state, token)?;
             Ok(Reply::Done) }
-        Action::A12(Contract { token, address, flag }) => { let token = *token; let flag = *flag; freeze_user(state, state.spot_meta.check_token(token)?, address, flag)?;
+        Action::A12(Freeze { token, address, flag }) => { let token = *token; let flag = *flag; freeze_user(state, state.spot_meta.check_token(token)?, address, flag)?;
             Ok(Reply::Done) }
         Action::A13(token) => { let token = *token; revoke_freeze(state, state.spot_meta.check_token(token)?)?;
             Ok(Reply::Done) }
         Action::A14(token) => { let token = *token; enable_quote(state, user, state.spot_meta.check_token(token)?, false)?;
             Ok(Reply::Done) }
-        Action::A15(token) => { let token = *token; enable_aligned(state, state.spot_meta.check_token(token)?)?;
+        Action::A15(token) => { let token = *token; disable_quote(state, state.spot_meta.check_token(token)?)?;
             Ok(Reply::Done) }
     }
 }

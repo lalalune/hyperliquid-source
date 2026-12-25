@@ -12,18 +12,36 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 
 | Pillar | Result |
 | --- | --- |
-| Functions | 245, 149,916 bytes; each is one complete FDE |
-| Code | 85 registered bodies equal #115 in every byte; 102 more are equal once placed (raw-equal waves 1 to 8); **58 open** |
-| Unwind | 238 records called equal by an unwind packet, digest recomputed here from #115; **7 without such a row** |
+| Functions | 246, 149,919 bytes; each is one complete FDE |
+| Code | 241 registered bodies equal #115 in every byte; 0x4773ef0 and 0x50df4c0 are equal once placed (raw-equal waves 9 and 7); **3 open** |
+| Unwind | 246 of 246 records called equal by an unwind packet, digest recomputed here from #115 |
 | Direct branches out | 940, each to an FDE start or the PLT |
-| Data references | 915, of which 877 are inside a registered data window; **33 addresses have none** |
+| Data references | 915, of which 908 are inside a registered data window; **2 addresses have none** |
 
 ## What stays open
 
-- **Code.** The 58 rows with `open` match only with their relocation fields masked.
-- **Unwind.** 0x2d4e520, 0x476f4a0, 0x476f710, 0x476f920 and 0x476fb90 have no equal record. 0x477dea0 and 0x4784130 are
-  called equal in the README of their own packets, but in no table, so they are not counted.
-- **Data.** [unregistered.txt](unregistered.txt) lists the 33 addresses. No harness built so far gives them.
+- **Code.** 0x1505980 and 0x17409d0 are registered with the closure of a reader, which is the wrong source. The `savep`
+  closure of [wave 9](../RE-006-node115-transport-4of4-dec24-raw-equal-wave9/README.md) is the right one: in both windows each of the
+  12 fields reaches the address that it reaches in 0x4773ef0, or a function with the same code. Which copy of the four
+  library functions is meant can only be read from #115, so they are not placed here. 0x4784130 has one
+  field whose value its registered source does not give, the caller Location at +528. The source in
+  [rate-buckets-call-once](../RE-006-node115-transport-4of4-dec24-rate-buckets-call-once/README.md) gives it.
+- **For the shard owners.** All five windows that are not `raw` have a source now: wave 9 for 0x4773ef0, 0x1505980 and
+  0x17409d0, wave 7 for 0x50df4c0, rate-buckets-call-once for 0x4784130. With these the engine of transport-relocations-final
+  should have no refuted or contradicted field left to skip; it has not been run on them.
+- **How the code is equal.** Of the 241 bodies most were filled by
+  [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md), which read 1,633 fields from #115 and
+  predicted 93. "Equal in every byte" is therefore not the same as "placed without reading" here. The raw-equal waves of
+  this series are the blind part.
+- **Owners.** 0x1505980 and 0x17409d0 are called only by foundation windows, 0x50df4c0 only by state writers of other
+  components. They are transport as copies of a transport function. If they moved, the 246 would become smaller.
+- **Data.** [unregistered.txt](unregistered.txt) lists the 2 addresses, 0x64377f0 and 0x64c6ef8. No harness built so far gives them.
+- **Denominator.** This ledger lists the 246 functions registered to transport without a library tag. The
+  [list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) replaced the older count of 245 in
+  `research/progress.json` and has 248. The difference is two rows whose registry owner or tag it proposes to correct:
+  0x2b698f0 (raw-equal, tagged `vendored-crates`) and 0x480c6f0 (foundation, equal outside relocation fields). Its third
+  addition, 0x4783530, is registered now
+  ([rate-exempt-closure](../RE-006-node115-transport-4of4-dec24-rate-exempt-closure/README.md)).
 - The ledger checks where a direct branch goes, not that the function there is the right one. Indirect calls are not
   followed.
 

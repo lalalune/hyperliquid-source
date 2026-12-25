@@ -33,10 +33,31 @@ operand allow it, and how much of it can be known without reading the field?
    record with the reason. If a prediction is refuted, the source is another instance of the function: then no field of that
    window is filled and `--apply` leaves its registry row alone. `contradicted.json` in a packet (`{window id: {offset: reason}}`)
    keeps single fields open whose compiled value another packet has already shown to differ from #115.
+   `skipped.json` (`{window id: reason}`) leaves out whole windows, such as a copy whose source has another text; `packet.json` lists them.
 
 Each field record is `[offset, type, addend, operand address, final destination, class, basis, check]`. `basis` is the
 prediction rule or `read`. For read fields `check` names weaker support: `constant`, `body` (one of several copies of the
 named function), `peer` (up to three other windows with the same body all reach the same address) or `table`.
+
+Rows that reuse a compiled body often drop its symbol names. The engine takes them from the other windows with that body, with one
+exception, added after the first use: two instances of a generic function can have equal bytes and call different instances, so a row
+whose evidence names its own compiled function takes generic names only from windows with the same function. Before that, ten of the
+twenty `eip712drv::digest` wrappers of action-wire (`RE-005-i3912-eip712-digest-wrappers`) were refuted by the `encode_eip712` instance
+that a different wrapper, 0x46e2460, calls. The rule changes no name of the transport packet, whose four refuted windows stay refuted.
+`--select` also passes over rows that already equal #115 in full.
+
+A generic function is compiled once per codegen unit, and two units can give it different code. The first version knew only the
+windows with exactly the recorded symbol, so it refuted the call at 0x4704a00+172 (fees): the evidence names `next_element_seed` for
+(User, FeeUserState), which was registered at 0x1de5450 (1,117 bytes), and #115 calls 0x3f79910 (1,104 bytes). That window is
+the same function from a build with another serde_json version; only the crate hash in its symbol differs
+(`RE-004-fees-user-json`, which also names this call). Witnesses now list such windows as `instances`. They take part in the prediction, so
+a name whose instances differ predicts no address; a field that reaches one of them is `read` with the check `instance`.
+Packets selected before this keep their witnesses and results. The same holds for a derived `core` trait method of a plain type, where
+the source path names the function whatever its hash: `<Action as Clone>::clone` of action-wire is 0x3d17fc0 (5,039 bytes) and, as a
+ThinLTO copy with other code, 0x51f5970 (4,942 bytes), which 0x51f9680+219 calls.
+Selected windows count as such further instances too, though never as the only witness. An `instances.json` in the packet
+(`{symbol: [[start, file, pointer, pointer to the naming text, text]]}`) adds windows whose evidence names the function elsewhere;
+`--check` reads the text again.
 
 ## Limits
 

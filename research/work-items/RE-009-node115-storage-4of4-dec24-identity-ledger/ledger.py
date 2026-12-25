@@ -23,7 +23,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 import unwind_compare_115 as uc  # noqa: E402
-from unwind_registry import frame_digest  # noqa: E402
+from unwind_registry import COMPONENT_TSV_LEDGERS, frame_digest  # noqa: E402
 
 ITEMS = ROOT / 'research/work-items'
 SECTIONS = ('.rodata', '.data.rel.ro')
@@ -67,9 +67,10 @@ def placed(packets):
 
 def verdicts(starts):
     """start -> {(digest, packet)} of the rows with the result equal in the tables of the unwind packets."""
+    listed = {Path(row[0]).parent.name for row in COMPONENT_TSV_LEDGERS}
     out = collections.defaultdict(set)
     for folder in ITEMS.iterdir():
-        if 'unwind' not in folder.name and 'build-variants' not in folder.name:
+        if 'unwind' not in folder.name and 'build-variants' not in folder.name and folder.name not in listed:
             continue
         for path in folder.rglob('*.tsv'):
             head, *lines = path.read_text(errors='replace').splitlines() or ['']

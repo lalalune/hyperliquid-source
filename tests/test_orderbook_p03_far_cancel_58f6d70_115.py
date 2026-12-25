@@ -35,7 +35,10 @@ class FarCancel115(unittest.TestCase):
             self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0x198", "0x188"))
             masked = rec["instruction_alignment"]["registers_masked"]
             self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (347, 300))
+            # The active row is the equal one of RE-006-node115-book-far-cancel; it keeps the row of this packet.
             w = windows[IDS[rec["start"]]]
+            self.assertEqual(w["evidence"], "research/work-items/RE-006-node115-book-far-cancel/records.json")
+            w = w["prior_candidate"]
             self.assertEqual((w["start"], w["end"], w["comparison_mode"], w["component"]),
                              (rec["start"], rec["end"], "extent-mismatch", "orderbook"))
             self.assertEqual((w["source"]["length"], w["source"]["body_sha256"]),

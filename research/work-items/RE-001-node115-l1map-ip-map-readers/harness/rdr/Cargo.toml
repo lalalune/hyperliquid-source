@@ -1,0 +1,12 @@
+[package]
+name = "rdr"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+family_b = { path = "../../../RE-005-i3912-l1map-rmp-visitors-2/harness/l", features = ["rmp"] }
+state_map_b = { path = "../../../RE-001-node115-foundation-l1-map-serde-visitors/harness/m2" }
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }

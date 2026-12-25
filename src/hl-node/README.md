@@ -135,9 +135,13 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
 ```
 
 Remove `--dry-run` for one shuffled pass over the configured roots.
-The [inferred retry path](../../research/work-items/RE-012-peer-ingress/retry.md)
-waits five seconds between attempts. A refused greeting, interrupted page
-transfer or mismatched state digest can move to the next root. Each
+The [inferred greeting loop](../../research/work-items/RE-012-peer-ingress/redial.md)
+shares a 60-second deadline across attempts at the same root. A failed
+connect, write, read or bincode decode waits two seconds before redialing.
+Decoded refusals, size limits and compression errors end that loop.
+The [inferred root rotation](../../research/work-items/RE-012-peer-ingress/retry.md)
+waits five seconds before trying another root. An interrupted page
+transfer or mismatched state digest can also move to the next root. Each
 attempt starts a fresh transfer and repeats admission. A local bind or
 storage error stops startup. Testnet has built-in roots. Mainnet
 requires an override. On a host with reachable
@@ -156,13 +160,51 @@ After signature, linked digest, chain, height and complete paired-root
 checks, the node publishes `new-checkpoint/verified/` with `state.rmp`,
 `lt_hashes.json`, the EVM database, `greeting_hash.bin` and `receipt.json`.
 Only that final directory denotes success. A crash can leave an unpublished
-`.incoming` tree. The CLI accepts canonical named snapshots and uses
-256 MiB limits for the greeting and charged EVM rows separately. Real
-snapshots may exceed these limits. The command stops before execution.
+`.incoming` tree. The CLI accepts canonical named snapshots and stops
+before execution.
+
+The [inferred state reader](../../research/work-items/RE-012-peer-ingress/state-wire.md)
+defaults to 256 MiB per greeting. Use `--gossip-state-bytes N` with
+`--bootstrap-gossip` to select 1 through 4,000,000,000 bytes. This bounds
+the wire body, decompressed payload and decoder separately. Allow memory
+for multiple copies and the parsed state. The header gets 40 seconds
+and each 4,000,000-byte body chunk gets 20 seconds, within the same
+60-second root deadline. When reopening a larger signed directory with
+`--verify-gossip`, supply enough bytes again for the saved proof and
+state together. The receipt cannot increase the limit.
+
+EVM rows stream to disk with a separate 256 MiB default budget per
+snapshot. With `--bootstrap-gossip`, the [inferred EVM budget](../../research/work-items/RE-012-peer-ingress/evm-budget.md)
+option `--bootstrap-evm-bytes N` accepts 1 through 99,999,999,999 bytes.
+Each row costs 32 bytes plus its key and value lengths. Allow additional
+disk space for RocksDB and compaction. The 4,000,000-byte frame limit and
+600-second transfer deadline still apply. Reopening an existing directory
+checks the stored rows up to the #115 ceiling without reading a budget
+from the receipt.
+
 Adding `--gossip-release active` or a numeric pin as above checks the
 state version before receiving EVM pages and publishes the signed
 `node_metadata.json` alongside the verified pair. The output reports
 `release_index`. No predecessor block digest is supplied.
+
+To [verify the first live batch](../../research/work-items/RE-012-peer-ingress/handoff.md)
+in the same run, select a signed release and add the inferred
+`--verify-first-batch` option. This example contacts public Testnet.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --bootstrap-gossip ./new-checkpoint --gossip-release active --verify-first-batch
+```
+
+The first JSON line (`startup_checkpoint`) confirms publication. The node
+releases the state connection, checks the saved EVM rows against the
+admitted state, checks peer status and requests a fresh live stream.
+Successful verification emits a second line (`verified_batch`) and exits.
+The batch can include missing parents fetched by round. It leaves the
+engine and checkpoint height unchanged. If a later check fails, keep
+`new-checkpoint/verified` and use `--verify-gossip` with the original
+numeric release index to retry. A status reply alone cannot establish
+peer admission, block delivery or the resulting network state root.
 
 ## Following verified batches from a trusted checkpoint
 

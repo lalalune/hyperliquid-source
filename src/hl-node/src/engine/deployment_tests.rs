@@ -1733,11 +1733,381 @@ fn signed_funding_values_apply_as_a_whole_and_survive_restart() {
     apply(&mut node, OWNER, START + 600_002, late, Rejected(0x178));
 }
 
+#[test]
+fn signed_deployer_fees_wait_a_minute_and_survive_restart() {
+    use action_wire::user::nested::perp::DeployerFee;
+    use dex_registry::metadata_reader::GrowthMode::{self, Disabled, Enabled};
+    use dex_registry::registry::deployer_fees::deployer_fees;
+    let set = |entries: &[(&'static str, &'static str, bool)]| {
+        let fee = |&(coin, scale, growth_mode)| (coin, DeployerFee { scale, growth_mode });
+        wire(PerpDeploy::SetDeployerFees(
+            entries.iter().map(fee).collect(),
+        ))
+    };
+    let fees = |node: &NodeEngine, dex: &str| -> Vec<(u64, f64, GrowthMode)> {
+        let row = node.deployment().unwrap().dex(dex).unwrap();
+        let states = deployer_fees(&row.metadata).unwrap();
+        states.iter().map(|(k, s)| (*k, s.fs, s.gm)).collect()
+    };
+    let home = Home::new("deployer-fees");
+    let mut node = home.engine();
+    for (user, at, bytes) in [
+        (OWNER, 0, register("xyz", "xyz:ONE", true)),
+        (OWNER, 1, append("xyz:TWO", "8", None)),
+        (OTHER, 2, register("abc", "abc:NEW", true)),
+    ] {
+        apply(&mut node, user, START + at, bytes, Applied);
+    }
+    node.ledgers
+        .perps
+        .markets
+        .push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 2,
+            margin_table: 1,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+    let before = rows(&node);
+    let refused: [(Address, &[(&str, &str, bool)], u16); 13] = [
+        (OWNER, &[], 0xf8),
+        (OWNER, &[("xyz:ONE", "2", false), ("abc:NEW", "2", false)], 0xf8),
+        (OWNER, &[("zzz:ONE", "2", false)], 0x156),
+        (OWNER, &[("BTC", "2", false)], 0xf4),
+        (OWNER, &[("ETH", "2", false)], 0x68),
+        (OTHER, &[("xyz:MISSING", "x", false)], 0x68),
+        // The permission comes before the scale.
+        (OTHER, &[("xyz:ONE", "x", false)], 0xf4),
+        (OWNER, &[("xyz:ONE", "x", false)], 0xb0),
+        (OWNER, &[("xyz:ONE", LONG_ZERO, false)], 0x158),
+        (OWNER, &[("xyz:ONE", "3.0000000001", false)], 0xf5),
+        (OWNER, &[("xyz:ONE", "10", true)], 0xf6),
+        (OWNER, &[("xyz:ONE", "-1", true)], 0xf6),
+        // The entry of xyz:ONE passes first, and is still not written.
+        (OWNER, &[("xyz:TWO", "4", false), ("xyz:ONE", "2", false)], 0xf5),
+    ];
+    for (index, (caller, entries, tag)) in refused.into_iter().enumerate() {
+        let at = START + 3 + index as u64;
+        apply(&mut node, caller, at, set(entries), Rejected(tag));
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    let first = START + 20;
+    let both = set(&[("xyz:ONE", "1", false), ("xyz:TWO", "9.5", true)]);
+    apply(&mut node, OWNER, first, both, Applied);
+    // Scale 1 without growth mode is the default, which has no entry.
+    assert_eq!(fees(&node, "xyz"), [(10_001, 9.5, Enabled)]);
+    let mut node = home.reopen(node);
+    assert_eq!(fees(&node, "xyz"), [(10_001, 9.5, Enabled)]);
+    assert!(fees(&node, "abc").is_empty());
+
+    // The other asset is free. The changed one waits for 60 seconds, also
+    // after the restart, unless nothing changes.
+    let one = set(&[("xyz:ONE", "2", false), ("xyz:TWO", "9.5", true)]);
+    apply(&mut node, OWNER, first + 1, one, Applied);
+    let kept = rows(&node);
+    let next = || set(&[("xyz:TWO", "3", false)]);
+    apply(&mut node, OWNER, first + 59_999, next(), Rejected(0xf0));
+    assert_eq!(rows(&node), kept);
+    apply(&mut node, OWNER, first + 60_000, next(), Applied);
+    assert_eq!(
+        fees(&node, "xyz"),
+        [(10_001, 3.0, Disabled), (10_000, 2.0, Disabled)]
+    );
+
+    // A checkpoint cannot carry a fee that no action can set.
+    let ledger = node.ledgers.encode();
+    let needle = [&[0xa2, b'f', b's', 0xcb][..], &3f64.to_be_bytes()].concat();
+    let at = (0..ledger.len())
+        .find(|&at| ledger[at..].starts_with(&needle))
+        .unwrap();
+    for scale in [3.5, -1.0, f64::NAN, f64::INFINITY] {
+        let mut bytes = ledger.clone();
+        bytes[at + 4..at + 12].copy_from_slice(&f64::to_be_bytes(scale));
+        assert_eq!(
+            Ledgers::decode(CHAIN, &bytes).err().as_deref(),
+            Some("invalid HIP-3 deployer fee"),
+            "{scale}"
+        );
+    }
+    // The asset 10,001 as 10,002, which the DEX does not have.
+    let key = at - 6;
+    assert_eq!(ledger[key - 1..key + 2], [0x27, 0x11, 0x82]);
+    let mut bytes = ledger.clone();
+    bytes[key] = 0x12;
+    assert_eq!(
+        Ledgers::decode(CHAIN, &bytes).err().as_deref(),
+        Some("invalid HIP-3 deployer fee")
+    );
+    assert!(Ledgers::decode(CHAIN, &ledger).is_ok());
+}
+
 /// 101 bytes.
 const LONG_ZERO: &str = concat!(
     "0.000000000000000000000000000000000000000000000000",
     "000000000000000000000000000000000000000000000000000"
 );
+
+fn insert_table(dex: &str, description: &str, tiers: &[(u64, u8)]) -> Vec<u8> {
+    use action_wire::user::nested::perp::{InsertMarginTable, MarginTable, MarginTier};
+    let tier = |&(lower_bound, max_leverage)| MarginTier {
+        lower_bound,
+        max_leverage,
+    };
+    wire(PerpDeploy::InsertMarginTable(InsertMarginTable {
+        dex,
+        margin_table: MarginTable {
+            description,
+            margin_tiers: tiers.iter().map(tier).collect(),
+        },
+    }))
+}
+
+#[test]
+fn signed_margin_tables_can_be_used_by_the_assets_and_survive_restart() {
+    // ID, name, last word, and per tier the lower bound, leverage and deduction.
+    type Row = (u32, String, u64, Vec<(u64, u8, u64)>);
+    let tables = |node: &NodeEngine, dex: &str| -> Vec<Row> {
+        use clearinghouse::margin_tiers::TierStorage::Flat;
+        let row = node.deployment().unwrap().dex(dex).unwrap();
+        let tables = &row.clearinghouse.house.metadata.tables;
+        let table = |(id, table): (u32, &crate::perp_deploy::margin_tables::Table)| {
+            let Flat(tiers) = &table.0.tiers else {
+                panic!("a tier tree")
+            };
+            let tiers = tiers.iter().map(|(k, t)| (*k, t.leverage.get(), t.deduction));
+            (id, table.0.name.clone(), table.0.metadata, tiers.collect())
+        };
+        let rows = crate::perp_deploy::margin_tables::rows(tables).into_iter();
+        rows.map(table).collect()
+    };
+    let home = Home::new("margin-tables");
+    let mut node = home.engine();
+    for (user, at, bytes) in [
+        (OWNER, 0, register("xyz", "xyz:ONE", true)),
+        (OWNER, 1, append("xyz:TWO", "8", None)),
+        (OTHER, 2, register("abc", "abc:NEW", true)),
+    ] {
+        apply(&mut node, user, START + at, bytes, Applied);
+    }
+    let word = node.deployment().unwrap().dex("xyz").unwrap().clearinghouse.collateral;
+    let seed: Row = (50, String::new(), word, vec![(0, 50, 0)]);
+    assert_eq!(tables(&node, "xyz"), [seed.clone()]);
+    let before = rows(&node);
+    let long = "d".repeat(251);
+    let refused: [(Address, &str, &str, &[(u64, u8)], u16); 12] = [
+        (OWNER, "zzz", "t", &[(0, 7)], 0x156),
+        (OWNER, "", "t", &[(0, 7)], 0xf4),
+        // The permission comes before the table.
+        (OTHER, "xyz", "t", &[(0, 51)], 0xf4),
+        (OWNER, "xyz", &long, &[], 0x16c),
+        (OWNER, "xyz", "t", &[], 0x16b),
+        (OWNER, "xyz", "t", &[(0, 9), (1, 8), (2, 7), (3, 6)], 0x158),
+        (OWNER, "xyz", "t", &[(0, 51)], 0x42),
+        (OWNER, "xyz", "t", &[(1, 50)], 0x16b),
+        (OWNER, "xyz", "t", &[(0, 9), (5, 9)], 0x16b),
+        (OWNER, "xyz", "t", &[(0, 9), (0, 8)], 0x16b),
+        (OWNER, "xyz", "t", &[(0, 9), (1_000_000_000_000_001, 8)], 0x16b),
+        (OWNER, "xyz", "t", &[(0, 9), (u64::MAX, 8)], 0x154),
+    ];
+    for (index, (caller, dex, description, tiers, tag)) in refused.into_iter().enumerate() {
+        let at = START + 3 + index as u64;
+        let bytes = insert_table(dex, description, tiers);
+        apply(&mut node, caller, at, bytes, Rejected(tag));
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+
+    let ids = |id| wire(PerpDeploy::SetMarginTableIds(vec![("xyz:TWO", id)]));
+    let at = START + 20;
+    apply(&mut node, OWNER, at, ids(51), Rejected(0x16a));
+    let tiers = [(0, 20), (500, 10)];
+    apply(&mut node, OWNER, at + 1, insert_table("xyz", "two tiers", &tiers), Applied);
+    apply(&mut node, OWNER, at + 2, ids(51), Applied);
+    let first: Row = (51, "two tiers".into(), word, vec![(0, 20, 0), (500, 10, 13)]);
+    assert_eq!(tables(&node, "xyz"), [seed.clone(), first.clone()]);
+
+    // The asset keeps its table, and the next table takes the next ID.
+    let mut node = home.reopen(node);
+    assert_eq!(tables(&node, "xyz"), [seed, first]);
+    let key = |node: &NodeEngine| {
+        let row = node.deployment().unwrap().dex("xyz").unwrap();
+        row.clearinghouse.house.metadata.assets.records[1].key
+    };
+    assert_eq!(key(&node), 51);
+    apply(&mut node, OWNER, at + 3, insert_table("xyz", "", &[(0, 1)]), Applied);
+    assert_eq!(tables(&node, "xyz")[2], (52, String::new(), word, vec![(0, 1, 0)]));
+    apply(&mut node, OWNER, at + 4, ids(52), Applied);
+    // The tables of another DEX are its own.
+    assert_eq!(tables(&node, "abc").len(), 1);
+
+    // A new asset can take a table too.
+    let mut third = append("xyz:SIX", "8", None);
+    let field = third.windows(13).position(|w| w == b"marginTableId").unwrap() + 13;
+    third[field] = 52;
+    apply(&mut node, OWNER, at + 5, third, Applied);
+    for count in 3..100 {
+        let bytes = insert_table("xyz", "more", &[(0, 5)]);
+        apply(&mut node, OWNER, at + 10 + count, bytes, Applied);
+    }
+    let full = insert_table("xyz", "more", &[(0, 5)]);
+    apply(&mut node, OWNER, at + 200, full, Rejected(0x17b));
+    let all = tables(&node, "xyz");
+    assert_eq!((all.len(), all[99].0), (100, 149));
+    let node = home.reopen(node);
+    assert_eq!(tables(&node, "xyz"), all);
+}
+
+#[test]
+fn a_checkpoint_with_dexes_of_the_older_form_is_refused_by_name() {
+    let home = Home::new("older-form");
+    let mut node = home.engine();
+    let section = |node: &NodeEngine| {
+        let section = rows(node);
+        let bytes = node.ledgers.encode();
+        let at = bytes.windows(section.len()).position(|w| w == section);
+        (bytes, at.unwrap())
+    };
+    // Without a DEX the section is as the older nodes wrote it.
+    let (bytes, at) = section(&node);
+    assert_eq!(bytes[at], 1);
+    assert!(Ledgers::decode(CHAIN, &bytes).is_ok());
+
+    apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
+    let (mut bytes, at) = section(&node);
+    assert_eq!(bytes[at], 2);
+    for (form, want) in [
+        (1, "the checkpoint has 1 HIP-3 DEXes written by an older hl-node"),
+        (3, "unknown form 3 of the HIP-3 deployment section"),
+    ] {
+        bytes[at] = form;
+        let error = Ledgers::decode(CHAIN, &bytes).err().unwrap();
+        assert!(error.contains(want), "{error}");
+    }
+
+    // The node refuses to open such a directory and names the reason.
+    let path = home.0.clone();
+    node.persist_checkpoint().unwrap();
+    drop(node);
+    let files = |dir: &std::path::Path| -> Vec<PathBuf> {
+        let mut found = vec![dir.to_path_buf()];
+        let mut at = 0;
+        while at < found.len() {
+            if let Ok(entries) = std::fs::read_dir(&found[at]) {
+                found.extend(entries.map(|entry| entry.unwrap().path()));
+            }
+            at += 1;
+        }
+        found.retain(|path| path.file_name().is_some_and(|name| name == "ledgers.bin"));
+        found
+    };
+    let ledgers = files(&path);
+    assert!(!ledgers.is_empty());
+    for file in &ledgers {
+        let mut bytes = std::fs::read(file).unwrap();
+        bytes[at] = 1;
+        std::fs::write(file, bytes).unwrap();
+    }
+    let error = NodeEngine::open_or_restore(CHAIN, &path).err().unwrap();
+    let error = format!("{error:?} {error}");
+    assert!(error.contains("written by an older hl-node"), "{error}");
+}
+
+#[test]
+fn signed_annotations_are_answered_by_info_and_survive_restart() {
+    use action_wire::user::nested::perp::PerpAnnotation;
+    let set = |coin: &'static str, category: &str, name: Option<&str>, keywords: Vec<&str>| {
+        wire(PerpDeploy::SetPerpAnnotation(PerpAnnotation {
+            coin,
+            category,
+            description: "a market",
+            display_name: name,
+            keywords,
+        }))
+    };
+    let home = Home::new("annotations");
+    let mut node = home.engine();
+    node.ledgers.perps.markets.push(crate::perp_ledger::PerpMarket {
+        name: "BTC".into(),
+        sz_decimals: 2,
+        margin_table: 1,
+        oracle_px: 10,
+        mark_px: 10,
+    });
+    for (user, at, bytes) in [
+        (OWNER, 0, register("xyz", "xyz:ZZ", true)),
+        (OWNER, 1, append("xyz:AA", "8", None)),
+        (OTHER, 2, register("abc", "abc:NEW", true)),
+    ] {
+        apply(&mut node, user, START + at, bytes, Applied);
+    }
+    let before = rows(&node);
+    let refused = [
+        (OWNER, set("zzz:AA", "c", None, vec![]), 0x156),
+        (OWNER, set("xyz:NO", "c", None, vec![]), 0x68),
+        (OWNER, set("BTC", "c", None, vec![]), 0xf4),
+        // The permission comes before the lengths.
+        (OTHER, set("xyz:AA", "0123456789012345", None, vec![]), 0xf4),
+        (OWNER, set("xyz:AA", "0123456789012345", None, vec![]), 0x158),
+        (OWNER, set("xyz:AA", "c", Some("0123456789"), vec![]), 0x158),
+        (OWNER, set("xyz:AA", "c", None, vec!["a", "b", "c"]), 0x158),
+        (OWNER, set("xyz:AA", "c", None, vec!["a", "01234567890"]), 0x158),
+    ];
+    for (index, (caller, bytes, tag)) in refused.into_iter().enumerate() {
+        apply(&mut node, caller, START + 3 + index as u64, bytes, Rejected(tag));
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    let first = START + 20;
+    let long = set("xyz:ZZ", "012345678901234", Some("012345678"), vec!["0123456789", "b"]);
+    apply(&mut node, OWNER, first, long, Applied);
+    apply(&mut node, OWNER, first + 1, set("xyz:AA", "", None, vec![]), Applied);
+    apply(&mut node, OTHER, first + 2, set("abc:NEW", "stocks", Some(""), vec![]), Applied);
+
+    let day = 86_400_000;
+    let mut node = home.reopen(node);
+    let kept = rows(&node);
+    let other = || set("xyz:ZZ", "indices", None, vec![]);
+    apply(&mut node, OWNER, first + day - 1, other(), Rejected(0xf0));
+    assert_eq!(rows(&node), kept);
+
+    let node = info::replies(node, &[
+        (
+            r#"{"type":"perpAnnotation","coin":"xyz:ZZ"}"#,
+            r#"{"category":"012345678901234","description":"a market","displayName":"012345678","keywords":["0123456789","b"]}"#,
+        ),
+        (r#"{"type":"perpAnnotation","coin":"BTC"}"#, "null"),
+        (
+            r#"{"type":"perpCategories"}"#,
+            r#"[["abc:NEW","stocks"],["xyz:AA",""],["xyz:ZZ","012345678901234"]]"#,
+        ),
+        (
+            r#"{"type":"perpConciseAnnotations"}"#,
+            r#"[["abc:NEW",{"category":"stocks","displayName":""}],["xyz:AA",{"category":""}],["xyz:ZZ",{"category":"012345678901234","displayName":"012345678","keywords":["0123456789","b"]}]]"#,
+        ),
+    ]);
+    let mut node = node;
+    apply(&mut node, OWNER, first + day, other(), Applied);
+    let mut node = info::replies(home.reopen(node), &[(
+        r#"{"type":"perpAnnotation","coin":"xyz:ZZ"}"#,
+        r#"{"category":"indices","description":"a market"}"#,
+    )]);
+
+    // The funding values of the same DEX are in `perpDexs`.
+    let funding = |bytes| (OWNER, bytes);
+    for (index, (user, bytes)) in [
+        funding(wire(PerpDeploy::SetFundingMultipliers(vec![("xyz:ZZ", "2.5"), ("xyz:AA", "0.5")]))),
+        funding(wire(PerpDeploy::SetFundingClamps(vec![("xyz:ZZ", "0.01")]))),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(&mut node, user, first + day + 1 + index as u64, bytes, Applied);
+    }
+    let reply = info::reply(node, r#"{"type":"perpDexs"}"#);
+    let want = concat!(
+        r#""assetToFundingMultiplier":[["xyz:AA","0.5"],["xyz:ZZ","2.5"]],"#,
+        r#""assetToFundingInterestRate":[],"assetToFundingClamp":[["xyz:ZZ","0.01"]]"#
+    );
+    assert!(reply.contains(want), "{reply}");
+}
 
 #[test]
 fn signed_margin_table_ids_apply_as_a_whole_and_survive_restart() {
