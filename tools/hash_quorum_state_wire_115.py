@@ -242,7 +242,11 @@ def decode(image, va):
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0f95:
-        reg, rm, _ = modrm()
+        reg, rm, sub = modrm()
+        if sub != 0:
+            # SETNE is 0F 95 /0: the ModRM reg field is an opcode
+            # extension, not a register; /1-/7 are not SETNE.
+            raise Reject('unsupported setne form at 0x%x' % va)
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
@@ -309,6 +313,10 @@ def decode(image, va):
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                       size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
+        if opsize16 and not w:
+            # 66h RET pops a 16-bit return address (REX.W overrides
+            # 66h); this model only executes the 64-bit form.
+            raise Reject('opsize16 ret at 0x%x' % va)
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
