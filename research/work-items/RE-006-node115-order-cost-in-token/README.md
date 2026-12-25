@@ -1,8 +1,8 @@
-# Cost of a list of spot orders in the token that pays for them (0x2c2e7e0, 0x556d6c0)
+# Balance required for the priority bid of a spot order batch (0x2c2e7e0, 0x556d6c0)
 
 - Component: orderbook; dependencies: none. Issues: #3915, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `a2b37a925c`.
+- Base: `origin/main` `fd25db259c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -10,22 +10,24 @@
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
-| `0x2c2e7e0` | 988 | main | `exchange::near::cost::spot` |
-| `0x556d6c0` | 988 | main | `exchange::near::cost::spot` |
+| `0x2c2e7e0` | 988 | main | `Balance required for the priority bid of a spot order batch, in the special token` |
+| `0x556d6c0` | 988 | main | `Balance required for the priority bid of a spot order batch, in the special token` |
 
 Builds: `main` is `harness/Cargo.toml`, 16 units.
+
+**Role.** The functions compute the balance that the priority bid of a batch of spot orders requires, in the special token (HYPE). They do not compute what the orders themselves cost. The caller 0x592fd30 compares the Ok value of 0x556d6c0 (call at 0x5930573) with the result of 0x3c3b8e0 for the owner, a staking balance function, and answers with error 0xb8 when the requirement is larger. The rows are pairs of a spot pair number and the priority cost of an order in the quote token of the pair; the u32 is the priority bid in units of 1e-8. See [RE-010-node115-exchange-spot-orders](../RE-010-node115-exchange-spot-orders/), [RE-010-node115-exchange-priority](../RE-010-node115-exchange-priority/) and the readable model in `src/exchange/src/priority.rs` (`required_balance`).
 
 Both functions (988 bytes each) come from one source, `exchange/src/cost.rs::spot`; only the called copy of the error drop differs (0x2c94f00, 0x5630000).
 
 What the node code shows:
 
-- Arguments: result pointer, state, a slice of 16-byte rows (pair number, u64) and a u32 rate.
-- The state holds an optional token at +0x80 (error 0x10a when it is absent), the spot metadata at +0x90 and a map from token to a u64 at +0x318 (ring or tree).
+- Arguments: result pointer, state, a slice of 16-byte rows (pair number, priority cost) and the u32 priority bid.
+- The state holds an optional token at +0x80, the special token (error 0x10a when it is absent), the spot metadata at +0x90 and a map from token to a u64 at +0x318 (ring or tree).
 - For every row: bounds-checked lookup of the 32-byte pair row (panic location l1/src/spot_meta.rs:590:25), its second word is the token given to 0x3c49220 together with the amount. The results are added; overflow is error 0x6d.
 - The value for the token comes from the map, else from 0x3c49360. 0x4217e60 converts the sum with it (flag 1).
-- The result is multiplied by rate / 1e8 and rounded up. No conversion, or a factor above 1.01, is error 0x154. Then it is multiplied by 1.001 and cut, and 1,000,000 is added (saturating, reported to 0x4524e40 with location l1/src/qtys/impl_wei.rs:6:1). The Ok tag is 0x1a2.
+- The result is multiplied by bid / 1e8 and rounded up. No conversion, or a factor above 1.01, is error 0x154. Then it is multiplied by 1.001 and cut, and 1,000,000 is added (saturating, reported to 0x4524e40 with location l1/src/qtys/impl_wei.rs:6:1). The Ok tag is 0x1a2.
 
-Inferred: all names, that the rows are orders, and that the u64 is a notional (0x3c49220 is known as a scaling of a notional to token units). The error type is a stand-in with the observed size (112 bytes), alignment (16) and the observed tags; its payloads are examples.
+Inferred: all names. The meaning of the rows, of the bid and of the token comes from the callers and from the packets linked above; the harness still calls the bid `rate`. The error type is a stand-in with the observed size (112 bytes), alignment (16) and the observed tags; its payloads are examples.
 
 Build devices: a crate `l1` with 1 codegen unit, a crate `exchange`, 16 units in the final crate, `#[inline(never)]` on the compared function and on stand-ins of the callees, a second user of `convert` with another flag (otherwise LLVM removes the argument), blank lines that keep the node's line numbers. The sum over the rows is a method of the state, so it lies in another unit than its caller; this decides the copy of the unused error payload at +0x39f.
 
