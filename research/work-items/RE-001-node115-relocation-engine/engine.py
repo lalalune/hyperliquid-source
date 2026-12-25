@@ -719,14 +719,20 @@ def select(packet, component, issue, low, high, shard, limit):
             if files.fields(w["relocations"])[0]:
                 rows.append({"shard": path, **w})
     rows.sort(key=lambda w: w["start"])
-    rows, excluded = rows[:limit], []
+    rows, excluded, equal = rows[:limit], [], set()
+    skip = packet / "skipped.json"
+    skip = json.loads(skip.read_text()) if skip.exists() else {}
     for w in rows:
         size = w["end"] - w["start"]
         fields = files.fields(w["relocations"])[0]
         result = byte_progress.compare(files.body(w["source"], size), image.read(w["start"], size), fields)
-        if not result["relocation_qualified"]:
+        if result["raw_equal"]:  # nothing to fill; the row stays as it is
+            equal.add(w["id"])
+        elif w["id"] in skip:
+            excluded.append([w["id"], hex(w["start"]), skip[w["id"]]])
+        elif not result["relocation_qualified"]:
             excluded.append([w["id"], hex(w["start"]), "%d bytes differ outside the relocation fields" % len(result["non_relocation_difference_offsets"])])
-    rows = [w for w in rows if w["id"] not in {e[0] for e in excluded}]
+    rows = [w for w in rows if w["id"] not in equal | {e[0] for e in excluded}]
     chosen = {w["start"] for w in rows}
     others = [o for o in others if o[0] not in chosen]
     keep = ("id", "shard", "start", "end", "target_body_sha256", "evidence", "source", "source_kind", "relocations", "prior_candidate")
@@ -776,9 +782,20 @@ def lineage(files, row):
     return out - {None}
 
 
+def own_symbols(files, row):
+    """The compiled functions that the evidence of a row, or of a candidate it replaced, names as the source of the body."""
+    owners = [files.fields(old.get("relocations"))[1] or {} for old in files.chain(row)]
+    return frozenset(o[k] for o in owners for k in ("symbol", "compiled_symbol", "rebuilt_symbol") if isinstance(o.get(k), str))
+
+
 def shared_names(files, rows):
-    """Symbols that other windows record for the same compiled body: copies often keep the body and drop its names."""
+    """Symbols that other windows record for the same compiled body: copies often keep the body and drop its names.
+
+    Two instances of one generic function can compile to the same bytes and still call different instances. So a row whose
+    evidence names its own compiled function takes generic names only from windows with that same function.
+    """
     mine = {row["id"]: lineage(files, row) for row in rows}
+    own = {row["id"]: own_symbols(files, row) for row in rows}
     wanted, names = set().union(*mine.values()), defaultdict(lambda: defaultdict(set))
     for _, doc in shards():
         for w in doc.get("windows", []):
@@ -788,16 +805,18 @@ def shared_names(files, rows):
                     break
                 digest = old.get("source", {}).get("body_sha256")
                 if digest in wanted:
+                    donor = own_symbols(files, w)
                     for off, found in field_names(files, w)[0].items():
                         for name in found:
-                            names[digest][name].add(off)
+                            names[digest][name, donor].add(off)
                 old = old.get("prior_candidate")
     out = {}
     for row in rows:
-        own, merged = field_names(files, row)[0], defaultdict(set)
+        known, merged, me = field_names(files, row)[0], defaultdict(set), own[row["id"]]
         for digest in mine[row["id"]]:
-            for name, offsets in names[digest].items():
-                merged[name] |= {o for o in offsets if not own.get(o)}
+            for (name, donor), offsets in names[digest].items():
+                if not me or me & donor or name in C_NAMES or one_per_program(name):
+                    merged[name] |= {o for o in offsets if not known.get(o)}
         out[row["id"]] = {n: sorted(o) for n, o in sorted(merged.items()) if o}
     return {k: v for k, v in out.items() if v}
 

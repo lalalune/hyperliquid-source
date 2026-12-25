@@ -16,12 +16,13 @@ class BridgeFunctionInventory115Test(unittest.TestCase):
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
 
-    def test_progress_denominator_matches_inventory(self) -> None:
-        total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
-        row = json.loads((ROOT / "research/progress.json").read_text())["components"]["bridge"]
-        self.assertEqual(row["total_function_windows"], total["functions"])
-        self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], total["functions"])
-        self.assertFalse(row["gates"]["identity"])
+    def test_binary_inventory_decides_every_function_counted_here(self) -> None:
+        """This packet counted registered windows. The count in progress.json is now RE-011-i3917-bridge-binary-inventory."""
+        table = (PKT.parent / "RE-011-i3917-bridge-binary-inventory/inventory.tsv").read_text().splitlines()[1:]
+        decided = {r.split("\t")[0] for r in table}
+        here = {r.split("\t")[0] for r in (PKT / "inventory.tsv").read_text().splitlines()[1:] if r.split("\t")[3] == "A"}
+        self.assertEqual(len(here), json.loads((PKT / "summary.json").read_text())["total_function_windows"]["functions"])
+        self.assertEqual(here - decided, set())
 
     def test_dispatch_entries_and_issue_items(self) -> None:
         rows = {r.split("\t")[0]: r.split("\t") for r in (PKT / "inventory.tsv").read_text().splitlines()[1:]}

@@ -23,20 +23,21 @@ compiled object give, at the place where a matched function names it?
 
 ## Result
 
-376 of the 417 addresses are covered: 441 compiled objects from 24 builds, named by 51 matched functions
-(84,938 bytes, all equal outside relocation fields). 370 objects, 14,052 bytes, are registered in
+411 of the 417 addresses are covered: 476 compiled objects from 36 builds, named by 77 matched functions
+(150,953 bytes, all equal outside relocation fields). 393 objects, 16,033 bytes, are registered in
 [the shard](../../data-windows/action-wire-data-upper.json); the others already lie in a window of another shard.
 
 | Section | Kind | Objects | Bytes | Pointer slots |
 | --- | --- | ---: | ---: | ---: |
+| `.data` | vtable | 1 | 16 | 1 |
 | `.data.rel.ro` | pointer table | 3 | 384 | 24 |
-| `.data.rel.ro` | vtable | 11 | 352 | 13 |
-| `.rodata` | jump table | 7 | 256 | 0 |
-| `.rodata` | literal | 349 | 13,060 | 0 |
+| `.data.rel.ro` | vtable | 14 | 456 | 18 |
+| `.rodata` | jump table | 20 | 2,076 | 0 |
+| `.rodata` | literal | 355 | 13,101 | 0 |
 
-13 of the 13 function pointers in vtables lead to the start of a registered code window.
+19 of the 19 function pointers in vtables lead to the start of a registered code window.
 
-10 more compiled objects are tables of pointers alone (0x6403fc0, 0x6404008, 0x6433d50, 0x644f608, 0x648e0e8, 0x648e110, 0x6494428, 0x6494440, 0x64a3f00, 0x64ab8e8). `place.py` checks their size, zero bytes and
+15 more compiled objects are tables of pointers alone (0x6403fc0, 0x6404008, 0x6433d50, 0x644f608, 0x6479868, 0x6479890, 0x648e0c8, 0x648e0e8, 0x648e110, 0x648e180, 0x648e198, 0x6494428, 0x6494440, 0x64a3f00, 0x64ab8e8). `place.py` checks their size, zero bytes and
 every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window without a comparable byte, so they stay unregistered
 (`pointer_tables` in records.json; the same limit as in RE-002-node115-data-object-windows).
 
@@ -57,7 +58,7 @@ every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window witho
 
 Not placed by the builds of this packet so far. Their functions belong to other recipes, which are being run.
 
-Addresses: 0x7de6b6, 0x9132e8, 0x915ad4, 0x9184c4, 0x91a360, 0x91a370, 0x91c0b1, 0x91d93c, 0x91daa4, 0x91dae8, 0x91f93a, 0x920718, 0x92298c, 0x922a14, 0x922a5c, 0x9233d4, 0x9243e4, 0x9312c8, 0x9312f8, 0x931334, 0x931344, 0x931354, 0x931364, 0x9313a0, 0x9313dc, 0x931418, 0x931454, 0x9317f8, 0x63fd698, 0x6467920, 0x64780d8, 0x6479868, 0x6479890, 0x6484160, 0x648e0c8, 0x648e180, 0x648e198, 0x649b7b8, 0x64ba770, 0x64f00a0, 0x64f00a8.
+Addresses: 0x91a360, 0x91a370, 0x91c0b1, 0x6467920, 0x649b7b8, 0x64ba770.
 
 ## Reproduce
 

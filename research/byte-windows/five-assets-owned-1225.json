@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3908-listed-amounts-235e200",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: token amounts of an L1Map that are in a set, as floats (0x235e200)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 37085696,
+   "end": 37086791,
+   "target_body_sha256": "80b82ca18b625884dff7a8537054e477d62733c453cebe36513177b96e93b27e",
+   "evidence": "research/work-items/RE-004-node115-token-amount-collects/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-token-amount-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1095,
+    "body_sha256": "bcb90160fa692c2820fb09037e5591ead611cd7806b4199c8c82a951cb499a0d"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-token-amount-collects/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

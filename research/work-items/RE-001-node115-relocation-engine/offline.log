@@ -1,10 +1,14 @@
-$ python3 -m unittest tests.test_transport_relocations_final_115.EngineRules
-test_operand_must_carry_the_type (test_transport_relocations_final_115.EngineRules.test_operand_must_carry_the_type) ... ok
-test_relaxations_agree_with_the_registry_comparison (test_transport_relocations_final_115.EngineRules.test_relaxations_agree_with_the_registry_comparison) ... ok
-test_symbols (test_transport_relocations_final_115.EngineRules.test_symbols) ... ok
-test_table_bound_belongs_to_the_index (test_transport_relocations_final_115.EngineRules.test_table_bound_belongs_to_the_index) ... ok
+$ python3 -m unittest -v tests.test_transport_relocations_final_115.EngineRules tests.test_transport_relocations_final_115.TransportRelocations.test_recomputed_result_and_controls tests.test_transport_relocations_final_115.TransportRelocations.test_counts_and_open_fields tests.test_relocation_engine_shared_names_115
+test_operand_must_carry_the_type (tests.test_transport_relocations_final_115.EngineRules.test_operand_must_carry_the_type) ... ok
+test_relaxations_agree_with_the_registry_comparison (tests.test_transport_relocations_final_115.EngineRules.test_relaxations_agree_with_the_registry_comparison) ... ok
+test_symbols (tests.test_transport_relocations_final_115.EngineRules.test_symbols) ... ok
+test_table_bound_belongs_to_the_index (tests.test_transport_relocations_final_115.EngineRules.test_table_bound_belongs_to_the_index) ... ok
+test_recomputed_result_and_controls (tests.test_transport_relocations_final_115.TransportRelocations.test_recomputed_result_and_controls) ... ok
+test_counts_and_open_fields (tests.test_transport_relocations_final_115.TransportRelocations.test_counts_and_open_fields) ... ok
+test_another_instance_does_not_name_a_generic_callee (tests.test_relocation_engine_shared_names_115.SharedNames.test_another_instance_does_not_name_a_generic_callee) ... ok
+test_transport_copy_keeps_the_name_that_refutes_it (tests.test_relocation_engine_shared_names_115.SharedNames.test_transport_copy_keeps_the_name_that_refutes_it) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.002s
+Ran 8 tests in 4.576s
 
 OK
