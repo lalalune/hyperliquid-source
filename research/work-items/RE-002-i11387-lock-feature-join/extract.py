@@ -59,10 +59,12 @@ def main():
     for r in json.loads((ITEMS / 'RE-002-i11387-crate-version-table/table.json').read_text())['rows']:
         wanted |= {(r['crate'], v) for v in r['versions']}
     for p in ('RE-002-node115-cargo-metadata-oracle/node-units.tsv', 'RE-002-i11389-typeid-lockfile-graph/units.tsv',
-              'RE-002-i11387-typeid-version-rows/units.tsv'):
+              'RE-002-i11387-typeid-version-rows/units.tsv',
+              'RE-002-i11389-typeid-http-stack/units.tsv',
+              'RE-002-i11387-typeid-version-rows/units-w2.tsv'):
         for line in (ITEMS / p).read_text().splitlines():
             f = line.split('\t')
-            if not line.startswith('#') and len(f) > 5 and f[4] == 'rel':
+            if not line.startswith('#') and len(f) > 5 and f[4] == 'rel' and '@' not in f[2]:
                 wanted.add((f[1], f[2]))
     roots = [ROOT / 'work/crates'] + [Path(p) for p in glob.glob(os.path.expanduser('~/.cargo/registry/cache/*'))
                                       + glob.glob('/usr/local/cargo/registry/cache/*')]

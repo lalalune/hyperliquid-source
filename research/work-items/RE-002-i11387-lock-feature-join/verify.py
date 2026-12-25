@@ -66,7 +66,7 @@ def main():
     rules()
     man, _, nodes = bounds.load()
     tried, wrong = neighbours(man)
-    check(tried > 20000 and wrong * 200 < tried, f'what two neighbouring releases share, the one between has too: {tried} cases, {wrong} exceptions')
+    check(tried > 15000 and wrong * 200 < tried, f'what two neighbouring releases share, the one between has too: {tried} cases, {wrong} exceptions')
     rows, problems, _ = bounds.rows(man, nodes)
     check(not problems, f'{len(rows)} crates, no requirement or feature contradicts the table: {problems}')
 

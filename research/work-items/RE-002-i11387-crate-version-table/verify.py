@@ -38,6 +38,7 @@ TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 IMPORTED = ('research/work-items/RE-002-node115-data-objects/crate-releases.json',
             '3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5')
 TYPEID_PACKET = HERE.parent / 'RE-002-i11387-typeid-version-rows'
+HTTP_PACKET = HERE.parent / 'RE-002-i11389-typeid-http-stack'
 # published.json names these features from a Location in a gated module, but the crate declares that module
 # once with the feature and once without it, so the Location decides nothing.
 WITHDRAWN_WITNESSES = {
@@ -1213,7 +1214,8 @@ def derive(imported, serde):
             IMPORTED[0]: sha(pinned(*IMPORTED)),
             SERDE[0]: sha(pinned(*SERDE)),
             **{str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in
-               (TYPEID_PACKET / 'units.tsv', TYPEID_PACKET / 'types.json')},
+               (TYPEID_PACKET / 'units.tsv', TYPEID_PACKET / 'types.json', HTTP_PACKET / 'units.tsv',
+                HTTP_PACKET / 'types.json', TYPEID_PACKET / 'units-w2.tsv', TYPEID_PACKET / 'types-w2.json')},
         },
         'summary': summary,
         'directories': len(rows),
@@ -1316,11 +1318,13 @@ def controls(t):
         ('hyper 0.14.30 kept despite binary witness', lambda d: row(d, 'hyper').update(versions=['0.14.29', '0.14.30'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('ark-bn254 0.5.0-alpha.0 kept despite binary witness', lambda d: row(d, 'ark-bn254').update(versions=['0.5.0-alpha.0', '0.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('itoa 1.0.17 kept despite binary witness', lambda d: row(d, 'itoa').update(versions=['1.0.11', '1.0.17'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
-        ('range row missing resolution reason', lambda d: row(d, 'memchr').update(range_resolution=None)),
+        ('range row missing resolution reason', lambda d: row(d, 'lru').update(range_resolution=None)),
         ('tokio 1.53.0 kept despite its TypeId build', lambda d: row(d, 'tokio').update(versions=['1.53.0', '1.53.1'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('memchr 2.8.2 instead of the TypeId build', lambda d: row(d, 'memchr').update(versions=['2.8.2'])),
+        ('serde_json 1.0.152 kept despite its TypeId build', lambda d: row(d, 'serde_json').update(versions=['1.0.151', '1.0.152'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('openssl 0.10.73 instead of the TypeId build', lambda d: row(d, 'openssl').update(versions=['0.10.73'])),
         ('h2 unstable from a module declared with and without it', lambda d: row(d, 'h2')['features'].update(evidenced=['unstable'])),
-        ('feature closure without a TypeId build', lambda d: row(d, 'memchr')['features'].update(closure='typeid_proven', resolved=['std'])),
+        ('feature closure without a TypeId build', lambda d: row(d, 'lru')['features'].update(closure='typeid_proven', resolved=['std'])),
         ('want 0.3.0 kept despite binary witness', lambda d: row(d, 'want').update(versions=['0.3.0', '0.3.1', '0.3.2'], status='range')),
         ('sec1 0.3.0 kept despite k256/elliptic-curve requirement', lambda d: row(d, 'sec1').update(versions=['0.3.0', '0.7.3'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness', lambda d: row(d, 'icu_normalizer').update(versions=['1.4.3', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),

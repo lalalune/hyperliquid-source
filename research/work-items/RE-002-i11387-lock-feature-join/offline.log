@@ -1,12 +1,12 @@
 PASS 10 version requirements
 PASS a requirement over several ranges names no crate
 PASS 7 platform conditions
-PASS what two neighbouring releases share, the one between has too: 20625 cases, 51 exceptions
-PASS 222 crates, no requirement or feature contradicts the table: []
-PASS 44 proven crates hidden one at a time: 79 features derived, 0 wrong
-PASS all 44 hidden together: 75 features derived, 0 wrong
-PASS 79 of 79 removed features reported
+PASS what two neighbouring releases share, the one between has too: 19062 cases, 11 exceptions
+PASS 232 crates, no requirement or feature contradicts the table: []
+PASS 85 proven crates hidden one at a time: 146 features derived, 0 wrong
+PASS all 85 hidden together: 134 features derived, 0 wrong
+PASS 146 of 146 removed features reported
 PASS 95 third-party lock packages
 join.json reproduced: True | lock file is the recorded one: True
 PASS join.json
-{"lock": {"agrees": 32, "agrees_host": 5, "compatible": 12, "must_change": 10, "must_change_host": 10, "unknown": 10, "unknown_host": 16}, "node_rows_absent_from_lock": 95, "features": {"bounded": 84, "closed": 12, "several_ranges": 4, "typeid": 31}}
+{"lock": {"agrees": 36, "agrees_host": 5, "compatible": 5, "must_change": 15, "must_change_host": 10, "unknown": 8, "unknown_host": 16}, "node_rows_absent_from_lock": 95, "features": {"bounded": 67, "closed": 4, "several_ranges": 2, "typeid": 58}}

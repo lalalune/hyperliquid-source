@@ -15,14 +15,14 @@ lacks them because the code that uses them is not reconstructed or not wired in.
 ## Result 2: the rows without a certain parent (`rows.json`)
 
 The first version of this packet had 37 such rows. With the manifests of neighbouring releases and the features of
-`RE-002-i11387-cfg-gate-features`, the join names a parent for eight more, and 29 are left:
+`RE-002-i11387-cfg-gate-features`, the join names a parent for nine more, and 28 are left (jsonrpsee-types is needed by jsonrpsee-core since both are fixed to 0.26.0):
 
 | Verdict | Rows | Crates |
 | --- | ---: | --- |
-| parent now in the join | 8 | alloy-consensus, alloy-eips, alloy-sol-types, alloy-trie, icu_collections, icu_normalizer, keccak-asm, nybbles |
+| parent now in the join | 9 | alloy-consensus, alloy-eips, alloy-sol-types, alloy-trie, icu_collections, icu_normalizer, jsonrpsee-types, keccak-asm, nybbles |
 | `known_crate` | 6 | curve25519-dalek-ng, sha2 0.9.9 (ed25519-consensus); hashbrown 0.16.1 (lru); socket2 0.5.7 (hyper 0.14.29); **revm-inspector** (revm); **secp256k1 0.30** (alloy-consensus) |
 | `private_fork` | 6 | ark-bn254, aurora-engine-modexp, blst, ripemd, secp256k1 0.31 (revm-precompile fork); socket2 0.4.10 (hyper-fork) |
-| `first_party_code` | 8 | alloy-rpc-types-eth, jsonrpsee-core, jsonrpsee-types (`evm_rpc`); axum (`evm_rpc`, `info_server`); clap (`node`); log4rs (`base`); lz4_flex (`base`, `net_utils`, `node`); url (`base`, `evm_rpc`, `node`) |
+| `first_party_code` | 7 | alloy-rpc-types-eth, jsonrpsee-core (`evm_rpc`); axum (`evm_rpc`, `info_server`); clap (`node`); log4rs (`base`); lz4_flex (`base`, `net_utils`, `node`); url (`base`, `evm_rpc`, `node`) |
 | `first_party_via` | 2 | **base64 0.20.0** (`evm_rpc`), **lru** (`base`) |
 | `optional_only` | 2 | bs58, primitive-types |
 | `open` | 5 | alloy-evm, axum-extra, blake3, ethers-core, sysinfo |

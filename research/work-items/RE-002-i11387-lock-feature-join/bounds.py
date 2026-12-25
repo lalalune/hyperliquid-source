@@ -18,7 +18,8 @@ import re
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 UNITS = ('RE-002-node115-cargo-metadata-oracle/node-units.tsv', 'RE-002-i11389-typeid-lockfile-graph/units.tsv',
-         'RE-002-i11387-typeid-version-rows/units.tsv')
+         'RE-002-i11387-typeid-version-rows/units.tsv', 'RE-002-i11389-typeid-http-stack/units.tsv',
+         'RE-002-i11387-typeid-version-rows/units-w2.tsv')
 
 # cfg() facts of the build host and target of #115 (x86_64-unknown-linux-gnu). A name that is missing is unknown.
 CFG_TRUE = {'unix', 'target_os="linux"', 'target_arch="x86_64"', 'target_env="gnu"', 'target_family="unix"',
@@ -191,7 +192,7 @@ def load():
     for p in UNITS:
         for line in (ITEMS / p).read_text().splitlines():
             f = line.split('\t')
-            if not line.startswith('#') and len(f) > 5 and f[4] == 'rel':
+            if not line.startswith('#') and len(f) > 5 and f[4] == 'rel' and '@' not in f[2]:
                 proven[f[1], compat(f[2])] = (f[2], {x for x in f[3].split(',') if x})
     nodes = {}
     for r in table['rows']:

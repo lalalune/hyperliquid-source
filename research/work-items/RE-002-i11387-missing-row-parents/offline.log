@@ -1,6 +1,5 @@
-$ parents.py --check
 rows.json reproduced: True
-{"absent_rows": 95, "without_function": [], "first_party_code_among_rows_with_a_known_parent": [21, 66, ["alloy-consensus", "alloy-eips", "alloy-primitives", "alloy-rlp", "alloy-sol-types", "alloy-trie", "axum-core", "form_urlencoded", "hashbrown-0.15.2", "http-0.2.12", "hyper", "indexmap", "rayon", "rayon-core", "revm-bytecode", "revm-context", "revm-context-interface", "revm-handler", "revm-interpreter", "ruint", "subtle"]], "verdicts": {"first_party_code": 8, "first_party_via": 2, "known_crate": 6, "open": 5, "optional_only": 2, "private_fork": 6}}
+{"absent_rows": 95, "without_function": [], "first_party_code_among_rows_with_a_known_parent": [22, 67, ["alloy-consensus", "alloy-eips", "alloy-primitives", "alloy-rlp", "alloy-sol-types", "alloy-trie", "axum-core", "form_urlencoded", "hashbrown-0.15.2", "http-0.2.12", "hyper", "indexmap", "jsonrpsee-types", "rayon", "rayon-core", "revm-bytecode", "revm-context", "revm-context-interface", "revm-handler", "revm-interpreter", "ruint", "subtle"]], "verdicts": {"first_party_code": 7, "first_party_via": 2, "known_crate": 6, "open": 5, "optional_only": 2, "private_fork": 6}}
 alloy-evm            open              always=- possible=- first-party=-
 alloy-rpc-types-eth  first_party_code  always=- possible=alloy-evm first-party=evm_rpc
 ark-bn254            private_fork      always=fork:revm-precompile possible=- first-party=-
@@ -16,7 +15,6 @@ curve25519-dalek-ng  known_crate       always=ed25519-consensus possible=- first
 ethers-core          open              always=- possible=- first-party=-
 hashbrown-0.16.1     known_crate       always=- possible=lru,serde_with first-party=base,info_server,node
 jsonrpsee-core       first_party_code  always=- possible=- first-party=evm_rpc
-jsonrpsee-types      first_party_code  always=- possible=- first-party=evm_rpc
 log4rs               first_party_code  always=- possible=- first-party=base
 lru                  first_party_via   always=- possible=- first-party=-
 lz4_flex             first_party_code  always=- possible=- first-party=base,net_utils,node
