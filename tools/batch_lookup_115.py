@@ -62,6 +62,14 @@ def probe_passes(hash32, count, words, rounds):
             and type(words) is not list and type(words) is not tuple \
             and type(words) is not dict:
         raise ValueError("probe words must be an exact container")
+    # A byte container spells each probed qword as one byte
+    # value: b"\x01" probed as the passing word 1 for hash 0,
+    # a word the table never held. Exact list/tuple/dict tables
+    # and custom indexable tables keep their contract; a
+    # memoryview only spells qwords at 8-byte element width.
+    if type(words) in (bytes, bytearray) or (
+            type(words) is memoryview and words.itemsize != 8):
+        raise ValueError("probe words must not be a byte container")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
     # The first word is loaded before the unsigned comparison of
