@@ -67,7 +67,11 @@ def own_ids():
 
     Another packet may register a copy under the same id prefix (RE-001-node115-i11355-a does)."""
     paths = [ROOT / s for s in SHARDS.values()]
-    key = tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in paths)
+    # Key on identity + ctime as well as mtime: a shard rewritten with
+    # its mtime restored (cp -p, rsync -t, archive extract) must not
+    # keep serving the previous registration ids from cache.
+    key = tuple((st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+                if p.exists() and (st := p.stat()) else None for p in paths)
     if own_ids.cache[0] != key:
         own_ids.cache = key, {w['id'] for p in paths if p.exists() for w in json.loads(p.read_text())['windows']}
     return own_ids.cache[1]
