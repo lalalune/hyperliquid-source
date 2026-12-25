@@ -245,7 +245,10 @@ def decode(image, va):
     elif not two and op == 0xc3:
         kw.update(mn='ret')
     elif not two and op == 0x90:
-        kw.update(mn='nop')
+        if rb:
+            kw.update(mn='xchg', a=('r', 0), b=('r', 8))
+        else:
+            kw.update(mn='nop')
     elif two and op == 0x0f1f:
         modrm()
         kw.update(mn='nop')
@@ -592,6 +595,10 @@ class Machine:
                     return
             elif mn == 'ud2':
                 raise Reject('reached ud2 at 0x%x' % pc)
+            elif mn == 'xchg':
+                va_a, va_b = self.get(ins.a, size), self.get(ins.b, size)
+                self.put(ins.a, va_b, size)
+                self.put(ins.b, va_a, size)
             elif mn == 'nop':
                 pass
             else:
