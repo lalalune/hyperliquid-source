@@ -96,15 +96,23 @@ def check(t, va, rels):
 def build():
     """Each file in harness/specs is compiled on its own: inlining depends on which other types share the crate.
     Every spec gets a fresh directory under OUT/specs; only objects written by that build are kept."""
-    import time
     for spec in sorted((HERE / "harness/specs").glob("*.py")):
         h = OUT / "specs" / spec.stem
         assert not h.exists(), "use an empty DROPGLUE_OUT: " + str(h)
         shutil.copytree(HERE / "harness", h); (h / "src").mkdir(exist_ok=True); (h / "objects").mkdir()
         subprocess.run([sys.executable, "gen.py", "specs/" + spec.name], cwd=h, check=True)
-        env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(OUT / "target")); t0 = time.time() - 1
+        env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(OUT / "target"))
+        deps = OUT / "target/release/deps"
+        # Snapshot the shared target dir: an mtime window (the old
+        # time.time() - 1) also captures the previous spec's objects
+        # when this build finishes within a second of it, and those
+        # stale objects are then kept as this spec's. Only objects
+        # this build created or rewrote are this spec's.
+        before = {p: (p.stat().st_mtime_ns, p.stat().st_size)
+                  for p in deps.glob("dg-*.dg.*-cgu.*.rcgu.o")} if deps.is_dir() else {}
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked"], cwd=h, env=env, check=True)
-        new = [p for p in (OUT / "target/release/deps").glob("dg-*.dg.*-cgu.*.rcgu.o") if p.stat().st_mtime >= t0]
+        new = [p for p in deps.glob("dg-*.dg.*-cgu.*.rcgu.o")
+               if before.get(p) != (p.stat().st_mtime_ns, p.stat().st_size)]
         assert new, "no objects from " + spec.name
         for p in new: shutil.copy(p, h / "objects" / p.name.split(".", 2)[2])
 
