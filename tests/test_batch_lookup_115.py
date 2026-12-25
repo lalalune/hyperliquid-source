@@ -182,6 +182,15 @@ def test_probe_filter():
             check("missing probe word refused", False)
     check("present probe word still passes",
           probe_passes(0, 1, {0: 1}, 1) is True)
+    # A byte container spells the probed qword as one byte
+    # value: b"\x01" must not probe as the passing word 1.
+    for table in (b"\x01", bytearray(b"\x01"), memoryview(b"\x01")):
+        try:
+            probe_passes(0, 1, table, 1)
+        except ValueError:
+            check("byte-container probe table refused", True)
+        else:
+            check("byte-container probe table refused", False)
     # A list/tuple/dict subclass spells the probed word through
     # __getitem__: stored 0 (or no entry at all) must not probe
     # as the passing word 1 for hash 0.
