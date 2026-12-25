@@ -1145,22 +1145,49 @@
       "end": 47176314,
       "target_body_sha256": "9d61fe1fe5373e0abb6efd587eef060f9ab0e5ba3159c1038cf803e210e506cd",
       "source": {
-        "path": "research/work-items/RE-010-node115-l1map-row224-collect/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 758808,
         "length": 346,
-        "body_sha256": "c84eaed31cc587e59c32c990416268c6d1b3e7dd896995665439389bd6dea88b"
+        "body_sha256": "956cf551d0d65ac06334a2c88b0384de2040a611fc6b94a953624083f010c887"
       },
       "source_kind": "Rust 1.95.0 rlib, layout-equivalent row type",
       "boundary_basis": "Complete #115 .eh_frame FDE, rustc STT_FUNC section, CFI and LSDA equal; direct call from 0x2399c74",
-      "evidence": "research/work-items/RE-010-node115-l1map-row224-collect/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-l1map-row224-collect/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          1,
+          2529,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-l1map-row224-collect-2cfd920",
+        "label": "L1Map::from_iter over 224-byte rows (layout representative) at 0x2cfd920",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47175968,
+        "end": 47176314,
+        "target_body_sha256": "9d61fe1fe5373e0abb6efd587eef060f9ab0e5ba3159c1038cf803e210e506cd",
+        "source": {
+          "path": "research/work-items/RE-010-node115-l1map-row224-collect/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 346,
+          "body_sha256": "c84eaed31cc587e59c32c990416268c6d1b3e7dd896995665439389bd6dea88b"
+        },
+        "source_kind": "Rust 1.95.0 rlib, layout-equivalent row type",
+        "boundary_basis": "Complete #115 .eh_frame FDE, rustc STT_FUNC section, CFI and LSDA equal; direct call from 0x2399c74",
+        "evidence": "research/work-items/RE-010-node115-l1map-row224-collect/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-l1map-row224-collect/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

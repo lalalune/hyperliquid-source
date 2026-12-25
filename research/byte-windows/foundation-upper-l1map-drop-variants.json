@@ -11,22 +11,50 @@
       "end": 63887543,
       "target_body_sha256": "665f8c07e5f2e8a10b0202ef26711715929a742070979ac77d45000f02ee180c",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1602745,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "aa25b4d72c23f36b97b9bb31216e8f5415c95fba5350f582cff5750c526e9dc2"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          0,
+          4101,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3ced890",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 63887504,
+        "end": 63887543,
+        "target_body_sha256": "665f8c07e5f2e8a10b0202ef26711715929a742070979ac77d45000f02ee180c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -39,22 +67,50 @@
       "end": 63898631,
       "target_body_sha256": "66b96ca7eed337f11688a86052e1172efe97ce91925ef2f1df431639c3055c61",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1604626,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "fdffbfd1da76aebdded65e592232a4387d2111917a7364e117f4bb595fbb3b23"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          1,
+          4113,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3cf03e0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 63898592,
+        "end": 63898631,
+        "target_body_sha256": "66b96ca7eed337f11688a86052e1172efe97ce91925ef2f1df431639c3055c61",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -67,22 +123,50 @@
       "end": 63898843,
       "target_body_sha256": "7e5e4c6c538b176da2681dfa006de370589501965ef31a1894ba42317f978a6d",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1656,
+        "offset": 1604665,
         "length": 43,
-        "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        "body_sha256": "e69534bad71d7072390ae383b25566fbd325dca1c518ba00da3ca7bfd83d8939"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          2,
+          4114,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3cf04b0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 21-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 10], [u8; 11]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 63898800,
+        "end": 63898843,
+        "target_body_sha256": "7e5e4c6c538b176da2681dfa006de370589501965ef31a1894ba42317f978a6d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1656,
+          "length": 43,
+          "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -95,22 +179,50 @@
       "end": 64309291,
       "target_body_sha256": "5d46ca7527e8a7577401bfc7b0ac904e238cb175454458e3eed3a637bc91269d",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1656,
+        "offset": 1639242,
         "length": 43,
-        "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        "body_sha256": "bc5d1269e0b741d680c573a13b103b479bbc440ed220c5bb07825bd98baed368"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          3,
+          4233,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3d54800",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 21-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 10], [u8; 11]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 64309248,
+        "end": 64309291,
+        "target_body_sha256": "5d46ca7527e8a7577401bfc7b0ac904e238cb175454458e3eed3a637bc91269d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1656,
+          "length": 43,
+          "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -123,22 +235,50 @@
       "end": 64504139,
       "target_body_sha256": "9b4f8eb5b347dfc172b966e9b807d71db4e934bf39627f54735cf5c6d7e28ddd",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1656,
+        "offset": 1654715,
         "length": 43,
-        "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        "body_sha256": "0e897af069225f2521fca851bce183dc6aa5670bdda6f1f0ca736453996ace53"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          4,
+          4284,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3d84120",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 21-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 10], [u8; 11]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 64504096,
+        "end": 64504139,
+        "target_body_sha256": "9b4f8eb5b347dfc172b966e9b807d71db4e934bf39627f54735cf5c6d7e28ddd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1656,
+          "length": 43,
+          "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -151,22 +291,50 @@
       "end": 66171431,
       "target_body_sha256": "32e58216d43c7026cbfaa5e1d84efe0c2914696f71f96fbf48811974a5420a24",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1706469,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "313d82251c2f75857547de2fb1aef188afb0abaf3bdb7ee7ef11a0dc27ec462d"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          5,
+          4438,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3f1b200",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 66171392,
+        "end": 66171431,
+        "target_body_sha256": "32e58216d43c7026cbfaa5e1d84efe0c2914696f71f96fbf48811974a5420a24",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -179,22 +347,50 @@
       "end": 66193883,
       "target_body_sha256": "f7ce15fb87600d3d4881215003ac99ada855f5ca6364a53389404e983ef9fa18",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1656,
+        "offset": 1711401,
         "length": 43,
-        "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        "body_sha256": "f098463c6b46fc44f51841bc7d4c3eb9e7afe6a28005cc04a83e356ba9debbe2"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          6,
+          4466,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-3f209b0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 21-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 10], [u8; 11]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 66193840,
+        "end": 66193883,
+        "target_body_sha256": "f7ce15fb87600d3d4881215003ac99ada855f5ca6364a53389404e983ef9fa18",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1656,
+          "length": 43,
+          "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -207,22 +403,50 @@
       "end": 69407175,
       "target_body_sha256": "ef9154ebb4ac290b3ec34179b2a6751b6832e4c05eaeee6ad1e60b9ec7e31173",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1820154,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "45c91d995a9ee48f47c9647225081812a00243d1d0587efca0f93eb9666d8434"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          7,
+          4710,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-42311a0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 69407136,
+        "end": 69407175,
+        "target_body_sha256": "ef9154ebb4ac290b3ec34179b2a6751b6832e4c05eaeee6ad1e60b9ec7e31173",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -263,22 +487,50 @@
       "end": 72534971,
       "target_body_sha256": "ce4b140de761fe15927f0e4a84bbe0d26c21270e18a54e4488bee42395c36331",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1656,
+        "offset": 1850709,
         "length": 43,
-        "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        "body_sha256": "821b6fe9571035f9c69a7a44911527a9ba46f47e007285d1ed449a1d9b724b39"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          9,
+          4797,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-452cb90",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 21-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 10], [u8; 11]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 72534928,
+        "end": 72534971,
+        "target_body_sha256": "ce4b140de761fe15927f0e4a84bbe0d26c21270e18a54e4488bee42395c36331",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1656,
+          "length": 43,
+          "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -291,22 +543,50 @@
       "end": 74357979,
       "target_body_sha256": "e62698d293292b6218202363343fc790f59e4aa860599d135349021ef92988ad",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1656,
+        "offset": 1928983,
         "length": 43,
-        "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        "body_sha256": "d16cbc6a4a2cd785f12fd252f3f4475fd54d99b1d0594ed7e65d7a369b466f4f"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          10,
+          4999,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-46e9cb0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 21-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 10], [u8; 11]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 74357936,
+        "end": 74357979,
+        "target_body_sha256": "e62698d293292b6218202363343fc790f59e4aa860599d135349021ef92988ad",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1656,
+          "length": 43,
+          "body_sha256": "d00c8bc1223bb67e44ac3c0cc41e1ed958de915b2cbaba0da4baf80bc2b8a0db"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -319,22 +599,50 @@
       "end": 74361815,
       "target_body_sha256": "cc5e95602ad9b2dbd508146171f51ee64fa93e1bc1c64e340c95e4a41d1d0b21",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1929226,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "0e21a7c1062fb223bf50332456be008754369b05b8f25099bace00a44922798c"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          11,
+          5001,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-46eabb0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 74361776,
+        "end": 74361815,
+        "target_body_sha256": "cc5e95602ad9b2dbd508146171f51ee64fa93e1bc1c64e340c95e4a41d1d0b21",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -795,22 +1103,50 @@
       "end": 75841671,
       "target_body_sha256": "07686dfeccf8d7df430d690ac6aee50d590c4868b501415b673490285efd1516",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1954717,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "ad88cefb967fc2b1da47854f333e2662e182a46acb27bb5df6d960c460d9f955"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          20,
+          5101,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4854060",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 75841632,
+        "end": 75841671,
+        "target_body_sha256": "07686dfeccf8d7df430d690ac6aee50d590c4868b501415b673490285efd1516",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            20,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1187,22 +1523,50 @@
       "end": 75992407,
       "target_body_sha256": "38adc2ceff3f084db2b680af1965262ed7baf7c765a5795fb308826324c64fad",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1998212,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "b8c6cca7b73422a83d7ef46572651623c88161f27886917aff32298bffe2c630"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          28,
+          5347,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4878d30",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 75992368,
+        "end": 75992407,
+        "target_body_sha256": "38adc2ceff3f084db2b680af1965262ed7baf7c765a5795fb308826324c64fad",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            28,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1327,22 +1691,50 @@
       "end": 75995847,
       "target_body_sha256": "342fdde75ad5af5f2e8b8b6ef5776bfd993c0fcae317c4395d81a0727c71c80e",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 1999556,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "4decb4a8b81186785534cdc080be40885ba1736011ef6fd5789ae3a70fb6148c"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          31,
+          5351,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4879aa0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 75995808,
+        "end": 75995847,
+        "target_body_sha256": "342fdde75ad5af5f2e8b8b6ef5776bfd993c0fcae317c4395d81a0727c71c80e",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            31,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1355,22 +1747,50 @@
       "end": 76001063,
       "target_body_sha256": "f1ffa3c4cb67c87b6f96ea5ee48f1521a20795c97e7ee44e04e22fe474318ff2",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2002876,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "197c78c350f796c8a199e405d3b955077ea5e2368ee28612d8916386783b177f"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          32,
+          5361,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-487af00",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 76001024,
+        "end": 76001063,
+        "target_body_sha256": "f1ffa3c4cb67c87b6f96ea5ee48f1521a20795c97e7ee44e04e22fe474318ff2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            32,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1551,22 +1971,50 @@
       "end": 76014055,
       "target_body_sha256": "06a73bd360dae690ccd536bba7af0f49e34a001f4eac6b38253dfe9fe4e85498",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2005937,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "48e347c069b60135754ea2a518e10a187920c707e25e4ff0a613b4a2f3b4cb04"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          36,
+          5374,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-487e1c0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 76014016,
+        "end": 76014055,
+        "target_body_sha256": "06a73bd360dae690ccd536bba7af0f49e34a001f4eac6b38253dfe9fe4e85498",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            36,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1859,22 +2307,50 @@
       "end": 79903015,
       "target_body_sha256": "48c169f77aa964fa82fd6dad60cb54c4d8904933c133483896eb47826b5750e4",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2023119,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "fd6933f765171dc7d4ca226cced1bf0f692b8dc2311c7dc4d27da7affe5e8d1c"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          42,
+          5456,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4c33900",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79902976,
+        "end": 79903015,
+        "target_body_sha256": "48c169f77aa964fa82fd6dad60cb54c4d8904933c133483896eb47826b5750e4",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            42,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2055,22 +2531,50 @@
       "end": 81694743,
       "target_body_sha256": "68616bd6d653c9be3ff7beac0c2e9aa4c4b4224fe0dee27a08ef217038a1c286",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2073301,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "190c8a5ecbbbe2cd852d296e77d25a52a696eab17e7d7d9c1005cab2622e8069"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          46,
+          5503,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4de8ff0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 81694704,
+        "end": 81694743,
+        "target_body_sha256": "68616bd6d653c9be3ff7beac0c2e9aa4c4b4224fe0dee27a08ef217038a1c286",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            46,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2195,22 +2699,50 @@
       "end": 81761959,
       "target_body_sha256": "8f5ad509bb23ac9ed7bb8c5fe17e7f29cc71f70ba5b6e548a7ffc48ad164a169",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2089164,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "d5be6ae9caf508993281aff0a5b0778c0ffb526af9e60be687d6e37af2e9053f"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          49,
+          5568,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4df9680",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 81761920,
+        "end": 81761959,
+        "target_body_sha256": "8f5ad509bb23ac9ed7bb8c5fe17e7f29cc71f70ba5b6e548a7ffc48ad164a169",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            49,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2615,22 +3147,50 @@
       "end": 82111031,
       "target_body_sha256": "0eec92e818c7c871a1ccade13a427af1a875fa976f3f4ffdaa71ef1c21160c2b",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2099223,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "62d31246ef1702b8c3d44e26068fcfd814b4f79eacba511f52e4735a5a6f4770"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          57,
+          5605,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4e4ea10",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82110992,
+        "end": 82111031,
+        "target_body_sha256": "0eec92e818c7c871a1ccade13a427af1a875fa976f3f4ffdaa71ef1c21160c2b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            57,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2867,22 +3427,50 @@
       "end": 82125511,
       "target_body_sha256": "939d84c901708ceb0ac4f125c906e5e5907d484a4116e0333311c75ece7d4c4a",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2101004,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "bda9b4267104931a89935b96fe6ddeb31c24dff179b9ee490195c4b02bd69b4f"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          62,
+          5616,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-4e522a0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82125472,
+        "end": 82125511,
+        "target_body_sha256": "939d84c901708ceb0ac4f125c906e5e5907d484a4116e0333311c75ece7d4c4a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            62,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3063,22 +3651,50 @@
       "end": 85741271,
       "target_body_sha256": "4c7aaf7ac48693dbf655b1a92c9986bc4d780da20ae9a8b06debb0a1de3cf2c1",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2207950,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "d02cbc529f0af5790568df231162d56cfa36a95bab91aaf994ca8f970ea70ddd"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          66,
+          5902,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-51c4eb0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 85741232,
+        "end": 85741271,
+        "target_body_sha256": "4c7aaf7ac48693dbf655b1a92c9986bc4d780da20ae9a8b06debb0a1de3cf2c1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            66,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3259,22 +3875,50 @@
       "end": 87933335,
       "target_body_sha256": "dd4b41ea6d19abf02598a3202fc1cad22f46f1e2918e4e8e31cd6767922c01a1",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2258178,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "93252ba3396107cb4bd4cb161b763a00e0ab5a44b4ea8ed0ec4872e425ac78cf"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          70,
+          5994,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-53dc170",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 87933296,
+        "end": 87933335,
+        "target_body_sha256": "dd4b41ea6d19abf02598a3202fc1cad22f46f1e2918e4e8e31cd6767922c01a1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            70,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3595,22 +4239,50 @@
       "end": 90327367,
       "target_body_sha256": "7baa7fa91758bb9048d7277f0ccfd983a935d6cb5b8076c3c93080dd4a0671f3",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2276444,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "1f42b33fa27aaf5e9c72c2fbd95f1af3762efbbe994188fcf13b1630ab03db20"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          77,
+          6042,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-5624920",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 90327328,
+        "end": 90327367,
+        "target_body_sha256": "7baa7fa91758bb9048d7277f0ccfd983a935d6cb5b8076c3c93080dd4a0671f3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            77,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3847,22 +4519,50 @@
       "end": 90351287,
       "target_body_sha256": "2a8c1672838d5e00f2c608bca1b65b27a6c9eb75966dbbb704f617c4892caeeb",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2279333,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "222a962ab08e074cfe523341526d8e48a1c7c5380af2090a345ed0233137036c"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          82,
+          6059,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-562a690",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 90351248,
+        "end": 90351287,
+        "target_body_sha256": "2a8c1672838d5e00f2c608bca1b65b27a6c9eb75966dbbb704f617c4892caeeb",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            82,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3987,22 +4687,50 @@
       "end": 90428679,
       "target_body_sha256": "8f414dbdc9c4535f60102f371288f37e2e33bbcbc2a2df690661d8894ae43f05",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2290424,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "4a368070b410426a13625753a7078bb90b23c1ee6a3a233c313124d9f311b919"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          85,
+          6100,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-563d4e0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 90428640,
+        "end": 90428679,
+        "target_body_sha256": "8f414dbdc9c4535f60102f371288f37e2e33bbcbc2a2df690661d8894ae43f05",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            85,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4463,22 +5191,50 @@
       "end": 92156279,
       "target_body_sha256": "45b4c7360fb5f9e67048ad6759a9ded10f955b2416809609dd16a7f2e749054b",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2343183,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "3013af1442bb74b36f1f22c8f10911e06b6ce9db73fe82d050c7693599ac57cb"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          94,
+          6261,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-57e3150",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 92156240,
+        "end": 92156279,
+        "target_body_sha256": "45b4c7360fb5f9e67048ad6759a9ded10f955b2416809609dd16a7f2e749054b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            94,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4491,22 +5247,50 @@
       "end": 93607095,
       "target_body_sha256": "a9c360b7dc2d02bd3cca7d287ea35f8cabce0c226b6fd664782a7336674f9124",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1271,
+        "offset": 2352372,
         "length": 39,
-        "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        "body_sha256": "5c355b0e1bdf43fb2d5f60e2b79a755d9cb742d84bebda70828b65d747be31f1"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          95,
+          6291,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-5945490",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 16-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 8], [u8; 8]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 93607056,
+        "end": 93607095,
+        "target_body_sha256": "a9c360b7dc2d02bd3cca7d287ea35f8cabce0c226b6fd664782a7336674f9124",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1271,
+          "length": 39,
+          "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            95,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4519,22 +5303,50 @@
       "end": 93607143,
       "target_body_sha256": "989cf739ac0ef20c7a0b12b5ec9f3a70cfccdb3f3012c482a6ec55a2249febfd",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1271,
+        "offset": 2352411,
         "length": 39,
-        "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        "body_sha256": "18ef3f555bf5e006a291b685898c057ccd05e09b333bda63cbd65769e179f78d"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          96,
+          6292,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-59454c0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 16-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 8], [u8; 8]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 93607104,
+        "end": 93607143,
+        "target_body_sha256": "989cf739ac0ef20c7a0b12b5ec9f3a70cfccdb3f3012c482a6ec55a2249febfd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1271,
+          "length": 39,
+          "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            96,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4659,22 +5471,50 @@
       "end": 93628743,
       "target_body_sha256": "7fd1f3adf3d4ec30bfaf549ee46f5b5dc799707cc1c9752e4dba0bd5aefab025",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 4633,
+        "offset": 2355216,
         "length": 39,
-        "body_sha256": "f76930d49e5d00a0dc973724bc6dc95ae36cfecce65090cedd4f0c10aea9d174"
+        "body_sha256": "45c2600b34d6cbcb4e301b2c6758ade7f3a1f1e1997f012539b4cfba0f7a39c2"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          101,
+          6308,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-594a920",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 56-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 28], [u8; 28]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 93628704,
+        "end": 93628743,
+        "target_body_sha256": "7fd1f3adf3d4ec30bfaf549ee46f5b5dc799707cc1c9752e4dba0bd5aefab025",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 4633,
+          "length": 39,
+          "body_sha256": "f76930d49e5d00a0dc973724bc6dc95ae36cfecce65090cedd4f0c10aea9d174"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            101,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4687,22 +5527,50 @@
       "end": 93629687,
       "target_body_sha256": "3f73d4f89ec222539029565f9ba5aace1fa427ea46da6fee844f89bd64d1b938",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1271,
+        "offset": 2355255,
         "length": 39,
-        "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        "body_sha256": "4912027f9f6f01f5fd62d6d9ba1dcdbc8c0e64c51604942e451bb7d71df39c6c"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          102,
+          6309,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-594acd0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 16-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 8], [u8; 8]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 93629648,
+        "end": 93629687,
+        "target_body_sha256": "3f73d4f89ec222539029565f9ba5aace1fa427ea46da6fee844f89bd64d1b938",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1271,
+          "length": 39,
+          "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            102,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4743,22 +5611,50 @@
       "end": 93638615,
       "target_body_sha256": "e643a1735ec647739df8580a6259baf802edd59f401fb0136ca3bd59d4047dca",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 1271,
+        "offset": 2356456,
         "length": 39,
-        "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        "body_sha256": "5ca861c6ca1765a151ac965eb0bb55cf33b2c42ba2d076b11c30c4af05f8c0de"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          104,
+          6315,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-594cfb0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 16-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 8], [u8; 8]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 93638576,
+        "end": 93638615,
+        "target_body_sha256": "e643a1735ec647739df8580a6259baf802edd59f401fb0136ca3bd59d4047dca",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 1271,
+          "length": 39,
+          "body_sha256": "a52c81fd170e26a2e58327d68937aec661062b0a20d153f8c0b418c33245ec42"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            104,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4967,22 +5863,50 @@
       "end": 94631127,
       "target_body_sha256": "3152ac92609d99142d3d582245093be2d1504fc6d32bf441e45d10598b5e7357",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2371971,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "ba14ec89cf5d4a314a040ecf827977121da6e51a5bf17d375840e4d8b6704a48"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          110,
+          6363,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-5a3f4b0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 94631088,
+        "end": 94631127,
+        "target_body_sha256": "3152ac92609d99142d3d582245093be2d1504fc6d32bf441e45d10598b5e7357",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            110,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5695,22 +6619,50 @@
       "end": 95560423,
       "target_body_sha256": "9e4456a5f508c47ab81948ad1d389e642bb9b2823d0e2ba697dc0848cd4822a5",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 2648,
+        "offset": 2382891,
         "length": 39,
-        "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        "body_sha256": "ee88048c796ddff4255301a4da2e81ec2b9a71e63d022dd6726639d872239159"
       },
       "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          126,
+          6427,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-upper-l1mapdrop-5b222c0",
+        "label": "core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free 32-byte rows, BTreeMap in the capacity niche) [layout-equivalent representative L1Map<[u8; 16], [u8; 16]>; enum identity and BTreeMap-drop callee unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95560384,
+        "end": 95560423,
+        "target_body_sha256": "9e4456a5f508c47ab81948ad1d389e642bb9b2823d0e2ba697dc0848cd4822a5",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 39,
+          "body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json",
+          "pointer": [
+            "records",
+            126,
+            "relocations"
+          ]
+        }
       }
     },
     {

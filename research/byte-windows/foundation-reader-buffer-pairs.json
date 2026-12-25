@@ -87,22 +87,50 @@
       "start": 66235888,
       "end": 66236063,
       "target_body_sha256": "59b82d053cec169ad95814589fd800f1630560f4a5bf420db7bc4efa546a84f9",
-      "evidence": "research/work-items/RE-001-i3906-reader-buffer-pairs/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
       "source": {
-        "path": "research/work-items/RE-001-i3906-reader-buffer-pairs/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1716210,
         "length": 175,
-        "body_sha256": "c3a3a50e24b14f21734aaf05c361db7d7b3fa4c4d8f9ae2fca2e07ddf758e027"
+        "body_sha256": "2d4cf7a5962e4a24f86b62ca5998188fa9ac30a0a14204c9ce193ffcb647de1e"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-i3906-reader-buffer-pairs/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          2,
+          4494,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-reader-buffer-pairs-3f2adf0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "label": "reader buffer pair cleanup model, original type unknown (first)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 66235888,
+        "end": 66236063,
+        "target_body_sha256": "59b82d053cec169ad95814589fd800f1630560f4a5bf420db7bc4efa546a84f9",
+        "evidence": "research/work-items/RE-001-i3906-reader-buffer-pairs/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-reader-buffer-pairs/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 175,
+          "body_sha256": "c3a3a50e24b14f21734aaf05c361db7d7b3fa4c4d8f9ae2fca2e07ddf758e027"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-reader-buffer-pairs/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {

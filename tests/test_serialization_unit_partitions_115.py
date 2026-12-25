@@ -30,7 +30,12 @@ class TestSerializationUnitPartitions115(unittest.TestCase):
         for w in doc["windows"]:
             if w["start"] in rows:
                 row = rows[w["start"]]
-                self.assertEqual((row["end"], row["source"]["body_sha256"]), (w["end"], w["body_sha256"]))
+                orig = row
+                while isinstance(orig, dict) and orig["source"]["body_sha256"] != w["body_sha256"] and "prior_candidate" in orig:
+                    orig = orig["prior_candidate"]
+                    self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                     (row["start"], row["end"], row["target_body_sha256"]))
+                self.assertEqual((row["end"], orig["source"]["body_sha256"]), (w["end"], w["body_sha256"]))
 
 
 if __name__ == "__main__":

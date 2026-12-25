@@ -61,8 +61,8 @@ fn check_messages() {
             "More than 32 archived blocks queried in one day",
         ),
         (
-            ReaderError::Join(anyhow::anyhow!("{}", "cancelled")),
-            "Tokio spawn_blocking join: cancelled",
+            ReaderError::Join(anyhow::anyhow!("stopped").context("cancelled")),
+            "Tokio spawn_blocking join: cancelled\n\nCaused by:\n    stopped",
         ),
         (
             ReaderError::RocksDb("synthetic".into()),

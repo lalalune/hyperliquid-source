@@ -1,8 +1,8 @@
 # Retain over the map of timed user records (0x4de2150)
 
-- Component: bridge; dependencies: none. Issues: #3917.
+- Component: consensus; dependencies: none. Issues: #3926.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `a746340141`.
+- Base: `origin/main` `d8dea0c282`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -44,8 +44,8 @@ They were found with `hlm search` and say nothing about the node's own calls.
 
 ## Ownership
 
-The bridge inventory lists this function, so it is registered as `bridge`. Its caller and the recorder are registered under consensus, whose
-code is the closer owner by use.
+Registered as `consensus`: the only caller `0x5a722f0`, the recorder `0x5a718e0` and the ring arm `0x57f1d60` are registered as consensus, and the
+consensus inventory (`RE-008-node115-consensus-owned-inventory`) counts this function. An older bridge inventory listed it only as a residual.
 
 ## What is compared
 
@@ -59,7 +59,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | --- | --- | --- | --- |
 | `<alloc::collections::vec_deque::VecDeque<(u64, node115_bridge_round_retain::rounds::Round)` | `0x57f1d60` | VecDeque<(u64, row with an L1Map and a time)>::retain_mut calling an out-of-line (RE-001-i3917-bridge-retain-predicates) | different body: 1548 bytes built, 692 in the node |
 | `<alloc::vec::Vec<(u64, node115_bridge_round_retain::rounds::Round)> as alloc::vec::spec_fr` | `0x5b8b000` | alloc (rustc-1.95.0-sysroot) from_iter for a probe row layout [stand-in types; c (RE-001-node115-alt-l1map-rows) | different body: 1538 bytes built, 596 in the node |
-| `<alloc::collections::btree::map::ExtractIf<u64, node115_bridge_round_retain::rounds::Round` | `0x514ef40` | nothing | different body: 538 bytes built, 6032 in the node |
+| `<alloc::collections::btree::map::ExtractIf<u64, node115_bridge_round_retain::rounds::Round` | `0x514ef40` | bound to symbol /^_RNvXsU_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB (RE-011-node115-bridge-round-retain) | different body: 538 bytes built, 6032 in the node |
 
 ## Limits
 

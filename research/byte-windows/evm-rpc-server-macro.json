@@ -1545,25 +1545,54 @@
       "end": 44830202,
       "target_body_sha256": "048ace1e5ede6fbbbe9666be11c8411cdfe7f7c27342e7656ee6b2194dbb5026",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 9744,
+        "offset": 714673,
         "length": 474,
-        "body_sha256": "57f4c8cc81a9b24ed84eac4af8d5e3dd9cc71a53ca49824901f0512ff4819130"
+        "body_sha256": "5556c396ba12a7e61c9588c48abae6a038058b1450a42a9b9be23461da271575"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
           "records",
-          93,
+          2370,
           "relocations"
         ]
       },
       "dependency": "vendored-crates",
-      "dependency_identity": "vendored-crates:alloy_rpc_types_eth"
+      "dependency_identity": "vendored-crates:alloy_rpc_types_eth",
+      "prior_candidate": {
+        "id": "node115-i3922-server-macro-2ac0c20",
+        "label": "drop <TransactionRequest> (0x2ac0c20)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 44829728,
+        "end": 44830202,
+        "target_body_sha256": "048ace1e5ede6fbbbe9666be11c8411cdfe7f7c27342e7656ee6b2194dbb5026",
+        "source": {
+          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "encoding": "binary",
+          "offset": 9744,
+          "length": 474,
+          "body_sha256": "57f4c8cc81a9b24ed84eac4af8d5e3dd9cc71a53ca49824901f0512ff4819130"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "pointer": [
+            "records",
+            93,
+            "relocations"
+          ]
+        },
+        "dependency": "vendored-crates",
+        "dependency_identity": "vendored-crates:alloy_rpc_types_eth"
+      }
     },
     {
       "id": "node115-i3922-server-macro-2b86ec0",
