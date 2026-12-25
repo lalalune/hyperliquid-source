@@ -1200,11 +1200,12 @@ impl NodeEngine {
     /// are not stored here.
     pub(crate) fn begin_hardfork(&mut self) {
         let (height, round) = (self.latest_height(), self.latest_round());
-        let Ledgers { hardfork, freeze, epochs, validators, delegations, .. } = &mut self.ledgers;
+        let Ledgers { hardfork, freeze, epochs, validators, delegations, l1_validators, .. } = &mut self.ledgers;
         *hardfork = hardfork.next(height);
         freeze.height = None;
-        epochs.begin_hardfork(round, delegations);
+        epochs.begin_hardfork_with_members(round, delegations, &l1_validators.members);
         validators.restore_jailed_signers();
+        epochs.record_jailed_snapshot(round, &validators.jailed_signers);
         self.abci_state.hardfork_height = None;
         // The first block has a certificate for this round and no block. Those
         // of the last hardfork cannot follow it.
@@ -2822,8 +2823,8 @@ impl NodeEngine {
                 self.upsert_evm_kv_batch(&kv_writes)?;
                 self.ledgers.epochs.begin_block(block.round);
                 // The payload has no time, so no reward gets due.
-                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
-                epochs.end_block(validators, delegations);
+                let Ledgers { epochs, validators, delegations, l1_validators, .. } = &mut self.ledgers;
+                epochs.end_block_with_members(validators, delegations, &l1_validators.members);
                 Vec::new()
             }
         };

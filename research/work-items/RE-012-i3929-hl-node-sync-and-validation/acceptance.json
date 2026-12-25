@@ -5,15 +5,21 @@
   "area": "Synchronization and validation",
   "target_artifact": "artifacts/node/115/hl-node",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_commit": "92d195d997e0719b45816af9b8021d23ece8d392",
+  "locked_packages": 445,
   "offline_empty_cargo_home": true,
   "remote_sources": 0,
-  "suite_count": 8,
-  "tests_passed": 41,
+  "suite_count": 24,
+  "tests_passed": 171,
   "tests_failed": 0,
   "tests_ignored": 0,
   "suites": {
     "loopback_processes": {
       "tests": [
+        {
+          "name": "gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks",
+          "status": "ok"
+        },
         {
           "name": "a_signed_cancel_reaches_a_follower_and_survives_its_kill",
           "status": "ok"
@@ -31,7 +37,239 @@
           "status": "ok"
         }
       ],
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "loopback_peer_limits_and_failover": {
+      "tests": [
+        {
+          "name": "gossip_rpc_range_and_rate_limits_return_node_115_errors",
+          "status": "ok"
+        },
+        {
+          "name": "gossip_4001_sends_node_115_rejection_greetings",
+          "status": "ok"
+        },
+        {
+          "name": "stalled_peer_does_not_delay_follower_sync_from_healthy_peer",
+          "status": "ok"
+        },
+        {
+          "name": "stalled_peer_does_not_delay_qc_follower_sync_from_healthy_peer",
+          "status": "ok"
+        }
+      ],
       "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "i11360_slice2_compat": {
+      "tests": [
+        {
+          "name": "malformed_frames_rejected_on_4001_and_4002_without_leaking_slots",
+          "status": "ok"
+        },
+        {
+          "name": "listener_enforces_override_gossip_config_limits_reserved_peers_and_live_reload",
+          "status": "ok"
+        },
+        {
+          "name": "dialer_handles_all_refusal_tags_malformed_stream_frames_and_multi_peer_failover",
+          "status": "ok"
+        }
+      ],
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "client_blocks_qc_sync": {
+      "tests": [
+        {
+          "name": "direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization",
+          "status": "ok"
+        },
+        {
+          "name": "compact_action_bodies_execute_like_their_named_form",
+          "status": "ok"
+        },
+        {
+          "name": "loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_duplicate_voter_stuffing_and_last_row_overwrite",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution",
+          "status": "ok"
+        },
+        {
+          "name": "positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip",
+          "status": "ok"
+        },
+        {
+          "name": "loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook",
+          "status": "ok"
+        },
+        {
+          "name": "wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte",
+          "status": "ok"
+        },
+        {
+          "name": "negative_controls_signed_action_bundle_and_verified_clients_persistence",
+          "status": "ok"
+        },
+        {
+          "name": "post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection",
+          "status": "ok"
+        },
+        {
+          "name": "real_signed_action_bundle_sync_execution_restart_and_relay",
+          "status": "ok"
+        }
+      ],
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "sync_gossip": {
+      "tests": [
+        {
+          "name": "admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer",
+          "status": "ok"
+        },
+        {
+          "name": "follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip",
+          "status": "ok"
+        },
+        {
+          "name": "follow_stops_on_fork_mismatch_and_local_checkpoint_failure",
+          "status": "ok"
+        },
+        {
+          "name": "follow_retries_failed_replay_from_the_last_persisted_page_row",
+          "status": "ok"
+        },
+        {
+          "name": "sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode",
+          "status": "ok"
+        },
+        {
+          "name": "recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest",
+          "status": "ok"
+        },
+        {
+          "name": "follow_changes_roots_and_split_group_only_after_an_accepted_session",
+          "status": "ok"
+        }
+      ],
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "sync_metadata": {
+      "tests": [
+        {
+          "name": "ordered_release_payload_requires_both_signer_sets_and_the_correct_chain_and_index",
+          "status": "ok"
+        },
+        {
+          "name": "public_roots_require_local_signed_metadata_even_when_a_loopback_root_is_first",
+          "status": "ok"
+        },
+        {
+          "name": "signed_release_cannot_upgrade_a_genesis_checkpoint",
+          "status": "ok"
+        },
+        {
+          "name": "signed_startup_preserves_fork_109_through_replay_persistence_and_restart",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "verify_gossip": {
+      "tests": [
+        {
+          "name": "admitted_bytes_anchor_the_first_timeout_without_rereading_the_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "native_batches_do_not_advance_execution_history_on_timeout",
+          "status": "ok"
+        },
+        {
+          "name": "clock::named_clock_preserves_one_nanosecond_steps_across_restart_and_checks_deadlines",
+          "status": "ok"
+        },
+        {
+          "name": "native_batches_chain_across_proofs_in_one_gap_page_and_the_retained_live_row",
+          "status": "ok"
+        },
+        {
+          "name": "canonical_checkpoint_admission_is_read_only_and_fail_closed",
+          "status": "ok"
+        },
+        {
+          "name": "paired_native_shard_verifies_without_a_cache_and_rejects_stale_inputs",
+          "status": "ok"
+        },
+        {
+          "name": "replay::named_replay_discards_the_private_engine_after_a_late_failure",
+          "status": "ok"
+        },
+        {
+          "name": "paired_root_requires_the_exact_state_and_three_external_evm_records",
+          "status": "ok"
+        },
+        {
+          "name": "signed_named_checkpoint_queries_status_before_asking_for_a_stream",
+          "status": "ok"
+        },
+        {
+          "name": "post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins",
+          "status": "ok"
+        },
+        {
+          "name": "replay::named_replay_compares_the_projected_root_after_the_last_requested_batch",
+          "status": "ok"
+        },
+        {
+          "name": "startup_directory_does_not_trust_a_receipt_or_silently_fall_back_to_file_mode",
+          "status": "ok"
+        },
+        {
+          "name": "signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip",
+          "status": "ok"
+        }
+      ],
+      "passed": 13,
       "failed": 0,
       "ignored": 0,
       "result": "ok"
@@ -43,14 +281,6 @@
           "status": "ok"
         },
         {
-          "name": "signed_gossip_policy_rejects_unlisted_public_signature",
-          "status": "ok"
-        },
-        {
-          "name": "unlisted_public_signer_does_not_admit_a_checkpoint",
-          "status": "ok"
-        },
-        {
           "name": "rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages",
           "status": "ok"
         },
@@ -59,11 +289,19 @@
           "status": "ok"
         },
         {
-          "name": "same_connection_snapshot_replaces_existing_height_and_is_discoverable",
+          "name": "rejected_second_page_removes_only_its_incomplete_height",
           "status": "ok"
         },
         {
-          "name": "rejected_second_page_removes_only_its_incomplete_height",
+          "name": "signed_gossip_policy_rejects_unlisted_public_signature",
+          "status": "ok"
+        },
+        {
+          "name": "unlisted_public_signer_does_not_admit_a_checkpoint",
+          "status": "ok"
+        },
+        {
+          "name": "same_connection_snapshot_replaces_existing_height_and_is_discoverable",
           "status": "ok"
         },
         {
@@ -76,6 +314,34 @@
         }
       ],
       "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "native_gossip_checkpoint": {
+      "tests": [
+        {
+          "name": "incomplete_last_wal_fragment_does_not_install_half_a_page",
+          "status": "ok"
+        },
+        {
+          "name": "only_receiver_paths_inside_the_private_tree_are_accepted",
+          "status": "ok"
+        },
+        {
+          "name": "killed_before_done_recovers_wal_without_publishing",
+          "status": "ok"
+        },
+        {
+          "name": "bulk_load_compact_publish_reopen_and_prune",
+          "status": "ok"
+        },
+        {
+          "name": "failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height",
+          "status": "ok"
+        }
+      ],
+      "passed": 5,
       "failed": 0,
       "ignored": 0,
       "result": "ok"
@@ -119,11 +385,11 @@
           "status": "ok"
         },
         {
-          "name": "worker::mempool_recovers_the_broadcaster_before_decoding_actions",
+          "name": "proof_bearing_rpc_batch_fails_before_first_publication",
           "status": "ok"
         },
         {
-          "name": "proof_bearing_rpc_batch_fails_before_first_publication",
+          "name": "worker::mempool_recovers_the_broadcaster_before_decoding_actions",
           "status": "ok"
         },
         {
@@ -136,6 +402,30 @@
       "ignored": 0,
       "result": "ok"
     },
+    "gossip_ring_validation": {
+      "tests": [
+        {
+          "name": "execution_proposers_rejects_malformed_ring_snapshots",
+          "status": "ok"
+        }
+      ],
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "consensus_batch_height_overflow": {
+      "tests": [
+        {
+          "name": "verify_client_block_batch_rejects_height_overflow_without_panicking",
+          "status": "ok"
+        }
+      ],
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
     "checkpoint_kill": {
       "tests": [
         {
@@ -143,7 +433,7 @@
           "status": "ok"
         },
         {
-          "name": "unfinished_first_checkpoint_does_not_block_the_next_start",
+          "name": "replacing_a_checkpoint_keeps_neighbouring_shard_files",
           "status": "ok"
         },
         {
@@ -151,7 +441,7 @@
           "status": "ok"
         },
         {
-          "name": "replacing_a_checkpoint_keeps_neighbouring_shard_files",
+          "name": "unfinished_first_checkpoint_does_not_block_the_next_start",
           "status": "ok"
         },
         {
@@ -171,11 +461,11 @@
     "checkpoint_commit_watermark": {
       "tests": [
         {
-          "name": "checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate",
+          "name": "restart_reads_the_fields_of_formatted_checkpoint_sidecars",
           "status": "ok"
         },
         {
-          "name": "restart_reads_the_fields_of_formatted_checkpoint_sidecars",
+          "name": "checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate",
           "status": "ok"
         }
       ],
@@ -196,46 +486,406 @@
       "ignored": 0,
       "result": "ok"
     },
-    "root_chain": {
+    "checkpoint_root": {
       "tests": [
         {
-          "name": "long_display_flags_use_the_name_before_the_first_equals",
+          "name": "adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction",
           "status": "ok"
         },
         {
-          "name": "attached_display_text_is_still_a_chain_value",
+          "name": "both_address_sets_stream_all_twenty_bytes_in_tree_order",
           "status": "ok"
         },
         {
-          "name": "chain_callbacks_precede_occurrence_limit",
+          "name": "both_compact_signature_trackers_match_the_independent_raw_oracle",
           "status": "ok"
         },
         {
-          "name": "pending_chain_counts_the_next_chain_as_an_option",
+          "name": "all_three_gas_auctions_share_the_nested_option_and_six_group_layout",
           "status": "ok"
         },
         {
-          "name": "pending_chain_leaves_display_flags_at_the_root",
+          "name": "both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries",
           "status": "ok"
         },
         {
-          "name": "pending_style_leaves_short_display_flags_with_the_child",
+          "name": "bridge2_keeps_all_fifteen_children_and_zero_child_branches",
           "status": "ok"
         },
         {
-          "name": "repeated_pending_chain_defers_to_child_and_display_actions",
+          "name": "all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows",
           "status": "ok"
         },
         {
-          "name": "recursive_results_precede_the_parent_callback",
+          "name": "bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct",
           "status": "ok"
         },
         {
-          "name": "repeated_pending_chain_validates_only_supplied_values",
+          "name": "c_staking_follows_each_nested_map_and_both_variant_tables",
+          "status": "ok"
+        },
+        {
+          "name": "compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves",
+          "status": "ok"
+        },
+        {
+          "name": "compact_agents_visit_five_dense_tables_and_fan_out_optional_times",
+          "status": "ok"
+        },
+        {
+          "name": "compact_sub_accounts_hash_dense_members_and_each_separate_vector_length",
+          "status": "ok"
+        },
+        {
+          "name": "c_staking_keeps_twenty_six_positions_and_historical_sets_distinct",
+          "status": "ok"
+        },
+        {
+          "name": "delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags",
+          "status": "ok"
+        },
+        {
+          "name": "empty_address_sets_are_count_only_but_missing_nodes_stay_unknown",
+          "status": "ok"
+        },
+        {
+          "name": "every_position_agrees_with_the_pinned_writer_join",
+          "status": "ok"
+        },
+        {
+          "name": "exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors",
+          "status": "ok"
+        },
+        {
+          "name": "dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths",
+          "status": "ok"
+        },
+        {
+          "name": "funding_error_clocks_keep_independent_niches_and_duration_bits",
+          "status": "ok"
+        },
+        {
+          "name": "guards_use_two_distinct_raw_qwords_in_native_child_order",
+          "status": "ok"
+        },
+        {
+          "name": "funding_error_presence_checks_the_whole_date_word_before_clock_conversion",
+          "status": "ok"
+        },
+        {
+          "name": "hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors",
+          "status": "ok"
+        },
+        {
+          "name": "initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors",
+          "status": "ok"
+        },
+        {
+          "name": "default_hip3_limits_order_is_not_memory_order",
+          "status": "ok"
+        },
+        {
+          "name": "malformed_or_wrong_height_image_does_not_yield_a_report",
+          "status": "ok"
+        },
+        {
+          "name": "multi_sig_map_concatenates_members_but_counts_each_tree_individually",
+          "status": "ok"
+        },
+        {
+          "name": "names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data",
+          "status": "ok"
+        },
+        {
+          "name": "oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate",
+          "status": "ok"
+        },
+        {
+          "name": "one_materialized_flag_only_changes_its_own_capture",
+          "status": "ok"
+        },
+        {
+          "name": "partial_cooldown_uses_the_low_dword_and_preserves_signed_zero",
+          "status": "ok"
+        },
+        {
+          "name": "partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest",
+          "status": "ok"
+        },
+        {
+          "name": "local_roots_and_restart_never_supply_native_captures",
+          "status": "ok"
+        },
+        {
+          "name": "pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector",
+          "status": "ok"
+        },
+        {
+          "name": "pt_permutations_preserve_sparse_options_and_zero_word_partners",
+          "status": "ok"
+        },
+        {
+          "name": "hil_modes_keep_a_single_nested_child_before_the_optional_half_life",
+          "status": "ok"
+        },
+        {
+          "name": "each_guard_input_bit_changes_only_its_native_child",
+          "status": "ok"
+        },
+        {
+          "name": "remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary",
+          "status": "ok"
+        },
+        {
+          "name": "reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks",
+          "status": "ok"
+        },
+        {
+          "name": "signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation",
+          "status": "ok"
+        },
+        {
+          "name": "signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse",
+          "status": "ok"
+        },
+        {
+          "name": "remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers",
+          "status": "ok"
+        },
+        {
+          "name": "spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct",
+          "status": "ok"
+        },
+        {
+          "name": "staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set",
+          "status": "ok"
+        },
+        {
+          "name": "two_visited_rows_with_one_address_do_not_materialize_a_map",
+          "status": "ok"
+        },
+        {
+          "name": "spot_books_keep_paired_side_wrapper_and_dense_indices_across_books",
+          "status": "ok"
+        },
+        {
+          "name": "user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally",
+          "status": "ok"
+        },
+        {
+          "name": "validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields",
+          "status": "ok"
+        },
+        {
+          "name": "pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding",
+          "status": "ok"
+        },
+        {
+          "name": "validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns",
+          "status": "ok"
+        },
+        {
+          "name": "vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles",
+          "status": "ok"
+        },
+        {
+          "name": "vtg_fixture::low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished",
+          "status": "ok"
+        },
+        {
+          "name": "vtg_fixture::action_child_twenty_matches_all_119_preserved_p_cases",
+          "status": "ok"
+        },
+        {
+          "name": "vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases",
+          "status": "ok"
+        },
+        {
+          "name": "wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts",
+          "status": "ok"
+        },
+        {
+          "name": "wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams",
+          "status": "ok"
+        },
+        {
+          "name": "vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles",
+          "status": "ok"
+        },
+        {
+          "name": "signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs",
           "status": "ok"
         }
       ],
-      "passed": 9,
+      "passed": 57,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_evm_rocksdb_root_115": {
+      "tests": [
+        {
+          "name": "evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from_rocksdb",
+          "status": "ok"
+        },
+        {
+          "name": "evm_rocksdb_mutations_and_malformed_rows_follow_node115_semantics",
+          "status": "ok"
+        },
+        {
+          "name": "evm_rocksdb_checkpoint_restore_rebuilds_lt_hashes_and_computes_59_of_59_state_root",
+          "status": "ok"
+        }
+      ],
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_inspect_interrupted": {
+      "tests": [
+        {
+          "name": "inspect_reads_sole_checkpoint_left_as_replaced",
+          "status": "ok"
+        },
+        {
+          "name": "inspect_prefers_replaced_newer_height_over_older_live",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_vote_keys": {
+      "tests": [
+        {
+          "name": "duplicates_ignore_padding_and_allocation_ids_but_repeated_tags_keep_their_streams",
+          "status": "ok"
+        },
+        {
+          "name": "nonempty_ten_and_eleven_visit_records_and_each_map_length",
+          "status": "ok"
+        },
+        {
+          "name": "invalid_niches_lengths_members_and_allocation_cycles_leave_slot_missing",
+          "status": "ok"
+        },
+        {
+          "name": "set_and_byte_map_have_distinct_leaf_layouts",
+          "status": "ok"
+        },
+        {
+          "name": "all_five_tree_layouts_mix_with_ring_arms",
+          "status": "ok"
+        },
+        {
+          "name": "text_map_tree_visits_left_parent_right_and_matches_wrapped_ring",
+          "status": "ok"
+        },
+        {
+          "name": "every_tree_allocation_must_be_present_distinct_and_complete",
+          "status": "ok"
+        },
+        {
+          "name": "wrapped_ring_reaches_all_thirteen_arms_and_the_existing_outer_text_arm",
+          "status": "ok"
+        }
+      ],
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_spot_books_orders": {
+      "tests": [
+        {
+          "name": "spot_books_orders_and_multi_height_set_match_pinned_node115_root",
+          "status": "ok"
+        },
+        {
+          "name": "spot_books_orders_negative_controls_isolate_slot2",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_tree_maps_batch3": {
+      "tests": [
+        {
+          "name": "tree_and_ring_maps_match_pinned_node115_roots_for_slots_8_and_10",
+          "status": "ok"
+        },
+        {
+          "name": "tree_map_negative_controls_isolate_slots_8_and_10",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "native_rocksdb_store": {
+      "tests": [
+        {
+          "name": "engine_home_guard_rejects_reserved_shard_names_before_opening_any_store",
+          "status": "ok"
+        },
+        {
+          "name": "invalid_checkpoint_does_not_create_a_fresh_native_store",
+          "status": "ok"
+        },
+        {
+          "name": "uncheckpointed_native_writes_roll_back_on_restart",
+          "status": "ok"
+        },
+        {
+          "name": "native_shard_open_checks_the_group_before_creating_files",
+          "status": "ok"
+        },
+        {
+          "name": "native_layout_and_exact_checkpoint_repair_are_observable",
+          "status": "ok"
+        },
+        {
+          "name": "exchange_and_rpc_shards_persist_repair_and_roll_back_natively",
+          "status": "ok"
+        }
+      ],
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "state_file_start": {
+      "tests": [
+        {
+          "name": "blocks_that_need_more_of_the_state_are_refused",
+          "status": "ok"
+        },
+        {
+          "name": "only_a_complete_file_of_this_chain_starts_a_new_directory",
+          "status": "ok"
+        },
+        {
+          "name": "blocks_run_on_a_state_file_with_or_without_a_restart",
+          "status": "ok"
+        },
+        {
+          "name": "the_state_file_decides_what_an_action_does",
+          "status": "ok"
+        },
+        {
+          "name": "the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on",
+          "status": "ok"
+        }
+      ],
+      "passed": 5,
       "failed": 0,
       "ignored": 0,
       "result": "ok"
@@ -250,6 +900,6 @@
   "honest_non_claims": {
     "public_mainnet_testnet_p2p_sync": false,
     "whole_elf_equivalence": false,
-    "production_public_load_ops": false
+    "captured_binary_execution": false
   }
 }

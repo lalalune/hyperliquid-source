@@ -4,9 +4,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-node115-revm-bytecode-default"
 
 
@@ -58,7 +61,7 @@ class RevmBytecodeDefaultTests(unittest.TestCase):
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertGreater(len(rows), 0)
         for w in rows:
-            self.assertEqual(live[w["id"]], w)
+            self.assertEqual(packet_row(self, live[w["id"]], PACKET.name), w)
 
 
 if __name__ == "__main__":
