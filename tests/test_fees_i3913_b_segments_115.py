@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-i3913-b-segments"
 V = runpy.run_path(str(PACKET / "verify.py"))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
+
 
 class SegmentedVolumeTests(unittest.TestCase):
     @classmethod
@@ -26,7 +29,7 @@ class SegmentedVolumeTests(unittest.TestCase):
         subprocess.run([sys.executable, "-B", PACKET / "verify.py"], cwd=ROOT, check=True)
         shard = "research/byte-windows/fees-b-segments.json"
         self.assertIn(shard, json.loads((ROOT / "research/byte-windows.json").read_text())["shards"])
-        row, = json.loads((ROOT / shard).read_text())["windows"]
+        row, = map(unfilled, json.loads((ROOT / shard).read_text())["windows"])
         self.assertEqual((row["start"], row["end"]), (0x5AB7F60, 0x5AB80CB))
         self.assertEqual(row["source"]["body_sha256"], V["sha"](self.obj))
 

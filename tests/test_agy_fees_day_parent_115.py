@@ -19,6 +19,9 @@ def load_census():
     spec.loader.exec_module(module)
     return module
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from replaced_rows import unfilled  # noqa: E402
+
 
 class AgyFeesDayParentTest(unittest.TestCase):
     def test_replay(self):
@@ -33,7 +36,7 @@ class AgyFeesDayParentTest(unittest.TestCase):
 
     def test_registry_entry_and_pins(self):
         shard = json.loads((ROOT / "research/byte-windows/agy-fees-day-parent.json").read_text())
-        hits = [w for w in shard["windows"] if w["start"] == 0x5499f70]
+        hits = [unfilled(w) for w in shard["windows"] if w["start"] == 0x5499f70]
         self.assertEqual(len(hits), 1)
         w = hits[0]
         self.assertEqual(w["id"], "node115-agy-fees-day-parent-5499f70")
