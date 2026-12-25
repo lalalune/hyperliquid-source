@@ -66,6 +66,16 @@ pub struct Registry {
     pub target_check: bool,
 }
 
+impl Registry {
+    pub fn reserve(&self, token: u64) -> Option<&Reserve> {
+        self.reserves.get(&Token(token))
+    }
+
+    pub fn has(&self, token: u64) -> bool {
+        self.reserves.contains_key(&Token(token))
+    }
+}
+
 pub struct Pools<'a> {
     pub reserves: L1Map<u64, Reserve>,
     pub registry: &'a Registry,
