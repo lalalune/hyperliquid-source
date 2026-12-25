@@ -410,7 +410,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         return res
 
     def flags_add(self, a, b, size):
@@ -607,7 +607,7 @@ class Machine:
         elif op in (0xc1, 0xd1):
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
+            if kind == 0:  # rol: rotate modulo the width; only CF and OF change
                 rot = count % size
                 res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
                 if count:
@@ -616,11 +616,18 @@ class Machine:
             elif kind == 7:
                 fail(f"sar is outside the supported subset at {va:#x}")
             elif kind in (4, 5):
-                res = ((a << count) & mask) if kind == 4 else (a >> count)
-                if count:
+                res = (a << count) & mask if kind == 4 else a >> count
+                if count:  # a zero count leaves every flag unchanged
                     self.flags_logic(res, size)
-                    self.cf = (bool(a >> (size - count) & 1) if kind == 4 else bool(a >> (count - 1) & 1)) if count <= size else False
-                    self.of = (bool(res >> (size - 1)) != self.cf if kind == 4 else bool(a >> (size - 1))) if count == 1 else None
+                    if kind == 4:
+                        self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    else:
+                        self.cf = bool(a >> (count - 1) & 1)
+                    self.of = (
+                        (bool(res >> (size - 1)) != self.cf if kind == 4
+                         else bool(a >> (size - 1)))
+                        if count == 1 else None  # undefined above count 1
+                    )
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -779,6 +786,15 @@ class Machine:
                 fail(f"unsupported d3 form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                if kind == 4:
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                else:
+                    self.cf = bool(a >> (count - 1) & 1)
+                self.of = (
+                    (bool(res >> (size - 1)) != self.cf if kind == 4
+                     else bool(a >> (size - 1)))
+                    if count == 1 else None  # undefined above count 1
+                )
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
