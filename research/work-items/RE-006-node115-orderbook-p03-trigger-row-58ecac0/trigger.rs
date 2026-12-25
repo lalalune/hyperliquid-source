@@ -37,13 +37,7 @@ mod allocator {
         }
     }
 }
-#[repr(C)]
-pub struct Meta {
-    pairs: Vec<[usize; 4]>,
-    tokens: Vec<[u8; 344]>,
-    rest: [usize; 3],
-    outcomes: u64,
-}
+pub use meta::{Meta, token};
 #[repr(u8)]
 pub enum Error {
     Missing = 2,
@@ -57,25 +51,6 @@ fn add(a: u64, b: u64) -> u64 {
     let (x, o) = a.overflowing_add(b);
     if o { a.saturating_add(b) } else { x }
 }
-#[inline(always)]
-fn key(m: &Meta, index: usize) -> u64 {
-    let token = m.pairs[index][0];
-    // Archive-only projection. Requires an external lookup with the declared ABI.
-    match unsafe { lookup(&m.outcomes, token) } {
-        Ok(Some((n, s))) => add(add(n.saturating_mul(10), s as u64), 100_000_000),
-        _ => index as u64,
-    }
-}
-#[inline(always)]
-fn name(id: &u64) -> String {
-    if *id == 0 {
-        lit::purr().to_owned()
-    } else if *id < 100_000_000 {
-        format!("{}{}", '@', *id)
-    } else {
-        format!("{}{}", '#', id - 100_000_000)
-    }
-}
 const POW: [f64; 256] = {
     let mut p = [1.; 256];
     let mut i = 1;
@@ -85,31 +60,56 @@ const POW: [f64; 256] = {
     }
     p
 };
-fn token(m: &Meta, index: usize) -> &[u8; 344] {
-    m.tokens.get(index).unwrap()
+/// Separate module: ThinLTO imports the display name, so its literal stays in memory.
+pub mod names {
+    use super::*;
+    pub fn name(id: &u64) -> Coin {
+        if *id == 0 {
+            return Coin("PURR/USDC".into());
+        }
+        let text = if *id < 100_000_000 {
+            format!("{}{}", '@', *id)
+        } else {
+            format!("{}{}", '#', *id - 100_000_000)
+        };
+        Coin(text)
+    }
 }
-fn amount(m: &Meta, index: usize, n: u64) -> f64 {
-    if n == 0 {
-        0.
-    } else {
-        let exp = token(m, m.pairs[index][0])[72];
+use names::name;
+pub struct Coin(String);
+pub mod keys {
+    use super::*;
+    pub fn key(m: &Meta, index: usize) -> u64 {
+        let token = m.pairs[index][0];
+        // Archive-only projection. Requires an external lookup with the declared ABI.
+        match unsafe { lookup(&m.outcomes, token) } {
+            Ok(Some((n, s))) => add(add(n.saturating_mul(10), s as u64), 100_000_000),
+            _ => index as u64,
+        }
+    }
+}
+use keys::key;
+/// The price conversion borrows its quantity. That local promotes together with the name.
+pub mod scale {
+    use super::*;
+    pub fn amount(m: &Meta, index: usize, n: u64) -> f64 {
+        if n == 0 {
+            0.
+        } else {
+            let exp = token(m, m.pairs[index][0])[72];
+            n as f64 / POW[exp as usize]
+        }
+    }
+    pub fn price(m: &Meta, index: usize, n: &u64) -> f64 {
+        let n = *n;
+        let pair = &m.pairs[index];
+        let a = pair[0];
+        let b = pair[1];
+        let exp = token(m, b)[73] - token(m, a)[72];
         n as f64 / POW[exp as usize]
     }
 }
-fn price(m: &Meta, index: usize, n: u64) -> f64 {
-    let pair = &m.pairs[index];
-    let a = pair[0];
-    let b = pair[1];
-    let exp = token(m, b)[73] - token(m, a)[72];
-    n as f64 / POW[exp as usize]
-}
-pub mod lit {
-    pub fn purr() -> &'static str {
-        static DEFAULT: &str = "PURR/USDC";
-        DEFAULT
-    }
-}
-struct Coin(String);
+use scale::*;
 type User = [u8; 20];
 #[repr(C)]
 pub struct Book([u64; 34], usize);
@@ -194,25 +194,21 @@ unsafe fn normal(b: &Book, t: &Order, user: User, id: u64, m: &Meta) -> Row {
         ..
     } = *t;
     let sym = key(m, i);
-    let coin = Coin(name(&sym));
-    // Branch-weight experiment only. No claim on input frequencies.
+    let coin = name(&sym);
     let size = match lots {
-        None => {
-            std::hint::cold_path();
-            0.
-        }
+        None => 0.,
         Some(x) => amount(m, i, x),
     };
     Row {
         coin,
         side,
-        price: price(m, i, limit),
+        price: price(m, i, &limit),
         amount: size,
         id,
         time,
         trigger: describe(&t.trigger, m, side, i),
         active: true,
-        px: price(m, i, n),
+        px: price(m, i, &n),
         children: children(Context {
             ids: t.ids.iter(),
             book: b,
@@ -334,8 +330,8 @@ mod tests {
         let mut m = meta();
         m.outcomes = 1;
         assert_eq!(key(&m, 0), 0);
-        assert_eq!(name(&99_999_999), "@99999999");
-        assert_eq!(name(&100_000_000), "#0");
+        assert_eq!(name(&99_999_999).0, "@99999999");
+        assert_eq!(name(&100_000_000).0, "#0");
         m.outcomes = u64::MAX;
         assert_eq!(key(&m, 0), u64::MAX);
     }
