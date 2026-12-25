@@ -67,8 +67,10 @@ class ActionWireI3912Wave1Test(unittest.TestCase):
         rec = records_doc["records"][0]
         self.assertEqual(rec["id"], "node115-i3912-action-wire-order-status-collect-3d72170")
         self.assertEqual(rec["component"], "action-wire")
-        self.assertEqual(rec["start"], "0x3d72170")
-        self.assertEqual(rec["end"], "0x3d72352")
+        self.assertEqual(rec["start"], 0x3D72170)
+        self.assertEqual(rec["end"], 0x3D72352)
+        self.assertIsInstance(rec["start"], int)
+        self.assertIsInstance(rec["end"], int)
         self.assertEqual(rec["source_offset"], 0)
         self.assertEqual(rec["source_length"], 482)
         self.assertEqual(rec["non_relocation_diffs"], 0)
