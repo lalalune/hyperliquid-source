@@ -7,7 +7,7 @@ compare.py --write    rebuild and rewrite model.json and result.json
 This is a near-miss (partial) comparison, not an equality check: it reports length, bytes that differ outside
 four-byte relocation fields, the unwind program, the exception table and an instruction-level diff.
 '''
-import difflib, hashlib, importlib.util, json, os, re, struct, sys, tempfile
+import difflib, hashlib, importlib.util, json, os, re, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,7 +90,7 @@ def compare(m, CASE):
         v, = struct.unpack_from('<i', body, o)
         d = va + o + v - r['addend']
         t = node.rel.get(d, d) if r['kind'] in (9, 41, 42) else d
-        want = [a for p, a in {**CASES['bindings'], **CASE.get('bindings', {})}.items() if re.search(p, r['symbol'])]
+        want = bindings(CASE, r['symbol'])
         if 'data' in r:
             k = bytes.fromhex(r['data'])
             want = ['data equal' if node.read(d, len(k)) == k else 'data differs']
@@ -141,13 +141,69 @@ def record(m, res, CASE, at):
                                                 cfi_equal=res['cfi_equal'], lsda_equal=res['lsda_equal']))
 
 
+def bindings(case, symbol):
+    rules = {**CASES['bindings'], **case.get('bindings', {})}
+    return [address for pattern, address in rules.items() if re.search(pattern, symbol)]
+
+
+def rust_name(symbol):
+    """GNU c++filt resolves v0 backreferences even when crate hash lengths change."""
+    prefix = '.text.' if symbol.startswith('.text.') else ''
+    name = symbol[len(prefix):]
+    if not name.startswith(('_R', '_ZN')):
+        return symbol
+    decoded = subprocess.check_output(['c++filt', '-s', 'rust', '-i', name], text=True).strip()
+    pl02.need(decoded and decoded != name, 'cannot demangle', name)
+    return prefix + decoded
+
+
+def check_rebuild(fresh, recorded):
+    """Check the full model, allowing a bijection of compiler-local spellings only."""
+    names, reverse = {}, {}
+
+    def check_symbol(new, old, case, *, field=False):
+        a, b = new['symbol'], old['symbol']
+        pl02.need({**new, 'symbol': b} == old, 'changed model or relocation', b)
+        pl02.need(names.setdefault(a, b) == b and reverse.setdefault(b, a) == a,
+                  'inconsistent symbol mapping', a, b)
+        if a == b:
+            return
+        if field:
+            targets = bindings(case, a)
+            pl02.need(targets == bindings(case, b) and (len(targets) == 1 or 'data' in old),
+                      'changed or unknown binding', a, b)
+            # Constant-pool ordinals are local to each codegen unit.
+            if 'data' in old and all(re.fullmatch(r'\.LCPI\d+_\d+', s) for s in (a, b)):
+                pl02.need(a.split('_')[-1] == b.split('_')[-1], 'changed pool entry', a, b)
+                return
+            for pattern in (r'anon\.[0-9a-f]{32}\.\d+\.llvm\.\d+',
+                            r'\.data\.rel\.ro\.\.Lanon\.[0-9a-f]{32}\.\d+'):
+                if all(re.fullmatch(pattern, s) for s in (a, b)):
+                    return
+        pl02.need(rust_name(a) == rust_name(b), 'changed symbol', a, b)
+
+    for new, old, case in zip(fresh, recorded, CASES['cases'], strict=True):
+        check_symbol({**new, 'rel': []}, {**old, 'rel': []}, case)
+        for a, b in zip(new['rel'], old['rel'], strict=True):
+            check_symbol(a, b, case, field=True)
+    return sum(a != b for a, b in names.items())
+
+
 def main():
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         m = build()
         if '--write' in sys.argv:
             (HERE / 'model.json').write_text(json.dumps(dict(models=m), indent=1) + '\n')
         else:
-            pl02.need(m == json.loads((HERE / 'model.json').read_text())['models'], 'rebuilt model differs from model.json')
+            recorded = json.loads((HERE / 'model.json').read_text())['models']
+            changed = check_rebuild(m, recorded)
+            # Preserve the published spellings in the byte-for-byte JSON replay.
+            for new, old in zip(m, recorded, strict=True):
+                new['symbol'] = old['symbol']
+                for a, b in zip(new['rel'], old['rel'], strict=True):
+                    a['symbol'] = b['symbol']
+            pl02.need(m == recorded, 'rebuilt model differs from model.json')
+            print('Verified compiler-local symbol renames:', changed)
     m = json.loads((HERE / 'model.json').read_text())['models']
     res = [compare(x, c) for x, c in zip(m, CASES['cases'])]
     body, rec = records(m, res)
