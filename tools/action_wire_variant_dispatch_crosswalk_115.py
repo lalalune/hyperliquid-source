@@ -52,7 +52,7 @@ class Image:
     def __init__(self, data):
         self.data = data
         self.sections = sections(data)
-        self.file_sections = [s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]]
+        self.file_sections = [s for s in self.sections if s["type"] != 8 and (s["flags"] & 2) and s["address"] and s["size"]]
         self.named = {s["name"]: s for s in self.sections}
         _, records = eh_frame_records(data, self.sections)
         self.fdes = {}
