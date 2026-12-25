@@ -221,7 +221,7 @@ def decode(code, va):
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd0, 0xd1, 0xd2, 0xd3, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0x0fb7, 0x0fbc, 0x0fef,
-                0x0f6e, 0x0f60, 0x0f62, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f55, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f55, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
         p = modrm(p)
@@ -472,6 +472,8 @@ class Machine:
             if getattr(self, "of", None) is None:
                 fail(f"overflow flag read without a defining mul at {va:#x}")
             return self.of if code == 0 else not self.of
+        if code in (2, 3, 6, 7) and getattr(self, "cf", None) is None:
+            fail(f"carry flag read without a defining instruction at {va:#x}")
         if code == 2:
             return self.cf
         if code == 3:
@@ -868,9 +870,7 @@ class Machine:
             # IMUL sets CF=OF iff the full product does not fit the truncated
             # sign-extended result (Intel SDM); SF/ZF/PF are undefined.
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
-        elif op in (0x0f62, 0x0f6f, 0x0f74, 0x0fdb):
-            if op == 0x0f62 and not (f["p66"] and not f["rep"] and not f["f2"]):
-                fail(f"punpckldq without the mandatory 66 prefix at {va:#x}")
+        elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
                 other = self.xmm[rm[1]]
@@ -881,10 +881,6 @@ class Machine:
                 other = self.load(at, 16)
             if op == 0x0f6f:
                 self.xmm[f["reg"]] = other
-            elif op == 0x0f62:  # punpckldq: interleave the low two dwords
-                a = self.xmm[f["reg"]]
-                self.xmm[f["reg"]] = sum(((a >> (32 * k)) & 0xffffffff) << (64 * k) |
-                                         ((other >> (32 * k)) & 0xffffffff) << (64 * k + 32) for k in range(2))
             elif op == 0x0fdb:
                 self.xmm[f["reg"]] &= other
             else:
