@@ -67,7 +67,6 @@ use node115_consensus::commit::{
     has_strict_two_thirds_quorum_u128,
 };
 use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
-use node115_db::db_hub::DbKind;
 use node115_db::rocks_db::{
     DbWriteBatchOp, RocksDbShard, RocksDbTooLargeError, ShardKvStore, validate_tcp_rocksdb_size,
 };
@@ -2373,6 +2372,7 @@ impl NodeEngine {
         system_transactions: Vec<StoredEvmTx>,
     ) -> Result<(), String> {
         self.evm_blocks.set_system_transactions(height, system_transactions)?;
+        self.sync_live_rpc_block(height);
         self.refresh_state_root();
         Ok(())
     }
@@ -3302,21 +3302,11 @@ impl NodeEngine {
     /// native RocksDB `Rpc` shard under `#115`'s `DbKind` prefixes (`Eb`, `En`, `Et`).
     fn expected_rpc_kvs(&self) -> BTreeMap<Vec<u8>, Vec<u8>> {
         let mut out = BTreeMap::new();
-        for (&number, block) in self.evm_blocks.blocks() {
-            out.insert(
-                DbKind::EvmBlocks.prefixed_key(&number.to_be_bytes()),
-                EvmBlockStore::encode_single_block(block),
-            );
-            out.insert(
-                DbKind::EvmBlockNumbers.prefixed_key(&block.hash),
-                number.to_be_bytes().to_vec(),
-            );
-            for (tx_index, tx) in block.transactions.iter().enumerate() {
-                let mut loc = Vec::with_capacity(16);
-                loc.extend_from_slice(&number.to_be_bytes());
-                loc.extend_from_slice(&(tx_index as u64).to_be_bytes());
-                out.insert(DbKind::EvmTxs.prefixed_key(&tx.hash), loc);
-            }
+        for block in self.evm_blocks.blocks().values() {
+            block.submit_archive(|key, value| {
+                out.insert(key, value);
+                Ok::<_, std::convert::Infallible>(())
+            });
         }
         out
     }
@@ -3382,33 +3372,18 @@ impl NodeEngine {
         let Some(block) = self.evm_blocks.block_by_number(height) else {
             return;
         };
-        if self.rpc_kv_store.is_none() {
+        let Some(store) = &mut self.rpc_kv_store else {
             return;
-        }
-        let mut ops = Vec::with_capacity(2 + block.transactions.len());
-        ops.push(DbWriteBatchOp::Put {
-            cf: EVM_KV_FAMILY.to_string(),
-            key: DbKind::EvmBlocks.prefixed_key(&height.to_be_bytes()),
-            value: EvmBlockStore::encode_single_block(block),
-        });
-        ops.push(DbWriteBatchOp::Put {
-            cf: EVM_KV_FAMILY.to_string(),
-            key: DbKind::EvmBlockNumbers.prefixed_key(&block.hash),
-            value: height.to_be_bytes().to_vec(),
-        });
-        for (tx_index, tx) in block.transactions.iter().enumerate() {
-            let mut loc = Vec::with_capacity(16);
-            loc.extend_from_slice(&height.to_be_bytes());
-            loc.extend_from_slice(&(tx_index as u64).to_be_bytes());
-            ops.push(DbWriteBatchOp::Put {
+        };
+        // #115 0x5b57860 submits En, then each Et, then Eb. A failed
+        // submission can leave a prefix of the event visible on restart.
+        block.submit_archive(|key, value| {
+            store.write_batch(&[DbWriteBatchOp::Put {
                 cf: EVM_KV_FAMILY.to_string(),
-                key: DbKind::EvmTxs.prefixed_key(&tx.hash),
-                value: loc,
-            });
-        }
-        if let Some(store) = &mut self.rpc_kv_store {
-            let _ = store.write_batch(&ops);
-        }
+                key,
+                value,
+            }])
+        });
     }
 
     fn refresh_state_root(&mut self) {

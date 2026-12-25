@@ -1,0 +1,231 @@
+--- a/src/node115-db/src/block_reader/block_contents/zstd.rs
++++ b/src/node115-db/src/block_reader/block_contents/zstd.rs
+@@ -1,6 +1,7 @@
+-//! Modern Zstandard streams with raw or trained dictionaries from RocksDB tags 7 and 64.
+-//! See RFC 8878 sections 3–4 for the format. #115 uses one-shot decoding.
++//! Zstandard streams with raw or trained dictionaries from RocksDB tags 7 and 64.
++//! See RFC 8878 sections 3–4 for modern frames and RE-009-i3910-legacy44 for v01–v07. #115 uses one-shot decoding.
+ mod fse;
++mod legacy;
+ mod literals;
+ mod sequences;
+ 
+@@ -40,6 +41,9 @@
+     while !input.is_empty() {
+         match number(&mut input, 4)? {
+             0xfd2f_b528 => frame(&mut input, &mut output, capacity, dictionary)?,
++            magic @ (0x1eb5_2ffd | 0xfd2f_b522..=0xfd2f_b527) => {
++                legacy::frame(magic, &mut input, &mut output, capacity, dictionary)?
++            }
+             0x184d_2a50..=0x184d_2a5f => {
+                 let len = number(&mut input, 4)?;
+                 take(&mut input, len)?;
+--- a/src/node115-db/src/block_reader/block_contents/zstd/fse.rs
++++ b/src/node115-db/src/block_reader/block_contents/zstd/fse.rs
+@@ -9,15 +9,16 @@
+ 
+ impl Counts<'_> {
+     fn read(&mut self, width: usize) -> Result<usize> {
+-        if self.pos + width > self.data.len() * 8 {
++        if self.pos + width > self.data.len().saturating_mul(8) {
+             return Err(InvalidZstd);
+         }
+         let at = self.pos / 8;
+         let word = usize::from(self.data[at])
+-            | (usize::from(self.data.get(at + 1).copied().unwrap_or(0)) << 8);
++            | (usize::from(self.data.get(at + 1).copied().unwrap_or(0)) << 8)
++            | (usize::from(self.data.get(at + 2).copied().unwrap_or(0)) << 16);
+         let shift = self.pos % 8;
+         self.pos += width;
+-        // At most nine bits, even at bit seven of the first byte.
++        // Legacy codebooks can cross the second byte.
+         Ok((word >> shift) & ((1 << width) - 1))
+     }
+ }
+@@ -35,16 +36,28 @@
+     }
+ }
+ 
+-pub(super) struct Table {
++pub(super) struct Table<const ROWS: usize = 512> {
+     bits: u8,
+-    rows: [Entry; 512],
++    rows: [Entry; ROWS],
+ }
+ 
+-impl Table {
++impl<const ROWS: usize> Table<ROWS> {
+     pub(super) fn single(symbol: u8) -> Self {
+-        let mut rows = [Entry::default(); 512];
++        let mut rows = [Entry::default(); ROWS];
+         rows[0].symbol = symbol;
+         Self { bits: 0, rows }
++    }
++
++    // Before v06, raw FSE modes read fixed-width symbols directly.
++    pub(super) fn fixed(bits: u8) -> Result<Self> {
++        let mut table = Self::single(0);
++        table.bits = bits;
++        let entries = table.rows.get_mut(..1usize << bits).ok_or(InvalidZstd)?;
++        for (symbol, row) in entries.iter_mut().enumerate() {
++            row.symbol = symbol as u8;
++            row.bits = bits;
++        }
++        Ok(table)
+     }
+ 
+     pub(super) fn start(&self, stream: &mut Reverse<'_>) -> Result<usize> {
+@@ -63,7 +76,7 @@
+             pos: 0,
+         };
+         let log = reader.read(4)? as u8 + 5;
+-        if log > max_log {
++        if log > max_log || symbols > 256 {
+             return Err(InvalidZstd);
+         }
+         let mut freq = [0i16; 256];
+@@ -110,7 +123,10 @@
+ 
+     pub(super) fn spread(freq: &[i16], bits: u8) -> Result<Self> {
+         let size = 1usize << bits;
+-        let mut rows = [Entry::default(); 512];
++        if size > ROWS || freq.len() > 256 {
++            return Err(InvalidZstd);
++        }
++        let mut rows = [Entry::default(); ROWS];
+         let mut ranks = [0usize; 256];
+         let mut high = size;
+         let mut total = 0;
+@@ -153,7 +169,7 @@
+ // A compressed Huffman header interleaves two states. If a full next
+ // state cannot be read, each state's last symbol is already determined.
+ pub(super) fn weights(mut data: &[u8], out: &mut [u8; 256]) -> Result<usize> {
+-    let table = Table::read(&mut data, 256, 6)?;
++    let table = Table::<512>::read(&mut data, 256, 6)?;
+     let mut stream = Reverse::new(data)?;
+     let mut a = table.start(&mut stream)?;
+     let mut b = table.start(&mut stream)?;
+--- a/src/node115-db/src/block_reader/block_contents/zstd/literals.rs
++++ b/src/node115-db/src/block_reader/block_contents/zstd/literals.rs
+@@ -68,12 +68,12 @@
+     width: u8,
+ }
+ 
+-struct Tree {
++pub(super) struct Tree<const SLOTS: usize = 2048> {
+     depth: u8,
+-    leaves: [Leaf; 2048],
++    leaves: [Leaf; SLOTS],
+ }
+ 
+-impl Tree {
++impl<const SLOTS: usize> Tree<SLOTS> {
+     fn read(input: &mut &[u8]) -> Result<Self> {
+         let header = byte(input)?;
+         let mut weights = [0u8; 256];
+@@ -91,18 +91,25 @@
+         } else {
+             fse::weights(take(input, usize::from(header))?, &mut weights)?
+         };
++        Self::from_weights(weights, explicit)
++    }
++
++    pub(super) fn from_weights(mut weights: [u8; 256], explicit: usize) -> Result<Self> {
++        if explicit >= weights.len() {
++            return Err(InvalidZstd);
++        }
+         // Each nonzero weight w occupies 2^(w-1) prefix slots. Exactly
+         // one unlisted symbol must complete the next power of two.
+         let mut total = 0usize;
+         for &w in &weights[..explicit] {
+-            if w > 11 {
++            if u32::from(w) > SLOTS.ilog2() {
+                 return Err(InvalidZstd);
+             }
+             if w != 0 {
+                 total += 1usize << (w - 1);
+             }
+         }
+-        if !(1..2048).contains(&total) {
++        if !(1..SLOTS).contains(&total) {
+             return Err(InvalidZstd);
+         }
+         let depth = total.ilog2() as u8 + 1;
+@@ -115,7 +122,7 @@
+         if pairs < 2 || pairs % 2 != 0 {
+             return Err(InvalidZstd);
+         }
+-        let mut leaves = [Leaf::default(); 2048];
++        let mut leaves = [Leaf::default(); SLOTS];
+         let mut start = 0;
+         for rank in 1..=depth {
+             let width = depth + 1 - rank;
+@@ -133,12 +140,16 @@
+         Ok(Self { depth, leaves })
+     }
+ 
+-    fn expand(&self, data: &[u8], count: usize, output: &mut Vec<u8>) -> Result<()> {
++    pub(super) fn symbol(&self, bits: &mut Reverse<'_>) -> Result<u8> {
++        let leaf = self.leaves[bits.prefix(self.depth)];
++        bits.advance(leaf.width)?;
++        Ok(leaf.symbol)
++    }
++
++    pub(super) fn expand(&self, data: &[u8], count: usize, output: &mut Vec<u8>) -> Result<()> {
+         let mut bits = Reverse::new(data)?;
+         for _ in 0..count {
+-            let leaf = self.leaves[bits.prefix(self.depth)];
+-            bits.advance(leaf.width)?;
+-            output.push(leaf.symbol);
++            output.push(self.symbol(&mut bits)?);
+         }
+         bits.finish()
+     }
+--- a/src/node115-db/src/block_reader/block_contents/zstd/sequences.rs
++++ b/src/node115-db/src/block_reader/block_contents/zstd/sequences.rs
+@@ -4,14 +4,14 @@
+ // RFC 8878, section 3.1.1.3.2.2. Generate the three predefined
+ // distributions from the protocol ranges rather than storing decode tables.
+ #[derive(Clone, Copy)]
+-enum Alphabet {
++pub(super) enum Alphabet {
+     Literal,
+     Offset,
+     Match,
+ }
+ 
+ impl Alphabet {
+-    fn predefined(self) -> Result<Table> {
++    pub(super) fn predefined<const ROWS: usize>(self) -> Result<Table<ROWS>> {
+         let (size, log) = match self {
+             Self::Literal => (36, 6),
+             Self::Offset => (29, 5),
+@@ -87,8 +87,8 @@
+     values
+ }
+ 
+-const LL: [(usize, u8); 36] = lengths(0, 16);
+-const ML: [(usize, u8); 53] = lengths(3, 32);
++pub(super) const LL: [(usize, u8); 36] = lengths(0, 16);
++pub(super) const ML: [(usize, u8); 53] = lengths(3, 32);
+ 
+ pub(super) struct History<'a> {
+     dictionary: &'a [u8],
+@@ -122,13 +122,16 @@
+ 
+ // A match can start in the dictionary, cross into this frame, and
+ // then overlap the bytes just written. Never read a previous frame.
+-fn copy_match(
++pub(super) fn copy_match(
+     dictionary: &[u8],
+     output: &mut Vec<u8>,
+     frame_start: usize,
+     back: usize,
+     end: usize,
+ ) -> Result<()> {
++    if back == 0 {
++        return Err(InvalidZstd);
++    }
+     let written = output.len() - frame_start;
+     if back > written {
+         let before = back - written;

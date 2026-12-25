@@ -1,0 +1,31 @@
+research/work-items/RE-009-i3910-link41/compiler.json
+research/work-items/RE-009-i3910-link41/inputs.py
+research/work-items/RE-009-i3910-link41/predict.py
+research/work-items/RE-009-i3910-link41/probe.json
+research/work-items/RE-009-i3910-link41/receiver.py
+research/work-items/RE-009-i3910-link41/verify.py
+research/work-items/RE-009-i3910-link41/writer.json
+tools/byte_progress.py
+tools/elf_index.py
+tools/fde_extents.py
+tools/reproduce.py
+tools/unwind_compare_115.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+EXPORT compiler.json 49421824a917af18d0124a1ef8c40a75cf0550cfb4f828af572b652845bae06a
+PASS 14 whole bodies withheld 0x0 71b22372580363849b1ec3d575a3e7fc21ea6fc64a56c48bbe70ec8c5bfbfdc6 a61c43734db9360e0d7cc4db906914f46798d482bd787a3675248c03d7c34bc5
+PASS 14 whole bodies withheld 0xcc 71b22372580363849b1ec3d575a3e7fc21ea6fc64a56c48bbe70ec8c5bfbfdc6 a61c43734db9360e0d7cc4db906914f46798d482bd787a3675248c03d7c34bc5
+REJECT wrong integer alias - usize and u64 GOT alias
+REJECT wrong shared stdout object - symbol transfer has 2 candidates
+REJECT wrong slice Location - guard matches libstd
+REJECT conflicting header writer - external agreement has 2 candidates
+REJECT wrong search helper - same pattern unit
+REJECT wrong Debug table - Debug table layout
+REJECT wrong vector mask - ASCII vector
+REJECT conflicting grow - external agreement has 2 candidates
+REJECT missing visitor control - visitor pair controls
+REJECT wrong iterator unwind - external agreement has 2 candidates
+REJECT broken map metadata - contiguous map and sequence metadata
+REJECT missing borrowed specialization - borrowed length writer has 0 candidates
+EXPORT first-prediction.json 71b22372580363849b1ec3d575a3e7fc21ea6fc64a56c48bbe70ec8c5bfbfdc6
+EXPORT prediction.json a61c43734db9360e0d7cc4db906914f46798d482bd787a3675248c03d7c34bc5
+PASS isolated predictions without previous rows or comparisons

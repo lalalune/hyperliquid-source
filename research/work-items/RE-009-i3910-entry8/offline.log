@@ -1,0 +1,43 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Offline static libraries built serially from two fresh build directories
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+archive entry 0x51eb190..0x51eb7e9 FDE 0x132fd48 LSDA 0x396118
+complete body 1625 raw 1466 placed 1625 instructions 339
+outside compiler fields 1461 / 1461
+all compiler fields agree in order 41 rejected shifts 41
+rejected byte flips {'code': 1625, 'cie': 32, 'fde': 84, 'lsda': 76}
+source controls {'ctl_threshold': 1625, 'ctl_endian': 1609, 'ctl_wrap': 1614, 'ctl_guard': 1623}
+placed compiler body 2b385a1f258c6256ecf0de06dbaf3004c2f8515f970c4e67ecba9e69b034ab79
+retained Rust object ba33b7bef717c7914f82c8977be030d12e2bd887f73029c3e5192b9d2b7505ce
+identical unplaced bytes and predictions, fills 0x00 and 0xa5
+all 29 table kinds, new root, vacant leaf and occupied 609
+including empty suffix, counter seeds and slow threshold 620
+confirmed panic boundary no_leaf
+confirmed panic boundary no_cursor
+target distinct entry instructions 309
+Rust at target VA distinct entry instructions 309
+Rust at independent VA distinct entry instructions 309
+former guard distinct entry instructions 309
+matched exercised instruction offsets 309
+rejected Rust ctl_endian
+rejected Rust ctl_threshold
+rejected Rust ctl_wrap
+rejected width
+rejected byte order
+rejected low bit
+rejected suffix tag
+rejected first kind
+rejected span kind
+rejected disabled kind
+rejected saturation
+FDE 0x132fd48 object 73 placed 84 rejected shifts 2, undeclared dynamic slot 1 and byte flips 84
+LSDA 0x396118 object 76 placed 76 rejected shifts 2, undeclared dynamic slot 1 and byte flips 76
+checked 11 call sites, held-out header and neighboring table control
+Python 3.12.14 reproduced all three logs and data proposals.
+Reversing the build order reproduced the same comparison.

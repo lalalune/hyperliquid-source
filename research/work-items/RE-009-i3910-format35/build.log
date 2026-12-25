@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+c9c0dd94c8d9c02be6dabf0779a006bc41f961238ad37e50856df8654a0e7ecc  Cargo.toml
+e8b18a999359c33e2d74f971ab1ec20b70f92f5201a8347ab0ef4f8555555deb  Cargo.lock
+c75899892a0e816442ec2859c043654dca696e795a94427211b837c66bf7e892  probe.rs
++ RUSTFLAGS='-C save-temps'
++ cargo +1.95.0 build --offline --locked --release --jobs=1
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling libc v0.2.192
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.1
+   Compiling format35 v0.0.0 (/home/user/storage-1223/format35/replay/jem)
+    Finished `release` profile [optimized] target(s) in 1m 20s
++ cd /home/user/storage-1223/format35/replay/system
++ rustc +1.95.0 --edition 2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps -Ccodegen-units=1 probe.rs
++ set +x
+74d659755319d76cba7fcb7ae937c012d56325cbbeb91d9efefe37fa9da90eb7  alloc.o
+    60: 0000000000000000   408 FUNC    GLOBAL DEFAULT   23 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+16c05b682640f46ac302dd4de48f8fc148279407189e2d12508157ea0536cfbc  core.o
+    28: 0000000000000000    19 FUNC    LOCAL  DEFAULT  100 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_
+7abf9235e652fbf8ee9eeb18e7987f240777f1369f429060d1e7eda134808bc7  system-alloc.o
+    60: 0000000000000000   404 FUNC    GLOBAL DEFAULT   23 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+16c05b682640f46ac302dd4de48f8fc148279407189e2d12508157ea0536cfbc  system-core.o
+    28: 0000000000000000    19 FUNC    LOCAL  DEFAULT  100 _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_

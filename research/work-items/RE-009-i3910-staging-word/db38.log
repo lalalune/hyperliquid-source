@@ -1,0 +1,63 @@
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+src/hl-node/Cargo.lock: OK
+src/hl-node/Cargo.toml: OK
+src/hl-node/src/info_request.rs: OK
+src/hl-node/tests/info_request.rs: OK
+src/node115-db/Cargo.lock: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/src/db_home/publish.rs: OK
+src/hl-node/Cargo.lock: OK
+src/hl-node/Cargo.toml: OK
+src/hl-node/src/info_request.rs: OK
+src/hl-node/tests/info_request.rs: OK
+src/node115-db/Cargo.lock: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/src/db_home/publish.rs: OK
+Fri Dec 25 01:15:03 PM UTC 2026
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ cargo test --locked --offline -j1 --manifest-path src/node115-db/Cargo.toml --features shared-arguments,staging-rng -- --test-threads=1
+test db_home::publish::name_tests::first_unrepresentable_clock_second_is_rejected - should panic ... ok
+test db_home::publish::name_tests::last_packed_clock_instant ... ok
+test db_home::publish::name_tests::one_nanosecond_before_epoch_is_rejected - should panic ... ok
+test db_home::publish::name_tests::word_then_clock_once ... ok
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+summaries/passed/failed/ignored 53 201 0 0
+39222488090cab82f31af4ed667657f54e10aab6ec2cc7c2c7a0569b5eca539f  target/debug/deps/file_publication-2a60cc7b98c3dbb3
+00000000000c15e0 0000000000000070 T node115_db::db_home::publish::current_name
+00000000000c1650 000000000000005b t node115_db::db_home::publish::current_name::{{closure}}
+00000000000c2e70 00000000000001ae t node115_db::db_home::publish::read_name
+00000000000c87c0 0000000000000010 T rand::rngs::thread::thread_rng
+00000000000c87d0 0000000000000009 t rand::rngs::thread::thread_rng::{{closure}}
++ cargo test --locked --offline -j1 --manifest-path src/node115-db/Cargo.toml  -- --test-threads=1
+test db_home::publish::name_tests::first_unrepresentable_clock_second_is_rejected - should panic ... ok
+test db_home::publish::name_tests::last_packed_clock_instant ... ok
+test db_home::publish::name_tests::one_nanosecond_before_epoch_is_rejected - should panic ... ok
+test db_home::publish::name_tests::word_then_clock_once ... ok
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+summaries/passed/failed/ignored 53 198 0 0
++ cargo test --locked --offline -j1 --release --manifest-path src/node115-db/Cargo.toml --features shared-arguments,staging-rng --test file_publication --test shell_runner --test shell_runner_capture --lib -- --test-threads=1
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Fri Dec 25 01:16:04 PM UTC 2026
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       294G  277G  4.6G  99% /home

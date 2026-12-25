@@ -3,7 +3,9 @@
 //! the same execution snapshot.
 
 mod checkpoint;
+mod evm_state;
 pub use checkpoint::NativeEvmCheckpointStore;
+pub use evm_state::{NativeEvmSnapshot, NativeEvmState};
 
 use node_runtime::{
     gossip_rpc::wire::Client,

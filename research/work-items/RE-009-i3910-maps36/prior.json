@@ -1,0 +1,124 @@
+[
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-rust-tls-rt-rust-alloc-16956d0",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 23680720,
+      "end": 23680926,
+      "target_body_sha256": "a526685fe06f81b1c2fe302c0ffcf7558c81a4a7f0d4720734a1c6f770630f46",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 35794,
+        "body_sha256": "cfea2d7def5a3a0d7fdd23826e2acf9abefa060cb19e7f392f53d89b38e8ad65"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (unique_fde)",
+      "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "pointer": [
+          "records",
+          70,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-rust-vendor-w5-rust-alloc-5c40c00",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$5clear17h67f092e4db75c1acE",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 96734208,
+      "end": 96734463,
+      "target_body_sha256": "5f80da07c3bd45a1cadeb17ceb2030c9bd6482d16b3ae703d94892d2ae199eec",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 302232,
+        "body_sha256": "395b01576c62d6a3a04ccb801817348b33b9728d4ddc8f73096116160f96d8d8"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 Rust vendor dependency (unique_fde)",
+      "evidence": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+        "pointer": [
+          "records",
+          283,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-02.json",
+    "row": {
+      "id": "node115-alt-l1map-library-2829d50",
+      "label": "alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2829d50)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 42114384,
+      "end": 42114578,
+      "target_body_sha256": "191a7a5029a987c907ab533f7fdea6010900509babc0903819ec8767d6b0c494",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alt-l1map-library/bodies.bin",
+        "encoding": "binary",
+        "offset": 14855,
+        "length": 194,
+        "body_sha256": "913c327636629eab05b1ec4be6535b2806eff3de37bb299cdb2951d0c272b886"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-001-node115-alt-l1map-library/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alt-l1map-library/records.json",
+        "pointer": [
+          "records",
+          44,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-core-02.json",
+    "row": {
+      "id": "node115-alt-l1map-ops-1896930",
+      "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x1896930)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 25782576,
+      "end": 25782873,
+      "target_body_sha256": "015c442235b52be0e62029217b1f8352cc27e8fa9e457d2cb0a67d0cbfc2e9e9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+        "encoding": "binary",
+        "offset": 3405,
+        "length": 297,
+        "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    }
+  }
+]

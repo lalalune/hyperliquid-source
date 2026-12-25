@@ -1,0 +1,151 @@
+[
+ {
+  "row": {
+   "boundary_basis": "Full FDE and STT_FUNC, 31 checked references and nine LSDA regions",
+   "component": "foundation",
+   "end": 22309482,
+   "evidence": "research/work-items/RE-001-node115-foundation-daily-liner/open/records.json",
+   "id": "node115-foundation-daily-open-1546700",
+   "label": "DailyLiner constructor with registered directory and two UTC reads",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-daily-liner/open/records.json",
+    "pointer": [
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "4353147722bf7cfc239fe8e5b7de1aacc1bfe4d714f4f5be8464a8647522875e",
+    "encoding": "binary",
+    "length": 874,
+    "offset": 0,
+    "path": "research/work-items/RE-001-node115-foundation-daily-liner/open/body.bin"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+   "start": 22308608,
+   "target": "node115",
+   "target_body_sha256": "ea471466000d2cfe90a277a4fc1390a5fa42071fb30e7369d94a7079e54762b3"
+  },
+  "shard": "research/byte-windows/foundation-daily-open.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Full FDE and STT_FUNC, 28 checked references and nine LSDA regions",
+   "component": "foundation",
+   "end": 22307699,
+   "evidence": "research/work-items/RE-001-node115-foundation-daily-liner/hourly/records.json",
+   "id": "node115-foundation-hourly-switch-1546000",
+   "label": "DailyLiner switch to hourly paths and guarded daily removal",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-daily-liner/hourly/records.json",
+    "pointer": [
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "65cee6e6b87fa622e66c1da6440029c6adddc26deee05a7c4f3370fd738287fc",
+    "encoding": "binary",
+    "length": 883,
+    "offset": 0,
+    "path": "research/work-items/RE-001-node115-foundation-daily-liner/hourly/body.bin"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+   "start": 22306816,
+   "target": "node115",
+   "target_body_sha256": "7483d92207c95dd05a7eeff7b5199b3c72f5d390ebd83900eb954006f9019059"
+  },
+  "shard": "research/byte-windows/foundation-daily-hourly.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+   "component": "foundation",
+   "end": 95548200,
+   "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+   "id": "node115-fp-rejection-task-5b1f1c0",
+   "label": "Drop of the rolling record writer, with its last flush, copy (0x5b1f1c0)",
+   "prior_candidate": {
+    "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+    "component": "foundation",
+    "end": 95548200,
+    "evidence": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+    "id": "node115-fp-rejection-task-5b1f1c0",
+    "label": "Drop of the rolling record writer, with its last flush, copy (0x5b1f1c0)",
+    "relocations": {
+     "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/records.json",
+     "pointer": [
+      "records",
+      19,
+      "relocations"
+     ]
+    },
+    "source": {
+     "body_sha256": "3d5515a2f21efc195f9f272138a9f495d3ea089e3314e185a861d5521d0a4ab3",
+     "encoding": "binary",
+     "offset": 634,
+     "path": "research/work-items/RE-012-node115-node-runtime-rejection-task/rebuilt.bin"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "start": 95547840,
+    "target": "node115",
+    "target_body_sha256": "654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+    "pointer": [
+     "records",
+     6424,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "fa6415f261c3a901f59c7f5140dcad5efcc863e8f81cafb35203193d3d649d72",
+    "encoding": "binary",
+    "length": 360,
+    "offset": 2382432,
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 95547840,
+   "target": "node115",
+   "target_body_sha256": "654e2b45819c85de8cf8c427c637ab6d9a1e47fc6b1c8aaa1e83f6eedff82eb1"
+  },
+  "shard": "research/byte-windows/fp-foundation.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 2 operands predicted before comparison, 6 open.",
+   "component": "foundation",
+   "end": 22023171,
+   "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+   "id": "node115-fp-foundation-record-writer-1500b90",
+   "label": "foundation ensure_dirs diagnostic (0x1500b90)",
+   "prior_candidate": {
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+    "pointer": [
+     "windows",
+     9
+    ]
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+    "pointer": [
+     "records",
+     109,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "99000be3a32af1c168b21f17324abb9a093ac22736224ebcfdec41f90abd03b5",
+    "encoding": "binary",
+    "length": 115,
+    "offset": 177031,
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 22023056,
+   "target": "node115",
+   "target_body_sha256": "de3b19c93a113263d7a2e4da42a01e07b4040e966a884f9adf1f88c96197ba21"
+  },
+  "shard": "research/byte-windows/fp-foundation.json"
+ }
+]

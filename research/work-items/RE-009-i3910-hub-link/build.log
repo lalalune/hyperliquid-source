@@ -1,0 +1,27 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --crate-type=rlib --crate-name=hl_resid_btmap lib.rs -o libhl_resid_btmap.rlib
+warning: unused import: `std::sync::Arc`
+  --> lib.rs:10:5
+   |
+10 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --crate-type=bin --crate-name=hub_link -Clto=thin -Csave-temps -Clink-arg=-Wl,--threads=1 -L dependency=/home/user/storage-1223/vector-link/work/build/release/deps --extern tikv_jemallocator=/home/user/storage-1223/vector-link/work/build/release/deps/libtikv_jemallocator-02c43525e7e163da.rlib --extern hl_resid_btmap=libhl_resid_btmap.rlib -o probe probe.rs
+bulk 1733 bytes 35 fields e95bc54d8d67b30ce48310bb01e1dde080de7e470e1db86dfc7f0d8409a86861
+collector 370 bytes 12 fields ab9ba02c665e6482395407f82b3981c4d91792b72a8dd0391975915dc0100bfc
+vector 240 bytes 5 fields 695a371802f7d00c0c7dddf0674538928413a1533f381f2e25d1e7e8c98fef99
+into 224 bytes 5 fields 765866bbb4576388f173811a534ff56bd9064a7e2175104d484bd48789a00736
+option 32 bytes 1 fields a223866a178cc7ddf4ad99ab96f2d41f73399e9e0ddf14e590930bffbefbe21f
+dedup 90 bytes 5 fields a976c420e87fdde3e8330fa81ef5ae54b4d53624d9945906b366553fbde2f571
+compiler.json fd9feb59c1cf093b8bfe6349fb92819f3328c8e9755e4a488fbb2a251af4adb6

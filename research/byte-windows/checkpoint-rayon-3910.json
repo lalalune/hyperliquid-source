@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-2957750",
+      "start": 43349840,
+      "end": 43351112,
+      "label": "rayon-core 1.12.1 join_context for zip and try_for_each (0x2957750)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/code.bin",
+        "offset": 0,
+        "length": 1272,
+        "encoding": "binary",
+        "body_sha256": "021d041bb20dbd0291615894b8808207e389d77d2c3318cb4190c110b6c5397b"
+      },
+      "target_body_sha256": "2160b9086e232e8434a57288a75c9f0ac7e49d1223fe36257e631f765cfdf8d7",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO probe with staged inlining attributes",
+      "boundary_basis": "Complete compiler STT_FUNC and #115 FDE, external caller, 19 LSDA rows, 1 aligned table candidate(s), 2 open PLT32 references.",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-rayon41/candidates.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-2a14830",
+      "start": 44124208,
+      "end": 44124817,
+      "label": "rayon-core 1.12.1 in_worker_cold StackJob with LockLatch (0x2a14830)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/code.bin",
+        "offset": 1272,
+        "length": 609,
+        "encoding": "binary",
+        "body_sha256": "1cd301227b4f4968ece960a29c453331c65ebf3fd435b3c5a3fdf602987dfcb0"
+      },
+      "target_body_sha256": "1cd301227b4f4968ece960a29c453331c65ebf3fd435b3c5a3fdf602987dfcb0",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO probe with staged inlining attributes",
+      "boundary_basis": "Complete compiler STT_FUNC and #115 FDE, external caller, 6 LSDA rows, 20 aligned table candidate(s), 0 open PLT32 references."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-2a17900",
+      "start": 44136704,
+      "end": 44137442,
+      "label": "rayon-core 1.12.1 in_worker_cross StackJob with SpinLatch (0x2a17900)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/code.bin",
+        "offset": 1881,
+        "length": 738,
+        "encoding": "binary",
+        "body_sha256": "41ded34fb8ad37e34d67a6930e50dc9dec53bfdff5690b25a55dbc3926bd2cc4"
+      },
+      "target_body_sha256": "41ded34fb8ad37e34d67a6930e50dc9dec53bfdff5690b25a55dbc3926bd2cc4",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO probe with staged inlining attributes",
+      "boundary_basis": "Complete compiler STT_FUNC and #115 FDE, external caller, 8 LSDA rows, 1 aligned table candidate(s), 0 open PLT32 references."
+    },
+    {
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-rayon41/comparison.json",
+      "id": "node115-i3910-rayon41-2a18510",
+      "start": 44139792,
+      "end": 44140354,
+      "label": "rayon-core 1.12.1 right StackJob for zip and try_for_each (0x2a18510)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-rayon41/code.bin",
+        "offset": 2619,
+        "length": 562,
+        "encoding": "binary",
+        "body_sha256": "8a939dd4c2ecea10544fe62e9e95a210b29e88aaec7fe19514742632813d657b"
+      },
+      "target_body_sha256": "8a939dd4c2ecea10544fe62e9e95a210b29e88aaec7fe19514742632813d657b",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO probe with staged inlining attributes",
+      "boundary_basis": "Complete compiler STT_FUNC and #115 FDE, external caller, 7 LSDA rows, 20 aligned table candidate(s), 0 open PLT32 references."
+    }
+  ]
+}
