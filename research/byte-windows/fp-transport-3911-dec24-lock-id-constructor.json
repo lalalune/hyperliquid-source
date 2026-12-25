@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-fp-transport-3911-dec24-lock-id-constructor-154c700",
-   "label": "Named lock id constructor (0x154c700)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22333184,
-   "end": 22334731,
-   "target_body_sha256": "65e33f9813de2a02aabb29da8e9865546b86e0b44fd1a1e0886eede63d043a43",
-   "source": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 1547,
-    "body_sha256": "a36a0595a4f1dd2243a4868105a1c0b48e4e29040d77da5e37edb72223c03e12"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
-   "evidence": "research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-transport-3911-dec24-lock-id-constructor-154c700",
+      "label": "Named lock id constructor (0x154c700)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22333184,
+      "end": 22334731,
+      "target_body_sha256": "65e33f9813de2a02aabb29da8e9865546b86e0b44fd1a1e0886eede63d043a43",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 106107,
+        "length": 1547,
+        "body_sha256": "65e33f9813de2a02aabb29da8e9865546b86e0b44fd1a1e0886eede63d043a43"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-transport-3911-dec24-lock-id-constructor-154c700",
+        "label": "Named lock id constructor (0x154c700)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22333184,
+        "end": 22334731,
+        "target_body_sha256": "65e33f9813de2a02aabb29da8e9865546b86e0b44fd1a1e0886eede63d043a43",
+        "source": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1547,
+          "body_sha256": "a36a0595a4f1dd2243a4868105a1c0b48e4e29040d77da5e37edb72223c03e12"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its bound relocations, with equal unwind records",
+        "evidence": "research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

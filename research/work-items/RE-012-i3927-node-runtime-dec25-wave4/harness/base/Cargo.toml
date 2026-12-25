@@ -1,0 +1,10 @@
+[package]
+name = "base"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+chrono = { version = "=0.4.38", default-features = false, features = ["now", "alloc"] }

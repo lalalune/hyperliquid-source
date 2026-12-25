@@ -1,0 +1,34 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of keyed rows chained with one optional element (0x2345e90)",
+  "issues": "#3919",
+  "notes": ""
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_34node115_exchange_key_chain_collect(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvXs[0-9A-Za-z_]*_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB[0-9A-Za-z_]+_5ChainINtNtB[0-9A-Za-z_]+_3map3Map.*4fold.*$": "0x2b7f3a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB[0-9A-Za-z_]+_4iter8adapters5chain5Chain.*$": "0x230c2b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_34node115_exchange_key_chain_collect4wide4ElemEE.*$": "0x22ff290"
+ },
+ "cases": [
+  {
+   "address": "0x2345e90",
+   "build": "main",
+   "symbol": "^_RNvXs[0-9A-Za-z_]*_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB[0-9A-Za-z_]+_3VecNtNtCs[0-9A-Za-z]+_34node115_exchange_key_chain_collect4wide4ElemE.*Chain.*9from_iter.*$",
+   "component": "exchange",
+   "label": "<Vec<wide::Elem> as SpecFromIterNested<_, Chain<Map<vec::IntoIter<(u64, String)>, _>, option::IntoIter<wide::Elem>>>>::from_iter (TrustedLen) [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

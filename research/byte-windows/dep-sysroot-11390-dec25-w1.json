@@ -1,0 +1,117 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-sysroot-11390-dec25-59d0c90",
+   "label": "alloc (rustc 1.95.0) <vec::IntoIter<([u8; 32], Block)> as Drop>::drop, 0x198-byte items [layout-equivalent stand-in types] (0x59d0c90)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 94178448,
+   "end": 94178690,
+   "target_body_sha256": "1cddce1b50f3e7893091c020ed889718b89c570673469a8392f87722ea47ec3d",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 242,
+    "body_sha256": "0bf39b6e584dd864519998bfda193e8b3b4809918bddf74cb6a0854c1afcd914"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE equals the rustc 1.95.0 ThinLTO function (codegen-units = 4) of the probe outside its relocation fields; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-sysroot-11390-dec25-2b7ee50",
+   "label": "core (rustc 1.95.0) <Chain<vec::IntoIter<Row>, vec::IntoIter<Row>> as Iterator>::fold under Vec::extend, 0x288-byte rows [layout-equivalent stand-in types] (0x2b7ee50)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 45608528,
+   "end": 45609054,
+   "target_body_sha256": "56479bbf0605ed0e5b1f1b958ddce7b5189da3f886f138ce6c8914580655ce6f",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/bodies.bin",
+    "encoding": "binary",
+    "offset": 242,
+    "length": 526,
+    "body_sha256": "3ab11c946383f2113a245d709d84b19f05870ababa2e73bbf56fb91517dda154"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE equals the rustc 1.95.0 ThinLTO function (codegen-units = 3, -Cllvm-args=-inline-threshold=400) of the probe outside its relocation fields; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-sysroot-11390-dec25-565bfc0",
+   "label": "std (rustc 1.95.0) <std::thread::Packet<Decoded> as Drop>::drop, 0x60-byte result of the state decode thread [layout-equivalent stand-in types] (0x565bfc0)",
+   "component": "abci",
+   "dependency": "rust-std",
+   "target": "node115",
+   "start": 90554304,
+   "end": 90554554,
+   "target_body_sha256": "9b43bed77c359e357d3f3e71e7bd02703af04d34e01903a1ab0726e1c8479cda",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/bodies.bin",
+    "encoding": "binary",
+    "offset": 768,
+    "length": 250,
+    "body_sha256": "afba8a99f65c29276ba985a5aef6d102135107f4c71d8a85b3b429c3f7ba27a7"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE equals the rustc 1.95.0 ThinLTO function (codegen-units = 3) of the probe outside its relocation fields; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-sysroot-11390-dec25-565c0c0",
+   "label": "std (rustc 1.95.0) <std::thread::Packet<T> as Drop>::drop for a thread that never returns (uninhabited T) [layout-equivalent stand-in types] (0x565c0c0)",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "target": "node115",
+   "start": 90554560,
+   "end": 90554923,
+   "target_body_sha256": "345a4effff3e92473924ac28d8986c135da80defd841d86ab68a57ae99d6c91a",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/bodies.bin",
+    "encoding": "binary",
+    "offset": 1018,
+    "length": 363,
+    "body_sha256": "192c901d45442123a0364fc970f73894727b086acf4fa51bbacd7135aa9bf8f9"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE equals the rustc 1.95.0 ThinLTO function (codegen-units = 3) of the probe outside its relocation fields; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w1/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

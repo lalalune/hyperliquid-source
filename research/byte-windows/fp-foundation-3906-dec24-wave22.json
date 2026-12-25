@@ -1,60 +1,80 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w22-15ed290",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Watcher of a worker's mean scheduled duration, base/src/lu.rs:310 (0x15ed290)",
-   "start": 22991504,
-   "end": 22993236,
-   "target_body_sha256": "c9976fea5bd8762f786cbc13bab6d02db8f966b77fe5242f5d0fb22955a48e6a",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1732,
-    "body_sha256": "6032122e441f828bee989a4f818fc046847f07e53823df9538da344019bd1f06"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w22-14e5330",
-   "component": "foundation",
-   "target": "node115",
-   "dependency": "vendored-crates",
-   "label": "tokio-metrics 0.4 difference of two task samples (Iterator::next of the task intervals) (0x14e5330)",
-   "start": 21910320,
-   "end": 21911848,
-   "target_body_sha256": "bb00a8b76dccfb94347e0ea14ec3b6eeab4c15730bb6bd96dc1a37ec7456cc09",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/bodies.bin",
-    "encoding": "binary",
-    "offset": 1732,
-    "length": 1528,
-    "body_sha256": "4e34f4ab043259ef21a109f9cfb58f6c0167d153df0bbba788462545bf35cd58"
-   },
-   "source_kind": "Rust 1.95.0 ThinLTO rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w22-15ed290",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Watcher of a worker's mean scheduled duration, base/src/lu.rs:310 (0x15ed290)",
+      "start": 22991504,
+      "end": 22993236,
+      "target_body_sha256": "c9976fea5bd8762f786cbc13bab6d02db8f966b77fe5242f5d0fb22955a48e6a",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 198211,
+        "length": 1732,
+        "body_sha256": "c9976fea5bd8762f786cbc13bab6d02db8f966b77fe5242f5d0fb22955a48e6a"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w22-15ed290",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Watcher of a worker's mean scheduled duration, base/src/lu.rs:310 (0x15ed290)",
+        "start": 22991504,
+        "end": 22993236,
+        "target_body_sha256": "c9976fea5bd8762f786cbc13bab6d02db8f966b77fe5242f5d0fb22955a48e6a",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1732,
+          "body_sha256": "6032122e441f828bee989a4f818fc046847f07e53823df9538da344019bd1f06"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w22-14e5330",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "vendored-crates",
+      "label": "tokio-metrics 0.4 difference of two task samples (Iterator::next of the task intervals) (0x14e5330)",
+      "start": 21910320,
+      "end": 21911848,
+      "target_body_sha256": "bb00a8b76dccfb94347e0ea14ec3b6eeab4c15730bb6bd96dc1a37ec7456cc09",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/bodies.bin",
+        "encoding": "binary",
+        "offset": 1732,
+        "length": 1528,
+        "body_sha256": "4e34f4ab043259ef21a109f9cfb58f6c0167d153df0bbba788462545bf35cd58"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave22/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
 }

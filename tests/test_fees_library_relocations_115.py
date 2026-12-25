@@ -1,0 +1,58 @@
+"""RE-004 #3913: the relocation fields of 71 library functions that fees instantiates."""
+import contextlib
+import hashlib
+import io
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ITEMS = ROOT / "research/work-items"
+FILLED = ITEMS / "RE-004-i3913-fees-library-relocations-final"
+sys.path[:0] = [str(ITEMS / "RE-001-node115-relocation-engine"), str(ROOT / "tools"), str(ROOT / "tests")]
+import byte_progress  # noqa: E402
+import engine  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+class LibraryRelocations(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.filled = load(FILLED / "comparison.json")
+
+    def test_manifests(self):
+        for packet in (FILLED,):
+            for line in (packet / "MANIFEST.sha256").read_text().splitlines():
+                digest, name = line.split("  ")
+                self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_windows_with_known_mismatches_stay_out(self):
+        known = {0x2923EF0, 0x4227FE0, 0x5B07DC0, 0x465F420, 0x18A1370, 0x1DAED20, 0x31375B0}
+        self.assertFalse(known & {r["start"] for r in self.filled["records"]})
+
+    def test_fields_are_recomputed_with_controls(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            engine.write(FILLED, True)
+            done = engine.self_test(FILLED)
+        self.assertEqual(done["flipped code byte refused"], 71)
+        s = self.filled["summary"]
+        self.assertEqual((s["windows"], s["raw_equal_windows"], s["raw_equal_bytes"], s["left_open"]), (71, 71, 65171, {}))
+        self.assertEqual(s["predicted_independently"] + s["read_from_115"], s["placed"])
+
+    def test_registry_rows_reach_these_bodies(self):
+        registry = byte_progress.load_registry(ROOT)
+        chain, rows = ReplacedRows(ROOT, registry), {w["id"]: w for w in registry["windows"]}
+        rel = FILLED.relative_to(ROOT).as_posix() + "/placed.bin"
+        for r in self.filled["records"]:
+            row = chain.pinned(rows[r["id"]], lambda w: w["source"]["path"] == rel, ("id", "target", "start", "end", "target_body_sha256"))
+            self.assertEqual(row["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertTrue(chain.compare(row)["raw_equal"])
+
+
+if __name__ == "__main__":
+    unittest.main()

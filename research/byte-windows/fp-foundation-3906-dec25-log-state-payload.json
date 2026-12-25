@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-foundation-3906-dec25-1544b00",
-   "label": "log_state configuration payload: lock, create on first use, logger check or construction, CGuard<Option<LogSettings>>::set (0x1544b00)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22301440,
-   "end": 22303624,
-   "target_body_sha256": "aba70e6893631fe374d4e4387f53ed4e36d6f8fc91bfe852b55955d372cc1b52",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-dec25-log-state-cguard/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2184,
-    "body_sha256": "3c96117a45dfc67063fe9c01ccb9b9a64f2bd27a33c7e4eddbe63487ad2b6f81"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-001-i3906-dec25-log-state-cguard/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-dec25-log-state-cguard/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-3906-dec25-1544b00",
+      "label": "log_state configuration payload: lock, create on first use, logger check or construction, CGuard<Option<LogSettings>>::set (0x1544b00)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22301440,
+      "end": 22303624,
+      "target_body_sha256": "aba70e6893631fe374d4e4387f53ed4e36d6f8fc91bfe852b55955d372cc1b52",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 79096,
+        "length": 2184,
+        "body_sha256": "aba70e6893631fe374d4e4387f53ed4e36d6f8fc91bfe852b55955d372cc1b52"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-3906-dec25-1544b00",
+        "label": "log_state configuration payload: lock, create on first use, logger check or construction, CGuard<Option<LogSettings>>::set (0x1544b00)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22301440,
+        "end": 22303624,
+        "target_body_sha256": "aba70e6893631fe374d4e4387f53ed4e36d6f8fc91bfe852b55955d372cc1b52",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-dec25-log-state-cguard/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2184,
+          "body_sha256": "3c96117a45dfc67063fe9c01ccb9b9a64f2bd27a33c7e4eddbe63487ad2b6f81"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-001-i3906-dec25-log-state-cguard/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-dec25-log-state-cguard/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

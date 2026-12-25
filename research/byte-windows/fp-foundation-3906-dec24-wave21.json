@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w21-15880c0",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Request for the active index of a staging directory on the binaries server (0x15880c0)",
-   "start": 22577344,
-   "end": 22578490,
-   "target_body_sha256": "ca9eace32a84fb84cc817ef1a7fce469d0636bd410494e24aeaeb06f009df591",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave21/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1146,
-    "body_sha256": "25121722a934216cf6382f78834c19134a26b7d20fc0b36e4ba400058fb3a404"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave21/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave21/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w21-15880c0",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Request for the active index of a staging directory on the binaries server (0x15880c0)",
+      "start": 22577344,
+      "end": 22578490,
+      "target_body_sha256": "ca9eace32a84fb84cc817ef1a7fce469d0636bd410494e24aeaeb06f009df591",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 173453,
+        "length": 1146,
+        "body_sha256": "ca9eace32a84fb84cc817ef1a7fce469d0636bd410494e24aeaeb06f009df591"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w21-15880c0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Request for the active index of a staging directory on the binaries server (0x15880c0)",
+        "start": 22577344,
+        "end": 22578490,
+        "target_body_sha256": "ca9eace32a84fb84cc817ef1a7fce469d0636bd410494e24aeaeb06f009df591",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave21/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1146,
+          "body_sha256": "25121722a934216cf6382f78834c19134a26b7d20fc0b36e4ba400058fb3a404"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave21/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave21/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

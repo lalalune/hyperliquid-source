@@ -10,22 +10,42 @@
       "label": "Clocked JSON report for a request range and its ordered reasons",
       "target_body_sha256": "94287711e01f029c1e015a464e2dbc6842a553cc48211816d5500da882d07add",
       "source": {
-        "path": "research/work-items/RE-008-i3926-request-range-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 441683,
         "length": 1564,
-        "body_sha256": "6ca5201f138c4b2704030cc1d4fd1f6ea260f553417f313fd4c8a4ab6464f24c"
+        "body_sha256": "94287711e01f029c1e015a464e2dbc6842a553cc48211816d5500da882d07add"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested request report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with replayed request book inputs",
-      "evidence": "research/work-items/RE-008-i3926-request-range-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-request-range-reports/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-request-report-25ebdb0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39763376,
+        "end": 39764940,
+        "label": "Clocked JSON report for a request range and its ordered reasons",
+        "target_body_sha256": "94287711e01f029c1e015a464e2dbc6842a553cc48211816d5500da882d07add",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-request-range-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1564,
+          "body_sha256": "6ca5201f138c4b2704030cc1d4fd1f6ea260f553417f313fd4c8a4ab6464f24c"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested request report writers",
+        "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with replayed request book inputs",
+        "evidence": "research/work-items/RE-008-i3926-request-range-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-request-range-reports/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Clocked JSON report for both throttle counts and the expired pending ranges",
       "target_body_sha256": "d52102699235c57aca58658b507e38f6fdf9ef8808cbfda1e174c4129f56d052",
       "source": {
-        "path": "research/work-items/RE-008-i3926-clocked-counts/pruned.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 447739,
         "length": 1558,
-        "body_sha256": "90111ea9c739bf6429765f48b5efdc1b1bd99e3598b66e59a46d123a133353bb"
+        "body_sha256": "d52102699235c57aca58658b507e38f6fdf9ef8808cbfda1e174c4129f56d052"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact report with explicit decimal append boundaries",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE and STT_FUNC, matching frame and 11 exception ranges, 32 bound operands, all 1430 fixed bytes match",
-      "evidence": "research/work-items/RE-008-i3926-clocked-counts/expiry.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-clocked-counts/expiry.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-request-report-25edbb0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39771056,
+        "end": 39772614,
+        "label": "Clocked JSON report for both throttle counts and the expired pending ranges",
+        "target_body_sha256": "d52102699235c57aca58658b507e38f6fdf9ef8808cbfda1e174c4129f56d052",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-clocked-counts/pruned.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1558,
+          "body_sha256": "90111ea9c739bf6429765f48b5efdc1b1bd99e3598b66e59a46d123a133353bb"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact report with explicit decimal append boundaries",
+        "boundary_basis": "Complete #115 .text FDE and STT_FUNC, matching frame and 11 exception ranges, 32 bound operands, all 1430 fixed bytes match",
+        "evidence": "research/work-items/RE-008-i3926-clocked-counts/expiry.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-clocked-counts/expiry.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

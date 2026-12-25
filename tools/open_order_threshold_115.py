@@ -227,11 +227,15 @@ def decode_one(code, i, va):
             reg, rm = modrm(width)
             return done('nop', ())
         if b2 == 0x2a and rep == 'f2':
-            reg, rm = modrm(width)
-            return done('cvtsi2sd', (('x', reg | rr << 3), rm))
+            # CVTSI2SD source is r/m32, or r/m64 with REX.W; a 66
+            # prefix before F2 does not make it a word operand.
+            bits = 64 if w else 32
+            reg, rm = modrm(bits)
+            return done('cvtsi2sd', (('x', reg | rr << 3), rm), bits)
         if b2 == 0x2c and rep == 'f2':
+            bits = 64 if w else 32
             reg, rm = modrm(64, True)
-            return done('cvttsd2si', (gpr(reg | rr << 3, width), rm))
+            return done('cvttsd2si', (gpr(reg | rr << 3, bits), rm), bits)
         if b2 == 0x2e and p66:
             reg, rm = modrm(64, True)
             return done('ucomisd', (('x', reg | rr << 3), rm), 64)
@@ -367,6 +371,10 @@ def decode_one(code, i, va):
             raise EvidenceError(f'{va:#x}: unlisted shift /{reg}')
         return done({4: 'shl', 5: 'shr', 7: 'sar'}[reg], (rm, ('i', 1)))
     if b == 0xc3:
+        if p66 and not w:
+            # 66h C3 is RETW: it pops a 2-byte return address, not
+            # the 8-byte slot the ret semantics below consume.
+            raise EvidenceError(f'{va:#x}: 66h ret form not modelled')
         return done('ret', ())
     if b == 0xcc:
         return done('int3', ())
@@ -408,6 +416,10 @@ def decode_one(code, i, va):
         reg, rm = modrm(width)
         if reg in (0, 1):
             return done('dec' if reg else 'inc', (rm,))
+        if reg in (2, 4) and p66 and not w:
+            # 66h FF /2 and /4 are CALL/JMP r/m16: word target (and
+            # a 2-byte return-address push for CALL), not r/m64.
+            raise EvidenceError(f'{va:#x}: 66h indirect call/jmp form not modelled')
         if reg == 2:
             return done('call', (rm,), 64)
         if reg == 4:

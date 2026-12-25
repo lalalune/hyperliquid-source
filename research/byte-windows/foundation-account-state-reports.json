@@ -38,22 +38,42 @@
       "label": "Clocked clearinghouse report with Snapshot and Diff batches",
       "target_body_sha256": "2bde9034f4c2bca7e6f5e51f7548439601716200bee4efe52de23695195acf0c",
       "source": {
-        "path": "research/work-items/RE-007-i3916-account-state-reports/batch.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4229504,
         "length": 3500,
-        "body_sha256": "9bdc08d3af91993e2b4a4582b8998a2d753c38cb305d6a232e78a02448f56bbf"
+        "body_sha256": "2bde9034f4c2bca7e6f5e51f7548439601716200bee4efe52de23695195acf0c"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested ordered clearinghouse report",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE and Rust STT_FUNC with 61 bound operands, 105 internal branches and nine exception ranges",
-      "evidence": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re007-account-line-50e0970",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84806000,
+        "end": 84809500,
+        "label": "Clocked clearinghouse report with Snapshot and Diff batches",
+        "target_body_sha256": "2bde9034f4c2bca7e6f5e51f7548439601716200bee4efe52de23695195acf0c",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-account-state-reports/batch.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 3500,
+          "body_sha256": "9bdc08d3af91993e2b4a4582b8998a2d753c38cb305d6a232e78a02448f56bbf"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested ordered clearinghouse report",
+        "boundary_basis": "Complete #115 .text FDE and Rust STT_FUNC with 61 bound operands, 105 internal branches and nine exception ranges",
+        "evidence": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

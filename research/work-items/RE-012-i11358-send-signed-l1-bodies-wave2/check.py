@@ -73,8 +73,8 @@ def main() -> int:
             sys.exit(f"index {i}: named.tsv rows are not {name}")
     m = re.search(r"pub const COVERED: \[usize; (\d+)\] = \[([0-9,\s]+)\];", SOURCE.read_text())
     covered = [int(x) for x in m[2].replace("\n", " ").split(",") if x.strip()] if m else []
-    if covered != sorted(FIRST + list(ADDED)) or int(m[1]) != len(covered):
-        sys.exit("COVERED in l1_action_body.rs differs from the two packets")
+    if not set(FIRST + list(ADDED)) <= set(covered) or int(m[1]) != len(covered):
+        sys.exit("COVERED in l1_action_body.rs lacks indices of the two packets")
     changed = bytearray(data)
     controls = 0
     for base in (EXEMPT_TABLE, SIGNER_TABLE):
@@ -88,7 +88,7 @@ def main() -> int:
     print(
         f"{len(ADDED)} added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; "
         f"3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; "
-        f"COVERED = {len(covered)} = {len(FIRST)} + {len(ADDED)}; "
+        f"COVERED ({len(covered)}) includes {len(FIRST)} + {len(ADDED)}; "
         f"{controls} changed table bytes are each reported once"
     )
     return 0

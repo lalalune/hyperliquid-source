@@ -10,22 +10,42 @@
       "end": 22401294,
       "target_body_sha256": "56173ea2fa05b9dea300efc2a0d5cb3a3d23cf4765a36fd606c5347137b0b719",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 112603,
         "length": 574,
-        "body_sha256": "55c21d842bf462b19f6ce2ab0153837564a522b6f9dafd5e8da10436bdff75e6"
+        "body_sha256": "56173ea2fa05b9dea300efc2a0d5cb3a3d23cf4765a36fd606c5347137b0b719"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-      "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w1-155ced0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base short-name generator: append 'A' + hash((name, i)) % 26 for each i of a range (0x155ced0)",
+        "start": 22400720,
+        "end": 22401294,
+        "target_body_sha256": "56173ea2fa05b9dea300efc2a0d5cb3a3d23cf4765a36fd606c5347137b0b719",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 574,
+          "body_sha256": "55c21d842bf462b19f6ce2ab0153837564a522b6f9dafd5e8da10436bdff75e6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

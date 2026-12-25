@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w12-1567c10",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base/src/fodname.rs: age of a file, or of the newest file in a directory (0x1567c10)",
-   "start": 22445072,
-   "end": 22446615,
-   "target_body_sha256": "1232d5897378122f1775b51801cd5781080f1373bf2551b64db6d4223d9f2abd",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave12/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1543,
-    "body_sha256": "7873a5b7be054a4d9355f4fde52e94246b7f2c5fdc71c3969e1e331c59fb20c6"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave12/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave12/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w12-1567c10",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base/src/fodname.rs: age of a file, or of the newest file in a directory (0x1567c10)",
+      "start": 22445072,
+      "end": 22446615,
+      "target_body_sha256": "1232d5897378122f1775b51801cd5781080f1373bf2551b64db6d4223d9f2abd",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 133279,
+        "length": 1543,
+        "body_sha256": "1232d5897378122f1775b51801cd5781080f1373bf2551b64db6d4223d9f2abd"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w12-1567c10",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base/src/fodname.rs: age of a file, or of the newest file in a directory (0x1567c10)",
+        "start": 22445072,
+        "end": 22446615,
+        "target_body_sha256": "1232d5897378122f1775b51801cd5781080f1373bf2551b64db6d4223d9f2abd",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave12/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1543,
+          "body_sha256": "7873a5b7be054a4d9355f4fde52e94246b7f2c5fdc71c3969e1e331c59fb20c6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave12/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave12/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }
