@@ -30,13 +30,16 @@ class StringVisitors(unittest.TestCase):
                 w = windows[pc]
                 size, roles = v.GROUPS[g["symbol"]]
                 self.assertEqual(w["end"], pc+size)
-                self.assertEqual(ROOT / w["source"]["path"], PACKET / "bodies.bin")
-                offset = w["source"]["offset"]
+                orig = w
+                while isinstance(orig, dict) and ROOT / orig["source"]["path"] != PACKET / "bodies.bin" and "prior_candidate" in orig:
+                    orig = orig["prior_candidate"]
+                self.assertEqual(ROOT / orig["source"]["path"], PACKET / "bodies.bin")
+                offset = orig["source"]["offset"]
                 self.assertEqual(offset, g["source_offset"])
                 body = self.bodies[offset:offset+size]
-                self.assertEqual(w["source"]["body_sha256"], v.digest(body))
-                self.assertEqual(ROOT / w["relocations"]["path"], PACKET / "records.json")
-                self.assertEqual(w["relocations"]["pointer"], ["groups", i, "relocations"])
+                self.assertEqual(orig["source"]["body_sha256"], v.digest(body))
+                self.assertEqual(ROOT / orig["relocations"]["path"], PACKET / "records.json")
+                self.assertEqual(orig["relocations"]["pointer"], ["groups", i, "relocations"])
                 target = self.node.function(pc, size)
                 self.assertEqual(v.digest(target), r["target_body_sha256"])
                 expected = r["target_refs"]

@@ -1,0 +1,36 @@
+row	sender	message	marker	body_bytes	body_sha256_16	result
+malformed/4001-oversized-1001	dialer	greeting	0	0	-	frame-rejected:message:tcp::read_bytes over limit @@ [len: 1001] @ [max_len: 1000]
+malformed/4001-lz4-limit-1001	dialer	greeting	1	0	-	frame-rejected:lz4:Limit
+malformed/4001-lz4-corrupt	dialer	greeting	1	0	-	frame-rejected:lz4:Decompress:2
+malformed/4001-lz4-short-hdr	dialer	greeting	1	0	-	frame-rejected:lz4:Header
+malformed/4001-truncated	dialer	greeting	0	0	-	frame-rejected:io:kind37:early eof
+malformed/4001-greeting-empty	dialer	greeting	0	0	e3b0c44298fc1c14	codec-rejected:short:1
+malformed/4001-greeting-abci-2	dialer	greeting	0	3	070b13c004e9475f	codec-rejected:bool:2
+malformed/4001-greeting-group-2	dialer	greeting	0	3	dbbc7025e89eb9b1	codec-rejected:variant:2:0:1:BroadcastGroup
+malformed/4001-greeting-id-1	dialer	greeting	0	3	cf7605ed1bc735f6	codec-rejected:variant:1:0:0:TcpId
+malformed/4002-oversized-1001	dialer	request	0	0	-	frame-rejected:message:tcp::read_bytes over limit @@ [len: 1001] @ [max_len: 1000]
+malformed/4002-lz4-limit-1001	dialer	request	1	0	-	frame-rejected:lz4:Limit
+malformed/4002-lz4-corrupt	dialer	request	1	0	-	frame-rejected:lz4:Decompress:2
+malformed/4002-lz4-short-hdr	dialer	request	1	0	-	frame-rejected:lz4:Header
+malformed/4002-truncated	dialer	request	0	0	-	frame-rejected:io:kind37:early eof
+malformed/4002-rpc-empty	dialer	request	0	0	e3b0c44298fc1c14	codec-rejected:short:1
+malformed/4002-rpc-tag-3	dialer	request	0	1	084fed08b978af4d	codec-rejected:variant:3:0:2:GossipRpcRequest
+malformed/4002-rpc-tag-99	dialer	request	0	1	2e7d2c03a9507ae2	codec-rejected:variant:99:0:2:GossipRpcRequest
+malformed/4002-rpc-blocks-short	dialer	request	0	2	b413f47d13ee2fe6	codec-rejected:short:1
+malformed/4001-marker2-greeting	dialer	greeting	2	3	709e80c88487a241	0:0 =raw-non1-marker
+malformed/4001-marker2-reply	listener	reply	0	1	084fed08b978af4d	live =
+malformed/4002-marker2-status	dialer	request	2	1	dbc1b4c900ffe48d	status =raw-non1-marker
+override/ordinary-9th-rejected	listener	reply	0	1	e52d9c508c502347	at-capacity =
+override/reserved-admitted	listener	reply	0	1	084fed08b978af4d	live =
+override/reserved-3rd-stream-closed	listener	reply	-	0	-	closed
+override/reloaded-reserved-admitted	listener	reply	0	1	084fed08b978af4d	live =
+override/reloaded-ordinary-9th-admitted	listener	reply	0	1	084fed08b978af4d	live =
+override/reloaded-ordinary-10th-rejected	listener	reply	0	1	e52d9c508c502347	at-capacity =
+failover/refuse-2-no-quorum	listener	reply	0	1	dbc1b4c900ffe48d	no-quorum =
+failover/refuse-5-rate-limit	listener	reply	0	1	e77b9a9ae9e30b0d	rate-limited =
+failover/stream-truncated-block-tag0	listener	stream	2	1	6e340b9cffb37a98	codec-rejected:short:1
+failover/stream-corrupt-lz4	listener	stream	1	0	-	frame-rejected:lz4:Decompress:2
+failover/stream-lz4-short-hdr	listener	stream	1	0	-	frame-rejected:lz4:Header
+failover/stream-oversized-10mb	listener	stream	0	0	-	frame-rejected:message:tcp::read_bytes over limit @@ [len: 10000001] @ [max_len: 10000000]
+failover/stream-bad-tag-2	listener	stream	0	1	dbc1b4c900ffe48d	codec-rejected:variant:2:0:1:ClientBlockWireOrTx
+failover/stream-truncated-eof	listener	stream	0	0	-	frame-rejected:io:kind37:early eof
