@@ -14,9 +14,10 @@ schema and pinned-state checks:
 - GitHub issues/comments/PRs: none; gate effect: none
 - census counts: 2163 RE-007 progress rows, 0 naming 0x446c200, 359 work items, 9 dirs/18 files, 0 rank-loop items, 0 overlapping open PRs
 - registered byte windows: no window for 0x446c200
-- repository evidence files: 8/8 live SHA-256 and byte sizes match; docs/PROGRESS.md pinned as the snapshot of census
-  commit 25c55fd3c2 (checked against that blob and its counts when git history is present); live docs/PROGRESS.md
-  still has 0 RE-007 rows naming 0x446c200
+- repository evidence files: 6/6 live SHA-256 and byte sizes match; docs/PROGRESS.md and the risk function inventory's
+  README.md and inventory.tsv pinned as snapshots of census commit 25c55fd3c2 (checked against those blobs, and the
+  progress counts, when git history is present); live docs/PROGRESS.md still has 0 RE-007 rows naming 0x446c200; live
+  inventory.tsv still maps 0x446c200..0x4472001 as confirmed-location in clearinghouse.rs
 - artifact: pinned 134-byte Git LFS pointer at authoring; hydrated=false; target_execution_performed=false
   (a checkout that fetched LFS holds the target ELF, accepted only at the pinned size and SHA-256)
 - target execution: not_run (execution_authorized=false)
