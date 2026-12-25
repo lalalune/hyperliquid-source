@@ -30,3 +30,24 @@ pub fn collection_keys(
         tokens,
     })
 }
+
+/// Ring variant of the 0x3bf4430 caller. The collector supplies initialized
+/// 40-byte rows in iteration order. On guard failure the ring is dropped.
+/// The success payload from the guard is not substituted for the rows.
+pub fn guarded_ring(
+    links: &[[u64; 15]],
+    records: &[[u64; 20]],
+    key: u64,
+    other: u64,
+    collect: impl FnOnce(&CollectionKeys) -> std::collections::VecDeque<[u64; 5]>,
+    report: impl FnMut(u32),
+    guard: impl FnOnce(&[u8; 20], usize, u64) -> Result<u64, u8>,
+) -> Result<std::collections::VecDeque<[u64; 5]>, u8> {
+    let keys = collection_keys(links, records, key, other)?;
+    let rows = collect(&keys);
+    let token = keys.tokens[1];
+    let (_, wei) =
+        super::caller_inputs::entry_request(token, rows.iter().map(|row| row[4]), report);
+    guard(&keys.users[1], token, wei)?;
+    Ok(rows)
+}

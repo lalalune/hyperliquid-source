@@ -2,6 +2,7 @@
 //! Does not implement order placement, rollback, account lookup or persistence.
 
 pub mod admission;
+pub mod transfer;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PackedTime {

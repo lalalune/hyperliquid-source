@@ -87,3 +87,18 @@ fn discarded_integer_places_survive_suffixes() {
         );
     }
 }
+
+#[test]
+fn magnitude_error_lookahead() {
+    use node115_hip3_disabled_state_codec::read_positioned_magnitude;
+    for (s, code, line, col, end) in [
+        ("\n-01", 13, 2, 3, 3),
+        ("\n-é", 13, 2, 2, 3),
+        ("\n-\n", 13, 3, 0, 3),
+        ("\n-", 5, 2, 1, 2),
+    ] {
+        let mut cursor = 2;
+        let e = read_positioned_magnitude(s, &mut cursor).unwrap_err();
+        assert_eq!((e.code, e.line, e.column, cursor), (code, line, col, end));
+    }
+}

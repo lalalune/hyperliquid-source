@@ -186,18 +186,23 @@ pub struct Located<E> {
     pub column: usize,
 }
 
+fn json_position(prefix: &[u8]) -> (usize, usize) {
+    let mut line = 1;
+    let mut column = 0;
+    for &byte in prefix {
+        if byte == b'\n' {
+            line += 1;
+            column = 0;
+        } else {
+            column += 1;
+        }
+    }
+    (line, column)
+}
+
 impl<E> Located<E> {
     fn at(error: KeyError<E>, prefix: &[u8]) -> alloc::boxed::Box<Self> {
-        let mut line = 1;
-        let mut column = 0;
-        for &byte in prefix {
-            if byte == b'\n' {
-                line += 1;
-                column = 0;
-            } else {
-                column += 1;
-            }
-        }
+        let (line, column) = json_position(prefix);
         alloc::boxed::Box::new(Self {
             error,
             line,
@@ -641,6 +646,32 @@ pub fn read_unit_magnitude(input: &str, cursor: &mut usize) -> UnitMagnitude {
         *cursor += 1;
     }
     Short(value)
+}
+
+/// Failure of the initial magnitude scan, before fraction or exponent parsing.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MagnitudeError {
+    /// JSON error code 5 for EOF or 13 for an invalid number.
+    pub code: u8,
+    pub line: usize,
+    pub column: usize,
+}
+
+/// As read_unit_magnitude, with the target's byte position on failure.
+/// A second digit after zero is included in the position but stays unread.
+pub fn read_positioned_magnitude(
+    input: &str,
+    cursor: &mut usize,
+) -> Result<UnitMagnitude, MagnitudeError> {
+    use UnitMagnitude::*;
+    let (code, end) = match read_unit_magnitude(input, cursor) {
+        Eof => (5, *cursor),
+        InvalidFirstByte => (13, *cursor),
+        LeadingZero => (13, *cursor + 1),
+        n @ (Short(_) | Long(_)) => return Ok(n),
+    };
+    let (line, column) = json_position(&input.as_bytes()[..end]);
+    Err(MagnitudeError { code, line, column })
 }
 
 /// Unexpected number in the JSON unit position. Float payloads retain

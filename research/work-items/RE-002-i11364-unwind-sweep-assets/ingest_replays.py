@@ -1,6 +1,6 @@
 """Run one replay script of each open assets packet and add the objects it leaves behind to the sweep ledger.
 
-  UNWIND_SWEEP_WORK=LEDGER python3 -B ingest_replays.py SCRIPT OPEN_LIST
+  UNWIND_SWEEP_WORK=LEDGER python3 -B ingest_replays.py SCRIPT OPEN_LIST [--out-arg]
 
 SCRIPT is a file name such as replay.sh. OPEN_LIST holds lines 'COUNT PACKET' (the output of verify.py --open
 without its first line). For each listed packet that has research/work-items/PACKET/SCRIPT, the script runs
@@ -8,7 +8,8 @@ from the repository root with bash (420 s limit). Every directory it creates und
 searched for .o files, which go to verify.py --ingest-objects under the name PACKET/SCRIPT. The directories
 are deleted afterwards. The exit code of the replay does not matter: a function binds to a #115 window only when
 its code equals the window outside relocation fields. Only the replay scripts and rustc run; the captured
-node is parsed, never executed.
+node is parsed, never executed. With --out-arg the script gets one argument, a new path work/uaN (for build.sh
+scripts that take an output prefix).
 """
 import os
 import shutil
@@ -22,11 +23,12 @@ V = 'research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py'
 
 def main():
     script_name, open_list = sys.argv[1], sys.argv[2]
+    out_arg = '--out-arg' in sys.argv[3:]
     ledger = Path(os.environ['UNWIND_SWEEP_WORK']).resolve()
     scratch = Path(os.environ.get('TMPDIR', '/tmp')).resolve()
     work = Path('work')
     work.mkdir(exist_ok=True)
-    for line in open(open_list):
+    for index, line in enumerate(open(open_list)):
         _, packet = line.split()
         script = Path('research/work-items') / packet / script_name
         if not script.exists():
@@ -34,7 +36,8 @@ def main():
         before_w, before_t = set(work.iterdir()), set(scratch.iterdir())
         began = time.time()
         try:
-            rc = subprocess.run(['bash', str(script)], capture_output=True, text=True, timeout=420).returncode
+            extra = [f'work/ua{index}'] if out_arg else []
+            rc = subprocess.run(['bash', str(script)] + extra, capture_output=True, text=True, timeout=420).returncode
         except subprocess.TimeoutExpired:
             rc = 'timeout'
         new = sorted(set(work.iterdir()) - before_w) + sorted(

@@ -513,3 +513,47 @@ impl super::SideTwoAccounts {
         Ok(())
     }
 }
+
+/// Exit from the tag-200 branch of 0x2d301b0. Continue hands off to
+/// 0x2d30eb0. DisplayPanic denotes the diverging call at 0x2d307c1.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Tag200Exit {
+    Missing,
+    Continue,
+    DisplayPanic,
+    Recorded,
+}
+
+impl super::SideTwoAccounts {
+    /// Run through the journal and removal on the converting branch.
+    /// The formatter consumes the original event word, not its bit index.
+    pub fn journal_tag200(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        word: u64,
+        display: impl FnOnce(u64) -> Result<String, std::fmt::Error>,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<ConvertedEntry>,
+    ) -> Result<Tag200Exit, BatchError> {
+        if self.account(account).selected(key).is_none() {
+            return Ok(Tag200Exit::Missing);
+        }
+        // BT at 0x2d302ef wraps the index modulo 64. Nonnegative
+        // words select bit two, which is clear.
+        if word >> 63 == 0 || (0x07fc_02f9u64 >> (word & 63)) & 1 == 0 {
+            return Ok(Tag200Exit::Continue);
+        }
+        let Ok(status) = display(word) else {
+            return Ok(Tag200Exit::DisplayPanic);
+        };
+        self.journal_conversion(
+            first, account, key, clock, status, pairs, decimals, links, journal,
+        )?;
+        Ok(Tag200Exit::Recorded)
+    }
+}
