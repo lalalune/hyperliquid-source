@@ -53,6 +53,12 @@ class LengthError(Exception):
     """The key builder's length guard tripped (native: length_error)."""
 
 
+def _is_null_pointer(value):
+    # 0x5f6a862 / 0x5f6a922 (test %rcx,%rcx) and 0x5f6a9c5 / 0x5f6aa38 /
+    # 0x5f6aaa0 (test %r13,%r13 / test %r8,%r8): zero 64-bit pointer qword is null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask):
     # Exact ints only: an int subclass (bool included) could override
     # __and__ and decide the masked native-width value/sign itself.
@@ -78,7 +84,7 @@ def user_slice(key):
 
 
 def _slice(value):
-    if value is None:
+    if _is_null_pointer(value):
         return None
     data, length = _pair(value, "slice")
     if type(length) is not int:
@@ -145,14 +151,14 @@ class SelectorDispatch:
 
     def _scan_arm(self):
         # sil == 0; count > 0 already established by run().
-        if self.smallest is None:
+        if _is_null_pointer(self.smallest):
             return self._null_start_arm()
         smallest = _slice(self.smallest)
         index = 0
         while True:
             key_a, key_b = self._entry(index)
             if self._compare(smallest, user_slice(key_b)) <= 0:
-                if self.largest is None:
+                if _is_null_pointer(self.largest):
                     return 1
                 if self._compare(_slice(self.largest),
                                  user_slice(key_a)) >= 0:
@@ -163,7 +169,7 @@ class SelectorDispatch:
 
     def _null_start_arm(self):
         # sil == 0, count > 0, smallest is null.
-        if self.largest is None:
+        if _is_null_pointer(self.largest):
             return 1
         largest = _slice(self.largest)
         index = 0
@@ -176,7 +182,7 @@ class SelectorDispatch:
                 return 0
 
     def _find_arm(self):
-        if self.smallest is None:
+        if _is_null_pointer(self.smallest):
             index = 0
         else:
             if not callable(self.find):
@@ -186,7 +192,7 @@ class SelectorDispatch:
         self.count = _exact(self.count, "count", MASK64)
         if index >= self.count:
             return 0
-        if self.largest is None:
+        if _is_null_pointer(self.largest):
             return self.flag
         key_a, _key_b = self._entry(index)
         result = self._compare(_slice(self.largest), user_slice(key_a))

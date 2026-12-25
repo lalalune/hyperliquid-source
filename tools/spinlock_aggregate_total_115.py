@@ -30,7 +30,8 @@ arithmetic shift of the wrapped signed difference):
    then the +0x78 virtual of the object at this+0xa58. Only the
    receiver is deliberately set; both callees are pinned by slot
    only, so the model takes them as callables.
-6. Buffer size = 8 * (f_c88 + 4 * f_c98 + 7).
+6. Buffer size = 8 * (f_c88 + 4 * f_c98 + 7), with both fields
+   loaded after the two calls of step 5.
 7. Overflow-checked total over [value0, q_a50, q_a58, bufsize]:
    running starts at 0; each value v passes only if
    v < ~running (unsigned); otherwise the function returns -1 at
@@ -205,14 +206,17 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
                       + sar_diff(u64(_host_field(host, "f948")), u64(_host_field(host, "f950")))
                       + sar_diff(u64(_host_field(host, "f938")), u64(_host_field(host, "f928")))))
         - total38)
-    # Read the buffer-size fields before firing either query:
-    # a missing/inexact c88/c98 otherwise refused only after
-    # both +0x78 virtuals had already run.
-    bufsize = u64(8 * u64(u64(_host_field(host, "c88")) + 4 * u64(_host_field(host, "c98")) + 7))
+    # Check the buffer-size fields before firing either query, so a
+    # missing/inexact c88/c98 refuses before any +0x78 virtual runs.
+    for name in ("c88", "c98"):
+        u64(_host_field(host, name))
     if not callable(query_a50) or not callable(query_a58):
         raise ValueError("virtual queries must be callable")
     q1 = u64(query_a50())
     q2 = u64(query_a58())
+    # 0x5f0e406/0x5f0e40d load +0xc98/+0xc88 after the second call
+    # (0x5f0e403), so a store made by either virtual is seen here.
+    bufsize = u64(8 * u64(u64(_host_field(host, "c88")) + 4 * u64(_host_field(host, "c98")) + 7))
     values = [value0, q1, q2, bufsize]
     running = 0
     for v in values:

@@ -60,7 +60,9 @@ NEWTYPE = {
 H2 = ('foundation', 'vendored-crates')
 NAMED_DOC = '''start: (component, dependency or None, kind, name). newtype: the copy loads the type name it passes to
 deserialize_newtype_struct. variants: the copy indexes a .data.rel.ro table whose first entry is this variant name.
-twin-dependency: the source window now carries this dependency tag.'''
+twin-dependency: the source window now carries this dependency tag.
+decoded-variants: 'Type: names'; the name visitor of this unit-enum decoder, at most two calls away, loads the table
+that starts with these variant names (types: RE-001-node115-unit-enum-type-ties, RE-015-node115-chain-awsname-decoders).'''
 NAMED = {
     **{s: (NEWTYPE[n], None, 'newtype', n) for s, n in (
         (0x23f6e00, 'Oid'), (0x38ccc40, 'Oid'), (0x25d5db0, 'BridgeEpoch'), (0x4469d40, 'BridgeEpoch'),
@@ -78,6 +80,9 @@ NAMED = {
     0x51ad190: ('action-wire', None, 'variants', 'Alo'), 0x25eacf0: ('action-wire', None, 'variants', 'Alo'),
     **{s: ('foundation', 'rust-core', 'twin-dependency', 'rust-core') for s in (
         0x15ea8c0, 0x162a720, 0x1629a30, 0x16a0de0, 0x2c7bfa0)},
+    **{s: ('constants', None, 'decoded-variants', 'Chain: Local/Sandbox/Testnet/Mainnet') for s in (0x14bcbe0, 0x467f590)},
+    0x3d4f010: ('exchange', None, 'decoded-variants', 'BoleOperation: borrow/supply/repay/withdraw'),
+    **{s: ('action-wire', None, 'decoded-variants', 'SignatureTrackerName: d/v/l/a') for s in (0x28dca60, 0x46aefe0)},
 }
 
 

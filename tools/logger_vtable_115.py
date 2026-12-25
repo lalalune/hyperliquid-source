@@ -187,8 +187,13 @@ def envlogger_emission_gate(log_level, level):
 
 
 def perf_timing_active(perf_level):
-    """Timing is active iff perf_level > 2 (kEnableTime and above)."""
-    return _exact(perf_level, "perf level") > 2
+    """Timing is active iff perf_level > 2 (kEnableTime and above).
+
+    Logv loads the TLS perf level with movzbl (0x5fce2e1) and tests
+    it with cmp $0x2,%al / jbe (0x5fce2e8, 0x5fce2ea), so it is an
+    unsigned byte.
+    """
+    return _byte(perf_level, "perf level") > 2
 
 
 def _text(value, name):

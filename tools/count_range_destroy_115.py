@@ -70,6 +70,15 @@ NODE_SIZE = 0x60
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d5e860 tests tree heads at 0x5d5e916/0x5d5e97f, next at 0x5d5e969,
+    and passes child (+0x18) to 0x5d4cfd0 (test %rdi,%rdi; je)."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -124,6 +133,7 @@ def _check_list(head, seen, seen_heap):
     stack = [(head, False)]
     while stack:
         node, expanded = stack.pop()
+        node = _null_to_none(node)
         if node is None:
             continue
         if not expanded:
@@ -179,6 +189,7 @@ def _destroy_list(head, deletes, seen):
     stack = [(head, False)]
     while stack:
         node, expanded = stack.pop()
+        node = _null_to_none(node)
         if node is None:
             continue
         if not expanded:

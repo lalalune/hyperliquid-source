@@ -29,6 +29,15 @@ inverted string range, or a revisited node, so tests stay finite.
 
 SSO_LIMIT = 15
 NODE_SIZE = 0x60
+MASK64 = (1 << 64) - 1
+
+
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d4cfd0 and 0x5d4d050 test node/child/next pointers with 64-bit test."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
 
 
 def _exact_dword(value, name):
@@ -155,6 +164,7 @@ def teardown(head):
                     freed.append(("string", node.name, which, capacity + 1))
             freed.append(("node", node.name, NODE_SIZE))
             continue
+        node = _null_to_none(node)
         if node is None:
             continue
         _exact_node(node)
@@ -180,6 +190,7 @@ def copy_tree(head, link):
     +0x10/+0x18 zeroed until the loop links them, matching the
     binary's explicit zero stores.
     """
+    head = _null_to_none(head)
     if head is None:
         raise ValueError("null copy source")
     order = []
@@ -209,8 +220,10 @@ def copy_tree(head, link):
             previous.next = made
         if head_copy is None:
             head_copy = made
-        if source.next is not None:
-            stack.append((source.next, made, None, made))
-        if source.child is not None:
-            stack.append((source.child, made, made, None))
+        nxt = _null_to_none(source.next)
+        if nxt is not None:
+            stack.append((nxt, made, None, made))
+        child = _null_to_none(source.child)
+        if child is not None:
+            stack.append((child, made, made, None))
     return head_copy, order

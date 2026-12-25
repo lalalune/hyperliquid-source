@@ -256,3 +256,25 @@ field moves 2 checked
 verdict moves 1 checked
 0x368c5b0 node115-i3917-bridge-withdrawal-final-votes-368c5b0: owner table component:l1-shared proved (own-location: l1/src/raw_signature_tracker.rs:231); moved bridge -> l1-shared; registry now l1-shared
 instance moves 1 checked; siblings 5 l1-shared
+
+$ l1_shared_moves.check_verdicts only (lane i3914, 2026-12-25: 18 more windows by complete user sets; owners.tsv.gz is an LFS pointer on this box, so the checks that read it did not run)
+0x1543ce0 node115-fp-w4-1543ce0: verdict node-runtime (callers-owned: A:0x1590830 CC:0x1590830:0x1549760); moved l1-shared -> node-runtime; registry now node-runtime
+0x1553730 node115-fp-w4-1553730: verdict node-runtime (callers-owned: A:0x1549610+0x15a20a0 CC:0x1549610:0x15a20a0); moved l1-shared -> node-runtime; registry now node-runtime
+0x24c0ee0 node115-i3917-bridge-retain-24c0ee0: verdict exchange (callers-owned: A:0x2dceaf0); moved l1-shared -> exchange; registry now exchange
+0x24c1690 node115-i3917-bridge-retain-24c1690: verdict abci (callers-owned: A:0x2dcdfa0); moved l1-shared -> abci; registry now abci
+0x24c3a60 node115-i3917-bridge-retain-24c3a60: verdict abci (callers-owned: A:0x2dce720); moved l1-shared -> abci; registry now abci
+0x2891910 node115-fp-dbg-w2-l1-shared-2891910: verdict action-wire (callers-owned: A:0x2141220+0x2843e90 CC:0x2843e90:0x2141220 SC:0x2141220:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x28919d0 node115-fp-dbg-w2-l1-shared-28919d0: verdict action-wire (callers-owned: A:0x21969f0+0x2842ad0 CC:0x2842ad0:0x21969f0 SC:0x21969f0:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x2891a80 node115-fp-dbg-w2-l1-shared-2891a80: verdict action-wire (callers-owned: A:0x2141220 SC:0x2141220:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x2a8ccc0 node115-due-users-collect-2a8ccc0: verdict exchange (callee-location: C:0x2bdf8f0 DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/dex_registry/clearinghouses.rs DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/spot_meta.rs); moved l1-shared -> exchange; registry now exchange
+0x2fbdc10 node115-serde-fields-2fbdc10: verdict action-wire (callers-owned: UP:0x31fe860:0x3c262a0); moved l1-shared -> action-wire; registry now action-wire
+0x469a0e0 node115-fp-dbg-w2-l1-shared-469a0e0: verdict action-wire (callers-owned: A:0x3af0c20+0x45b6770 CC:0x45b6770:0x3af0c20 SC:0x3af0c20:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x469a190 node115-fp-dbg-w2-l1-shared-469a190: verdict action-wire (callers-owned: A:0x3b0b6e0+0x45b61f0 CC:0x45b61f0:0x3b0b6e0 SC:0x3b0b6e0:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x469a280 node115-fp-dbg-w2-l1-shared-469a280: verdict action-wire (callers-owned: A:0x3b0b6e0 SC:0x3b0b6e0:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x50ba870 node115-fp-dbg-w2-l1-shared-50ba870: verdict action-wire (callers-owned: A:0x4ff4dc0+0x5770110 CC:0x4ff4dc0:0x5770110 SC:0x5770110:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x50ba930 node115-fp-dbg-w2-l1-shared-50ba930: verdict action-wire (callers-owned: A:0x5770110 SC:0x5770110:struct_variant_FinalizeEvmContractInput::Create); moved l1-shared -> action-wire; registry now action-wire
+0x57c3c90 node115-fp-w4-57c3c90: verdict node-runtime (callers-owned: A:0x4ee4fc0 CC:0x4ee4fc0:0x57d1bd0); moved l1-shared -> node-runtime; registry now node-runtime
+0x57f0120 node115-i3917-bridge-retain-57f0120: verdict exchange (callers-owned: A:0x4de0910+0x4de2e00); moved l1-shared -> exchange; registry now exchange
+0x57f14a0 node115-i3917-bridge-retain-57f14a0: verdict abci (callers-owned: A:0x4de1d80); moved l1-shared -> abci; registry now abci
+0x57f1690 node115-i3917-bridge-retain-57f1690: verdict abci (callers-owned: A:0x4de0540); moved l1-shared -> abci; registry now abci
+verdict moves 19 checked

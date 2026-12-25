@@ -12,6 +12,12 @@ length-prefix fill are modeled and tested here.
 """
 
 
+def _is_null_qword(value):
+    """True for None or a zero 64-bit pointer qword (exact int, bool refused).
+    0x5f089ab tests the replaced detail pointer in %rdi before _ZdaPv."""
+    return value is None or (type(value) is int and (value & ((1 << 64) - 1)) == 0)
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -219,7 +225,7 @@ class StepFill:
         sub = _exact(sub, "status subcode", 0xFFFF)
         old_detail = self.status[2]
         self.status = (code, sub, detail)
-        if old_detail is not None:
+        if not _is_null_qword(old_detail):
             self.events.append("free_old_detail")
         if code & 0xFF:
             self._call("report")

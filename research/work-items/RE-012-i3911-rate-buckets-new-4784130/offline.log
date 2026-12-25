@@ -1,0 +1,13 @@
+target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+double_build: bit-identical (1559 B, sha256=fe45e4ec720a08bd94246ef4cf87b13da11dc13126494e7eadb0d6dd138ad3fa)
+byte_progress.compare: 1364/1559 B raw-equal, 48 relocs, 0 non-reloc diffs
+unwind: cause=equal, differences=[]
+cargo test --offline --locked: PASS
+  test tests::window_caps_at_two_days_and_divides_one_year_ms ... ok
+  test tests::rate_buckets_layout_matches_node115 ... ok
+  test tests::window_rejects_zero_seconds - should panic ... ok
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+source_control[ctl_window_nonzero_param]: rejected ({'rejected': True, 'size': 1559, 'non_reloc_diffs': 44})
+source_control[ctl_window_inline_attr]: rejected ({'rejected': True, 'size': 1559, 'non_reloc_diffs': 44})
+byte_mutation_controls: 8/8 rejected

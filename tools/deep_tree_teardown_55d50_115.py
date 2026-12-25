@@ -16,6 +16,15 @@ NODE_SIZE = 0x50
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d55d50 tests root, down (+0x18), next (+0x10), and ref (+0x48)
+    with 64-bit test instructions (0x5d55d63, 0x5d560cb, 0x5d56105)."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
@@ -82,6 +91,7 @@ def _check_events(events):
 
 def release(ref, events):
     """Shared release helper 0x5d350c0, simplified: decrement, destroy at zero."""
+    ref = _null_to_none(ref)
     if ref is None:
         return
     _check_ref(ref)
@@ -131,8 +141,9 @@ def _check_node(node):
         raise ValueError("heap_string must be a bool")
     if node.heap_string:
         _qword("capacity", _field(node, "capacity"))
-    if node.ref is not None:
-        _check_ref(node.ref)
+    ref = _null_to_none(node.ref)
+    if ref is not None:
+        _check_ref(ref)
 
 
 def _validate_tree(node):
@@ -153,15 +164,18 @@ def _validate_tree(node):
             raise ValueError(f"node {node.name!r} is reached more than once")
         seen.add(id(node))
         _check_node(node)
-        if node.ref is not None:
-            ref_releases[id(node.ref)] = ref_releases.get(id(node.ref), 0) + 1
-            if ref_releases[id(node.ref)] > node.ref.owners:
+        ref = _null_to_none(node.ref)
+        if ref is not None:
+            ref_releases[id(ref)] = ref_releases.get(id(ref), 0) + 1
+            if ref_releases[id(ref)] > ref.owners:
                 raise ValueError(
-                    f"ref {node.ref.name!r} released more times than it has owners")
-        if node.next is not None:
-            pending.append(node.next)
-        if node.down is not None:
-            pending.append(node.down)
+                    f"ref {ref.name!r} released more times than it has owners")
+        nxt = _null_to_none(node.next)
+        if nxt is not None:
+            pending.append(nxt)
+        down = _null_to_none(node.down)
+        if down is not None:
+            pending.append(down)
 
 
 def dispose_node(node, events):
@@ -181,6 +195,7 @@ def teardown(node, events):
     Children before the node, siblings in chain order, the node's own
     next sibling after the node. A null root is a no-op.
     """
+    node = _null_to_none(node)
     if node is None:
         return
     _check_events(events)
@@ -190,9 +205,9 @@ def teardown(node, events):
     while node is not None or parents:
         while node is not None:
             parents.append(node)
-            node = node.down
+            node = _null_to_none(node.down)
         current = parents.pop()
         # The root saves +0x10 in RBX at 0x5d560c7, before releasing
         # +0x48. Even the deepest unrolled level saves it at 0x5d55df5.
-        node = current.next
+        node = _null_to_none(current.next)
         dispose_node(current, events)

@@ -8,7 +8,7 @@ use crate::{
 };
 use dex_registry::{
     registry::Pdi,
-    schema::{DexMetadata, Hip3Limits},
+    schema::{DexMetadata, Hip3Limits, Hip3Schema},
 };
 use node115_assets::{PerpAsset, Side};
 use std::{
@@ -42,9 +42,25 @@ fn amount(raw: u64) -> Result<i64, OrderError> {
     i64::try_from(raw).map_err(|_| OrderError::InvalidLayout)
 }
 
-impl PerpDexClearinghouse {
-    fn cap_oracle(&self, asset: PerpAsset) -> Result<i64, OrderError> {
-        self.oracle_prices
+/// What the open-interest test reads of a DEX besides its metadata.
+#[derive(Clone, Copy)]
+pub struct OpenInterest<'a> {
+    pub pdi: u64,
+    /// The size of the universe.
+    pub assets: usize,
+    /// Lane 1, word 0 of each price row, by local index.
+    pub prices: &'a [i64],
+    /// The map at row +0xf0. An asset without a position has no entry.
+    pub sizes: &'a BTreeMap<u64, i64>,
+}
+
+impl OpenInterest<'_> {
+    fn asset(&self, local: usize) -> PerpAsset {
+        PerpAsset(self.pdi * 10_000 + local as u64)
+    }
+
+    fn price(&self, asset: PerpAsset) -> Result<i64, OrderError> {
+        self.prices
             .get(asset.local_index() as usize)
             .copied()
             .ok_or(OrderError::MissingOracle(asset))
@@ -52,19 +68,18 @@ impl PerpDexClearinghouse {
 
     /// 0x37c1480. The preliminary test starts at zero. The post-order
     /// check starts with the order increment and replaces a single price.
-    fn total_oi(
+    fn total(
         &self,
         initial: i64,
         repriced: Option<(PerpAsset, i64)>,
     ) -> Result<Option<i64>, OrderError> {
         let mut sum = initial;
-        for local in 0..self.perp_meta.universe.len() {
-            let asset = PerpAsset(self.perp_meta.pdi.0 * 10000 + local as u64);
+        for asset in (0..self.assets).map(|local| self.asset(local)) {
             let price = match repriced {
                 Some((current, px)) if current == asset && px != 0 => px,
-                _ => self.cap_oracle(asset)?,
+                _ => self.price(asset)?,
             };
-            let Some(&size) = self.funding.absolute_sizes.get(&asset.0) else {
+            let Some(&size) = self.sizes.get(&asset.0) else {
                 continue;
             };
             let Some(next) = price.checked_mul(size).and_then(|v| sum.checked_add(v)) else {
@@ -82,19 +97,58 @@ impl PerpDexClearinghouse {
         // 0x44883f0. The 90% threshold rounds through binary64.
         let threshold = |cap: i64| (cap as f64 * 0.9) as i64;
         if let Some(cap) = caps.asset {
-            let px = self.cap_oracle(asset)?;
-            let size = self
-                .funding
-                .absolute_sizes
-                .get(&asset.0)
-                .copied()
-                .unwrap_or(0);
+            let px = self.price(asset)?;
+            let size = self.sizes.get(&asset.0).copied().unwrap_or(0);
             if px < 0 || px.checked_mul(size).is_none_or(|v| v > threshold(cap)) {
                 return Ok(true);
             }
         }
         let total = threshold(amount(caps.limits.total_oi_cap2)?);
-        Ok(self.total_oi(0, None)?.is_none_or(|v| v > total))
+        Ok(self.total(0, None)?.is_none_or(|v| v > total))
+    }
+
+    /// The local indices of the assets at their open-interest cap (0x2eec960), which
+    /// `perpsAtOpenInterestCap` and the web data name. Main has a stored set; of a created DEX
+    /// every asset is tested. See RE-012-i11361-capped-perps.
+    pub fn at_cap(&self, metadata: &DexMetadata) -> Result<Vec<usize>, OrderError> {
+        let mut found = Vec::new();
+        for local in 0..self.assets {
+            let asset = self.asset(local);
+            let at_cap = match metadata {
+                DexMetadata::Main {
+                    assets_at_open_interest_cap,
+                    ..
+                } => assets_at_open_interest_cap.contains(&asset.0),
+                DexMetadata::Hip3 { limits, schema, .. } => {
+                    self.near_cap(asset, &HipCaps::new(asset, limits, schema)?)?
+                }
+            };
+            if at_cap {
+                found.push(local);
+            }
+        }
+        Ok(found)
+    }
+}
+
+impl HipCaps {
+    fn new(asset: PerpAsset, limits: &Hip3Limits, schema: &Hip3Schema) -> Result<Self, OrderError> {
+        let cap = schema.asset_to_oi_cap.get(&asset.0).copied();
+        Ok(Self {
+            limits: *limits,
+            asset: cap.map(amount).transpose()?,
+        })
+    }
+}
+
+impl PerpDexClearinghouse {
+    fn open_interest(&self) -> OpenInterest<'_> {
+        OpenInterest {
+            pdi: self.perp_meta.pdi.0 as u64,
+            assets: self.perp_meta.universe.len(),
+            prices: &self.oracle_prices,
+            sizes: &self.funding.absolute_sizes,
+        }
     }
 }
 
@@ -124,20 +178,11 @@ impl Exchange {
                 if order.risk_flag && !order.reduce_only {
                     return Err(reject(17));
                 }
-                let key = u32::try_from(asset.0).map_err(|_| OrderError::InvalidLayout)?;
-                Some(HipCaps {
-                    limits: *limits,
-                    asset: schema
-                        .asset_to_oi_cap
-                        .get(&u64::from(key))
-                        .copied()
-                        .map(amount)
-                        .transpose()?,
-                })
+                Some(HipCaps::new(asset, limits, schema)?)
             }
         };
         let near = if let Some(ref caps) = caps {
-            house.near_cap(asset, caps)?
+            house.open_interest().near_cap(asset, caps)?
         } else {
             state.at_cap.contains(&asset)
         };
@@ -183,7 +228,7 @@ impl Exchange {
 
         // 0x4486c50 doubles in binary64 before conversion to signed lots.
         let doubled = (amount(opening)? as f64 * 2.0) as i64;
-        let price = (house.cap_oracle(asset)? as u64).max(order.price);
+        let price = (house.open_interest().price(asset)? as u64).max(order.price);
         let value = i64::try_from(price).map_err(|_| reject(14))?;
         let delta = value.checked_mul(doubled).ok_or_else(|| reject(14))?;
         if let Some(caps) = caps {
@@ -208,7 +253,7 @@ impl Exchange {
             if size >= 0 && size as u64 > caps.limits.oi_sz_cap_per_perp {
                 return Err(reject(16));
             }
-            let total = house.total_oi(delta, Some((asset, value)))?;
+            let total = house.open_interest().total(delta, Some((asset, value)))?;
             if total.is_none_or(|n| n > caps.limits.total_oi_cap2 as i64) {
                 return Err(reject(17));
             }

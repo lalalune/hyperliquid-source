@@ -123,9 +123,11 @@ One feature changed at a time, count unset. Every other crate keeps its result.
 
 The probe of `RE-002-node115-deps-wave-requests` was built with 16 and without the setting. Both
 reproduce the same 229 of its 250 records. Against all of #115 the unset build matches 28,994
-functions, one more (in serde_json), and loses none. So the setting changes where functions of
-small crates lie, but hardly their code. Harness results obtained with `codegen-units = 16` stay
-valid as far as this probe goes.
+functions, one more (in serde_json), and loses none. In this probe the setting changes where
+functions of small crates lie, but hardly their code. This does not hold in general:
+`RE-002-i11391-unset-second-set` loses 116 functions of #115 with an explicit 16, 87 of them in h2,
+because `tracing::__macro_support::__is_enabled` is then inlined. Harness results obtained with
+`codegen-units = 16` stay valid for crates without tracing call sites as far as this probe goes.
 
 ## Inference
 

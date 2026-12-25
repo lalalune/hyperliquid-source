@@ -6,7 +6,6 @@ use crate::{
     placement::PlacementRequest,
     spot_fill_events::SpotPlacement,
     spot_pretrade::SpotPretrade,
-    spot_remainder::{SpotDisposition, SpotExecutionContext},
     trading::{OrderContext, OrderError},
 };
 use action_dispatch::selection::Admission;
@@ -65,31 +64,15 @@ impl Exchange {
             request,
             admission,
             |ex, gate| {
-                let result = ex.execute_spot_limit(
+                let mut placement = ex.place_spot_order(
                     request,
                     context.order,
-                    SpotExecutionContext {
-                        accounts: gate.accounts,
-                        mode: context.mode,
-                        maker_builders: context.maker_builders,
-                    },
+                    gate.accounts,
+                    context.maker_builders,
+                    context.mode,
                     context.priority_alo,
                     sink,
-                );
-                if let Ok(execution) = &result {
-                    for removal in &execution.removals {
-                        context.maker_builders.remove(&removal.order.oid);
-                    }
-                    if let (Ok(SpotDisposition::Resting(_)), Some(builder)) =
-                        (&execution.disposition, request.builder)
-                    {
-                        context
-                            .maker_builders
-                            .insert(execution.pending.order.oid, builder.clone());
-                    }
-                }
-                let mut placement =
-                    ex.finish_spot_placement(request, gate.accounts, context.order.now, result)?;
+                )?;
                 let events =
                     ex.settle_spot_events(gate.accounts, &mut placement, context.mode, sink)?;
                 let reply = placement.reply.clone();

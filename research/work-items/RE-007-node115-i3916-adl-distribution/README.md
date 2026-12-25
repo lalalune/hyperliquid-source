@@ -21,7 +21,7 @@ CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=work/target cargo test --offline --locked \
   --manifest-path src/exchange/Cargo.toml --test adl_distribution_115
 ```
 
-`joined.py` has 22 named cases. The other 166 are the draws, out of 2,400 seeds, that reach the distributor.
+`joined.py` has 24 named cases. The other 166 are the draws, out of 2,400 seeds, that reach the distributor.
 `vectors.txt` has one line each, `name|input|result`; to the format of the earlier packet it adds the routes and prices,
 every payment and the counter at tracker `+0x178`.
 
@@ -35,6 +35,22 @@ every payment and the counter at tracker `+0x178`.
    recipient, its payment is part of its own surplus and is taken again. In the case `an account closed later is a route`
    the surpluses are 990, 1180, 900 and 95; without payments they are 990, 190, 900 and 95. The counter then includes the
    990 twice: 3165 is added, where 2175 is what the trades had left over.
+   The least case is `least case, the route is closed second`. Accounts A and B each hold −1010 in cash and one contract; the
+   mark is 1000 and the trade price 1100, so each is 10 below zero and has 90 left after its trade. B is the only route, with
+   rate 1. A is settled first (address order).
+
+   | | B is the route | another account is |
+   | --- | ---: | ---: |
+   | collected from A | 90 | 90 |
+   | collected from B | 180 | 90 |
+   | added to the counter | 270 | 180 |
+   | the route's cash afterwards | 180 | 180 |
+
+   Shown, by the target's own bytes on these two states: the amounts, the payments and the counter. All cash is conserved in
+   both; only the counter differs, by the 90 that is collected twice. It follows, but was not run, that with a second recipient B
+   also loses to it a part of what it was just paid. `RE-007-node115-i3916-risk-step` shows the same through the real caller.
+   Not shown: that a route, the remainder account or a DEX's fee recipient was ever below zero on a live network. The counter
+   is tracker `+0x178`; that this is `total_fees_collected` is inferred. What else reads it was not followed.
 3. An account that has been settled keeps what it is paid afterwards. If the closed account is itself a route
    (`the closed account is a route`) it gets its surplus back.
 4. A price at clearinghouse `+0x4e0` that converts the surplus to `i64::MIN` ends the call in a panic
@@ -48,7 +64,7 @@ rest of the call looks at.
 `src/exchange/tests/adl_distribution_115.rs` passes `exchange::perp_distribution::distribute_perp_fee` and
 `clearinghouse::auto_deleverage::credit_cross` to `auto_deleverage`. The first was taken out of
 `Exchange::perp_fee_distribution`, the second out of the settlement of a cross account; neither computation changed. The
-test compares all that the earlier packet compares, and every payment and the counter: 188 of 188 equal.
+test compares all that the earlier packet compares, and every payment and the counter: 190 of 190 equal.
 
 Controls (`offline.log`):
 
@@ -65,5 +81,4 @@ Controls (`offline.log`):
 - 232 of the 278 instructions of `0x4479590` and 134 of the 218 of `0x4477930` are reached. The B-tree and wrapped forms of
   the route map, a sum that overflows and a credit that saturates are not; the packets named above cover the distributor's.
 - Not modelled: that the Rust distributor reports the saturation of its counter. The test compares its value.
-- Nothing in `src/exchange` calls `auto_deleverage` yet. Next question: which caller of `0x446c200` supplies the price
-  oracle, the accounts to check and the set to close at once, and what it does with the returned trades.
+- The caller `0x2bf2ed0` and what it does with the trades: `RE-007-node115-i3916-risk-step`.
