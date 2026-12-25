@@ -1,0 +1,33 @@
+$ check.py --rebuild work/bole-preview-replay
+0x35bf460 function, compiled 146 B, target 146 B: equal outside fields 0x548ebd0 _RINvMs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutyNtNtNtCsfIRl4hZqir
+0x4556410 function, compiled 308 B, target 308 B: equal outside fields 0x548ebd0 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtNtNtCsfIRl4hZqirH_5bv_l14bole7reserve7Reserve
+0x64aa2a8 constant, 24 B: DIFFERS 0x548ebd0 .data.rel.ro..Lanon.ff80176bdf6c7c9e2ecd722b0ea2f7ca.4+0x0
+0x36a0040 function, compiled 24 B, target 441 B: DIFFERS 0x548ebd0 _RNvNtNtCsfIRl4hZqirH_5bv_l14bole6checks6equity
+0x522eeb0 function, compiled 982 B, target 971 B: DIFFERS 0x548ebd0 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
+0x5853850 function, compiled 920 B, target 920 B: equal outside fields 0x548ebd0 _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTyNtNtNtCsfIRl4hZqirH_5bv_l14bole10user_state8Positio
+0x4dc8a10 function, compiled 935 B, target 995 B: DIFFERS 0x548ebd0 _RNvMNtCsnFcnwcCmOC_7bv_base6l1_mapINtB2_5L1MapyNtNtNtCsfIRl4hZqirH_5bv_l14bole10user_state8PositionE5entryBP_
+0x4da7270 function, compiled 259 B, target 237 B: DIFFERS 0x548ebd0 _RNvMNtNtCsnFcnwcCmOC_7bv_base6l1_map5entryINtB2_5EntryyNtNtNtCsfIRl4hZqirH_5bv_l14bole10user_state8PositionE10or_defaul
+0x5a0b300 function, compiled 989 B, target 990 B: DIFFERS 0x548ebd0 _RNvNtNtCsfIRl4hZqirH_5bv_l14bole6change6change
+0x51e06d0 function, compiled 675 B, target 938 B: DIFFERS 0x548ebd0 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtNtCsfIRl4hZqirH_5bv_l14bole10user_state8Pos
+0x369ff10 function, compiled 19 B, target 302 B: DIFFERS 0x548ebd0 _RNvNtNtCsfIRl4hZqirH_5bv_l14bole6checks11utilization
+0x5494720 function, compiled 39 B, target 2387 B: DIFFERS 0x548ebd0 _RNvNtNtCsfIRl4hZqirH_5bv_l14bole6checks6health
+0x36939f0 function, compiled 40 B, target 465 B: DIFFERS 0x548ebd0 _RNvNtNtCsfIRl4hZqirH_5bv_l14bole6checks7min_leg
+0x36945b0 function, compiled 56 B, target 876 B: DIFFERS 0x548ebd0 _RNvNtNtCsfIRl4hZqirH_5bv_l14bole6checks9direction
+0x5636db0 function, compiled 171 B, target 171 B: equal outside fields 0x548ebd0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsfIRl4hZqirH_5bv_l14bole10user_state8UserBoleEBM_
+0x64a3eb8 constant, 24 B: equal outside pointers 0x548ebd0 anon.59ed1ce0f1ff62e5b1c6cc68638bc08f.7.llvm.12742294807664500904
+0x1680c10 function, compiled 25 B, target 25 B: equal outside fields 0x548ebd0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x6487460 constant, 24 B: DIFFERS 0x548ebd0 anon.f16e314ac399786b2edf32e528d530b9.3.llvm.3383697328639068388
+0x4524e40 function, compiled 62 B, target 369 B: DIFFERS 0x548ebd0 _RNvCsdUTyVOe6ep2_7bv_qtys14quantity_alert
+0x1680cab function, compiled 20 B, target 20 B: equal outside fields 0x548ebd0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x548ebd0 2132 B raw-equal 2037 relocated 104 fields 26 all destinations resolved, 0 jump tables, 0 equal cells
+
+$ check.py
+0x548ebd0 2132 B raw-equal 2037 relocated 104 fields 26 all destinations resolved, 0 jump tables, 0 equal cells
+
+$ python3 -m unittest test_packet.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.305s
+
+OK
+0x548ebd0 2132 B raw-equal 2037 relocated 104 fields 26 all destinations resolved, 0 jump tables, 0 equal cells

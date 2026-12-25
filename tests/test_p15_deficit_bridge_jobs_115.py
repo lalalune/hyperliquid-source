@@ -3,17 +3,11 @@ import sys
 import importlib.util
 import json
 from pathlib import Path
-import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-<<<<<<< HEAD
-sys.path.insert(0, str(ROOT / "tools"))
-from packet_files import as_registered  # noqa: E402
-=======
 sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
->>>>>>> origin/main
 PACKET = ROOT / "research/work-items/RE-007-p15-deficit-bridge-jobs"
 spec = importlib.util.spec_from_file_location("p15_deficit_bridge_jobs", PACKET / "check.py")
 check = importlib.util.module_from_spec(spec)
@@ -53,11 +47,7 @@ class DeficitBridgeJobs(unittest.TestCase):
         self.assertFalse(result["relocation_qualified"])
 
     def test_registered_windows_are_the_records(self):
-<<<<<<< HEAD
-        self.assertEqual(as_registered(self.windows, PACKET.name), check.windows(self.records))
-=======
         self.assertEqual(packet_rows(ROOT, self.windows, PACKET.name), check.windows(self.records))
->>>>>>> origin/main
 
     def test_evidence_digests_are_pinned(self):
         pinned = json.loads(check.INDEX.read_text())["evidence_sha256"]

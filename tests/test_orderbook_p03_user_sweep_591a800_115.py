@@ -7,12 +7,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-user-sweep-591a800"
 NEW = REPO / "research/work-items/RE-006-i3915-callers"
-<<<<<<< HEAD
-sys.path.insert(0, str(REPO / "tools"))
-from packet_files import packet_row  # noqa: E402
-=======
 sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
->>>>>>> origin/main
 import byte_progress
 from replaced_rows import packet_rows
 import elf_index
@@ -57,11 +52,7 @@ class UserSweep115(unittest.TestCase):
             self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
             self.assertEqual(REPO / w["source"]["path"], PACKET / "bodies.bin")
             i = list(IDS).index(rec["start"])
-<<<<<<< HEAD
-            live = packet_row(windows[w["id"]], NEW.name)
-=======
             live, = packet_rows(REPO, [windows[w["id"]]], NEW.name)
->>>>>>> origin/main
             self.assertEqual(live, replacements[i])
             self.assertEqual((live["start"], live["end"], live["component"]),
                              (rec["start"], rec["end"], "orderbook"))
