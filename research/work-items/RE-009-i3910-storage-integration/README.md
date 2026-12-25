@@ -615,3 +615,7 @@ python3 -B tools/run_tests.py --only tests/test_exact_copy_registration_115.py \
 The evidence supports the registered inventory under its stated rules.
 The open runtime targets, conditional placements and native boundaries
 remain visible. No milestone is raised here.
+
+2026-12-25: 12 of the 142 functions were moved to `foundation` and `abci` (`RE-009-i3910-disputed-owners`). This packet keeps the
+scope and owner names it was made with; `edges.py` lists the 12 and requires their new owners in the registry. The live count is in
+`RE-009-i3910-storage-function-inventory`: 130.

@@ -10,23 +10,15 @@
       "label": "Mempool add_rpc_tx rejection report with borrowed consensus error",
       "target_body_sha256": "821e7416f7a4d4ee013922f5032a110ce19f8a9965fb44ca34065a3ddd620b0e",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 39835,
+        "offset": 42865,
         "length": 1578,
-        "body_sha256": "5aae0bc804a56ff904e11837c77ce824377d3eea5a9692ead9bce8cf2b92d9d2"
+        "body_sha256": "821e7416f7a4d4ee013922f5032a110ce19f8a9965fb44ca34065a3ddd620b0e"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
-      "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          38,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 30 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-re008-rejection-25ed1c0",
         "target": "node115",
@@ -36,22 +28,49 @@
         "label": "Mempool add_rpc_tx rejection report with borrowed consensus error",
         "target_body_sha256": "821e7416f7a4d4ee013922f5032a110ce19f8a9965fb44ca34065a3ddd620b0e",
         "source": {
-          "path": "research/work-items/RE-008-node115-m-consensus-a/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 39835,
           "length": 1578,
-          "body_sha256": "4ef29298085000cf824eae026e71454f62c9e042b0fcd6a36273e837d065c98a"
+          "body_sha256": "5aae0bc804a56ff904e11837c77ce824377d3eea5a9692ead9bce8cf2b92d9d2"
         },
         "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
         "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
-        "evidence": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            38,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-re008-rejection-25ed1c0",
+          "target": "node115",
+          "component": "consensus",
+          "start": 39768512,
+          "end": 39770090,
+          "label": "Mempool add_rpc_tx rejection report with borrowed consensus error",
+          "target_body_sha256": "821e7416f7a4d4ee013922f5032a110ce19f8a9965fb44ca34065a3ddd620b0e",
+          "source": {
+            "path": "research/work-items/RE-008-node115-m-consensus-a/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1578,
+            "body_sha256": "4ef29298085000cf824eae026e71454f62c9e042b0fcd6a36273e837d065c98a"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
+          "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
+          "evidence": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -64,23 +83,15 @@
       "label": "Mempool add_tx rejection report with borrowed consensus error",
       "target_body_sha256": "80309f3208c0bb1246050bc3d6efeb03011daeb953207c6650ed4fc1beb87e65",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 41413,
+        "offset": 44443,
         "length": 1581,
-        "body_sha256": "d64ca91b32b2e1d49f524b06f0b0395ae4f50b166ec08fa53ca5fe00a298d552"
+        "body_sha256": "80309f3208c0bb1246050bc3d6efeb03011daeb953207c6650ed4fc1beb87e65"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
-      "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          39,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 31 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-re008-rejection-25eeb10",
         "target": "node115",
@@ -90,22 +101,49 @@
         "label": "Mempool add_tx rejection report with borrowed consensus error",
         "target_body_sha256": "80309f3208c0bb1246050bc3d6efeb03011daeb953207c6650ed4fc1beb87e65",
         "source": {
-          "path": "research/work-items/RE-008-node115-m-consensus-a/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 1578,
+          "offset": 41413,
           "length": 1581,
-          "body_sha256": "5e806cf904e64e5c94980a384423286621c77b89ec05bb9a81aa06af139a0b29"
+          "body_sha256": "d64ca91b32b2e1d49f524b06f0b0395ae4f50b166ec08fa53ca5fe00a298d552"
         },
         "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
         "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
-        "evidence": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            1,
+            39,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-re008-rejection-25eeb10",
+          "target": "node115",
+          "component": "consensus",
+          "start": 39774992,
+          "end": 39776573,
+          "label": "Mempool add_tx rejection report with borrowed consensus error",
+          "target_body_sha256": "80309f3208c0bb1246050bc3d6efeb03011daeb953207c6650ed4fc1beb87e65",
+          "source": {
+            "path": "research/work-items/RE-008-node115-m-consensus-a/bodies.bin",
+            "encoding": "binary",
+            "offset": 1578,
+            "length": 1581,
+            "body_sha256": "5e806cf904e64e5c94980a384423286621c77b89ec05bb9a81aa06af139a0b29"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
+          "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
+          "evidence": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w33-2c84ed0",
-   "label": "drop_in_place of a struct with two caches, tables, a view, a sender and three Arcs (layout stand-in) (0x2c84ed0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 46681808,
-   "end": 46683128,
-   "target_body_sha256": "bf3e5e5d604c691b1481bf39fa5a48c5361d264488c62d7c5d525c12d44fd584",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave33/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1320,
-    "body_sha256": "0365b6a29692fa083fcd0f86aa014cceff17e7f24db0f8bc4167ac254d638947"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave33/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave33/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w33-2c84ed0",
+      "label": "drop_in_place of a struct with two caches, tables, a view, a sender and three Arcs (layout stand-in) (0x2c84ed0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46681808,
+      "end": 46683128,
+      "target_body_sha256": "bf3e5e5d604c691b1481bf39fa5a48c5361d264488c62d7c5d525c12d44fd584",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 177413,
+        "length": 1320,
+        "body_sha256": "bf3e5e5d604c691b1481bf39fa5a48c5361d264488c62d7c5d525c12d44fd584"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w33-2c84ed0",
+        "label": "drop_in_place of a struct with two caches, tables, a view, a sender and three Arcs (layout stand-in) (0x2c84ed0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 46681808,
+        "end": 46683128,
+        "target_body_sha256": "bf3e5e5d604c691b1481bf39fa5a48c5361d264488c62d7c5d525c12d44fd584",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave33/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1320,
+          "body_sha256": "0365b6a29692fa083fcd0f86aa014cceff17e7f24db0f8bc4167ac254d638947"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave33/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave33/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

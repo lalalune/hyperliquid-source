@@ -1,28 +1,25 @@
 #!/usr/bin/env python3
 """Function list of component l1-shared (issue #3914) of node #115, decided from the binary. See README.md.
 
-  l1_shared_inventory.py --write   decide every candidate with the registry as it is now, measure the owned functions, write the tables
+  l1_shared_inventory.py --write   decide every candidate with the registry as it is now and write the tables (then run measure.py --write)
   l1_shared_inventory.py --check   decide again from the binary and the owners recorded in inventory.tsv; compare; run the corruption controls
   l1_shared_inventory.py --live    report what the registry changed since --write (never fails)
-The node is read as data and never run. The rules do not use the registry. Its owner column is used for two things only: a function registered
-under l1-shared without a dependency tag that no rule finds keeps its owner (rule owner-on-main, counted apart), and a function that the binary
-does not tie to l1-shared keeps the owner it has.
+The rules R1 to R7 are those of RE-001-node115-ownership-rules. A function is owned only by strong or probable evidence of its own. The registry is
+read for two things: the owner and compare state that the tables show, and to list the functions registered under l1-shared without such evidence
+(undecided, on-hold.tsv). The node is read as data and never run. New code, MIT.
 """
-import bisect, collections, copy, csv, fnmatch, gzip, json, re, struct, subprocess, sys
+import csv, fnmatch, gzip, json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'AGENTS.md').is_file())
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE), str(ROOT / 'tools')]
-import features  # noqa: E402
-import spec  # noqa: E402
+import bodykeys, features, shapes, spec  # noqa: E402,E401
 
 W = ROOT / 'research/work-items'
 OWNER_TABLES = W / 'RE-001-node115-function-owners'
-UNWIND = 'RE-002-node115-unwind-comparison', 'RE-002-i11364-build-variants'
-COLUMNS = 'start bytes decision counted rule evidence registry_owner compare'.split()
-MEASURE = 'start bytes fde lsda unwind unwind_source rodata rodata_open relro relro_open targets targets_open indirect'.split()
+COLUMNS = 'start bytes decision rule strength found_by evidence owner_on_main compare_state'.split()
 MINE = set(spec.ROOTS) | set(spec.HELD)
 hexes = lambda s, n=4: ' '.join('%#x' % x for x in sorted(s)[:n]) + (' and %d more' % (len(s) - n) if len(s) > n else '')  # noqa: E731
 
@@ -32,24 +29,27 @@ def table(path):
         return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
-def dump(path, rows, columns):
-    with (HERE / path).open('w') as f:
-        for r in [dict(zip(columns, columns)), *rows]:
-            f.write('\t'.join(' '.join(str(r[c]).split()) for c in columns) + '\n')
+def read(name):
+    return table(HERE / name)
+
+
+def text(columns, rows):
+    return '\t'.join(columns) + '\n' + ''.join('\t'.join(' '.join(str(v).split()) for v in r) + '\n' for r in rows)
 
 
 class Facts:
-    """What the binary shows about types and keys, beyond features.Binary."""
+    """What the binary shows about types, keys and arguments, beyond features.Binary."""
 
     def __init__(self, b, keys=spec.KEYS):
         self.b = b
         self.derive = {a: {t.split('::')[0] for t in v} for a, v in b.types.items()}
         self.known = set().union(*self.derive.values()) | {r['type'] for r in table(OWNER_TABLES / 'type-owners.tsv')}
         self.lea = {r.start: [x[2] for x in r.refs if x[1] == 'lea' and b.image.inside('.rodata', x[2], 16)] for r in b.rows}
-        self.keys = {t: {a for a in b.starts if all(self.key(a, k) for k in ks)} for t, ks in keys.items()}
+        self.keys = {t: {a for a in b.starts for ks in sets if all(self.key(a, k) for k in ks)} for t, sets in keys.items()}
+        self.maps = {}
 
     def key(self, a, k):
-        """Does the function hold this field name: as text it takes the address of, as a MessagePack short string, or as a stored 3-byte value?"""
+        """Does the function hold this field name: as text it takes the address of, as a MessagePack short string, as a stored 3-byte value, or in parts?"""
         im, kb = self.b.image, k.encode()
         for t in self.lea[a]:
             if im.read('.rodata', t, min(len(kb), 16)) == kb[:16] and (len(kb) <= 16 or im.read('.rodata', t, len(kb)) == kb):
@@ -57,8 +57,17 @@ class Facts:
         code = im.read('.text', a, self.b.size[a])
         if len(kb) <= 31 and bytes([0xA0 + len(kb)]) + kb in code:
             return True
-        return bool(len(kb) == 3 and re.search(rb'\x66[ABC]?\xc7[\x00-\xff]{2}' + re.escape(kb[:2]), code)
-                    and re.search(rb'\xc6\x44[\x00-\xff]\x02' + re.escape(kb[2:]), code))
+        if len(kb) == 3:
+            return bool(re.search(rb'\x66[ABC]?\xc7[\x00-\xff]{2}' + re.escape(kb[:2]), code) and re.search(rb'\xc6\x44[\x00-\xff]\x02' + re.escape(kb[2:]), code)) \
+                or 'b:' + k in self.b.row[a].pieces or 'b:?' + k[1:] in self.b.row[a].pieces and self.first(code, kb[0]) \
+                or 'c:' + k in self.b.row[a].pieces
+        found = [t for t in self.b.row[a].pieces if t[:3] != 'b:?' or t[3:] != k[1:] or self.first(code, kb[0])]
+        return bodykeys.covered(found, k)
+
+    @staticmethod
+    def first(code, letter):
+        """A switch on the first letter: cmp al or r32 with it, or a jump table (any letter then)."""
+        return bool(re.search(rb'(?:\x3c|\x83[\xf8-\xff]|\x80[\x38-\x3f\xf8-\xff])' + re.escape(bytes([letter])), code)) or b'\x48\x63' in code
 
     def up(self, a):
         return self.b.callers[a] | self.b.taken[a] | self.b.slot_users.get(a, set())
@@ -66,30 +75,98 @@ class Facts:
     def files(self, a, mine):
         return sorted({x[0] for x in self.b.first_party(a) if (x[0] in spec.FILES) == mine and not (not mine and re.match(spec.UTILITY, x[0]))})
 
+    def rings(self, a):
+        if a not in self.maps:
+            self.maps[a] = shapes.rings(self.b.image, a, self.b.size[a])
+        return self.maps[a]
+
+    def pair(self, a, arg):
+        """Row sizes of the maps that the body walks at +0 and +0x20 of one argument: the layout of ValueState."""
+        return [{s for n, at, s in self.rings(a) if (n, at) == (arg, x)} for x in (0, 0x20)]
+
     def test(self, a, check):
-        """One condition of decisions.tsv, tested in the binary."""
+        """One condition of decisions.tsv, tested in the binary. README.md lists the kinds."""
         kind, _, v = check.partition(':')
+        b, im, numbers = self.b, self.b.image, lambda s: {int(x, 16) for x in s.split(',')}
         if kind == 'derive':
             return v in self.derive[a]
         if kind == 'name':
-            return v in self.b.names[a]
+            return v in b.names[a]
+        if kind == 'letters':
+            # Names of one letter come from a window of some instructions: a T beside `Time` and an i beside a longer text are not keys.
+            seen = {n for n in (*b.names[a], *b.row[a].inline) if len(n) == 1}
+            return seen - ({'T'} if 'Time' in b.names[a] else set()) - ({'i'} if 'in' in b.names[a] else set()) == set(v.split(',')) and not self.derive[a]
+        if kind == 'size':
+            return b.size[a] == int(v)
+        if kind == 'callers-owned':
+            return bool(self.up(a)) and self.up(a) <= self.keys['UniqueKeyState']
         if kind == 'holds':
             return all(self.key(a, k) for k in v.split(','))
         if kind == 'callers':
-            return self.up(a) == {int(x, 16) for x in v.split(',')}
+            return self.up(a) == numbers(v)
+        if kind == 'calls-with':
+            return numbers(v) <= self.up(a)
         if kind == 'called-by':
-            return int(v, 16) in self.up(a)
+            return bool(numbers(v) & self.up(a))
         if kind == 'calls':
-            return int(v, 16) in self.b.callees[a]
+            return int(v, 16) in b.callees[a]
+        if kind == 'only-through':
+            seen, queue = {a}, [a]
+            while queue:
+                for c in self.up(queue.pop()) - seen - {int(v, 16)}:
+                    if len(seen) > 6 or not self.up(c):
+                        return False
+                    seen.add(c)
+                    queue.append(c)
+            return True
+        if kind == 'result-of':
+            return bool(self.up(a)) and all(self.hands(c, int(v, 16), a) for c in self.up(a))
         if kind == 'location':
-            return any(v in x[0] for x in self.b.locations[a])
+            return any(v in x[0] for x in b.locations[a])
         if kind == 'no-own-location':
             return not self.files(a, True)
+        if kind == 'code':
+            return bool(re.search(v, shapes.text(im, a, b.size[a]), re.M))
+        if kind == 'map':
+            place, _, size = v.partition('/')
+            n, at = place.split('@')
+            got = [s for m, x, s in self.rings(a) if (m, x) == (int(n), int(at, 16))]
+            return any(int(size) in s for s in got) if size else bool(got)
+        if kind == 'maps-of':
+            w = int(v, 16)
+            mine, other = self.pair(a, 0), self.pair(w, 1)
+            return {'vks', 'hvs'} <= {k for k in ('vks', 'hvs') if self.key(w, k)} and all(mine) and all(
+                set().union(*other[k]) <= set().union(*mine[k]) and bool(set().union(*mine[k])) == bool(set().union(*other[k])) for k in (0, 1))
+        offsets, passed = shapes.uses(im, a, b.size[a])
+        if kind == 'at':
+            n, _, where = v.partition(':')
+            return numbers(where) <= offsets[int(n)]
+        if kind == 'hands-on':
+            n, at = v.split('+')
+            return any((m, x) == (int(n), int(at, 16)) for s in passed.values() for _, m, x in s)
+        if kind == 'gives':
+            to, _, pair = v.partition(':')
+            k, n = pair.split('=')
+            return (int(k), int(n), 0) in passed.get(int(to, 16), ())
         raise ValueError(check)
+
+    def hands(self, c, first, then):
+        """In c, is every call of `then` preceded by a call of `first` whose result (rax) becomes the second argument?"""
+        im, last, moved, good = self.b.image, None, False, []
+        for i in shapes.code(im, c, self.b.size[c]):
+            if i.mnemonic == 'call':
+                o = i.operands[0]
+                to = o.imm if o.type == shapes.X.X86_OP_IMM else im.relative.get(i.address + i.size + o.mem.disp) if o.type == shapes.X.X86_OP_MEM and o.mem.base == shapes.X.X86_REG_RIP else None
+                if to == then:
+                    good.append(last == first and moved)
+                last, moved = to, False
+            elif i.mnemonic == 'mov' and i.op_str == 'rsi, rax':
+                moved = True
+        return bool(good) and all(good)
 
 
 def hand():
-    return {int(r['start'], 16): r for r in table(HERE / 'decisions.tsv')}
+    return {int(a, 16): r for r in read('decisions.tsv') for a in r['starts'].split()}
 
 
 def packet_evidence():
@@ -103,37 +180,50 @@ def packet_evidence():
     return out
 
 
+def patterns():
+    components = json.loads((ROOT / 'research/components.json').read_text())
+    components = components if isinstance(components, list) else components['components']
+    return [(p, c['id']) for c in components for p in c['patterns']]
+
+
+def component(path, rules):
+    return max(((len(p), c) for p, c in rules if fnmatch.fnmatch(path.replace('/src/', '/', 1), p)), default=(0, ''))[1]
+
+
 def decide(b, facts, owners, hands, packets):
-    """start -> (decision, counted, rule, evidence). `owners`: start -> 'component' or 'component/dependency'."""
+    """start -> (decision, rule, strength, found by, evidence). `owners`: start -> 'component' or 'component/dependency'."""
     out, bad = {}, []
 
-    def put(a, decision, rule, text):
-        out.setdefault(a, (decision, 'yes' if decision == 'owned' else 'no', rule, ' '.join(text.split())))
+    def put(a, decision, rule, strength, how, said):
+        out.setdefault(a, (decision, rule, strength, how, ' '.join(said.split())))
     for a, r in hands.items():
         failed = [c for c in r['checks'].split() if a not in b.end or not facts.test(a, c)]
         if failed:
             bad.append('%#x fails %s' % (a, ' '.join(failed)))
-        put(a, r['decision'], 'by-hand', r['reason'] + (' [tested: %s]' % r['checks'] if r['checks'] else ' [not tested]'))
+        put(a, r['decision'], r['rule'], r['strength'], 'by-hand', r['reason'] + (' [tested: %s]' % r['checks'] if r['checks'] else ' [not tested]'))
+    grade = lambda types: 'strong' if types & (set(spec.ROOTS) - {'ValidatorHardPolicy'}) else 'probable'  # noqa: E731
     for a in b.starts:
         named = facts.derive[a] & MINE
         if named:
-            put(a, 'owned', 'derive-text' if named & set(spec.ROOTS) else 'derive-text-held', 'derive text names ' + ' '.join(sorted(named)))
+            put(a, 'owned', 'R1', grade(named), 'derive-text', 'derive text names ' + ' '.join(sorted(named)))
     for t, starts in facts.keys.items():
         for a in sorted(starts):
-            put(a, 'owned', 'keys' if t in spec.ROOTS else 'keys-held', 'holds the field names of %s: %s' % (t, ' '.join(spec.KEYS[t])))
+            put(a, 'owned', 'R1', grade({t}), 'keys', 'stores or compares the field names of %s: %s' % (t, ' '.join(spec.KEYS[t][0])))
     for a in b.starts:
-        if facts.files(a, True):
+        mine = facts.files(a, True)
+        if mine:
             other = facts.files(a, False)
-            put(a, 'owned', 'location', ' '.join('%s:%d' % x[:2] for x in b.locations[a] if x[0] in spec.FILES) + (' beside ' + ' '.join(other) if other else ''))
+            put(a, 'owned', 'R5a', 'probable' if other or set(mine) <= spec.PROBABLE_FILES else 'strong', 'location',
+                ' '.join('%s:%d' % x[:2] for x in b.locations[a] if x[0] in spec.FILES) + (' beside ' + ' '.join(other) if other else ''))
         bare = MINE.intersection(b.names[a])
         if bare and len(bare) >= len(facts.known.intersection(b.names[a]) - MINE):
-            put(a, 'owned', 'type-name' if bare & set(spec.ROOTS) else 'type-name-held', 'passes the type name ' + ' '.join(sorted(bare)))
+            put(a, 'owned', 'R1', grade(bare), 'type-name', 'passes the type name ' + ' '.join(sorted(bare)))
     for a, o in owners.items():
         if o == 'l1-shared' and a not in out:
-            put(a, 'owned', 'owner-on-main', 'registered under l1-shared; no rule finds it. Earlier packets: %s. Reached from %s' % (
-                packets.get(a, 'nothing'), hexes(facts.up(a)) or 'no direct reference'))
+            put(a, 'undecided', 'R7', 'weak', 'registered', 'registered under l1-shared, and nothing in the body shows an owner; a type, key set, receiver or Location would decide it. Earlier packets: %s. '
+                'Reached from %s' % (packets.get(a, 'nothing'), hexes(facts.up(a)) or 'no direct reference'))
     # Reached only from the functions found so far
-    counted = {a for a, v in out.items() if v[1] == 'yes'}
+    counted = {a for a, v in out.items() if v[0] == 'owned'}
     foreign = {a for a in b.starts if a not in counted and (facts.derive[a] or facts.files(a, False))}
     dead, tried = set(), set()
 
@@ -169,12 +259,34 @@ def decide(b, facts, owners, hands, packets):
         todo |= b.callees[a] | b.takes[a]
         o, text = owners.get(a), 'names no l1-shared type or file; reached only from ' + hexes(hit)
         if o is None:
-            put(a, 'undecided', 'reached-only', text + '; no window and no owner of its own')
+            put(a, 'undecided', 'R7', 'weak', 'reached-only', text + '; no window. A type, key set or Location of its own would decide it')
         else:
-            put(a, 'library' if '/' in o else 'foreign:' + o, 'reached-only', text + '; keeps the owner it has')
+            put(a, 'library' if '/' in o else 'other:' + o, 'R7', 'weak', 'reached-only', text + '; keeps the owner it has')
     for a, o in owners.items():
         if o.startswith('l1-shared') and a not in out:
-            put(a, 'library', 'tagged-on-main', 'dependency row of l1-shared; names no l1-shared type or file')
+            put(a, 'library', 'R2', 'weak', 'tagged-on-main', 'dependency row of l1-shared; names no l1-shared type or file')
+    # Without a window: every function that uses an owned one, and every function within three places of one
+    near = {b.starts[k] for i, a in enumerate(b.starts) if a in counted for k in range(max(0, i - 3), min(len(b.starts), i + 4))}
+    owner_of_type = {r['type']: r['owner'].removeprefix('component:') for r in table(OWNER_TABLES / 'type-owners.tsv')}
+    rules = patterns()
+    for a in b.starts:
+        if a in out or a in owners:
+            continue
+        used = (b.callees[a] | b.takes[a]) & counted
+        if not used and a not in near:
+            continue
+        where = 'uses the owned ' + hexes(used, 2) if used else 'stands within three places of an owned function'
+        files = {component(f, rules) for f in facts.files(a, False)} - {''}
+        types = {owner_of_type.get(t, '') for t in facts.derive[a]} - {''}
+        how = 'user' if used else 'neighbour'
+        if len(types) == 1:
+            put(a, 'other:' + min(types), 'R1', 'probable', how, 'no window; %s; its derive text names %s' % (where, ' '.join(sorted(facts.derive[a])[:4])))
+        elif len(files) == 1 and not types:
+            put(a, 'other:' + min(files), 'R5a', 'probable', how, 'no window; %s; its Locations are in %s' % (where, ' '.join(facts.files(a, False)[:4])))
+        elif files or types:
+            put(a, 'other:several', 'R5a', 'weak', how, 'no window; %s; its Locations are in %s, none of l1-shared' % (where, ' '.join(facts.files(a, False)[:4])))
+        else:
+            put(a, 'undecided', 'R7', 'weak', how, 'no window; %s; no type and no first-party Location. A type, key set, receiver or Location would decide it' % where)
     return out, bad
 
 
@@ -217,175 +329,7 @@ def states(windows, index):
     finally:
         byte_progress.load_registry = full
         path.unlink()
-    return {r['start']: 'raw' if r['raw_equal'] else 'relocations' if r['relocation_qualified'] else 'differs' for r in rows}
-
-
-def data_windows():
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
-    out = collections.defaultdict(list)
-    for path in [None] + index['shards']:
-        d = index if path is None else json.loads((ROOT / path).read_text())
-        for w in d.get('data_windows') or d.get('windows') or []:
-            if w.get('target') == 'node115':
-                out[w['section']].append((w['address'], w['address'] + w['size'], w['id']))
-    return {k: sorted(v) for k, v in out.items()}
-
-
-def covered(windows, at, size):
-    """Id of the window (or 'several') that covers [at, at + size), else ''. Windows of one section do not overlap."""
-    i, end, ids = bisect.bisect_right(windows, (at, float('inf'), '')) - 1, at + size, []
-    while i >= 0 and at < end and i < len(windows) and windows[i][0] <= at < windows[i][1]:
-        ids.append(windows[i][2])
-        at = windows[i][1]
-        i += 1
-    return '' if at < end else ids[0] if len(ids) == 1 else 'several'
-
-
-# ---- unwind records -------------------------------------------------------------------------------------------------------------------------
-
-def uleb(data, at):
-    v = s = 0
-    while True:
-        c = data[at]
-        v |= (c & 127) << s
-        at, s = at + 1, s + 7
-        if c < 128:
-            return v, at
-
-
-def frames(im):
-    """start -> (record address, record size, LSDA address or 0), read from .eh_frame here and not by tools/fde_extents.py."""
-    base, _, size, _ = im.sections['.eh_frame']
-    data, out, augment, at = im.read('.eh_frame', base, size), {}, {}, 0
-    while at + 4 <= size:
-        length, = struct.unpack_from('<I', data, at)
-        if not length:
-            break
-        cie, = struct.unpack_from('<I', data, at + 4)
-        if not cie:
-            end = data.index(0, at + 9)
-            augment[at] = b'L' in data[at + 9:end]
-        else:
-            place = base + at + 8
-            start, extent = struct.unpack_from('<iI', data, at + 8)
-            n, p = uleb(data, at + 16)
-            lsda = 0
-            if augment[at + 4 - cie] and n >= 4:
-                d, = struct.unpack_from('<i', data, p)
-                lsda = base + p + d if d else 0
-            out[place + start] = (base + at, length + 4, lsda, extent)
-        at += length + 4
-    return out
-
-
-def lsda_size(im, va):
-    """Header, call sites and action table up to the end of the type table (or of the action records that the call sites reach)."""
-    base, _, size, _ = im.sections['.gcc_except_table']
-    data, at = im.read('.gcc_except_table', va, min(65536, base + size - va)), 0
-    if data[0] != 0xFF:
-        raise ValueError('landing pad base')
-    at, tt = 2, None
-    if data[1] != 0xFF:
-        n, at = uleb(data, at)
-        tt = at + n
-    n, at = uleb(data, at + 1)
-    if tt is not None:
-        return tt
-    end, last = at + n, 0
-    while at < end:
-        for _ in range(4):
-            v, at = uleb(data, at)
-        last = max(last, v)
-    if last:
-        p = end + last - 1
-        for _ in range(2):
-            _, p = uleb(data, p)
-        return p
-    return end
-
-
-def verdicts():
-    """start -> {verdict: packet} from the committed unwind comparisons that list one verdict per function."""
-    out = collections.defaultdict(dict)
-    known = {'equal': 'equal', 'padding': 'padding', 'call-site-ranges': 'different'}
-    for folder in sorted(p.parent for p in W.glob('*/results.tsv') if 'unwind' in p.parent.name or p.parent.name in UNWIND):
-        rows = table(folder / 'results.tsv')
-        if rows and 'start' in rows[0] and 'result' in rows[0]:
-            for r in rows:
-                if r['result'] in known:
-                    out[int(r['start'], 16)].setdefault(known[r['result']], folder.name)
-    for name in ('RE-001-i3914-l1-shared-unwind-objects', 'RE-001-i3914-l1-shared-unwind-rebuilt'):
-        for r in json.loads((W / name / 'records.json').read_text())['records']:
-            out[int(r['start'], 16)].setdefault('equal' if all(r['equal'].values()) else 'different', name)
-    for r in table(W / 'RE-008-node115-consensus-unwind-join/supplement.tsv'):
-        if r['unwind'] in known:
-            out[int(r['start'], 16)].setdefault(known[r['unwind']], 'RE-008-node115-consensus-unwind-join')
-    return out
-
-
-# ---- the measurement of the owned functions ----------------------------------------------------------------------------------------------------
-
-def edges(b, a):
-    """(function starts reached, imports and other pointers without a function) by call, jump, GOT call and address in code."""
-    lost = 0
-    for _, kind, to in b.row[a].calls:
-        if kind.startswith('got') and b.image.relative.get(to) is None:
-            lost += 1
-    return (b.callees[a] | b.takes[a]) - {a}, lost
-
-
-def objects(b, a):
-    """{(section, address)}: every .rodata and .data.rel.ro address the function refers to."""
-    return {(s, to) for _, _, to, _ in b.row[a].refs for s in ('.rodata', '.data.rel.ro') if b.image.inside(s, to)}
-
-
-def measure(b, out, owners):
-    data, seen = data_windows(), verdicts()
-    fde = frames(b.image)
-    named = {int(r['start_va'], 16): r for r in owner_table()}
-    rows, objs, targets, imports = [], collections.defaultdict(set), collections.defaultdict(set), 0
-    for a in sorted(a for a, v in out.items() if v[1] == 'yes'):
-        at, size, lsda, _ = fde[a]
-        fde_ok = covered(data['.eh_frame'], at, size)
-        lsda_ok = covered(data['.gcc_except_table'], lsda, lsda_size(b.image, lsda)) if lsda else 'none'
-        v = seen.get(a, {})
-        if 'equal' in v:
-            state, source = 'equal', v['equal']
-        elif fde_ok and lsda_ok:
-            state, source = 'equal', 'data windows ' + fde_ok
-        else:
-            state = next((k for k in ('padding', 'different') if k in v), 'no-verdict')
-            source = v.get(state, '')
-        o, (t, lost) = objects(b, a), edges(b, a)
-        imports += lost
-        for x in o:
-            objs[x].add(a)
-        for x in t:
-            targets[x].add(a)
-        rows.append(dict(start='%#x' % a, bytes=b.size[a], fde='yes' if fde_ok else 'no', lsda={'': 'no', 'none': 'none'}.get(lsda_ok, 'yes'),
-                         unwind=state, unwind_source=source, o=o, t=t, indirect=b.row[a].indirect))
-    olist = [dict(section=s, address='%#x' % x, users=len(u), user=hexes(u, 3), window=covered(data[s], x, 1)) for (s, x), u in sorted(objs.items())]
-    closed = {(r['section'], int(r['address'], 16)) for r in olist if r['window']}
-    tlist = []
-    for x, u in sorted(targets.items()):
-        n = named.get(x)
-        if x in owners:
-            state, who = 'registered', owners[x]
-        elif x in out and out[x][1] == 'yes':
-            state, who = 'owned-no-window', 'l1-shared'
-        elif n and n['class'] != 'unknown' and n['owner']:
-            state, who = 'named-no-window', '%s (%s, %s)' % (n['owner'], n['class'], n['rule'])
-        else:
-            state, who = 'open', ''
-        tlist.append(dict(target='%#x' % x, bytes=b.size[x], users=len(u), user=hexes(u, 3), state=state, owner=who))
-    ok = {int(r['target'], 16) for r in tlist if r['state'] == 'registered'}
-    for r in rows:
-        o, t = r.pop('o'), r.pop('t')
-        for s, k in (('.rodata', 'rodata'), ('.data.rel.ro', 'relro')):
-            r[k] = sum(x[0] == s for x in o)
-            r[k + '_open'] = sum(x[0] == s and x not in closed for x in o)
-        r['targets'], r['targets_open'] = len(t), len(t - ok)
-    return rows, olist, tlist, imports
+    return {r['start']: 'raw-equal' if r['raw_equal'] else 'relocation-qualified' if r['relocation_qualified'] else 'unmatched' for r in rows}
 
 
 def owner_table():
@@ -395,53 +339,72 @@ def owner_table():
     return [*{**rows, **{r['start_va']: r for r in table(OWNER_TABLES / 'owners-patch.tsv')}}.values()]
 
 
+# ---- tables ---------------------------------------------------------------------------------------------------------------------------------
+
+def counted(r):
+    return r['decision'] == 'owned'
+
+
+def held(r):
+    """Registered under l1-shared without evidence of its own: not counted, and the gate waits for a decision."""
+    return r['decision'] == 'undecided' and r['owner_on_main'] == 'l1-shared'
+
+
+def settled():
+    """Starts that the session of the four other lists agreed to be l1-shared and moves itself (peer-yes.tsv)."""
+    return {r['start'] for r in read('peer-yes.tsv')}
+
+
+def moves(rows, agreed=None):
+    """Owner changes that strong or probable evidence asks for. 
+
+    `now`: may be moved here. `peer`: needs the yes of the session that owns the other side. `agreed`: that session has said yes and moves the row itself."""
+    agreed = settled() if agreed is None else agreed
+    for r in rows:
+        o, d = r['owner_on_main'], r['decision']
+        to = 'l1-shared' if d == 'owned' else d.partition(':')[2]
+        if not o or not to or o == to or r['strength'] == 'weak' or (d != 'owned' and o != 'l1-shared'):
+            continue
+        peer = {o.split('/')[0], to.split('/')[0]} & spec.PEER
+        yield [r['start'], r['bytes'], o, to, 'agreed' if r['start'] in agreed else 'peer' if peer else 'now', r['rule'], r['strength'], r['evidence']]
+
+
+def tables(rows, agreed=None):
+    """The tables that follow from inventory.tsv."""
+    pick = lambda want, cols: text(cols, [[r[c] for c in cols] for r in rows if want(r)])  # noqa: E731
+    matched = ('raw-equal', 'relocation-qualified')
+    return {'moves.tsv': text('start bytes owner_on_main proposed scope rule strength evidence'.split(), moves(rows, agreed)),
+            'on-hold.tsv': pick(held, 'start bytes rule evidence compare_state'.split()),
+            'undecided.tsv': pick(lambda r: r['decision'] == 'undecided' and not held(r), 'start bytes found_by owner_on_main compare_state evidence'.split()),
+            'open.tsv': pick(lambda r: counted(r) and r['compare_state'] not in matched, 'start bytes rule strength owner_on_main compare_state evidence'.split())}
+
+
 def tally(rows, key):
     out = {}
     for r in rows:
-        x = out.setdefault(r[key], {'functions': 0, 'bytes': 0})
+        x = out.setdefault(r[key] or 'none', {'functions': 0, 'bytes': 0})
         x['functions'] += 1
         x['bytes'] += int(r['bytes'])
     return dict(sorted(out.items()))
 
 
-def count(rows, m, objs, targets):
-    """Everything summary.json states about the tables."""
-    mine = [r for r in rows if r['counted'] == 'yes']
+def summarize(rows, agreed=None):
+    mine = [r for r in rows if counted(r)]
     size = lambda s: {'functions': len(s), 'bytes': sum(int(r['bytes']) for r in s)}  # noqa: E731
-    here = lambda r: r['registry_owner'].split('/')[0] == 'l1-shared'  # noqa: E731
-    out = {'owned': size(mine), 'owned_by_rule': tally(mine, 'rule'), 'owned_by_compare': tally([dict(r, compare=r['compare'] or 'no window') for r in mine], 'compare'),
-           'owned_held_types_only': size([r for r in mine if r['rule'].endswith('-held')]),
-           'owned_registered_l1_shared': size([r for r in mine if r['registry_owner'] == 'l1-shared']),
-           'owned_registered_elsewhere': size([r for r in mine if r['registry_owner'] not in ('', 'l1-shared')]),
-           'owned_registered_elsewhere_by_owner': tally([r for r in mine if r['registry_owner'] not in ('', 'l1-shared')], 'registry_owner'),
-           'owned_without_window': size([r for r in mine if not r['registry_owner']]),
-           'not_owned': {k: size([r for r in rows if r['counted'] == 'no' and r['decision'].split(':')[0] == k]) for k in ('foreign', 'library', 'undecided')},
-           'registered_l1_shared_but_foreign': size([r for r in rows if here(r) and r['decision'].startswith('foreign')]),
-           'registered_l1_shared_but_undecided': size([r for r in rows if r['registry_owner'] == 'l1-shared' and r['decision'] == 'undecided']),
-           'undecided_by_registration': {'registered': size([r for r in rows if r['decision'] == 'undecided' and r['registry_owner']]),
-                                         'no window': size([r for r in rows if r['decision'] == 'undecided' and not r['registry_owner']])},
-           'unwind': tally(m, 'unwind'), 'unwind_records_in_data_windows': {'fde': tally(m, 'fde'), 'lsda': tally(m, 'lsda')},
-           'targets': tally(targets, 'state'), 'functions_with_every_target_registered': sum(int(r['targets_open']) == 0 for r in m),
-           'indirect_calls': {'functions': sum(int(r['indirect']) > 0 for r in m), 'sites': sum(int(r['indirect']) for r in m)}, 'objects': {}}
-    for s in ('.rodata', '.data.rel.ro'):
-        o = [r for r in objs if r['section'] == s]
-        k = {'.rodata': 'rodata_open', '.data.rel.ro': 'relro_open'}[s]
-        out['objects'][s] = {'addresses': len(o), 'in_a_data_window': sum(bool(r['window']) for r in o), 'open': sum(not r['window'] for r in o),
-                             'functions_with_an_open_address': sum(int(r[k]) > 0 for r in m)}
-    return out
+    change = [dict(bytes=r[1], scope=r[4], pair=r[2] + ' -> ' + r[3]) for r in moves(rows, agreed)]
+    return {'candidates': len(rows), 'owned': size(mine), 'owned_by_strength': tally(mine, 'strength'), 'owned_by_rule': tally(mine, 'rule'), 'owned_by_state': tally(mine, 'compare_state'),
+            'owned_by_owner_on_main': tally(mine, 'owner_on_main'), 'registered_under_l1_shared': size([r for r in rows if r['owner_on_main'] == 'l1-shared']),
+            'on_hold': size([r for r in rows if held(r)]), 'undecided': size([r for r in rows if r['decision'] == 'undecided' and not held(r)]),
+            'undecided_by_how': tally([r for r in rows if r['decision'] == 'undecided' and not held(r)], 'found_by'),
+            'moves': {s: tally([c for c in change if c['scope'] == s], 'pair') for s in ('now', 'agreed', 'peer')}}
 
 
-def moves(rows):
-    for r in rows:
-        o = r['registry_owner']
-        if r['counted'] == 'yes' and o not in ('', 'l1-shared'):
-            yield dict(start=r['start'], bytes=r['bytes'], **{'from': o}, to='l1-shared', rule=r['rule'], evidence=r['evidence'])
-        elif o == 'l1-shared' and r['decision'].startswith('foreign:'):
-            yield dict(start=r['start'], bytes=r['bytes'], **{'from': o}, to=r['decision'].split(':')[1], rule=r['rule'], evidence=r['evidence'])
-
-
-FILES = {'inventory.tsv': COLUMNS, 'owned.tsv': MEASURE, 'data-objects.tsv': 'section address users user window'.split(),
-         'call-targets.tsv': 'target bytes users user state owner'.split(), 'proposed-moves.tsv': 'start bytes from to rule evidence'.split()}
+def differences(rows):
+    """Functions that effects.tsv of the ownership rules gives to l1-shared by strong or probable evidence and this table does not own, and the reverse."""
+    ruled = {r['address']: r for r in table(W / 'RE-001-node115-ownership-rules/effects.tsv')}
+    here = {r['start'] for r in rows if counted(r)}
+    there = {a for a, r in ruled.items() if r['owner_under_rules'] == 'l1-shared' and r['strength'] != 'weak'}
+    return here - there, there - here
 
 
 def write():
@@ -452,96 +415,43 @@ def write():
     out, bad = decide(b, facts, owners, hand(), packet_evidence())
     if bad:
         raise SystemExit('\n'.join(bad))
-    mine = [windows[a] for a, v in out.items() if a in windows and (v[1] == 'yes' or owners[a].startswith('l1-shared'))]
+    mine = [windows[a] for a, v in out.items() if a in windows and (v[0] == 'owned' or owners[a].startswith('l1-shared'))]
     if any(w['end'] != b.end[w['start']] for w in mine):
         raise SystemExit('a window is not one whole function')
     state = states(mine, index)
-    rows = [dict(zip(COLUMNS, ('%#x' % a, b.size[a], *out[a], owners.get(a, ''), state.get(a, '')))) for a in sorted(out)]
-    m, objs, targets, imports = measure(b, out, owners)
-    for name, r in (('inventory.tsv', rows), ('owned.tsv', m), ('data-objects.tsv', objs), ('call-targets.tsv', targets), ('proposed-moves.tsv', moves(rows))):
-        dump(name, r, FILES[name])
+    rows = [['%#x' % a, b.size[a], *out[a], owners.get(a, ''), state.get(a, '' if a in windows else 'none')] for a in sorted(out)]
+    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
+    # What --check sees when it knows the owners in the table only: functions near an owned one that have a window of another owner.
+    again, _ = decide(b, facts, {a: o for a, o in owners.items() if a in out}, hand(), packet_evidence())
+    (HERE / 'registered-near.tsv').write_text(text('start bytes owner_on_main'.split(), [['%#x' % a, b.size[a], owners[a]] for a in sorted(again) if a not in out]))
+    rows = read('inventory.tsv')
+    for name, t in tables(rows).items():
+        (HERE / name).write_text(t)
+    said = {r['start']: r['evidence'] for r in rows}
+    here, there = differences(rows)
+    (HERE / 'differences.tsv').write_text(text(['start', 'side', 'evidence'], [[a, 'owned here' if a in here else 'owned in effects.tsv', said.get(a, 'not in the table')]
+                                                                              for a in sorted(here | there, key=lambda x: int(x, 16))]))
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    s = {'target_sha256': features.scan.SHA, 'issue': 3914, 'component': 'l1-shared', 'registry_commit': head, 'functions_in_text': len(b.starts), 'candidates': len(rows),
-         'import_calls': imports, **count(*(table(HERE / n) for n in ('inventory.tsv', 'owned.tsv', 'data-objects.tsv', 'call-targets.tsv')))}
+    s = {'target_sha256': features.scan.SHA, 'issue': 3914, 'component': 'l1-shared', 'registry_commit': head, 'functions_in_text': len(b.starts), **summarize(rows)}
     (HERE / 'summary.json').write_text(json.dumps(s, indent=1) + '\n')
     print(json.dumps(s, indent=1))
-
-
-def need(ok, what):
-    print(('ok    ' if ok else 'FAIL  ') + what)
-    if not ok:
-        raise SystemExit(1)
-
-
-def check():
-    b = features.Binary()
-    facts = Facts(b)
-    rows, m, objs, targets, prop = (table(HERE / n) for n in FILES)
-    old = {int(r['start'], 16): r for r in rows}
-    owners = {a: r['registry_owner'] for a, r in old.items() if r['registry_owner']}
-    want = {a: tuple(r[c] for c in COLUMNS[2:6]) for a, r in old.items()}
-    packets, hands = packet_evidence(), hand()
-    out, bad = decide(b, facts, owners, hands, packets)
-    need(not bad, 'every condition of decisions.tsv holds in #115: %d functions, %d conditions' % (len(hands), sum(len(r['checks'].split()) for r in hands.values())))
-    # A registered owner decides nothing for a function that is not in the table, so the two sets can be compared directly.
-    need(out == want, 'inventory.tsv is reproduced: %d candidates' % len(want))
-    fde = frames(b.image)
-    need({a: v[3] for a, v in fde.items() if a in b.size} == b.size, 'a second reader of .eh_frame gives the same %d extents' % len(b.size))
-    need(all(b.size[a] == int(r['bytes']) for a, r in old.items()), 'every candidate is one whole .eh_frame function')
-    mine = {a for a, v in out.items() if v[1] == 'yes'}
-    need({int(r['start'], 16) for r in m} == mine, 'owned.tsv has one row per owned function: %d' % len(mine))
-    seen = collections.defaultdict(set), collections.defaultdict(set)
-    for a in mine:
-        for x in objects(b, a):
-            seen[0][x].add(a)
-        for x in edges(b, a)[0]:
-            seen[1][x].add(a)
-    need({(r['section'], int(r['address'], 16)): int(r['users']) for r in objs} == {k: len(v) for k, v in seen[0].items()}, 'data-objects.tsv holds every referenced address: %d' % len(objs))
-    need({int(r['target'], 16): int(r['users']) for r in targets} == {k: len(v) for k, v in seen[1].items()}, 'call-targets.tsv holds every reached function: %d' % len(targets))
-    need([{k: str(v) for k, v in r.items()} for r in moves(rows)] == prop, 'proposed-moves.tsv follows from inventory.tsv: %d rows' % len(prop))
-    s = json.loads((HERE / 'summary.json').read_text())
-    now = count(rows, m, objs, targets)
-    need({k: s[k] for k in now} == now, 'summary.json counts the tables: %(functions)d functions, %(bytes)d bytes' % s['owned'])
-    components = json.loads((ROOT / 'research/components.json').read_text())
-    components = components if isinstance(components, list) else components['components']
-    pattern = [(p, c['id']) for c in components for p in c['patterns']]
-    files = {x[0] for a in b.starts for x in b.first_party(a) if x[0].startswith('l1/src/')}
-    best = {f: max(((len(p), c) for p, c in pattern if fnmatch.fnmatch(f.replace('/src/', '/', 1), p)), default=(0, ''))[1] for f in files}
-    need({f for f, c in best.items() if c == 'l1-shared'} == set(spec.FILES), 'the eight files are the l1-shared files among the %d l1/src files in Locations' % len(files))
-    # Corruption controls: each changes one input and must change the answer
-    types = {a: () if a == 0x1EEB790 else t for a, t in b.types.items()}
-    broken = copy.copy(b)
-    broken.types = types
-    g = copy.copy(facts)
-    g.b, g.derive = broken, {a: {t.split('::')[0] for t in v} for a, v in types.items()}
-    need(decide(broken, g, owners, hands, packets)[0].get(0x1EEB790) != want[0x1EEB790], 'control: without its derive text the decision on 0x1eeb790 changes')
-    g = copy.copy(facts)
-    g.keys = {**facts.keys, 'UniqueKeyState': facts.keys['UniqueKeyState'] - {0x28A05E0}}
-    need(decide(b, g, owners, hands, packets)[0].get(0x28A05E0) != want[0x28A05E0], 'control: without the keys qst and vts the decision on 0x28a05e0 changes')
-    broken = copy.copy(b)
-    broken.locations = {a: () if a == 0x2BB7270 else v for a, v in b.locations.items()}
-    g = copy.copy(facts)
-    g.b = broken
-    need(decide(broken, g, owners, hands, packets)[0].get(0x2BB7270) != want[0x2BB7270], 'control: without its Location 0x2bb7270 is not owned')
-    broken = copy.copy(b)
-    broken.callees = collections.defaultdict(set, {a: v - {0x2BB98A0} for a, v in b.callees.items()})
-    g = copy.copy(facts)
-    g.b = broken
-    need(any('0x2bb68e0' in x for x in decide(broken, g, owners, hands, packets)[1]), 'control: without its call to 0x2bb98a0 the decision on 0x2bb68e0 fails')
-    need(count([dict(r, counted='no') if r['start'] == '0x2bb7270' else r for r in rows], m, objs, targets) != now, 'control: leaving one owned function out changes the summary')
 
 
 def live():
     windows, _ = registry()
     now = {'%#x' % a: owner_of(w) for a, w in windows.items()}
-    rows = table(HERE / 'inventory.tsv')
-    print('owner changed:', *('%s %s -> %s;' % (r['start'], r['registry_owner'] or 'none', now.get(r['start'], 'none')) for r in rows if r['registry_owner'] != now.get(r['start'], '')))
+    rows = read('inventory.tsv')
+    print('owner changed:', *('%s %s -> %s;' % (r['start'], r['owner_on_main'] or 'none', now.get(r['start'], 'none')) for r in rows if r['owner_on_main'] != now.get(r['start'], '')))
     print('registered under l1-shared, not in the table:', *(a for a, o in now.items() if o.startswith('l1-shared') and a not in {r['start'] for r in rows}))
-    print('owned, still without a window:', *(r['start'] for r in rows if r['counted'] == 'yes' and r['start'] not in now))
+    print('owned, still without a window:', *(r['start'] for r in rows if counted(r) and r['start'] not in now))
 
 
 if __name__ == '__main__':
-    mode = {'--write': write, '--check': check, '--live': live}.get(sys.argv[1] if len(sys.argv) == 2 else '')
-    if not mode:
-        raise SystemExit(__doc__)
-    mode()
+    if sys.argv[1:] == ['--check']:
+        import checks
+        checks.main()
+    else:
+        mode = {'--write': write, '--live': live}.get(sys.argv[1] if len(sys.argv) == 2 else '')
+        if not mode:
+            raise SystemExit(__doc__)
+        mode()

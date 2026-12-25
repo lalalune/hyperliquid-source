@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-i3925-vaults-vault-field-serializers'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress as bp  # noqa: E402
+import runpy  # noqa: E402
+vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 
 
 class VaultsVaultFieldSerializersTests(unittest.TestCase):
@@ -30,6 +32,7 @@ class VaultsVaultFieldSerializersTests(unittest.TestCase):
 
     def test_registered(self):
         reg = bp.load_registry(ROOT)
+        reg['windows'] = vaults_before(reg['windows'])
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual(len(recs), 21)
         self.assertEqual(sum(r["size"] for r in recs), 12708)

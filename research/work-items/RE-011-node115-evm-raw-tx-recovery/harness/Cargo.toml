@@ -1,0 +1,109 @@
+[package]
+name = "evm_raw_tx_recovery"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-consensus = { version = "=2.1.1", default-features = false, features = ["serde", "std", "secp256k1"] }
+
+alloy-eips = { version = "=2.1.1", default-features = false }
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["asm-keccak"] }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 1
+
+[patch.crates-io]
+alloy-consensus = { path = "crates/alloy-consensus" }
+alloy-eip2124 = { path = "../../../../src/node115-db/vendor/alloy-eip2124-0.2.0" }
+alloy-eip2930 = { path = "../../../../src/node115-db/vendor/alloy-eip2930-0.2.4" }
+alloy-eip7702 = { path = "../../../../src/node115-db/vendor/alloy-eip7702-0.6.4" }
+alloy-eip7928 = { path = "../../../../src/node115-db/vendor/alloy-eip7928-0.4.13" }
+alloy-eips = { path = "../../../../src/node115-db/vendor/alloy-eips-2.1.1" }
+alloy-primitives = { path = "crates/alloy-primitives" }
+alloy-rlp = { path = "../../../../src/node115-db/vendor/alloy-rlp-0.3.17" }
+alloy-rlp-derive = { path = "../../../../src/node115-db/vendor/alloy-rlp-derive-0.3.17" }
+alloy-serde = { path = "../../../../src/node115-db/vendor/alloy-serde-2.6.1" }
+alloy-trie = { path = "../../../../src/node115-db/vendor/alloy-trie-0.9.9" }
+alloy-tx-macros = { path = "../../../../src/node115-db/vendor/alloy-tx-macros-2.6.1" }
+arrayvec = { path = "../../../../src/hl-node/vendor/arrayvec-0.7.9" }
+auto_impl = { path = "../../../../src/node115-db/vendor/auto_impl-1.4.0" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+block-buffer-0-10-4 = { package = "block-buffer", path = "../../../../src/node115-db/vendor/block-buffer-0.10.4" }
+block-buffer-0-12-1 = { package = "block-buffer", path = "../../../../src/node115-db/vendor/block-buffer-0.12.1" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+const-hex = { path = "../../../../src/node115-db/vendor/const-hex-1.20.0" }
+convert_case = { path = "../../../../src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0" }
+cpufeatures-0-2-17 = { package = "cpufeatures", path = "../../../../src/node115-db/vendor/cpufeatures-0.2.17" }
+cpufeatures-0-3-1 = { package = "cpufeatures", path = "../../../../src/node115-db/vendor/cpufeatures-0.3.1" }
+crc = { path = "../../../../src/node115-db/vendor/crc-3.4.0" }
+crc-catalog = { path = "../../../../src/node115-db/vendor/crc-catalog-2.5.0" }
+crypto-common-0-1-6 = { package = "crypto-common", path = "../../../../src/node115-db/vendor/crypto-common-0.1.6" }
+crypto-common-0-2-2 = { package = "crypto-common", path = "../../../../src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2" }
+darling-0-23-0 = { package = "darling", path = "../../../../src/node115-db/vendor/darling-0.23.0" }
+darling-0-24-1 = { package = "darling", path = "../../../../src/node115-db/vendor/darling-0.24.1" }
+darling_core-0-23-0 = { package = "darling_core", path = "../../../../src/node115-db/vendor/darling_core-0.23.0" }
+darling_core-0-24-1 = { package = "darling_core", path = "../../../../src/node115-db/vendor/darling_core-0.24.1" }
+darling_macro-0-23-0 = { package = "darling_macro", path = "../../../../src/node115-db/vendor/darling_macro-0.23.0" }
+darling_macro-0-24-1 = { package = "darling_macro", path = "../../../../src/node115-db/vendor/darling_macro-0.24.1" }
+derive_more = { path = "../../../../src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1" }
+derive_more-impl = { path = "../../../../src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1" }
+digest-0-10-7 = { package = "digest", path = "../../../../src/node115-db/vendor/digest-0.10.7" }
+digest-0-11-3 = { package = "digest", path = "../../../../src/node115-l1-block-number-precompile/vendor/digest-0.11.3" }
+either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+foldhash = { path = "../../../../src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }
+generic-array = { path = "../../../../src/node115-db/vendor/generic-array-0.14.9" }
+hashbrown = { path = "../../../../src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2" }
+hybrid-array = { path = "../../../../src/node115-db/vendor/hybrid-array-0.4.15" }
+ident_case = { path = "../../../../src/node115-db/vendor/ident_case-1.0.1" }
+indexmap = { path = "../../../../src/node115-db/vendor/indexmap-2.14.2" }
+itoa = { path = "../../../../src/node-runtime/vendor/itoa-1.0.19" }
+keccak = { path = "../../../../src/node115-db/vendor/keccak-0.2.2" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+memchr = { path = "../../../../src/node115-db/vendor/memchr-2.8.4" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+nybbles = { path = "../../../../src/node115-db/vendor/nybbles-0.4.9" }
+once_cell = { path = "../../../../src/node115-db/vendor/once_cell-1.21.4" }
+paste = { path = "../../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+ruint = { path = "../../../../src/node115-db/vendor/ruint-1.21.1" }
+ruint-macro = { path = "../../../../src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
+rustc_version = { path = "../../../../src/node115-l1-block-number-precompile/vendor/rustc_version-0.4.1" }
+semver = { path = "../../../../src/node115-l1-block-number-precompile/vendor/semver-1.0.28" }
+serde = { path = "../../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../../../../src/node115-db/vendor/serde_json-1.0.157" }
+serde_with = { path = "../../../../src/node115-db/vendor/serde_with-3.25.0" }
+serde_with_macros = { path = "../../../../src/node115-db/vendor/serde_with_macros-3.25.0" }
+sha2 = { path = "../../../../src/node115-db/vendor/sha2-0.10.9" }
+sha3 = { path = "../../../../src/node115-l1-block-number-precompile/vendor/sha3-0.11.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+strsim = { path = "../../../../src/node115-db/vendor/strsim-0.11.1" }
+syn-2-0-119 = { package = "syn", path = "../../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+syn-3-0-10 = { package = "syn", path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
+thiserror = { path = "../../../../src/node115-db/vendor/thiserror-2.0.21" }
+thiserror-impl = { path = "../../../../src/node115-db/vendor/thiserror-impl-2.0.21" }
+tracing = { path = "../../../../src/node115-db/vendor/tracing-0.1.44" }
+tracing-core = { path = "../../../../src/node115-db/vendor/tracing-core-0.1.36" }
+typenum = { path = "../../../../src/node115-l1-block-number-precompile/vendor/typenum-1.20.1" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+unicode-segmentation = { path = "../../../../src/node115-db/vendor/unicode-segmentation-1.13.3" }
+unicode-xid = { path = "../../../../src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }
+version_check = { path = "../../../../src/node115-db/vendor/version_check-0.9.5" }
+zmij = { path = "../../../../src/node-runtime/vendor/zmij-1.0.23" }
+secp256k1 = { path = "crates/secp256k1" }
+keccak-asm = { path = "crates/keccak-asm" }
+
+[profile.release.package.evm_raw_tx_recovery]
+codegen-units = 6

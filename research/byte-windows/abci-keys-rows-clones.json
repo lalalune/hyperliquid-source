@@ -65,23 +65,43 @@
       "start": 81897904,
       "end": 81898252,
       "target_body_sha256": "9e555e46bcc58c5e1509803b92c8aec74a9674dac34eb2710fa82d148ba5c84e",
-      "source_kind": "Rust 1.95.0 ThinLTO two-child row with singleton payload wrapper",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full ELF FDE and STT_FUNC, descriptor 0x64b0310 and unwind records",
       "source": {
-        "path": "research/work-items/RE-009-abci-oh-row/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 773177,
         "length": 348,
-        "body_sha256": "c010d9e5f8eaa51a3ef58faa8dfb3b78c644d582b0c716d24ba99800e9ec2a9f"
+        "body_sha256": "9e555e46bcc58c5e1509803b92c8aec74a9674dac34eb2710fa82d148ba5c84e"
       },
-      "evidence": "research/work-items/RE-009-abci-oh-row/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-abci-oh-row/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-oh-row-4e1a9b0",
+        "component": "abci",
+        "target": "node115",
+        "label": "ABCI OH row visitor for Time and nested vector (0x4e1a9b0)",
+        "start": 81897904,
+        "end": 81898252,
+        "target_body_sha256": "9e555e46bcc58c5e1509803b92c8aec74a9674dac34eb2710fa82d148ba5c84e",
+        "source_kind": "Rust 1.95.0 ThinLTO two-child row with singleton payload wrapper",
+        "boundary_basis": "Full ELF FDE and STT_FUNC, descriptor 0x64b0310 and unwind records",
+        "source": {
+          "path": "research/work-items/RE-009-abci-oh-row/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 348,
+          "body_sha256": "c010d9e5f8eaa51a3ef58faa8dfb3b78c644d582b0c716d24ba99800e9ec2a9f"
+        },
+        "evidence": "research/work-items/RE-009-abci-oh-row/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-abci-oh-row/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

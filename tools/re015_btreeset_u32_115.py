@@ -414,7 +414,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
@@ -827,7 +827,13 @@ class Machine:
                 self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                value = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if op == 0x0f28 and at % 16:  # movaps/movapd load needs 16-byte alignment
+                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
+                value = self.load(at, 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]

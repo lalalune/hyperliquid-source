@@ -28,6 +28,8 @@ class PeriodicAbciStatusesCallerTests(unittest.TestCase):
         spec.loader.exec_module(cls.promotion)
         cls.registry = verify.byte_progress.load_registry(ROOT)["windows"]
         cls.current = next(w for w in cls.registry if w["id"] == WINDOW_ID)
+        while cls.current.get("evidence") != "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json" and "prior_candidate" in cls.current:
+            cls.current = cls.current["prior_candidate"]
         # Replay only this caller, using the promotion's metadata-only resolver.
         entries, foundation = cls.promotion.discover_prior_entries(
             windows_override=cls.registry, allowed_ids={WINDOW_ID})

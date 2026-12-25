@@ -147,7 +147,7 @@ def unfilled(row):
     A `-relocations-final` or `-relocations-waveN` packet changes nothing but the relocation fields of the registered body and keeps
     the row it replaced, over the same window, target body and owner. The packet's own test recomputes the filled body.
     """
-    while re.search(r"-relocations-(final|wave\d+)/comparison\.json$", row.get("evidence", "")) and "prior_candidate" in row:
+    while re.search(r"(-relocations-(final|wave\d+)/comparison\.json|-relocation-fields/records\.json)$", row.get("evidence", "")) and "prior_candidate" in row:
         prior = row["prior_candidate"]
         moved = owner_moved(prior, row)
         for key in SAME:

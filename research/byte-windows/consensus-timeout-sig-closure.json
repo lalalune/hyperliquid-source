@@ -10,23 +10,15 @@
       "end": 93597113,
       "target_body_sha256": "0864921d8fbd237f12df1d21a77c64d8cb347dcf8305a23873ba2e775a07b605",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 181277,
+        "offset": 261170,
         "length": 249,
-        "body_sha256": "967eb68fb7149d45a77f379037c86d45abf28e75d191be0ff79c738c34c39549"
+        "body_sha256": "0864921d8fbd237f12df1d21a77c64d8cb347dcf8305a23873ba2e775a07b605"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length, every relocation destination checked",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          272,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 5 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-consensus-timeout-sig-closure-5942cc0",
         "label": "consensus timeout-certificate signature closure: boxes TimeoutPayload and calls the verifier 0x57e8bd0 (0x5942cc0) [Tc, row and error types are layout stand-ins]",
@@ -36,21 +28,48 @@
         "end": 93597113,
         "target_body_sha256": "0864921d8fbd237f12df1d21a77c64d8cb347dcf8305a23873ba2e775a07b605",
         "source": {
-          "path": "research/work-items/RE-008-node115-consensus-timeout-sig-closure/body.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 181277,
           "length": 249,
-          "body_sha256": "591bb16102418f4f8703f31e57d9199bf4eb1fe2bc65fc79577e4ec46dce252f"
+          "body_sha256": "967eb68fb7149d45a77f379037c86d45abf28e75d191be0ff79c738c34c39549"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete node #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length, every relocation destination checked",
-        "evidence": "research/work-items/RE-008-node115-consensus-timeout-sig-closure/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-node115-consensus-timeout-sig-closure/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
-            "record",
+            "records",
+            272,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-consensus-timeout-sig-closure-5942cc0",
+          "label": "consensus timeout-certificate signature closure: boxes TimeoutPayload and calls the verifier 0x57e8bd0 (0x5942cc0) [Tc, row and error types are layout stand-ins]",
+          "component": "consensus",
+          "target": "node115",
+          "start": 93596864,
+          "end": 93597113,
+          "target_body_sha256": "0864921d8fbd237f12df1d21a77c64d8cb347dcf8305a23873ba2e775a07b605",
+          "source": {
+            "path": "research/work-items/RE-008-node115-consensus-timeout-sig-closure/body.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 249,
+            "body_sha256": "591bb16102418f4f8703f31e57d9199bf4eb1fe2bc65fc79577e4ec46dce252f"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete node #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length, every relocation destination checked",
+          "evidence": "research/work-items/RE-008-node115-consensus-timeout-sig-closure/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-consensus-timeout-sig-closure/records.json",
+            "pointer": [
+              "record",
+              "relocations"
+            ]
+          }
         }
       }
     }

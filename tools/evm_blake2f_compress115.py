@@ -270,9 +270,9 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -457,10 +457,10 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 < 4:
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsi", 6: "btri", 7: "btci"}[reg & 7], rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -819,13 +819,13 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
-    def pop(self):
-        value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+    def pop(self, width=8):
+        value = self.memory.read(self.regs[RSP], width)
+        self.regs[RSP] += width
         return value
 
     def stub(self, hook):
@@ -884,9 +884,9 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            self.push(self.regs[row.a[1]], width)
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
@@ -958,6 +958,17 @@ class Machine:
             count = self.get(row.b, 1) & (bits - 1)
             value = self.get(row.a, width)
             self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+        elif op in ("btsi", "btri", "btci"):
+            bit = row.b[1] & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            if op == "btsi":
+                value |= 1 << bit
+            elif op == "btri":
+                value &= ~(1 << bit)
+            else:
+                value ^= 1 << bit
+            self.put(row.a, width, value)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":

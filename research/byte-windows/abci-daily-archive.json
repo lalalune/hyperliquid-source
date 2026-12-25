@@ -10,22 +10,42 @@
       "end": 59527662,
       "target_body_sha256": "576fe3e661eb301a38ef9ecc9bf360e9a305b6ceaa27f6bcf33a7205b1c403d5",
       "boundary_basis": "Complete indexed .text FDE and Rust STT_FUNC with caller, CFI and LSDA checks",
-      "source_kind": "Rust 1.95.0 ThinLTO unplaced object with shlex 1.3.0",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-daily-archive/bodies.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 282629,
         "length": 4350,
-        "body_sha256": "1f58ed29577601adb547f4d5621e9d2a6301fa7627de9b0e224ae0bbe62c0516"
+        "body_sha256": "576fe3e661eb301a38ef9ecc9bf360e9a305b6ceaa27f6bcf33a7205b1c403d5"
       },
-      "evidence": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-daily-archive-38c40f0",
+        "component": "abci",
+        "target": "node115",
+        "label": "Daily EVM checkpoint archive by periodic status and day (0x38c40f0)",
+        "start": 59523312,
+        "end": 59527662,
+        "target_body_sha256": "576fe3e661eb301a38ef9ecc9bf360e9a305b6ceaa27f6bcf33a7205b1c403d5",
+        "boundary_basis": "Complete indexed .text FDE and Rust STT_FUNC with caller, CFI and LSDA checks",
+        "source_kind": "Rust 1.95.0 ThinLTO unplaced object with shlex 1.3.0",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-daily-archive/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 4350,
+          "body_sha256": "1f58ed29577601adb547f4d5621e9d2a6301fa7627de9b0e224ae0bbe62c0516"
+        },
+        "evidence": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-daily-archive/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

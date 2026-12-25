@@ -409,6 +409,28 @@ class Emu:
                 raise Fault('high-byte register not modelled')
             self.put(('r', (op - 0xB0) | (8 if rex & 1 else 0)), 1, d[i])
             return fin(i + 1)
+        if op in (0x98, 0x99):
+            # 98 CBW/CWDE/CDQE sign-extends AL/AX/EAX into AX/EAX/RAX;
+            # 99 CWD/CDQ/CQO fills DX/EDX/RDX with the sign of AX/EAX/RAX.
+            # The 16-bit forms preserve the upper bits; the 32-bit forms
+            # zero-extend.  No flags change.
+            if op == 0x98:
+                if opsz == 2:
+                    v = r[0] & 0xff
+                    self.put(('r', 0), 2, v - 256 if v >> 7 else v)
+                elif opsz == 8:
+                    v = r[0] & 0xffffffff
+                    r[0] = (v - (1 << 32) if v >> 31 else v) & MASK
+                else:
+                    v = r[0] & 0xffff
+                    r[0] = (v - (1 << 16) if v >> 15 else v) & 0xffffffff
+            elif opsz == 2:
+                self.put(('r', 2), 2, 0xffff if (r[0] >> 15) & 1 else 0)
+            elif opsz == 8:
+                r[2] = MASK if r[0] >> 63 else 0
+            else:
+                r[2] = 0xffffffff if (r[0] >> 31) & 1 else 0
+            return fin(i)
         if op == 0xFF:
             reg, loc, i = self.ea(d, i, rex)
             ext = reg & 7

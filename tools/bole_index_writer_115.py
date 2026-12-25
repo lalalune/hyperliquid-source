@@ -581,6 +581,11 @@ def decode(read, va):
         if two == 0xA3:
             reg, rm = modrm()
             return finish("bt", rm, ("r", reg), width)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
+        if 0xC8 <= two <= 0xCF:
+            return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1018,6 +1023,13 @@ class Machine:
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
+        elif op == "popcnt":
+            source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = False
+            self.zf = source == 0
+            self.put(row.a, width, bin(source).count("1"))
+        elif op == "bswap":
+            self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)

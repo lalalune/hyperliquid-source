@@ -10,23 +10,16 @@
       "label": "<PerpUserState as Serialize>::serialize, rmp-serde struct writer over Vec<u8> (u, p, D, l, S, r; each skipped when default) (0x4d70b50)",
       "target_body_sha256": "9b710a0292f2b92b951c592ee4a1311288cd97ab7bedd92a9bd649ca866d828d",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 318506,
+        "offset": 810866,
         "length": 1869,
-        "body_sha256": "7ccd344b62363adbed8b74f8ef0f65b006b63447c208c31896d72b1a34cc7e56"
+        "body_sha256": "9b710a0292f2b92b951c592ee4a1311288cd97ab7bedd92a9bd649ca866d828d"
       },
-      "source_kind": "Rust 1.95.0 rebuild of the bin target of the committed RE-002-node115-outcome-spec-pretty harness with this packet probe and PerpUserState.l as NaiveDateTime, 8 codegen units",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .text FDE, equal in length and in all bytes outside relocation fields (destinations decoded from the target); unwind and exception table not compared",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          151,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-vendored-p16-perp-user-state-vec-4d70b50",
         "component": "risk",
@@ -36,22 +29,49 @@
         "label": "<PerpUserState as Serialize>::serialize, rmp-serde struct writer over Vec<u8> (u, p, D, l, S, r; each skipped when default) (0x4d70b50)",
         "target_body_sha256": "9b710a0292f2b92b951c592ee4a1311288cd97ab7bedd92a9bd649ca866d828d",
         "source": {
-          "path": "research/work-items/RE-002-node115-vendored-p16-perp-user-state-vec/rebuilt.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 318506,
           "length": 1869,
-          "body_sha256": "5a3c8e696e0c0d540a4f50969ae32f35da583d0654fe9189afa0bd4ee1453702"
+          "body_sha256": "7ccd344b62363adbed8b74f8ef0f65b006b63447c208c31896d72b1a34cc7e56"
         },
         "source_kind": "Rust 1.95.0 rebuild of the bin target of the committed RE-002-node115-outcome-spec-pretty harness with this packet probe and PerpUserState.l as NaiveDateTime, 8 codegen units",
         "boundary_basis": "Complete #115 .text FDE, equal in length and in all bytes outside relocation fields (destinations decoded from the target); unwind and exception table not compared",
-        "evidence": "research/work-items/RE-002-node115-vendored-p16-perp-user-state-vec/README.md",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-vendored-p16-perp-user-state-vec/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            151,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-vendored-p16-perp-user-state-vec-4d70b50",
+          "component": "risk",
+          "target": "node115",
+          "start": 81202000,
+          "end": 81203869,
+          "label": "<PerpUserState as Serialize>::serialize, rmp-serde struct writer over Vec<u8> (u, p, D, l, S, r; each skipped when default) (0x4d70b50)",
+          "target_body_sha256": "9b710a0292f2b92b951c592ee4a1311288cd97ab7bedd92a9bd649ca866d828d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-vendored-p16-perp-user-state-vec/rebuilt.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1869,
+            "body_sha256": "5a3c8e696e0c0d540a4f50969ae32f35da583d0654fe9189afa0bd4ee1453702"
+          },
+          "source_kind": "Rust 1.95.0 rebuild of the bin target of the committed RE-002-node115-outcome-spec-pretty harness with this packet probe and PerpUserState.l as NaiveDateTime, 8 codegen units",
+          "boundary_basis": "Complete #115 .text FDE, equal in length and in all bytes outside relocation fields (destinations decoded from the target); unwind and exception table not compared",
+          "evidence": "research/work-items/RE-002-node115-vendored-p16-perp-user-state-vec/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-vendored-p16-perp-user-state-vec/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

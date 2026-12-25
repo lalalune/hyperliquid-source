@@ -1,6 +1,6 @@
 # RE-001 #3925: function list of vaults, decided from the binary
 
-- Component: `vaults` (part of #3925). No gate changes. Nothing is matched here.
+- Component: `vaults` (part of #3925). 86 windows change their owner. No gate changes, and nothing is matched here.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
@@ -16,7 +16,7 @@
 | of these, proved by a type, key set, Location or receiver (strong) | 261 | 385,897 |
 | probable (the three copies of a list writer, R2b) | 3 | 11,083 |
 | weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 8 | 7,675 |
-| Registered under vaults when this version was made | 236 | 362,055 |
+| Registered under vaults, after the moves below | 252 | 401,584 |
 
 Every owned function has a window: 180 are raw-equal and 92 are equal outside relocation fields. [open.tsv](open.tsv), the list of
 owned functions without such a window, is empty. That is a statement about code bytes, not about the parts listed under "The other parts".
@@ -26,8 +26,15 @@ owned functions without such a window, is empty. That is a statement about code 
 [type-owners.tsv](../RE-001-node115-function-owners/type-owners.tsv) gives the type to action-wire, because #115 reads it only inside `VoteGlobalAction`. This table
 follows that. Four of the 27 (`0x203a710`, `0x2113660`, `0x39a25e0`, `0x573a440`) still have a library tag on main.
 
-[moves.tsv](moves.tsv) lists every owner change that a strong or probable row asks for. Scope `now` can be applied; `peer` touches
-action-wire, bridge, fees or transport and waits for a yes. A weak row never changes an owner.
+**Owner moves.** [moved.tsv](moved.tsv) lists the 86 windows that this packet moved, each with window id, old and new owner, rule, strength and evidence:
+51 into vaults (51,550 B; from foundation 41, abci 3, risk 3, info-api 2, staking 2) and 35 out (12,021 B; to `foundation/vendored-crates` 14, exchange 7,
+dex-registry 6, info-api 4, orderbook 3, foundation 1). They are also in [moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv). Only the owner changed; one row
+(`0x41ca680`) got the sentence about the move in its label. [vaults_moves.py](vaults_moves.py) gives earlier packets and tests the owners they were built with; three
+replays and seven test files call it, and the record of `0x41ca680` in RE-001-node115-exact-copy-registration follows the move.
+
+[moves.tsv](moves.tsv) lists the 26 changes still to make. 25 (`peer`) touch action-wire or bridge and wait for a yes: 22 readers of VaultSpotMode in, two rows to action-wire and one
+to bridge. One (`now`), `0x1df1b70` (378 B, reader of VaultRelationship, now `foundation/vendored-crates`), stands in the registry index itself and not in a shard, where this packet could not
+change it. A weak row never changes an owner.
 
 ## What the review found, and the cause of each miss
 

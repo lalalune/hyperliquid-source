@@ -47,6 +47,6 @@ class WriterCleanup(unittest.TestCase):
 
     def test_registered_only_complete_functions(self):
         shard = json.loads((ROOT / 'research/byte-windows/fp-node-runtime.json').read_text())
-        windows = [w for w in shard['windows'] if PACKET.name in w['evidence']]
+        windows = [w for w in shard['windows'] if PACKET.name in (w.get('prior_candidate') or w)['evidence']]
         self.assertEqual(sorted((w['start'], w['end']) for w in windows),
                          [(0x5b1e430, 0x5b1e559), (0x5b1f0d0, 0x5b1f10c)])

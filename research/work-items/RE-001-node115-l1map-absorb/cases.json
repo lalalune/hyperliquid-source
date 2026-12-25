@@ -1,0 +1,32 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "cases": [
+  {
+   "address": "0x4d52b60",
+   "build": "main",
+   "symbol": "L1Map.*absorb",
+   "component": "foundation",
+   "label": "L1Map::absorb: all rows of a map of precompile outcomes keyed by input bytes and gas limit are inserted into another map"
+  }
+ ],
+ "bindings": {
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB19_7OutcomeE10dying_nextB19_(\\.llvm\\.\\d+)?$": "0x51e18e0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtCsbKgbtQbjIYv_12l1map_absorb5InputNtBX_7OutcomeEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B1v_EE9from_iterBX_(\\.llvm\\.\\d+)?$": "0x5b91c20",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB19_7OutcomeENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB19_(\\.llvm\\.\\d+)?$": "0x5255190",
+  "^_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB19_7OutcomeEE16binary_search_byNCNvMNtCs1FPjpULk0IQ_4base6l1_mapINtB2k_5L1MapB17_B1H_E5entry0EB19_(\\.llvm\\.\\d+)?$": "0x57f9dc0",
+  "^_RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB1b_7OutcomeEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTB19_B1J_EE9from_iterINtNtNtBb_9vec_deque9into_iter8IntoIterB2Y_EEB1b_(\\.llvm\\.\\d+)?$": "0x51559a0",
+  "^_RNvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB5_8VecDequeTNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB18_7OutcomeEE10insert_mutB18_(\\.llvm\\.\\d+)?$": "0x57ee210",
+  "^_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTNtCsbKgbtQbjIYv_12l1map_absorb5InputNtBK_7OutcomeEEBK_(\\.llvm\\.\\d+)?$": "0x57d8de0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB1l_7OutcomeE12insert_entryB1l_(\\.llvm\\.\\d+)?$": "0x51eea50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13expect_failed(\\.llvm\\.\\d+)?$": "0x1680bd0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1FPjpULk0IQ_4base6l1_map8IntoIterNtCsbKgbtQbjIYv_12l1map_absorb5InputNtB1m_7OutcomeEEB1m_(\\.llvm\\.\\d+)?$": "0x4ded240"
+ }
+}

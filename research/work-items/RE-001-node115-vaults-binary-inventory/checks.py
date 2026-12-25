@@ -21,6 +21,7 @@ def main():
 
     saved = I.read('inventory.tsv')
     owners = {int(r['start'], 16): (r['owner_on_main'], r['label_on_main']) for r in saved if r['owner_on_main']}
+    rows_by = {r['start']: r for r in saved}
     d = I.Decider(b, owners)
     keep = [[r[k] for k in I.KEY] for r in saved]
     now = d.table()
@@ -30,6 +31,9 @@ def main():
     need(I.summarize(saved) == summary, 'summary.json follows from inventory.tsv')
     need(I.still_open(saved) == (I.HERE / 'open.tsv').read_text(), 'open.tsv is the owned functions without an exact or relocation-qualified window')
     need(I.moves(saved) == (I.HERE / 'moves.tsv').read_text(), 'moves.tsv follows from inventory.tsv')
+    moved = I.read('moved.tsv')
+    need(all((r['new_owner'] == 'vaults') == I.counted(rows_by[r['start']]) and r['strength'] in ('strong', 'probable') for r in moved),
+         'the decisions of this table still ask for each of the %d owner moves in moved.tsv' % len(moved))
     need(I.weak(saved) == (I.HERE / 'weak.tsv').read_text(), 'weak.tsv is the counted functions whose owner nothing in the body shows')
     need(all(r['decision'] != 'vaults' or r['strength'] in ('strong', 'probable') for r in saved), 'no weak row is decided as vaults')
     need(all(r['decision'] != 'undecided' or 'decides it' in r['evidence'] for r in saved), 'every undecided function names what would decide it')

@@ -434,6 +434,26 @@ def canon(op):
 
 
 
+
+
+def _priors_fingerprint(root, cand):
+    """Content fingerprint for the HL_PRIORS_CACHE validation.
+
+    Hashing the bytes (not just path+size) means a same-size edit to a
+    prior records.json invalidates the cache instead of silently
+    reusing stale priors.
+    """
+    fp = []
+    for d in cand:
+        try:
+            with open(d, "rb") as f:
+                raw = f.read()
+            fp.append([os.path.relpath(d, os.path.dirname(root)),
+                       hashlib.sha256(raw).hexdigest()])
+        except Exception:
+            pass
+    return fp
+
 def main():
     node = read(BIN)
     check("binary size 105896032", len(node) == 105896032, str(len(node)))
@@ -1477,8 +1497,8 @@ def main():
     # Prior collection is I/O-bound (~3 min per verifier run: hundreds of
     # records.json reads). An optional fingerprint-validated cache
     # (HL_PRIORS_CACHE) reuses it across runs in one build: the fingerprint
-    # is the sorted (relative path, size) of every candidate file, so any
-    # content change invalidates it. Without the env var the verifier
+    # is the sorted (relative path, sha256) of every candidate file, so
+    # any content change -- even a same-size edit -- invalidates it. Without the env var the verifier
     # always collects fresh; the cache never changes the verdict, only
     # the wall time. The tests set it and additionally assert the priors
     # count, so an empty/corrupt cache cannot pass vacuously.
@@ -1486,13 +1506,7 @@ def main():
     cand = [os.path.normpath(d) for d in cand
             if SLUG not in os.path.normpath(d)
             and os.path.normpath(PACKET) not in os.path.normpath(d)]
-    fp = []
-    for d in cand:
-        try:
-            st = os.stat(d)
-            fp.append([os.path.relpath(d, os.path.dirname(ROOT)), st.st_size])
-        except Exception:
-            pass
+    fp = _priors_fingerprint(ROOT, cand)
     cache_path = os.environ.get("HL_PRIORS_CACHE")
     used_cache = False
     if cache_path:

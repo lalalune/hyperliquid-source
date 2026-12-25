@@ -41,14 +41,15 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (registered bodies) |
 | --- | ---: | ---: | ---: |
-| A registered | 386 | 481,470 | 386 (385 raw-equal), 481,470 B |
-| **Counted** | **386** | **481,470** | **386** |
+| A registered | 387 | 485,852 | 387 (386 raw-equal), 485,852 B |
+| **Counted** | **387** | **485,852** | **387** |
 | open, only bridge callers | 0 | 0 | not counted |
 
-386 functions are registered under bridge without a library tag: 385 are raw-equal and `0x47daad0` is equal only outside its fields
+387 functions are registered under bridge without a library tag: 386 are raw-equal and `0x47daad0` is equal only outside its fields
 ([the closing packet](../RE-011-i3917-bridge-identity-closure/README.md) says why). Rerun of 2026-12-25 after the relocation fields were filled and after the
 owner moves of `bc4b651261`. inventory.py now compares the registered bodies with #115 itself, because
 the committed catalogue can be older. The count in progress.json is that of the binary inventory, 424.
+Rerun on main `5fbdba46ff`: one more row, `0x2922b10`, which has a window now; the other 386 are the same ([offline.log](offline.log)).
 
 The run before, on main `10aff042f7` after a catalogue run (#3929), gave 135 raw-equal and 235 equal only outside relocation fields:
 the previous count was 371. New counted rows: `0x36879a0`. No longer counted: `0x14ceb60`, `0x4de2150`,

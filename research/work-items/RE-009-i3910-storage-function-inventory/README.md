@@ -34,7 +34,7 @@ against the decoded graph and [generated coverage](../../catalogue/byte-coverage
 
 | Set | Functions | Bytes | Compared | Byte-equal after placement |
 | --- | ---: | ---: | ---: | ---: |
-| A registered first-party Storage | 142 | 114,795 | 142 | 142 |
+| A registered first-party Storage | 130 | 111,507 | 130 | 130 |
 | B and C | 0 | 0 | 0 | 0 |
 | Library with only Storage callers | 1 | 1,625 | 1 | Excluded |
 Every counted function has a matching full extent with zero masked bytes.
@@ -87,3 +87,6 @@ P=research/work-items/RE-009-i3910-storage-function-inventory
 (cd "$P" && python3 -B inventory.py && python3 -B verify.py && python3 -B checks.py)
 python3 tools/run_tests.py --only tests/test_storage_function_inventory_3910_115.py
 ```
+
+2026-12-25: the inventory was generated again after 12 more functions moved to `foundation` and `abci`
+(`RE-009-i3910-disputed-owners`). It counts 130 functions, 111,507 B, all raw-equal.

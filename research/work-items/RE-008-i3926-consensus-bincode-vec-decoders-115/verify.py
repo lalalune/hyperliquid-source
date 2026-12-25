@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
 import byte_progress  # noqa: E402
+import packet_files  # noqa: E402
 from elf_index import sections  # noqa: E402
 from replaced_rows import unfilled  # noqa: E402
 

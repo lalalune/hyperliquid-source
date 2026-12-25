@@ -4,13 +4,14 @@ owners.py --derive   recompute the trait-impl rule and the literals, and require
 owners.py --apply    edit dependency, component and label of the listed windows in place, keeping each file format
 owners.py --check    require the registry to carry the corrected owners and labels
 """
-import glob, json, re, struct, sys
+import glob, json, re, runpy, struct, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections
 TRAIT = re.compile(r"<(?:&|mut |\[|\()*(?:core|alloc|std)::[^|]*? as (bytes|serde_core)::[\w:]+")
 SYMBOL = re.compile(r"_ZN\d+_\$LT\$(?:core|alloc|std)\.\.[A-Za-z0-9_\$\.]*?\$u20\$as\$u20\$(bytes|serde_core)\.\.")
 rows = json.loads((HERE / "corrections.json").read_text())
+vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 
 def files():
     return [ROOT / "research/byte-windows.json"] + [Path(p) for p in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json")))]
@@ -44,7 +45,7 @@ def corrected(w, r):
 
 def check():
     # A later placement may supersede a corrected row and keep it as prior_candidate (same id).
-    cur = registered()
+    cur = dict((w["id"], w) for w in vaults_before(registered().values()))
     bad = [r["id"] for r in rows if r["id"] in cur and not corrected(cur[r["id"]], r)
            and not ((cur[r["id"]].get("prior_candidate") or {}).get("id") == r["id"] and corrected(cur[r["id"]]["prior_candidate"], r)
                     and cur[r["id"]].get("dependency") == r["dependency"])]

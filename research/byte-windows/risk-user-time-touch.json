@@ -8,25 +8,18 @@
       "start": 71822320,
       "end": 71822820,
       "label": "Set the time of every user record named by a consumed BTreeSet of 20-byte users: IndexMap entry or_default per user, then the 12-byte time at record +0x68 (0x447ebf0)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "12617d7af91581d885766de53d3a2db96bd4d0aaf506154fac7813c1287b908f",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of user_time_l1::Holder::touch",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 283428,
+        "offset": 631136,
         "length": 500,
-        "body_sha256": "e56baa5482fb303d1b54c23e7c17ea37459076ff333fe18a7c26df8d3dc81219"
+        "body_sha256": "12617d7af91581d885766de53d3a2db96bd4d0aaf506154fac7813c1287b908f"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          134,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-risk-user-time-touch-447ebf0",
         "component": "risk",
@@ -37,21 +30,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "12617d7af91581d885766de53d3a2db96bd4d0aaf506154fac7813c1287b908f",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of user_time_l1::Holder::touch",
-        "evidence": "research/work-items/RE-007-i3916-risk-user-time-touch/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-risk-user-time-touch/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 283428,
           "length": 500,
-          "body_sha256": "03c98886a92be83a0ed5bea521f2e4bea3a4534763347172a3451a71c728dcd3"
+          "body_sha256": "e56baa5482fb303d1b54c23e7c17ea37459076ff333fe18a7c26df8d3dc81219"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-risk-user-time-touch/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            134,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-risk-user-time-touch-447ebf0",
+          "component": "risk",
+          "target": "node115",
+          "start": 71822320,
+          "end": 71822820,
+          "label": "Set the time of every user record named by a consumed BTreeSet of 20-byte users: IndexMap entry or_default per user, then the 12-byte time at record +0x68 (0x447ebf0)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "12617d7af91581d885766de53d3a2db96bd4d0aaf506154fac7813c1287b908f",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of user_time_l1::Holder::touch",
+          "evidence": "research/work-items/RE-007-i3916-risk-user-time-touch/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-risk-user-time-touch/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 500,
+            "body_sha256": "03c98886a92be83a0ed5bea521f2e4bea3a4534763347172a3451a71c728dcd3"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-risk-user-time-touch/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }
