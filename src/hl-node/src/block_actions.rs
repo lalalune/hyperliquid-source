@@ -446,7 +446,10 @@ pub(crate) fn plan(
                 }
             }
             ("evmUserModify", _) => match body.l1_action() {
-                Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
+                Some(L1Action::EvmUserModify { using_big_blocks: Some(big) }) => Step::BigBlocks(big),
+                Some(L1Action::EvmUserModify { using_big_blocks: None }) => {
+                    return Err(refuse("evmUserModify without a value is not implemented"));
+                }
                 _ => return Err(refuse("malformed")),
             },
             ("stakingLinkDisableTradingUser", _) => match body.user_signed().map(|signed| signed.action) {
