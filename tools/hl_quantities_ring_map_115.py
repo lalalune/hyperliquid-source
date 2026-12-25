@@ -327,7 +327,7 @@ def decode(read, va):
     if byte == 0x98:
         return finish("cdqe" if wide else "cwde")
     if byte == 0xA9:
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte == 0xA8:
         value = immediate(1)
@@ -427,6 +427,8 @@ def decode(read, va):
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
@@ -517,6 +519,8 @@ def decode(read, va):
             return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0xBC and rep:
             reg, rm = modrm()
@@ -526,10 +530,10 @@ def decode(read, va):
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x16 and not opsize:
             reg, rm = modrm(True)
-            return finish("movhps", ("x", reg), rm, 8)
+            return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
         if two == 0x12 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("movlps", ("x", reg), rm, 8)
+            return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
         if two == 0x7E and opsize and not wide:
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
@@ -1177,8 +1181,12 @@ class Machine:
             self.put(row.a, row.width, count)
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
+        elif op == "movlhps":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.xmm[row.b[1]] & MASK[8]) << 64
         elif op == "movlps":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.get(row.b, 8)
+        elif op == "movhlps":
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
         elif op == "movdout":
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklqdq":
