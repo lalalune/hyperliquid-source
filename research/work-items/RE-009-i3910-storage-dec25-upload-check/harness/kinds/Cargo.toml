@@ -1,0 +1,11 @@
+[package]
+name = "kinds"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+node_artifacts = { path = "../../../../../research/work-items/RE-009-node115-indexed-artifact-typed/harness/l" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth", "preserve_order"] }
