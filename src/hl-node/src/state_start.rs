@@ -10,8 +10,8 @@
 //!
 //! Of the periodic work at the begin of a block, only that on the agents is done.
 //! So a file written by [`write_state`] is the state of #115 after the same blocks
-//! only in the fields that [`uses`] calls advanced. Two more limits: hl-node keeps
-//! times in milliseconds and refuses finer ones in a block, and it does not record
+//! only in the fields that [`uses`] calls advanced. The named path keeps the
+//! nanoseconds of non-leap block timestamps. It does not record
 //! in which order accounts got their first row, so new rows follow the old ones in
 //! the order of the addresses.
 //!
@@ -101,6 +101,10 @@ pub(crate) struct Started {
     pub evm_users: BTreeSet<Address>,
     /// Time of the block before the last one, in milliseconds.
     pub previous_ms: u64,
+    // INFERRED #115 RE-012-peer-ingress. Sub-millisecond remainders of
+    // the previous and current clocks copied at 0x54838b2..0x54838d3.
+    pub previous_ns: u32,
+    pub current_ns: u32,
 }
 
 type Row = ([u8; 32], (bool, (Vec<Address>, u64)));
@@ -110,16 +114,36 @@ impl Started {
     pub fn encode(started: Option<&Self>) -> Vec<u8> {
         let row = |s: &Self| (s.digest, (s.evm_enabled, (s.evm_users.iter().copied().collect(), s.previous_ms)));
         let mut out = Vec::new();
-        put(&mut out, started.map(row) as Option<Row>);
+        // INFERRED local format only. Keep both original Option tags and
+        // their exact bytes for every ledger with millisecond clocks.
+        match started {
+            Some(s) if (s.previous_ns, s.current_ns) != (0, 0) => {
+                out.push(2);
+                put(&mut out, (row(s), s.previous_ns, s.current_ns));
+            }
+            _ => put(&mut out, started.map(row) as Option<Row>),
+        }
         out
     }
 
     pub fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
-        Ok(take::<Option<Row>>(input)?.map(|(digest, (evm_enabled, (users, previous_ms)))| Self {
+        let (row, previous_ns, current_ns) = if let Some(rest) = input.strip_prefix(&[2]) {
+            *input = rest;
+            let (row, prev, now) = take::<(Row, u32, u32)>(input)?;
+            if prev >= 1_000_000 || now >= 1_000_000 || (prev, now) == (0, 0) {
+                return Err("invalid sub-millisecond checkpoint time".into());
+            }
+            (Some(row), prev, now)
+        } else {
+            (take::<Option<Row>>(input)?, 0, 0)
+        };
+        Ok(row.map(|(digest, (evm_enabled, (users, previous_ms)))| Self {
             digest,
             evm_enabled,
             evm_users: users.into_iter().collect(),
             previous_ms,
+            previous_ns,
+            current_ns,
         }))
     }
 }
@@ -304,7 +328,10 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
     out.spot.user_states = locus.scl.user_states.0.iter().map(|(user, _)| (user.0, BTreeMap::new())).collect();
 
     let evm_enabled = scalar(state, 38) == Scalar::Bool(true);
-    out.started = Some(Started { digest, evm_enabled, evm_users: BTreeSet::new(), previous_ms: 0 });
+    out.started = Some(Started {
+        digest, evm_enabled, evm_users: BTreeSet::new(), previous_ms: 0,
+        previous_ns: 0, current_ns: ctx.time.nanos % 1_000_000,
+    });
     Ok(out)
 }
 
@@ -336,8 +363,16 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
     match height.checked_sub(ctx.height).ok_or("the state is before its start")? {
         0 => {}
         blocks => {
-            ctx.prev_time = if blocks == 1 { ctx.time } else { timestamp(started.previous_ms)? };
+            // INFERRED #115. Block one preserves the original three
+            // words, including any fractional part already in the file.
+            if blocks == 1 {
+                ctx.prev_time = ctx.time;
+            } else {
+                ctx.prev_time = timestamp(started.previous_ms)?;
+                ctx.prev_time.nanos += started.previous_ns;
+            }
             ctx.time = timestamp(out.replay.time_ms)?;
+            ctx.time.nanos += started.current_ns;
         }
     }
     (ctx.height, ctx.round) = (height, round);
@@ -439,6 +474,16 @@ pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> R
         if started.digest != digest {
             return Err(format!("{} started from another state file", data_dir.display()));
         }
+        // INFERRED #115. Old, unadvanced local ledgers did not record a
+        // fractional starting clock. Do not treat that loss as zero when
+        // admitting the first block within the same millisecond.
+        if started.previous_ms == 0 && started.current_ns == 0 {
+            let state = decode_named_checkpoint(&bytes).map_err(|e| e.to_string())?;
+            let ctx = &state.locus.ctx;
+            if ctx.height == engine.latest_height() && ctx.time.nanos % 1_000_000 != 0 {
+                return Err("legacy checkpoint lost clock precision; start this file in a fresh directory".into());
+            }
+        }
         return Ok(engine);
     }
     if !engine.has_no_state() {
@@ -494,5 +539,66 @@ impl NodeEngine {
     /// Whether the state came from a #115 state file.
     pub fn is_from_state_file(&self) -> bool {
         self.started().is_some()
+    }
+}
+
+#[cfg(test)]
+mod clock_tests {
+    use super::*;
+
+    #[test]
+    fn precise_start_refuses_a_legacy_ledger_that_lost_the_initial_fraction() {
+        let bytes = include_bytes!("../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp");
+        let mut state = decode_named_checkpoint(bytes).unwrap();
+        state.locus.ctx.time.nanos = 77_000_005;
+        let bytes = state.encode().unwrap();
+        let mut old = ledgers(&state, blake3_hash(&bytes)).unwrap();
+        old.started.as_mut().unwrap().current_ns = 0;
+        let chain = chain(state.locus.chn.name()).unwrap();
+        let home = std::env::temp_dir().join(format!("legacy-start-clock-{}", std::process::id()));
+        fs::create_dir(&home).unwrap();
+        let file = home.join("input.rmp");
+        let data = home.join("data");
+        fs::write(&file, &bytes).unwrap();
+        let mut engine = NodeEngine::open_or_restore(chain, &data).unwrap();
+        let ctx = &state.locus.ctx;
+        engine.begin_from_state(old, ctx.height, ctx.round).unwrap();
+        fs::write(start_file(&data), &bytes).unwrap();
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let result = open_from_state_file(chain, &data, &file).err();
+        fs::remove_dir_all(home).unwrap();
+        assert!(result.as_deref().is_some_and(|e| e.contains("lost clock precision")), "{result:?}");
+    }
+
+    #[test]
+    fn precise_clocks_keep_the_original_whole_millisecond_format() {
+        let start = Started {
+            digest: [42; 32], evm_enabled: true, evm_users: [[3; 20]].into(),
+            previous_ms: 1_735_689_650_077, previous_ns: 0, current_ns: 0,
+        };
+        let row: Row = (start.digest, (true, (vec![[3; 20]], start.previous_ms)));
+        let mut legacy = Vec::new();
+        put(&mut legacy, Some(row.clone()));
+        assert_eq!(Started::encode(None), [0]);
+        assert_eq!(Started::encode(Some(&start)), legacy);
+        assert_eq!(Started::decode(&mut &legacy[..]).unwrap(), Some(start.clone()));
+        for (previous_ns, current_ns) in [(0, 1), (1, 0), (999_999, 999_998)] {
+            let s = Started { previous_ns, current_ns, ..start.clone() };
+            let mut bytes = Started::encode(Some(&s));
+            assert_eq!(bytes[0], 2);
+            for n in 0..bytes.len() {
+                assert!(Started::decode(&mut &bytes[..n]).is_err());
+            }
+            bytes.extend([1, 0]);
+            let mut input = &bytes[..];
+            assert_eq!(Started::decode(&mut input).unwrap(), Some(s));
+            assert_eq!(input, [1, 0]);
+        }
+        for (prev, now) in [(0u32, 0u32), (1_000_000, 0), (0, 1_000_000)] {
+            let mut bytes = vec![2];
+            put(&mut bytes, (row.clone(), prev, now));
+            assert!(Started::decode(&mut &bytes[..]).is_err());
+        }
     }
 }

@@ -382,8 +382,11 @@ advances eight fields. It supports noop, display name, EVM user settings,
 unnamed agent approval and conversion to a multisig user. Only agent
 maintenance runs among the periodic tasks. Other fields carry over from
 the input, including the paired EVM records. Unsupported actions, due
-scheduled cancellations and block times finer than a millisecond stop
-this mode. Full exchange and EVM replay remain open.
+scheduled cancellations, non-increasing clocks and leap-second block
+timestamps stop this mode. Signed block times retain nanosecond precision
+across batches. The inferred local checkpoint format uses a new tag only
+when either of its last two times needs sub-millisecond precision. Older
+builds cannot read that tag. Full exchange and EVM replay remain open.
 
 The file form of `check-reachability` reports the decoded position and
 reconstructs the root using a paired sidecar or adjacent EVM shard.

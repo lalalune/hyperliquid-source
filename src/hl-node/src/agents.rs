@@ -82,9 +82,11 @@ fn utc(time_ms: u64) -> Option<DateTime<Utc>> {
     DateTime::from_timestamp_millis(time_ms.try_into().ok()?)
 }
 
-fn moment(time_ms: u64) -> Option<Moment> {
+// INFERRED #115 RE-012-peer-ingress. The signed block can fall
+// between two removal deadlines in the same millisecond.
+fn moment(time_ms: u64, sub_ms_ns: u32) -> Option<Moment> {
     let at = utc(time_ms)?;
-    Moment::new(at.num_days_from_ce(), at.num_seconds_from_midnight(), at.nanosecond())
+    Moment::new(at.num_days_from_ce(), at.num_seconds_from_midnight(), at.nanosecond() + sub_ms_ns)
 }
 
 impl Agents {
@@ -130,6 +132,18 @@ impl Agents {
         (agent, has_account): (Address, bool),
         name: Option<&str>,
     ) -> Result<Result<(), u16>, String> {
+        self.approve_at(chain, (time_ms, 0), owner, volume, (agent, has_account), name)
+    }
+
+    pub(crate) fn approve_at(
+        &mut self,
+        chain: ChainName,
+        (time_ms, sub_ms_ns): (u64, u32),
+        owner: Address,
+        volume: u64,
+        (agent, has_account): (Address, bool),
+        name: Option<&str>,
+    ) -> Result<Result<(), u16>, String> {
         let kind = match chain {
             // `0x2c75c6c` reads the chain only for a named agent with a key,
             // and `0x46f3fc0` panics if it is local. Without a name
@@ -143,7 +157,7 @@ impl Agents {
             Some(kind) if is_chain_privileged_address(kind, &owner)? => Allowance::ChainMember,
             _ => Allowance::Volume(volume),
         };
-        let now = moment(time_ms).ok_or("block time out of range")?;
+        let now = moment(time_ms, sub_ms_ns).ok_or("block time out of range")?;
         let request = Approval { owner, key: agent, raw_name: name, has_account, now };
         if kind.is_none() {
             // Keep the dispatcher's order: the name, account, deadline
@@ -165,8 +179,8 @@ impl Agents {
 
     /// Returns the keys that stop to act for an account. Keys that are due are
     /// removed first. When the hour changes, keys that expired get due.
-    pub fn begin_block(&mut self, previous_ms: u64, time_ms: u64) -> Vec<Address> {
-        let (Some(previous), Some(time), Some(now)) = (utc(previous_ms), utc(time_ms), moment(time_ms))
+    pub fn begin_block(&mut self, previous_ms: u64, time_ms: u64, sub_ms_ns: u32) -> Vec<Address> {
+        let (Some(previous), Some(time), Some(now)) = (utc(previous_ms), utc(time_ms), moment(time_ms, sub_ms_ns))
         else {
             unreachable!("block times are checked in `plan`");
         };
@@ -277,8 +291,24 @@ mod tests {
         let mut agents = Agents::decode(&mut &bytes[..]).unwrap();
         assert_eq!(agents.owner(&[89; 20]), Some([88; 20]));
         let later = Agents::SAMPLE_TIME + 6_000;
-        assert_eq!(agents.begin_block(later, later), [[89; 20]]);
+        assert_eq!(agents.begin_block(later, later, 0), [[89; 20]]);
         assert_eq!(agents.owner(&[89; 20]), None);
+        assert_eq!(agents.owner(&[92; 20]), Some([88; 20]));
+    }
+
+    #[test]
+    fn precise_replacement_removes_the_key_at_its_exact_deadline() {
+        let mut agents = Agents::approved(&[(88, 89, None)]);
+        agents.approve_at(
+            ChainName::Testnet, (Agents::SAMPLE_TIME, 999_999),
+            [88; 20], 0, ([92; 20], false), None,
+        ).unwrap().unwrap();
+        let bytes = agents.encode();
+        let mut agents = Agents::decode(&mut &bytes[..]).unwrap();
+        let later = Agents::SAMPLE_TIME + 6_000;
+        assert!(agents.begin_block(later - 1, later, 999_998).is_empty());
+        assert_eq!(agents.owner(&[89; 20]), Some([88; 20]));
+        assert_eq!(agents.begin_block(later, later, 999_999), [[89; 20]]);
         assert_eq!(agents.owner(&[92; 20]), Some([88; 20]));
     }
 

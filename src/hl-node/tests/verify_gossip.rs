@@ -6,6 +6,8 @@ mod named;
 mod node_processes;
 #[path = "verify_gossip/replay.rs"]
 mod replay;
+#[path = "verify_gossip/clock.rs"]
+mod clock;
 
 use global_constants::ChainName;
 use hl_node::{

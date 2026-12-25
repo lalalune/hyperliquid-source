@@ -215,6 +215,9 @@ struct Planned {
 pub(crate) struct Plan {
     chain: ChainName,
     time_ms: u64,
+    // INFERRED #115 RE-012-peer-ingress. The remainder belongs to the
+    // signed clock. Nonce windows and bucket indices still use millis.
+    sub_ms_ns: u32,
     actions: Vec<Planned>,
 }
 
@@ -318,6 +321,7 @@ pub(crate) fn plan(
 ) -> Result<Option<Plan>, String> {
     static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
     let mut bundles = Vec::new();
+    let mut sub_ms_ns = 0;
     let (time_ms, records) = if let Some(rest) = payload.strip_prefix(&MAGIC) {
         let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
         let time_ms = u64::from_le_bytes(*time);
@@ -332,9 +336,12 @@ pub(crate) fn plan(
             if bundles.len() != client_payload.attachments.len() {
                 return Err("an attachment cannot be read".into());
             }
-            if client_payload.timestamp_nanos % 1_000_000 != 0 {
-                return Err("a block time finer than a millisecond".into());
+            // The millisecond projection would alias a leap second
+            // with the next minute. The timer domains cannot represent it.
+            if client_payload.timestamp_nanos >= 1_000_000_000 {
+                return Err("leap-second block time unsupported on a state file".into());
             }
+            sub_ms_ns = client_payload.timestamp_nanos % 1_000_000;
         } else if bundles.is_empty() {
             return Ok(None);
         }
@@ -689,7 +696,7 @@ pub(crate) fn plan(
             step,
         });
     }
-    Ok(Some(Plan { chain, time_ms, actions }))
+    Ok(Some(Plan { chain, time_ms, sub_ms_ns, actions }))
 }
 
 /// The action has one other field, and one encoding for each of its values.
@@ -722,7 +729,10 @@ impl Plan {
     /// Whether a state from a #115 state file has all that these actions need
     /// (`state_start`).
     pub(crate) fn check_started(&self, ledgers: &Ledgers) -> Result<(), String> {
-        if self.time_ms <= ledgers.replay.time_ms {
+        // 0x54838a6 compares the last word when date and seconds agree.
+        // Keep the existing stricter policy of refusing a non-advance.
+        let start = ledgers.started.as_ref().ok_or("missing state-file clock")?;
+        if (self.time_ms, self.sub_ms_ns) <= (ledgers.replay.time_ms, start.current_ns) {
             return Err("the block time is not after that of the state".into());
         }
         for (index, action) in self.actions.iter().enumerate() {
@@ -737,6 +747,9 @@ impl Plan {
             }
         }
         let now = schedule_cancel::moment(self.time_ms).ok_or("block time out of range")?;
+        let (days, secs, ns) = now.fields();
+        let now = exchange::action_dispatch::schedule_cancel::Moment::new(days, secs, ns + self.sub_ms_ns)
+            .ok_or("block time out of range")?;
         let due = |deadline| deadline <= now;
         if ledgers.scheduled_cancels.entries.values().any(|entry| entry.deadline.is_some_and(due)) {
             return Err("a scheduled cancel is due, and hl-node does not use the orders of the state file".into());
@@ -762,8 +775,11 @@ impl Plan {
         ledgers.replay.time_ms = previous_ms.max(self.time_ms);
         if let Some(started) = &mut ledgers.started {
             started.previous_ms = previous_ms;
+            started.previous_ns = started.current_ns;
+            started.current_ns = self.sub_ms_ns;
         }
-        let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
+        let mut clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
+        clock.nanos += self.sub_ms_ns;
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let new_bucket = begin_block(ledgers, previous_ms, self.time_ms, (now, clock), |l1| l1.begin_block(round, self.chain, clock));
         // Without a period, each block begins one for trades.
@@ -1141,7 +1157,7 @@ fn begin_block(
     if let Some(epoch) = publish(&mut ledgers.l1_validators) {
         let _ = ledgers.bridge.open_signature_round(epoch);
     }
-    for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms) {
+    for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms, clock.nanos % 1_000_000) {
         // The nonces stay if the key has used an account of its own.
         if !ledgers.replay.usage.contains_key(&agent) {
             ledgers.replay.rings.remove(&agent);
@@ -1695,7 +1711,7 @@ impl Planned {
                 let volume = state.sub_accounts.lend(&[signer]).scaled_volume(signer, &state.venue.open_orders.volumes);
                 state
                     .agents
-                    .approve(state.chain, state.time_ms, signer, volume, (agent, has_account), name.as_deref())?
+                    .approve_at(state.chain, (state.time_ms, clock.nanos % 1_000_000), signer, volume, (agent, has_account), name.as_deref())?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
@@ -2021,7 +2037,7 @@ mod tests {
             step,
         };
         let actions = rows.into_iter().enumerate().map(plan).collect();
-        Plan { chain: ChainName::Testnet, time_ms, actions }.run(ledgers, 1).unwrap()
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions }.run(ledgers, 1).unwrap()
     }
 
     const APPLIED: ActionResult = ActionResult::Applied;
@@ -2064,7 +2080,7 @@ mod tests {
             step,
         };
         let actions = rows.into_iter().map(plan).collect();
-        Plan { chain: ChainName::Testnet, time_ms, actions }.run(ledgers, 1)
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions }.run(ledgers, 1)
     }
 
     fn approve(agent: Address, name: Option<&str>) -> Step {
@@ -2110,7 +2126,7 @@ mod tests {
             named: None,
             step: Step::Noop,
         };
-        let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
+        let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
         assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
         assert_eq!(ledgers.replay.usage.keys().copied().collect::<Vec<_>>(), [OWNER]);
     }
@@ -2137,7 +2153,7 @@ mod tests {
             };
             let step = Step::Modify(modify::Request::new(&vec![row; rows], false, is_batch).unwrap());
             let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, step };
-            let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
+            let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
             assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
             // An expired action is charged five times its weight.
             assert_eq!(ledgers.replay.usage[&OWNER].weight, 5 * weight);
@@ -2569,7 +2585,7 @@ mod tests {
             named,
             step,
         };
-        Plan { chain: ChainName::Testnet, time_ms, actions: rows.into_iter().map(plan).collect() }.run(ledgers, 1)
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions: rows.into_iter().map(plan).collect() }.run(ledgers, 1)
     }
 
     #[test]
