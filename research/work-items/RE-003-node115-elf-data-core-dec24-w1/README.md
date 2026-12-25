@@ -11,12 +11,12 @@
 
 ## Result
 
-7,283 records in 7,193 windows, 445,166 bytes; 214,315 bytes belong to first-party functions.
+7,282 records in 7,192 windows, 445,034 bytes; 214,315 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
 | Exception tables (`.gcc_except_table`) | 3,510 | 230,753 | as compiled |
-| Jump tables (`.rodata`) | 480 | 150,172 | case offsets compiled, **cells placed** |
+| Jump tables (`.rodata`) | 479 | 150,040 | case offsets compiled, **cells placed** |
 | Entries of mergeable sections (`.rodata`) | 299 | 4,490 | as compiled |
 | Complete data sections (`.rodata`, `.data.rel.ro`) | 2,994 | 59,751 | as compiled; 5,880 B are pointer slots recorded as relocations |
 
@@ -83,13 +83,13 @@
 | `RE-010-i3919-exchange-state-readers/harness` | 16@no-default,rmp,json,book,exchange,fam_a_decode/sizes,second,walk-hi | 150 | 52,097 | 165 | 10,675 |
 | `RE-008-alt-state-type-decoders/harness/state` | -@json,vote-rows | 70 | 10,506 | 54 | 2,900 |
 | `RE-008-alt-state-type-decoders/harness/state` | -@full | 70 | 52,553 | 13 | 2,160 |
-| `RE-008-alt-state-type-decoders/harness/state` | -@json,io-drop-value | 70 | 8,246 | 18 | 1,172 |
+| `RE-008-alt-state-type-decoders/harness/state` | -@json,io-drop-value | 70 | 8,246 | 17 | 1,040 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 150,172 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 150,040 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
