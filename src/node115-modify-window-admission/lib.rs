@@ -3,6 +3,7 @@
 
 pub mod admission;
 pub mod amount;
+pub mod spot;
 pub mod transfer;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
