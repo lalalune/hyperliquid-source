@@ -292,7 +292,15 @@ def parse_eh_frame(data):
                     if ch == "P":
                         enc = data[qi]
                         qi += 1
-                        qi += ENC_SIZE[enc & 0x0F]
+                        fmt = enc & 0x0F
+                        if fmt == 0x01:
+                            _, qi = uleb(data, qi)
+                        elif fmt == 0x09:
+                            _, qi = sleb(data, qi)
+                        elif fmt in ENC_SIZE:
+                            qi += ENC_SIZE[fmt]
+                        else:
+                            raise ValueError(f"unsupported DW_EH_PE personality encoding: {enc:#x}")
                     elif ch == "L":
                         qi += 1
                     elif ch == "R":
