@@ -1,5 +1,8 @@
 # RE-004: caller- and data-backed function inventory of fees in node #115
 
+Superseded as the source of the fees total by [RE-004-node115-fees-binary-inventory](../RE-004-node115-fees-binary-inventory/README.md), which
+decides the list from the binary. The table below is the older, registry-derived count.
+
 - Component: `fees` (issue #3913). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
