@@ -414,17 +414,15 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
-        if two in (0xA3, 0xAB, 0xB3, 0xBB):
+        if two in (0xA3, 0xB3):
             reg, rm = modrm()
-            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr",
-                           0xBB: "btc"}[two], rm, ("r", reg), width)
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 not in (4, 5, 6, 7):
+            if reg & 7 != 4:
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
-                          rm, ("i", value), width)
+            return finish("bt", rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -473,8 +471,17 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x38 and repne and not rep and window[pos] in (0xF0, 0xF1):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm()
+            if three == 0xF0 and opsize:
+                raise EvidenceError("crc32 byte form with 66 at %#x" % va)
+            if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("crc32", ("r", reg), rm, 8 if wide else 4, cc=1 if three == 0xF0 else width)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
+                  (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
@@ -498,31 +505,9 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two == 0x51:
+        if two == 0x2E and opsize:
             reg, rm = modrm(True)
-            if repne:
-                return finish("sqrtsd", ("x", reg), rm, 8)
-            if rep:
-                return finish("sqrtss", ("x", reg), rm, 4)
-            if opsize:
-                return finish("sqrtpd", ("x", reg), rm, 16)
-            return finish("sqrtps", ("x", reg), rm, 16)
-        if two == 0x5A:
-            reg, rm = modrm(True)
-            if rep:
-                return finish("cvtss2sd", ("x", reg), rm, 4)
-            if repne:
-                return finish("cvtsd2ss", ("x", reg), rm, 8)
-            if opsize:
-                return finish("cvtpd2ps", ("x", reg), rm, 16)
-            return finish("cvtps2pd", ("x", reg), rm, 8)
-        if two in (0x2E, 0x2F) and not rep and not repne:
-            reg, rm = modrm(True)
-            if opsize:
-                return finish("ucomisd" if two == 0x2E else "comisd",
-                              ("x", reg), rm, 8)
-            return finish("ucomiss" if two == 0x2E else "comiss",
-                          ("x", reg), rm, 4)
+            return finish("ucomisd", ("x", reg), rm, 8)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -853,33 +838,27 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op in ("bt", "btsr", "btr", "btc"):
-            # Bit-test family: a register destination or an immediate
-            # index masks the index to the operand width, but a memory
-            # destination with a register index treats it as a signed
-            # bit offset from the base address (not masked), touching
-            # the single byte that holds the bit.
-            if row.a[0] == "m" and row.b[0] != "i":
-                index = self.get(row.b, width)
-                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-                byte = self.memory.read(addr, 1)
-                self.cf = bool(byte >> (signed & 7) & 1)
-                if op != "bt":
-                    bit = 1 << (signed & 7)
-                    byte = (byte | bit if op == "btsr" else
-                            byte & ~bit if op == "btr" else byte ^ bit)
-                    self.memory.write(addr, 1, byte)
-            else:
-                index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-                bit = index & (8 * width - 1)
-                value = self.get(row.a, width)
-                self.cf = bool(value >> bit & 1)
-                if op != "bt":
-                    value = (value | 1 << bit if op == "btsr" else
-                             value & ~(1 << bit) if op == "btr" else
-                             value ^ 1 << bit)
-                    self.put(row.a, width, value)
+        elif op in ("bt", "btr") and row.a[0] == "m" and row.b[0] == "r":
+            # A register index into memory is a signed bit offset from the base
+            # address; it is not masked to the operand width.
+            index = self.get(row.b, width)
+            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
+            self.cf = bool(byte & mask)
+            if op == "btr":
+                self.memory.write(addr, 1, byte & ~mask)
+        elif op == "btr":
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value & ~(1 << bit))
+        elif op == "bt":
+            # BT copies the selected bit to CF without modifying the
+            # destination; the index is an immediate (0f ba /4) or a
+            # register (0f a3).
+            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -898,15 +877,6 @@ class Machine:
             target = self.pop()
             self.regs[RSP] += row.target
             return target
-        elif op in ("paddw", "psubw", "psubd"):
-            size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
-            left, right = self.xmm[row.a[1]], self.vector(row.b)
-            if op == "paddw":
-                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
-                                         for shift in range(0, 128, 8 * size))
-            else:
-                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
-                                         for shift in range(0, 128, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "movsx":
@@ -1161,6 +1131,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "crc32":
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for index in range(row.cc):
+                crc ^= source >> (8 * index) & 0xFF
+                for _ in range(8):
+                    crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, width, crc)
         else:
             self.step_vector(row, op)
         return row.next
@@ -1242,79 +1220,8 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
-        elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
-            # Square roots: scalar forms change only the low lane and
-            # preserve the rest of the destination; packed forms work
-            # lane by lane. A negative operand gives the indefinite
-            # QNaN and a signalling NaN is quieted, per Intel SDM.
-            def sqrt_lane(bits, size):
-                if size == 8:
-                    value = to_float(bits)
-                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
-                        return bits | (1 << 51)
-                    if value < 0:
-                        return 0xFFF8000000000000
-                    return to_bits(math.sqrt(value))
-                value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
-                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
-                    return bits | (1 << 22)
-                if value < 0:
-                    return 0xFFC00000
-                return struct.unpack("<I", struct.pack("<f", math.sqrt(value)))[0]
-            if op == "sqrtsd":
-                self.set_low(row.a[1], sqrt_lane(self.low(row.b), 8))
-            elif op == "sqrtss":
-                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
-                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | sqrt_lane(src, 4)
-            elif op == "sqrtpd":
-                src = self.vector(row.b)
-                self.xmm[row.a[1]] = sqrt_lane(src & MASK[8], 8) | sqrt_lane(src >> 64, 8) << 64
-            else:
-                src = self.vector(row.b)
-                self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
-        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
-            # Precision conversions: scalar forms change only the low
-            # lane and preserve the rest of the destination; cvtpd2ps
-            # zeroes bits 127:64. NaN payloads are carried across and
-            # signalling NaNs quieted, per Intel SDM.
-            def widen(bits):
-                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
-                    return ((bits >> 31) << 63) | (0x7FF << 52) | ((bits & ((1 << 23) - 1)) << 29) | (1 << 51)
-                return to_bits(struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0])
-            def narrow(bits):
-                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
-                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
-                try:
-                    return struct.unpack("<I", struct.pack("<f", to_float(bits)))[0]
-                except OverflowError:
-                    return 0xFF800000 if bits >> 63 else 0x7F800000
-            if op == "cvtss2sd":
-                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
-                self.set_low(row.a[1], widen(src))
-            elif op == "cvtsd2ss":
-                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | narrow(self.low(row.b))
-            elif op == "cvtpd2ps":
-                src = self.vector(row.b)
-                self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
-            else:
-                src = self.low(row.b)
-                self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
-        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
-            # Scalar compares set EFLAGS like an unsigned compare
-            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
-            # less CF=1, equal ZF=1; OF and SF are cleared. The
-            # single forms read only the low 32 bits of each side.
-            if op.endswith("ss"):
-                def f32(bits):
-                    return struct.unpack("<f", struct.pack(
-                        "<I", bits & MASK[4]))[0]
-                left = f32(self.xmm[row.a[1]])
-                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
-                            else self.memory.read(
-                                self.address(row.b), 4))
-            else:
-                left = to_float(self.low(row.a))
-                right = to_float(self.low(row.b))
+        elif op == "ucomisd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
             self.of = self.sf = False
             self.pf = unordered
