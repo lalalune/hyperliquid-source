@@ -234,6 +234,40 @@ class Emu:
         self.zf = a == b
         self.pf = bin((a - b) & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
+    def alu(self, op, a, b, size):
+        # CF/ZF only (the flags this interpreter models).  ADC/SBB
+        # consume the incoming CF; logic ops clear it.
+        mask = (1 << (8 * size)) - 1
+        a &= mask
+        b &= mask
+        if op == 'add':
+            total = a + b
+            self.cf = total > mask
+        elif op == 'adc':
+            total = a + b + (1 if self.cf else 0)
+            self.cf = total > mask
+        elif op in ('sub', 'cmp'):
+            total = a - b
+            self.cf = a < b
+        elif op == 'sbb':
+            borrow = b + (1 if self.cf else 0)
+            total = a - borrow
+            self.cf = a < borrow
+        elif op == 'or':
+            total = a | b
+            self.cf = False
+        elif op == 'and':
+            total = a & b
+            self.cf = False
+        elif op == 'xor':
+            total = a ^ b
+            self.cf = False
+        else:
+            raise EmuError('alu %s' % op)
+        total &= mask
+        self.zf = total == 0
+        return total
+
     def call(self, target, ret):
         kind = ('now' if target == NOW_FN else 'record' if target == RECORD_FN else
                 'flag' if target == FLAG_SLOT else 'handler' if target in HANDLERS else None)
@@ -291,18 +325,13 @@ class Emu:
             imm = self.s32(p) if n == 4 else self.s8(p)
             p += n
             sub = reg & 7
+            ops = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')
             a = self.get(op, W)
-            if sub == 0:
-                self.addflags(a, imm, W)
-                self.put(op, a + imm, W)
-            elif sub == 5:
-                self.cmpflags(a, imm, W)
-                self.put(op, a - imm, W)
-            elif sub == 7:
-                self.cmpflags(a, imm, W)
-            else:
-                raise EmuError('group1 /%d' % sub)
-        elif b in (0x89, 0x8b, 0x8d, 0x01, 0x63, 0x84):
+            res = self.alu(ops[sub], a, imm, W)
+            if sub != 7:
+                self.put(op, res, W)
+        elif b in (0x89, 0x8b, 0x8d, 0x63, 0x84, 0x85, 0x01, 0x03, 0x09, 0x0b,
+                   0x11, 0x13, 0x19, 0x1b, 0x21, 0x23, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b):
             p, reg, op = self.modrm(p, rex)
             if b == 0x89:
                 self.put(op, self.get(('r', reg), W), W)
@@ -312,10 +341,22 @@ class Emu:
                 if op[0] != 'm':
                     raise EmuError('lea register operand')
                 self.put(('r', reg), op[1], W)
-            elif b == 0x01:
-                a = self.get(op, W)
-                self.addflags(a, self.get(('r', reg), W), W)
-                self.put(op, a + self.get(('r', reg), W), W)
+            elif b == 0x85:
+                self.alu('and', self.get(op, W), self.get(('r', reg), W), W)
+            elif b not in (0x84, 0x63):
+                names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or',
+                         0x11: 'adc', 0x13: 'adc', 0x19: 'sbb', 0x1b: 'sbb',
+                         0x21: 'and', 0x23: 'and', 0x29: 'sub', 0x2b: 'sub',
+                         0x31: 'xor', 0x33: 'xor', 0x39: 'cmp', 0x3b: 'cmp'}
+                name = names[b]
+                if b & 2:   # reg destination: op reg, r/m
+                    res = self.alu(name, self.get(('r', reg), W), self.get(op, W), W)
+                    if name != 'cmp':
+                        self.put(('r', reg), res, W)
+                else:       # r/m destination: op r/m, reg
+                    res = self.alu(name, self.get(op, W), self.get(('r', reg), W), W)
+                    if name != 'cmp':
+                        self.put(op, res, W)
             elif b == 0x63:
                 v = self.get(op, 4)
                 if rex & 8:
@@ -330,13 +371,14 @@ class Emu:
                 self.zf = (self.get(op, 1) & self.get(('r', reg), 1)) == 0
                 self.cf = False
                 self.pf = bin(self.get(op, 1) & self.get(('r', reg), 1)).count("1") % 2 == 0
-        elif b == 0x3d or b == 0x2d:
+        elif b in (0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
             imm = self.s32(p)
             p += 4
-            a = self.get(('r', 0), W)
-            self.cmpflags(a, imm, W)
-            if b == 0x2d:
-                self.put(('r', 0), a - imm, W)
+            names = {0x05: 'add', 0x0d: 'or', 0x15: 'adc', 0x1d: 'sbb',
+                     0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
+            res = self.alu(names[b], self.get(('r', 0), W), imm, W)
+            if b != 0x3d:
+                self.put(('r', 0), res, W)
         elif b == 0x3c:
             self.cmpflags(r[0], self.u8(p), 1)
             p += 1
