@@ -280,7 +280,7 @@ class Machine(cpu.Machine):
         self.roles = roles_for(image, start)
         self.layout = LAYOUT.get(start)
 
-    # -- scalar double instructions: movsd, cvtsi2sd, unpcklps, subpd, unpckhpd, addsd, divsd, ucomisd
+    # -- scalar double instructions: movsd, cvtsi2sd, unpcklps, subpd, unpckhpd, addsd, mulsd/mulpd, divsd, ucomisd
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data = insn.key, self.image.data
@@ -334,18 +334,18 @@ class Machine(cpu.Machine):
             old = self.xmm[reg] or bytes(16)
             self.xmm[reg] = struct.pack("<d", float(v)) + old[8:]
             return True
-        if two in (0x14, 0x15, 0x5C, 0x58, 0x5E, 0x2E):
+        if two in (0x14, 0x15, 0x5C, 0x58, 0x59, 0x5E, 0x2E):
             # The prefix selects the instruction: 0F 14/15 are unpckl/hps
-            # bare and unpckl/hpd with 66; F2 0F 58/5C/5E are the scalar
-            # addsd/subsd/divsd (low lane only) and 66 forms are the packed
-            # addpd/subpd/divpd; ucomisd is 66 0F 2E only.  Other prefixes
-            # (addps/subps/divps/ucomiss/addss/...) are not modelled here,
+            # bare and unpckl/hpd with 66; F2 0F 58/59/5C/5E are the scalar
+            # addsd/subsd/mulsd/divsd (low lane only) and 66 forms are the packed
+            # addpd/subpd/mulpd/divpd; ucomisd is 66 0F 2E only.  Other prefixes
+            # (addps/subps/mulps/divps/ucomiss/addss/mulss/...) are not modelled here,
             # so refuse them instead of executing the wrong instruction.
             if scalar and packed66:
                 return False
             if two in (0x14, 0x15) and insn.rep:
                 return False
-            if two in (0x58, 0x5C, 0x5E) and not (scalar or packed66):
+            if two in (0x58, 0x59, 0x5C, 0x5E) and not (scalar or packed66):
                 return False
             if two == 0x2E and not packed66:
                 return False
@@ -382,6 +382,10 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = struct.pack("<dd", d0 + s0, d1 + s1)
             elif two == 0x58:                         # addsd
                 self.xmm[reg] = struct.pack("<d", d0 + s0) + dst[8:]
+            elif two == 0x59 and packed66:            # mulpd (66): both lanes
+                self.xmm[reg] = struct.pack("<dd", d0 * s0, d1 * s1)
+            elif two == 0x59:                         # mulsd: low lane, high preserved
+                self.xmm[reg] = struct.pack("<d", d0 * s0) + dst[8:]
             elif two == 0x5E and packed66:            # divpd (66): both lanes
                 self.xmm[reg] = struct.pack("<dd", _ieee_div(d0, s0), _ieee_div(d1, s1))
             elif two == 0x5E:                         # divsd
