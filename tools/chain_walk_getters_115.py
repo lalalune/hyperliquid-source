@@ -62,13 +62,17 @@ MAX_NODES = 5
 
 def _exact_qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # Static refusal: formatting the rejected value with %r
+        # invoked its __repr__, so a raising repr replaced this
+        # ValueError (and a lone-surrogate spelling made the
+        # refusal text itself unencodable as UTF-8).
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
 def _is_null_ptr(value):
     if isinstance(value, bool):
-        raise ValueError("node is not a pointer value: %r" % (value,))
+        raise ValueError("node is not a pointer value")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -143,14 +147,12 @@ def run_getter(outer, slot_offset, out):
             # e.g. None) pass.
             if isinstance(result, (bool, float, complex, Decimal,
                                    Fraction)):
-                raise ValueError("handler result is not a qword: %r"
-                                 % (result,))
+                raise ValueError("handler result is not a qword")
             if isinstance(result, int) and type(result) is not int:
                 # An int subclass is not the exact qword either:
                 # it would be stored unmasked as an opaque token
                 # instead of the qword it spells.
-                raise ValueError("handler result is not a qword: %r"
-                                 % (result,))
+                raise ValueError("handler result is not a qword")
             # The handler may have resized ``out`` while it ran;
             # refuse a store target that is no longer the
             # one-element list instead of crashing raw with
