@@ -250221,22 +250221,50 @@
       "end": 95209976,
       "target_body_sha256": "43f4dd9f16e11a92f4b55fe9b85ec16fb7149e12543cfd3e3ffa036ed24c52dd",
       "source": {
-        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 2483,
-        "body_sha256": "e74b24535b982393cbe10a0cdce1e3168d9e3d44804f5b57470ea5ba99ea6da6"
+        "offset": 861155,
+        "length": 312,
+        "body_sha256": "c5378988275897438f72b2029952397ee6c24d5133040494d348dee94768ec13"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (Wave-20 fp-l1)",
-      "evidence": "research/work-items/RE-004-node115-wave20-fp-l1-census/README.md",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/windows.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "relocations",
-          13
+          "records",
+          370,
+          "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-w20-fp-l1-assets-5acc8c0",
+        "label": "alloc::vec::Vec::from_iter sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/asset)",
+        "component": "assets",
+        "target": "node115",
+        "start": 95209664,
+        "end": 95209976,
+        "target_body_sha256": "43f4dd9f16e11a92f4b55fe9b85ec16fb7149e12543cfd3e3ffa036ed24c52dd",
+        "source": {
+          "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 2483,
+          "body_sha256": "e74b24535b982393cbe10a0cdce1e3168d9e3d44804f5b57470ea5ba99ea6da6"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (Wave-20 fp-l1)",
+        "evidence": "research/work-items/RE-004-node115-wave20-fp-l1-census/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/windows.json",
+          "pointer": [
+            "relocations",
+            13
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-w20-unattributed-a-151aa10",

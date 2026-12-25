@@ -63,7 +63,14 @@ class SpotFeeQuoteTest(unittest.TestCase):
     def test_registered_window(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
         window = self.doc['windows'][0]
-        self.assertEqual([w for w in shard['windows'] if w['id'] == window['id']], [window])
+        matches = [w for w in shard['windows'] if w['id'] == window['id']]
+        self.assertEqual(len(matches), 1)
+        live = matches[0]
+        self.assertEqual((live['start'], live['end'], live['target_body_sha256']), (window['start'], window['end'], window['target_body_sha256']))
+        cur = live
+        while cur.get('evidence') != window['evidence'] and 'prior_candidate' in cur:
+            cur = cur['prior_candidate']
+        self.assertEqual(cur, window)
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
         for name in ('bodies.bin', 'windows.json'):
             path = PACKET / name

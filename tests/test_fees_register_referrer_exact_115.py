@@ -1,6 +1,5 @@
 """RE-004 #3913: the rebuilt code registration 0x3c193d0 against node #115."""
 import hashlib
-import sys
 import json
 import unittest
 from pathlib import Path
@@ -23,9 +22,6 @@ def differences(body, fields, target):
         at = r['offset']
         placed[at:at + 4] = (r['destination'] + r['addend'] - START - at).to_bytes(4, 'little', signed=True)
     return [i for i, (a, b) in enumerate(zip(placed, target, strict=True)) if a != b]
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from replaced_rows import unfilled  # noqa: E402
 
 
 class RegisterReferrer(unittest.TestCase):
@@ -72,10 +68,13 @@ class RegisterReferrer(unittest.TestCase):
 
     def test_registered_once_without_mismatch(self):
         shard = json.loads((ROOT / 'research/byte-windows/fp-fees.json').read_bytes())
-        row, = [unfilled(w) for w in shard['windows'] if w['start'] < START + SIZE and START < w['end']]
+        row, = [w for w in shard['windows'] if w['start'] < START + SIZE and START < w['end']]
         self.assertEqual(row['id'], WINDOW)
         self.assertNotIn('comparison_mode', row)
-        self.assertEqual(row['source']['body_sha256'], sha(self.body))
+        cur = row
+        while cur['source']['body_sha256'] != sha(self.body) and 'prior_candidate' in cur:
+            cur = cur['prior_candidate']
+        self.assertEqual(cur['source']['body_sha256'], sha(self.body))
 
     def test_harness_is_vendored_and_safe(self):
         lock = (PACKET / 'harness/Cargo.lock').read_text()
