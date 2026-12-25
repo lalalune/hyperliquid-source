@@ -179,27 +179,50 @@ def decode(code, va):
             raise ValueError('legacy high byte register is outside the subset')
 
     if 0x50 <= op <= 0x57:
-        return done('push', 8, ('r', (op - 0x50) | (b << 3)))
+        # 66 50 is PUSH r16: a 2-byte slot, not 8.
+        return done('push', 2 if pfx66 else 8, ('r', (op - 0x50) | (b << 3)))
     if 0x58 <= op <= 0x5f:
-        return done('pop', 8, ('r', (op - 0x58) | (b << 3)))
-    if op in (0x01, 0x03, 0x29, 0x31, 0x39, 0x85, 0x89, 0x8b, 0x20, 0x88, 0x63, 0x8d):
+        return done('pop', 2 if pfx66 else 8, ('r', (op - 0x58) | (b << 3)))
+    if op in (0x68, 0x6a):
+        # PUSH imm32 (sign-extended to 64) / imm8 (sign-extended);
+        # with 66 both push a 16-bit slot.
+        if op == 0x68:
+            v = sx(imm(2 if pfx66 else 4), 16 if pfx66 else 32)
+        else:
+            v = sx(imm(1), 8)
+        return done('push', 2 if pfx66 else 8, ('i', v & M64))
+    if 0x90 <= op <= 0x97:
+        if op == 0x90 and not b:
+            return done('nop')
+        # XCHG accumulator, r16/r32/r64 (49 90 is XCHG RAX, R8).
+        return done('xchg', osz, ('r', 0), ('r', (op - 0x90) | (b << 3)))
+    if op == 0x98:
+        return done('cbw', osz)
+    if op == 0x99:
+        return done('cwd', osz)
+    if (op < 0x40 and (op & 7) < 4) or op in (0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x63, 0x8d):
         rm, reg = modrm()
-        names = {0x01: 'add', 0x03: 'add', 0x29: 'sub', 0x31: 'xor', 0x39: 'cmp',
-                 0x85: 'test', 0x89: 'mov', 0x8b: 'mov', 0x20: 'and', 0x88: 'mov',
-                 0x63: 'movslq', 0x8d: 'lea'}
-        size = 1 if op in (0x20, 0x88) else osz
+        if op < 0x40:
+            name = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')[op >> 3]
+        else:
+            name = {0x84: 'test', 0x85: 'test', 0x86: 'xchg', 0x87: 'xchg',
+                    0x88: 'mov', 0x89: 'mov', 0x8a: 'mov', 0x8b: 'mov',
+                    0x63: 'movslq', 0x8d: 'lea'}[op]
+        size = 1 if (op < 0x40 and not op & 1) or op in (0x84, 0x86, 0x88, 0x8a) else osz
         if size == 1:
             byte_check(rm)
             byte_check(('r', reg))
-        if op in (0x03, 0x8b, 0x63, 0x8d):
+        if op == 0x8d and rm[0] == 'r':
+            raise ValueError('lea register operand is outside the subset')
+        if op in (0x63, 0x8d) or op & 2:
             dst, src = ('r', reg), rm
         else:
             dst, src = rm, ('r', reg)
         if op == 0x63:
             size = 8
-        if op == 0x8d:
-            size = 8
-        return done(names[op], size, dst, src, lock)
+        # LEA keeps the operand size: 8d c3 zeroes the upper half
+        # of RAX and 66 8d c3 writes only AX.
+        return done(name, size, dst, src, lock)
     if op in (0xc6, 0xc7):
         rm, reg = modrm()
         require(reg & 7 == 0, 'C6/C7 extension')
@@ -208,15 +231,31 @@ def decode(code, va):
         if size == 8:
             v = sx(v, 32) & M64
         return done('mov', size, rm, ('i', v))
-    if op == 0xf6:
+    if op in (0xf6, 0xf7):
+        # Group 3: /0 test imm, /2 not, /3 neg, /4 mul, /5 imul,
+        # /6 div, /7 idiv (f6 fb idiv bl and f7 fb idiv ebx were
+        # refused before).
         rm, reg = modrm()
-        require(reg & 7 == 0, 'F6 extension')
-        return done('test', 1, rm, ('i', imm(1)))
-    if op == 0x83:
+        size = 1 if op == 0xf6 else osz
+        if size == 1:
+            byte_check(rm)
+        sub = reg & 7
+        if sub == 0:
+            return done('test', size, rm, ('i', imm(1 if size == 1 else (2 if size == 2 else 4))))
+        if sub == 1:
+            raise ValueError('F6/F7 /1 is outside the subset')
+        return done(('test', '', 'not', 'neg', 'mul', 'imul', 'div', 'idiv')[sub], size, rm)
+    if op in (0x80, 0x81, 0x83):
         rm, reg = modrm()
-        v = sx(imm(1), 8) & ((1 << (8 * osz)) - 1)
-        name = {0: 'add', 7: 'cmp'}[reg & 7]
-        return done(name, osz, rm, ('i', v), lock)
+        size = 1 if op == 0x80 else osz
+        if size == 1:
+            byte_check(rm)
+        n = 1 if op in (0x80, 0x83) else (2 if size == 2 else 4)
+        v = imm(n)
+        if op == 0x83:
+            v = sx(v, 8)
+        name = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')[reg & 7]
+        return done(name, size, rm, ('i', v & ((1 << (8 * size)) - 1)), lock)
     if op == 0x3d:
         # CMP AX, imm16 with 66; CMP EAX/RAX, imm32 otherwise
         # (the imm32 is sign-extended for RAX).
@@ -228,6 +267,11 @@ def decode(code, va):
         # TEST AX, imm16 with 66; TEST EAX/RAX, imm32 otherwise.
         v = imm(2 if osz == 2 else 4)
         return done('test', osz, ('r', 0), ('i', sx(v, 8 * (2 if osz == 2 else 4)) & ((1 << (8 * osz)) - 1)))
+    if 0xb0 <= op <= 0xb7:
+        # MOV r8, imm8 (b3 7f is mov bl, 0x7f; b4..b7 without a
+        # REX spell AH/CH/DH/BH and are refused by byte_check).
+        byte_check(('r', (op - 0xb0) | (b << 3)))
+        return done('mov', 1, ('r', (op - 0xb0) | (b << 3)), ('i', imm(1)))
     if 0xb8 <= op <= 0xbf:
         # MOV r16, imm16 with 66; MOV r32, imm32 plain;
         # MOV r64, imm64 with REX.W. Reading an imm32 for every
@@ -240,19 +284,43 @@ def decode(code, va):
     if op == 0xeb:
         d = sx(imm(1), 8)
         return done('jmp', 8, ('i', (va + p + d) & M64))
-    if op in (0x72, 0x74, 0x75):
+    if op == 0xe9:
+        d = sx(imm(4), 32)
+        return done('jmp', 8, ('i', (va + p + d) & M64))
+    if 0x72 <= op <= 0x77:
         d = sx(imm(1), 8)
-        return done({0x72: 'jb', 0x74: 'je', 0x75: 'jne'}[op], 8, ('i', (va + p + d) & M64))
+        return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op - 0x72], 8, ('i', (va + p + d) & M64))
+    if op in (0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3):
+        # Group 2 shifts/rotates: rol/ror/rcl/rcr/shl/shr/sal/sar
+        # by imm8, by 1, or by CL, byte and wider forms.
+        rm, reg = modrm()
+        size = 1 if op in (0xc0, 0xd0, 0xd2) else osz
+        if size == 1:
+            byte_check(rm)
+        count = ('i', imm(1)) if op in (0xc0, 0xc1) else (('i', 1) if op in (0xd0, 0xd1) else ('r', 1))
+        name = ('rol', 'ror', 'rcl', 'rcr', 'shl', 'shr', 'shl', 'sar')[reg & 7]
+        return done('shift', size, rm, count, name)
+    if op == 0xc2:
+        return done('ret', 8, ('i', imm(2)))
     if op == 0xc3:
         return done('ret')
+    if op == 0x8f:
+        rm, reg = modrm()
+        require(reg & 7 == 0, '8F extension')
+        return done('popm', 2 if pfx66 else 8, rm)
     if op == 0xcc:
         return done('int3')
     if op == 0xff:
         rm, reg = modrm()
-        if reg & 7 == 2:
+        sub = reg & 7
+        if sub in (0, 1):
+            return done('inc' if sub == 0 else 'dec', osz, rm)
+        if sub == 2:
             return done('callm', 8, rm)
-        if reg & 7 == 4:
+        if sub == 4:
             return done('jmpm', 8, rm)
+        if sub == 6:
+            return done('push', 2 if pfx66 else 8, rm)
         raise ValueError('FF extension')
     if op == 0x0f:
         op2 = code[p]
@@ -262,14 +330,19 @@ def decode(code, va):
         if op2 == 0x1f:
             modrm()
             return done('nop')
-        if op2 == 0xb6:
+        if op2 in (0xb6, 0xb7, 0xbe, 0xbf):
+            rm, reg = modrm()
+            src = 1 if op2 in (0xb6, 0xbe) else 2
+            if src == 1:
+                byte_check(rm)
+            return done('movzx' if op2 < 0xb8 else 'movsx', osz, ('r', reg), rm, src)
+        if 0x82 <= op2 <= 0x87:
+            d = sx(imm(4), 32)
+            return done(('jb', 'jae', 'je', 'jne', 'jbe', 'ja')[op2 - 0x82], 8, ('i', (va + p + d) & M64))
+        if 0x92 <= op2 <= 0x97:
             rm, reg = modrm()
             byte_check(rm)
-            return done('movzx8', osz, ('r', reg), rm)
-        if op2 in (0x92, 0x93):
-            rm, reg = modrm()
-            byte_check(rm)
-            return done('setb' if op2 == 0x92 else 'setae', 1, rm)
+            return done(('setb', 'setae', 'sete', 'setne', 'setbe', 'seta')[op2 - 0x92], 1, rm)
         if op2 in (0x10, 0x11):
             rm, reg = modrm()
             width = 8 if pf2 else 16
@@ -366,13 +439,13 @@ class Machine:
         self.flags = (CF if carry else 0) | (ZF if result & mask == 0 else 0)
 
     # execution -------------------------------------------------------
-    def push(self, v):
-        self.reg[4] = (self.reg[4] - 8) & M64
-        self.store(self.reg[4], 8, v)
+    def push(self, v, size=8):
+        self.reg[4] = (self.reg[4] - size) & M64
+        self.store(self.reg[4], size, v)
 
-    def pop(self):
-        v = self.load(self.reg[4], 8)
-        self.reg[4] = (self.reg[4] + 8) & M64
+    def pop(self, size=8):
+        v = self.load(self.reg[4], size)
+        self.reg[4] = (self.reg[4] + size) & M64
         return v
 
     def call(self, target):
@@ -395,41 +468,166 @@ class Machine:
             if self.counts is not None:
                 self.counts[va] = self.counts.get(va, 0) + 1
             if op == 'push':
-                self.push(self.reg[ins.a[1]])
-            elif op == 'pop':
-                self.reg[ins.a[1]] = self.pop()
-            elif op in ('mov', 'movzx8', 'movslq'):
+                # Read the operand before RSP moves (push rsp and
+                # push [rsp] use the original value).
+                self.push(self.get(ins.a, ins.size, nxt), ins.size)
+            elif op in ('pop', 'popm'):
+                v = self.pop(ins.size)
+                self.put(ins.a, ins.size, v, nxt)
+            elif op == 'xchg':
+                x = self.get(ins.a, ins.size, nxt)
+                y = self.get(ins.b, ins.size, nxt)
+                self.put(ins.a, ins.size, y, nxt)
+                self.put(ins.b, ins.size, x, nxt)
+            elif op == 'cbw':
+                s = ins.size
+                src = 1 if s == 2 else (2 if s == 4 else 4)
+                self.put(('r', 0), s, sx(self.get(('r', 0), src, nxt), 8 * src) & M64, nxt)
+            elif op == 'cwd':
+                s = ins.size
+                sign = self.get(('r', 0), s, nxt) >> (8 * s - 1)
+                self.put(('r', 2), s, M64 if sign else 0, nxt)
+            elif op in ('mov', 'movzx', 'movsx', 'movslq'):
                 size = ins.size
-                if op == 'movzx8':
-                    self.put(ins.a, size, self.get(ins.b, 1, nxt), nxt)
+                if op in ('movzx', 'movsx'):
+                    v = self.get(ins.b, ins.c, nxt)
+                    if op == 'movsx':
+                        v = sx(v, 8 * ins.c) & M64
+                    self.put(ins.a, size, v, nxt)
                 elif op == 'movslq':
                     self.put(ins.a, 8, sx(self.get(ins.b, 4, nxt), 32) & M64, nxt)
                 else:
                     self.put(ins.a, size, self.get(ins.b, size, nxt), nxt)
             elif op == 'lea':
-                self.put(ins.a, 8, self.ea(ins.b, nxt), nxt)
-            elif op in ('add', 'sub', 'cmp', 'xor', 'and', 'test'):
+                self.put(ins.a, ins.size, self.ea(ins.b, nxt), nxt)
+            elif op in ('inc', 'dec'):
+                s = ins.size
+                carry = self.flags & CF
+                r = self.get(ins.a, s, nxt) + (1 if op == 'inc' else -1)
+                self.setflags(r, s, bool(carry))
+                self.put(ins.a, s, r, nxt)
+            elif op == 'shift':
+                s = ins.size
+                bits = 8 * s
+                mask = (1 << bits) - 1
+                v = self.get(ins.a, s, nxt)
+                n = self.get(ins.b, 1, nxt) & (63 if s == 8 else 31)
+                name = ins.c
+                if n:
+                    if name in ('rol', 'ror'):
+                        m = n % bits
+                        r = ((v << m) | (v >> (bits - m))) & mask if name == 'rol' else ((v >> m) | (v << (bits - m))) & mask
+                        if m == 0:
+                            r = v
+                        cf = (r & 1) if name == 'rol' else (r >> (bits - 1)) & 1
+                        self.flags = (self.flags & ZF) | (CF if cf else 0)
+                    elif name in ('rcl', 'rcr'):
+                        period = bits + 1
+                        m = n % period
+                        ext = ((1 if self.flags & CF else 0) << bits) | v
+                        if name == 'rcl':
+                            ext = ((ext << m) | (ext >> (period - m))) & ((1 << period) - 1) if m else ext
+                        else:
+                            ext = ((ext >> m) | (ext << (period - m))) & ((1 << period) - 1) if m else ext
+                        r = ext & mask
+                        self.flags = (self.flags & ZF) | (CF if ext >> bits else 0)
+                    else:
+                        if name == 'shl':
+                            r = (v << n) & mask
+                            cf = (v >> (bits - n)) & 1 if n <= bits else 0
+                        elif name == 'shr':
+                            r = v >> n if n < bits else 0
+                            cf = (v >> (n - 1)) & 1 if n <= bits else 0
+                        else:
+                            sv = sx(v, bits)
+                            r = (sv >> n) & mask
+                            cf = (sv >> (n - 1)) & 1
+                        self.setflags(r, s, bool(cf))
+                    self.put(ins.a, s, r, nxt)
+            elif op in ('not', 'neg', 'mul', 'imul', 'div', 'idiv'):
+                s = ins.size
+                bits = 8 * s
+                mask = (1 << bits) - 1
+                v = self.get(ins.a, s, nxt)
+                if op == 'not':
+                    self.put(ins.a, s, ~v & mask, nxt)
+                elif op == 'neg':
+                    self.setflags(-v, s, v != 0)
+                    self.put(ins.a, s, -v & mask, nxt)
+                elif op in ('mul', 'imul'):
+                    if s == 1:
+                        a = self.get(('r', 0), 1, nxt)
+                        full = sx(a, 8) * sx(v, 8) if op == 'imul' else a * v
+                        self.put(('r', 0), 2, full & 0xffff, nxt)
+                        cf = full != (sx(full & 0xff, 8) if op == 'imul' else full & 0xff)
+                    else:
+                        a = self.get(('r', 0), s, nxt)
+                        full = sx(a, bits) * sx(v, bits) if op == 'imul' else a * v
+                        self.put(('r', 0), s, full & mask, nxt)
+                        self.put(('r', 2), s, (full >> bits) & mask, nxt)
+                        cf = full != (sx(full & mask, bits) if op == 'imul' else full & mask)
+                    self.setflags(full & mask, s, cf)
+                else:
+                    if v == 0:
+                        raise Fault('division by zero')
+                    if s == 1:
+                        dvd = self.get(('r', 0), 2, nxt)
+                        if op == 'idiv':
+                            q = abs(sx(dvd, 16)) // abs(sx(v, 8))
+                            if (sx(dvd, 16) < 0) != (sx(v, 8) < 0):
+                                q = -q
+                            rem = sx(dvd, 16) - q * sx(v, 8)
+                            if not -128 <= q <= 127:
+                                raise Fault('division overflow')
+                        else:
+                            q, rem = divmod(dvd, v)
+                            if q > 0xff:
+                                raise Fault('division overflow')
+                        self.put(('r', 0), 1, q & 0xff, nxt)
+                        self.reg[0] = (self.reg[0] & ~0xff00 & M64) | ((rem & 0xff) << 8)
+                    else:
+                        dvd = (self.get(('r', 2), s, nxt) << bits) | self.get(('r', 0), s, nxt)
+                        if op == 'idiv':
+                            sd, sv = sx(dvd, 2 * bits), sx(v, bits)
+                            q = abs(sd) // abs(sv)
+                            if (sd < 0) != (sv < 0):
+                                q = -q
+                            rem = sd - q * sv
+                            if not -(1 << (bits - 1)) <= q < (1 << (bits - 1)):
+                                raise Fault('division overflow')
+                        else:
+                            q, rem = divmod(dvd, v)
+                            if q > mask:
+                                raise Fault('division overflow')
+                        self.put(('r', 0), s, q & mask, nxt)
+                        self.put(('r', 2), s, rem & mask, nxt)
+            elif op in ('add', 'or', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'and', 'test'):
                 s = ins.size
                 mask = (1 << (8 * s)) - 1
                 x = self.get(ins.a, s, nxt)
                 y = self.get(ins.b, s, nxt)
-                if op == 'add':
-                    r = x + y
+                if op in ('add', 'adc'):
+                    r = x + y + (1 if op == 'adc' and self.flags & CF else 0)
                     carry = r > mask
-                elif op in ('sub', 'cmp'):
-                    r = x - y
-                    carry = x < y
+                elif op in ('sub', 'cmp', 'sbb'):
+                    borrow = 1 if op == 'sbb' and self.flags & CF else 0
+                    r = x - y - borrow
+                    carry = x < y + borrow
                 elif op == 'xor':
                     r, carry = x ^ y, False
+                elif op == 'or':
+                    r, carry = x | y, False
                 else:
                     r, carry = x & y, False
                 self.setflags(r, s, carry)
                 if op not in ('cmp', 'test'):
                     self.put(ins.a, s, r, nxt)
-            elif op == 'setb':
-                self.put(ins.a, 1, 1 if self.flags & CF else 0, nxt)
-            elif op == 'setae':
-                self.put(ins.a, 1, 0 if self.flags & CF else 1, nxt)
+            elif op in ('setb', 'setae', 'sete', 'setne', 'setbe', 'seta'):
+                cond = {'setb': bool(self.flags & CF), 'setae': not self.flags & CF,
+                        'sete': bool(self.flags & ZF), 'setne': not self.flags & ZF,
+                        'setbe': bool(self.flags & (CF | ZF)),
+                        'seta': not self.flags & (CF | ZF)}[op]
+                self.put(ins.a, 1, 1 if cond else 0, nxt)
             elif op == 'xload':
                 width = ins.size
                 if ins.b[0] == 'm':
@@ -441,9 +639,11 @@ class Machine:
                 self.store(self.ea(ins.a, nxt), ins.size, self.xmm[ins.b[1]] & ((1 << (8 * ins.size)) - 1))
             elif op == 'jmp':
                 nxt = ins.a[1]
-            elif op in ('jb', 'je', 'jne'):
-                take = {'jb': bool(self.flags & CF), 'je': bool(self.flags & ZF),
-                        'jne': not self.flags & ZF}[op]
+            elif op in ('jb', 'jae', 'je', 'jne', 'jbe', 'ja'):
+                take = {'jb': bool(self.flags & CF), 'jae': not self.flags & CF,
+                        'je': bool(self.flags & ZF), 'jne': not self.flags & ZF,
+                        'jbe': bool(self.flags & (CF | ZF)),
+                        'ja': not self.flags & (CF | ZF)}[op]
                 if take:
                     nxt = ins.a[1]
             elif op == 'jmpm':
@@ -459,6 +659,8 @@ class Machine:
                 self.pop()
             elif op == 'ret':
                 ret = self.pop()
+                if ins.a is not None:
+                    self.reg[4] = (self.reg[4] + ins.a[1]) & M64
                 if ret != SENTINEL:
                     raise Fault('return to unexpected address')
                 return 'ret'
