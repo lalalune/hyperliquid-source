@@ -42,6 +42,7 @@ SLOTS = {"poll": 0, "try_read_output": 3, "drop_join_handle_slow": 4, "shutdown"
 RAW_RE = re.compile(r"^_ZN5tokio7runtime4task3raw(\d+)([a-z_]+)17h[0-9a-f]{16}E$")
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
+from packet_files import previous  # noqa: E402
 
 
 def sha(b):
@@ -269,6 +270,8 @@ def verify():
         assert dest == r["destination"]
         drow = by_id[r["destination_window"]]
         assert drow["start"] == dest
+        while label_symbol(drow) is None and "evidence" in drow.get("prior_candidate", {}):
+            drow = previous(drow)
         assert label_symbol(drow) == r["destination_symbol"] == strip(r["source_callee_symbol"])
         assert check_vtable(rel, inv, s, r["raw_name"]) == r["vtable"]
         assert SLOTS[r["raw_name"]] == r["vtable_slot"]

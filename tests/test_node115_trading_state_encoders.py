@@ -3,10 +3,13 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-trading-state-encoders"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location("trading_state_encoders_packet", PACKET / "rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -35,7 +38,7 @@ class TradingStateEncoders(unittest.TestCase):
             packet.SCOPE[record["start"]] = end
 
     def test_windows_are_the_records(self):
-        shard = json.loads((ROOT / packet.SHARD).read_text())["windows"]
+        shard = as_registered(json.loads((ROOT / packet.SHARD).read_text())["windows"], PACKET.name)
         # prior_candidate archives a copy entry a compiled window replaced (registry rule); it is not derived from the records.
         shard = [{k: v for k, v in w.items() if k != 'prior_candidate'} for w in shard]
         self.assertEqual(shard, packet.windows(self.image, self.records))

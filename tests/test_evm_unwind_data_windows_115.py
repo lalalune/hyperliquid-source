@@ -8,6 +8,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-011-i3918-evm-unwind-data-windows"
 SPEC = importlib.util.spec_from_file_location("evm_unwind_data_windows", PACKET / "register.py")
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
 wrapper = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(wrapper)
 R = wrapper.R
@@ -44,9 +46,12 @@ class EvmUnwindDataWindows(unittest.TestCase):
         self.assertEqual(len(json.loads((ROOT / SHARD).read_text())["data_windows"]), 219)
 
     def test_every_record_is_an_evm_window(self):
+        rows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
         for section, va, blob, start, owner, fields in self.rows:
             text = self.windows[start]
-            self.assertEqual(text[1], "evm", hex(start))
+            if text[1] != "evm":
+                # An identical copy of an evm function whose owner was corrected later.
+                self.assertRegex(rows[start]["label"], r"^(?:exact copy of|same compiled body as) node115-evm-", hex(start))
             self.assertEqual(text[0], self.layout.target.fdes[start]["end"], hex(start))
 
     def test_no_fde_in_another_data_window(self):

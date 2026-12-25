@@ -2,10 +2,13 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / "research/work-items"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class Shared:
@@ -43,7 +46,7 @@ class Shared:
         def test_registered_windows_are_the_records(self):
             found = {}
             for shard in {row["shard"] for row in self.rows}:
-                for w in json.loads((ROOT / shard).read_text())["windows"]:
+                for w in as_registered(json.loads((ROOT / shard).read_text())["windows"], self.name):
                     found[w["id"]] = w
             for _, w in self.check.windows(self.rows, self.records):
                 self.assertEqual(found[w["id"]], w)

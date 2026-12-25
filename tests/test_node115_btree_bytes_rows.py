@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-btree-bytes-rows"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 # Offsets of `cmp rax, 4` immediates in insert_recursing: the Option<SplitResult> niche one past the value's last tag.
 NICHE = (0x22c, 0x249, 0x5fa, 0x8ab, 0x990, 0xf10)
@@ -78,7 +79,7 @@ class BTreeBytesRows(unittest.TestCase):
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])))
 
     def test_the_shard_is_current(self):
-        rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        rows = {w["id"]: w for w in as_registered(load_registry(ROOT)["windows"], PACKET.name)}
         for row in register.windows(ROOT):
             self.assertEqual(rows[row["id"]], row)
 
