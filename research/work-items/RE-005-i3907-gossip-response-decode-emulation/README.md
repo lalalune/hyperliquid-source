@@ -51,4 +51,5 @@ python3 -B research/work-items/RE-005-i3907-gossip-response-decode-emulation/rus
 - The allocator, memcpy, memcmp, the allocation-error handlers and the panic entries are models.
 - 3,320 of the 3,644 instructions ran. `verification.json` lists the others: unwinding, and paths for an error that the
   callee does not return.
-- The callers, which read the frame from a socket, did not run (`0x26ff210` for this type).
+- The callers that add the clock and the tokio context (`0x26ff210`, `0x58606f0`) ran later, in
+  `RE-005-i3907-limited-decode-emulation`.

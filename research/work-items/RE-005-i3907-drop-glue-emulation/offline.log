@@ -1,0 +1,16 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main b2feeec38f
+$ python3 -B research/work-items/RE-005-i3907-drop-glue-emulation/verify.py
+OK: 113 inputs; outcomes {'ok': 113}; 243 of 316 instructions of 8 codec functions; 22 of 22 inverted branches detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-drop-glue-emulation/rust_mutants.py
+bincode-fork/tests/drop_glue_115.rs: attachment bytes inside the shared cell -> fails drop_glue_115
+bincode-fork/tests/drop_glue_115.rs: value freed before the key -> fails drop_glue_115
+bincode-fork/tests/drop_glue_115.rs: list freed with its shared cell -> fails drop_glue_115
+bincode-fork/tests/drop_glue_115.rs: held attachments freed -> fails drop_glue_115
+killed 4 of 4 Rust mutants
+exit 0
+$ cargo test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --test drop_glue_115
+     Running tests/drop_glue_115.rs (work/target/debug/deps/drop_glue_115-b147cbcbc9dd8140)
+test drops_free_the_same_buffers_in_the_same_order_as_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
