@@ -16,6 +16,7 @@ mod signed;
 mod update;
 pub use cache::{NODE_ARTIFACT_CACHE, NODE_METADATA_CACHE, cache_path, write_cache};
 pub use signed::SignedGossipArtifact;
+pub(crate) use signed::Upload;
 pub use update::{GossipArtifactIo, GossipArtifactRequest};
 
 /// Observed artifact directory/name in `.rodata 0x9188e2`.

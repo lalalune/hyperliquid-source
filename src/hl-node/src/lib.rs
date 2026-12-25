@@ -23,6 +23,7 @@ pub mod gossip;
 pub mod http_server;
 pub mod info_request;
 pub mod global_votes;
+pub mod hardfork;
 pub mod home_node;
 pub mod l1_validators;
 pub mod l1_votes;
@@ -62,6 +63,8 @@ pub mod sub_accounts;
 #[cfg(target_os = "linux")]
 pub mod http_client;
 pub mod tls_client;
+#[cfg(target_os = "linux")]
+pub mod time_lock;
 pub mod trades;
 pub mod user_fees;
 pub mod user_signed_cli;
