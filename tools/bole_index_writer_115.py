@@ -300,6 +300,9 @@ def decode(read, va):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0x99:
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
+    if byte in (0x9E, 0x9F):
+        # SAHF/LAHF always move AH, with or without REX or 66.
+        return finish("sahf" if byte == 0x9E else "lahf", w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -1099,6 +1102,19 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
+        elif op == "lahf":
+            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
+            # copy and reads as 0, like the other unmodelled flag bits.
+            ah = (int(self.sf) << 7 | int(self.zf) << 6
+                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
+        elif op == "sahf":
+            # SF/ZF/PF/CF load from AH; OF is not affected.
+            ah = self.regs[RAX] >> 8 & 0xFF
+            self.sf = bool(ah & 0x80)
+            self.zf = bool(ah & 0x40)
+            self.pf = bool(ah & 0x04)
+            self.cf = bool(ah & 0x01)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
