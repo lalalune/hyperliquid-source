@@ -98,8 +98,8 @@ impl Prepared {
             return None;
         }
         let n = full.len() / stride;
-        let capacity = n.checked_mul(2)?.max(4);
-        let storage = replacement.get_mut(..capacity.checked_mul(stride)?)?;
+        let Growth { capacity, bytes } = Storage::Journal(book).growth(n)?;
+        let storage = replacement.get_mut(..bytes)?;
         let (prior, record) = storage.split_at_mut(full.len());
         prior.copy_from_slice(full);
         record[..16].copy_from_slice(&self.prefix[..16]);
@@ -188,5 +188,47 @@ fn error_projection_requires_full_storage() {
             None
         );
         assert_eq!((order, h, total), before);
+    }
+}
+
+/// Full storage at one of the three shared insertion growth calls.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Storage {
+    Journal(Book),
+    Slab,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Growth {
+    pub capacity: usize,
+    pub bytes: usize,
+}
+
+impl Storage {
+    /// A missing layout goes to the capacity error before allocation.
+    /// Assumes the old capacity describes representable storage.
+    pub fn growth(self, old: usize) -> Option<Growth> {
+        let stride = match self {
+            Self::Slab => core::mem::size_of::<Slot>(),
+            Self::Journal(book) => book.stride(),
+        };
+        let capacity = old.checked_mul(2)?.max(4);
+        let bytes = capacity.checked_mul(stride)?;
+        (bytes <= isize::MAX as usize - 7).then_some(Growth { capacity, bytes })
+    }
+}
+
+#[test]
+fn doubling_can_exceed_the_layout_limit_without_unsigned_overflow() {
+    for storage in [
+        Storage::Slab,
+        Storage::Journal(Book::A),
+        Storage::Journal(Book::B),
+    ] {
+        let stride = storage.growth(0).unwrap().bytes / 4;
+        let last = (isize::MAX as usize - 7) / (2 * stride);
+        assert!(storage.growth(last).is_some());
+        assert_eq!(storage.growth(last + 1), None);
+        assert!((last + 1).checked_mul(2 * stride).is_some());
     }
 }
