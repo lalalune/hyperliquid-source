@@ -184,7 +184,7 @@ impl SpotMarketInputs {
     /// 0x2c536f0 iterates all quoted pairs. It removes their reserves, sweeps
     /// each book, processes spot TWAPs, then consumes deferred events. With
     /// no orders or TWAPs this still clears the book's owner records.
-    fn disable(
+    pub(crate) fn disable(
         &mut self,
         token: usize,
         quotes: &mut QuoteTokenState,
@@ -270,7 +270,7 @@ pub(crate) fn registration_time(now: ExchangeTime) -> Result<Moment, String> {
 // 0x2948a66, 0x421e240 and 0x2c58880. The legacy rule is specific to
 // Mainnet token IDs 0..=195. It permits setting an unset share, but a
 // reduction from a nonzero share must leave a nonzero balance.
-fn set_fee_share(
+pub(crate) fn set_fee_share(
     chain: ChainName,
     token: usize,
     row: &mut PairToken,

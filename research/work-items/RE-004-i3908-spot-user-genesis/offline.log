@@ -1,0 +1,35 @@
+$ python3 research/work-items/RE-004-i3908-spot-user-genesis/emulate.py --verify
+verify: ok
+$ python3 research/work-items/RE-004-i3908-spot-user-genesis/emulate.py --self-test
+cases.tsv: 1054 rows re-derived
+patch 0x2948b3e=0x00 (blacklist refused on chain 3 -> 0 (0x2948b37)): changes 302 rows
+patch 0x2948b4d=0x11 (at most 10,000 -> 10,001 users in a request (0x2948b4a)): changes 1 rows
+patch 0x2c55a9b=0x90, 0x2c55a9c=0x90 (address 0 is limited too (je -> nop at 0x2c55a9b)): changes 2 rows
+patch 0x3bf95c1=0x04 (under 3 -> 4 existing tokens in a request (0x3bf95b9)): changes 33 rows
+patch 0x3bf9b7c=0x03 (at most 2 -> 3 tokens with the staged ones (0x3bf9b74)): changes 13 rows
+patch 0x3bf9a5e=0x0f (10,000 -> 9,999 users with the staged ones (0x3bf9a59)): changes 3 rows
+patch 0x3bfa42d=0xe7 (1,000 -> 999 blacklist updates (0x3bfa429)): changes 1 rows
+patch 0x2c55ea7=0x84 (other sub-accounts refused instead (jne -> je at 0x2c55ea6)): changes 28 rows
+patch 0x2c55deb=0xe4 (vault found -> not found (jmp -> to the next user at 0x2c55dea: test eax,eax -> test esp,esp)): changes 10 rows
+patch 0x3bfc440=0x75 (blacklist flag inverted (je -> jne at 0x3bfc440)): changes 112 rows
+patch 0x3bfbc5c=0x02 (the share is tried with a smallest part of 2 lots (0x3bfbc5b)): changes 6 rows
+$ bash research/work-items/RE-004-i3908-spot-user-genesis/mutations.sh
+mutation: staged users are not counted: detected (test fails)
+mutation: staged tokens are not counted: detected (test fails)
+mutation: Hyperliquidity counts as a user: detected (test fails)
+mutation: one more anchor token: detected (test fails)
+mutation: a blacklisted user keeps its balance: detected (test fails)
+mutation: nobody leaves the blacklist: detected (test fails)
+mutation: blacklists everywhere: detected (test fails)
+mutation: an empty blacklist is none: detected (test fails)
+mutation: more rows: detected (test fails)
+mutation: the zero address is limited: detected (test fails)
+mutation: vaults and sub-accounts are allowed: detected (test fails)
+mutation: a token without a supply is accepted: detected (test fails)
+mutation: the shares are not tried: detected (test fails)
+mutation: longer amounts: detected (test fails)
+$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deploy::
+test spot_deploy::tests::genesis_runs_as_0x2948700 ... ok
+test spot_deploy::tests::user_genesis_runs_as_0x2948700 ... ok
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+test spot_deploy::tests::token_switches_as_0x2948700 ... ok
