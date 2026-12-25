@@ -1,4 +1,4 @@
-$ python3 research/work-items/RE-006-node115-orderbook-p03-order-row-58e9e20/observe.py
+$ observe.py
 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 0x58e9e20 FDE body 2729 expected 2729 561a79a78cb5140bcb30d280660ba8191625034aaefd6a71375f074c3f0fcff6
   direct E8 callers 0x58639ca 0x58fb61e 0x58fc1db 0x58fef1e 0x58ffadb 0x5938c8e 0x5938f0e
@@ -7,22 +7,24 @@ node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
   direct E8 callers 0x586658a 0x58fd232 0x58fde51 0x5900b32 0x5901751
   direct callees 0x58eb9d0 0x58ed0f0 0x5b30830 0x5b1e430 0x5957f70 0x5b1e430 0x5953470 0x63f0a50
 twin instructions 524 524 equal with rip and branch targets replaced 524
-$ python3 research/work-items/RE-006-node115-orderbook-p03-order-row-58e9e20/record.py --out $TMPDIR/rr --write
-node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-0x58e9e20 target 2729 frame 0x3f8 | built 2745 frame 0x3a8 raw 209 ed2508da2cbbc6cb692b6efbf899c400dace1ae0df1af00128456a634f175857 {"operands_exact": {"built_instructions": 536, "equal_instructions": 215, "target_instructions": 524}, "registers_and_stack_masked": {"built_instructions": 536, "equal_instructions": 446, "target_instructions": 524}, "registers_masked": {"built_instructions": 536, "equal_instructions": 366, "target_instructions": 524}}
-0x58ea8d0 target 2729 frame 0x3f8 | built 2745 frame 0x3a8 raw 209 870c363d22088dfcde346bb36949c6907992aa8e3f6994fdf472ad87a319e19f {"operands_exact": {"built_instructions": 536, "equal_instructions": 215, "target_instructions": 524}, "registers_and_stack_masked": {"built_instructions": 536, "equal_instructions": 446, "target_instructions": 524}, "registers_masked": {"built_instructions": 536, "equal_instructions": 366, "target_instructions": 524}}
-bodies.bin 1139ea8238347aed0ab21d5ca5c55c38c9b7bfcdc0907c93bd5f5c6d0f920c6a
-compiled.json 40fcbf8942be8784ed76a016dbb594821d64fc5761bc891e31ad7f283c3b52ef
-$ python3 research/work-items/RE-006-node115-orderbook-p03-order-row-58e9e20/record.py --out $TMPDIR/rr2
-node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-0x58e9e20 target 2729 frame 0x3f8 | built 2745 frame 0x3a8 raw 209 ed2508da2cbbc6cb692b6efbf899c400dace1ae0df1af00128456a634f175857 {"operands_exact": {"built_instructions": 536, "equal_instructions": 215, "target_instructions": 524}, "registers_and_stack_masked": {"built_instructions": 536, "equal_instructions": 446, "target_instructions": 524}, "registers_masked": {"built_instructions": 536, "equal_instructions": 366, "target_instructions": 524}}
-0x58ea8d0 target 2729 frame 0x3f8 | built 2745 frame 0x3a8 raw 209 870c363d22088dfcde346bb36949c6907992aa8e3f6994fdf472ad87a319e19f {"operands_exact": {"built_instructions": 536, "equal_instructions": 215, "target_instructions": 524}, "registers_and_stack_masked": {"built_instructions": 536, "equal_instructions": 446, "target_instructions": 524}, "registers_masked": {"built_instructions": 536, "equal_instructions": 366, "target_instructions": 524}}
-bodies.bin 1139ea8238347aed0ab21d5ca5c55c38c9b7bfcdc0907c93bd5f5c6d0f920c6a
-compiled.json 40fcbf8942be8784ed76a016dbb594821d64fc5761bc891e31ad7f283c3b52ef
-$ python3 research/work-items/RE-006-node115-orderbook-p03-order-row-58e9e20/record.py --out $TMPDIR/rr --variants
-node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-(negative) codegen-units-1 | spot built 2395 frame 0x3a8 masked 245 stack-masked 348 / 524 | perp built 2395 frame 0x3a8 masked 245 stack-masked 348 / 524
-(negative) codegen-units-2 | spot built 2539 frame 0x3a8 masked 255 stack-masked 368 / 524 | perp built 2539 frame 0x3a8 masked 255 stack-masked 368 / 524
-(negative) thin-lto-off | spot built 2727 frame 0x3a8 masked 343 stack-masked 425 / 524 | perp built 2727 frame 0x3a8 masked 343 stack-masked 425 / 524
-(negative) fat-lto | spot built 2689 frame 0x398 masked 220 stack-masked 323 / 524 | perp built 2689 frame 0x398 masked 220 stack-masked 323 / 524
-(negative) convert-pub-generic | spot built 2745 frame 0x3a8 masked 365 stack-masked 445 / 524 | perp built 2745 frame 0x3a8 masked 365 stack-masked 445 / 524
+$ record.py (run twice; second run compares with the saved files)
+0x58e9e20 raw 2659 / 2729 fields 24 placed 2729 / 2729
+  unwind {"cie_equal": true, "lsda_length": 76, "lsda_differing_offsets": []}
+  rejected 2633 byte mutations and 24 shifted destinations
+0x58ea8d0 raw 2659 / 2729 fields 24 placed 2729 / 2729
+  unwind {"cie_equal": true, "lsda_length": 76, "lsda_differing_offsets": []}
+  rejected 2633 byte mutations and 24 shifted destinations
+(negative) codegen-units-1 lengths [2729, 2729]
+(negative) iterator-as-temporary lengths [2729, 2729]
+(negative) record-declared-in-layout-order lengths [2729, 2729]
+(negative) no-unit-steering lengths [2761, 2761]
+bodies.bin bcdc23143ba901f5371010f438627de2610abe6385d0bc938b9c8c20b59e42bd
+compiled.json 39c1abe622c6e46263853fac559456d5e123eb548854e9406a68a1709f5db731
+$ source tests (rustc 1.95.0 --test)
+
+running 2 tests
+test tests::linked_clone_is_exact ... ok
+test tests::times ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+
