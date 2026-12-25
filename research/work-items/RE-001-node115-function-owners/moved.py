@@ -21,5 +21,7 @@ def restore(windows):
                 w['dependency'] = r['old_dependency']
             if r['old_label']:
                 w['label'] = r['old_label']
+            if w['evidence'].endswith('-relocations-final/comparison.json'):  # the row under a filled row had the same owner
+                w['prior_candidate'], = restore([w['prior_candidate']])
         out.append(w)
     return out
