@@ -264,6 +264,9 @@ def decode(read, va):
         w = 1 if byte == 0x80 else width
         value = immediate(4 if byte == 0x81 and w != 2 else 2 if byte == 0x81 else 1)
         return finish(GROUP1[reg & 7], rm, ("i", value), w)
+    if byte in (0x86, 0x87):
+        reg, rm = modrm()
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte in (0x84, 0x85):
         reg, rm = modrm()
         return finish("test", rm, ("r", reg), 1 if byte == 0x84 else width)
@@ -278,10 +281,11 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
-    if byte == 0x90:
-        if rex & 1:
-            return finish("xchg", ("r", RAX), ("r", 8), width)
-        return finish("nop")
+    if 0x90 <= byte <= 0x97:
+        reg = (byte & 7) | ((rex & 1) << 3)
+        if reg == RAX:
+            return finish("nop")
+        return finish("xchg", ("r", RAX), ("r", reg), width)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -430,6 +434,15 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two == 0x5A:
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvtss2sd", ("x", reg), rm, 4)
+            if repne:
+                return finish("cvtsd2ss", ("x", reg), rm, 8)
+            if opsize:
+                return finish("cvtpd2ps", ("x", reg), rm, 16)
+            return finish("cvtps2pd", ("x", reg), rm, 8)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             value = immediate(1)
@@ -475,6 +488,11 @@ def decode(read, va):
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
+        if two in (0xBE, 0xBF):
+            reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
@@ -488,6 +506,9 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -794,6 +815,9 @@ class Machine:
             self.stub(hook)
         elif op == "ret":
             return self.pop()
+        elif op == "movsx":
+            value = self.get(row.b, row.cc)
+            self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -938,6 +962,12 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1040,6 +1070,33 @@ class Machine:
                 self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
+        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
+            # Precision conversions: scalar forms change only the low
+            # lane and preserve the rest of the destination; cvtpd2ps
+            # zeroes bits 127:64. NaN payloads are carried across and
+            # signalling NaNs quieted, per Intel SDM.
+            def widen(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return ((bits >> 31) << 63) | (0x7FF << 52) | ((bits & ((1 << 23) - 1)) << 29) | (1 << 51)
+                return to_bits(struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0])
+            def narrow(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", to_float(bits)))[0]
+                except OverflowError:
+                    return 0xFF800000 if bits >> 63 else 0x7F800000
+            if op == "cvtss2sd":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.set_low(row.a[1], widen(src))
+            elif op == "cvtsd2ss":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | narrow(self.low(row.b))
+            elif op == "cvtpd2ps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
+            else:
+                src = self.low(row.b)
+                self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)

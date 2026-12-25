@@ -400,6 +400,15 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif two and op == 0x0f1f:
+        # NOP r/m (0F 1F /0): multi-byte alignment nop.  The ModRM
+        # byte (and any SIB/displacement) is consumed for length
+        # only -- no register or memory operand is read or written
+        # and flags are untouched.  /1-/7 stay refused.
+        reg, rm, sub = modrm()
+        if sub != 0:
+            raise Reject('unsupported 0f1f form at 0x%x' % va)
+        kw.update(op='nop', rm=rm)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -624,6 +633,8 @@ class Machine:
                     self.regs[0], self.regs[2] = res  # (rax, rdx) pair returns
                 else:
                     self.regs[0] = res
+            elif op == 'nop':
+                pass  # 0F 1F /0: no state, flags or memory touched
             elif op == 'ret':
                 target = self.load(self.regs[4], 8)
                 self.regs[4] += 8
