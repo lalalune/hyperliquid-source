@@ -6,6 +6,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from vaults_deposit_replay import check_deposit_replay  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-001-i3925-p01-deposit-shares-narrow2"
 NODE = ROOT / "artifacts/node/115/hl-node"
 
@@ -34,8 +37,7 @@ class VaultsDepositSharesNarrow2Tests(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("target call encoding sequence: e8 e8 ff15 e8 e8 e8 e8 e8 e8 ff15 e8 e8 ff15 ff15 ff15 e8 e8 e8 ff15", out)
         log = (PACKET / "offline.log").read_text()
-        for line in out.splitlines():
-            self.assertIn(line, log)
+        check_deposit_replay(self, out, log)
 
 
 if __name__ == "__main__":
