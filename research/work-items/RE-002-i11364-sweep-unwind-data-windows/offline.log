@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-002-i11364-sweep-unwind-data-windows/register.py --check
+2613 records recomputed from the committed files; shards and pins reproduce
+$ python3 research/work-items/RE-002-i11364-sweep-unwind-data-windows/register.py --self-test
+control: function start one byte later: rejected
+control: another CIE: rejected
+control: table four bytes later: rejected
+control: compiled record without filled fields: rejected
+control: last call-frame byte flipped: rejected
+$ python3 research/work-items/RE-002-i11364-sweep-unwind-data-windows/hdr.py --check
+1730 committed entries verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-sweep-unwind-data-windows/hdr.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
