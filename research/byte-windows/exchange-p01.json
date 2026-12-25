@@ -64,22 +64,41 @@
       "end": 25642543,
       "target_body_sha256": "9ad46706f6fe202bb61264a02ab3f880dedaed626d3c8fa7def3c42d9a7d01cc",
       "source": {
-        "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 38066,
         "length": 271,
-        "body_sha256": "ba86d2927392f0a58c7de2fe28c60a2d94d1a4b10315660252c5082c8dc73791"
+        "body_sha256": "9ad46706f6fe202bb61264a02ab3f880dedaed626d3c8fa7def3c42d9a7d01cc"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-foundation-gas-auction-change-visit-seq-1874520",
+        "label": "serde-derived visit_seq of GossipPriorityGasAuctionChange::EnableAndRestart {n, p} over rmp-serde bin-as-seq SeqDeserializer (0x1874520)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 25642272,
+        "end": 25642543,
+        "target_body_sha256": "9ad46706f6fe202bb61264a02ab3f880dedaed626d3c8fa7def3c42d9a7d01cc",
+        "source": {
+          "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 271,
+          "body_sha256": "ba86d2927392f0a58c7de2fe28c60a2d94d1a4b10315660252c5082c8dc73791"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

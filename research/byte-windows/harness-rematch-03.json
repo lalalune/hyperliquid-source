@@ -1189,22 +1189,41 @@
       "label": "<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize, type name not confirmed (0x21d2530): 35 of 42 references agree",
       "target_body_sha256": "66db5b60a72172384c07b658dba3953be15a804686c0b6d5fc2d18797e630da8",
       "source": {
-        "path": "research/work-items/RE-002-node115-harness-rematch-03/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 20466,
+        "offset": 661250,
         "length": 1429,
-        "body_sha256": "b6dd74df419f56ecfc305b98b10c7cf6152ee56e5fd5c4a2626d93b5910a781b"
+        "body_sha256": "66db5b60a72172384c07b658dba3953be15a804686c0b6d5fc2d18797e630da8"
       },
       "source_kind": "Rust 1.95.0 ThinLTO rebuild of a committed harness",
       "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
-      "evidence": "research/work-items/RE-002-node115-harness-rematch-03/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-harness-rematch-03/census.json",
-        "pointer": [
-          "records",
-          43,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-harness-rematch-03-21d2530",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 35464496,
+        "end": 35465925,
+        "label": "<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize, type name not confirmed (0x21d2530): 35 of 42 references agree",
+        "target_body_sha256": "66db5b60a72172384c07b658dba3953be15a804686c0b6d5fc2d18797e630da8",
+        "source": {
+          "path": "research/work-items/RE-002-node115-harness-rematch-03/bodies.bin",
+          "encoding": "binary",
+          "offset": 20466,
+          "length": 1429,
+          "body_sha256": "b6dd74df419f56ecfc305b98b10c7cf6152ee56e5fd5c4a2626d93b5910a781b"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO rebuild of a committed harness",
+        "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
+        "evidence": "research/work-items/RE-002-node115-harness-rematch-03/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-harness-rematch-03/census.json",
+          "pointer": [
+            "records",
+            43,
+            "relocations"
+          ]
+        }
       }
     },
     {

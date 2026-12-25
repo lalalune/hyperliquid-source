@@ -4372,22 +4372,41 @@
       "end": 31535707,
       "target_body_sha256": "c41d99bccdc8036938f9b391bb2489da2b2d8fa11d9c81e92a1393420cec6698",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 80658,
+        "offset": 438020,
         "length": 6379,
-        "body_sha256": "43d8c12a9e9e21d94cfd79f74f21a8014df97f820b1e9116ee99576446c987fd"
+        "body_sha256": "c41d99bccdc8036938f9b391bb2489da2b2d8fa11d9c81e92a1393420cec6698"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "pointer": [
-          "windows",
-          131,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "alt-trading-json-1e11970",
+        "label": "<serde_json::de::VariantAccess<R> as serde_core::de::VariantAccess>::struct_variant::h053ce16f3531a79f (0x1e11970)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 31529328,
+        "end": 31535707,
+        "target_body_sha256": "c41d99bccdc8036938f9b391bb2489da2b2d8fa11d9c81e92a1393420cec6698",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 80658,
+          "length": 6379,
+          "body_sha256": "43d8c12a9e9e21d94cfd79f74f21a8014df97f820b1e9116ee99576446c987fd"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            131,
+            "relocations"
+          ]
+        }
       }
     },
     {
