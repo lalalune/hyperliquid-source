@@ -190,7 +190,7 @@ fn quorum<'a>(
 }
 
 pub(super) fn run(
-    config: GossipConfigInner,
+    mut config: GossipConfigInner,
     bind: Option<Ipv4Addr>,
     out: &Path,
     dry: bool,
@@ -240,8 +240,13 @@ pub(super) fn run(
             current.signers.len()
         );
     }
+    let discovery = if config.try_new_peers {
+        "one-hop"
+    } else {
+        "off"
+    };
     eprintln!(
-        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry} state_limit={state_limit} evm_limit={evm_limit}",
+        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry} discovery={discovery} state_limit={state_limit} evm_limit={evm_limit}",
         chain.as_str(),
         maps.is_some()
     );
@@ -249,11 +254,13 @@ pub(super) fn run(
         return Ok(());
     }
     let curve = &node115_consensus::verification_primitives().curve;
+    let mut search = super::discovery::Search::default();
     let snapshot = restore_from_roots(
         config.clone(),
         out,
         release.as_ref(),
         evm_limit,
+        |ip| search.from_root(&config, ip, bind),
         |mut req| {
             req.reply_limit = req.reply_limit.min(state_limit);
             exchange(req, bind)
@@ -261,6 +268,9 @@ pub(super) fn run(
         quorum(chain, curve, maps.as_ref()),
         std::thread::sleep,
     )?;
+    // The opt-in here covers state transfer. A follow-up live check
+    // starts with the original roots and no second referral allowance.
+    config.try_new_peers = false;
     finish(snapshot, out, &config, bind, next, &mut io::stdout().lock()).map_err(|error| {
         gossip_error(format!(
             "checkpoint already published at {}: {error}",
@@ -314,30 +324,32 @@ fn finish(
 }
 
 // #115 0x2ada503, 0x2ada676, 0x2ada7d1 and 0x2adbc85. A failed
-// restore also reaches the retry delay and shuffled queue. Limit the
-// CLI to one pass. A local write failure cannot be fixed by a peer.
+// restore also reaches the retry delay and shuffled queue. One pass
+// includes admitted referrals. Local storage failures are terminal.
 fn restore_from_roots(
     config: GossipConfigInner,
     out: &Path,
     release: Option<&release::Release>,
     evm_limit: u64,
+    mut discover: impl FnMut(Ipv4Addr) -> Result<Vec<net_utils::PeerEntry>, NodeError>,
     mut request: impl FnMut(CatchUpRequest) -> Result<(AbciStreamGreeting, Continuation), NodeError>,
     check: impl Fn(&node_runtime::StateVote, StateQuorum<'_>) -> bool,
     mut wait: impl FnMut(Duration),
 ) -> Result<Published, NodeError> {
     let chain = config.chain;
-    let count = config.root_ips().len();
+    let mut remaining = config.root_ips().len();
+    let try_new = config.try_new_peers;
     let handoff = CheckpointHandoff::Missing(config);
     let mut peers = handoff.catch_up_peers().expect("missing checkpoint");
-    for attempt in 0..count {
-        if attempt != 0 {
-            wait(Duration::from_secs(5));
-        }
+    while remaining != 0 {
+        remaining -= 1;
+        let mut selected = None;
         let mut continuation = None;
         let admitted = peers
             .request_state(
                 || RandomState::new().build_hasher().finish(),
                 |req| {
+                    selected = Some(*req.peer.ip());
                     let (reply, stream) = request(req)?;
                     continuation = Some(stream);
                     Ok(reply)
@@ -345,35 +357,58 @@ fn restore_from_roots(
                 &check,
             )
             .ok_or_else(|| gossip_error("empty startup queue"))?;
-        let state = match admitted {
-            Ok(state) => state,
+        let restore_error = match admitted {
+            Ok(state) => {
+                let stream = continuation.take().ok_or(NodeError::PeerTimeout)?;
+                let deadline = Instant::now() + Duration::from_secs(600);
+                match restore(out, chain, state, release, evm_limit, |limit| {
+                    stream.page(limit, deadline)
+                }) {
+                    Err(
+                        error @ (NodeError::EvmKvsRead(_)
+                        | NodeError::AbciStateDeserialize(_)
+                        | NodeError::L1HashHeightMismatch { .. }
+                        | NodeError::Chain
+                        | NodeError::AbciDigestMismatch { .. }),
+                    ) => {
+                        // Never reuse or delete a previous attempt's leftovers.
+                        match out.symlink_metadata() {
+                            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                            _ => return Err(error),
+                        }
+                        Some(error)
+                    }
+                    result => return result,
+                }
+            }
             Err(err @ NodeError::Config(_)) => return Err(err),
             Err(err) => {
                 eprintln!("state request failed: {err}");
-                continue;
+                if matches!(err, NodeError::PeerRateLimit) {
+                    selected = None;
+                }
+                None
             }
         };
-        let stream = continuation.ok_or(NodeError::PeerTimeout)?;
-        let deadline = Instant::now() + Duration::from_secs(600);
-        let result = restore(out, chain, state, release, evm_limit, |limit| {
-            stream.page(limit, deadline)
-        });
-        match result {
-            Err(
-                error @ (NodeError::EvmKvsRead(_)
-                | NodeError::AbciStateDeserialize(_)
-                | NodeError::L1HashHeightMismatch { .. }
-                | NodeError::Chain
-                | NodeError::AbciDigestMismatch { .. }),
-            ) if attempt + 1 < count => {
-                // Never reuse or delete a previous attempt's leftovers.
-                match out.symlink_metadata() {
-                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                    _ => return Err(error),
-                }
-                eprintln!("state restore failed: {error}");
+        // Admission can reject a fully decoded greeting. Release that
+        // socket and its callback listeners before the Peers exchange.
+        drop(continuation);
+        // 0x2adac5f..0x2adacc4 sends tag 1 to the failed peer. Only
+        // configured roots can supply candidates under the CLI policy.
+        if let Some(ip) = selected.filter(|_| try_new) {
+            match discover(ip) {
+                Ok(rows) => remaining += peers.append_state_peers(rows),
+                Err(err) => eprintln!("{ip} startup discovery failed: {err}"),
             }
-            other => return other,
+        }
+        if let Some(error) = restore_error {
+            if remaining == 0 {
+                return Err(error);
+            }
+            eprintln!("state restore failed: {error}");
+        }
+        if remaining != 0 {
+            wait(Duration::from_secs(5));
         }
     }
     Err(gossip_error(
@@ -575,6 +610,33 @@ mod tests {
     use node115_abci::{abci_hash::compute_linked_l1_digest, lt_hash::LtHashes};
 
     mod handoff;
+
+    #[test]
+    fn referrals_extend_only_the_unconsumed_startup_queue() {
+        let ip = |n| Ipv4Addr::new(127, 0, 0, n);
+        let row = |n, flag| net_utils::PeerEntry {
+            ip: ip(n),
+            is_validator: flag,
+            value: 0,
+        };
+        for enabled in [false, true] {
+            let mut config =
+                GossipConfigInner::default_for_chain(Chain::Testnet, vec![ip(1), ip(2)]).unwrap();
+            config.try_new_peers = enabled;
+            let handoff = CheckpointHandoff::Missing(config);
+            let mut peers = handoff.catch_up_peers().unwrap();
+            assert_eq!(peers.select_peer(|| 0).unwrap().0, ip(2));
+            assert_eq!(peers.append_state_peers(vec![]), 0);
+            let rows = vec![row(3, true), row(4, false), row(3, false), row(4, true)];
+            assert_eq!(peers.append_state_peers(rows), usize::from(enabled));
+            if enabled {
+                assert_eq!(peers.select_peer(|| 0).unwrap().0, ip(4));
+            }
+            for n in [1, 2, 1] {
+                assert_eq!(peers.select_peer(|| 0).unwrap(), (ip(n), Chain::Testnet));
+            }
+        }
+    }
 
     const BLOB: &[u8] = include_bytes!(
         "../../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp"
@@ -945,7 +1007,9 @@ mod tests {
         let out = std::env::temp_dir().join(format!("hl-startup-retry-{}", std::process::id()));
         let config = |n| {
             let roots = (1..=n).map(|i| Ipv4Addr::new(127, 0, 0, i)).collect();
-            GossipConfigInner::default_for_chain(Chain::Testnet, roots).unwrap()
+            let mut config = GossipConfigInner::default_for_chain(Chain::Testnet, roots).unwrap();
+            config.try_new_peers = false;
+            config
         };
         let mut seen = BTreeSet::new();
         let mut waits = Vec::new();
@@ -990,6 +1054,7 @@ mod tests {
             &out,
             None,
             DEFAULT_EVM_BYTES,
+            |_| panic!("unexpected referral lookup"),
             |req| {
                 assert!(!out.exists());
                 assert!(seen.insert(req.peer));
@@ -1019,6 +1084,7 @@ mod tests {
             &out,
             None,
             DEFAULT_EVM_BYTES,
+            |_| panic!("unexpected referral lookup"),
             |req| request(req, vec![EvmKvsMsg::Done]),
             check,
             |_| waits += 1,
@@ -1032,6 +1098,7 @@ mod tests {
             &out.join("missing-parent"),
             None,
             DEFAULT_EVM_BYTES,
+            |_| panic!("unexpected referral lookup"),
             |req| request(req, vec![]),
             check,
             |_| panic!("retried a local error"),
@@ -1044,6 +1111,7 @@ mod tests {
             &out,
             None,
             DEFAULT_EVM_BYTES,
+            |_| panic!("unexpected referral lookup"),
             |_| Err(NodeError::Config("bind".into())),
             check,
             |_| panic!("retried a local bind error"),
@@ -1055,6 +1123,7 @@ mod tests {
             &out,
             None,
             DEFAULT_EVM_BYTES,
+            |_| panic!("unexpected referral lookup"),
             |req| {
                 let reply = request(req, vec![row(), EvmKvsMsg::Done])?;
                 fs::create_dir(&out).unwrap();
@@ -1068,6 +1137,50 @@ mod tests {
         assert!(matches!(err, NodeError::Gossip(_)));
         assert_eq!(fs::read(out.join("other")).unwrap(), b"untouched");
         fs::remove_dir_all(&out).unwrap();
+
+        // A failed page transfer on the final root can supply a fresh
+        // candidate. No partial rows, vote results or sockets survive.
+        let mut one = config(1);
+        one.try_new_peers = true;
+        let root = Ipv4Addr::LOCALHOST;
+        let next = Ipv4Addr::new(127, 0, 0, 72);
+        let mut queried = Vec::new();
+        let mut selected = Vec::new();
+        votes.set(0);
+        let mut waits = Vec::new();
+        let saved = restore_from_roots(
+            one,
+            &out,
+            None,
+            DEFAULT_EVM_BYTES,
+            |ip| {
+                assert!(!out.exists());
+                queried.push(ip);
+                Ok(vec![net_utils::PeerEntry {
+                    ip: next,
+                    is_validator: true,
+                    value: 0,
+                }])
+            },
+            |req| {
+                let ip = *req.peer.ip();
+                selected.push(ip);
+                let mut pages = vec![row()];
+                if ip == next {
+                    pages.push(EvmKvsMsg::Done);
+                }
+                request(req, pages)
+            },
+            check,
+            |delay| waits.push(delay),
+        )
+        .unwrap();
+        assert_eq!(queried, [root]);
+        assert_eq!(selected, [root, next]);
+        assert_eq!(waits, [Duration::from_secs(5)]);
+        assert_eq!(votes.get(), 4);
+        assert_eq!(saved.receipt["evm_bytes"], 55);
+        fs::remove_dir_all(out).unwrap();
     }
 
     #[test]

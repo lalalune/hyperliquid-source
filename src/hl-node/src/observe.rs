@@ -189,13 +189,11 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         return ExitCode::from(2);
     }
     if discover
-        && (!matches!(mode, Mode::Stream(_))
+        && (!matches!(mode, Mode::Stream(_) | Mode::Bootstrap)
             || !matches!(chain, Chain::Local | Chain::Mainnet | Chain::Testnet)
             || !config.try_new_peers)
     {
-        eprintln!(
-            "--discover-gossip requires a Local, Testnet or Mainnet stream with try_new_peers enabled"
-        );
+        eprintln!("--discover-gossip requires a stream or bootstrap with try_new_peers enabled");
         return ExitCode::from(2);
     }
     config.try_new_peers = discover;
