@@ -8,6 +8,7 @@ from tools.list_append_erase_54b50_115 import (
     CELL_SIZE,
     NODE_SIZE,
     Holder,
+    Node,
     Slot,
     append,
     erase,
@@ -427,3 +428,50 @@ def test_erase_refuses_node_from_another_holder_without_mutating():
     assert cyclic.size == 2
     assert foreign.size == 1 and foreign.values() == ["e"]
     assert slot.cell is not None and not foreign_node.freed
+
+
+def test_append_refuses_tail_that_is_not_the_back():
+    # sentinel.prev is trusted as the back of the list: a
+    # rewound prev orphans the nodes after it and a foreign
+    # tail hooks a node the sentinel.next walk never reaches,
+    # while the size still increments. Refuse before any link
+    # or the size moves; an intact back still appends.
+    def refused(holder):
+        try:
+            append(holder)
+        except ValueError:
+            return
+        raise AssertionError("append past a non-back tail accepted")
+
+    holder = Holder("a")
+    first = append(holder)
+    holder.source_value = "b"
+    second = append(holder)
+    holder.sentinel.prev = first  # rewound: second would orphan
+    refused(holder)
+    assert holder.size == 2
+    assert holder.values() == ["a", "b"]
+    assert first.next is second and second.next is holder.sentinel
+    holder.sentinel.prev = second
+    holder.source_value = "c"
+    third = append(holder)
+    assert holder.values() == ["a", "b", "c"]
+    assert holder.sentinel.prev is third
+
+    empty = Holder("x")
+    foreign = Node("foreign")
+    foreign.next = empty.sentinel
+    empty.sentinel.prev = foreign
+    refused(empty)
+    assert empty.size == 0
+    assert empty.values() == []
+    assert foreign.next is empty.sentinel
+
+    broken = Holder("a")
+    append(broken)
+    broken.source_value = "b"
+    tail = append(broken)
+    tail.prev = broken.sentinel  # prev link no longer reciprocal
+    refused(broken)
+    assert broken.size == 2
+    assert broken.values() == ["a", "b"]
