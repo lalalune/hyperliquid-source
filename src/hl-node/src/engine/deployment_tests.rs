@@ -1,0 +1,1654 @@
+//! Exercise the deploy selectors through the signed local block and disk checkpoint.
+use super::{EngineError, NodeBlock, NodeEngine};
+use crate::block_actions::{ActionResult, encode_payload};
+use crate::l1_validators::L1Validators;
+use crate::ledgers::Ledgers;
+use crate::perp_deploy::{Auction, DeployInputs, Deployment};
+use crate::spot_deployment;
+use ActionResult::{Applied, Rejected};
+use action_wire::user::{
+    ContainerMode, SignedAction,
+    nested::{NestedAction, perp::*},
+};
+use action_wire::{Address, eip712::ChainSelector};
+use dex_registry::disabled_state_codec::DisabledState;
+use dex_registry::registry::{Pdi, RegistrationContext};
+use dex_registry::schema::{DexMetadata, Hip3Limits, WireMode};
+use global_constants::ChainName;
+use node115_consensus::verification_primitives;
+use std::path::PathBuf;
+
+const START: u64 = 1_735_689_600_000;
+const CHAIN: ChainName = ChainName::Testnet;
+const OWNER: Address = [0x5d; 20];
+const OTHER: Address = [0x0e; 20];
+const UNIT: u64 = 10_000_000_000;
+
+fn inputs() -> DeployInputs {
+    DeployInputs {
+        limits: Hip3Limits {
+            total_oi_cap2: 11,
+            oi_sz_cap_per_perp: 12,
+            max_transfer_ntl2: 13,
+            max_under_initial_margin_transfer_ntl2: 14,
+            daily_px_range: 15.try_into().unwrap(),
+            max_n_users_with_positions: 16,
+        },
+        auction: Some(Auction {
+            context: RegistrationContext {
+                tag: 1,
+                price: 300,
+                token: 0,
+            },
+            bucket_millis: 1_000,
+            bucket_id: START / 1_000,
+            start_price: 1_000,
+            floor: 100,
+        }),
+        require_isolated: false,
+        class_4_open: false,
+        other_classes_open: false,
+        classes: Default::default(),
+        deployment_classes: [(OWNER, None), (OTHER, None)].into(),
+        aqav2_roles: Default::default(),
+        active_outcome_deployers: Default::default(),
+        names_68: Default::default(),
+        names_38: Default::default(),
+    }
+}
+
+struct Home(PathBuf);
+
+impl Home {
+    fn new(name: &str) -> Self {
+        let path = std::env::temp_dir().join(format!("hl-node-dex-{name}-{}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn engine(&self) -> NodeEngine {
+        let mut node = NodeEngine::open_or_restore(CHAIN, &self.0).unwrap();
+        let (spot, market, quotes, books) = spot_deployment::sample(OWNER);
+        node.ledgers.spot = spot;
+        node.ledgers.books = books;
+        node.ledgers.l1_validators = L1Validators::sample();
+        for user in [OWNER, OTHER] {
+            node.ledgers.withdrawals.user_balances.insert(user, UNIT);
+            node.ledgers.spot.user_states.entry(user).or_default();
+        }
+        node.set_quote_tokens(Some(quotes));
+        node.set_deployment(Some(Deployment::new(inputs(), Some(market))));
+        node
+    }
+
+    fn reopen(&self, node: NodeEngine) -> NodeEngine {
+        let root = node.abci_state_root();
+        let height = node.latest_height();
+        let before = node.ledgers.encode();
+        node.persist_checkpoint().unwrap();
+        drop(node);
+        let node = NodeEngine::open_or_restore(CHAIN, &self.0).unwrap();
+        assert_eq!(node.restored_from_checkpoint(), Some(height));
+        assert_eq!(node.abci_state_root(), root);
+        assert_eq!(node.compute_state_root().unwrap(), root);
+        assert_eq!(node.ledgers.encode(), before);
+        node
+    }
+}
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn wire(operation: PerpDeploy<'_>) -> Vec<u8> {
+    NestedAction::PerpDeploy(operation)
+        .encode(ContainerMode::Map)
+        .unwrap()
+}
+
+fn register(dex: &str, coin: &str, new: bool) -> Vec<u8> {
+    wire(PerpDeploy::RegisterAsset(RegisterAsset {
+        max_gas: None,
+        asset_request: AssetRequest {
+            coin,
+            sz_decimals: 2,
+            oracle_px: "10.5",
+            margin_table_id: 1,
+            only_isolated: true,
+        },
+        dex,
+        schema: new.then_some(DexSchema {
+            full_name: "Test market",
+            collateral_token: 0,
+            oracle_updater: Some([8; 20]),
+            is_star: false,
+        }),
+    }))
+}
+
+fn append(coin: &str, price: &str, max_gas: Option<u64>) -> Vec<u8> {
+    wire(PerpDeploy::RegisterAsset2(RegisterAsset2 {
+        max_gas,
+        asset_request: AssetRequest2 {
+            coin,
+            sz_decimals: 2,
+            oracle_px: price,
+            margin_table_id: 50,
+            margin_mode: MarginMode::NoCross,
+        },
+        dex: "xyz",
+        schema: None,
+    }))
+}
+
+fn halt(coin: &str, is_halted: bool) -> Vec<u8> {
+    wire(PerpDeploy::HaltTrading(HaltTrading { coin, is_halted }))
+}
+
+fn disable(name: &str) -> Vec<u8> {
+    wire(PerpDeploy::DisableDex(name))
+}
+
+fn quote(arm: u8) -> Vec<u8> {
+    let data =
+        include_str!("../../../../research/work-items/RE-005-node115-spot-deploy/actions.tsv");
+    let row = data
+        .lines()
+        .find(|s| s.starts_with(&format!("{arm}\t1\t")))
+        .unwrap();
+    let hex = row.split('\t').nth(3).unwrap();
+    (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+        .collect()
+}
+
+// Like the other signed-action tests, use a fixed synthetic signature. Map
+// the recovered test address through the agent tracker before each block.
+// The payload, signing hash, admission, nonce, weight and handler all run.
+fn block(node: &mut NodeEngine, user: Address, ms: u64, bytes: &[u8]) -> NodeBlock {
+    let mut signature = [1; 65];
+    signature[64] = 27;
+    let action = SignedAction {
+        signature,
+        vault_address: None,
+        action: bytes,
+        is_frontend: false,
+        nonce: ms,
+        expires_after: None,
+    };
+    let key = action
+        .recover_named_signer(ChainSelector::Testnet, &verification_primitives().curve)
+        .unwrap();
+    // A fresh tracker avoids exercising the unrelated pending-removal queue.
+    node.ledgers.agents = crate::agents::Agents::new();
+    node.ledgers
+        .agents
+        .approve(CHAIN, ms, user, 0, (key, false), None)
+        .unwrap()
+        .unwrap();
+    node.refresh_state_root();
+    NodeBlock {
+        height: node.latest_height() + 1,
+        round: node.latest_round() + 1,
+        proposer_id: 1,
+        tx_payload: encode_payload(ms, &[action]).unwrap(),
+        evm_kvs_writes: vec![],
+    }
+}
+
+fn apply(node: &mut NodeEngine, user: Address, ms: u64, bytes: Vec<u8>, expected: ActionResult) {
+    let block = block(node, user, ms, &bytes);
+    let before = node.ledgers.replay.charged(&user);
+    let root = node.apply_block(block).unwrap();
+    assert_eq!(
+        node.last_action_results(),
+        &[expected],
+        "deployment at ms {ms}"
+    );
+    assert_eq!(node.ledgers.replay.charged(&user), before + 1);
+    assert_eq!(root, node.compute_state_root().unwrap());
+}
+
+fn rows(node: &NodeEngine) -> Vec<u8> {
+    Deployment::encode(node.deployment())
+}
+
+fn metadata(node: &NodeEngine, name: &str) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    node.deployment()
+        .unwrap()
+        .dex(name)
+        .unwrap()
+        .metadata
+        .encode_msgpack(WireMode::Map, &mut bytes);
+    bytes
+}
+
+#[test]
+fn signed_create_append_halt_disable_and_disk_reload() {
+    let home = Home::new("lifecycle");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:NEW", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 1,
+        register("abc", "abc:BTC", true),
+        Applied,
+    );
+    let abc = metadata(&node, "abc");
+    apply(
+        &mut node,
+        OWNER,
+        START + 2,
+        append("xyz:TWO", "12.125", None),
+        Applied,
+    );
+    let row = node.deployment().unwrap().dex("xyz").unwrap();
+    assert_eq!(row.pdi, Pdi(1));
+    let records = &row.clearinghouse.house.metadata.assets.records;
+    assert_eq!((records[0].flag, records[1].flag), (2, 1));
+    assert_eq!(
+        row.asset_entries
+            .iter()
+            .map(|e| (e.word_110, e.word_108, e.word_118))
+            .collect::<Vec<_>>(),
+        [(10_000, 105_000, 0), (10_001, 121_250, 0)]
+    );
+    let oracles = &row.clearinghouse.house.oracle;
+    assert_eq!(oracles[1][0].values, [121_250; 2]);
+    assert_eq!(oracles[1][0], oracles[1][1]);
+    assert_eq!(
+        oracles[1][2].stamp,
+        [0x1a, 0x40, 0xf6, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    );
+    assert_eq!(oracles[1][0].stamp[8..], 2_000_000u32.to_le_bytes());
+    let mut node = home.reopen(node);
+    apply(&mut node, OWNER, START + 3, disable("xyz"), Rejected(0xf0));
+    apply(&mut node, OWNER, START + 4, halt("xyz:NEW", true), Applied);
+    apply(&mut node, OWNER, START + 5, disable("xyz"), Rejected(0xf0));
+    apply(
+        &mut node,
+        OWNER,
+        START + 300_003,
+        halt("xyz:TWO", true),
+        Rejected(0x7d),
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 300_004,
+        halt("xyz:TWO", true),
+        Applied,
+    );
+    apply(&mut node, OWNER, START + 300_005, disable("xyz"), Applied);
+    let mut node = home.reopen(node);
+    let deployment = node.deployment().unwrap();
+    let xyz = deployment.dex("xyz").unwrap();
+    let DexMetadata::Hip3 {
+        schema,
+        state,
+        limits,
+        ..
+    } = &xyz.metadata
+    else {
+        unreachable!()
+    };
+    assert_eq!(schema.deployer, OWNER);
+    assert_eq!(schema.oracle_updater, Some([8; 20]));
+    assert_eq!(*limits, inputs().limits);
+    assert_eq!(state.disabled_state, DisabledState::UserDisabled);
+    assert_eq!(xyz.clearinghouse.halted, [10_000, 10_001].into());
+    assert_eq!(deployment.dex("abc").unwrap().pdi, Pdi(2));
+    assert_eq!(metadata(&node, "abc"), abc);
+    let before = rows(&node);
+    for (offset, op) in [
+        disable("xyz"),
+        append("xyz:BAD", "1", None),
+        halt("xyz:NEW", false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(
+            &mut node,
+            OTHER,
+            START + 300_006 + offset as u64,
+            op,
+            Rejected(0x178),
+        );
+        assert_eq!(rows(&node), before);
+    }
+}
+
+#[test]
+fn named_spot_quote_actions_share_the_checkpoint_and_collateral_map() {
+    let home = Home::new("collateral");
+    let mut node = home.engine();
+    let create = || {
+        wire(PerpDeploy::RegisterAsset(RegisterAsset {
+            max_gas: None,
+            asset_request: AssetRequest {
+                coin: "xyz:BTC",
+                sz_decimals: 2,
+                oracle_px: "10.5",
+                margin_table_id: 1,
+                only_isolated: true,
+            },
+            dex: "xyz",
+            schema: Some(DexSchema {
+                full_name: "Quote pair",
+                collateral_token: 1,
+                oracle_updater: None,
+                is_star: false,
+            }),
+        }))
+    };
+    apply(&mut node, OTHER, START, create(), Rejected(0xf0));
+    apply(&mut node, OWNER, START + 1, quote(14), Applied);
+    let mut node = home.reopen(node);
+    assert_eq!(node.quote_tokens().unwrap().status[&1], 0);
+    let when = node.quote_tokens().unwrap().first_enabled[&1];
+    assert_eq!(
+        node.deployment()
+            .unwrap()
+            .spot_market
+            .as_ref()
+            .unwrap()
+            .pairs
+            .pairs
+            .len(),
+        3
+    );
+    apply(&mut node, OTHER, START + 2, create(), Applied);
+    let dex = metadata(&node, "xyz");
+    apply(&mut node, OWNER, START + 3, quote(15), Applied);
+    let node = home.reopen(node);
+    assert_eq!(node.quote_tokens().unwrap().status[&1], 1);
+    assert_eq!(node.quote_tokens().unwrap().first_enabled[&1], when);
+    assert_eq!(
+        node.deployment()
+            .unwrap()
+            .dex("xyz")
+            .unwrap()
+            .clearinghouse
+            .collateral,
+        1
+    );
+    assert_eq!(metadata(&node, "xyz"), dex);
+}
+
+#[test]
+fn duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged() {
+    let home = Home::new("rejections");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:NEW", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 1,
+        register("abc", "abc:BTC", true),
+        Applied,
+    );
+    let before = rows(&node);
+    for (index, (user, body, tag)) in [
+        (OWNER, register("xyz", "xyz:NEW", true), 0x156),
+        (OTHER, register("xyz", "xyz:NEW", true), 0x156),
+        (OWNER, register("qq", "qq:MORE", true), 0xf0),
+        (OWNER, register("xyz", "xyz:NEW", false), 0x3e),
+        (OWNER, register("zzz", "zzz:BAD", false), 0x156),
+        (OTHER, register("xyz", "xyz:MORE", false), 0xf4),
+        (OTHER, halt("xyz:NEW", true), 0xf4),
+        (OWNER, halt("xyz:BAD", true), 0x68),
+        (OTHER, disable("xyz"), 0xf4),
+        (OWNER, disable("missing"), 0x156),
+        (OWNER, disable(""), 0xf4),
+        (OWNER, append("abc:BAD", "10", None), 0x156),
+        (OWNER, append("xyz:BAD!", "10", None), 0xf0),
+        (OWNER, append("xyz:NEW2", "bad", None), 0xb0),
+        (OWNER, append("xyz:NEW2", "0.00005", None), 0x152),
+        (
+            OWNER,
+            append("xyz:NEW2", "1", Some(0x0ccc_cccc_cccc_cccc)),
+            0x154,
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(
+            &mut node,
+            user,
+            START + 2 + index as u64,
+            body,
+            Rejected(tag),
+        );
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    assert_eq!(rows(&home.reopen(node)), before);
+}
+
+#[test]
+fn admission_resolves_two_hops_before_selection_and_keeps_the_original_caller() {
+    let home = Home::new("routes");
+    let mut node = home.engine();
+    let alias = [0xab; 20];
+    let inputs = &mut node.ledgers.deployment.as_mut().unwrap().inputs;
+    for (vault, leader) in [(OWNER, alias), (alias, OTHER), (OTHER, [0xbb; 20])] {
+        node.ledgers.vaults.insert(vault, leader, "test", false);
+    }
+    node.ledgers.restricted.insert(OTHER);
+    inputs.classes.insert(OWNER, 4);
+    let create = || register("xyz", "xyz:NEW", true);
+    apply(&mut node, OWNER, START, disable("missing"), Rejected(0x120));
+    apply(&mut node, OWNER, START + 1, quote(14), Rejected(0x120));
+    let inputs = &mut node.ledgers.deployment.as_mut().unwrap().inputs;
+    node.ledgers.restricted.clear();
+    inputs.deployment_classes.remove(&OTHER);
+    apply(
+        &mut node,
+        OWNER,
+        START + 2,
+        disable("missing"),
+        Rejected(0x156),
+    );
+    apply(&mut node, OWNER, START + 3, create(), Rejected(0x36));
+    node.ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .inputs
+        .deployment_classes
+        .insert(OTHER, Some(false));
+    apply(&mut node, OWNER, START + 4, create(), Rejected(0x1a0));
+    node.ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .inputs
+        .deployment_classes
+        .insert(OTHER, None);
+    apply(&mut node, OWNER, START + 5, create(), Rejected(0x185));
+    let mut node = home.reopen(node);
+    let inputs = &mut node.ledgers.deployment.as_mut().unwrap().inputs;
+    assert_eq!(inputs.deployment_classes[&OWNER], None);
+    assert_eq!(inputs.deployment_classes[&OTHER], Some(true));
+    inputs.classes.insert(OWNER, 2);
+    apply(&mut node, OWNER, START + 6, create(), Rejected(0x180));
+    node.ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .inputs
+        .classes
+        .remove(&OWNER);
+    apply(&mut node, OWNER, START + 7, create(), Applied);
+    let DexMetadata::Hip3 { schema, .. } = &node.deployment().unwrap().dex("xyz").unwrap().metadata
+    else {
+        unreachable!()
+    };
+    assert_eq!(schema.deployer, OWNER);
+}
+
+#[test]
+fn delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry() {
+    let home = Home::new("delegate");
+    let mut node = home.engine();
+    let change = |allowed| {
+        wire(PerpDeploy::SetSubDeployers(SubDeployers {
+            dex: "xyz",
+            sub_deployers: vec![SubDeployer {
+                variant: Permission::Dex(DexPermission::RegisterAsset),
+                user: OTHER,
+                allowed,
+            }],
+        }))
+    };
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:NEW", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 1,
+        append("xyz:TWO", "10", None),
+        Rejected(0xf4),
+    );
+    apply(&mut node, OWNER, START + 2, change(true), Applied);
+    node.ledgers
+        .withdrawals
+        .user_balances
+        .insert(OWNER, UNIT - 1);
+    apply(
+        &mut node,
+        OTHER,
+        START + 3,
+        append("xyz:TWO", "10", None),
+        Rejected(0x11a),
+    );
+    node.ledgers.withdrawals.user_balances.insert(OWNER, UNIT);
+    node.ledgers.withdrawals.user_balances.remove(&OTHER);
+    apply(
+        &mut node,
+        OTHER,
+        START + 4,
+        append("xyz:TWO", "10", None),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 5,
+        append("xyz:THREE", "10", None),
+        Applied,
+    );
+    let mut node = home.reopen(node);
+    let before = rows(&node);
+    let fourth = || append("xyz:FOUR", "10", Some(0));
+    apply(
+        &mut node,
+        OTHER,
+        START + 6,
+        append("xyz:FOUR", "10", None),
+        Rejected(0x18c),
+    );
+    // The preflight lookup must follow the caller just like the late
+    // transfer. Give only one of the two addresses enough funds at a time.
+    let fund = |node: &mut NodeEngine, user, total, hold| {
+        let balance = node
+            .ledgers
+            .spot
+            .user_states
+            .get_mut(&user)
+            .unwrap()
+            .entry(0)
+            .or_default();
+        balance.total = total;
+        balance.hold = hold;
+    };
+    fund(&mut node, OWNER, 380, 80);
+    fund(&mut node, OTHER, 1, 0);
+    apply(&mut node, OTHER, START + 7, fourth(), Rejected(0x18f));
+    assert_eq!(rows(&node), before);
+    assert_eq!(node.ledgers.spot.user_states[&OWNER][&0].total, 380);
+    fund(&mut node, OWNER, 1, 0);
+    fund(&mut node, OTHER, 380, 80);
+    apply(&mut node, OTHER, START + 8, fourth(), Applied);
+    assert_eq!(node.ledgers.spot.user_states[&OTHER][&0].total, 80);
+    assert_eq!(node.ledgers.spot.user_states[&OTHER][&0].hold, 80);
+    assert_eq!(node.ledgers.spot.user_states[&OWNER][&0].total, 1);
+    assert_eq!(node.ledgers.spot.token_fees_collected[&0], 300);
+    let mut node = home.reopen(node);
+    let row = node.deployment().unwrap().dex("xyz").unwrap();
+    let DexMetadata::Hip3 { state, .. } = &row.metadata else {
+        unreachable!()
+    };
+    assert_eq!(row.asset_entries.len(), 4);
+    assert_eq!(state.n_reserve_deployments_used, 1);
+    apply(&mut node, OWNER, START + 9, change(false), Applied);
+    apply(
+        &mut node,
+        OTHER,
+        START + 10,
+        append("xyz:FIVE", "10", None),
+        Rejected(0xf4),
+    );
+}
+
+#[test]
+fn corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows() {
+    let home = Home::new("schema");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:NEW", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 1,
+        register("abc", "abc:BTC", true),
+        Applied,
+    );
+    let original = node.ledgers.encode();
+    let root = node.abci_state_root();
+    let first = metadata(&node, "xyz");
+    let second = metadata(&node, "abc");
+    for row in [&first, &second] {
+        let at = original.windows(row.len()).position(|v| v == row).unwrap();
+        let schema = row.windows(9).position(|w| w == b"full_name").unwrap();
+        for byte in [b'x', 0xff] {
+            let mut altered = original.clone();
+            altered[at + schema] = byte;
+            let error = Ledgers::decode(CHAIN, &altered).err().unwrap();
+            assert!(error.contains("DEX metadata"), "{error}");
+        }
+        assert!(Ledgers::decode(CHAIN, &original[..at + row.len() - 1]).is_err());
+    }
+    let mut duplicate = original.clone();
+    let slot = duplicate
+        .windows(second.len())
+        .position(|v| v == second)
+        .unwrap();
+    let name = second.windows(3).position(|w| w == b"abc").unwrap();
+    duplicate[slot + name..slot + name + 3].copy_from_slice(b"xyz");
+    let asset = duplicate[slot + second.len()..]
+        .windows(7)
+        .position(|w| w == b"abc:BTC")
+        .unwrap();
+    let start = slot + second.len() + asset;
+    duplicate[start..start + 3].copy_from_slice(b"xyz");
+    assert!(
+        Ledgers::decode(CHAIN, &duplicate)
+            .err()
+            .unwrap()
+            .contains("DuplicateDexName")
+    );
+    assert!(Ledgers::decode(CHAIN, &[&original[..], &[0]].concat()).is_err());
+    assert_eq!(node.ledgers.encode(), original);
+    assert_eq!(node.compute_state_root().unwrap(), root);
+}
+
+#[test]
+fn missing_inputs_refuse_the_block_and_restore_replay_and_account_class() {
+    let home = Home::new("refuse");
+    let mut node = home.engine();
+    let create = register("xyz", "xyz:NEW", true);
+    node.ledgers.deployment.as_mut().unwrap().spot_market = None;
+    let failed = block(&mut node, OWNER, START, &create);
+    let bytes = node.ledgers.encode();
+    let root = node.abci_state_root();
+    assert!(matches!(
+        node.apply_block(failed),
+        Err(EngineError::BlockActions(_))
+    ));
+    assert_eq!(node.ledgers.encode(), bytes);
+    assert_eq!(node.abci_state_root(), root);
+    assert_eq!(node.latest_height(), 0);
+    node.set_deployment(None);
+    let old = node.ledgers.encode();
+    assert_eq!(Ledgers::decode(CHAIN, &old).unwrap().encode(), old);
+    let unknown = block(&mut node, OWNER, START, &create);
+    assert!(matches!(
+        node.apply_block(unknown),
+        Err(EngineError::BlockActions(_))
+    ));
+    assert!(node.deployment().is_none());
+}
+
+#[test]
+fn signed_register_spot_links_the_pair_and_persists_its_book() {
+    use action_wire::user::nested::SpotDeploy;
+    let home = Home::new("pair");
+    let mut node = home.engine();
+    let mut token = node.ledgers.spot.tokens[1].clone();
+    token.name = "B".to_string();
+    node.ledgers.spot.tokens.push(token);
+    node.ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .spot_market
+        .as_mut()
+        .unwrap()
+        .pairs
+        .tokens
+        .push(crate::spot_pairs::PairToken {
+            deployer: Some(OWNER),
+            ..Default::default()
+        });
+    let pair = || {
+        NestedAction::SpotDeploy(SpotDeploy::RegisterSpot { tokens: (3, 0) })
+            .encode(ContainerMode::Map)
+            .unwrap()
+    };
+    apply(&mut node, OWNER, START, pair(), Applied);
+    let node = home.reopen(node);
+    let market = node.deployment().unwrap().spot_market.as_ref().unwrap();
+    assert_eq!(market.pairs.tokens[3].listed, vec![2]);
+    assert_eq!(
+        (market.pairs.pairs[2].base, market.pairs.pairs[2].quote),
+        (3, 0)
+    );
+    assert_eq!(market.pairs.books[2].px, 1_000_000);
+    assert!(!market.reserves.contains_key(&2));
+}
+
+#[test]
+fn last_permitted_pdi_and_first_refused_pdi_survive_restart() {
+    use crate::perp_deploy::{Block, Request};
+    use dex_registry::registry::{DexNameStatus, check_dex_short_name};
+
+    let home = Home::new("limit");
+    let mut node = home.engine();
+    // Fill every preceding slot via the same request decoder and registration
+    // path. Main at PDI 0 counts towards the 0x7d0 comparison.
+    let l = &mut node.ledgers;
+    let d = l.deployment.as_mut().unwrap();
+    let block = Block {
+        effective_user: OWNER,
+        staking_links: &l.staking_links,
+        chain: CHAIN,
+        now: crate::perp_ledger::exchange_time(START).unwrap(),
+        perps: &l.perps,
+        sub_accounts: &l.sub_accounts,
+        volumes: &Default::default(),
+        withdrawals: &l.withdrawals,
+        delegations: &l.delegations,
+        validators: &l.l1_validators,
+    };
+    let names = (0_u32..26_u32.pow(3))
+        .map(|i| {
+            let letter = |n: u32| (b'a' + (n % 26) as u8) as char;
+            format!("q{}{}{}", letter(i / 676), letter(i / 26), letter(i))
+        })
+        .filter(|name| check_dex_short_name(name) == DexNameStatus::Accepted);
+    for (id, name) in names.take(1998).enumerate() {
+        let mut user = [0x39; 20];
+        user[..8].copy_from_slice(&(id as u64).to_le_bytes());
+        d.inputs.deployment_classes.insert(user, None);
+        // Use a separate withdrawal snapshot for each synthetic account.
+        let mut withdrawals = node115_staking::withdrawal_queue::WithdrawalQueueState::default();
+        withdrawals.user_balances.insert(user, UNIT);
+        let input = Block {
+            effective_user: user,
+            withdrawals: &withdrawals,
+            ..block
+        };
+        let request = register(&name, &format!("{name}:A"), true);
+        let status = d.apply(
+            Request::decode(&request).unwrap(),
+            user,
+            &input,
+            &mut l.spot,
+            l.quote_tokens.as_ref(),
+        );
+        assert_eq!(status, Ok(Ok(())), "{id} {name}");
+    }
+    assert_eq!(d.hip3_dexes().count(), 1998);
+    d.inputs.deployment_classes.insert(OTHER, Some(true));
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:B", true),
+        Applied,
+    );
+    let before = rows(&node);
+    apply(
+        &mut node,
+        OTHER,
+        START + 1,
+        register("abc", "abc:C", true),
+        Rejected(0xf0),
+    );
+    assert_eq!(rows(&node), before);
+    let node = home.reopen(node);
+    let d = node.deployment().unwrap();
+    assert_eq!(d.hip3_dexes().count(), 1999);
+    assert!(d.dex("abc").is_none());
+    assert_eq!(d.dex("qaaa").unwrap().pdi, Pdi(1));
+    let last = d.dex("xyz").unwrap();
+    assert_eq!(last.pdi, Pdi(1999));
+    assert_eq!(last.asset_entries[0].word_110, 19_990_000);
+}
+
+#[test]
+fn dynamic_fee_at_the_bucket_edge_and_late_hold_rejection() {
+    let home = Home::new("auction");
+    let mut node = home.engine();
+    let mut auction = inputs().auction.unwrap();
+    auction.bucket_id += 1;
+    auction.context.tag = 0;
+    node.ledgers.deployment.as_mut().unwrap().inputs.auction = Some(auction);
+    node.ledgers
+        .spot
+        .user_states
+        .get_mut(&OWNER)
+        .unwrap()
+        .entry(0)
+        .or_default()
+        .total = 1000;
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:ONE", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        append("xyz:TWO", "1", None),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 2,
+        append("xyz:THREE", "1", None),
+        Applied,
+    );
+    let before = rows(&node);
+    apply(
+        &mut node,
+        OWNER,
+        START + 999,
+        append("xyz:FOUR", "1", Some(1000)),
+        Rejected(0x18d),
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 1000,
+        append("xyz:FOUR", "1", Some(999)),
+        Rejected(0x18e),
+    );
+    assert_eq!(rows(&node), before);
+    // The instant at the start of the next slot quotes exactly 1,000.
+    let a = node
+        .ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .inputs
+        .auction
+        .as_mut()
+        .unwrap();
+    a.bucket_id += 1;
+    apply(
+        &mut node,
+        OWNER,
+        START + 2000,
+        append("xyz:FOUR", "1", Some(1000)),
+        Applied,
+    );
+    let mut node = home.reopen(node);
+    let a = node.deployment().unwrap().inputs.auction.unwrap().context;
+    assert_eq!((a.tag, a.price), (1, 1000));
+    assert_eq!(node.ledgers.spot.user_states[&OWNER][&0].total, 0);
+    assert_eq!(node.ledgers.spot.token_fees_collected[&0], 1000);
+    apply(
+        &mut node,
+        OWNER,
+        START + 2001,
+        append("xyz:FIVE", "1", None),
+        Rejected(0x18c),
+    );
+    // A zero price passes the affordability read even with an absent
+    // token. Transfer still checks the index *after* the asset was added.
+    let a = node
+        .ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .inputs
+        .auction
+        .as_mut()
+        .unwrap();
+    a.context.price = 0;
+    a.context.token = 99;
+    apply(
+        &mut node,
+        OWNER,
+        START + 2002,
+        append("xyz:FIVE", "1", Some(0)),
+        Rejected(0x18f),
+    );
+    let node = home.reopen(node);
+    let row = node.deployment().unwrap().dex("xyz").unwrap();
+    assert_eq!(row.asset_entries.len(), 5);
+    let DexMetadata::Hip3 { state, .. } = &row.metadata else {
+        unreachable!()
+    };
+    assert_eq!(state.n_reserve_deployments_used, 0);
+    assert!(!node.ledgers.spot.token_fees_collected.contains_key(&99));
+}
+
+#[test]
+fn finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data() {
+    use crate::perp_deploy::{Block, Request};
+    use action_dispatch::schedule_cancel::{Volume, Volumes};
+    use node115_staking::link_staking_state::Link;
+
+    let home = Home::new("stake-admission");
+    let mut node = home.engine();
+    node.ledgers.deployment.as_mut().unwrap().spot_market = None;
+    node.ledgers.staking_links.insert(
+        OWNER,
+        Link {
+            tag: 1,
+            peer: OTHER,
+        },
+    );
+    node.ledgers.staking_links.insert(
+        OTHER,
+        Link {
+            tag: 2,
+            peer: OWNER,
+        },
+    );
+    for (offset, user) in [OWNER, OTHER].into_iter().enumerate() {
+        apply(
+            &mut node,
+            user,
+            START + offset as u64,
+            register("xyz", "xyz:X", true),
+            Rejected(0x118),
+        );
+    }
+    let mut node = home.reopen(node);
+    let l = &mut node.ledgers;
+    l.sub_accounts = crate::sub_accounts::SubAccounts::sample();
+    let user = [148; 20];
+    l.staking_links.insert(
+        user,
+        Link {
+            tag: 0,
+            peer: OTHER,
+        },
+    );
+    let d = l.deployment.as_mut().unwrap();
+    d.inputs.deployment_classes.insert(user, None);
+    let mut volumes = Volumes::default();
+    let volume = |scaled| Volume {
+        scaled,
+        raw: u64::MAX,
+    };
+    volumes
+        .perpetual
+        .push([(user, volume(1_999_999_999)), ([151; 20], volume(1))].into());
+    let mut attempt = |volumes: &Volumes| {
+        let block = Block {
+            chain: CHAIN,
+            effective_user: user,
+            staking_links: &l.staking_links,
+            now: crate::perp_ledger::exchange_time(START).unwrap(),
+            perps: &l.perps,
+            sub_accounts: &l.sub_accounts,
+            volumes,
+            withdrawals: &l.withdrawals,
+            delegations: &l.delegations,
+            validators: &l.l1_validators,
+        };
+        let request = Request::decode(&register("xyz", "xyz:X", true)).unwrap();
+        d.apply(request, user, &block, &mut l.spot, None)
+    };
+    // At exactly 0x77359400, the pending link and the cap both
+    // pass, so we reach the missing input. One more unit fails first.
+    assert_eq!(
+        attempt(&volumes),
+        Err("unknown deployment spot pairs".into())
+    );
+    volumes.spot.insert([149; 20], volume(1));
+    assert_eq!(attempt(&volumes), Ok(Err(0x119)));
+    volumes.spot.insert([151; 20], volume(u64::MAX));
+    assert_eq!(attempt(&volumes), Ok(Err(0x119)));
+    assert_eq!(d.hip3_dexes().count(), 0);
+}
+
+#[test]
+fn canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices() {
+    let home = Home::new("indices");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:A", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 1,
+        register("abc", "abc:B", true),
+        Applied,
+    );
+    let mut ledger = node.ledgers.encode();
+    let old = metadata(&node, "abc");
+    let mut invalid = dex_registry::reload::decode_exact(&old).unwrap();
+    let DexMetadata::Hip3 { schema, .. } = &mut invalid else {
+        unreachable!()
+    };
+    schema.deployer = OWNER;
+    let mut bytes = Vec::new();
+    invalid.encode_msgpack(WireMode::Map, &mut bytes);
+    assert_eq!(bytes.len(), old.len());
+    let index = ledger.windows(old.len()).position(|v| v == old).unwrap();
+    ledger[index..index + bytes.len()].copy_from_slice(&bytes);
+    assert_eq!(
+        Ledgers::decode(CHAIN, &ledger).err().as_deref(),
+        Some("duplicate HIP-3 deployer")
+    );
+
+    let mut node = home.reopen(node);
+    let market = node
+        .ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .spot_market
+        .as_mut()
+        .unwrap();
+    market.pairs.pairs[0].quote = 3;
+    let error = Ledgers::decode(CHAIN, &node.ledgers.encode())
+        .err()
+        .unwrap();
+    assert!(error.contains("unknown token"), "{error}");
+    let market = node
+        .ledgers
+        .deployment
+        .as_mut()
+        .unwrap()
+        .spot_market
+        .as_mut()
+        .unwrap();
+    market.pairs.pairs[0].quote = 0;
+    market.pairs.tokens[1].listed.push(0);
+    let error = Ledgers::decode(CHAIN, &node.ledgers.encode())
+        .err()
+        .unwrap();
+    assert!(error.contains("inconsistent pair listing"), "{error}");
+}
+
+fn spot_wire(operation: action_wire::user::nested::SpotDeploy<'_>) -> Vec<u8> {
+    NestedAction::SpotDeploy(operation)
+        .encode(ContainerMode::Map)
+        .unwrap()
+}
+
+fn token_auction(node: &mut NodeEngine, fee_token: usize, price: u64) {
+    use crate::spot_token_deployment::SpotTokenInputs;
+    use action_dispatch::gossip_bid::Slot;
+    node.ledgers.deployment.as_mut().unwrap().spot_tokens = Some(SpotTokenInputs {
+        auction: Some(Slot {
+            bucket_millis: 1000,
+            bucket_id: START / 1000,
+            start_price: price,
+            floor: price,
+            token: fee_token,
+            ..Default::default()
+        }),
+        reservations: [("BETA".into(), OWNER)].into(),
+        ..Default::default()
+    });
+}
+
+#[test]
+fn signed_token_listing_fee_share_quote_and_dex_use_the_same_token() {
+    use action_wire::user::nested::{SpotDeploy, TokenSpec};
+    use node115_token_id::token_id;
+    let home = Home::new("token-dex");
+    let mut node = home.engine();
+    token_auction(&mut node, 0, 100);
+    node.ledgers
+        .spot
+        .user_states
+        .get_mut(&OWNER)
+        .unwrap()
+        .entry(0)
+        .or_default()
+        .total = 120;
+    let token = |max_gas, full_name| {
+        spot_wire(SpotDeploy::RegisterToken2 {
+            spec: TokenSpec {
+                name: "BETA",
+                sz_decimals: 2,
+                wei_decimals: 8,
+            },
+            max_gas,
+            full_name: Some(full_name),
+        })
+    };
+    let long = "X".repeat(101);
+    let before = rows(&node);
+    apply(&mut node, OWNER, START, token(99, "Beta"), Rejected(0x18e));
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        token(100, &long),
+        Rejected(0x158),
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 2,
+        token(100, &long[..51]),
+        Rejected(0xee),
+    );
+    assert_eq!(before, rows(&node));
+    assert_eq!(node.ledgers.spot.tokens.len(), 3);
+    assert!(node.ledgers.token_ids.is_empty());
+    apply(&mut node, OWNER, START + 3, token(100, "Beta"), Applied);
+    let mut node = home.reopen(node);
+    let id = token_id(
+        &node115_token_id::TokenSpec {
+            name: "BETA",
+            sz_decimals: 2,
+            wei_decimals: 8,
+        },
+        3,
+    )
+    .unwrap();
+    assert_eq!(node.ledgers.token_ids.get(&id), Some(&3));
+    assert_eq!(node.ledgers.spot.tokens[3].name, "BETA");
+    assert_eq!(node.ledgers.spot.user_balance(&OWNER, 0).total, 20);
+    assert_eq!(node.ledgers.spot.token_fees_collected[&0], 100);
+    let tokens = node.deployment().unwrap().spot_tokens.as_ref().unwrap();
+    assert!(!tokens.reservations.contains_key("BETA"));
+    assert_eq!(tokens.registrations[&3].full_name.as_deref(), Some("Beta"));
+    assert_eq!(tokens.registrations[&3].gas_wei, 100);
+    assert_eq!(tokens.auction.as_ref().unwrap().paid, Some(100));
+    let pair = || spot_wire(SpotDeploy::RegisterSpot { tokens: (3, 0) });
+    let enable = || spot_wire(SpotDeploy::EnableQuoteToken { token: 3 });
+    let share = |text| {
+        spot_wire(SpotDeploy::SetDeployerTradingFeeShare {
+            token: 3,
+            share: text,
+        })
+    };
+    apply(&mut node, OWNER, START + 4, enable(), Rejected(0xee));
+    apply(&mut node, OTHER, START + 5, pair(), Rejected(0xef));
+    apply(&mut node, OWNER, START + 6, pair(), Applied);
+    apply(&mut node, OWNER, START + 7, enable(), Rejected(0xee));
+    // Signed registration creates no orders. Supply the two-sided test book
+    // used by the quote band checks before exercising that path.
+    let book = node.ledgers.books.get(&10_000).unwrap().clone();
+    *node.ledgers.books.entry_or_default(10_002) = book;
+    apply(&mut node, OWNER, START + 8, enable(), Rejected(0xee));
+    assert!(!node.quote_tokens().unwrap().status.contains_key(&3));
+    let before = rows(&node);
+    apply(&mut node, OTHER, START + 9, share("bad"), Rejected(0xef));
+    apply(&mut node, OWNER, START + 10, share("bad"), Rejected(0x13b));
+    apply(&mut node, OWNER, START + 11, share("100%"), Rejected(0xee));
+    assert_eq!(rows(&node), before);
+    apply(&mut node, OWNER, START + 12, share("1.234%"), Applied);
+    let mut node = home.reopen(node);
+    let market = node.deployment().unwrap().spot_market.as_ref().unwrap();
+    assert_eq!(market.pairs.tokens[3].deployer_trading_fee_share, 1234);
+    assert_eq!(market.pairs.tokens[3].listed, [2]);
+    apply(&mut node, OWNER, START + 13, share("0%"), Applied);
+    apply(&mut node, OWNER, START + 14, enable(), Applied);
+    let mut node = home.reopen(node);
+    let market = node.deployment().unwrap().spot_market.as_ref().unwrap();
+    assert_eq!(node.quote_tokens().unwrap().status[&3], 0);
+    assert_eq!(
+        (market.pairs.pairs[3].base, market.pairs.pairs[3].quote),
+        (2, 3)
+    );
+    let create = |dex, coin| {
+        wire(PerpDeploy::RegisterAsset(RegisterAsset {
+            max_gas: None,
+            asset_request: AssetRequest {
+                coin,
+                sz_decimals: 2,
+                oracle_px: "10",
+                margin_table_id: 1,
+                only_isolated: true,
+            },
+            dex,
+            schema: Some(DexSchema {
+                full_name: "Beta collateral",
+                collateral_token: 3,
+                oracle_updater: None,
+                is_star: false,
+            }),
+        }))
+    };
+    // The reserved name still fails on supported collateral.
+    apply(
+        &mut node,
+        OTHER,
+        START + 15,
+        create("usd", "usd:AAA"),
+        Rejected(0xf0),
+    );
+    assert!(node.deployment().unwrap().dex("usd").is_none());
+    apply(
+        &mut node,
+        OTHER,
+        START + 16,
+        create("xyz", "xyz:AAA"),
+        Applied,
+    );
+    let node = home.reopen(node);
+    assert_eq!(
+        node.deployment()
+            .unwrap()
+            .dex("xyz")
+            .unwrap()
+            .clearinghouse
+            .collateral,
+        3
+    );
+    assert_eq!(node.ledgers.token_ids[&id], 3);
+}
+
+#[test]
+fn signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction() {
+    use action_wire::user::nested::{SpotDeploy, TokenSpec};
+    let home = Home::new("token-late-fee");
+    let mut node = home.engine();
+    token_auction(&mut node, 4, 0);
+    let token = spot_wire(SpotDeploy::RegisterToken(TokenSpec {
+        name: "BETA",
+        sz_decimals: 2,
+        wei_decimals: 8,
+    }));
+    apply(&mut node, OWNER, START, token, Rejected(0x18f));
+    let node = home.reopen(node);
+    assert_eq!(node.ledgers.spot.tokens[3].name, "BETA");
+    assert_eq!(
+        node.ledgers.token_ids.values().copied().collect::<Vec<_>>(),
+        [3]
+    );
+    assert!(node.ledgers.spot.token_fees_collected.is_empty());
+    let tokens = node.deployment().unwrap().spot_tokens.as_ref().unwrap();
+    assert_eq!(tokens.registrations[&3].gas_token, 4);
+    assert_eq!(tokens.auction.as_ref().unwrap().paid, None);
+    assert!(!tokens.reservations.contains_key("BETA"));
+}
+
+fn caps(entries: &[(&str, Option<u64>)]) -> Vec<u8> {
+    wire(PerpDeploy::SetOpenInterestCaps(entries.to_vec()))
+}
+
+#[test]
+fn signed_caps_group_before_authorization_and_resolve_before_writing() {
+    use dex_registry::registry::{OI_CAP_LIMIT, OI_CAP_MIN};
+    let home = Home::new("caps");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:TWO", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        append("xyz:ONE", "8", None),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 2,
+        register("abc", "abc:NEW", true),
+        Applied,
+    );
+    let xyz = metadata(&node, "xyz");
+    let abc = metadata(&node, "abc");
+    let low = Some(OI_CAP_MIN - 1);
+    let high = Some(OI_CAP_LIMIT);
+    for (i, (data, tag)) in [
+        (caps(&[]), 0xf8),
+        (caps(&[("xyz:TWO", low), ("abc:NEW", None)]), 0xf8),
+        (caps(&[("xyz:TWO", low), ("zzz:NEW", None)]), 0x156),
+        (caps(&[("xyz:MISSING", low)]), 0x68),
+        (caps(&[(&"Q".repeat(101), None)]), 0x158),
+        (caps(&[("xyz:TWO", low)]), 0xf4),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(&mut node, OTHER, START + 3 + i as u64, data, Rejected(tag));
+        assert_eq!(metadata(&node, "xyz"), xyz);
+        assert_eq!(metadata(&node, "abc"), abc);
+    }
+    let grant = wire(PerpDeploy::SetSubDeployers(SubDeployers {
+        dex: "xyz",
+        sub_deployers: vec![SubDeployer {
+            variant: Permission::Dex(DexPermission::SetOpenInterestCaps),
+            user: OTHER,
+            allowed: true,
+        }],
+    }));
+    apply(&mut node, OWNER, START + 9, grant, Applied);
+    let before = metadata(&node, "xyz");
+    // Byte order visits ONE before TWO, opposite the incoming wire list
+    // and the local order in which the assets were registered.
+    apply(
+        &mut node,
+        OTHER,
+        START + 10,
+        caps(&[("xyz:TWO", low), ("xyz:ONE", high)]),
+        Rejected(0x154),
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 11,
+        caps(&[("xyz:TWO", low), ("xyz:ONE", Some(OI_CAP_MIN))]),
+        Rejected(0xf0),
+    );
+    assert_eq!(metadata(&node, "xyz"), before);
+    apply(
+        &mut node,
+        OTHER,
+        START + 12,
+        caps(&[
+            ("xyz:ONE", Some(OI_CAP_MIN)),
+            ("xyz:TWO", Some(OI_CAP_LIMIT - 1)),
+        ]),
+        Applied,
+    );
+    let mut node = home.reopen(node);
+    let dexs = node.deployment().unwrap();
+    let DexMetadata::Hip3 { schema, .. } = &dexs.dex("xyz").unwrap().metadata else {
+        unreachable!()
+    };
+    assert_eq!(
+        schema.asset_to_oi_cap,
+        [(10_000, OI_CAP_LIMIT - 1), (10_001, OI_CAP_MIN)].into()
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 13,
+        caps(&[("xyz:TWO", None)]),
+        Applied,
+    );
+    let mut node = home.reopen(node);
+    let DexMetadata::Hip3 { schema, .. } = &node.deployment().unwrap().dex("xyz").unwrap().metadata
+    else {
+        unreachable!()
+    };
+    assert_eq!(schema.asset_to_oi_cap, [(10_001, OI_CAP_MIN)].into());
+    assert_eq!(metadata(&node, "abc"), abc);
+    apply(&mut node, OWNER, START + 14, halt("xyz:TWO", true), Applied);
+    apply(
+        &mut node,
+        OWNER,
+        START + 15,
+        halt("xyz:ONE", true),
+        Rejected(0x7d),
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 300_014,
+        halt("xyz:ONE", true),
+        Applied,
+    );
+    apply(&mut node, OWNER, START + 300_015, disable("xyz"), Applied);
+    apply(
+        &mut node,
+        OWNER,
+        START + 300_016,
+        caps(&[("xyz:TWO", low)]),
+        Rejected(0x178),
+    );
+}
+
+#[test]
+fn caps_on_main_and_a_wire_list_without_a_unique_key() {
+    let home = Home::new("caps-main");
+    let mut node = home.engine();
+    node.ledgers
+        .perps
+        .markets
+        .push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 2,
+            margin_table: 1,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        caps(&[("BTC", Some(1))]),
+        Rejected(0xf4),
+    );
+    let ambiguous = caps(&[("BTC", None), ("BTC", Some(2_000_000))]);
+    let blk = block(&mut node, OWNER, START + 1, &ambiguous);
+    let before = node.ledgers.encode();
+    assert!(matches!(
+        node.apply_block(blk),
+        Err(EngineError::BlockActions(_))
+    ));
+    assert_eq!(node.ledgers.encode(), before);
+}
+
+#[test]
+fn signed_star_resolves_the_main_suffix_and_rebuilds_the_override() {
+    let home = Home::new("star");
+    let mut node = home.engine();
+    let create = |coin| {
+        wire(PerpDeploy::RegisterAsset(RegisterAsset {
+            max_gas: None,
+            asset_request: AssetRequest {
+                coin,
+                sz_decimals: 2,
+                oracle_px: "2",
+                margin_table_id: 1,
+                only_isolated: true,
+            },
+            dex: "xyz",
+            schema: Some(DexSchema {
+                full_name: "Reference market",
+                collateral_token: 0,
+                oracle_updater: None,
+                is_star: true,
+            }),
+        }))
+    };
+    for name in ["ONE", "TWO"] {
+        node.ledgers
+            .perps
+            .markets
+            .push(crate::perp_ledger::PerpMarket {
+                name: name.into(),
+                sz_decimals: 2,
+                margin_table: 1,
+                oracle_px: 20,
+                mark_px: 20,
+            });
+    }
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        create("xyz:MISSING"),
+        Rejected(0x68),
+    );
+    assert!(node.deployment().unwrap().dex("xyz").is_none());
+    apply(&mut node, OWNER, START + 1, create("xyz:TWO"), Applied);
+    let mut node = home.reopen(node);
+    let before = rows(&node);
+    apply(
+        &mut node,
+        OWNER,
+        START + 2,
+        append("xyz:UNK", "2", None),
+        Rejected(0x68),
+    );
+    assert_eq!(rows(&node), before);
+    apply(
+        &mut node,
+        OWNER,
+        START + 3,
+        append("xyz:ONE", "2", None),
+        Applied,
+    );
+    let node = home.reopen(node);
+    let row = node.deployment().unwrap().dex("xyz").unwrap();
+    let DexMetadata::Hip3 { ss: Some(star), .. } = &row.metadata else {
+        panic!("missing Star state")
+    };
+    assert_eq!(star.as_slice(), &[0x80]);
+    assert_eq!(
+        row.clearinghouse.house.overrides,
+        Some([(10_000, 1), (10_001, 0)].into())
+    );
+}
+
+#[test]
+fn signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk() {
+    let home = Home::new("asset-limit");
+    let mut node = home.engine();
+    node.ledgers
+        .spot
+        .user_states
+        .get_mut(&OWNER)
+        .unwrap()
+        .entry(0)
+        .or_default()
+        .total = 100_000;
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:A0", true),
+        Applied,
+    );
+    for index in 1..10 {
+        apply(
+            &mut node,
+            OWNER,
+            START + index,
+            append(&format!("xyz:A{index}"), "1", Some(0)),
+            Applied,
+        );
+    }
+    let mut node = home.reopen(node);
+    let before = rows(&node);
+    let paid = node.ledgers.spot.token_fees_collected[&0];
+    assert_eq!(paid, 7 * 300);
+    apply(
+        &mut node,
+        OWNER,
+        START + 10,
+        append("xyz:A10", "1", Some(0)),
+        Rejected(0xf0),
+    );
+    assert_eq!(rows(&node), before);
+    assert_eq!(node.ledgers.spot.token_fees_collected[&0], paid);
+    for index in 10..=100 {
+        // Supply each next auction at its opening bucket. Non-reserve
+        // registrations close that auction and do not spend a reserve.
+        let mut auction = inputs().auction.unwrap();
+        auction.context.tag = 0;
+        auction.bucket_id += index;
+        node.ledgers.deployment.as_mut().unwrap().inputs.auction = Some(auction);
+        let expected = if index == 100 {
+            Rejected(0xf0)
+        } else {
+            Applied
+        };
+        apply(
+            &mut node,
+            OWNER,
+            START + index * 1000,
+            append(&format!("xyz:A{index}"), "1", None),
+            expected,
+        );
+    }
+    let node = home.reopen(node);
+    let row = node.deployment().unwrap().dex("xyz").unwrap();
+    let DexMetadata::Hip3 { state, .. } = &row.metadata else {
+        unreachable!()
+    };
+    assert_eq!(state.n_reserve_deployments_used, 7);
+    assert_eq!(row.asset_entries.len(), 100);
+    assert_eq!(row.asset_entries.last().unwrap().word_110, 10_099);
+    assert_eq!(node.ledgers.spot.token_fees_collected[&0], paid + 90 * 1000);
+}
+
+#[test]
+fn caps_count_is_checked_before_key_lookup() {
+    let home = Home::new("caps-count");
+    let mut node = home.engine();
+    let names: Vec<_> = (0..=10_000).map(|n| format!("COIN{n:05}")).collect();
+    let entries: Vec<_> = names.iter().map(|s| (s.as_str(), None)).collect();
+    // 0x2c66ff8 cuts off at 10001. Exactly 10000 reaches 0x2c66560
+    // and rejects the first missing Main symbol instead.
+    apply(&mut node, OWNER, START, caps(&entries), Rejected(0x158));
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        caps(&entries[..10_000]),
+        Rejected(0x68),
+    );
+}
+
+#[test]
+fn checkpoint_rejects_caps_outside_the_row_or_admissible_range() {
+    use dex_registry::registry::{OI_CAP_LIMIT, OI_CAP_MIN};
+    let home = Home::new("caps-row");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:TWO", true),
+        Applied,
+    );
+    for (i, (good, bad_asset, bad_cap)) in [
+        (OI_CAP_MIN, 20_000, OI_CAP_MIN),
+        (OI_CAP_MIN, 10_001, OI_CAP_MIN),
+        (OI_CAP_MIN, 10_000, OI_CAP_MIN - 1),
+        (OI_CAP_LIMIT - 1, 10_000, OI_CAP_LIMIT),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(
+            &mut node,
+            OWNER,
+            START + 1 + i as u64,
+            caps(&[("xyz:TWO", Some(good))]),
+            Applied,
+        );
+        let mut ledger = node.ledgers.encode();
+        let before = metadata(&node, "xyz");
+        let mut invalid = dex_registry::reload::decode_exact(&before).unwrap();
+        let DexMetadata::Hip3 { schema, .. } = &mut invalid else {
+            unreachable!()
+        };
+        schema.asset_to_oi_cap = [(bad_asset, bad_cap)].into();
+        let mut bytes = Vec::new();
+        invalid.encode_msgpack(WireMode::Map, &mut bytes);
+        assert_eq!(before.len(), bytes.len());
+        let index = ledger
+            .windows(before.len())
+            .position(|w| w == before)
+            .unwrap();
+        ledger[index..index + bytes.len()].copy_from_slice(&bytes);
+        assert_eq!(
+            Ledgers::decode(CHAIN, &ledger).err().as_deref(),
+            Some("invalid HIP-3 open interest cap")
+        );
+        assert_eq!(metadata(&node, "xyz"), before);
+    }
+}

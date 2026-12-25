@@ -1,0 +1,92 @@
+e80c5a459c89bd77b9742b7df056c312650a4feb7de1ae72fe0c5947f7cf184d  src/node-runtime/tests/cross_options.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9e7718854ce485f4e5f37b54f393a8277be7238e15d3a618b02a94bbc60efefa  src/node-runtime/Cargo.lock
+fcc92ae34ac827922f1ea3072f3d0f342974eef822052f0b08d6e4037ce5cac8  src/node-runtime/src/cli.rs
+48007e61e195cccd01dc01c0cb785dcc0f041a965fa795d7276e300b3e1530c4  src/node-runtime/tests/root_occurrences.rs
+
+running 2 tests
+test root_terminator_routes_the_next_token_to_the_empty_positional_table ... ok
+test terminator_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test interrupted_child_occurrences_share_values_and_count ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test child_failures_escape_before_the_required_root_check ... ok
+test successful_children_still_require_the_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test interrupted_chain_returns_to_the_root_option_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test pending_string_returns_unknown_long_names_to_root ... ok
+test root_string_occurrences_follow_scan_and_child_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test attached_names_stay_data_and_invalid_supplies_reach_the_callback ... FAILED
+test interrupted_root_names_are_counted_separately ... FAILED
+
+failures:
+
+---- attached_names_stay_data_and_invalid_supplies_reach_the_callback stdout ----
+
+thread 'attached_names_stay_data_and_invalid_supplies_reach_the_callback' (88580) panicked at tests/cross_options.rs:53:9:
+failed to parse hl-node args: Matching variant not found for --chain: "--key=label"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- interrupted_root_names_are_counted_separately stdout ----
+["--chain", "--key=label", "run-validator"] => Some("failed to parse hl-node args: Matching variant not found for --chain: \"--key=label\""), expected missing value for --chain
+["--chain", "--key=label", "--chain=Local", "run-validator"] => Some("failed to parse hl-node args: Matching variant not found for --chain: \"--key=label\""), expected '--chain' was provided more than once
+["--chain", "--key", "label", "run-validator"] => Some("failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context"), expected missing value for --chain
+["--chain", "--key", "label", "--chain=Local", "run-validator"] => Some("failed to parse hl-node args: --chain must precede the subcommand"), expected '--chain' was provided more than once
+["--chain", "--key", "label", "--bad", "run-validator"] => Some("failed to parse hl-node args: Found argument '--bad' which wasn't expected, or isn't valid in this context"), expected unexpected top-level flag: --bad
+["--chain", "--key", "label", "run-validator", "--unknown"] => Some("failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context"), expected Found argument '--unknown'
+["--chain", "--key", "label", "run-validator", "--replica-cmds-style=bad"] => Some("failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context"), expected replica-cmds-style
+["--chain", "--key", "label", "staking-deposit", "X"] => Some("failed to parse hl-node args: Found argument 'staking-deposit' which wasn't expected, or isn't valid in this context"), expected invalid u64
+["--chain", "--key=", "run-validator"] => Some("failed to parse hl-node args: Matching variant not found for --chain: \"--key=\""), expected missing value for --chain
+["--chain", "--key=", "--chain=Local", "run-validator"] => Some("failed to parse hl-node args: Matching variant not found for --chain: \"--key=\""), expected '--chain' was provided more than once
+["--key", "--chain=Sandbox", "--key=label", "run-validator"] => Some("failed to parse hl-node args: missing value for --key"), expected '--key' was provided more than once
+["--key", "--chain=Sandbox", "--bad", "run-validator"] => Some("failed to parse hl-node args: missing value for --key"), expected unexpected top-level flag: --bad
+["--key", "--chain=Sandbox", "run-validator", "--unknown"] => Some("failed to parse hl-node args: missing value for --key"), expected Found argument '--unknown'
+["--key", "--chain=Sandbox", "run-validator", "--replica-cmds-style=bad"] => Some("failed to parse hl-node args: missing value for --key"), expected replica-cmds-style
+["--key", "--chain=Sandbox", "staking-deposit", "X"] => Some("failed to parse hl-node args: missing value for --key"), expected invalid u64
+["--key", "--chain", "Local", "--key=", "run-validator"] => Some("failed to parse hl-node args: missing value for --key"), expected '--key' was provided more than once
+["--key", "--chain", "Local", "--bad", "run-validator"] => Some("failed to parse hl-node args: missing value for --key"), expected unexpected top-level flag: --bad
+["--key", "--chain", "Local", "run-validator", "--unknown"] => Some("failed to parse hl-node args: missing value for --key"), expected Found argument '--unknown'
+["--key", "--chain", "Local", "run-validator", "--replica-cmds-style=bad"] => Some("failed to parse hl-node args: missing value for --key"), expected replica-cmds-style
+["--key", "--chain", "Local", "staking-deposit", "X"] => Some("failed to parse hl-node args: missing value for --key"), expected invalid u64
+30 cases, 20 mismatches
+
+thread 'interrupted_root_names_are_counted_separately' (88581) panicked at tests/cross_options.rs:41:5:
+assertion `left == right` failed
+  left: 20
+ right: 0
+
+
+failures:
+    attached_names_stay_data_and_invalid_supplies_reach_the_callback
+    interrupted_root_names_are_counted_separately
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test interruptions_count_but_only_supplied_values_are_validated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

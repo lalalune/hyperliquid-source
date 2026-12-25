@@ -1,0 +1,116 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-alloc-p02-vec-drop-2324ec0",
+   "start": 36851392,
+   "end": 36851751,
+   "instance": "a 0xe0-byte element: a 0xc0-byte owner at +0x20 dropped first by 0x23114c0, then an Option<BTreeSet<[u8; 20]>> at +0 (232-byte leaves); layout stand-ins",
+   "probe_symbol": "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop",
+   "same_code": [
+    "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop"
+   ],
+   "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb243c4af3b06346E",
+   "source_offset": 0,
+   "source_body_sha256": "0d6c0123ff4fcc09013a50fb05b0459b08582e0f8e6b5b41e2ac0a370190ef83",
+   "relocations": [
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 247,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 305,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 129,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_23114c0; destination 0x23114c0 is that address",
+     "symbol": "n115_23114c0",
+     "field_target": 36771008,
+     "named": 36771008
+    },
+    {
+     "offset": 247,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x2447f90 is registered window node115-w20-sysroot-mono-2447f90",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd6f9efa8fc141f60E",
+     "field_target": 38043536,
+     "window": "node115-w20-sysroot-mono-2447f90"
+    },
+    {
+     "offset": 297,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb6b7b3714c61e91eE",
+     "field_target": 38200224
+    },
+    {
+     "offset": 305,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 336,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::m::E2324ec0>",
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$app..m..E2324ec0$GT$17h583dd63a97f3616cE",
+     "field_target": 36772976
+    },
+    {
+     "offset": 349,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 355,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

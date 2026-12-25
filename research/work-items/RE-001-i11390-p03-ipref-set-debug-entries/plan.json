@@ -1,0 +1,13 @@
+{
+ "prefix": "node115-i11390-p03-",
+ "shard": "research/byte-windows/dep-rust-core-p03.json",
+ "windows": [
+  {
+   "start": "0x50edbc0",
+   "symbol": "DebugSet7entries",
+   "component": "transport",
+   "dependency": "rust-core",
+   "label": "<core::fmt::builders::DebugSet>::entries::<&&Ipv4Addr, alloc::collections::btree::set::Iter<&Ipv4Addr>> (rustc 1.95.0 core; the 8-byte set key is a thin pointer to Ipv4Addr, built as &Ipv4Addr): calls btree map Iter<&Ipv4Addr, SetValZST>::next out of line and Ipv4Addr Display through the GOT; only caller <&BTreeSet<_> as Debug>::fmt 0x53d56f0, used by the transport LimitedDebug formatter 0x582a2a0"
+  }
+ ]
+}

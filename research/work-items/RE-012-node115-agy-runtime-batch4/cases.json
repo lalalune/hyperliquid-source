@@ -1,0 +1,69 @@
+{
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bindings": {
+    "Timespec.*3now": "0x5c842e0",
+    "Timespec.*12sub_timespec": "0x5c84210",
+    "RawRwLock16lock_shared_slow": "0x5bb1a60",
+    "RawRwLock18unlock_shared_slow": "0x5bb2110",
+    "sample_one_in": "0x1562120",
+    "sampler.*6record": "0x4771f70",
+    "sampler.*6finish": "0x4770c90",
+    "sampler.*4MODE": "0x64f06c0",
+    "server6REPORT": "0x64f01c0",
+    "futex.*4Once4call": "0x5c87d50",
+    "panic_in_cleanup": "0x1680cab",
+    "^_Unwind_Resume$": "0x63f0a50",
+    "^memcpy$": "memcpy",
+    "WORKER_THREAD_STATE": "0x5a39880",
+    "search_tree": "0x4d38140",
+    "binary_search_by": "0x57f8e00"
+  },
+  "cases": [
+    {
+      "id": "node115-agy-runtime-batch4-4fc1c60",
+      "build": "server",
+      "address": "0x4fc1c60",
+      "end": "0x4fc2328",
+      "component": "node-runtime",
+      "label": "Profiled RwLock read looking up validator IPv4 address (0x4fc1c60)",
+      "symbol": "^_RNvCs[A-Za-z0-9]+_6server9r_4fc1c60$",
+      "bindings": {
+        "anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+        "anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+        "Lanon\\.[0-9a-f]+\\.3$": "0x63fe250",
+        "Lanon\\.[0-9a-f]+\\.5$": "0x63fe278"
+      }
+    },
+    {
+      "id": "node115-agy-runtime-batch4-4fc2f30",
+      "build": "server",
+      "address": "0x4fc2f30",
+      "end": "0x4fc348d",
+      "component": "node-runtime",
+      "label": "Counted profiled RwLock read checking engine flag on rayon ThreadPool (0x4fc2f30)",
+      "symbol": "^_RNvCs[A-Za-z0-9]+_6server9r_4fc2f30$",
+      "bindings": {
+        "anon\\.[0-9a-f]+\\.0\\.llvm": "0x64b7070",
+        "LocalKey.*LockLatch.*4with": "0x4f0a400",
+        "in_worker_cross": "0x59e99e0"
+      }
+    },
+    {
+      "id": "node115-agy-runtime-batch4-4fc3490",
+      "build": "snap",
+      "address": "0x4fc3490",
+      "end": "0x4fc3dbb",
+      "component": "node-runtime",
+      "label": "Counted profiled RwLock read fetching conditional 0x80-byte snapshot on rayon ThreadPool (0x4fc3490)",
+      "symbol": "^_RNCNvCs[A-Za-z0-9]+_4snap9r_4fc34900B3_$",
+      "bindings": {
+        "anon\\.[0-9a-f]+\\.0\\.llvm": "0x64b7070",
+        "LocalKey.*LockLatch.*4with": "0x4f0ae80",
+        "in_worker_cross": "0x59e8e90",
+        "10fetch_snap": "0x5484670",
+        "drop_in_place.*Option.*BigSnap": "0x4f35280"
+      }
+    }
+  ]
+}

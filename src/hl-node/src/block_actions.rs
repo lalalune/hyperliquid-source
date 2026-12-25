@@ -67,6 +67,7 @@ use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
 use crate::multi_sig_users::{self, MultiSigUsers};
 use crate::quote_tokens::QuoteTokenState;
+use crate::{perp_deploy, spot_deployment, spot_token_deployment};
 use action_dispatch::multisig_signers::MultiSigSigners;
 use crate::leverage;
 use crate::vault_address;
@@ -143,6 +144,9 @@ enum Step {
     UsdSend(usd::Send),
     Withdraw3 { fee: u64, request: withdraw3::Request },
     SpotSend(spot_send::Send),
+    PerpDeploy(perp_deploy::Request),
+    SpotDeploy(spot_deployment::Request),
+    SpotToken(spot_token_deployment::Request),
     SubAccountSpotSend(spot_send::SubAccountSend),
     BigBlocks(bool),
     DisplayName(String),
@@ -471,6 +475,14 @@ pub(crate) fn plan(
                 Some(L1Action::SetDisplayName { display_name }) => Step::DisplayName(display_name.to_owned()),
                 _ => return Err(refuse("malformed")),
             },
+            ("perpDeploy", _) if ledgers.deployment.is_some() => Step::PerpDeploy(
+                perp_deploy::Request::decode(record.action).ok_or_else(|| refuse("unsupported perpDeploy"))?,
+            ),
+            ("spotDeploy", _) if ledgers.deployment.is_some() => {
+                spot_deployment::Request::decode(record.action).map(Step::SpotDeploy)
+                    .or_else(|| spot_token_deployment::Request::decode(record.action).map(Step::SpotToken))
+                    .ok_or_else(|| refuse("unsupported spotDeploy"))?
+            }
             ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
             ("convertToMultiSigUser", _) => match body.user_signed().map(|signed| signed.action) {
                 Some(UserAction::ConvertToMultiSigUser { signers, .. }) => {
@@ -687,7 +699,9 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, freeze, .. } = ledgers;
+        let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
+            || !ledgers.twaps.meta.is_empty();
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, freeze, deployment, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -725,6 +739,8 @@ impl Plan {
                 multi_sig,
                 quote_tokens,
                 freeze,
+                deployment,
+                has_twaps,
                 chain: self.chain,
                 staking: Staking {
                     chain: chain_to_staking_chain(self.chain),
@@ -816,7 +832,7 @@ struct State<'a> {
     approvals: &'a mut builder_approval::Users,
     /// Time of the last `usdSend` of each user.
     usd_sends: &'a mut BTreeMap<Address, u64>,
-    token_ids: &'a TokenIds,
+    token_ids: &'a mut TokenIds,
     settings: &'a mut AccountSettings,
     agents: &'a mut Agents,
     bridge: &'a mut Bridge2State,
@@ -825,7 +841,9 @@ struct State<'a> {
     vaults: &'a mut Vaults,
     multi_sig: &'a mut MultiSigUsers,
     /// `quote_token_to_status`, when hl-node knows it.
-    quote_tokens: &'a Option<QuoteTokenState>,
+    quote_tokens: &'a mut Option<QuoteTokenState>,
+    deployment: &'a mut Option<perp_deploy::Deployment>,
+    has_twaps: bool,
     freeze: &'a mut Freeze,
     chain: ChainName,
     staking: Staking<'a>,
@@ -1055,6 +1073,9 @@ impl Planned {
             | Step::UsdSend(_)
             | Step::Withdraw3 { .. }
             | Step::SpotSend(_)
+            | Step::PerpDeploy(_)
+            | Step::SpotDeploy(_)
+            | Step::SpotToken(_)
             | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
@@ -1233,6 +1254,41 @@ impl Planned {
                 withdraw3::run(state.venue, bridge, validators, state.usd_sends, fee, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
+            step @ (Step::PerpDeploy(_) | Step::SpotDeploy(_) | Step::SpotToken(_)) => {
+                let effective_user = state.effective_user(&signer);
+                let deployment = state.deployment.as_mut().ok_or("unknown DEX deployment state")?;
+                let block = perp_deploy::Block {
+                    effective_user,
+                    staking_links: state.staking_links,
+                    chain: state.chain,
+                    now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid deployment clock")?,
+                    perps: state.perps,
+                    sub_accounts: state.sub_accounts,
+                    volumes: &state.venue.open_orders.volumes,
+                    withdrawals: state.staking.withdrawals,
+                    delegations: state.staking.delegations,
+                    validators: state.l1_validators,
+                };
+                let result = match step {
+                    Step::PerpDeploy(request) => deployment.apply(
+                        request, signer, &block, state.staking.spot, state.quote_tokens.as_ref(),
+                    )?,
+                    Step::SpotToken(request) => {
+                        let result = deployment.register_token(
+                            request, signer, &block, state.staking.spot, state.token_ids,
+                        )?;
+                        // A late fee failure can leave the token in the table.
+                        state.staking.native_token = native_token(state.staking.spot);
+                        result
+                    }
+                    Step::SpotDeploy(request) => deployment.apply_spot(
+                        request, signer, &block, state.staking.spot, state.quote_tokens.as_mut(),
+                        (state.books, state.has_twaps),
+                    )?,
+                    _ => unreachable!(),
+                };
+                result.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::SpotSend(request) => {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
@@ -1249,7 +1305,7 @@ impl Planned {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = |user: &Address| state.l1_validators.unpaid.contains(user);
-                let tables = (state.token_ids, &*state.vaults, &*state.sub_accounts);
+                let tables = (&*state.token_ids, &*state.vaults, &*state.sub_accounts);
                 // As for `spotSend`: a sender with the unpaid mark pays the fee for a
                 // new account from a quote token, and paying it clears the sender's mark.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
@@ -1334,18 +1390,15 @@ impl Planned {
 impl State<'_> {
     /// 0x2a8ab70 follows up to two vault leaders. Only a miss on the
     /// first lookup falls back to the sub-account index at +0x3ca0.
-    fn is_restricted(&self, user: &Address) -> bool {
-        if self.restricted.contains(user) {
-            return true;
-        }
-        let effective = match self.vaults.get(user) {
+    fn effective_user(&self, user: &Address) -> Address {
+        match self.vaults.get(user) {
             Some(vault) => self.vaults.get(&vault.leader).map_or(vault.leader, |parent| parent.leader),
-            None => match self.sub_accounts.owner(user) {
-                Some(owner) => owner,
-                None => return false,
-            },
-        };
-        self.restricted.contains(&effective)
+            None => self.sub_accounts.owner(user).unwrap_or(*user),
+        }
+    }
+
+    fn is_restricted(&self, user: &Address) -> bool {
+        self.restricted.contains(user) || self.restricted.contains(&self.effective_user(user))
     }
 
     fn has_account(&self, user: &Address) -> Result<bool, String> {

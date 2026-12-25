@@ -1,0 +1,726 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 input replay a876586a7d28c3a152ce32ddc959b7c67f71cdc57591021ee0a9cb59276c7bf4
+{'start_va': '0x2f10640', 'end_va': '0x2f10aa7', 'size': '1127', 'section': '.text', 'fde_va': '0x11bfa3c', 'cie_va': '0x103d604', 'lsda_va': '0x2918e8', 'unwind_index': '43470'} 7f4c6a5f2c7ba04daa3c5cd723efa620ade165e3b7cb65a690c4f9426b6e5ae8
+0x2f10651 4489442424 mov dword ptr [rsp + 0x24], r8d
+0x2f1065c 48897c2418 mov qword ptr [rsp + 0x18], rdi
+0x2f1091e 488d7c2448 lea rdi, [rsp + 0x48]
+0x2f10923 488db424a0000000 lea rsi, [rsp + 0xa0]
+0x2f1092b e84055fdff call 0x2ee5e70
+0x2f10930 4c8b642450 mov r12, qword ptr [rsp + 0x50]
+0x2f10935 4c8b742458 mov r14, qword ptr [rsp + 0x58]
+0x2f1093a 488d44240f lea rax, [rsp + 0xf]
+0x2f1093f 4889442430 mov qword ptr [rsp + 0x30], rax
+0x2f10944 4983fe02 cmp r14, 2
+0x2f10948 0f83da000000 jae 0x2f10a28
+0x2f1094e 4d8b7d10 mov r15, qword ptr [r13 + 0x10]
+0x2f10952 4d85ff test r15, r15
+0x2f10955 7475 je 0x2f109cc
+0x2f10957 498b6d08 mov rbp, qword ptr [r13 + 8]
+0x2f1095b 4c89ff mov rdi, r15
+0x2f1095e ff151ceb5c03 call qword ptr [rip + 0x35ceb1c]
+0x2f10964 4885c0 test rax, rax
+0x2f10967 0f84db000000 je 0x2f10a48
+0x2f1096d 4989c5 mov r13, rax
+0x2f10970 4889c7 mov rdi, rax
+0x2f10973 4889ee mov rsi, rbp
+0x2f10976 4c89fa mov rdx, r15
+0x2f10979 ff1589eb5c03 call qword ptr [rip + 0x35ceb89]
+0x2f1097f 807c242400 cmp byte ptr [rsp + 0x24], 0
+0x2f10984 7453 je 0x2f109d9
+0x2f10986 488b442448 mov rax, qword ptr [rsp + 0x48]
+0x2f1098b 496bce58 imul rcx, r14, 0x58
+0x2f1098f 4c01e1 add rcx, r12
+0x2f10992 4c89642478 mov qword ptr [rsp + 0x78], r12
+0x2f10997 4c89a42480000000 mov qword ptr [rsp + 0x80], r12
+0x2f1099f 4889842488000000 mov qword ptr [rsp + 0x88], rax
+0x2f109a7 48898c2490000000 mov qword ptr [rsp + 0x90], rcx
+0x2f109af 48c784249800000088130000 mov qword ptr [rsp + 0x98], 0x1388
+0x2f109bb 488d7c2430 lea rdi, [rsp + 0x30]
+0x2f109c0 488d742478 lea rsi, [rsp + 0x78]
+0x2f109c5 e8069cfdff call 0x2eea5d0
+0x2f109ca eb21 jmp 0x2f109ed
+0x2f109cc 41bd01000000 mov r13d, 1
+0x2f109d2 807c242400 cmp byte ptr [rsp + 0x24], 0
+0x2f109d7 75ad jne 0x2f10986
+0x2f109d9 488b442458 mov rax, qword ptr [rsp + 0x58]
+0x2f109de 4889442440 mov qword ptr [rsp + 0x40], rax
+0x2f109e3 0f10442448 movups xmm0, xmmword ptr [rsp + 0x48]
+0x2f109e8 0f29442430 movaps xmmword ptr [rsp + 0x30], xmm0
+0x2f109ed 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x2f109f2 4c893a mov qword ptr [rdx], r15
+0x2f109f5 4c896a08 mov qword ptr [rdx + 8], r13
+0x2f109f9 4c897a10 mov qword ptr [rdx + 0x10], r15
+0x2f109fd 4c897230 mov qword ptr [rdx + 0x30], r14
+0x2f10a01 0f28442430 movaps xmm0, xmmword ptr [rsp + 0x30]
+0x2f10a06 0f114218 movups xmmword ptr [rdx + 0x18], xmm0
+0x2f10a0a 488b442440 mov rax, qword ptr [rsp + 0x40]
+0x2f10a0f 48894228 mov qword ptr [rdx + 0x28], rax
+0x2f10a13 4889d0 mov rax, rdx
+0x2f10a16 4881c4f8000000 add rsp, 0xf8
+0x2f10a1d 5b pop rbx
+0x2f10a1e 415c pop r12
+0x2f10a20 415d pop r13
+0x2f10a22 415e pop r14
+0x2f10a24 415f pop r15
+0x2f10a26 5d pop rbp
+0x2f10a27 c3 ret -
+0x2f10a28 4983fe15 cmp r14, 0x15
+0x2f10a2c 732a jae 0x2f10a58
+0x2f10a2e 488d4c2430 lea rcx, [rsp + 0x30]
+0x2f10a33 ba01000000 mov edx, 1
+0x2f10a38 4c89e7 mov rdi, r12
+0x2f10a3b 4c89f6 mov rsi, r14
+0x2f10a3e e86d97fcff call 0x2eda1b0
+0x2f10a43 e906ffffff jmp 0x2f1094e
+0x2f10a48 bf01000000 mov edi, 1
+0x2f10a4d 4c89fe mov rsi, r15
+0x2f10a50 ff1542ea5c03 call qword ptr [rip + 0x35cea42]
+0x2f10a56 0f0b ud2 -
+0x2f10a58 488d542430 lea rdx, [rsp + 0x30]
+0x2f10a5d 4c89e7 mov rdi, r12
+0x2f10a60 4c89f6 mov rsi, r14
+0x2f10a63 ff1527815d03 call qword ptr [rip + 0x35d8127]
+0x2f10a69 e9e0feffff jmp 0x2f1094e
+0x2f10a6e 4889c3 mov rbx, rax
+0x2f10a71 4d85ff test r15, r15
+0x2f10a74 7423 je 0x2f10a99
+0x2f10a76 4c89ef mov rdi, r13
+0x2f10a79 4c89fe mov rsi, r15
+0x2f10a7c 31d2 xor edx, edx
+0x2f10a7e ff151cea5c03 call qword ptr [rip + 0x35cea1c]
+0x2f10a84 4889df mov rdi, rbx
+0x2f10a87 e8c4ff4d03 call 0x63f0a50
+0x2f10a8c 4889c3 mov rbx, rax
+0x2f10a8f 488d7c2448 lea rdi, [rsp + 0x48]
+0x2f10a94 e8f7200000 call 0x2f12b90
+0x2f10a99 4889df mov rdi, rbx
+0x2f10a9c e8afff4d03 call 0x63f0a50
+0x2f10aa1 ff1519ea5c03 call qword ptr [rip + 0x35cea19]
+{'start_va': '0x2eea5d0', 'end_va': '0x2eea704', 'size': '308', 'section': '.text', 'fde_va': '0x11bcc58', 'cie_va': '0x103d604', 'lsda_va': '0x28fae0', 'unwind_index': '43201'} fc886b063b8493e0074014acaa6c30b1d0055bbede8055512bd6cb9b42fd04a0
+0x2eea5d0 4157 push r15
+0x2eea5d2 4156 push r14
+0x2eea5d4 4155 push r13
+0x2eea5d6 4154 push r12
+0x2eea5d8 53 push rbx
+0x2eea5d9 4883ec20 sub rsp, 0x20
+0x2eea5dd 4889f3 mov rbx, rsi
+0x2eea5e0 4989fe mov r14, rdi
+0x2eea5e3 4c8b3e mov r15, qword ptr [rsi]
+0x2eea5e6 4c8b6610 mov r12, qword ptr [rsi + 0x10]
+0x2eea5ea 488b4620 mov rax, qword ptr [rsi + 0x20]
+0x2eea5ee 4885c0 test rax, rax
+0x2eea5f1 7474 je 0x2eea667
+0x2eea5f3 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x2eea5f7 488b7318 mov rsi, qword ptr [rbx + 0x18]
+0x2eea5fb 48ffc8 dec rax
+0x2eea5fe 4d89fd mov r13, r15
+0x2eea601 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x2eea610 4839f7 cmp rdi, rsi
+0x2eea613 745d je 0x2eea672
+0x2eea615 488d4f58 lea rcx, [rdi + 0x58]
+0x2eea619 48894b08 mov qword ptr [rbx + 8], rcx
+0x2eea61d 48894320 mov qword ptr [rbx + 0x20], rax
+0x2eea621 0f1007 movups xmm0, xmmword ptr [rdi]
+0x2eea624 0f104f10 movups xmm1, xmmword ptr [rdi + 0x10]
+0x2eea628 0f105720 movups xmm2, xmmword ptr [rdi + 0x20]
+0x2eea62c 0f105f30 movups xmm3, xmmword ptr [rdi + 0x30]
+0x2eea630 0f106740 movups xmm4, xmmword ptr [rdi + 0x40]
+0x2eea634 488b5750 mov rdx, qword ptr [rdi + 0x50]
+0x2eea638 49895550 mov qword ptr [r13 + 0x50], rdx
+0x2eea63c 410f116540 movups xmmword ptr [r13 + 0x40], xmm4
+0x2eea641 410f115d30 movups xmmword ptr [r13 + 0x30], xmm3
+0x2eea646 410f115520 movups xmmword ptr [r13 + 0x20], xmm2
+0x2eea64b 410f114d10 movups xmmword ptr [r13 + 0x10], xmm1
+0x2eea650 410f114500 movups xmmword ptr [r13], xmm0
+0x2eea655 4983c558 add r13, 0x58
+0x2eea659 4889cf mov rdi, rcx
+0x2eea65c 4883c0ff add rax, -1
+0x2eea660 72ae jb 0x2eea610
+0x2eea662 4889cf mov rdi, rcx
+0x2eea665 eb0b jmp 0x2eea672
+0x2eea667 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x2eea66b 488b7318 mov rsi, qword ptr [rbx + 0x18]
+0x2eea66f 4d89fd mov r13, r15
+0x2eea672 4d29fd sub r13, r15
+0x2eea675 49c1ed03 shr r13, 3
+0x2eea679 48b8a38b2ebae8a28b2e movabs rax, 0x2e8ba2e8ba2e8ba3
+0x2eea683 4c0fafe8 imul r13, rax
+0x2eea687 4c897c2408 mov qword ptr [rsp + 8], r15
+0x2eea68c 4c896c2410 mov qword ptr [rsp + 0x10], r13
+0x2eea691 4c89642418 mov qword ptr [rsp + 0x18], r12
+0x2eea696 48c7431000000000 mov qword ptr [rbx + 0x10], 0
+0x2eea69e 48c70308000000 mov qword ptr [rbx], 8
+0x2eea6a5 4829fe sub rsi, rdi
+0x2eea6a8 48c1ee03 shr rsi, 3
+0x2eea6ac 480faff0 imul rsi, rax
+0x2eea6b0 48c7430808000000 mov qword ptr [rbx + 8], 8
+0x2eea6b8 48c7431808000000 mov qword ptr [rbx + 0x18], 8
+0x2eea6c0 e85be1ffff call 0x2ee8820
+0x2eea6c5 4d8926 mov qword ptr [r14], r12
+0x2eea6c8 4d897e08 mov qword ptr [r14 + 8], r15
+0x2eea6cc 4d896e10 mov qword ptr [r14 + 0x10], r13
+0x2eea6d0 4c89f0 mov rax, r14
+0x2eea6d3 4883c420 add rsp, 0x20
+0x2eea6d7 5b pop rbx
+0x2eea6d8 415c pop r12
+0x2eea6da 415d pop r13
+0x2eea6dc 415e pop r14
+0x2eea6de 415f pop r15
+0x2eea6e0 c3 ret -
+0x2eea6e1 4989c6 mov r14, rax
+0x2eea6e4 488d7c2408 lea rdi, [rsp + 8]
+0x2eea6e9 e832d2ffff call 0x2ee7920
+0x2eea6ee 4889df mov rdi, rbx
+0x2eea6f1 e8eacfffff call 0x2ee76e0
+0x2eea6f6 4c89f7 mov rdi, r14
+0x2eea6f9 e852635003 call 0x63f0a50
+0x2eea6fe ff15bc4d5f03 call qword ptr [rip + 0x35f4dbc]
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000000064e8b90  0000000000000008 R_X86_64_RELATIVE                         2eeeee0
+rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units=4 --crate-type=lib --emit=obj k.rs 15dd414f724ff90588041a3449a3364fdf46556fc61e9314533fdcbf937446bb
+k.k.79f6e3749a3a7320-cgu.2.rcgu.o c8dcc57598fdab4db2e86cebe807165e491015585ee48995691e19533974f068 finish 404 e07fa988a9768b56c19c034fdc66733e8e48b6886de4060ebaf448afe5541228
+554157415641554154534883ec684189cc4989d74889f54889fb4c8b6a084c8b7210488d44240748894424104983fe020f83e10000004c897424084589e64c8b65104d85e4747c4c896c24184c8b6d08ff15000000004c89e731f6ff15000000004885c00f84cd0000004889c54889c74c89ee4c89e2ff15000000004c8b6c24184584f67447498b074c8b742408496bce584c01e94c896c24404c896c2448488944245048894c245848c744246088130000488d7c2420488d742440e800000000eb21bd010000004584f675b9498b47104889442430410f10070f294424204c8b7424084c892348896b084c8963100f284424200f114318488b442430488943284c8973304889d84883c4685b415c415d415e415f5dc34983fe15732a488d4c2410ba010000004c89ef4c89f6e800000000e9fffeffffbf010000004c89e6ff15000000000f0b488d5424104c89ef4c89f6ff1500000000e9d9feffff4889c34d85e474214889ef4c89e631d2ff15000000004889dfe8000000004889c34c89ffe8000000004889dfe800000000ff1500000000 [{'offset': 82, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2'}, {'offset': 93, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_mallocx'}, {'offset': 120, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': 'memcpy'}, {'offset': 189, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E'}, {'offset': 302, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E'}, {'offset': 321, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error'}, {'offset': 340, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6stable14driftsort_main17he29f6f0e8f8bc0b9E'}, {'offset': 367, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 375, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 386, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E'}, {'offset': 394, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 400, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+0x0 55 push rbp
+0x1 4157 push r15
+0x3 4156 push r14
+0x5 4155 push r13
+0x7 4154 push r12
+0x9 53 push rbx
+0xa 4883ec68 sub rsp, 0x68
+0xe 4189cc mov r12d, ecx
+0x11 4989d7 mov r15, rdx
+0x14 4889f5 mov rbp, rsi
+0x17 4889fb mov rbx, rdi
+0x1a 4c8b6a08 mov r13, qword ptr [rdx + 8]
+0x1e 4c8b7210 mov r14, qword ptr [rdx + 0x10]
+0x22 488d442407 lea rax, [rsp + 7]
+0x27 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2c 4983fe02 cmp r14, 2
+0x30 0f83e1000000 jae 0x117
+0x36 4c89742408 mov qword ptr [rsp + 8], r14
+0x3b 4589e6 mov r14d, r12d
+0x3e 4c8b6510 mov r12, qword ptr [rbp + 0x10]
+0x42 4d85e4 test r12, r12
+0x45 747c je 0xc3
+0x47 4c896c2418 mov qword ptr [rsp + 0x18], r13
+0x4c 4c8b6d08 mov r13, qword ptr [rbp + 8]
+0x50 ff1500000000 call qword ptr [rip]
+0x56 4c89e7 mov rdi, r12
+0x59 31f6 xor esi, esi
+0x5b ff1500000000 call qword ptr [rip]
+0x61 4885c0 test rax, rax
+0x64 0f84cd000000 je 0x137
+0x6a 4889c5 mov rbp, rax
+0x6d 4889c7 mov rdi, rax
+0x70 4c89ee mov rsi, r13
+0x73 4c89e2 mov rdx, r12
+0x76 ff1500000000 call qword ptr [rip]
+0x7c 4c8b6c2418 mov r13, qword ptr [rsp + 0x18]
+0x81 4584f6 test r14b, r14b
+0x84 7447 je 0xcd
+0x86 498b07 mov rax, qword ptr [r15]
+0x89 4c8b742408 mov r14, qword ptr [rsp + 8]
+0x8e 496bce58 imul rcx, r14, 0x58
+0x92 4c01e9 add rcx, r13
+0x95 4c896c2440 mov qword ptr [rsp + 0x40], r13
+0x9a 4c896c2448 mov qword ptr [rsp + 0x48], r13
+0x9f 4889442450 mov qword ptr [rsp + 0x50], rax
+0xa4 48894c2458 mov qword ptr [rsp + 0x58], rcx
+0xa9 48c744246088130000 mov qword ptr [rsp + 0x60], 0x1388
+0xb2 488d7c2420 lea rdi, [rsp + 0x20]
+0xb7 488d742440 lea rsi, [rsp + 0x40]
+0xbc e800000000 call 0xc1
+0xc1 eb21 jmp 0xe4
+0xc3 bd01000000 mov ebp, 1
+0xc8 4584f6 test r14b, r14b
+0xcb 75b9 jne 0x86
+0xcd 498b4710 mov rax, qword ptr [r15 + 0x10]
+0xd1 4889442430 mov qword ptr [rsp + 0x30], rax
+0xd6 410f1007 movups xmm0, xmmword ptr [r15]
+0xda 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+0xdf 4c8b742408 mov r14, qword ptr [rsp + 8]
+0xe4 4c8923 mov qword ptr [rbx], r12
+0xe7 48896b08 mov qword ptr [rbx + 8], rbp
+0xeb 4c896310 mov qword ptr [rbx + 0x10], r12
+0xef 0f28442420 movaps xmm0, xmmword ptr [rsp + 0x20]
+0xf4 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+0xf8 488b442430 mov rax, qword ptr [rsp + 0x30]
+0xfd 48894328 mov qword ptr [rbx + 0x28], rax
+0x101 4c897330 mov qword ptr [rbx + 0x30], r14
+0x105 4889d8 mov rax, rbx
+0x108 4883c468 add rsp, 0x68
+0x10c 5b pop rbx
+0x10d 415c pop r12
+0x10f 415d pop r13
+0x111 415e pop r14
+0x113 415f pop r15
+0x115 5d pop rbp
+0x116 c3 ret -
+0x117 4983fe15 cmp r14, 0x15
+0x11b 732a jae 0x147
+0x11d 488d4c2410 lea rcx, [rsp + 0x10]
+0x122 ba01000000 mov edx, 1
+0x127 4c89ef mov rdi, r13
+0x12a 4c89f6 mov rsi, r14
+0x12d e800000000 call 0x132
+0x132 e9fffeffff jmp 0x36
+0x137 bf01000000 mov edi, 1
+0x13c 4c89e6 mov rsi, r12
+0x13f ff1500000000 call qword ptr [rip]
+0x145 0f0b ud2 -
+0x147 488d542410 lea rdx, [rsp + 0x10]
+0x14c 4c89ef mov rdi, r13
+0x14f 4c89f6 mov rsi, r14
+0x152 ff1500000000 call qword ptr [rip]
+0x158 e9d9feffff jmp 0x36
+0x15d 4889c3 mov rbx, rax
+0x160 4d85e4 test r12, r12
+0x163 7421 je 0x186
+0x165 4889ef mov rdi, rbp
+0x168 4c89e6 mov rsi, r12
+0x16b 31d2 xor edx, edx
+0x16d ff1500000000 call qword ptr [rip]
+0x173 4889df mov rdi, rbx
+0x176 e800000000 call 0x17b
+0x17b 4889c3 mov rbx, rax
+0x17e 4c89ff mov rdi, r15
+0x181 e800000000 call 0x186
+0x186 4889df mov rdi, rbx
+0x189 e800000000 call 0x18e
+0x18e ff1500000000 call qword ptr [rip]
+child 0 _ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E 316 [{'offset': 241, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.16487088370762852179'}, {'offset': 277, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.16487088370762852179'}, {'offset': 290, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr101drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$k..Output$C$k..Output$GT$$GT$17h41afaa894839bfdbE'}, {'offset': 298, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b582188e9af0324E'}, {'offset': 306, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 312, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+{'start_va': '0x2eea5d0', 'end_va': '0x2eea704', 'size': '308', 'section': '.text', 'fde_va': '0x11bcc58', 'cie_va': '0x103d604', 'lsda_va': '0x28fae0', 'unwind_index': '43201'} fc886b063b8493e0074014acaa6c30b1d0055bbede8055512bd6cb9b42fd04a0
+Take object 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c896424184829fe48c1ee03480faff048c743100000000048c7030800000048c743080800000048c7431808000000e8000000004d89264d897e084d896e10bf0800000031f64883c4205b415c415d415e415fe9000000004989c6488d7c2408e8000000004889dfe8000000004c89f7e800000000ff1500000000 target 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c8964241848c743100000000048c703080000004829fe48c1ee03480faff048c743080800000048c7431808000000e85be1ffff4d89264d897e084d896e104c89f04883c4205b415c415d415e415fc34989c6488d7c2408e832d2ffff4889dfe8eacfffff4c89f7e852635003ff15bc4d5f03
+first difference 199
+child 1 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E 365 []
+{'start_va': '0x2eda1b0', 'end_va': '0x2eda31d', 'size': '365', 'section': '.text', 'fde_va': '0xda288c', 'cie_va': '0xca6ed8', 'lsda_va': '', 'unwind_index': '43066'} 58013688c501761b981ef88b0b919536e55c279b9963ed6fb7e01d3bf44fa37c
+raw 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+placed 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+target 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+equal before 365 after 365
+rejected omissions 0 byte mutations 365
+child 2 _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 92 [{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.9551649394370676837'}, {'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}]
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.9551649394370676837'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+drop differences [7, 26, 60, 63, 86]
+rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units=4 --crate-type=lib --emit=obj k.rs 15dd414f724ff90588041a3449a3364fdf46556fc61e9314533fdcbf937446bb
+k.k.79f6e3749a3a7320-cgu.2.rcgu.o c8dcc57598fdab4db2e86cebe807165e491015585ee48995691e19533974f068 finish 404 e07fa988a9768b56c19c034fdc66733e8e48b6886de4060ebaf448afe5541228
+554157415641554154534883ec684189cc4989d74889f54889fb4c8b6a084c8b7210488d44240748894424104983fe020f83e10000004c897424084589e64c8b65104d85e4747c4c896c24184c8b6d08ff15000000004c89e731f6ff15000000004885c00f84cd0000004889c54889c74c89ee4c89e2ff15000000004c8b6c24184584f67447498b074c8b742408496bce584c01e94c896c24404c896c2448488944245048894c245848c744246088130000488d7c2420488d742440e800000000eb21bd010000004584f675b9498b47104889442430410f10070f294424204c8b7424084c892348896b084c8963100f284424200f114318488b442430488943284c8973304889d84883c4685b415c415d415e415f5dc34983fe15732a488d4c2410ba010000004c89ef4c89f6e800000000e9fffeffffbf010000004c89e6ff15000000000f0b488d5424104c89ef4c89f6ff1500000000e9d9feffff4889c34d85e474214889ef4c89e631d2ff15000000004889dfe8000000004889c34c89ffe8000000004889dfe800000000ff1500000000 [{'offset': 82, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2'}, {'offset': 93, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_mallocx'}, {'offset': 120, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': 'memcpy'}, {'offset': 189, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E'}, {'offset': 302, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E'}, {'offset': 321, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error'}, {'offset': 340, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6stable14driftsort_main17he29f6f0e8f8bc0b9E'}, {'offset': 367, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 375, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 386, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E'}, {'offset': 394, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 400, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+0x0 55 push rbp
+0x1 4157 push r15
+0x3 4156 push r14
+0x5 4155 push r13
+0x7 4154 push r12
+0x9 53 push rbx
+0xa 4883ec68 sub rsp, 0x68
+0xe 4189cc mov r12d, ecx
+0x11 4989d7 mov r15, rdx
+0x14 4889f5 mov rbp, rsi
+0x17 4889fb mov rbx, rdi
+0x1a 4c8b6a08 mov r13, qword ptr [rdx + 8]
+0x1e 4c8b7210 mov r14, qword ptr [rdx + 0x10]
+0x22 488d442407 lea rax, [rsp + 7]
+0x27 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2c 4983fe02 cmp r14, 2
+0x30 0f83e1000000 jae 0x117
+0x36 4c89742408 mov qword ptr [rsp + 8], r14
+0x3b 4589e6 mov r14d, r12d
+0x3e 4c8b6510 mov r12, qword ptr [rbp + 0x10]
+0x42 4d85e4 test r12, r12
+0x45 747c je 0xc3
+0x47 4c896c2418 mov qword ptr [rsp + 0x18], r13
+0x4c 4c8b6d08 mov r13, qword ptr [rbp + 8]
+0x50 ff1500000000 call qword ptr [rip]
+0x56 4c89e7 mov rdi, r12
+0x59 31f6 xor esi, esi
+0x5b ff1500000000 call qword ptr [rip]
+0x61 4885c0 test rax, rax
+0x64 0f84cd000000 je 0x137
+0x6a 4889c5 mov rbp, rax
+0x6d 4889c7 mov rdi, rax
+0x70 4c89ee mov rsi, r13
+0x73 4c89e2 mov rdx, r12
+0x76 ff1500000000 call qword ptr [rip]
+0x7c 4c8b6c2418 mov r13, qword ptr [rsp + 0x18]
+0x81 4584f6 test r14b, r14b
+0x84 7447 je 0xcd
+0x86 498b07 mov rax, qword ptr [r15]
+0x89 4c8b742408 mov r14, qword ptr [rsp + 8]
+0x8e 496bce58 imul rcx, r14, 0x58
+0x92 4c01e9 add rcx, r13
+0x95 4c896c2440 mov qword ptr [rsp + 0x40], r13
+0x9a 4c896c2448 mov qword ptr [rsp + 0x48], r13
+0x9f 4889442450 mov qword ptr [rsp + 0x50], rax
+0xa4 48894c2458 mov qword ptr [rsp + 0x58], rcx
+0xa9 48c744246088130000 mov qword ptr [rsp + 0x60], 0x1388
+0xb2 488d7c2420 lea rdi, [rsp + 0x20]
+0xb7 488d742440 lea rsi, [rsp + 0x40]
+0xbc e800000000 call 0xc1
+0xc1 eb21 jmp 0xe4
+0xc3 bd01000000 mov ebp, 1
+0xc8 4584f6 test r14b, r14b
+0xcb 75b9 jne 0x86
+0xcd 498b4710 mov rax, qword ptr [r15 + 0x10]
+0xd1 4889442430 mov qword ptr [rsp + 0x30], rax
+0xd6 410f1007 movups xmm0, xmmword ptr [r15]
+0xda 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+0xdf 4c8b742408 mov r14, qword ptr [rsp + 8]
+0xe4 4c8923 mov qword ptr [rbx], r12
+0xe7 48896b08 mov qword ptr [rbx + 8], rbp
+0xeb 4c896310 mov qword ptr [rbx + 0x10], r12
+0xef 0f28442420 movaps xmm0, xmmword ptr [rsp + 0x20]
+0xf4 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+0xf8 488b442430 mov rax, qword ptr [rsp + 0x30]
+0xfd 48894328 mov qword ptr [rbx + 0x28], rax
+0x101 4c897330 mov qword ptr [rbx + 0x30], r14
+0x105 4889d8 mov rax, rbx
+0x108 4883c468 add rsp, 0x68
+0x10c 5b pop rbx
+0x10d 415c pop r12
+0x10f 415d pop r13
+0x111 415e pop r14
+0x113 415f pop r15
+0x115 5d pop rbp
+0x116 c3 ret -
+0x117 4983fe15 cmp r14, 0x15
+0x11b 732a jae 0x147
+0x11d 488d4c2410 lea rcx, [rsp + 0x10]
+0x122 ba01000000 mov edx, 1
+0x127 4c89ef mov rdi, r13
+0x12a 4c89f6 mov rsi, r14
+0x12d e800000000 call 0x132
+0x132 e9fffeffff jmp 0x36
+0x137 bf01000000 mov edi, 1
+0x13c 4c89e6 mov rsi, r12
+0x13f ff1500000000 call qword ptr [rip]
+0x145 0f0b ud2 -
+0x147 488d542410 lea rdx, [rsp + 0x10]
+0x14c 4c89ef mov rdi, r13
+0x14f 4c89f6 mov rsi, r14
+0x152 ff1500000000 call qword ptr [rip]
+0x158 e9d9feffff jmp 0x36
+0x15d 4889c3 mov rbx, rax
+0x160 4d85e4 test r12, r12
+0x163 7421 je 0x186
+0x165 4889ef mov rdi, rbp
+0x168 4c89e6 mov rsi, r12
+0x16b 31d2 xor edx, edx
+0x16d ff1500000000 call qword ptr [rip]
+0x173 4889df mov rdi, rbx
+0x176 e800000000 call 0x17b
+0x17b 4889c3 mov rbx, rax
+0x17e 4c89ff mov rdi, r15
+0x181 e800000000 call 0x186
+0x186 4889df mov rdi, rbx
+0x189 e800000000 call 0x18e
+0x18e ff1500000000 call qword ptr [rip]
+child 0 _ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E 316 [{'offset': 241, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.16487088370762852179'}, {'offset': 277, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.16487088370762852179'}, {'offset': 290, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr101drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$k..Output$C$k..Output$GT$$GT$17h41afaa894839bfdbE'}, {'offset': 298, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b582188e9af0324E'}, {'offset': 306, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 312, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+{'start_va': '0x2eea5d0', 'end_va': '0x2eea704', 'size': '308', 'section': '.text', 'fde_va': '0x11bcc58', 'cie_va': '0x103d604', 'lsda_va': '0x28fae0', 'unwind_index': '43201'} fc886b063b8493e0074014acaa6c30b1d0055bbede8055512bd6cb9b42fd04a0
+Take object 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c896424184829fe48c1ee03480faff048c743100000000048c7030800000048c743080800000048c7431808000000e8000000004d89264d897e084d896e10bf0800000031f64883c4205b415c415d415e415fe9000000004989c6488d7c2408e8000000004889dfe8000000004c89f7e800000000ff1500000000 target 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c8964241848c743100000000048c703080000004829fe48c1ee03480faff048c743080800000048c7431808000000e85be1ffff4d89264d897e084d896e104c89f04883c4205b415c415d415e415fc34989c6488d7c2408e832d2ffff4889dfe8eacfffff4c89f7e852635003ff15bc4d5f03
+first difference 199
+child 1 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E 365 []
+{'start_va': '0x2eda1b0', 'end_va': '0x2eda31d', 'size': '365', 'section': '.text', 'fde_va': '0xda288c', 'cie_va': '0xca6ed8', 'lsda_va': '', 'unwind_index': '43066'} 58013688c501761b981ef88b0b919536e55c279b9963ed6fb7e01d3bf44fa37c
+raw 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+placed 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+target 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+equal before 365 after 365
+rejected omissions 0 byte mutations 365
+child 2 _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 92 [{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.9551649394370676837'}, {'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}]
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.9551649394370676837'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+drop differences [7, 26, 60, 63, 86]
+rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units=6 --crate-type=lib --emit=obj k.rs 15dd414f724ff90588041a3449a3364fdf46556fc61e9314533fdcbf937446bb
+k.k.79f6e3749a3a7320-cgu.3.rcgu.o 24b49a9f3fe246d041c269c6a4dbb1c36b9db9cd90e290daed718f7561adf5cc finish 404 e07fa988a9768b56c19c034fdc66733e8e48b6886de4060ebaf448afe5541228
+554157415641554154534883ec684189cc4989d74889f54889fb4c8b6a084c8b7210488d44240748894424104983fe020f83e10000004c897424084589e64c8b65104d85e4747c4c896c24184c8b6d08ff15000000004c89e731f6ff15000000004885c00f84cd0000004889c54889c74c89ee4c89e2ff15000000004c8b6c24184584f67447498b074c8b742408496bce584c01e94c896c24404c896c2448488944245048894c245848c744246088130000488d7c2420488d742440e800000000eb21bd010000004584f675b9498b47104889442430410f10070f294424204c8b7424084c892348896b084c8963100f284424200f114318488b442430488943284c8973304889d84883c4685b415c415d415e415f5dc34983fe15732a488d4c2410ba010000004c89ef4c89f6e800000000e9fffeffffbf010000004c89e6ff15000000000f0b488d5424104c89ef4c89f6ff1500000000e9d9feffff4889c34d85e474214889ef4c89e631d2ff15000000004889dfe8000000004889c34c89ffe8000000004889dfe800000000ff1500000000 [{'offset': 82, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2'}, {'offset': 93, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_mallocx'}, {'offset': 120, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': 'memcpy'}, {'offset': 189, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E'}, {'offset': 302, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E'}, {'offset': 321, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error'}, {'offset': 340, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6stable14driftsort_main17he29f6f0e8f8bc0b9E'}, {'offset': 367, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 375, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 386, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E'}, {'offset': 394, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 400, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+0x0 55 push rbp
+0x1 4157 push r15
+0x3 4156 push r14
+0x5 4155 push r13
+0x7 4154 push r12
+0x9 53 push rbx
+0xa 4883ec68 sub rsp, 0x68
+0xe 4189cc mov r12d, ecx
+0x11 4989d7 mov r15, rdx
+0x14 4889f5 mov rbp, rsi
+0x17 4889fb mov rbx, rdi
+0x1a 4c8b6a08 mov r13, qword ptr [rdx + 8]
+0x1e 4c8b7210 mov r14, qword ptr [rdx + 0x10]
+0x22 488d442407 lea rax, [rsp + 7]
+0x27 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2c 4983fe02 cmp r14, 2
+0x30 0f83e1000000 jae 0x117
+0x36 4c89742408 mov qword ptr [rsp + 8], r14
+0x3b 4589e6 mov r14d, r12d
+0x3e 4c8b6510 mov r12, qword ptr [rbp + 0x10]
+0x42 4d85e4 test r12, r12
+0x45 747c je 0xc3
+0x47 4c896c2418 mov qword ptr [rsp + 0x18], r13
+0x4c 4c8b6d08 mov r13, qword ptr [rbp + 8]
+0x50 ff1500000000 call qword ptr [rip]
+0x56 4c89e7 mov rdi, r12
+0x59 31f6 xor esi, esi
+0x5b ff1500000000 call qword ptr [rip]
+0x61 4885c0 test rax, rax
+0x64 0f84cd000000 je 0x137
+0x6a 4889c5 mov rbp, rax
+0x6d 4889c7 mov rdi, rax
+0x70 4c89ee mov rsi, r13
+0x73 4c89e2 mov rdx, r12
+0x76 ff1500000000 call qword ptr [rip]
+0x7c 4c8b6c2418 mov r13, qword ptr [rsp + 0x18]
+0x81 4584f6 test r14b, r14b
+0x84 7447 je 0xcd
+0x86 498b07 mov rax, qword ptr [r15]
+0x89 4c8b742408 mov r14, qword ptr [rsp + 8]
+0x8e 496bce58 imul rcx, r14, 0x58
+0x92 4c01e9 add rcx, r13
+0x95 4c896c2440 mov qword ptr [rsp + 0x40], r13
+0x9a 4c896c2448 mov qword ptr [rsp + 0x48], r13
+0x9f 4889442450 mov qword ptr [rsp + 0x50], rax
+0xa4 48894c2458 mov qword ptr [rsp + 0x58], rcx
+0xa9 48c744246088130000 mov qword ptr [rsp + 0x60], 0x1388
+0xb2 488d7c2420 lea rdi, [rsp + 0x20]
+0xb7 488d742440 lea rsi, [rsp + 0x40]
+0xbc e800000000 call 0xc1
+0xc1 eb21 jmp 0xe4
+0xc3 bd01000000 mov ebp, 1
+0xc8 4584f6 test r14b, r14b
+0xcb 75b9 jne 0x86
+0xcd 498b4710 mov rax, qword ptr [r15 + 0x10]
+0xd1 4889442430 mov qword ptr [rsp + 0x30], rax
+0xd6 410f1007 movups xmm0, xmmword ptr [r15]
+0xda 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+0xdf 4c8b742408 mov r14, qword ptr [rsp + 8]
+0xe4 4c8923 mov qword ptr [rbx], r12
+0xe7 48896b08 mov qword ptr [rbx + 8], rbp
+0xeb 4c896310 mov qword ptr [rbx + 0x10], r12
+0xef 0f28442420 movaps xmm0, xmmword ptr [rsp + 0x20]
+0xf4 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+0xf8 488b442430 mov rax, qword ptr [rsp + 0x30]
+0xfd 48894328 mov qword ptr [rbx + 0x28], rax
+0x101 4c897330 mov qword ptr [rbx + 0x30], r14
+0x105 4889d8 mov rax, rbx
+0x108 4883c468 add rsp, 0x68
+0x10c 5b pop rbx
+0x10d 415c pop r12
+0x10f 415d pop r13
+0x111 415e pop r14
+0x113 415f pop r15
+0x115 5d pop rbp
+0x116 c3 ret -
+0x117 4983fe15 cmp r14, 0x15
+0x11b 732a jae 0x147
+0x11d 488d4c2410 lea rcx, [rsp + 0x10]
+0x122 ba01000000 mov edx, 1
+0x127 4c89ef mov rdi, r13
+0x12a 4c89f6 mov rsi, r14
+0x12d e800000000 call 0x132
+0x132 e9fffeffff jmp 0x36
+0x137 bf01000000 mov edi, 1
+0x13c 4c89e6 mov rsi, r12
+0x13f ff1500000000 call qword ptr [rip]
+0x145 0f0b ud2 -
+0x147 488d542410 lea rdx, [rsp + 0x10]
+0x14c 4c89ef mov rdi, r13
+0x14f 4c89f6 mov rsi, r14
+0x152 ff1500000000 call qword ptr [rip]
+0x158 e9d9feffff jmp 0x36
+0x15d 4889c3 mov rbx, rax
+0x160 4d85e4 test r12, r12
+0x163 7421 je 0x186
+0x165 4889ef mov rdi, rbp
+0x168 4c89e6 mov rsi, r12
+0x16b 31d2 xor edx, edx
+0x16d ff1500000000 call qword ptr [rip]
+0x173 4889df mov rdi, rbx
+0x176 e800000000 call 0x17b
+0x17b 4889c3 mov rbx, rax
+0x17e 4c89ff mov rdi, r15
+0x181 e800000000 call 0x186
+0x186 4889df mov rdi, rbx
+0x189 e800000000 call 0x18e
+0x18e ff1500000000 call qword ptr [rip]
+child 0 _ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E 320 [{'offset': 241, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2322694971925824328'}, {'offset': 264, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2322694971925824328'}, {'offset': 294, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr101drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$k..Output$C$k..Output$GT$$GT$17h41afaa894839bfdbE.llvm.2582845242524873602'}, {'offset': 302, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b582188e9af0324E'}, {'offset': 310, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 316, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+{'start_va': '0x2eea5d0', 'end_va': '0x2eea704', 'size': '308', 'section': '.text', 'fde_va': '0x11bcc58', 'cie_va': '0x103d604', 'lsda_va': '0x28fae0', 'unwind_index': '43201'} fc886b063b8493e0074014acaa6c30b1d0055bbede8055512bd6cb9b42fd04a0
+Take object 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c896424184829fe48c1ee03480faff048c743100000000048c7030800000048c743080800000048c7431808000000e8000000004d89264d897e084d896e10bf0800000031f6e8000000004c89f04883c4205b415c415d415e415fc34989c6488d7c2408e8000000004889dfe8000000004c89f7e800000000ff1500000000 target 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c8964241848c743100000000048c703080000004829fe48c1ee03480faff048c743080800000048c7431808000000e85be1ffff4d89264d897e084d896e104c89f04883c4205b415c415d415e415fc34989c6488d7c2408e832d2ffff4889dfe8eacfffff4c89f7e852635003ff15bc4d5f03
+first difference 199
+child 1 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E 365 []
+{'start_va': '0x2eda1b0', 'end_va': '0x2eda31d', 'size': '365', 'section': '.text', 'fde_va': '0xda288c', 'cie_va': '0xca6ed8', 'lsda_va': '', 'unwind_index': '43066'} 58013688c501761b981ef88b0b919536e55c279b9963ed6fb7e01d3bf44fa37c
+raw 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+placed 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+target 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+equal before 365 after 365
+rejected omissions 0 byte mutations 365
+child 2 _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 92 [{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2582845242524873602'}, {'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}]
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2582845242524873602'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+raw 41574156534989fe488b5f08488b77104889dfe800000000498b064885c07414486bf0584889df31d25b415e415fff25000000005b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15000000004c89ffe800000000
+placed 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+target 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+equal before 76 after 92
+0x2f12ba3 e8785cfdff call 0x2ee8820
+0x2f12bbe ff25dcc85c03 jmp qword ptr [rip + 0x35cc8dc]
+0x2f12bde ff15bcc85c03 call qword ptr [rip + 0x35cc8bc]
+0x2f12be7 e864de4d03 call 0x63f0a50
+rejected omissions 4 byte mutations 92
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+drop differences []
+rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units=6 --crate-type=lib --emit=obj k.rs 15dd414f724ff90588041a3449a3364fdf46556fc61e9314533fdcbf937446bb
+k.k.79f6e3749a3a7320-cgu.3.rcgu.o 24b49a9f3fe246d041c269c6a4dbb1c36b9db9cd90e290daed718f7561adf5cc finish 404 e07fa988a9768b56c19c034fdc66733e8e48b6886de4060ebaf448afe5541228
+554157415641554154534883ec684189cc4989d74889f54889fb4c8b6a084c8b7210488d44240748894424104983fe020f83e10000004c897424084589e64c8b65104d85e4747c4c896c24184c8b6d08ff15000000004c89e731f6ff15000000004885c00f84cd0000004889c54889c74c89ee4c89e2ff15000000004c8b6c24184584f67447498b074c8b742408496bce584c01e94c896c24404c896c2448488944245048894c245848c744246088130000488d7c2420488d742440e800000000eb21bd010000004584f675b9498b47104889442430410f10070f294424204c8b7424084c892348896b084c8963100f284424200f114318488b442430488943284c8973304889d84883c4685b415c415d415e415f5dc34983fe15732a488d4c2410ba010000004c89ef4c89f6e800000000e9fffeffffbf010000004c89e6ff15000000000f0b488d5424104c89ef4c89f6ff1500000000e9d9feffff4889c34d85e474214889ef4c89e631d2ff15000000004889dfe8000000004889c34c89ffe8000000004889dfe800000000ff1500000000 [{'offset': 82, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2'}, {'offset': 93, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_mallocx'}, {'offset': 120, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': 'memcpy'}, {'offset': 189, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E'}, {'offset': 302, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E'}, {'offset': 321, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error'}, {'offset': 340, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_ZN4core5slice4sort6stable14driftsort_main17he29f6f0e8f8bc0b9E'}, {'offset': 367, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 375, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 386, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E'}, {'offset': 394, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 400, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+0x0 55 push rbp
+0x1 4157 push r15
+0x3 4156 push r14
+0x5 4155 push r13
+0x7 4154 push r12
+0x9 53 push rbx
+0xa 4883ec68 sub rsp, 0x68
+0xe 4189cc mov r12d, ecx
+0x11 4989d7 mov r15, rdx
+0x14 4889f5 mov rbp, rsi
+0x17 4889fb mov rbx, rdi
+0x1a 4c8b6a08 mov r13, qword ptr [rdx + 8]
+0x1e 4c8b7210 mov r14, qword ptr [rdx + 0x10]
+0x22 488d442407 lea rax, [rsp + 7]
+0x27 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2c 4983fe02 cmp r14, 2
+0x30 0f83e1000000 jae 0x117
+0x36 4c89742408 mov qword ptr [rsp + 8], r14
+0x3b 4589e6 mov r14d, r12d
+0x3e 4c8b6510 mov r12, qword ptr [rbp + 0x10]
+0x42 4d85e4 test r12, r12
+0x45 747c je 0xc3
+0x47 4c896c2418 mov qword ptr [rsp + 0x18], r13
+0x4c 4c8b6d08 mov r13, qword ptr [rbp + 8]
+0x50 ff1500000000 call qword ptr [rip]
+0x56 4c89e7 mov rdi, r12
+0x59 31f6 xor esi, esi
+0x5b ff1500000000 call qword ptr [rip]
+0x61 4885c0 test rax, rax
+0x64 0f84cd000000 je 0x137
+0x6a 4889c5 mov rbp, rax
+0x6d 4889c7 mov rdi, rax
+0x70 4c89ee mov rsi, r13
+0x73 4c89e2 mov rdx, r12
+0x76 ff1500000000 call qword ptr [rip]
+0x7c 4c8b6c2418 mov r13, qword ptr [rsp + 0x18]
+0x81 4584f6 test r14b, r14b
+0x84 7447 je 0xcd
+0x86 498b07 mov rax, qword ptr [r15]
+0x89 4c8b742408 mov r14, qword ptr [rsp + 8]
+0x8e 496bce58 imul rcx, r14, 0x58
+0x92 4c01e9 add rcx, r13
+0x95 4c896c2440 mov qword ptr [rsp + 0x40], r13
+0x9a 4c896c2448 mov qword ptr [rsp + 0x48], r13
+0x9f 4889442450 mov qword ptr [rsp + 0x50], rax
+0xa4 48894c2458 mov qword ptr [rsp + 0x58], rcx
+0xa9 48c744246088130000 mov qword ptr [rsp + 0x60], 0x1388
+0xb2 488d7c2420 lea rdi, [rsp + 0x20]
+0xb7 488d742440 lea rsi, [rsp + 0x40]
+0xbc e800000000 call 0xc1
+0xc1 eb21 jmp 0xe4
+0xc3 bd01000000 mov ebp, 1
+0xc8 4584f6 test r14b, r14b
+0xcb 75b9 jne 0x86
+0xcd 498b4710 mov rax, qword ptr [r15 + 0x10]
+0xd1 4889442430 mov qword ptr [rsp + 0x30], rax
+0xd6 410f1007 movups xmm0, xmmword ptr [r15]
+0xda 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+0xdf 4c8b742408 mov r14, qword ptr [rsp + 8]
+0xe4 4c8923 mov qword ptr [rbx], r12
+0xe7 48896b08 mov qword ptr [rbx + 8], rbp
+0xeb 4c896310 mov qword ptr [rbx + 0x10], r12
+0xef 0f28442420 movaps xmm0, xmmword ptr [rsp + 0x20]
+0xf4 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+0xf8 488b442430 mov rax, qword ptr [rsp + 0x30]
+0xfd 48894328 mov qword ptr [rbx + 0x28], rax
+0x101 4c897330 mov qword ptr [rbx + 0x30], r14
+0x105 4889d8 mov rax, rbx
+0x108 4883c468 add rsp, 0x68
+0x10c 5b pop rbx
+0x10d 415c pop r12
+0x10f 415d pop r13
+0x111 415e pop r14
+0x113 415f pop r15
+0x115 5d pop rbp
+0x116 c3 ret -
+0x117 4983fe15 cmp r14, 0x15
+0x11b 732a jae 0x147
+0x11d 488d4c2410 lea rcx, [rsp + 0x10]
+0x122 ba01000000 mov edx, 1
+0x127 4c89ef mov rdi, r13
+0x12a 4c89f6 mov rsi, r14
+0x12d e800000000 call 0x132
+0x132 e9fffeffff jmp 0x36
+0x137 bf01000000 mov edi, 1
+0x13c 4c89e6 mov rsi, r12
+0x13f ff1500000000 call qword ptr [rip]
+0x145 0f0b ud2 -
+0x147 488d542410 lea rdx, [rsp + 0x10]
+0x14c 4c89ef mov rdi, r13
+0x14f 4c89f6 mov rsi, r14
+0x152 ff1500000000 call qword ptr [rip]
+0x158 e9d9feffff jmp 0x36
+0x15d 4889c3 mov rbx, rax
+0x160 4d85e4 test r12, r12
+0x163 7421 je 0x186
+0x165 4889ef mov rdi, rbp
+0x168 4c89e6 mov rsi, r12
+0x16b 31d2 xor edx, edx
+0x16d ff1500000000 call qword ptr [rip]
+0x173 4889df mov rdi, rbx
+0x176 e800000000 call 0x17b
+0x17b 4889c3 mov rbx, rax
+0x17e 4c89ff mov rdi, r15
+0x181 e800000000 call 0x186
+0x186 4889df mov rdi, rbx
+0x189 e800000000 call 0x18e
+0x18e ff1500000000 call qword ptr [rip]
+child 0 _ZN5alloc3vec16in_place_collect18from_iter_in_place17h47a266a83afb71b6E 320 [{'offset': 241, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2322694971925824328'}, {'offset': 264, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2322694971925824328'}, {'offset': 294, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr101drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$k..Output$C$k..Output$GT$$GT$17h41afaa894839bfdbE.llvm.2582845242524873602'}, {'offset': 302, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b582188e9af0324E'}, {'offset': 310, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}, {'offset': 316, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}]
+{'start_va': '0x2eea5d0', 'end_va': '0x2eea704', 'size': '308', 'section': '.text', 'fde_va': '0x11bcc58', 'cie_va': '0x103d604', 'lsda_va': '0x28fae0', 'unwind_index': '43201'} fc886b063b8493e0074014acaa6c30b1d0055bbede8055512bd6cb9b42fd04a0
+Take object 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c896424184829fe48c1ee03480faff048c743100000000048c7030800000048c743080800000048c7431808000000e8000000004d89264d897e084d896e10bf0800000031f6e8000000004c89f04883c4205b415c415d415e415fc34989c6488d7c2408e8000000004889dfe8000000004c89f7e800000000ff1500000000 target 4157415641554154534883ec204889f34989fe4c8b3e4c8b6610488b46204885c07474488b7b08488b731848ffc84d89fd6666666666662e0f1f8400000000004839f7745d488d4f5848894b08488943200f10070f104f100f1057200f105f300f106740488b575049895550410f116540410f115d30410f115520410f114d10410f1145004983c5584889cf4883c0ff72ae4889cfeb0b488b7b08488b73184d89fd4d29fd49c1ed0348b8a38b2ebae8a28b2e4c0fafe84c897c24084c896c24104c8964241848c743100000000048c703080000004829fe48c1ee03480faff048c743080800000048c7431808000000e85be1ffff4d89264d897e084d896e104c89f04883c4205b415c415d415e415fc34989c6488d7c2408e832d2ffff4889dfe8eacfffff4c89f7e852635003ff15bc4d5f03
+first difference 199
+child 1 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hcdbbe2167f4e9344E 365 []
+{'start_va': '0x2eda1b0', 'end_va': '0x2eda31d', 'size': '365', 'section': '.text', 'fde_va': '0xda288c', 'cie_va': '0xca6ed8', 'lsda_va': '', 'unwind_index': '43066'} 58013688c501761b981ef88b0b919536e55c279b9963ed6fb7e01d3bf44fa37c
+raw 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+placed 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+target 488d42ff4839f00f835e0100004839f27501c3486bc6584801f8486bca58488d140f48be0000000000000080eb5766904989fa4c8b4424f84d8942200f284c24d80f285424e8410f115210410f110a66420fd6440fd0660f6f4424a80f284c24b8f3420f7f440fd8420f114c0fe84c8b4424c84e89440ff84883c2584883c1584839c2748df30f7e42284c8b4ad04d89c84909f04d85c949f7d14d0f49c866490f7ec04d89c24909f24d85c049f7d04d0f49c24d39c173c00f100a0f1052100f294c24d80f295424e84c8b4a204c894c24f80f104a300f1052400f294c24a80f295424b84c8b4a504c894c24c84989ca4d89d14e8b5417f84e89540f50420f104c0fe8420f114c0f40420f104c0fa8420f10540fb8420f105c0fc8420f10640fd8420f11640f30420f115c0f20420f11540f10420f110c0f4983f9580f84eefeffff4e8b9c0f78ffffff4d89da4909f24d85db49f7d34d0f49da4d8d51a84d39c3728d4901fae9c8feffff0f0b
+equal before 365 after 365
+rejected omissions 0 byte mutations 365
+child 2 _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 92 [{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2582845242524873602'}, {'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'}]
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.2582845242524873602'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+raw 41574156534989fe488b5f08488b77104889dfe800000000498b064885c07414486bf0584889df31d25b415e415fff25000000005b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15000000004c89ffe800000000
+placed 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+target 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+equal before 76 after 92
+0x2f12ba3 e8785cfdff call 0x2ee8820
+0x2f12bbe ff25dcc85c03 jmp qword ptr [rip + 0x35cc8dc]
+0x2f12bde ff15bcc85c03 call qword ptr [rip + 0x35cc8bc]
+0x2f12be7 e864de4d03 call 0x63f0a50
+rejected omissions 4 byte mutations 92
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+drop differences []
+rustc +1.95.0 -O -Coverflow-checks=yes --test tests.rs normal 20573ecfb99b0023a52b212a71f691078d05e8ab54c678854b0876dc4ef08b40
+passed 90 result cases
+rustc +1.95.0 -O -Coverflow-checks=yes --test tests.rs short 101156b915b17044b11e19eda9219bcdd803a0b9b8abcbeffab565919c61d88a
+short `left == right` failed
+  left: 4999
+ right: 5000
+rustc +1.95.0 -O -Coverflow-checks=yes --test tests.rs lost total 7728ef5305c5b8514769fca19ac1da8412787ebcb158a6eeb847d7ecf0df34e1
+lost total `left == right` failed
+  left: 5000
+ right: 5001

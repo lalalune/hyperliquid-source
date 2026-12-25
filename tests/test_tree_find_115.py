@@ -323,6 +323,27 @@ def main():
             raise AssertionError("inexact tree/node spelling accepted")
     assert tree_find(build([b"banana"]), b"banana") != 0x1008
     count += 1
+    # The header itself is never a node: registering or rooting
+    # at the header address returned the header struct's own
+    # address as a found node, and a forged walk link to it
+    # resolved the same way.
+    for make in (lambda: Tree(0x1000, root=0x1000),
+                 lambda: Tree(0x1000).add(0x1000, Node(b"k"))):
+        try:
+            make()
+        except ValueError:
+            count += 1
+        else:
+            raise AssertionError("header id accepted as a node")
+    forged_header = build([b"banana"])
+    forged_header.nodes[0x1000] = Node(b"banana")
+    forged_header.root = 0x1000
+    try:
+        tree_find(forged_header, b"banana")
+    except ValueError:
+        count += 1
+    else:
+        raise AssertionError("walk resolved the header as a node")
 
     print("%d checks pass" % count)
 

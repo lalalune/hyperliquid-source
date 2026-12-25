@@ -113,6 +113,23 @@ class PriorityPrefixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'FDE'):
                 subject.analyze(self.mutate(fde+12))
 
+    def test_duplicate_relocation_record_is_not_shadowed(self):
+        # Rewrite an earlier .rela.dyn record onto a checked
+        # diagnostic slot with a bogus addend: the genuine later
+        # record shadowed it in the rels dict, so the slot still
+        # certified as uniquely bound.
+        sec=next(s for s in self.secs if s['name']=='.rela.dyn')
+        records=[(struct.unpack_from('<Q',self.data,p)[0],p) for p in range(sec['offset'],sec['offset']+sec['size'],24)]
+        slot=subject.OWNERS[0][2]
+        slot_pos=next(p for a,p in records if a==slot)
+        checked={owner[2] for owner in subject.OWNERS}
+        earlier=next(p for a,p in records if p<slot_pos and a not in checked)
+        changed=bytearray(self.data)
+        struct.pack_into('<Q',changed,earlier,slot)
+        struct.pack_into('<q',changed,earlier+16,-1)
+        with self.assertRaisesRegex(ValueError,'duplicate relocation'):
+            subject.analyze(changed)
+
     def test_public_identity_gate_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);p=root/'changed';out=root/'out'
