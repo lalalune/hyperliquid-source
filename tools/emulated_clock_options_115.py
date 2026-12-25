@@ -53,6 +53,13 @@ def _i64(value, name):
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
+def _u64(value, name):
+    # An unsigned 64-bit time counter (NowMicros 0x60259e0 / NowNanos 0x60259a0).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & ((1 << 64) - 1)
+
+
 def parse_bool(text):
     """Mirror of the bool parser 0x61d1480.
 
@@ -131,12 +138,15 @@ class EmulatedClockOptions:
     def set_option(self, name, value):
         if type(name) is not str:
             raise KeyError(name)
-        parsed = parse_bool(value)
         if name == "time_elapse_only_sleep":
+            # Map lookup (0x6505960) precedes setter 0x6026ba0 -> parse_bool 0x61d1480.
+            parsed = parse_bool(value)
             # Setter 0x6026ba0 writes BOTH +0x48 and +0x49.
             self.time_elapse_only_sleep = parsed
             self.mock_sleep = parsed
         elif name == "mock_sleep":
+            # Map lookup (0x6505920) precedes setter 0x6026ad0 -> parse_bool 0x61d1480.
+            parsed = parse_bool(value)
             # Setter 0x6026ad0 writes +0x49 only.
             self.mock_sleep = parsed
         else:
@@ -194,19 +204,19 @@ class EmulatedClockOptions:
         return _i64(base + _div_1e6(offset), "current time")
 
     def now_micros(self):
-        """Mirror of slot 19 (0x60259e0)."""
+        """Mirror of slot 19 (0x60259e0, returns uint64_t)."""
         offset = _i64(self.offset_us, "offset")
         base = 0 if _flag(self.time_elapse_only_sleep,
-                          "time_elapse_only_sleep") else _i64(
+                          "time_elapse_only_sleep") else _u64(
                               _callee(self.wrapped, "now_micros")(),
                               "now micros")
-        return _i64(base + offset, "now micros")
+        return _u64(base + offset, "now micros")
 
     def now_nanos(self):
-        """Mirror of slot 20 (0x60259a0)."""
+        """Mirror of slot 20 (0x60259a0, returns uint64_t)."""
         offset = _i64(self.offset_us, "offset")
         base = 0 if _flag(self.time_elapse_only_sleep,
-                          "time_elapse_only_sleep") else _i64(
+                          "time_elapse_only_sleep") else _u64(
                               _callee(self.wrapped, "now_nanos")(),
                               "now nanos")
-        return _i64(base + offset * 1000, "now nanos")
+        return _u64(base + offset * 1000, "now nanos")
