@@ -94,7 +94,7 @@ impl SealedHeader {
 ///   `block_access_list_hash = Some(EMPTY_OMMER_ROOT_HASH)` and `slot_number = Some(0)`
 pub fn make_genesis_header(genesis: &Genesis, hardforks: &ChainHardforks) -> GenesisHeader {
     // #115 0x5bcdaeb..0x5bcdb72, 0x5bcdc5c..0x5bcdc76.
-    // Unlike active_at_block, this lookup ignores the optional TTD fork_block.
+    // Like active_at_block, this lookup ignores the optional TTD fork_block.
     let london = matches!(
         hardforks.get(EthereumHardfork::London),
         Some(ForkCondition::Block(0) | ForkCondition::TTD { activation_block_number: 0, .. })
