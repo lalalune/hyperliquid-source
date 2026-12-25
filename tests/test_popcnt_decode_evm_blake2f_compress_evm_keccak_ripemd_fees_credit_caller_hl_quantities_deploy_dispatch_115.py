@@ -1,5 +1,6 @@
 import pathlib
 import sys
+import types
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -14,7 +15,7 @@ TOOLS = (evm_blake2f_compress115, evm_keccak_ripemd_115, fees_credit_caller_115,
 
 
 def run(tool, op, width, rax, rbx):
-    machine = tool.Machine(None)
+    machine = tool.Machine(types.SimpleNamespace(relative=dict))
     machine.regs[tool.RAX] = rax
     machine.regs[tool.RBX] = rbx
     machine.step(tool.Insn(0, 5, op, ("r", tool.RAX), ("r", tool.RBX),

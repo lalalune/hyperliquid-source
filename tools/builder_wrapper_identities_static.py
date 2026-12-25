@@ -340,7 +340,9 @@ def dynsym_name(data, index):
     secs = sections(data)
     ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
     if ds_idx is None:
-        raise ValueError('missing .dynsym section')
+        raise ValueError('missing.dynsym section')
+    if not any(s['name'] == '.dynstr' for s in secs):
+        raise ValueError('missing.dynstr section')
     ds = secs[ds_idx]
     if index < 0 or (index + 1) * 24 > ds['size']:
         raise ValueError(f'dynsym index {index} out of range')
@@ -358,7 +360,11 @@ def dynsym_name(data, index):
     end = data.find(b'\0', start, limit)
     if end < 0:
         raise ValueError('unterminated dynamic symbol name in string table')
-    return data[start:end].decode('utf-8')
+    try:
+        return data[start:end].decode('utf-8')
+    except UnicodeDecodeError as error:
+        raise ValueError('dynamic symbol name is not valid UTF-8') from error
+
 
 def relative_at(by_offset, va):
     """Value a .data.rel.ro / .got cell holds after RELATIVE fixups."""
