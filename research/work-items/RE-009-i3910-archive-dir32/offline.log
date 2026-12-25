@@ -1,0 +1,89 @@
+
+--- old.log ---
+OK 0x1500e50 1083 B, 1003 non-relocation bytes equal, 1007 raw-equal, 20 relocations
+    offset=45 destination=0x64f01d8 unchecked_data=True
+    offset=60 destination=0x4659f2 equal_data_bytes=2
+    offset=81 destination=0x4659f4 equal_data_bytes=2
+    offset=135 destination=0x15b0450 registered=node115-i3927-startup-join-15b0450
+    offset=204 destination=0x64e0960 got=0x1536720 registered=node115-i3927-startup-output-1536720
+    offset=242 destination=0x64dfc30 got=0x479266 registered=None
+    offset=788 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=818 destination=0x15ebba0 unchecked_data=True
+    offset=830 destination=0x442df6 equal_data_bytes=32
+    offset=840 destination=0x150d950 registered=node115-foundation-record-writer-150d950
+    offset=847 destination=0x14cca10 registered=node115-vendored-crates-storage-restore-copy-14cca10
+    offset=907 destination=0x14ccb10 registered=node115-fde-twin-14ccb10
+    offset=929 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=977 destination=0x64f01c0 unchecked_data=True
+    offset=999 destination=0x64f01d8 unchecked_data=True
+    offset=1006 destination=0x63fe250 unchecked_data=True
+    offset=1013 destination=0x63fe278 unchecked_data=True
+    offset=1038 destination=0x64df9f0 got=0x5c87d50 registered=node115-std-5c87d50
+    offset=1071 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1079 destination=0x63f0a50 registered=None
+CHECK OK: {"windows": 1, "bytes": 1083, "relocations": 20}
+NEGATIVE 0x1500e50 bit 0 at +0x0 rejected: FAIL: 0x1500e50: non-relocation differences at [0]
+NEGATIVE 0x1500e50 bit 3 at +0xd rejected: FAIL: 0x1500e50: non-relocation differences at [13]
+NEGATIVE 0x1500e50 bit 5 at +0x48 rejected: FAIL: 0x1500e50: non-relocation differences at [72]
+NEGATIVE 0x1500e50 bit 7 at +0xab rejected: FAIL: 0x1500e50: non-relocation differences at [171]
+NEGATIVE 0x1500e50 bit 2 at +0x120 rejected: FAIL: 0x1500e50: non-relocation differences at [288]
+NEGATIVE 0x1500e50 bit 4 at +0x240 rejected: FAIL: 0x1500e50: non-relocation differences at [576]
+NEGATIVE 0x1500e50 bit 1 at +0x34e rejected: FAIL: 0x1500e50: non-relocation differences at [846]
+NEGATIVE 0x1500e50 bit 6 at +0x3c2 rejected: FAIL: 0x1500e50: non-relocation differences at [962]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x1500e50: non-relocation differences at [45]
+SELF-TEST OK: 8 bit controls, 5 E8/E9 destinations at FDE starts
+
+--- old-unwind.log ---
+1 foundation windows, 1083 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+5 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x1500e50: cfa differs)
+control rejected: CIE bit (0x1500e50: cie differs)
+control rejected: LSDA call-site bit (0x1500e50: lsda differs)
+control rejected: LSDA header bit (0x1500e50: lsda differs)
+control rejected: code bit (0x1500e50: code outside relocation fields)
+control rejected: range (0x1500e50: range)
+control rejected: personality (0x1500e50: personality)
+control rejected: four DW_CFA_nop more (0x1500e50: cfa differs)
+control rejected: branch field (0x1500e50+0x86: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x1500e50: .eh_frame_hdr entry)
+
+--- rep.log ---
+Complete PIE and 20 linked references selected cfc74f0807158996983b29fa35bfe9e7ec08979dfd82bc4f5fbf4315910608a2
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prediction under both fills [('.text', '0x1500e50', 1083), ('.rodata', '0x4659f2', 2), ('.rodata', '0x4659f4', 2), ('.rodata', '0x442df6', 32), ('.eh_frame_hdr', '0xba2184', 8), ('.eh_frame', '0x104aee8', 84), ('.gcc_except_table', '0x175b68', 32)]
+Verified all 20 current field classifications selected
+Reference classes {'cell': 3, 'data': 5, 'code': 7, 'symbol': 4, 'location': 1}
+Rejected joined10 Quoter 469 B 5cbc2ddf1a255ab91f0e0192fcb3f2f81d3524b53a24f84a62ba9f33351565c3
+Rejected joined20 Quoter 428 B b58f498f93217f443cca4073b15450984bda5a33e4cf1764e21e15b5449a063d
+Rejected 1367 {'single_bit_by_byte': 1243, 'wrong_extent': 14, 'shifted': 14, 'wrong_fields_hidden_by_normalization': 20, 'other_same_shape_targets': 67, 'argument_order': 1, 'linked_wrong_quoter': 2, 'misaligned_witness': 3, 'wrong_anchor_addend': 3}
+Live Foundation row prior extent mismatch and 0 proposed data entries present without conflicts
+PASS 1083/1083 text and 160/160 data, no normalization, no execution
+
+--- isolated.log ---
+{'node115': {'bytes': 1083, 'raw_equal_bytes': 1083, 'relocation_bytes': 0, 'non_relocation_bytes': 1083, 'equal_non_relocation_bytes': 1083, 'windows': 1, 'raw_equal_windows': 1, 'relocation_qualified_windows': 1}}
+['targets', 'windows', 'components', 'totals', 'dependencies', 'data_windows', 'data_totals', 'data_sections']
+node115-i3927-startup-count-1500e50 True 1083 0
+node115-foundation-3910-file-lines-4659f2 True 2 0
+node115-foundation-3910-file-lines-4659f4 True 2 0
+node115-foundation-3910-file-lines-442df6 True 32 0
+node115-foundation-3910-file-lines-ba2184 True 8 0
+node115-foundation-3910-file-lines-104aee8 True 84 0
+node115-foundation-3910-file-lines-175b68 True 32 0
+
+--- upstream.log ---
+integration f38c59b0144e93ca2a9c3a81fa51678e0bbf7b21 upstream a2b37a925c06121a296c789412e09c0e553fce96
+138 updated registry files
+match research/byte-windows/fp-foundation.json 0x1500e50 0x150128b node115-i3927-startup-count-1500e50 bc08518c246e6a722cf1bc2d666d14e726769ad0a070435fb85ca4df475120a3
+
+--- unit.log ---
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.399s
+
+OK
+
+--- registry.py (three in-memory states) ---
+Live Foundation row prior extent mismatch and 0 proposed data entries present without conflicts
+Live Foundation row upstream relocation-qualified and 0 proposed data entries present without conflicts
+Live Foundation row fully placed and 6 proposed data entries present without conflicts
+PASS three registry states. Rejected changed provenance, old mask pointer and overlapping data.

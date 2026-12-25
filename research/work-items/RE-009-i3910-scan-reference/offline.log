@@ -1,0 +1,193 @@
+Static Linux x86-64 comparisons for RE-009 #3910
+Selected offline build lines. Build paths shortened to work/. No probe was run.
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+Capstone 5.0.7 pyelftools 0.33
+
+Reused checkpoint archives
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  work/arc/native/librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  work/arc/native/libsnappy.a
+
+NATIVE_DIR=work/arc/native bash research/work-items/RE-009-i3910-scan-reference/build.sh sr-a
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file src/node115-db/archive-block/reader.rs
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+patching file research/work-items/RE-009-i3910-archive-scan/probe.rs
+ Downgrading bytes v1.12.2 -> v1.11.1
+Cargo.lock: OK
+    Finished `release` profile [optimized] target(s) in 1m 51s
+    Finished `release` profile [optimized] target(s) in 3m 29s
+Archive link inputs 146
+Warning lines in initial build 425
+      1 warning: unused import: `crate::checked::CheckedArchiveRow`
+      1 warning: unused import: `crate::reader::decode_stored`
+60f15fc530fe37b5b48c2f190d621293afaa4c1cf907d81058bca0c5b5ac175d  work/sr-a/tracker/probe.a
+3f02c63b00ba7df162ca34b29f01beb06b2e8ce2b5c7ecdbe8959a3deb95d9f7  work/sr-a/tracker/probe
+b938d7bac76e3fe960f48565ce17f4de17262a82830ab70677adf44866c2be89  work/sr-a/four/probe.a
+b9e4e800c4d6e269160ee669ffc3cd349e2b998c10b72a3cf5d3f775685dd551  work/sr-a/four/probe
+680c3116b3f3fcf84e3e1ad13eb1c463b3c6d383dd1599d77396fc2570c0c1c8  work/sr-a/threshold/probe.a
+b7469236e0f0a215b8326626635852c95f91bce5283346cc4a4938e2c29430eb  work/sr-a/threshold/probe
+279104196ee18ff8c37042fd86b71e2d95edc226f58f5de67f7260124b243de4  work/sr-a/slot/probe.a
+cb34fb9e94a8bda733d521b5471be33de72afdc9e621616351749198edbe7994  work/sr-a/slot/probe
+82e7d1c21c370d45542320d7d72bb9463fa5b781d5cde5354859c58e8f34bfef  work/sr-a/push/probe.a
+469aa22c3370782f89dfb15346d956d7078440cf02c48c2ce14d3d9337847e45  work/sr-a/push/probe
+4cb4d69075cbedf681b168d311abb9e540cb523e527c2e5649c62235e834f8fa  work/sr-a/narrow/probe.a
+bbfab749b32584afacf53110f147378f7137f016bff178f8bfdee7c2823bb9f3  work/sr-a/narrow/probe
+75e5246a2731bf89510a0e39fb37492e632aeb3e7998b615173b986ecc4bf6a9  work/sr-a/archive/probe
+9f8c7118d58cf21f1f81acafa6e44affa97c7717786addbed5e0eab4b6240057  work/sr-a/deps/Cargo.lock
+6028710cf0098880451e18b7eaf552010623c3695d27023b9f4465f538948e9c  work/sr-a/tree/research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+
+NATIVE_DIR=work/arc/native bash research/work-items/RE-009-i3910-scan-reference/build.sh sr-b
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file src/node115-db/archive-block/reader.rs
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+patching file research/work-items/RE-009-i3910-archive-scan/probe.rs
+ Downgrading bytes v1.12.2 -> v1.11.1
+Cargo.lock: OK
+    Finished `release` profile [optimized] target(s) in 1m 56s
+    Finished `release` profile [optimized] target(s) in 4m 48s
+Archive link inputs 146
+Warning lines in initial build 425
+      1 warning: unused import: `crate::checked::CheckedArchiveRow`
+      1 warning: unused import: `crate::reader::decode_stored`
+1fc275ba99effde1a31b8f911c51fba2e83752f19a8412ebc772a4a73a689849  work/sr-b/tracker/probe.a
+32c096c271c4ac1b66a7bde8c57547470a28138bb90323717f793cccb891069b  work/sr-b/tracker/probe
+e37dcc5d6371d4b660220dda6cfe3c4a70b39fa0b15a4611199d256229644eae  work/sr-b/four/probe.a
+63da0bd07d3efb922ed44ad2dbbe8dedddcddd29bc0cac18b300b1c0b6b50d07  work/sr-b/four/probe
+42f42d8569049c3c081f2d5d77c10ff82bd908adf0d2d1423630776dacc5af4c  work/sr-b/threshold/probe.a
+06fcd87b8e010463f5cf28055129c6ec45cdbfcfc2d41f9a7539e94ff3857f62  work/sr-b/threshold/probe
+adb5d432685f194fe87325c163a20eab86fed4a7570d5b72fd60655655cfe9ac  work/sr-b/slot/probe.a
+33771a3c2528823fb2df6fb25cc409bfb86940cc450073e84eca7f43b18612e0  work/sr-b/slot/probe
+00132ca495e85d48e99a4b06f85174f8d9bf9d15040c43e295e0ce070cc23640  work/sr-b/push/probe.a
+2cee4cfd8f671f636e631bae71ac24c18fef5f6efdee13f7e8f53536c4107c74  work/sr-b/push/probe
+31421ea42a9a846f7a8ab0b3f437e4f0d84346972a646ad916b0234617ea92f1  work/sr-b/narrow/probe.a
+3ed84e3bef738aa352887562b136f0ab08d13a5d192057b24d17fc9ef851c0b0  work/sr-b/narrow/probe
+ba5b85bac1a690379e0464bf2f2a7c8ac9faae5b75b0c51cab87acdd3b6ecbaf  work/sr-b/archive/probe
+9f8c7118d58cf21f1f81acafa6e44affa97c7717786addbed5e0eab4b6240057  work/sr-b/deps/Cargo.lock
+6028710cf0098880451e18b7eaf552010623c3695d27023b9f4465f538948e9c  work/sr-b/tree/research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+
+Build A initially omitted the rows18::reserve retention in the slot scanner.
+The final A slot library alone was rebuilt with retention using the same dependencies.
+Build B starts from an empty target directory with that retention included.
+The two output hash lists above show the final inputs to the classifier.
+
+python3 -B research/work-items/RE-009-i3910-scan-reference/replay.py --write work/sr-a work/sr-b
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Build work/sr-a
+0x2698000: object 1330/1484, linked 1334/1484, outside fields 1320/1320, 41 predictions, 39 accepted, 0 cell
+  0x4c5 other -> 0x231bc30 514 vs 514 B
+    unequal outside fields 119 first [308, 309, 310, 311]
+  0x4f9 other -> 0x26b51d0 620 vs 696 B
+0x3704210: object 1461/1635, linked 1466/1635, outside fields 1455/1455, 45 predictions, 42 accepted, 3 cell
+0x3704880: object 1348/1523, linked 1352/1523, outside fields 1343/1343, 45 predictions, 42 accepted, 3 cell
+0x3704e80: object 1369/1543, linked 1374/1543, outside fields 1363/1363, 45 predictions, 42 accepted, 3 cell
+0x3d4a1f0: object 990/1097, linked 982/1097, outside fields 977/977, 30 predictions, 30 accepted, 0 cell
+Exception call sites 70
+Argument cell initializer 2452 vs 2364 B
+Totals {'raw': 6498, 'linked': 6508, 'unmasked': 6458, 'size': 7282, 'fields': 206}
+5 windows, 7282 B, 206 fields: 80 code, 6 data, 0 table, 98 symbol, 11 location, 9 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1097 B
+Build work/sr-b
+0x2698000: object 1330/1484, linked 1334/1484, outside fields 1320/1320, 41 predictions, 39 accepted, 0 cell
+  0x4c5 other -> 0x231bc30 514 vs 514 B
+    unequal outside fields 119 first [308, 309, 310, 311]
+  0x4f9 other -> 0x26b51d0 620 vs 696 B
+0x3704210: object 1461/1635, linked 1466/1635, outside fields 1455/1455, 45 predictions, 42 accepted, 3 cell
+0x3704880: object 1348/1523, linked 1352/1523, outside fields 1343/1343, 45 predictions, 42 accepted, 3 cell
+0x3704e80: object 1369/1543, linked 1374/1543, outside fields 1363/1363, 45 predictions, 42 accepted, 3 cell
+0x3d4a1f0: object 990/1097, linked 982/1097, outside fields 977/977, 30 predictions, 30 accepted, 0 cell
+Exception call sites 70
+Argument cell initializer 2452 vs 2364 B
+Totals {'raw': 6498, 'linked': 6508, 'unmasked': 6458, 'size': 7282, 'fields': 206}
+5 windows, 7282 B, 206 fields: 80 code, 6 data, 0 table, 98 symbol, 11 location, 9 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1097 B
+Replay
+0x2698000: object 1330/1484, linked 1334/1484, outside fields 1320/1320, 41 predictions, 39 accepted, 0 cell
+  0x4c5 other -> 0x231bc30 514 vs 514 B
+    unequal outside fields 119 first [308, 309, 310, 311]
+  0x4f9 other -> 0x26b51d0 620 vs 696 B
+0x3704210: object 1461/1635, linked 1466/1635, outside fields 1455/1455, 45 predictions, 42 accepted, 3 cell
+0x3704880: object 1348/1523, linked 1352/1523, outside fields 1343/1343, 45 predictions, 42 accepted, 3 cell
+0x3704e80: object 1369/1543, linked 1374/1543, outside fields 1363/1363, 45 predictions, 42 accepted, 3 cell
+0x3d4a1f0: object 990/1097, linked 982/1097, outside fields 977/977, 30 predictions, 30 accepted, 0 cell
+Exception call sites 70
+Argument cell initializer 2452 vs 2364 B
+Totals {'raw': 6498, 'linked': 6508, 'unmasked': 6458, 'size': 7282, 'fields': 206}
+5 windows, 7282 B, 206 fields: 80 code, 6 data, 0 table, 98 symbol, 11 location, 9 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1097 B
+Refused controls {'new ELF': 206, 'prediction': 206, 'truncation': 5, 'dropped operand': 5, 'unwind': 5, 'caller SHA': 5, 'code': 5, 'location': 5, 'cell': 3, 'data': 3}
+
+python3 -B research/work-items/RE-009-i3910-scan-reference/controls.py --write work/sr-a work/sr-b
+0x26985d0 398 B, 12/15 accepted, FDE padding delta 0
+  +0x49 other -> 0x1968f20 11709 vs 12255 B
+  +0x80 other -> 0x26e2a80 12 vs 430 B
+  +0x8f other -> 0x5c3ee30 393 vs 454 B
+0x2697f20 224 B, 6/7 accepted, FDE padding delta 0
+  +0x9a other -> 0x231fef0 406 vs 392 B
+0x26990d0 241 B, 10/11 accepted, FDE padding delta 0
+  +0x6b other -> 0x231fef0 406 vs 392 B
+0x26a7a70 194 B, 4/6 accepted, FDE padding delta 4
+  +0x31 callees -> 0x230e6e0 555 vs 555 B
+  +0x91 callees -> 0x230e6e0 555 vs 555 B
+0x3d47d20 411 B, 14/14 accepted, FDE padding delta 0
+0x3d9e820 406 B, 9/9 accepted, FDE padding delta 0
+0x43bbdb0 100 B, 2/2 accepted, FDE padding delta 0
+0x43bd550 233 B, 4/4 accepted, FDE padding delta 0
+0x3d55e60 94 B, 4/4 accepted, FDE padding delta 0
+0x3d87230 56 B, 1/1 accepted, FDE padding delta 0
+0x3da4c20 164 B, 4/4 accepted, FDE padding delta 4
+Refused concat in three callers. Refused grow_one lengths 48 and 88.
+Threshold {'0x3704210': {'offset': 830, 'original': 136, 'control': 137}, '0x3704880': {'offset': 750, 'original': 136, 'control': 137}, '0x3704e80': {'offset': 769, 'original': 136, 'control': 137}}
+Parsers {'scan': 1484, 'scan_keep': 1484, 'scan_chunks': 1452, 'scan_read': 1490, 'scan_transposed': 1475, 'scan_default': 1500, 'scan_fixed': 1494, 'scan_flat': 1506}
+0x26985d0 398 B, 12/15 accepted, FDE padding delta 0
+  +0x49 other -> 0x1968f20 11709 vs 12255 B
+  +0x80 other -> 0x26e2a80 12 vs 430 B
+  +0x8f other -> 0x5c3ee30 393 vs 454 B
+0x2697f20 224 B, 6/7 accepted, FDE padding delta 0
+  +0x9a other -> 0x231fef0 406 vs 392 B
+0x26990d0 241 B, 10/11 accepted, FDE padding delta 0
+  +0x6b other -> 0x231fef0 406 vs 392 B
+0x26a7a70 194 B, 4/6 accepted, FDE padding delta 4
+  +0x31 callees -> 0x230e6e0 555 vs 555 B
+  +0x91 callees -> 0x230e6e0 555 vs 555 B
+0x3d47d20 411 B, 14/14 accepted, FDE padding delta 0
+0x3d9e820 406 B, 9/9 accepted, FDE padding delta 0
+0x43bbdb0 100 B, 2/2 accepted, FDE padding delta 0
+0x43bd550 233 B, 4/4 accepted, FDE padding delta 0
+0x3d55e60 94 B, 4/4 accepted, FDE padding delta 0
+0x3d87230 56 B, 1/1 accepted, FDE padding delta 0
+0x3da4c20 164 B, 4/4 accepted, FDE padding delta 4
+Refused concat in three callers. Refused grow_one lengths 48 and 88.
+Threshold {'0x3704210': {'offset': 830, 'original': 136, 'control': 137}, '0x3704880': {'offset': 750, 'original': 136, 'control': 137}, '0x3704e80': {'offset': 769, 'original': 136, 'control': 137}}
+Parsers {'scan': 1484, 'scan_keep': 1484, 'scan_chunks': 1452, 'scan_read': 1490, 'scan_transposed': 1475, 'scan_default': 1500, 'scan_fixed': 1494, 'scan_flat': 1506}
+
+python3 -B research/work-items/RE-009-i3910-scan-reference/replay.py
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Replay
+0x2698000: object 1330/1484, linked 1334/1484, outside fields 1320/1320, 41 predictions, 39 accepted, 0 cell
+  0x4c5 other -> 0x231bc30 514 vs 514 B
+    unequal outside fields 119 first [308, 309, 310, 311]
+  0x4f9 other -> 0x26b51d0 620 vs 696 B
+0x3704210: object 1461/1635, linked 1466/1635, outside fields 1455/1455, 45 predictions, 42 accepted, 3 cell
+0x3704880: object 1348/1523, linked 1352/1523, outside fields 1343/1343, 45 predictions, 42 accepted, 3 cell
+0x3704e80: object 1369/1543, linked 1374/1543, outside fields 1363/1363, 45 predictions, 42 accepted, 3 cell
+0x3d4a1f0: object 990/1097, linked 982/1097, outside fields 977/977, 30 predictions, 30 accepted, 0 cell
+Exception call sites 70
+Argument cell initializer 2452 vs 2364 B
+Totals {'raw': 6498, 'linked': 6508, 'unmasked': 6458, 'size': 7282, 'fields': 206}
+5 windows, 7282 B, 206 fields: 80 code, 6 data, 0 table, 98 symbol, 11 location, 9 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1097 B
+Refused controls {'new ELF': 206, 'prediction': 206, 'truncation': 5, 'dropped operand': 5, 'unwind': 5, 'caller SHA': 5, 'code': 5, 'location': 5, 'cell': 3, 'data': 3}

@@ -1,0 +1,14 @@
+Matched all three ET_REL captures and 32 probe link edges in the fresh rebuild
+Redaction 0x00, two bodies, two FDEs, two LSDAs. Prediction d8aabffafcad2db3a50b781b7660bf5f8efb1ce91929d144118ba2d60c7ccfe1
+Redaction 0xcc, two bodies, two FDEs, two LSDAs. Prediction d8aabffafcad2db3a50b781b7660bf5f8efb1ce91929d144118ba2d60c7ccfe1
+0x26a5890 order 168, plain 0x26a6650, named 0x2299e60, JSON 0x258ba80, inner MessagePack 0x22513d0
+  Equal bytes 1638 -> 1752, predicted fields 30, FDE 84, LSDA 80
+  Alternate choices {'swap_named': [322, 323], 'swap_json': [928, 929, 930], 'swap_both': [322, 323, 928, 929, 930]}
+  Rejected 30 individual +1 mutations and 10 location aliases. Wrong stride differs in 6 nonfield bytes
+0x26a5f70 order 176, plain 0x26a5100, named 0x2299b30, JSON 0x2529970, inner MessagePack 0x221dc30
+  Equal bytes 1637 -> 1752, predicted fields 30, FDE 84, LSDA 80
+  Alternate choices {'swap_named': [322, 323], 'swap_json': [928, 929, 930], 'swap_both': [322, 323, 928, 929, 930]}
+  Rejected 30 individual +1 mutations and 10 location aliases. Wrong stride differs in 6 nonfield bytes
+Verified 3504 writer bytes, 60 operands, 168 FDE bytes, 160 LSDA bytes, 32 shared CIE bytes
+Checked all 54 call sites, 16 local functions and two imported symbols
+No node execution, release-wide placement or new ownership claim

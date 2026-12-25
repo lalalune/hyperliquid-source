@@ -1,0 +1,182 @@
+   Compiling snap v1.1.1 (src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (src/node115-startup-admission)
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling node115-checkpoint-plan v0.1.0 (src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-storage-value-decode v0.1.0 (src/node115-storage-value-decode)
+   Compiling twox-hash v2.1.5 (src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-db-hub-byte-key v0.1.0 (src/node115-db-hub-byte-key)
+   Compiling node115-block-handle-codec v0.1.0 (src/node115-block-handle-codec)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling shlex v1.3.0 (src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-numeric-selector v0.1.0 (src/node115-numeric-selector)
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized] target(s) in 4.90s
+     Running unittests src/lib.rs (../target-l/debug/deps/node115_db-82b483939eda83f0)
+
+running 54 tests
+test block_reader::block_contents::bzip2::tests::bzip2_first_stream_stops_before_tail ... ok
+test block_reader::block_contents::bzip2::tests::bzip2_protocol_constants ... ok
+test block_reader::block_contents::dictionary::tests::exact_key_and_null_handle ... ok
+test block_reader::block_contents::dictionary::tests::legacy_properties_fallback_requires_absence ... ok
+test block_reader::block_contents::dictionary::tests::malformed_restart_structure_and_order_are_rejected ... ok
+test block_reader::block_contents::hash::tests::data_footer_and_hash_map_have_separate_counts ... ok
+test block_reader::block_contents::hash::tests::maximum_hash_region_includes_the_fixed_footer ... ok
+test block_reader::block_contents::lookup::tests::native_binary_index_reads_and_first_key_gaps ... ok
+test block_reader::block_contents::lookup::tests::native_sequence_range_deletion_and_type_ties ... ok
+test block_reader::block_contents::lookup::tests::point_seek_refuses_invalid_restarts_order_and_tags ... ok
+test block_reader::block_contents::properties::tests::absence_and_an_explicit_zero_are_different ... ok
+test block_reader::block_contents::properties::tests::only_the_consumed_prefix_selects_the_index_policy ... ok
+test block_reader::block_contents::properties::tests::restart_may_not_carry_a_prefix ... ok
+test block_reader::block_contents::zstd::dictionary_tests::dictionary_restarts_after_each_frame ... ok
+test block_reader::block_contents::zstd::dictionary_tests::distinguish_full_dictionary_header_from_short_raw_bytes ... ok
+test block_reader::block_contents::zstd::dictionary_tests::short_history_repeats_across_the_dictionary_boundary ... ok
+test block_reader::block_contents::zstd::legacy::tests::expanded ... ok
+test block_reader::block_contents::zstd::legacy::tests::seven_generations ... ok
+test block_reader::block_contents::zstd::sequences::repeat_codes_depend_on_the_literal_run ... ok
+test block_reader::block_contents::zstd::tests::capacity_precedes_content_and_only_actual_output_is_reserved ... ok
+test block_reader::block_contents::zstd::tests::checksum_and_size_are_per_frame_and_capacity_is_shared ... ok
+test block_reader::block_contents::zstd::tests::no_history_before_the_current_frame ... ok
+test block_reader::block_contents::zstd::tests::zero_id_assumes_the_standard_initial_distances ... ok
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::metadata_probe::tests::first_failure_short_circuits_and_only_second_failure_initializes ... ok
+test db_home::publish::name_tests::first_unrepresentable_clock_second_is_rejected - should panic ... ok
+test db_home::publish::name_tests::last_packed_clock_instant ... ok
+test db_home::publish::name_tests::one_nanosecond_before_epoch_is_rejected - should panic ... ok
+test db_home::publish::name_tests::word_then_clock_once ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::core_directories::tests::core_names_preserve_separators_and_exclude_evm ... ok
+test owned_db_home::core_directories::tests::invalid_root_checks_the_rendered_name ... ok
+test owned_db_home::evm_directories::tests::evm_hub_holds_only_the_evm_shard ... ok
+test owned_db_home::evm_directories::tests::evm_root_checks_the_rendered_name ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test root_dispatch::tests::create_once_reuse_and_stop_at_first_error ... ok
+test root_dispatch::tests::only_a_59_child_container_can_launch ... ok
+test snapshot::tests::snapshot_record_ownership_layout ... ok
+test snapshot_root::tests::constructors_preserve_absent_slots ... ok
+test snapshot_root::tests::leaf_capacity_and_flush_boundary ... ok
+test snapshot_root::tests::leaf_retains_bytes_when_writer_rejects_flush ... ok
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test table_prefix::tests::arbitrary_hash_bytes_remain_in_order_and_owned ... ok
+test table_prefix::tests::height_is_an_ordered_eight_byte_suffix ... ok
+
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/sst_codec_dispatch.rs (../target-l/debug/deps/sst_codec_dispatch-013a7e3ba237eef0)
+
+running 4 tests
+test codec_specific_boundaries ... ok
+test empty_plain_snappy_and_unknown_methods_keep_the_store_contract ... ok
+test expanded_lengths_are_checked_independently_of_the_hint ... ok
+test native_tables_verify_before_decode_or_allocation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_dictionary_reader.rs (../target-l/debug/deps/sst_dictionary_reader-37294d160a9b4889)
+
+running 6 tests
+test checksum_scope_and_optional_handle_boundaries ... ok
+test complete_tables_resolve_optional_dictionary_and_bound_output ... ok
+test dictionary_ids_huffman_fse_and_repeat_offsets ... ok
+test external_sequence_override_and_no_checksum ... ok
+test framing_and_metadata_errors_are_distinct_from_inner_codec_errors ... ok
+test trained_and_finalized_dictionaries_in_complete_files ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sst_lookup_reader.rs (../target-l/debug/deps/sst_lookup_reader-b686ab96a785b9e0)
+
+running 4 tests
+test block_damage_and_untrusted_limits ... ok
+test damaged_dictionary_with_valid_trailer ... ok
+test raw_finalized_and_ingested_tables ... ok
+test trained_history_and_shortened_separators ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

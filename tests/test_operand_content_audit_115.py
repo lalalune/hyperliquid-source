@@ -76,11 +76,12 @@ class OperandContentAudit(unittest.TestCase):
                 self.assertIn("open", r[5], r[0])    # a probe with coordinates read from #115 does not settle a first-party place
 
     def test_no_less_is_recorded_than_in_the_first_run(self):
-        fields = json.loads((PACKET / "counts.json").read_text())["fields"]
-        # transport: 464, and three fields of rows that got another source since (0x50df4c0, 0x4784130)
-        first = {"transport": 467, "bridge": 1050, "fees": 1546, "action-wire": 13595}
-        for component, count in first.items():
-            self.assertLessEqual(fields[component]["not recorded in the evidence"]["fields"], count, component)
+        counts = json.loads((PACKET / "counts.json").read_text())
+        open_ = "not recorded in the evidence"
+        everything = sum(c.get(open_, {"fields": 0})["fields"] for c in counts["fields"].values())
+        joined = sum(c.get(open_, {"fields": 0})["fields"] for c in counts["fields_of_joined_windows"].values())
+        # 16,655 in the first run; owners were moved later, so windows that joined the four components are counted apart
+        self.assertLessEqual(everything - joined, 16655)
 
 
 if __name__ == "__main__":

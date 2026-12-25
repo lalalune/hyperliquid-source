@@ -1,0 +1,32 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+candidate 46c293770557935f4081c656d90c2b08bdec16358d426cbf564ba0cb94db8b2d
+cache initializer 0x1568de0 <- 0x4d260, raw linked 2164/2364, non-RELA 2148, fields 54/54, LSDA sites 12, extra CFA padding 4 B
+0x25d3f20 <- 0x5c7f0  raw object 3069 linked 3075 / 3467  non-RELA 3059  fields 87/102  LSDA sites 32
+  message chain 0x66170 0x661e0 0x65a50 cleanup bytes 159 tree drop + next 0x668a0 0x65d10
+0x59ffa30 <- 0x45fb0  raw object 3137 linked 3139 / 3467  non-RELA 3059  fields 87/102  LSDA sites 32
+  message chain 0x55dd0 0x55ee0 0x55830 cleanup bytes 90 tree drop + next 0x50970 0x50100
+0x4468e30 <- 0x45420  raw object 2632 linked 2637 / 2960  non-RELA 2624  fields 75/84  LSDA sites 25
+  message chain 0x55dd0 0x55ee0 0x55830 cleanup bytes 90 tree drop + next 0x50970 0x50100
+driver direct E8 calls 0x596f3 0x596e3
+518-byte out-of-line parent 0x46d40 calls 0x45420 at +0x31, 12/18 fields, 4 LSDA sites
+pair destinations split 23/23, shared 78/79, separate marker at +0x4f7
+alternative losses by target [3, 3, 3, 0]
+distinct physical helpers 45 target functions 60 comparisons 61 strict frame differences [('0x504b0', '0x391def0'), ('0x504b0', '0x5223620'), ('0x40020', '0x141e3a0')]
+linked argument cell 0x11f1f0 initializer bytes 2364 target 2364
+3 windows, 9894 B, 288 fields: 126 code, 37 data, 0 table, 67 symbol, 19 location, 39 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+rejected initializer operand - initializer field
+rejected initializer CFI - initializer unwind
+rejected alias selectors - folded selector
+rejected separate links - mixed images
+rejected compiler opcode - different competing selector
+rejected relative operand - different competing selector
+rejected collapsed Display - coalesced selector role
+rejected wrong exception table - unwind or LSDA
+rejected constructor cleanup - linked helper missing
+rejected map drop successor - nested destination
+rejected lost parent call - parent displacement
+rejected split cache - argument cache
+rejected false alternate equality - competing cleanup
+rejected wrong node address - competitor relocation
+rejected alternate parent edge - wrong parent call
+PASS

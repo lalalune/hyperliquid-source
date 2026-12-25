@@ -1,0 +1,13 @@
+PASS 14 fresh native outputs byte-for-byte
+PASS 43 input hashes and two runs of 14 native outputs
+PASS 6 dictionary-free writer controls and 5 native source hashes
+PASS #115 Linux x86-64 static ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS dictionary metadata and reader replay 77fca642e88aa9e612508d99fa3502fa6a8d041d88b047c0f1a63b2766816e73
+PASS 36 FDEs 59710 bytes 43 direct edges 470 instructions
+Shared with dicttable44 or zstd43 4 FDEs 3 calls
+PASS 22 fresh Zstd sections 30129 bytes 245 fixups and one-bit controls
+PASS 37 bounded codec cases by error code {0: 14, 20: 1, 22: 1, 30: 19, 32: 2}
+PASS 24 synthetic SSTs 88812 bytes 396 frames and index entries
+PASS 16 resealed dictionary controls {32: 8, 30: 8}
+PASS changed frame ID rejected before and after recomputing its trailer
+PASS records.json ee5fc3e9c59b8951515dc4c3b0ede6559c1898bf578b60c4c2c2f9fffa5f429a

@@ -1,0 +1,331 @@
+{
+  "0x3b8ab50": {
+    "registry": "research/byte-windows/deps-rayon-bridge-jobs.json",
+    "row": {
+      "boundary_basis": "Full FDE and STT_FUNC, CFI, LSDA and individual call destinations",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 62435092,
+      "evidence": "research/work-items/RE-002-rayon-root-joins/records.json",
+      "id": "node115-rayon-root-joins-3b8ab50",
+      "label": "Rayon join_context (964 B) for modeled zip try_for_each via 0x3ebe3f0",
+      "relocations": {
+        "path": "research/work-items/RE-002-rayon-root-joins/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "ecc90bb18b04da4883584eaf7121c3c52c139958bf803a9c54f473285cbb26cb",
+        "encoding": "binary",
+        "length": 964,
+        "offset": 983,
+        "path": "research/work-items/RE-002-rayon-root-joins/bodies.bin"
+      },
+      "source_kind": "Rayon 1.10.0, rayon-core 1.12.1 and Rust layout probe, ThinLTO",
+      "start": 62434128,
+      "target": "node115",
+      "target_body_sha256": "3db0304780f6937f9348eba4e1aa0db64be9cbdc924f5b1e71ffa6a0147aa64c"
+    }
+  },
+  "0x3b91fe0": {
+    "registry": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 62464132,
+      "evidence": "research/work-items/RE-002-node115-deps-wave-join/census.json",
+      "id": "node115-deps-wave-join-3b91fe0",
+      "label": "rayon_core 1.12.1 _ZN10rayon_core8registry9in_worker17h0538b82b955f51ceE",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-join/census.json",
+        "pointer": [
+          "records",
+          100,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "464f194de49c88b3184fe7e9beed1ae8f7e76ac60395a0252b07feeb3cae4a0a",
+        "encoding": "binary",
+        "length": 164,
+        "offset": 7639,
+        "path": "research/work-items/RE-002-node115-deps-wave-join/bodies.bin"
+      },
+      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored rayon-core",
+      "start": 62463968,
+      "target": "node115",
+      "target_body_sha256": "d3b68a66826018559937272bb417de6c448232e1b1aa7755bb1c677d4ffcf5d3"
+    }
+  },
+  "0x3d95590": {
+    "registry": "research/byte-windows/fp-abci.json",
+    "row": {
+      "boundary_basis": "Full node #115 .text FDE body (316 B before int3 padding) and whole rustc 1.95.0 STT_FUNC drop_in_place<Option<Node>> (shared copy)",
+      "component": "abci",
+      "dependency": "rust-core",
+      "end": 64575180,
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+      "id": "node115-fp-abci-root-node-drop-3d95590",
+      "label": "ABCI root node slot drop, shared copy (0x3d95590)",
+      "prior_candidate": {
+        "boundary_basis": "Full node #115 .text FDE body (316 B before int3 padding) and whole rustc 1.95.0 STT_FUNC drop_in_place<Option<Node>> (shared copy)",
+        "component": "abci",
+        "end": 64575180,
+        "evidence": "research/work-items/RE-009-node115-abci-root-node-drop/compiled.json",
+        "id": "node115-fp-abci-root-node-drop-3d95590",
+        "label": "ABCI root node slot drop, shared copy (0x3d95590)",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-root-node-drop/compiled.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "a2ef9152e671afbca8fd729005e2b90699399795bdf38baa528e45afa9595cf4",
+          "encoding": "binary",
+          "length": 316,
+          "offset": 316,
+          "path": "research/work-items/RE-009-node115-abci-root-node-drop/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 64574864,
+        "target": "node115",
+        "target_body_sha256": "893cc672c56141fcf26f2abadc7f0c1e799a3b8f8bf451f066b200214a365d27"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+        "pointer": [
+          "records",
+          348,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "4a985c7edbe26820458aa9839e7f6d4b5c775cae9499b95ec41b1a50081b0350",
+        "encoding": "binary",
+        "length": 316,
+        "offset": 244816,
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 64574864,
+      "target": "node115",
+      "target_body_sha256": "893cc672c56141fcf26f2abadc7f0c1e799a3b8f8bf451f066b200214a365d27"
+    }
+  },
+  "0x3ddbda0": {
+    "registry": "research/byte-windows/harness-units-b.json",
+    "row": {
+      "boundary_basis": "Whole .text FDE and object STT_FUNC with resolved operands",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 64863799,
+      "evidence": "research/work-items/RE-001-node115-harness-units-b/census.json",
+      "id": "node115-harness-units-b-3ddbda0",
+      "label": "<<rayon::iter::zip::Zip<A,B> as rayon::iter::IndexedParallelIterator>::with_producer::CallbackB<CB,A> as rayon::iter::plumbing::ProducerCallback<ITEM>>::callback (0x3ddbda0)",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-harness-units-b/census.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "3240489a2aa6cd37e572e9ca167b5f5ded7d9bd1a87635365322a0fb71d09107",
+        "encoding": "binary",
+        "length": 151,
+        "offset": 7751,
+        "path": "research/work-items/RE-001-node115-harness-units-b/bodies.bin"
+      },
+      "source_kind": "Rust release object of an independent harness",
+      "start": 64863648,
+      "target": "node115",
+      "target_body_sha256": "6119d3047a0a3337bb68eeb1599b9b47f0639e475f8add6c7916f051add7002a"
+    }
+  },
+  "0x3ebe3f0": {
+    "registry": "research/byte-windows/deps-rayon-bridge-jobs.json",
+    "row": {
+      "boundary_basis": "Complete FDE, STT_FUNC, CFI, split call graph, serial worker and panic locations",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 65791535,
+      "evidence": "research/work-items/RE-002-rayon-locus-worker/bridge.json",
+      "id": "node115-rayon-locus-bridge-3ebe3f0",
+      "label": "Rayon zip bridge for Locus root dispatch with 24 and 16 byte strides",
+      "relocations": {
+        "path": "research/work-items/RE-002-rayon-locus-worker/bridge.json",
+        "pointer": [
+          "cgu14",
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "3b378391b7abdad0d6c587ad2bf30742b39eff106ceaf3e7a6debc16df1c2795",
+        "encoding": "binary",
+        "length": 575,
+        "offset": 0,
+        "path": "research/work-items/RE-002-rayon-locus-worker/bridge.bin"
+      },
+      "source_kind": "Rayon 1.10.0 and Rust 1.95.0 ThinLTO with modeled snapshot writer",
+      "start": 65790960,
+      "target": "node115",
+      "target_body_sha256": "f0eae8947d021db971c4ac3bf2636d18a00cf7fa268166a2378c94d52622960b"
+    }
+  },
+  "0x41c70d0": {
+    "registry": "research/byte-windows/fp-abci.json",
+    "row": {
+      "boundary_basis": "Full node #115 .text FDE body (316 B before int3 padding) and whole rustc 1.95.0 STT_FUNC drop_in_place<Option<Node>> (local copy)",
+      "component": "abci",
+      "dependency": "rust-core",
+      "end": 68973068,
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+      "id": "node115-fp-abci-root-node-drop-41c70d0",
+      "label": "ABCI root node slot drop, local copy (0x41c70d0)",
+      "prior_candidate": {
+        "boundary_basis": "Full node #115 .text FDE body (316 B before int3 padding) and whole rustc 1.95.0 STT_FUNC drop_in_place<Option<Node>> (local copy)",
+        "component": "abci",
+        "end": 68973068,
+        "evidence": "research/work-items/RE-009-node115-abci-root-node-drop/compiled.json",
+        "id": "node115-fp-abci-root-node-drop-41c70d0",
+        "label": "ABCI root node slot drop, local copy (0x41c70d0)",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-root-node-drop/compiled.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "a2ef9152e671afbca8fd729005e2b90699399795bdf38baa528e45afa9595cf4",
+          "encoding": "binary",
+          "length": 316,
+          "offset": 0,
+          "path": "research/work-items/RE-009-node115-abci-root-node-drop/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 68972752,
+        "target": "node115",
+        "target_body_sha256": "f6731b2e072158d92d445010d97a0fa9bf7844d136de271db49fc4bd37f39116"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+        "pointer": [
+          "records",
+          366,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "2b0904a108dfa9fea3f4dce584beec1029c5c489de1c35912f9bdefae43e03a3",
+        "encoding": "binary",
+        "length": 316,
+        "offset": 259570,
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 68972752,
+      "target": "node115",
+      "target_body_sha256": "f6731b2e072158d92d445010d97a0fa9bf7844d136de271db49fc4bd37f39116"
+    }
+  },
+  "0x41d4490": {
+    "registry": "research/byte-windows/fp-abci.json",
+    "row": {
+      "boundary_basis": "Full node #115 .text FDE and complete ThinLTO STT_FUNC",
+      "component": "abci",
+      "dependency": "rust-std",
+      "end": 69027308,
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+      "id": "node115-fp-abci-root-leaf-drop-41d4490",
+      "label": "ABCI root leaf BufWriter drop (0x41d4490)",
+      "prior_candidate": {
+        "boundary_basis": "Full node #115 .text FDE and complete ThinLTO STT_FUNC",
+        "component": "abci",
+        "dependency": "rust-std",
+        "end": 69027308,
+        "evidence": "research/work-items/RE-009-i3923-abci-root-leaf-drop/compiled.json",
+        "id": "node115-fp-abci-root-leaf-drop-41d4490",
+        "label": "ABCI root leaf BufWriter drop (0x41d4490)",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-root-leaf-drop/compiled.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "f6f4172bd521646959ece660457462415c11271643b702cacc84edc48aeef991",
+          "encoding": "binary",
+          "length": 348,
+          "offset": 0,
+          "path": "research/work-items/RE-009-i3923-abci-root-leaf-drop/bodies.bin"
+        },
+        "source_kind": "Independent Rust 1.95.0 root leaf layout probe with std BufWriter",
+        "start": 69026960,
+        "target": "node115",
+        "target_body_sha256": "950c101154174b866bf7f380e81ffd536644020f6ae7cbe6468a3323e0a1f61c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          231,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "0d9af03a2c407c5b35e598f82826fd3ed14d13ed3e98e2b379bac58362e31bd8",
+        "encoding": "binary",
+        "length": 348,
+        "offset": 189648,
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 root leaf layout probe with std BufWriter",
+      "start": 69026960,
+      "target": "node115",
+      "target_body_sha256": "950c101154174b866bf7f380e81ffd536644020f6ae7cbe6468a3323e0a1f61c"
+    }
+  },
+  "0x457ccb0": {
+    "registry": "research/byte-windows/deps-rayon-bridge-jobs.json",
+    "row": {
+      "boundary_basis": "Full FDE, STT_FUNC, CFI, LSDA, bridge caller and both recursive slot drops",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 72863334,
+      "evidence": "research/work-items/RE-002-rayon-locus-worker/records.json",
+      "id": "node115-rayon-locus-worker-457ccb0",
+      "label": "Rayon Folder::consume_iter for Locus root group zip with child replacement",
+      "relocations": {
+        "path": "research/work-items/RE-002-rayon-locus-worker/records.json",
+        "pointer": [
+          "layout",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "7d8381fde75e78e5e089f68d682ab54cfa0dd6ac4f7a5d1b0a84e8aa3237105a",
+        "encoding": "binary",
+        "length": 438,
+        "offset": 0,
+        "path": "research/work-items/RE-002-rayon-locus-worker/worker.bin"
+      },
+      "source_kind": "Rayon 1.10.0 and Rust 1.95.0 ThinLTO with modeled snapshot writer",
+      "start": 72862896,
+      "target": "node115",
+      "target_body_sha256": "ffa8caf4280cccce8fa888c9b43fde99c821dfcadbfa572e9b2a81a629a1fae1"
+    }
+  }
+}

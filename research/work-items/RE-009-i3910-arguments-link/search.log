@@ -1,0 +1,279 @@
+=== setup2.log ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+real	0m2.359s
+user	0m2.268s
+sys	0m0.091s
+LINK baseline std standard
+  baseline.so 0x20c20 2598 fields 66 diff tail 2199 LSDA 14 CFI 88 MD ca574f12460789f7
+  selected [('0x18f90', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x19350', 647, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x20c20', 2598, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x24440', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 59.69s
+
+real	0m59.704s
+user	0m50.495s
+sys	0m8.863s
+333M	alloc
+28M	active
+LINK jem jem standard
+  jem.so 0x35240 2448 fields 54 diff tail 2047 LSDA 12 CFI 88 MD 42fd48ea3eda8ab5
+  selected [('0x2d4c0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2d880', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35240', 2448, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x38900', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+LINK jem190 jem 190
+  jem190.so 0x351c0 2444 fields 54 diff tail 2030 LSDA 12 CFI 88 MD a583d6974b1e054b
+  selected [('0x2d480', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2d840', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x351c0', 2444, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x38880', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+LINK publish jem 190 --cfg publish --cfg construct
+  publish.so 0x358b0 2444 fields 54 diff tail 2030 LSDA 12 CFI 88 MD a583d6974b1e054b
+  selected [('0x2db40', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df00', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x358b0', 2444, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x3a8c0', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a2a0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== matrix.log ===
+=== suffix range
+LINK suffix jem 190 --cfg publish --cfg construct
+  suffix.so 0x35b30 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35b30', 2358, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x3a890', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a270', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+LINK suffix100 jem standard --cfg publish --cfg construct
+  suffix100.so 0x35b80 2361 fields 54 diff tail 1518 LSDA 12 CFI 88 MD 0c2bb8d718b61e28
+  selected [('0x2db70', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df30', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35b80', 2361, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x3a8e0', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a2c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+LINK suffix_nopub jem 190
+  suffix_nopub.so 0x35420 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2d480', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2d840', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35420', 2358, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x38830', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== named range direct
+LINK named jem 190 --cfg publish --cfg construct
+  named.so 0x35a90 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35a90', 2358, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a890', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a270', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== inline range inline
+LINK inline jem 190 --cfg publish --cfg construct
+  inline.so 0x35b30 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35b30', 2358, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x3a890', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a270', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== inlined_direct range inline direct
+LINK inlined_direct jem 190 --cfg publish --cfg construct
+  inlined_direct.so 0x35a90 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35a90', 2358, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a890', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a270', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== shared range shared_contains
+LINK shared jem 190 --cfg publish --cfg construct
+  shared.so 0x36350 1436 fields 39 diff tail 1339 LSDA 13 CFI 84 MD d2ff58726118e7d8
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1436, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x3a5e0', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x39fc0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== shared_named range shared_contains direct
+LINK shared_named jem 190 --cfg publish --cfg construct
+  shared_named.so 0x362b0 1436 fields 39 diff tail 1339 LSDA 13 CFI 84 MD d2ff58726118e7d8
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x362b0', 1436, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a5e0', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x39fc0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== matrixb.log ===
+=== v0 range loc
+LINK v0 jem 190 --cfg publish --cfg construct
+  v0.so 0x35bf0 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2db20', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2dee0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35bf0', 2358, '_RNvYNCNvNtCshQo4kHFX6n_12node115_base10build'), ('0x388f0', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis'), ('0x38850', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis'), ('0x38a60', 1827, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x39c00', 209, '_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3Arc'), ('0x39ef0', 800, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u'), ('0x39e40', 167, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x39ce0', 347, '_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8uns'), ('0x3a210', 160, '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_place'), ('0x3a400', 79, '_RNvMNtNtCsc1Tu50lFoqB_10node115_db13owned_db'), ('0x3a9f0', 151, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u')]
+=== v0named range direct
+LINK v0named jem 190 --cfg publish --cfg construct
+  v0named.so 0x35bd0 2358 fields 54 diff tail 1754 LSDA 12 CFI 88 MD 320cf3de9a3dc100
+  selected [('0x2db20', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2dee0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35bd0', 2358, '_RNvNtCshQo4kHFX6n_12node115_base10build_mode'), ('0x388f0', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis'), ('0x38850', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis'), ('0x38a60', 1827, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x39c00', 209, '_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3Arc'), ('0x39ef0', 800, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u'), ('0x39e40', 167, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x39ce0', 347, '_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8uns'), ('0x3a210', 160, '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_place'), ('0x3a400', 79, '_RNvMNtNtCsc1Tu50lFoqB_10node115_db13owned_db'), ('0x3a9f0', 151, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u')]
+=== v0shared range shared_contains loc
+LINK v0shared jem 190 --cfg publish --cfg construct
+  v0shared.so 0x36410 1436 fields 39 diff tail 1339 LSDA 13 CFI 84 MD d2ff58726118e7d8
+  selected [('0x2db20', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2dee0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36410', 1436, '_RNvYNCNvNtCshQo4kHFX6n_12node115_base10build'), ('0x38ee0', 800, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u'), ('0x38e30', 167, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x38cd0', 347, '_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8uns'), ('0x39200', 151, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u'), ('0x39750', 209, '_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3Arc'), ('0x39830', 1827, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x39f60', 160, '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_place'), ('0x3a150', 79, '_RNvMNtNtCsc1Tu50lFoqB_10node115_db13owned_db'), ('0x3ad90', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis'), ('0x3acf0', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis')]
+=== v0shared_named range shared_contains direct
+LINK v0shared_named jem 190 --cfg publish --cfg construct
+  v0shared_named.so 0x35bd0 1436 fields 39 diff tail 1339 LSDA 13 CFI 84 MD d2ff58726118e7d8
+  selected [('0x2db20', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2dee0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35bd0', 1436, '_RNvNtCshQo4kHFX6n_12node115_base10build_mode'), ('0x38ee0', 800, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u'), ('0x38e30', 167, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x38cd0', 347, '_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8uns'), ('0x39200', 151, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort8u'), ('0x39750', 209, '_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3Arc'), ('0x39830', 1827, '_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6s'), ('0x39f60', 160, '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_place'), ('0x3a150', 79, '_RNvMNtNtCsc1Tu50lFoqB_10node115_db13owned_db'), ('0x3ad90', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis'), ('0x3acf0', 156, '_RINvNtCs76OClXkPC2N_28node115_checkpoint_dis')]
+=== matrixc.log ===
+=== factory range factory
+LINK factory jem 190 --cfg publish --cfg construct
+  factory.so 0x35a90 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35a90', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a8b0', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a290', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== macros range macro
+LINK macros jem 190 --cfg publish --cfg construct
+  macros.so 0x34bc0 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db40', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df00', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x34bc0', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a890', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a270', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== macros_shared range macro shared_contains never
+LINK macros_shared jem 190 --cfg publish --cfg construct
+  macros_shared.so 0x362d0 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x362d0', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a620', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a000', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== factory_shared range factory shared_contains never
+LINK factory_shared jem 190 --cfg publish --cfg construct
+  factory_shared.so 0x362f0 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2db80', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df40', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x362f0', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a640', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a020', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== shared_never range shared_contains never
+LINK shared_never jem 190 --cfg publish --cfg construct
+  shared_never.so 0x36390 1436 fields 39 diff tail 1339 LSDA 13 CFI 84 MD d2ff58726118e7d8
+  selected [('0x2db80', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df40', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36390', 1436, '_ZN4core3ops8function6FnOnce9call_once17h19a2'), ('0x3a620', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a000', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== matrixd.log ===
+=== runtime range factory runtime
+LINK runtime jem 190 --cfg publish --cfg construct
+  runtime.so 0x35f40 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35f40', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a630', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a010', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== runtime_never range factory runtime never
+LINK runtime_never jem 190 --cfg publish --cfg construct
+  runtime_never.so 0x35f40 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35f40', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a630', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a010', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== runtime_macro range macro runtime never
+LINK runtime_macro jem 190 --cfg publish --cfg construct
+  runtime_macro.so 0x35090 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35090', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a630', 160, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a010', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== runtime_arc range factory runtime never arc
+LINK runtime_arc jem 190 --cfg publish --cfg construct
+  runtime_arc.so 0x35fa0 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db80', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df40', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35fa0', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6d0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0b0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== factory_arc range factory arc
+LINK factory_arc jem 190 --cfg publish --cfg construct
+  factory_arc.so 0x35ad0 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35ad0', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a9f0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a3d0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== matrixe.log ===
+=== directtrace range factory arc
+LINK directtrace jem 190 --cfg publish --cfg construct -Cllvm-args=-pass-remarks=inline -Cllvm-args=-pass-remarks-missed=inline
+  directtrace.so 0x35ad0 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2db60', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df20', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35ad0', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a9f0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a3d0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== sharedtrace range factory shared_contains never arc
+LINK sharedtrace jem 190 --cfg publish --cfg construct -Cllvm-args=-pass-remarks=inline -Cllvm-args=-pass-remarks-missed=inline
+  sharedtrace.so 0x36350 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2dba0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df60', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6e0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+=== matrixf.log ===
+LINK inline2206 jem 190 --cfg publish --cfg construct -Cllvm-args=-inline-threshold=2206
+  inline2206.so 0x3ea80 3963 fields 67 diff tail 2247 LSDA 18 CFI 84 MD e36c3e45a6cf43ea
+  selected [('0x3ea80', 3963, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x43340', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x42c80', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x3ea80 3963 67 fixedDiff None raw 84 lsda False CFI False MD e36c3e45a6cf43ea
+  0x1696780 0x43340 231 14 fixedDiff 0 raw 179 lsda True CFI True MD 4bd503e128020518
+LINK specialize jem 190 --cfg publish --cfg construct -Cllvm-args=-force-specialization
+  specialize.so 0x41450 3025 fields 65 diff tail 2231 LSDA 14 CFI 84 MD 23a0aa113dbca43b
+  selected [('0x37ce0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x380a0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x41450', 3025, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x46380', 208, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x45d70', 59, '_ZN10node115_db13owned_db_home9directory10Own')]
+Traceback (most recent call last):
+  File "<scratch>/quick.py", line 12, in <module>
+    once=only(a for n,(a,z) in names.items() if 'futex' in n and 'Once4call' in n)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/repo/research/work-items/RE-009-i3910-arguments-proof/elf_records.py", line 17, in only
+    value, = values
+    ^^^^^^
+ValueError: too many values to unpack (expected 1)
+LINK literal jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-for-literal-constant
+  literal.so 0x36350 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2dba0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df60', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6e0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36350 1468 39 fixedDiff None raw 78 lsda False CFI False MD 388d244031d46e0e
+  0x1696780 0x3a6e0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK literals jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-for-literal-constant -Cllvm-args=-force-specialization
+  literals.so 0x41450 3025 fields 65 diff tail 2231 LSDA 14 CFI 84 MD 23a0aa113dbca43b
+  selected [('0x37ce0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x380a0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x41450', 3025, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x46380', 208, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x45d70', 59, '_ZN10node115_db13owned_db_home9directory10Own')]
+Traceback (most recent call last):
+  File "<scratch>/quick.py", line 12, in <module>
+    once=only(a for n,(a,z) in names.items() if 'futex' in n and 'Once4call' in n)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/repo/research/work-items/RE-009-i3910-arguments-proof/elf_records.py", line 17, in only
+    value, = values
+    ^^^^^^
+ValueError: too many values to unpack (expected 1)
+LINK nospecial jem 190 --cfg publish --cfg construct -Cllvm-args=-force-specialization
+  nospecial.so 0x410c0 3057 fields 65 diff tail 2238 LSDA 14 CFI 84 MD ffd373b4794a3243
+  selected [('0x37cf0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x380b0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x410c0', 3057, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x46b30', 208, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x46520', 59, '_ZN10node115_db13owned_db_home9directory10Own')]
+Traceback (most recent call last):
+  File "<scratch>/quick.py", line 12, in <module>
+    once=only(a for n,(a,z) in names.items() if 'futex' in n and 'Once4call' in n)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/repo/research/work-items/RE-009-i3910-arguments-proof/elf_records.py", line 17, in only
+    value, = values
+    ^^^^^^
+ValueError: too many values to unpack (expected 1)
+LINK tsp jem 190 --cfg publish --cfg construct -Cllvm-args=-enable-ext-tsp-block-placement -Cllvm-args=-ext-tsp-apply-without-profile
+  tsp.so 0x35a30 2371 fields 54 diff tail 2123 LSDA 13 CFI 88 MD df64889bf09eeba2
+  selected [('0x2db30', 953, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2def0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x35a30', 2371, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a8d0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a2b0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x35a30 2371 54 fixedDiff None raw 181 lsda False CFI False MD df64889bf09eeba2
+  0x1696780 0x3a8d0 231 14 fixedDiff 0 raw 181 lsda True CFI True MD 4bd503e128020518
+=== matrixg.log ===
+LINK spec_min jem 190 --cfg publish --cfg construct -Cllvm-args=-force-specialization -Cllvm-args=-funcspec-min-function-size=250
+  spec_min.so 0x41450 3025 fields 65 diff tail 2231 LSDA 14 CFI 84 MD 23a0aa113dbca43b
+  selected [('0x37ce0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x380a0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x41450', 3025, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x46380', 208, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x45d70', 59, '_ZN10node115_db13owned_db_home9directory10Own')]
+Traceback (most recent call last):
+  File "<scratch>/quick.py", line 12, in <module>
+    once=only(a for n,(a,z) in names.items() if 'futex' in n and 'Once4call' in n)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/repo/research/work-items/RE-009-i3910-arguments-proof/elf_records.py", line 17, in only
+    value, = values
+    ^^^^^^
+ValueError: too many values to unpack (expected 1)
+LINK spec_addr jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-on-address -Cllvm-args=-funcspec-min-function-size=250
+  spec_addr.so 0x36350 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2dba0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df60', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6e0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36350 1468 39 fixedDiff None raw 78 lsda False CFI False MD 388d244031d46e0e
+  0x1696780 0x3a6e0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK spec_savings jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  spec_savings.so 0x36910 2364 fields 54 diff 0 LSDA 12 CFI 88 MD 2ca0ccae78b47599
+  selected [('0x2e5f0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e9b0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36910', 2364, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3b020', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3aa00', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36910 2364 54 fixedDiff 0 raw 2165 lsda True CFI False MD 2ca0ccae78b47599
+  0x1696780 0x3b020 231 14 fixedDiff 0 raw 180 lsda True CFI False MD 4bd503e128020518
+LINK spec_two jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250 -Cllvm-args=-funcspec-max-clones=2 -Cllvm-args=-funcspec-on-address -Cllvm-args=-funcspec-max-codesize-growth=10
+  spec_two.so 0x37430 2364 fields 54 diff 0 LSDA 12 CFI 88 MD 2ca0ccae78b47599
+  selected [('0x2f110', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2f4d0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x37430', 2364, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3bb40', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3b520', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x37430 2364 54 fixedDiff 0 raw 2165 lsda True CFI False MD 2ca0ccae78b47599
+  0x1696780 0x3bb40 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK spec_once jem 190 --cfg publish --cfg construct -Cllvm-args=-force-specialization -Cllvm-args=-funcspec-max-iters=1
+  spec_once.so 0x387a0 3025 fields 65 diff tail 2231 LSDA 14 CFI 84 MD 23a0aa113dbca43b
+  selected [('0x2f1c0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2f580', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x387a0', 3025, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3d6d0', 208, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3d0c0', 59, '_ZN10node115_db13owned_db_home9directory10Own')]
+Traceback (most recent call last):
+  File "<scratch>/quick.py", line 12, in <module>
+    once=only(a for n,(a,z) in names.items() if 'futex' in n and 'Once4call' in n)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/repo/research/work-items/RE-009-i3910-arguments-proof/elf_records.py", line 17, in only
+    value, = values
+    ^^^^^^
+ValueError: too many values to unpack (expected 1)
+=== matrixh.log ===
+LINK csize jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  csize.so 0x36350 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2dba0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df60', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6e0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36350 1468 39 fixedDiff None raw 78 lsda False CFI False MD 388d244031d46e0e
+  0x1696780 0x3a6e0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK ltime jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  ltime.so 0x36350 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2dba0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df60', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6e0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36350 1468 39 fixedDiff None raw 78 lsda False CFI False MD 388d244031d46e0e
+  0x1696780 0x3a6e0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK both jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0
+  both.so 0x36ad0 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2e320', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e6e0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36ad0', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3ae60', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a840', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36ad0 1468 39 fixedDiff None raw 79 lsda False CFI False MD 388d244031d46e0e
+  0x1696780 0x3ae60 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK minimum jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-function-size=250
+  minimum.so 0x36350 1468 fields 39 diff tail 1343 LSDA 13 CFI 84 MD 388d244031d46e0e
+  selected [('0x2dba0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2df60', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36350', 1468, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3a6e0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a0c0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36350 1468 39 fixedDiff None raw 78 lsda False CFI False MD 388d244031d46e0e
+  0x1696780 0x3a6e0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+LINK no_peer jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  no_peer.so 0x36560 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2e5f0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e9b0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36560', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3b480', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3ae60', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36560 2396 54 fixedDiff None raw 519 lsda False CFI False MD 4e018afc42b1c49d
+  0x1696780 0x3b480 231 14 fixedDiff 0 raw 179 lsda True CFI True MD 4bd503e128020518
+LINK runtime_peer jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  runtime_peer.so 0x36a30 2396 fields 54 diff tail 1769 LSDA 12 CFI 88 MD 4e018afc42b1c49d
+  selected [('0x2e610', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e9d0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36a30', 2396, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3b160', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3ab40', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36a30 2396 54 fixedDiff None raw 520 lsda False CFI False MD 4e018afc42b1c49d
+  0x1696780 0x3b160 231 14 fixedDiff 0 raw 180 lsda True CFI False MD 4bd503e128020518
+LINK inlined_peer jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  inlined_peer.so 0x36dc0 2364 fields 54 diff 0 LSDA 12 CFI 88 MD 2ca0ccae78b47599
+  selected [('0x2e630', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e9f0', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x36dc0', 2364, '_ZN12node115_base10build_mode8from_env17h2c7d'), ('0x3b4d0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3aeb0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x36dc0 2364 54 fixedDiff 0 raw 2168 lsda True CFI False MD 2ca0ccae78b47599
+  0x1696780 0x3b4d0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+=== matrixi.log ===
+=== one 1 range factory runtime never arc
+LINK one jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  one.so 0x34960 2111 fields 52 diff tail 1905 LSDA 12 CFI 84 MD b5f907f4a1ced262
+  selected [('0x2e5a0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e960', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x34960', 2111, '_ZN12node115_base10build_mode8from_env17h6d7b'), ('0x3ae60', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a840', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x34960 2111 52 fixedDiff None raw 167 lsda False CFI False MD b5f907f4a1ced262
+  0x1696780 0x3ae60 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+=== one_inline 1 range factory runtime arc
+LINK one_inline jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  one_inline.so 0x351a0 2111 fields 52 diff tail 1905 LSDA 12 CFI 84 MD b5f907f4a1ced262
+  selected [('0x2e5c0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e980', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x351a0', 2111, '_ZN12node115_base10build_mode8from_env17h6d7b'), ('0x3b2f0', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3acd0', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x351a0 2111 52 fixedDiff None raw 166 lsda False CFI False MD b5f907f4a1ced262
+  0x1696780 0x3b2f0 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518
+=== two 2 range factory runtime never arc
+LINK two jem 190 --cfg publish --cfg construct -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+  two.so 0x34a00 2364 fields 54 diff 0 LSDA 12 CFI 84 MD 2ca0ccae78b47599
+  selected [('0x2e5b0', 946, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x2e970', 428, '_RNvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapte'), ('0x34a00', 2364, '_ZN12node115_base10build_mode8from_env17h86b0'), ('0x3af70', 231, '_ZN4core3ptr98drop_in_place$LT$alloc..sync..A'), ('0x3a950', 79, '_ZN10node115_db13owned_db_home9directory10Own')]
+  0x1568de0 0x34a00 2364 54 fixedDiff 0 raw 2178 lsda True CFI True MD 2ca0ccae78b47599
+  0x1696780 0x3af70 231 14 fixedDiff 0 raw 179 lsda True CFI False MD 4bd503e128020518

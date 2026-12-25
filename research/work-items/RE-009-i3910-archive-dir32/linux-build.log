@@ -1,0 +1,220 @@
+
+--- prepare.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling find-msvc-tools v0.1.17
+   Compiling zerocopy v0.8.66
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling getrandom v0.2.17
+   Compiling parking_lot_core v0.9.12
+   Compiling rand_core v0.6.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rand_chacha v0.3.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rand v0.8.5
+   Compiling chrono v0.4.38 (/home/user/storage-1223/archive-dir32/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/storage-1223/archive-dir32/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling parking_lot v0.12.3
+   Compiling registration-retry v0.1.0 (/home/user/storage-1223/archive-dir32/research/work-items/RE-001-node115-foundation-registration-retry)
+    Finished `release` profile [optimized] target(s) in 1m 22s
+
+--- main.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+retained 65 objects primary
+
+--- controls.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+retained 65 objects primary
+000000000001d9b0 000000000000043b T _RNvNtCs26GiaAPYswP_4base2fu12file_n_lines
+89fe3b46326d5ad03aafdc957d4d6e6dd42f2793c7bb8b698649063955b3aeaf  work/repeat/app
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+retained 65 objects neg_cold_message
+000000000001d9a0 0000000000000445 T _RNvNtCs26GiaAPYswP_4base2fu12file_n_lines
+5ad14944fe1b0036af532d9b69a8ca8b2544c20cea0dfd9735ec9ca46d6e8d19  work/neg_cold_message/app
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+retained 65 objects neg_return
+000000000001d9b0 0000000000000450 T _RNvNtCs26GiaAPYswP_4base2fu12file_n_lines
+0de8087d812721dd8676e0a3010d565a1cc429c679f31ce519afd4e32cdad3fe  work/neg_return/app
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+retained 65 objects neg_split
+000000000001d9b0 0000000000000455 T _RNvNtCs26GiaAPYswP_4base2fu12file_n_lines
+26589fa9d450bd84fcbb4daee74fbaa8b7bc07dd0a503624110938bb587cb38d  work/neg_split/app
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+retained 65 objects neg_inline_new
+000000000001d9a0 000000000000043b T _RNvNtCs26GiaAPYswP_4base2fu12file_n_lines
+0eab2b1e83ec0484f5788b97b1d574ada79733c6ca75964aea903e787e444a10  work/neg_inline_new/app
+
+--- search.log ---
+joined21 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined19 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [75, 1, 'c43d8e4a8484969b'], 'quoter0': [428, 9, '2da294eaa820e598']}
+joined17 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, 'b58f498f93217f44'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined15 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined14 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined13 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [75, 1, 'c43d8e4a8484969b'], 'quoter0': [428, 9, '2da294eaa820e598']}
+joined12 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, 'b58f498f93217f44'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined11 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, 'b58f498f93217f44'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined10 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [469, 9, '5cbc2ddf1a255ab9']}
+joined9 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, 'b58f498f93217f44'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined8 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [947, 18, '97d22e7c35905402'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined6 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [75, 1, 'c43d8e4a8484969b'], 'quoter0': [428, 9, 'b58f498f93217f44']}
+joined5 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [469, 9, '6152f49d602e97c1']}
+
+--- work/joined5.log ---
+f3bf6fcdb46f8ac7f33225a58ee10bc5e40efd916e8f7fc948470575d32c8a8e  /home/user/storage-1223/archive-dir32/work/deps/gen/target/release/build/tikv-jemalloc-sys-ce1b10f56de5e5e4/out/lib/libjemalloc_pic.a
+app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=8aa153df4e19a4a983994f5932a3b423d2ecc9cb, with debug_info, not stripped
+cfc74f0807158996983b29fa35bfe9e7ec08979dfd82bc4f5fbf4315910608a2  app
+
+--- work/joined10.log ---
+f3bf6fcdb46f8ac7f33225a58ee10bc5e40efd916e8f7fc948470575d32c8a8e  /home/user/storage-1223/archive-dir32/work/deps/gen/target/release/build/tikv-jemalloc-sys-ce1b10f56de5e5e4/out/lib/libjemalloc_pic.a
+app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=c330c577eab35aa3d0aee3b8e58bf18755da6644, with debug_info, not stripped
+7bec61193c82de8f48a625f73dac2eb78822604f24b2e2741ad81ea0635062a3  app
+
+--- rerun.log ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling find-msvc-tools v0.1.17
+   Compiling zerocopy v0.8.66
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling getrandom v0.2.17
+   Compiling parking_lot_core v0.9.12
+   Compiling rand_core v0.6.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rand_chacha v0.3.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rand v0.8.5
+   Compiling chrono v0.4.38 (/home/user/storage-1223/archive-dir32/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/storage-1223/archive-dir32/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling parking_lot v0.12.3
+   Compiling registration-retry v0.1.0 (/home/user/storage-1223/archive-dir32/research/work-items/RE-001-node115-foundation-registration-retry)
+    Finished `release` profile [optimized] target(s) in 1m 30s
+85a7a4c89c07050e758097d481248e1eed03efcc6baece9abe051ee05eb59624  /home/user/storage-1223/archive-dir32/work/fresh/gen/target/release/build/tikv-jemalloc-sys-ce1b10f56de5e5e4/out/lib/libjemalloc_pic.a
+app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=c56466cb1977050fb91823f5a67bd014299d0e46, with debug_info, not stripped
+20740b76e36fb8ae138bafdc2945cbf42d2ff7bf7666938cba25038102855563  app
+joined5repeat {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [469, 9, '6152f49d602e97c1']}
+
+--- assorted.log ---
+main {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+repeat {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+neg_cold_message {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1093, 20, 'e92a44caae94b18d'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+neg_return {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1104, 19, '900911b5a8e20b66'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+neg_split {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1109, 20, 'd2c4c2b7ef2fd922'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+neg_inline_new {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'e4085b334b28179b'], 'quoter0': [428, 9, '2da294eaa820e598'], 'quoter4': [75, 1, 'c43d8e4a8484969b']}
+joined5 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [469, 9, '6152f49d602e97c1']}
+joined5repeat {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [469, 9, '6152f49d602e97c1']}
+joined10 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [469, 9, '5cbc2ddf1a255ab9']}
+joined20 {'output': [737, 28, 'f496d74a7e62fec4'], 'count': [1083, 20, 'bc08518c246e6a72'], 'quoter4': [75, 1, 'c43d8e4a8484969b'], 'quoter0': [428, 9, 'b58f498f93217f44']}
+
+--- digest.log ---
+f53c5810e5051ba8bf50820dc9729d6fded8d0caccfaf27c4c7a842a2ba461de  joined5.compiler.json
+ee31bfbdcfe72b9a2cb792b11c741ca163d1b15942fc76df8443e4aa1cdc9009  joined5.linked.json
+f53c5810e5051ba8bf50820dc9729d6fded8d0caccfaf27c4c7a842a2ba461de  joined5repeat.compiler.json
+3aa9f7727b373492b8aa34cd68be2e957d3200f0a61df2a61b077c0350969965  joined5repeat.linked.json
+8fe6f60886e1fabe46c8d79a1c981cc4bc37b97663ae18b68a7ecb6eb2595cce  joined10.compiler.json
+6d195be1a414be2a158d38fdc003e7ee6ec1b21f5bc28d2e6b9bf693527a0e25  joined10.linked.json
+ec65ff2158a73f41e5eafff03d3831edb945fe3ecffff09428f95e5b78008072  joined20.compiler.json
+2ced2d163dab4b5f778eed9c8bf23e57b8013a1dece53c93869cffc085e65fac  joined20.linked.json
+
+--- final.log ---
+case	bytes	fields	unplaced_sha256
+main	1083	20	bc08518c246e6a722cf1bc2d666d14e726769ad0a070435fb85ca4df475120a3
+repeat	1083	20	bc08518c246e6a722cf1bc2d666d14e726769ad0a070435fb85ca4df475120a3
+neg_cold_message	1093	20	e92a44caae94b18daf5861a50e11e781c993a21066772a1463f4ead09b1890dd
+neg_return	1104	19	900911b5a8e20b66b7f560d7783c215b034e8585f28682695b08db66cfa9186f
+neg_split	1109	20	d2c4c2b7ef2fd92217a97dc7c730bce9fecdf96d2a840326c6ae22bf26088b6c
+neg_inline_new	1083	20	e4085b334b28179bfa6dc0f4a1a78679f54446a29be19b085b6572b6ceb37e3c
+f3bf6fcdb46f8ac7f33225a58ee10bc5e40efd916e8f7fc948470575d32c8a8e  /home/user/storage-1223/archive-dir32/work/deps/gen/target/release/build/tikv-jemalloc-sys-ce1b10f56de5e5e4/out/lib/libjemalloc_pic.a
+app: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=8aa153df4e19a4a983994f5932a3b423d2ecc9cb, with debug_info, not stripped
+cfc74f0807158996983b29fa35bfe9e7ec08979dfd82bc4f5fbf4315910608a2  app
+8fe6f60886e1fabe46c8d79a1c981cc4bc37b97663ae18b68a7ecb6eb2595cce  joined10.final.json
+ec65ff2158a73f41e5eafff03d3831edb945fe3ecffff09428f95e5b78008072  joined20.final.json
+f53c5810e5051ba8bf50820dc9729d6fded8d0caccfaf27c4c7a842a2ba461de  joined5.final.json
+f53c5810e5051ba8bf50820dc9729d6fded8d0caccfaf27c4c7a842a2ba461de  joined5repeat.final.json
+f53c5810e5051ba8bf50820dc9729d6fded8d0caccfaf27c4c7a842a2ba461de  fresh.json

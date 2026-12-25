@@ -1584,31 +1584,27 @@ def main(argv=()):
     check("0 skipped records", len(skipped) == 0, str(skipped[:3]))
     priors = []
     pskipped = []
-    # Prior collection is I/O-bound (~3 min per verifier run: hundreds of
-    # records.json reads). An optional fingerprint-validated cache
-    # (HL_PRIORS_CACHE) reuses it across runs in one build: the fingerprint
-    # is the sorted (relative path, size) of every candidate file, so any
-    # content change invalidates it. Without the env var the verifier
-    # always collects fresh; the cache never changes the verdict, only
-    # the wall time. The tests set it and additionally assert the priors
-    # count, so an empty/corrupt cache cannot pass vacuously.
+    # The optional HL_PRIORS_CACHE must track edits to local claims
+    # even when they preserve both path and file length.
     cand = sorted(prior_corpus.paths(ROOT, os.path.join('*', 'records.json')))
     cand = [os.path.normpath(d) for d in cand
             if SLUG not in os.path.normpath(d)
             and os.path.normpath(PACKET) not in os.path.normpath(d)]
-    fp = []
-    for d in cand:
-        try:
-            st = os.stat(d)
-            fp.append([os.path.relpath(d, os.path.dirname(ROOT)), st.st_size])
-        except Exception:
-            pass
+
+    def fingerprint(path, raw):
+        return [os.path.relpath(path, os.path.dirname(ROOT)),
+                hashlib.sha256(raw).hexdigest()]
+
     cache_path = os.environ.get("HL_PRIORS_CACHE")
     used_cache = False
     if cache_path:
         try:
             with open(cache_path, "rb") as f:
                 cache = _parse_json(f.read(), "priors cache")
+            fp = []
+            for d in cand:
+                with open(d, "rb") as f:
+                    fp.append(fingerprint(d, f.read()))
             cached = _cache_entries(cache, fp)
             if cached is not None:
                 priors, pskipped = cached
@@ -1616,16 +1612,18 @@ def main(argv=()):
         except Exception:
             used_cache = False
     if not used_cache:
+        fp = []
         for d in cand:
             try:
                 with open(d, "rb") as f:
-                    collect_ranges(
-                        _parse_json(f.read(), "prior records"),
-                        priors, pskipped)
+                    raw = f.read()
+                if cache_path:
+                    fp.append(fingerprint(d, raw))
+                collect_ranges(_parse_json(raw, "prior records"), priors, pskipped)
             except Exception:
                 pskipped.append(("prior", os.path.basename(
                     os.path.dirname(d))))
-        if cache_path:
+        if cache_path and not pskipped:
             try:
                 with open(cache_path, "w") as f:
                     json.dump({"fingerprint": fp, "priors": priors,

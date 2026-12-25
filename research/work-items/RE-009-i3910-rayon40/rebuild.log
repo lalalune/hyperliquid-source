@@ -1,0 +1,189 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rayon_user_rows <scratch>/repeat/users -Csymbol-mangling-version=v0 -Ccodegen-units=5 --cfg=d0 --cfg=d3 --cfg=d7 --cfg=d8 --cfg=d11 --cfg=d12 --cfg=d15 --cfg=d16 --cfg=d17 --cfg=f0 --cfg=f1 --cfg=f2 --cfg=f3 --cfg=f4 --cfg=f5 --cfg=f6 --cfg=f7 --cfg=g1 --cfg=g2 --cfg=w2 --cfg=w6 --cfg=w7
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rayon-core v1.12.1
+   Compiling libc v0.2.191
+   Compiling crossbeam-deque v0.8.5
+   Compiling either v1.19.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rayon v1.10.0
+   Compiling hashbrown v0.15.2
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.7.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling user-state v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-user-rows/harness/user-state)
+   Compiling rayon_user_rows v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 18.01s
+34M	<scratch>/repeat
+rayon_collect_joins <scratch>/repeat/collects -Csymbol-mangling-version=v0 -Ccodegen-units=4 --cfg=d0 --cfg=d2 --cfg=d3 --cfg=d4 --cfg=d5 --cfg=d9 --cfg=d10 --cfg=d11 --cfg=d12 --cfg=d13 --cfg=d14 --cfg=d15 --cfg=d16 --cfg=d17 --cfg=f1 --cfg=f2 --cfg=f4 --cfg=f5 --cfg=f6 --cfg=f7 --cfg=w3 --cfg=w4 --cfg=w5 --cfg=w6 --cfg=w7
+   Compiling crossbeam-utils v0.8.23 (<scratch>/srcroot/src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (<scratch>/srcroot/src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling rayon-core v1.12.1 (<scratch>/srcroot/src/net-utils/vendor/rayon-core-1.12.1)
+   Compiling libc v0.2.191 (<scratch>/srcroot/src/net-utils/vendor/libc-0.2.191)
+   Compiling crossbeam-deque v0.8.5 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5)
+warning: creating a shared reference to mutable static
+   --> <scratch>/srcroot/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> <scratch>/srcroot/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling either v1.19.0 (<scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling rayon v1.10.0 (<scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+   Compiling equivalent v1.0.3 (<scratch>/srcroot/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (<scratch>/srcroot/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling indexmap v2.7.1 (<scratch>/srcroot/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemallocator v0.6.0 (<scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rayon_collect_joins v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-collect-joins/harness)
+    Finished `release` profile [optimized] target(s) in 16.57s
+65M	<scratch>/repeat
+hl_i3929_tr2_bin <scratch>/repeat/lists 
+   Compiling hl_i3929_tr2_lib v0.0.0 (<scratch>/srcroot/research/work-items/RE-002-rayon-list-complete/probe/lib_tr2)
+   Compiling hl_i3929_tr2_bin v0.0.0 (<scratch>/srcroot/research/work-items/RE-002-rayon-list-complete/probe/bin_tr2)
+    Finished `release` profile [optimized] target(s) in 6.07s
+69M	<scratch>/repeat
+rayon_user_rows <scratch>/repeat/joins -Csymbol-mangling-version=v0 -Ccodegen-units=4 --cfg=d0 --cfg=d1 --cfg=d3 --cfg=d5 --cfg=d6 --cfg=d8 --cfg=d9 --cfg=d11 --cfg=d12 --cfg=d15 --cfg=d16 --cfg=f0 --cfg=f4 --cfg=f5 --cfg=f6 --cfg=heavy --cfg=w0 --cfg=w1 --cfg=w2 --cfg=w3 --cfg=w5 --cfg=w6 --cfg=w7
+   Compiling rayon_user_rows v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 18.32s
+71M	<scratch>/repeat
+rayon_user_rows <scratch>/repeat/folds -Csymbol-mangling-version=v0 -Ccodegen-units=12 --cfg=d0 --cfg=d1 --cfg=d3 --cfg=d6 --cfg=d7 --cfg=d9 --cfg=d10 --cfg=d11 --cfg=d12 --cfg=d13 --cfg=d15 --cfg=d16 --cfg=f0 --cfg=f1 --cfg=f2 --cfg=f3 --cfg=f4 --cfg=f5 --cfg=f6 --cfg=f7 --cfg=g0 --cfg=g1 --cfg=g2 --cfg=heavy --cfg=w0 --cfg=w1 --cfg=w3 --cfg=w4 --cfg=w7
+   Compiling rayon_user_rows v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 20.35s
+72M	<scratch>/repeat
+rayon_collect_joins <scratch>/repeat/joins48 -Csymbol-mangling-version=v0 -Ccodegen-units=3 --cfg=w0 --cfg=w1
+warning: creating a shared reference to mutable static
+   --> <scratch>/srcroot/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> <scratch>/srcroot/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/srcroot/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rayon_collect_joins v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-collect-joins/harness)
+warning: unused macro definition: `rows_of`
+  --> src/main.rs:14:14
+   |
+14 | macro_rules! rows_of { ($m:ident) => { $m!((User, Vec<Fill>)); $m!((User, Vec<(usize, u64)>)); $m!(User); $m!((u64, Mark)); } }
+   |              ^^^^^^^
+   |
+   = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_collect_joins` (bin "rayon_collect_joins") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5.52s
+72M	<scratch>/repeat
+rayon_user_rows <scratch>/repeat/fold48 -Csave-temps -Csymbol-mangling-version=v0 -Ccodegen-units=3 --cfg=d9 --cfg=d11 --cfg=d12 --cfg=d14 --cfg=d16 --cfg=d17 --cfg=f0 --cfg=f1 --cfg=f3 --cfg=f7 --cfg=g0 --cfg=g1 --cfg=w3
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rayon-core v1.12.1
+   Compiling libc v0.2.191
+   Compiling crossbeam-deque v0.8.5
+   Compiling either v1.19.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rayon v1.10.0
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.15.2
+   Compiling indexmap v2.7.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling user-state v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-holding-folder/harness/user-state)
+   Compiling rayon_user_rows v0.1.0 (<scratch>/srcroot/research/work-items/RE-002-node115-rayon-holding-folder/harness)
+warning: unused imports: `Hash` and `Hasher`
+ --> src/rows.rs:3:17
+  |
+3 | use std::hash::{Hash, Hasher};
+  |                 ^^^^  ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `rows_of`
+  --> src/main.rs:15:14
+   |
+15 | macro_rules! rows_of { ($m:ident) => { $m!((User, Vec<Fill>)); $m!((User, Vec<(usize, u64)>)); $m!(User); $m!((u64, Mark)); $m!((use...
+   |              ^^^^^^^
+   |
+   = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 2 warnings (run `cargo fix --bin "rayon_user_rows" -p rayon_user_rows` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 15.09s
+180M	<scratch>/repeat

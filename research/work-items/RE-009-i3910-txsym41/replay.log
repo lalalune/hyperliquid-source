@@ -1,0 +1,27 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 Python 3.12.14
+fill 0xcc two cohorts 34120 12043 forced instructions 99 states 8 exchange cases 12
+cleanup [(4918, 5333, 'TxEip1559'), (4941, 5260, 'TxEip4844'), (4964, 5165, 'indirect'), (4987, 5092, 'TxEip2930'), (5010, 5019, 'TxEip7702')]
+permutation classes {'physical': 120, 'protocol': 1, 'wrapper_results': 1}
+REJECT read caller withheld
+REJECT read caller LSDA withheld
+REJECT changed callback setter observable classes
+REJECT claim bit instruction 0x40
+REJECT queue bit instruction 0x6f
+REJECT wait operation instruction 0xb4
+REJECT EINTR instruction 0xcc
+REJECT poison flag instruction 0xd8
+REJECT poison status instruction 0x1ef
+REJECT wake operation instruction 0x202
+REJECT wrong landing Once invoke
+REJECT other dispatch offset instruction 0xf4
+REJECT swap in shim common methods
+REJECT alter setter CFI compiler unwind
+REJECT alter callback CFI compiler unwind
+REJECT reuse caller location compiler Location
+fill 0x90 two cohorts 34120 12043 forced instructions 99 states 8 exchange cases 12
+cleanup [(4918, 5333, 'TxEip1559'), (4941, 5260, 'TxEip4844'), (4964, 5165, 'indirect'), (4987, 5092, 'TxEip2930'), (5010, 5019, 'TxEip7702')]
+permutation classes {'physical': 120, 'protocol': 1, 'wrapper_results': 1}
+compiler 1024 distinct objects, 120 orders each, 120 disjoint pairs
+link first 83 different 37 same-section follow-up 37 different 0 no pair 0
+rank 34120 trials [149, 265, 441, 610, 859, 1015] same full observations [149, 265, 441, 859, 1015] disjoint pairs [(265, 441), (265, 859), (265, 1015), (859, 1015)]
+PASS records.json 261cdc3196f3666d85f7dfd041d4b3e351bf207efaa49c696ebade212aa26d14 five unresolved fields, no mask or ownership change

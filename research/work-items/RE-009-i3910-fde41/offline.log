@@ -1,0 +1,17 @@
+PASS external inputs
+PASS both redactions, 17 text regions, 17 index rows, 16 frame gaps, one exception span f6ab4f70527872c1b01d3dfa504307a5a3105043d1c27780687724e1be9ea972
+profile 17 windows, 908 B, 31 fields: 14 code, 7 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 2 callees, 1 other; every reference equal in 15 windows, 610 B
+shared 17 windows, 908 B, 31 fields: 14 code, 6 data, 0 table, 7 symbol, 0 location, 0 cell, 0 position, 2 callees, 2 other; every reference equal in 14 windows, 577 B
+msg2 2 windows, 116 B, 6 fields: 4 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 2 callees, 0 other; every reference equal in 1 windows, 58 B
+msg4 2 windows, 116 B, 6 fields: 3 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 3 callees, 0 other; every reference equal in 0 windows, 0 B
+retained 2 windows, 116 B, 6 fields: 3 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 3 callees, 0 other; every reference equal in 0 windows, 0 B
+PASS caller bytes, raw field placements, unmasked unwind and single-bit recovery {'code_bytes': 908, 'before': 786, 'gain': 122, 'fields': 31, 'metadata': 681, 'classifier_equal': 15, 'distinct_alternatives': 135}
+88659a04cd049eea529a42710749849e140e495ad2da753d6d2040833e7dddcd placed.bin
+edf1fd1dca49c3365b79bc0cd0e86c5e1453ff8aa1f5f78b7f8fcbc7ea3fb3e1 controls.json
+642ad267cb65689cac13d5c21194ee6b96b61f058e0c8c928e7bbcb70437c6c7 comparison.json
+shlex 01a9a8c4f355cbad
+anyhow 4476ca55770fb53a
+PASS default,std, same registry and vendored sources, distinct build IDs f13f1c223d692412e9a0a90e3250fa23 78fc1d8e208bf91ab0918070417f0274
+PASS 102 redacted endpoint denials and 15 external graph controls
+PASS 17 owners, 15 complete and 2 with callee differences, all 35 data spans already registered
+PASS 139 identity, extent, caller digest, remasking and ownership controls

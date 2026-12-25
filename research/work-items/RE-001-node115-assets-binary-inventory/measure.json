@@ -1,86 +1,49 @@
 {
-  "owned_functions": 857,
+  "owned_functions": 792,
   "unwind": {
-    "equal": 766,
-    "no verdict": 70,
-    "padding": 21
+    "equal": 743,
+    "no verdict": 35,
+    "padding": 14
   },
   "unwind_not_equal": {
     "no verdict": [
       "0x1803f00",
       "0x1932410",
       "0x1c3a7f0",
-      "0x22b3160",
-      "0x22c08f0",
-      "0x2343d20",
-      "0x23446c0",
-      "0x2348510",
-      "0x234b000",
-      "0x234b760",
-      "0x2357a10",
-      "0x235e200",
-      "0x235e980",
-      "0x23646e0",
-      "0x236a120",
-      "0x2379dc0",
-      "0x2380b20",
-      "0x25de4b0",
       "0x2925930",
       "0x2925b40",
       "0x2928940",
       "0x2928d10",
       "0x2f88180",
-      "0x30177a0",
       "0x30546c0",
-      "0x37bf240",
+      "0x38d9ee0",
+      "0x3bf5120",
       "0x3c408d0",
-      "0x3c41fd0",
-      "0x3c42130",
       "0x3c42880",
-      "0x3c43300",
       "0x3c434c0",
       "0x3c438d0",
       "0x3c43f00",
       "0x3c462e0",
       "0x3c466b0",
-      "0x3c46f60",
       "0x3c47b60",
-      "0x3c48b40",
       "0x3c497c0",
       "0x3c49df0",
       "0x3c49e70",
-      "0x3c4a190",
-      "0x3d72dd0",
       "0x4021c60",
-      "0x4061e10",
       "0x4109400",
       "0x4216900",
       "0x4217050",
       "0x4217720",
-      "0x434f910",
-      "0x46a6b50",
+      "0x421b2e0",
       "0x46aa570",
-      "0x46aa760",
-      "0x46aae30",
-      "0x46c83b0",
       "0x47dad40",
       "0x47dc830",
       "0x49fabc0",
-      "0x4d7bc00",
-      "0x50bec50",
-      "0x50e9eb0",
+      "0x55c86c0",
       "0x5a2ae40",
-      "0x5a2b210",
-      "0x5acf660",
-      "0x5b70590",
-      "0x5b753b0",
-      "0x5b8f0e0",
-      "0x5b96410",
-      "0x5b96cd0"
+      "0x5a2b210"
     ],
     "padding": [
-      "0x2271760",
-      "0x235feb0",
       "0x25df3b0",
       "0x25e0f30",
       "0x25e1640",
@@ -88,31 +51,26 @@
       "0x269c7a0",
       "0x269ce60",
       "0x269e4d0",
-      "0x37bf640",
+      "0x2c54190",
       "0x3be2a50",
       "0x3c484f0",
-      "0x3c48800",
-      "0x3c4a8c0",
-      "0x41a5600",
-      "0x41c57f0",
       "0x43506c0",
       "0x46a69d0",
-      "0x50ea210",
-      "0x5b7c5a0",
-      "0x5b85800"
+      "0x55c5da0",
+      "0x55c5e70"
     ]
   },
   ".rodata": {
-    "referenced_addresses": 929,
-    "in_a_data_window": 791,
-    "without": 138,
+    "referenced_addresses": 840,
+    "in_a_data_window": 705,
+    "without": 135,
     "owned_functions_with_one_without": 69
   },
   ".data.rel.ro": {
-    "referenced_addresses": 339,
-    "in_a_data_window": 304,
-    "without": 35,
-    "owned_functions_with_one_without": 47
+    "referenced_addresses": 319,
+    "in_a_data_window": 294,
+    "without": 25,
+    "owned_functions_with_one_without": 28
   },
   ".data": {
     "referenced_addresses": 6,
@@ -121,26 +79,25 @@
     "owned_functions_with_one_without": 0
   },
   "call_targets": {
-    "functions_called_or_jumped_to": 1814,
+    "functions_called_or_jumped_to": 1604,
     "states": {
-      "none": 6,
-      "raw-equal": 793,
-      "relocation-qualified": 1014,
+      "none": 5,
+      "raw-equal": 731,
+      "relocation-qualified": 867,
       "unmatched": 1
     },
     "without_a_window": [
       "0x22f8440",
-      "0x2a918f0",
+      "0x3bfb650",
       "0x421b2e0",
       "0x469f430",
-      "0x46decb0",
       "0x4e386d0"
     ]
   },
   "functions_only_taken_by_address": {
-    "functions": 14,
+    "functions": 12,
     "states": {
-      "raw-equal": 12,
+      "raw-equal": 10,
       "relocation-qualified": 2
     },
     "without_a_window": []
@@ -151,6 +108,6 @@
     "memcmp",
     "memcpy"
   ],
-  "calls_through_a_pointer": 512,
+  "calls_through_a_pointer": 438,
   "other_places": {}
 }

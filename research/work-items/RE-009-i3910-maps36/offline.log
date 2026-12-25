@@ -1,0 +1,33 @@
+Fresh Linux objects extracted locally with earlier typed archive and dependency records
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS hidden 0x0 plan c6c62b221324c84aa24e42a44a9df41f3d512cf213fa0967ac7314882d288afa
+PASS hidden 0xcc plan c6c62b221324c84aa24e42a44a9df41f3d512cf213fa0967ac7314882d288afa
+PASS predictions.json 38219 c6c62b221324c84aa24e42a44a9df41f3d512cf213fa0967ac7314882d288afa
+PASS fresh maps and selector ET_REL plus typed decode-full and library captures 0b97bb565cb111fad779532053ce6b24068504daa9220381fd6c35af5ba9d1d4
+PASS 0x16956d0 properties 206 a526685fe06f81b1c2fe302c0ffcf7558c81a4a7f0d4720734a1c6f770630f46 fields 3 FDE 0xcc4b08 LSDA None prior masks 3 prior raw 194
+PASS 0x5c40c00 families 255 5f80da07c3bd45a1cadeb17ceb2030c9bd6482d16b3ae703d94892d2ae199eec fields 4 FDE 0xfdd7f8 LSDA None prior masks 4 prior raw 247
+PASS 0x2829d50 snapshot 194 191a7a5029a987c907ab533f7fdea6010900509babc0903819ec8767d6b0c494 fields 6 FDE 0x114f0d8 LSDA 0x23dfdc prior masks 6 prior raw 170
+PASS 0x1896930 archive 297 015c442235b52be0e62029217b1f8352cc27e8fa9e457d2cb0a67d0cbfc2e9e9 fields 8 FDE 0x108f87c LSDA 0x1a8610 prior masks 8 prior raw 269
+PASS 23 Storage references and argument setups, 21 predicted fields, 952/952 raw, no masks
+PASS same 194 snapshot bytes and exact FDE from 3 CGUs, 4 extra nop bytes in 16 CGUs
+PASS 18 incompatible template alternatives, 25 byte flips, 3 incompatible Rust variants
+LIMIT snapshot ownership model, native allocator slots and archive compiler export only
+PASS comparison.json 49039 1959a515cc0b44bc79cc8cee9331bf3cd698bc3b4c257fe7fd5ea10bb92bad5b
+PASS placed.bin 952 887e5a109f89de702615eeab162462d090d6956d8e72dc4560689802ef173d05
+PASS preserved candidates and ownership 4 9d336e747e23b323515dec7fce3cef76687c797638d2762540ff2b9bb632c47a
+Optimized Python replay
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS hidden 0x0 plan c6c62b221324c84aa24e42a44a9df41f3d512cf213fa0967ac7314882d288afa
+PASS hidden 0xcc plan c6c62b221324c84aa24e42a44a9df41f3d512cf213fa0967ac7314882d288afa
+PASS predictions.json 38219 c6c62b221324c84aa24e42a44a9df41f3d512cf213fa0967ac7314882d288afa
+PASS saved ET_REL plus typed decode-full and library captures 0b97bb565cb111fad779532053ce6b24068504daa9220381fd6c35af5ba9d1d4
+PASS 0x16956d0 properties 206 a526685fe06f81b1c2fe302c0ffcf7558c81a4a7f0d4720734a1c6f770630f46 fields 3 FDE 0xcc4b08 LSDA None prior masks 3 prior raw 194
+PASS 0x5c40c00 families 255 5f80da07c3bd45a1cadeb17ceb2030c9bd6482d16b3ae703d94892d2ae199eec fields 4 FDE 0xfdd7f8 LSDA None prior masks 4 prior raw 247
+PASS 0x2829d50 snapshot 194 191a7a5029a987c907ab533f7fdea6010900509babc0903819ec8767d6b0c494 fields 6 FDE 0x114f0d8 LSDA 0x23dfdc prior masks 6 prior raw 170
+PASS 0x1896930 archive 297 015c442235b52be0e62029217b1f8352cc27e8fa9e457d2cb0a67d0cbfc2e9e9 fields 8 FDE 0x108f87c LSDA 0x1a8610 prior masks 8 prior raw 269
+PASS 23 Storage references and argument setups, 21 predicted fields, 952/952 raw, no masks
+PASS same 194 snapshot bytes and exact FDE from 3 CGUs, 4 extra nop bytes in 16 CGUs
+PASS 18 incompatible template alternatives, 25 byte flips, 3 incompatible Rust variants
+LIMIT snapshot ownership model, native allocator slots and archive compiler export only
+PASS comparison.json 49039 1959a515cc0b44bc79cc8cee9331bf3cd698bc3b4c257fe7fd5ea10bb92bad5b
+PASS placed.bin 952 887e5a109f89de702615eeab162462d090d6956d8e72dc4560689802ef173d05

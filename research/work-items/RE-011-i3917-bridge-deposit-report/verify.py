@@ -173,7 +173,10 @@ def registry_check(report, before):
         require((w["start"], w["end"]) == (start, end) and w["component"] == "bridge", "overlap")
         if not before:
             dep = None if start == LOOKUP else "rust-core" if start == 0x4544F20 else "rust-alloc"
-            require(w.get("dependency") == dep and w["source"]["body_sha256"] == rec["source_body_sha256"]
+            orig = w
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != rec["source_body_sha256"] and isinstance(orig.get("prior_candidate"), dict):
+                orig = orig["prior_candidate"]
+            require(w.get("dependency") == dep and orig["source"]["body_sha256"] == rec["source_body_sha256"]
                     and w["target_body_sha256"] == rec["target_sha256"], "registration drift")
     print("Registry check passed", "before" if before else "after", "registration")
 

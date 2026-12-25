@@ -1,0 +1,40 @@
+b661227148bada32da7d7ac77aa636e3907415d95501bcf989b68315946049b4  bundle/Cargo.lock
+4a9bf5fa0723b26f784d5e6c474a26bde77a5b93dc5b7d2eb8089575f558a061  bundle/build.sh
+b8182cf5bedc879b792b07894fe5fdd3934ddf55e781834435da3e475aeeba24  bundle/generate.py
+27c14b7f3cfa6807042a09c0688bc56ef97ff924566dcdd8537d4ba1b1a13a1d  bundle/extract_bundle.py
+c9e29f534fecd3d00cf4ad090500807bf9a3a66590252fb840d424cdb82b91b2  bundle/control.sh
+   Compiling storage-guards v0.1.0 (/home/user/storage-1223/bundle-reference/final2/input/research/work-items/RE-009-node115-db-shard-guards)
+    Finished `release` profile [optimized] target(s) in 20.11s
+reference-check classifier 1 windows, 825 B, 38 fields: 13 code, 13 data, 0 table, 7 symbol, 4 location, 1 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x33 cell 0x64f06c0
+0x5a data 0x64b80b8
+0x95 data 0x64b80b8
+0x102 data 0x64b80b8
+0x143 code 0x59dbff0
+0x1c9 code 0x59dbff0
+0x2bf data 0x44dbf5
+0x2c6 location 0x64b7e90
+5c867a7611e3d848c89bdaf78593722035c2b1becf2a3ace411081381a16d121 review.json
+Both independent reviews match exactly
+   Compiling storage-guards v0.1.0 (/home/user/storage-1223/bundle-reference/negative/build/input/research/work-items/RE-009-node115-db-shard-guards)
+    Finished `release` profile [optimized] target(s) in 23.92s
+reference-check classifier 1 windows, 825 B, 38 fields: 13 code, 12 data, 0 table, 7 symbol, 3 location, 1 cell, 1 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x33 cell 0x64f06c0
+0x5a data 0x64b80b8
+0x95 data 0x64b80b8
+0x102 data 0x64b80b8
+0x143 code 0x59dbff0
+0x1c9 code 0x59dbff0
+0x2bf other 0x44dbf5
+0x2c6 position 0x64b7e90
+64cc495768bf67e6bdfee2fdcb03b75468a43ed95a8c3feade6f40bc9305e72d review.json
+96c7c6e5cd750259944d90561756a74c8f30172da8fd71c60a4f7fe20c0833e2  final1.json
+025cdd48a541f786b54dbc19939cec95d6e585ad50a9ce3c05eb2c7d7c7ee0eb  final2.json
+c5fc8a4c6c3dc1cee928a2475286139dc8691424b97c16e4e9c04c911a83fef4  negative/control.json
+5c867a7611e3d848c89bdaf78593722035c2b1becf2a3ace411081381a16d121  final1-review.json
+5c867a7611e3d848c89bdaf78593722035c2b1becf2a3ace411081381a16d121  final2-review.json
+64cc495768bf67e6bdfee2fdcb03b75468a43ed95a8c3feade6f40bc9305e72d  negative-review.json
+Two clean builds agreed for 59 exports, all numeric relocations and unwind bytes
+Message b'$db_home contains db_bundle in path: \xc0\x00' Location ['db/src/db_home.rs', 85, 13]
+Message b'\x1bdb_home contains db_bundle \xc0\x00' Location ['db/src/db_home.rs', 84, 13]
+Control still has exactly the same unplaced 825 bytes, FDE, CIE and LSDA

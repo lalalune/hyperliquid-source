@@ -1,0 +1,552 @@
+# Linux x86_64, one job, offline. The scratch prefix is replaced by $SCRATCH.
+# Initial cargo attempts, lockfile difference and compiler captures.
+
+# pair.log
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+13.3.0
+c97a90f3b25c6df2f44d3098de525aeaeb6baa59d115f7d0b4504722551a27cd  research/work-items/RE-009-i3910-evm-hub-owners/Cargo.toml
+18d5621195aa73a2eda9916bcdf8731b922ac39bb65895dabcc0d3d501e3e63c  research/work-items/RE-009-i3910-evm-hub-owners/Cargo.lock
+75a52da859cb06f2eaae9aead42637878938dfd7a75cc99e39a9846d91a69720  research/work-items/RE-009-i3910-evm-hub-owners/lib.rs
+30ed747b3f0e727982ebdfcff1ae296c425ca0172a1f3ed8ff412ac65a90a155  research/work-items/RE-009-i3910-evm-hub-owners/main.rs
+fa48d5126cba285db565e98e667e073b5930216665e88f0c7aa4d7c1754b59d3  research/work-items/RE-015-node115-db-hub-dir/harness/Cargo.toml
+6009b54fb0d6ae6495c31cd931f9c630cf87709c347f240b66d0a37cef69e192  research/work-items/RE-015-node115-db-hub-dir/harness/Cargo.lock
+22b5a59653d7d542f0656d8a0025839d7110729aae0cbedd0d45382af2e5ba5b  src/node115-db/src/owned_db_home/evm_directories.rs
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.14.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling gc v0.1.0 ($SCRATCH/research/work-items/RE-015-node115-db-hub-dir/harness/gc)
+   Compiling hub v0.1.0 ($SCRATCH/research/work-items/RE-015-node115-db-hub-dir/harness/hub)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 ($SCRATCH/research/work-items/RE-015-node115-db-hub-dir/harness/app)
+    Finished `release` profile [optimized] target(s) in 51.00s
+error: cannot update the lock file $SCRATCH/research/work-items/RE-009-i3910-evm-hub-owners/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+   Compiling libc v0.2.191 ($SCRATCH/src/net-utils/vendor/libc-0.2.191)
+   Compiling find-msvc-tools v0.1.18 ($SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling parking_lot_core v0.9.12 ($SCRATCH/src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling shlex v2.0.1 ($SCRATCH/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.14.0 ($SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling smallvec v1.16.6 ($SCRATCH/src/net-utils/vendor/smallvec-1.16.6)
+   Compiling cfg-if v1.0.5 ($SCRATCH/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling scopeguard v1.2.0 ($SCRATCH/src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling lock_api v0.4.14 ($SCRATCH/src/net-utils/vendor/lock_api-0.4.14)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling snap v1.1.1 ($SCRATCH/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 ($SCRATCH/src/node115-startup-admission)
+   Compiling parking_lot v0.12.3 ($SCRATCH/src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling node115-reverse-path-components v0.1.0 ($SCRATCH/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 ($SCRATCH/src/node115-replica-end-height)
+   Compiling dir-lifetime v0.1.0 ($SCRATCH/research/work-items/RE-009-i3910-evm-hub-owners/registry)
+error: couldn't read `registry/../../RE-009-node115-owned-dir-lifetime/registry.rs`: No such file or directory (os error 2)
+
+error: could not compile `dir-lifetime` (lib) due to 1 previous error
+   Compiling dir-lifetime v0.1.0 ($SCRATCH/research/work-items/RE-009-i3910-evm-hub-owners/registry)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling snap v1.1.1 ($SCRATCH/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-checkpoint-discovery v0.1.0 ($SCRATCH/src/node115-checkpoint-discovery)
+   Compiling node115-checkpoint-plan v0.1.0 ($SCRATCH/src/node115-owned-db-open/checkpoint-plan)
+   Compiling twox-hash v2.1.5 ($SCRATCH/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-block-handle-codec v0.1.0 ($SCRATCH/src/node115-block-handle-codec)
+   Compiling node115-indexed-artifact-variant v0.1.0 ($SCRATCH/src/node115-indexed-artifact-variant)
+   Compiling node115-owned-db-open v0.1.0 ($SCRATCH/src/node115-owned-db-open)
+   Compiling node115-storage-value-decode v0.1.0 ($SCRATCH/src/node115-storage-value-decode)
+   Compiling shlex v1.3.0 ($SCRATCH/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-restore-copy v0.1.0 ($SCRATCH/src/node115-owned-db-open/restore-copy)
+   Compiling node115-db-hub-byte-key v0.1.0 ($SCRATCH/src/node115-db-hub-byte-key)
+   Compiling node115-db v0.1.0 ($SCRATCH/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0 ($SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> $SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> $SCRATCH/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling owner v0.1.0 ($SCRATCH/research/work-items/RE-009-i3910-evm-hub-owners/owner)
+   Compiling evm-hub-owners v0.1.0 ($SCRATCH/research/work-items/RE-009-i3910-evm-hub-owners)
+    Finished `release` profile [optimized] target(s) in 7.99s
+
+# lock.diff
+--- research/work-items/RE-009-i3910-evm-hub-owners/original.lock	2026-12-25 07:54:49.425426936 +0000
++++ research/work-items/RE-009-i3910-evm-hub-owners/Cargo.lock	2026-12-25 07:54:49.455164278 +0000
+@@ -7,7 +7,7 @@
+ version = "1.14.0"
+ dependencies = [
+  "find-msvc-tools",
+- "shlex",
++ "shlex 2.0.1",
+ ]
+
+ [[package]]
+@@ -22,10 +22,6 @@
+ ]
+
+ [[package]]
+-name = "find-msvc-tools"
+-version = "0.1.18"
+-
+-[[package]]
+ name = "evm-hub-owners"
+ version = "0.1.0"
+ dependencies = [
+@@ -35,6 +31,10 @@
+ ]
+
+ [[package]]
++name = "find-msvc-tools"
++version = "0.1.18"
++
++[[package]]
+ name = "libc"
+ version = "0.2.191"
+
+@@ -73,6 +73,7 @@
+  "node115-replica-end-height",
+  "node115-restore-copy",
+  "node115-storage-value-decode",
++ "shlex 1.3.0",
+  "snap",
+  "twox-hash",
+ ]
+@@ -143,6 +144,10 @@
+
+ [[package]]
+ name = "shlex"
++version = "1.3.0"
++
++[[package]]
++name = "shlex"
+ version = "2.0.1"
+
+ [[package]]
+
+# owner.log
+pair 0x57c4420 508 21 b43c2ea672fba4d8fc8294b9fc75f8bcf80c852295504fbd96bbe4456a0fcefd .text._ZN3hub7new_hub17ha4c8cea81c332ba7E
+pair 0x57c42d0 322 13 ea5986b2b53f8d01ef42fcf60ec272d831b57d6fed38fecc72af893c7d132eda .text._ZN14evm_hub_owners11directories14EvmDirectories7acquire17hd8af0a925e2dc7b7E
+
+# abci.log
+compiler rustc 1.95.0 (59807616e 2026-04-14) compiled sections 600
+storage-abci 0x16928b0 254 11 290712b239fdd327d4490f3d322e62cd7f5091c22db243c60a5e0a6a3e5aeb9a .text._ZN13db_abci_logic19evm_db_hub_fast_dir17he3348b430ebc01adE.llvm.10013037960878686795
+storage-abci 0x16929b0 254 11 290712b239fdd327d4490f3d322e62cd7f5091c22db243c60a5e0a6a3e5aeb9a .text._ZN13db_abci_logic19evm_db_hub_fast_dir17he3348b430ebc01adE.llvm.10013037960878686795
+storage-abci 0x1692ab0 201 9 87e3fec4d7d2c0502e70cbc9566f5f622a3f4b5be535b5b328377c9f815d4b94 .text._ZN13db_abci_logic25checkpoint_dir_for_height17hbdf3cf0a756a2718E
+storage-abci 0x1696b10 128 6 82b751188f07ad7493b193cbf6718f34bc0f89812827484893cd5df970cf8254 .text._ZN13db_abci_logic32write_checkpoint_complete_marker17h9a47a855d347fb3cE
+storage-abci 0x1692bf0 61 3 bc3e5db01f1806d8d3b156a2b61ca59160a18d221c9935edf8581322d5827afb .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h8235659821fb642bE
+
+# db-cgu.log
+compiler rustc 1.95.0 (59807616e 2026-04-14) compiled sections 532
+db-cgu 0x44699c0 536 25 7bb8caf5b0a456af90a2fdfbd260f9066ef6329a9158fdafb90055402c9badbf .text._ZN3app17check_db_home_evm17h324ecabec66d1523E
+db-cgu 0x5a007c0 825 38 e50a323c492e636107aac68bf47e2965a26be80b8afa57bb7b7ceaf410253238 .text._ZN3app18check_db_home_core17h1d613a1682a61cf1E
+db-cgu 0x1692ff0 560 21 6cc5d9e3c02db1b473487f2c96751919534b21cc6f68e8cae56decc07012a26d .text._ZN12db_cgu_logic14checkpoint_evm17h87092dd7b7517fa8E
+db-cgu 0x16940b0 297 16 133f3450ba657f9a737cf714357f2c38dfd1f3eb39ae6215c4d8e6274924457c .text._ZN69_$LT$db_cgu_logic..BlockReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h6cdfa8c8d2faa60eE
+
+# display.log
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+display 0x16940b0 297 16 133f3450ba657f9a737cf714357f2c38dfd1f3eb39ae6215c4d8e6274924457c .text._ZN58_$LT$reader..ReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h83ac4549743be552E
+
+# db-cgu-again.log
+db-cgu 0x44699c0 536 25 7bb8caf5b0a456af90a2fdfbd260f9066ef6329a9158fdafb90055402c9badbf .text._ZN3app17check_db_home_evm17h324ecabec66d1523E
+db-cgu 0x5a007c0 825 38 e50a323c492e636107aac68bf47e2965a26be80b8afa57bb7b7ceaf410253238 .text._ZN3app18check_db_home_core17h1d613a1682a61cf1E
+db-cgu 0x1692ff0 560 21 6cc5d9e3c02db1b473487f2c96751919534b21cc6f68e8cae56decc07012a26d .text._ZN12db_cgu_logic14checkpoint_evm17h87092dd7b7517fa8E
+db-cgu 0x16940b0 297 16 133f3450ba657f9a737cf714357f2c38dfd1f3eb39ae6215c4d8e6274924457c .text._ZN69_$LT$db_cgu_logic..BlockReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h6cdfa8c8d2faa60eE
+
+# display-again.log
+display 0x16940b0 297 16 133f3450ba657f9a737cf714357f2c38dfd1f3eb39ae6215c4d8e6274924457c .text._ZN58_$LT$reader..ReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h83ac4549743be552E
+
+# shell.log
++ set -eu
++ d=$SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness
++ src=$SCRATCH/src
++ mkdir -p shell
++ cd shell
++ compile_unit 2018 --crate-type=rlib --crate-name anyhow --cfg std_backtrace --cfg feature="std" --cfg feature="default" $SCRATCH/src/node115-base/vendor/anyhow-1.0.86/src/lib.rs
++ edition=2018
++ shift
++ rustc +1.95.0 --edition=2018 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Awarnings --crate-type=rlib --crate-name anyhow --cfg std_backtrace --cfg feature="std" --cfg feature="default" $SCRATCH/src/node115-base/vendor/anyhow-1.0.86/src/lib.rs
++ compile_unit 2015 --crate-type=rlib --crate-name shlex --cfg feature="std" --cfg feature="default" $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/lib.rs
++ edition=2015
++ shift
++ rustc +1.95.0 --edition=2015 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Awarnings --crate-type=rlib --crate-name shlex --cfg feature="std" --cfg feature="default" $SCRATCH/src/node115-db/vendor/shlex-1.3.0/src/lib.rs
++ compile_unit 2021 --crate-type=rlib --crate-name=jem_shim $SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/jem_shim.rs
++ edition=2021
++ shift
++ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Awarnings --crate-type=rlib --crate-name=jem_shim $SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/jem_shim.rs
++ set -- -L $SCRATCH/shell --extern anyhow=$SCRATCH/shell/libanyhow.rlib --extern shlex=$SCRATCH/shell/libshlex.rlib
++ compile_unit 2021 --crate-type=rlib --crate-name=base -Ccodegen-units=256 -L $SCRATCH/shell --extern anyhow=$SCRATCH/shell/libanyhow.rlib --extern shlex=$SCRATCH/shell/libshlex.rlib $SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/lib.rs
++ edition=2021
++ shift
++ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Awarnings --crate-type=rlib --crate-name=base -Ccodegen-units=256 -L $SCRATCH/shell --extern anyhow=$SCRATCH/shell/libanyhow.rlib --extern shlex=$SCRATCH/shell/libshlex.rlib $SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/lib.rs
++ compile_unit 2021 --crate-type=bin --crate-name=app -Clto=thin -Ccodegen-units=256 -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -L $SCRATCH/shell --extern anyhow=$SCRATCH/shell/libanyhow.rlib --extern shlex=$SCRATCH/shell/libshlex.rlib --extern base=$SCRATCH/shell/libbase.rlib --extern jem_shim=$SCRATCH/shell/libjem_shim.rlib $SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/main.rs
++ edition=2021
++ shift
++ rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Awarnings --crate-type=bin --crate-name=app -Clto=thin -Ccodegen-units=256 -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -L $SCRATCH/shell --extern anyhow=$SCRATCH/shell/libanyhow.rlib --extern shlex=$SCRATCH/shell/libshlex.rlib --extern base=$SCRATCH/shell/libbase.rlib --extern jem_shim=$SCRATCH/shell/libjem_shim.rlib $SCRATCH/research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/main.rs
+shell 0x1535fd0 1614 65 8275260ede9d51ee7abb01a44bf680e63b24047003965dfa15ac7af7d8119ca5 .text._RNvMNtCs26GiaAPYswP_4base5shellNtB2_5Shell10wait_inner
+shell 0x15024a0 561 19 68de240d57282c0f1c0bc4af2d3109f715db010c179b9fc18efd093383a17661 .text._RNvNtCs26GiaAPYswP_4base2fu19write_bytes_to_file
+shell 0x15028f0 648 22 e43e060626894614e63809c12eea5784f93836be2e4acc3f60af2ea3489abd89 .text._RNvNtCs26GiaAPYswP_4base2fu21copy_dir_with_options
+shell 0x1505a50 281 8 031e1ef274b543619dd5ef61536aa281eaf3447dd8401f3080bb80302727ba80 .text._RNvNtCs26GiaAPYswP_4base2fu5touch
+
+# literals.log
++ set -eu
++ d=research/work-items/RE-001-node115-first-party-debug-wave1-census
++ mkdir -p literals literal-control
++ rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=node115_first_party_byte_census -C opt-level=3 -C overflow-checks=yes --emit=obj -o literals/fp.o $SCRATCH/src/node115-first-party-byte-census/src/lib.rs
++ sed s/"xxxxxxxxxxxxxxxxxxxxxx"/"struct EvmArchiveBlock"/ research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs
++ file=research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs
++ [ literals = literal-control ]
++ rustc +1.95.0 --edition=2021 --crate-name fp_debug_w1 -C opt-level=3 -C overflow-checks=yes -C lto=thin -C save-temps -o $SCRATCH/literals/fp_debug_w1 $SCRATCH/research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs
++ file=research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs
++ [ literal-control = literal-control ]
++ file=literal-control/main.rs
++ rustc +1.95.0 --edition=2021 --crate-name fp_debug_w1 -C opt-level=3 -C overflow-checks=yes -C lto=thin -C save-temps -o $SCRATCH/literal-control/fp_debug_w1 $SCRATCH/literal-control/main.rs
+literals 0x38dba40 25 1 90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f .text._ZN31node115_first_party_byte_census15expecting_wave328exp_040_struct_dbaccountinfo17h04a67a9dd696438dE
+literals 0x27731f0 25 1 36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937 .text._ZN31node115_first_party_byte_census15expecting_wave354exp_173_struct_variant_filesnapshotrequest_l4snapshots17hb44431f4b8ca583eE
+literals 0x2d4a4d0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+literals 0x5b093f0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+literal-control 0x2d4a4d0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+literal-control 0x5b093f0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+
+# Clean run with the private lockfile refresh and all source inputs.
+# nice -n18 taskset -c 15 bash validation/rebuild.sh confirmation
+
+# rebuild.log
+fresh output $SCRATCH/confirmation/review.fG7x7dho
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+13.3.0
+research/work-items/RE-009-i3910-evm-hub-owners/Cargo.toml: OK
+research/work-items/RE-009-i3910-evm-hub-owners/Cargo.lock: OK
+research/work-items/RE-009-i3910-evm-hub-owners/main.rs: OK
+research/work-items/RE-009-i3910-evm-hub-owners/lib.rs: OK
+research/work-items/RE-009-i3910-evm-hub-owners/owner/Cargo.toml: OK
+research/work-items/RE-009-i3910-evm-hub-owners/owner/owner.rs: OK
+research/work-items/RE-009-i3910-evm-hub-owners/registry/Cargo.toml: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/Cargo.toml: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/Cargo.lock: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/hub/Cargo.toml: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/app/Cargo.toml: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/gc/Cargo.toml: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/hub/src/lib.rs: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/gc/src/lib.rs: OK
+research/work-items/RE-015-node115-db-hub-dir/harness/app/src/main.rs: OK
+research/work-items/RE-009-node115-owned-dir-lifetime/registry.rs: OK
+research/work-items/RE-009-node115-storage-abci-logic-byte-matches/verify.py: OK
+research/work-items/RE-009-node115-storage-abci-logic-byte-matches/records.json: OK
+research/work-items/RE-009-node115-db-cgu-logic-byte-matches/verify.py: OK
+research/work-items/RE-009-node115-db-cgu-logic-byte-matches/records.json: OK
+research/work-items/RE-009-node115-close23-storage-proof/verify.py: OK
+research/work-items/RE-009-node115-close23-storage-proof/bridge.rs: OK
+research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/build_mode.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/fu.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/lib.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/limited.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/shell.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/static_config.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/base/word.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/jem_shim.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-shell-files/harness/main.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/lib.rs: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/vendor/shlex-1.3.0/src/lib.rs: OK
+src/node115-db/archive-block/async_reader.rs: OK
+src/node115-db/src/owned_db_home/evm_directories.rs: OK
+src/node115-db/src/owned_db_home/build_mode.rs: OK
+src/node115-db/src/owned_db_home/singleton.rs: OK
+src/node115-db/src/owned_db_home/directory.rs: OK
+src/node115-first-party-byte-census/src/assets_wave3.rs: OK
+src/node115-first-party-byte-census/src/enums_wave3.rs: OK
+src/node115-first-party-byte-census/src/expecting_wave3.rs: OK
+src/node115-first-party-byte-census/src/fields_wave3.rs: OK
+src/node115-first-party-byte-census/src/lib.rs: OK
+     Locking 1 package to latest compatible version
+      Adding shlex v1.3.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0)
+research/work-items/RE-009-i3910-evm-hub-owners/Cargo.lock: OK
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.14.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling gc v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/research/work-items/RE-015-node115-db-hub-dir/harness/gc)
+   Compiling hub v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/research/work-items/RE-015-node115-db-hub-dir/harness/hub)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/research/work-items/RE-015-node115-db-hub-dir/harness/app)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+   Compiling libc v0.2.191 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/libc-0.2.191)
+   Compiling find-msvc-tools v0.1.18 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling parking_lot_core v0.9.12 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling cc v1.14.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling smallvec v1.16.6 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/smallvec-1.16.6)
+   Compiling scopeguard v1.2.0 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling cfg-if v1.0.5 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling lock_api v0.4.14 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/lock_api-0.4.14)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling snap v1.1.1 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-startup-admission)
+   Compiling parking_lot v0.12.3 ($SCRATCH/confirmation/review.fG7x7dho/src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling node115-reverse-path-components v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-replica-end-height)
+   Compiling dir-lifetime v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/research/work-items/RE-009-i3910-evm-hub-owners/registry)
+   Compiling node115-checkpoint-discovery v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-checkpoint-discovery)
+   Compiling node115-block-handle-codec v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-block-handle-codec)
+   Compiling twox-hash v2.1.5 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-db-hub-byte-key v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-db-hub-byte-key)
+   Compiling node115-restore-copy v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-owned-db-open/restore-copy)
+   Compiling node115-checkpoint-plan v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-owned-db-open/checkpoint-plan)
+   Compiling shlex v1.3.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-owned-db-open v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-owned-db-open)
+   Compiling node115-indexed-artifact-variant v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-indexed-artifact-variant)
+   Compiling node115-storage-value-decode v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-storage-value-decode)
+   Compiling node115-db v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0 ($SCRATCH/confirmation/review.fG7x7dho/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> $SCRATCH/confirmation/review.fG7x7dho/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling owner v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/research/work-items/RE-009-i3910-evm-hub-owners/owner)
+   Compiling evm-hub-owners v0.1.0 ($SCRATCH/confirmation/review.fG7x7dho/research/work-items/RE-009-i3910-evm-hub-owners)
+    Finished `release` profile [optimized] target(s) in 1m 19s
+pair 0x57c4420 508 21 b43c2ea672fba4d8fc8294b9fc75f8bcf80c852295504fbd96bbe4456a0fcefd .text._ZN3hub7new_hub17ha4c8cea81c332ba7E
+pair 0x57c42d0 322 13 ea5986b2b53f8d01ef42fcf60ec272d831b57d6fed38fecc72af893c7d132eda .text._ZN14evm_hub_owners11directories14EvmDirectories7acquire17h321ff72fc826ccf7E
+compiler rustc 1.95.0 (59807616e 2026-04-14) compiled sections 600
+storage-abci 0x16928b0 254 11 290712b239fdd327d4490f3d322e62cd7f5091c22db243c60a5e0a6a3e5aeb9a .text._ZN13db_abci_logic19evm_db_hub_fast_dir17he3348b430ebc01adE.llvm.10013037960878686795
+storage-abci 0x16929b0 254 11 290712b239fdd327d4490f3d322e62cd7f5091c22db243c60a5e0a6a3e5aeb9a .text._ZN13db_abci_logic19evm_db_hub_fast_dir17he3348b430ebc01adE.llvm.10013037960878686795
+storage-abci 0x1692ab0 201 9 87e3fec4d7d2c0502e70cbc9566f5f622a3f4b5be535b5b328377c9f815d4b94 .text._ZN13db_abci_logic25checkpoint_dir_for_height17hbdf3cf0a756a2718E
+storage-abci 0x1696b10 128 6 82b751188f07ad7493b193cbf6718f34bc0f89812827484893cd5df970cf8254 .text._ZN13db_abci_logic32write_checkpoint_complete_marker17h9a47a855d347fb3cE
+storage-abci 0x1692bf0 61 3 bc3e5db01f1806d8d3b156a2b61ca59160a18d221c9935edf8581322d5827afb .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h8235659821fb642bE
+compiler rustc 1.95.0 (59807616e 2026-04-14) compiled sections 532
+db-cgu 0x44699c0 536 25 7bb8caf5b0a456af90a2fdfbd260f9066ef6329a9158fdafb90055402c9badbf .text._ZN3app17check_db_home_evm17h324ecabec66d1523E
+db-cgu 0x5a007c0 825 38 e50a323c492e636107aac68bf47e2965a26be80b8afa57bb7b7ceaf410253238 .text._ZN3app18check_db_home_core17h1d613a1682a61cf1E
+db-cgu 0x1692ff0 560 21 6cc5d9e3c02db1b473487f2c96751919534b21cc6f68e8cae56decc07012a26d .text._ZN12db_cgu_logic14checkpoint_evm17h87092dd7b7517fa8E
+db-cgu 0x16940b0 297 16 133f3450ba657f9a737cf714357f2c38dfd1f3eb39ae6215c4d8e6274924457c .text._ZN69_$LT$db_cgu_logic..BlockReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h6cdfa8c8d2faa60eE
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+display 0x16940b0 297 16 133f3450ba657f9a737cf714357f2c38dfd1f3eb39ae6215c4d8e6274924457c .text._ZN58_$LT$reader..ReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h83ac4549743be552E
+literals 0x38dba40 25 1 90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f .text._ZN31node115_first_party_byte_census15expecting_wave328exp_040_struct_dbaccountinfo17h04a67a9dd696438dE
+literals 0x27731f0 25 1 36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937 .text._ZN31node115_first_party_byte_census15expecting_wave354exp_173_struct_variant_filesnapshotrequest_l4snapshots17hb44431f4b8ca583eE
+literals 0x2d4a4d0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+literals 0x5b093f0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+literal-control 0x2d4a4d0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+literal-control 0x5b093f0 25 1 63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384 .text._ZN11fp_debug_w119fp_expecting_len_2217h0c9748d5c14c6728E
+shell 0x1535fd0 1614 65 8275260ede9d51ee7abb01a44bf680e63b24047003965dfa15ac7af7d8119ca5 .text._RNvMNtCs26GiaAPYswP_4base5shellNtB2_5Shell10wait_inner
+shell 0x15024a0 561 19 68de240d57282c0f1c0bc4af2d3109f715db010c179b9fc18efd093383a17661 .text._RNvNtCs26GiaAPYswP_4base2fu19write_bytes_to_file
+shell 0x15028f0 648 22 e43e060626894614e63809c12eea5784f93836be2e4acc3f60af2ea3489abd89 .text._RNvNtCs26GiaAPYswP_4base2fu21copy_dir_with_options
+shell 0x1505a50 281 8 031e1ef274b543619dd5ef61536aa281eaf3447dd8401f3080bb80302727ba80 .text._RNvNtCs26GiaAPYswP_4base2fu5touch
+pair 0x57c42d0 body, field triples, normalized labels and aliases agree raw labels equal False entire object equal False
+pair 0x57c4420 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+storage-abci 0x16928b0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+storage-abci 0x16929b0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+storage-abci 0x1692ab0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+storage-abci 0x1692bf0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+storage-abci 0x1696b10 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+db-cgu 0x1692ff0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+db-cgu 0x16940b0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+db-cgu 0x44699c0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+db-cgu 0x5a007c0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+display 0x16940b0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+literals 0x27731f0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal False
+literals 0x2d4a4d0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+literals 0x38dba40 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal False
+literals 0x5b093f0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+literal-control 0x2d4a4d0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+literal-control 0x5b093f0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True
+shell 0x15024a0 body, field triples, normalized labels and aliases agree raw labels equal False entire object equal False
+shell 0x15028f0 body, field triples, normalized labels and aliases agree raw labels equal False entire object equal False
+shell 0x1505a50 body, field triples, normalized labels and aliases agree raw labels equal False entire object equal False
+shell 0x1535fd0 body, field triples, normalized labels and aliases agree raw labels equal True entire object equal True

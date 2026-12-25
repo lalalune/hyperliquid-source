@@ -1,0 +1,32 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "description": "Earlier Linux diagnostic, before format-only changes and the fixture's boxed I/O error.",
+  "image_sha256": "2bd567fe71b8fded4de0ff26f8d058bcb8a9836b5d3bb3d4a236661e27543311",
+  "original_log_sha256": "cdcb6244bc91ca24297f144174383b6b18a00013ecfa1c8a5081eddb736171c0",
+  "source_sha256": "7f9ac691ee3a635c112a74ea4aeda739dfa8d71530e15be8500a77f0235155b2",
+  "old_fixture": "pub fn read_marker(path: &str) -> anyhow::Result<Vec<u8>> {\n    if !std::path::Path::new(path).is_file() {\n        anyhow::bail!(\"read_marker {path}: not a file\");\n    }\n    std::fs::read(path).map_err(|e| anyhow::anyhow!(\"read_marker {path}: {e}\"))\n}\n",
+  "field": {
+    "offset": 560,
+    "kind": 4,
+    "delta": 0,
+    "to": "0x1500b90",
+    "compiled": {
+      "function": "_ZN10predicates16ensure_directory28_$u7b$$u7b$closure$u7d$$u7d$",
+      "size": 115,
+      "fields": [
+        18,
+        40,
+        52,
+        62,
+        75,
+        97,
+        105,
+        111
+      ],
+      "sha256": "f783039fac2399c0e104104c258b9cc6cfffee0d768f4b4f159b611d510e229e"
+    },
+    "class": "other"
+  },
+  "linked": "534883ec30488974240848897c2410488d054ad5ffff4889442418488d4424084889442420488b05a40e80004889442428488d3d3418d4ff488d742410e81e1500004889c3488b7c2408e8711300004889d84883c4305bc34889c3488b7c2408e85b1300004889dfe803ed7d00ff15650e8000",
+  "helper_name": "_ZN10predicates16ensure_directory28_$u7b$$u7b$closure$u7d$$u7d$17h31684850de4ba16cE"
+}
