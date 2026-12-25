@@ -378,6 +378,8 @@ def decode(read, va):
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
+            if width == 2:  # bswap r16 result is undefined (SDM)
+                raise EvidenceError(f"{va:#x}: bswap r16 undefined")
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
