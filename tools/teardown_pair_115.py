@@ -71,14 +71,18 @@ def release_storage(obj):
     Returns (begin, size) for the sized delete the leaf tail-jumps
     to, or None when begin is zero and the leaf returns at once.
     Raises ValueError when a field the leaf reads is absent, so a
-    caller cannot silently model a partially known object. The
-    object mapping itself is never mutated: the leaf writes nothing.
+    caller cannot silently model a partially known object; obj+0x10
+    is read only when begin is nonzero. The object mapping itself is never mutated: the leaf writes nothing.
     """
     _exact_dict(obj)
-    _require_fields(obj, (0x00, 0x10))
+    _require_fields(obj, (0x00,))
     begin = _qword("begin", obj[0x00])
     if begin == 0:
+        # 0x5f78007/0x5f7800a: test %rax,%rax; je 0x5f78020 returns
+        # before 0x5f7800c loads obj+0x10, so that field is not
+        # needed on this arm.
         return None
+    _require_fields(obj, (0x10,))
     return (begin, (_qword("capacity_end", obj[0x10]) - begin) & MASK64)
 
 
