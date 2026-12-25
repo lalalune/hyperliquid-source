@@ -716,10 +716,10 @@ class Machine:
             return nxt if nxt2 is None else nxt2
         elif 0x0f40 <= op <= 0x0f4f:
             value = self.get(f["rm"], size, f, va)
+            # CMOVcc not taken leaves the destination unmodified; the
+            # 32-bit zero-extension applies only when the move happens.
             if self.cond(op & 15, va):
                 self.set_reg(f["reg"], size, value, f)
-            elif size == 32:
-                self.set_reg(f["reg"], 32, self.regs[f["reg"]], f)
         elif op == 0x0fa3:  # bt r/m, r (register forms only)
             if f["rm"][0] != "r":
                 fail(f"unsupported bt memory form at {va:#x}")
