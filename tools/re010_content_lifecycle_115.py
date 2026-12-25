@@ -536,7 +536,7 @@ class World:
         self.events, self.allocs, self.frames = [], 0, []
         self.r = [0xdead_0000 + n for n in range(16)]
         self.x = [bytes(16)] * 16
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.r[4] = STACK_TOP - 8
         peek = c.get('peek')
         struct.pack_into('<QQBBH', self.des, 0x10, IN_BASE, len(buf), NO_PEEK if peek is None else peek[0],
@@ -638,6 +638,7 @@ class World:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -650,7 +651,7 @@ class World:
 
     def cond(self, cc):
         f = self.flags
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
