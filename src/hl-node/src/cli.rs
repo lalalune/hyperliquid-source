@@ -12,6 +12,11 @@ use node115_base::address_text::parse_address20;
 use node115_cli_validators::{validate_lowercase_bool, validate_u64_decimal, validate_node_ip};
 use node115_startup_output::{OutputSettings, ReplicaStyle, StyleError};
 
+#[cfg(unix)]
+mod evm_checkpoint;
+#[cfg(unix)]
+pub use evm_checkpoint::NativeNamedState;
+
 pub const VERSION: &str = "0.1.0";
 
 /// All 14 subcommands declared by the node #115 CLI factory (`0x564e1a0..0x56544a9`).
@@ -1059,9 +1064,8 @@ impl CatchUpPeers<'_> {
         R: node_runtime::GossipStateRestore,
         Read: FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
     {
-        let request = self.next_request(random_word)?;
-        Some(exchange(request).and_then(|(reply, read)| {
-            let admitted = node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)?;
+        let stream = self.admitted_stream(random_word, exchange, quorum)?;
+        Some(stream.and_then(|(admitted, read)| {
             home.restore_admitted(admitted, read, self.config.chain, store, restore)
         }))
     }

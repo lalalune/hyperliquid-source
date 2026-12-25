@@ -1,0 +1,40 @@
+rust-lld: error: undefined symbol: rocksdb_cache_destroy
+>>> referenced by rocksdb.246864208529a000-cgu.05
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.rocksdb-e1860166474435b7.rocksdb.246864208529a000-cgu.05.rcgu.o.rcgu.o:(alloc::sync::Arc$LT$T$C$A$GT$::drop_slow::h43e754026421c8eb)
+
+rust-lld: error: undefined symbol: rocksdb_env_destroy
+>>> referenced by rocksdb.246864208529a000-cgu.05
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.rocksdb-e1860166474435b7.rocksdb.246864208529a000-cgu.05.rcgu.o.rcgu.o:(alloc::sync::Arc$LT$T$C$A$GT$::drop_slow::hbfcd6aa36270b697)
+
+rust-lld: error: undefined symbol: rocksdb_column_family_handle_destroy
+>>> referenced by rocksdb.246864208529a000-cgu.02
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.rocksdb-e1860166474435b7.rocksdb.246864208529a000-cgu.02.rcgu.o.rcgu.o:(alloc::collections::btree::map::BTreeMap$LT$K$C$V$C$A$GT$::clear::h1dd1e47a1a2a19ee)
+>>> referenced by app.6237737d5bc33020-cgu.0
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.app.6237737d5bc33020-cgu.0.rcgu.o:(core::ptr::drop_in_place$LT$rocksdb..db..SingleThreaded$GT$::hcbab18e8f297c64e)
+
+rust-lld: error: undefined symbol: rocksdb_checkpoint_create
+>>> referenced by db.3c698fdbc4b44f32-cgu.11
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.11.rcgu.o.rcgu.o:(rocksdb::checkpoint::Checkpoint::create_checkpoint::h5367b06132f506f3)
+
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_create
+>>> referenced by db.3c698fdbc4b44f32-cgu.11
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.11.rcgu.o.rcgu.o:(rocksdb::checkpoint::Checkpoint::new::hb42baccc7721f612)
+
+rust-lld: error: undefined symbol: rocksdb_property_value
+>>> referenced by db.3c698fdbc4b44f32-cgu.11
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.11.rcgu.o.rcgu.o:(rocksdb::db::DBCommon$LT$T$C$D$GT$::property_value_impl::h9355e98e6bcf96d2)
+
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_destroy
+>>> referenced by db.3c698fdbc4b44f32-cgu.09
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.09.rcgu.o.rcgu.o:(db::rocks_db::RocksDb::create_checkpoint::h663caf03da43a9ec)
+>>> referenced by db.3c698fdbc4b44f32-cgu.09
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.09.rcgu.o.rcgu.o:(db::rocks_db::RocksDb::create_checkpoint::h663caf03da43a9ec)
+>>> referenced by db.3c698fdbc4b44f32-cgu.09
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.09.rcgu.o.rcgu.o:(db::rocks_db::RocksDb::create_checkpoint::h663caf03da43a9ec)
+
+rust-lld: error: undefined symbol: rocksdb_close
+>>> referenced by app.6237737d5bc33020-cgu.0
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.app.6237737d5bc33020-cgu.0.rcgu.o:(alloc::sync::Arc$LT$T$C$A$GT$::drop_slow::h6ca6c11909a531c2)
+>>> referenced by app.6237737d5bc33020-cgu.0
+>>>               /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.app.6237737d5bc33020-cgu.0.rcgu.o:(alloc::sync::Arc$LT$T$C$A$GT$::drop_slow::h6ca6c11909a531c2)
+collect2: error: ld returned 1 exit status

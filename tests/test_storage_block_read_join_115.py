@@ -65,11 +65,23 @@ class BlockReadJoinPoll(unittest.TestCase):
             self.assertEqual(row["masked_matches"], [row["start"]])
             (w,) = [w for w in windows if w["id"] == key]
             self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (row["start"], end, component, "vendored-crates"))
-            orig = w
-            while isinstance(orig, dict) and orig["source"]["body_sha256"] != row["source_body_sha256"] and "prior_candidate" in orig:
-                orig = orig["prior_candidate"]
-            self.assertEqual(orig["source"]["body_sha256"], row["source_body_sha256"])
-            self.assertEqual(orig["source"]["offset"], row["source_offset"])
+            if row["start"] == 0x2e4b3d0:
+                # The point poll now has a fully placed compiler body. Check both
+                # that body and the retained unlinked input to the original poll.
+                source = w["source"]
+                self.assertFalse(w.get("relocations"))
+                self.assertEqual((source["encoding"], source["length"]), ("binary", row["bytes"]))
+                self.assertEqual(source["body_sha256"], row["target_body_sha256"])
+                start = source["offset"]
+                placed = (ROOT / source["path"]).read_bytes()[start:start + row["bytes"]]
+                self.assertEqual(sha(placed), source["body_sha256"])
+                self.assertEqual(placed, place(row["start"], body, row["relocations"]))
+                prior = w["prior_candidate"]
+                for field in ("id", "start", "end", "target", "component", "dependency", "target_body_sha256"):
+                    self.assertEqual(prior[field], w[field], field)
+                w = prior
+            self.assertEqual(w["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(w["source"]["offset"], row["source_offset"])
             self.assertEqual(w["target_body_sha256"], row["target_body_sha256"])
 
     @unittest.skipUnless(TARGET.exists(), "node 115 artifact not present")

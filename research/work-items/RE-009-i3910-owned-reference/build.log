@@ -1,0 +1,1204 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+   Compiling libc v0.2.191
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling lock_api v0.4.14
+   Compiling tikv-jemallocator v0.6.0
+   Compiling parking_lot v0.12.3
+   Compiling registration-probe v0.1.0 ($ROOT/research/work-items/RE-001-node115-foundation-registration)
+    Finished `release` profile [optimized] target(s) in 1m 54s
+deps/release/deps/libparking_lot-d92a3ec6c0589237.rlib
+deps/release/deps/libtikv_jemallocator-39f553f55acda356.rlib
+     Locking 7 packages to latest Rust 1.95.0 compatible versions
+      Adding bindgen v0.65.1 ($BUILD/repro/src/node115-db/vendor/bindgen-0.65.1)
+      Adding jobserver v0.1.35 ($BUILD/repro/src/node115-db/vendor/jobserver-0.1.35)
+      Adding librocksdb-sys v0.11.0+8.1.1 ($BUILD/repro/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1)
+      Adding peeking_take_while v0.1.2 ($BUILD/repro/src/node115-db/vendor/peeking_take_while-0.1.2)
+      Adding prettyplease v0.2.37 ($BUILD/repro/src/node115-db/vendor/prettyplease-0.2.37)
+      Adding rocksdb v0.21.0 ($BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0)
+      Adding shlex v1.3.0 ($BUILD/repro/src/node115-db/vendor/shlex-1.3.0)
+lock 275a94494bf04f8ce37fdbc5ab224aebef9ac9272dd891cc7b5b5e99f0a2f95c
+removed [('getrandom', '0.4.4'), ('r-efi', '7.2.0')] added []
+rock deps ['librocksdb-sys', 'rocksdb']
+   Compiling libc v0.2.191
+   Compiling jobserver v0.1.35 ($BUILD/repro/src/node115-db/vendor/jobserver-0.1.35)
+warning: direct cast of function item into an integer
+   --> $BUILD/repro/src/node115-db/vendor/jobserver-0.1.35/src/unix.rs:389:48
+    |
+389 |             new.sa_sigaction = sigusr1_handler as usize;
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+389 |             new.sa_sigaction = sigusr1_handler as *const () as usize;
+    |                                                ++++++++++++
+
+warning: `jobserver` (lib) generated 1 warning (run `cargo fix --lib -p jobserver` to apply 1 suggestion)
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling pkg-config v0.3.34
+   Compiling proc-macro2 v1.0.107
+   Compiling glob v0.3.4
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling clang-sys v1.9.1
+   Compiling prettyplease v0.2.37 ($BUILD/repro/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling memchr v2.8.4
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.8.9
+   Compiling regex-automata v0.4.19
+   Compiling nom v7.1.3
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1 ($BUILD/repro/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling vcpkg v0.2.15
+   Compiling libz-sys v1.1.33
+   Compiling cexpr v0.6.0
+   Compiling regex v1.13.2
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling lz4-sys v1.11.1+lz4-1.10.0
+   Compiling peeking_take_while v0.1.2 ($BUILD/repro/src/node115-db/vendor/peeking_take_while-0.1.2)
+warning: hiding a lifetime that's named elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/peeking_take_while-0.1.2/src/lib.rs:109:61
+    |
+109 |     fn peeking_take_while<P>(&'a mut self, predicate: P) -> PeekingTakeWhile<I, P>
+    |                               -- the lifetime is named here ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: consistently use `'a`
+    |
+109 |     fn peeking_take_while<P>(&'a mut self, predicate: P) -> PeekingTakeWhile<'a, I, P>
+    |                                                                              +++
+
+warning: `peeking_take_while` (lib) generated 1 warning (run `cargo fix --lib -p peeking_take_while` to apply 1 suggestion)
+   Compiling bitflags v1.3.2
+   Compiling lazy_static v1.5.1
+   Compiling lazycell v1.3.0
+   Compiling rustc-hash v1.1.0
+   Compiling shlex v1.3.0
+warning: unexpected `cfg` condition name: `features`
+    --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/options/mod.rs:1342:17
+     |
+1342 |                 features = "experimental",
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+     = note: `#[warn(unexpected_cfgs)]` on by default
+help: there is a config with a similar name and value
+     |
+1342 -                 features = "experimental",
+1342 +                 feature = "experimental",
+     |
+
+warning: unexpected `cfg` condition value: `prettyplease`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/lib.rs:174:11
+    |
+174 |     #[cfg(feature = "prettyplease")]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__cli`, `annotate-snippets`, `default`, `experimental`, `log`, `logging`, `runtime`, `static`, `testing_only_extra_assertions`, `testing_only_libclang_5`, `testing_only_libclang_9`, `which`, and `which-rustfmt`
+    = help: consider adding `prettyplease` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `testing_only_extra_assertions`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/ir/item.rs:101:7
+    |
+101 | #[cfg(testing_only_extra_assertions)]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: found config with similar value: `feature = "testing_only_extra_assertions"`
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(testing_only_extra_assertions)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(testing_only_extra_assertions)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `testing_only_extra_assertions`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/ir/item.rs:104:11
+    |
+104 | #[cfg(not(testing_only_extra_assertions))]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: found config with similar value: `feature = "testing_only_extra_assertions"`
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(testing_only_extra_assertions)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(testing_only_extra_assertions)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `testing_only_extra_assertions`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/ir/item.rs:107:11
+    |
+107 | #[cfg(not(testing_only_extra_assertions))]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: found config with similar value: `feature = "testing_only_extra_assertions"`
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(testing_only_extra_assertions)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(testing_only_extra_assertions)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `prettyplease`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/lib.rs:192:19
+    |
+192 |             #[cfg(feature = "prettyplease")]
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__cli`, `annotate-snippets`, `default`, `experimental`, `log`, `logging`, `runtime`, `static`, `testing_only_extra_assertions`, `testing_only_libclang_5`, `testing_only_libclang_9`, `which`, and `which-rustfmt`
+    = help: consider adding `prettyplease` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `prettyplease`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/lib.rs:204:19
+    |
+204 |             #[cfg(feature = "prettyplease")]
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__cli`, `annotate-snippets`, `default`, `experimental`, `log`, `logging`, `runtime`, `static`, `testing_only_extra_assertions`, `testing_only_libclang_5`, `testing_only_libclang_9`, `which`, and `which-rustfmt`
+    = help: consider adding `prettyplease` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `prettyplease`
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/lib.rs:970:19
+    |
+970 |             #[cfg(feature = "prettyplease")]
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__cli`, `annotate-snippets`, `default`, `experimental`, `log`, `logging`, `runtime`, `static`, `testing_only_extra_assertions`, `testing_only_libclang_5`, `testing_only_libclang_9`, `which`, and `which-rustfmt`
+    = help: consider adding `prettyplease` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: trait `HasFloat` is never used
+  --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/ir/item.rs:89:18
+   |
+89 | pub(crate) trait HasFloat {
+   |                  ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/lib.rs:938:21
+    |
+938 |     fn rustfmt_path(&self) -> io::Result<Cow<PathBuf>> {
+    |                     ^^^^^                ^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+938 |     fn rustfmt_path(&self) -> io::Result<Cow<'_, PathBuf>> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/clang.rs:854:26
+    |
+854 |     pub(crate) fn tokens(&self) -> RawTokens {
+    |                          ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+854 |     pub(crate) fn tokens(&self) -> RawTokens<'_> {
+    |                                             ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/clang.rs:912:24
+    |
+912 |     pub(crate) fn iter(&self) -> ClangTokenIterator {
+    |                        ^^^^^     ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+912 |     pub(crate) fn iter(&self) -> ClangTokenIterator<'_> {
+    |                                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/ir/context.rs:1208:9
+     |
+1208 |         &self,
+     |         ^^^^^ the lifetime is elided here
+1209 |     ) -> traversal::AssertNoDanglingItemsTraversal {
+     |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1209 |     ) -> traversal::AssertNoDanglingItemsTraversal<'_> {
+     |                                                   ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/bindgen-0.65.1/ir/ty.rs:240:28
+    |
+240 |     fn sanitize_name(name: &str) -> Cow<str> {
+    |                            ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+240 |     fn sanitize_name(name: &str) -> Cow<'_, str> {
+    |                                         +++
+
+warning: `bindgen` (lib) generated 14 warnings (run `cargo fix --lib -p bindgen` to apply 5 suggestions)
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($BUILD/repro/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling snap v1.1.1 ($BUILD/repro/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 ($BUILD/repro/src/node115-startup-admission)
+   Compiling anyhow v1.0.86
+   Compiling node115-reverse-path-components v0.1.0 ($BUILD/repro/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 ($BUILD/repro/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 ($BUILD/repro/src/node115-checkpoint-discovery)
+   Compiling node115-checkpoint-plan v0.1.0 ($BUILD/repro/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-storage-value-decode v0.1.0 ($BUILD/repro/src/node115-storage-value-decode)
+   Compiling node115-db-hub-byte-key v0.1.0 ($BUILD/repro/src/node115-db-hub-byte-key)
+   Compiling twox-hash v2.1.5 ($BUILD/repro/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-chain-name-codec v0.1.0 ($BUILD/repro/src/node115-chain-name-codec)
+   Compiling node115-block-handle-codec v0.1.0 ($BUILD/repro/src/node115-block-handle-codec)
+   Compiling node115-restore-copy v0.1.0 ($BUILD/repro/src/node115-owned-db-open/restore-copy)
+   Compiling node115-indexed-artifact-variant v0.1.0 ($BUILD/repro/src/node115-indexed-artifact-variant)
+   Compiling node115-spot-mark-codec v0.1.0 ($BUILD/repro/src/node115-spot-mark-codec)
+   Compiling node115-owned-db-open v0.1.0 ($BUILD/repro/src/node115-owned-db-open)
+   Compiling shlex v1.3.0 ($BUILD/repro/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> $BUILD/repro/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-db v0.1.0 ($BUILD/repro/src/node115-db)
+   Compiling global-constants v0.1.0 ($BUILD/repro/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> $BUILD/repro/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rocksdb v0.21.0 ($BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:165:9
+    |
+165 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+168 |     ) -> Result<Option<DBPinnableSlice>, Error>;
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+168 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error>;
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:171:9
+    |
+171 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+175 |     ) -> Result<Option<DBPinnableSlice>, Error>;
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+175 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error>;
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:236:9
+    |
+236 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+239 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+239 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:244:9
+    |
+244 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+248 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+248 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:971:9
+    |
+971 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+974 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+974 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:1002:39
+     |
+1002 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice>, Error> {
+     |                                       ^^^^^                           ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |                                       |
+     |                                       the lifetime is elided here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1002 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+     |                                                                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:1010:9
+     |
+1010 |         &self,
+     |         ^^^^^ the lifetime is elided here
+...
+1014 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+     |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1014 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+     |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:1044:9
+     |
+1044 |         &self,
+     |         ^^^^^ the lifetime is elided here
+...
+1047 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+     |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1047 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+     |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:1156:9
+     |
+1156 |         &self,
+     |         ^^^^^ the lifetime is elided here
+...
+1160 |     ) -> Vec<Result<Option<DBPinnableSlice>, Error>>
+     |                            ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1160 |     ) -> Vec<Result<Option<DBPinnableSlice<'_>>, Error>>
+     |                                           ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:1172:9
+     |
+1172 |         &self,
+     |         ^^^^^ the lifetime is elided here
+...
+1177 |     ) -> Vec<Result<Option<DBPinnableSlice>, Error>>
+     |                            ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1177 |     ) -> Vec<Result<Option<DBPinnableSlice<'_>>, Error>>
+     |                                           ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:1457:21
+     |
+1457 |     pub fn snapshot(&self) -> SnapshotWithThreadMode<Self> {
+     |                     ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |                     |
+     |                     the lifetime is elided here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1457 |     pub fn snapshot(&self) -> SnapshotWithThreadMode<'_, Self> {
+     |                                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/db.rs:2154:22
+     |
+2154 |     pub fn cf_handle(&self, name: &str) -> Option<Arc<BoundColumnFamily>> {
+     |                      ^^^^^                            ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |                      |
+     |                      the lifetime is elided here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+2154 |     pub fn cf_handle(&self, name: &str) -> Option<Arc<BoundColumnFamily<'_>>> {
+     |                                                                        ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/merge_operator.rs:195:17
+    |
+195 |     pub fn iter(&self) -> MergeOperandsIter {
+    |                 ^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                 |
+    |                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+195 |     pub fn iter(&self) -> MergeOperandsIter<'_> {
+    |                                            ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:63:9
+   |
+63 |         &self,
+   |         ^^^^^ the lifetime is elided here
+...
+66 |     ) -> DBIteratorWithThreadMode<D> {
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+66 |     ) -> DBIteratorWithThreadMode<'_, D> {
+   |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:84:9
+   |
+84 |         &self,
+   |         ^^^^^ the lifetime is elided here
+...
+88 |     ) -> DBIteratorWithThreadMode<D> {
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+88 |     ) -> DBIteratorWithThreadMode<'_, D> {
+   |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:94:25
+   |
+94 |     pub fn raw_iterator(&self) -> DBRawIteratorWithThreadMode<D> {
+   |                         ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                         |
+   |                         the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+94 |     pub fn raw_iterator(&self) -> DBRawIteratorWithThreadMode<'_, D> {
+   |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:102:9
+    |
+102 |         &self,
+    |         ^^^^^ the lifetime is elided here
+103 |         cf_handle: &impl AsColumnFamilyRef,
+104 |     ) -> DBRawIteratorWithThreadMode<D> {
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+104 |     ) -> DBRawIteratorWithThreadMode<'_, D> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:110:29
+    |
+110 |     pub fn raw_iterator_opt(&self, mut readopts: ReadOptions) -> DBRawIteratorWithThreadMode<D> {
+    |                             ^^^^^ the lifetime is elided here    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+110 |     pub fn raw_iterator_opt(&self, mut readopts: ReadOptions) -> DBRawIteratorWithThreadMode<'_, D> {
+    |                                                                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:118:9
+    |
+118 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+121 |     ) -> DBRawIteratorWithThreadMode<D> {
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+121 |     ) -> DBRawIteratorWithThreadMode<'_, D> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:167:39
+    |
+167 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice>, Error> {
+    |                                       ^^^^^                           ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                                       |
+    |                                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+167 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                                                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:176:9
+    |
+176 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+179 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+179 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:187:9
+    |
+187 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+190 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+190 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/snapshot.rs:199:9
+    |
+199 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+203 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+203 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/optimistic_transaction_db.rs:243:24
+    |
+243 |     pub fn transaction(&self) -> Transaction<Self> {
+    |                        ^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+243 |     pub fn transaction(&self) -> Transaction<'_, Self> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/optimistic_transaction_db.rs:252:9
+    |
+252 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+255 |     ) -> Transaction<Self> {
+    |          ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+255 |     ) -> Transaction<'_, Self> {
+    |                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:77:9
+   |
+77 |         &self,
+   |         ^^^^^ the lifetime is elided here
+...
+80 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+   |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+80 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+   |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:85:9
+   |
+85 |         &self,
+   |         ^^^^^ the lifetime is elided here
+...
+89 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+   |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+89 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+   |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:186:21
+    |
+186 |     pub fn snapshot(&self) -> SnapshotWithThreadMode<Self> {
+    |                     ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+186 |     pub fn snapshot(&self) -> SnapshotWithThreadMode<'_, Self> {
+    |                                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:230:39
+    |
+230 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice>, Error> {
+    |                                       ^^^^^                           ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                                       |
+    |                                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+230 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                                                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:248:9
+    |
+248 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+251 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+251 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:272:9
+    |
+272 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+275 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+275 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:297:9
+    |
+297 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+301 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+301 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:320:9
+    |
+320 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+323 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+323 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:357:9
+    |
+357 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+361 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+361 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:397:9
+    |
+397 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+401 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+401 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction.rs:458:9
+    |
+458 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+463 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+463 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:122:9
+    |
+122 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+125 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+125 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:130:9
+    |
+130 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+134 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+134 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:392:24
+    |
+392 |     pub fn transaction(&self) -> Transaction<Self> {
+    |                        ^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+392 |     pub fn transaction(&self) -> Transaction<'_, Self> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:419:34
+    |
+419 |     pub fn prepared_transactions(&self) -> Vec<Transaction<Self>> {
+    |                                  ^^^^^         ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                                  |
+    |                                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+419 |     pub fn prepared_transactions(&self) -> Vec<Transaction<'_, Self>> {
+    |                                                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:467:39
+    |
+467 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice>, Error> {
+    |                                       ^^^^^                           ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                                       |
+    |                                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+467 |     pub fn get_pinned<K: AsRef<[u8]>>(&self, key: K) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                                                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:473:9
+    |
+473 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+476 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+476 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:482:9
+    |
+482 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+485 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+485 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:504:9
+    |
+504 |         &self,
+    |         ^^^^^ the lifetime is elided here
+...
+508 |     ) -> Result<Option<DBPinnableSlice>, Error> {
+    |                        ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+508 |     ) -> Result<Option<DBPinnableSlice<'_>>, Error> {
+    |                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:927:21
+    |
+927 |     pub fn snapshot(&self) -> SnapshotWithThreadMode<Self> {
+    |                     ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+927 |     pub fn snapshot(&self) -> SnapshotWithThreadMode<'_, Self> {
+    |                                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> $BUILD/repro/src/node115-db/vendor/rocksdb-0.21.0/src/transactions/transaction_db.rs:986:22
+    |
+986 |     pub fn cf_handle(&self, name: &str) -> Option<Arc<BoundColumnFamily>> {
+    |                      ^^^^^                            ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+986 |     pub fn cf_handle(&self, name: &str) -> Option<Arc<BoundColumnFamily<'_>>> {
+    |                                                                        ++++
+
+warning: `rocksdb` (lib) generated 46 warnings (run `cargo fix --lib -p rocksdb` to apply 46 suggestions)
+   Compiling hub-ownership v0.1.0 ($BUILD/repro/research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling core-cache v0.1.0 ($BUILD/repro/research/work-items/RE-009-node115-core-open/cache)
+   Compiling core-open v0.1.0 ($BUILD/repro/research/work-items/RE-009-node115-core-open)
+    Finished `release` profile [optimized] target(s) in 1m 42s
+c6388c8181720c3d35a1a51393d65648a7f931bd746d27eac57273228e3e53e9  $BUILD/core/release/core-open
+00000000000319b0 0000000000000579 T _ZN2db13owned_db_home10OwnedDbDir3new17hf8a2df87e868f0b8E
+00000000000c21d0 0000000000000020 d _ZN4base10BUILD_MODE17h5dafc8e2b01bb0d3E.llvm.12672524545800089029
+000000000002bf90 00000000000001ba T _ZN4base12Registration6strict17h7a8683296eeefe1aE
+0000000000031f80 00000000000000e7 t _ZN4core3ptr79drop_in_place$LT$alloc..sync..ArcInner$LT$db..owned_db_home..OwnedDbDir$GT$$GT$17h15f6de467ec79
+000000000002c420 000000000000015b T _ZN60_$LT$base..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h91877795e6dcb1b8E
+000000000003a2c0 0000000000000172 t _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..From
+0000000000039d00 00000000000001fc T _ZN3hub7new_hub17he5a33f06fb86b84eE
+0000000000035e80 0000000000000b84 t _ZN9core_open9OwnedHome4open17he1ab20a3d5a6b121E
+0000000000036a10 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+owned=internal 2 windows, 1632 B, 49 fields: 16 code, 20 data, 0 table, 8 symbol, 2 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1401 B
+0x1696780 0xe cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+0x1696780 0x62 cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+0x1696780 0x75 cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+hub=hs6 1 windows, 508 B, 21 fields: 7 code, 7 data, 0 table, 4 symbol, 2 location, 1 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x57c4420 0x34 cell 0x64f06c0 {'cell': '_ZN16global_constants13static_config13STATIC_CONFIG'}
+chain=hs6 2 windows, 770 B, 23 fields: 17 code, 1 data, 0 table, 5 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 770 B
+open=o2m 1 windows, 2948 B, 90 fields: 41 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+open=corebase 1 windows, 2948 B, 90 fields: 40 code, 9 data, 0 table, 31 symbol, 3 location, 0 cell, 2 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+0x57c6530 0xb0 other 0x5a007c0 {'function': '_ZN9core_open9OwnedHome5check', 'size': 3650, 'fields': [63, 90, 102, 109, 128, 158, 170, 177, 196, 392, 410, 421, 4
+0x57c6530 0x6af position 0x64b0a78 {'location': ['probe.rs', 39, 30]}
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x902 position 0x64b0a90 {'location': ['probe.rs', 54, 51]}
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x1696780 231 14 4bd503e1280205186f56a375d4638047f9ac5a2d4f12ef571e6e3dc23e74541d CIE/FDE/LSDA 32 72 32
+0x16961b0 1401 35 5fd109f2d3b43a6c513c708cd0193b531e67ec5244a88502ed65dd727280e099 CIE/FDE/LSDA 32 84 36
+0x57c4420 508 21 b43c2ea672fba4d8fc8294b9fc75f8bcf80c852295504fbd96bbe4456a0fcefd CIE/FDE/LSDA 32 60 28
+0x57c6530 2948 90 68836aa25a6198fd6d48c8eda02d5a2b5d2a74ac888ad49f3b98ed62c55f3e8f CIE/FDE/LSDA 32 84 228
+00000000000319e0 0000000000000579 T _ZN2db13owned_db_home10OwnedDbDir3new17hf8a2df87e868f0b8E
+00000000000c21f0 0000000000000020 d _ZN4base10BUILD_MODE17h5dafc8e2b01bb0d3E.llvm.15087570122190888301
+000000000002bfc0 00000000000001b9 T _ZN4base12Registration6strict17h7a8683296eeefe1aE
+0000000000031fb0 00000000000000e7 t _ZN4core3ptr79drop_in_place$LT$alloc..sync..ArcInner$LT$db..owned_db_home..OwnedDbDir$GT$$GT$17h15f6de467ec79
+000000000002c450 0000000000000154 T _ZN60_$LT$base..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h91877795e6dcb1b8E
+00000000000319c0 0000000000000579 T _ZN2db13owned_db_home10OwnedDbDir3new17hf8a2df87e868f0b8E
+00000000000c21d0 0000000000000020 d _ZN4base10BUILD_MODE17h5dafc8e2b01bb0d3E.llvm.7289426516802527430
+000000000002bfa0 00000000000001b9 T _ZN4base12Registration6strict17h7a8683296eeefe1aE
+0000000000031f90 00000000000000e7 t _ZN4core3ptr79drop_in_place$LT$alloc..sync..ArcInner$LT$db..owned_db_home..OwnedDbDir$GT$$GT$17h15f6de467ec79
+000000000002c430 0000000000000154 T _ZN60_$LT$base..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h91877795e6dcb1b8E
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.14.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling gc v0.1.0 ($ROOT/research/work-items/RE-015-node115-db-hub-dir/harness/gc)
+   Compiling hub v0.1.0 ($ROOT/research/work-items/RE-015-node115-db-hub-dir/harness/hub)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 ($ROOT/research/work-items/RE-015-node115-db-hub-dir/harness/app)
+    Finished `release` profile [optimized] target(s) in 9.25s
+000000000002f810 00000000000001fc T _ZN3hub7new_hub17ha4c8cea81c332ba7E
+hub=craw 1 windows, 508 B, 21 fields: 6 code, 7 data, 0 table, 4 symbol, 2 location, 1 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x57c4420 0x34 cell 0x64f06c0 {'cell': '_ZN2gc13STATIC_CONFIG'}
+0x57c4420 0xfc other 0x5168300 {'function': '_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterato
+0000000000039570 00000000000001c9 t _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..From
+000000000003a8e0 00000000000001fc T _ZN3hub7new_hub17he5a33f06fb86b84eE
+000000000003a3e0 0000000000000172 t _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..From
+0000000000039e70 00000000000001fc T _ZN3hub7new_hub17he5a33f06fb86b84eE
+owned=registration 2 windows, 1632 B, 49 fields: 14 code, 20 data, 0 table, 8 symbol, 2 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x16961b0 0x1c2 other 0x1560e30 {'function': '_ZN4base12Registration6strict', 'size': 441, 'fields': [35, 97, 124, 140, 155, 192, 199, 210, 222, 227, 247, 254, 26
+0x1696780 0xe cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+0x1696780 0x34 other 0x1570bf0 {'function': '_ZN60_$LT$base..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop', 'size': 340, 'fields': [38, 65, 79, 86, 112
+0x1696780 0x62 cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+0x1696780 0x75 cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+owned=pie 2 windows, 1632 B, 49 fields: 14 code, 20 data, 0 table, 8 symbol, 2 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x16961b0 0x1c2 other 0x1560e30 {'function': '_ZN4base12Registration6strict', 'size': 441, 'fields': [35, 97, 124, 140, 155, 192, 199, 210, 222, 227, 247, 254, 26
+0x1696780 0xe cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+0x1696780 0x34 other 0x1570bf0 {'function': '_ZN60_$LT$base..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop', 'size': 340, 'fields': [38, 65, 79, 86, 112
+0x1696780 0x62 cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+0x1696780 0x75 cell 0x64f01c0 {'cell': '_ZN4base10BUILD_MODE'}
+hub=hs4 1 windows, 508 B, 21 fields: 6 code, 7 data, 0 table, 4 symbol, 2 location, 1 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x57c4420 0x34 cell 0x64f06c0 {'cell': '_ZN16global_constants13static_config13STATIC_CONFIG'}
+0x57c4420 0xfc other 0x5168300 {'function': '_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterato
+hub=hb5 1 windows, 508 B, 21 fields: 7 code, 7 data, 0 table, 4 symbol, 2 location, 1 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x57c4420 0x34 cell 0x64f06c0 {'cell': '_ZN16global_constants13static_config13STATIC_CONFIG'}
+chain=hb5 1 windows, 370 B, 12 fields: 8 code, 0 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x5168300 0x14 other 0x5b80150 {'function': '_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter',
+0000000000032c70 0000000000000339 t _ZN9core_open18check_db_home_core17h7c65f9a7398415c4E
+00000000000344b0 0000000000000b84 t _ZN9core_open9OwnedHome4open17h82e4212cd8e9bf6cE
+0000000000032f70 0000000000000339 t _ZN9core_open18check_db_home_core17h7c65f9a7398415c4E
+0000000000034830 0000000000000b84 t _ZN9core_open9OwnedHome4open17h82e4212cd8e9bf6cE
+0000000000032d50 0000000000000339 t _ZN9core_open18check_db_home_core17hdcac70b81d4d27eaE
+00000000000345d0 0000000000000b84 t _ZN9core_open9OwnedHome4open17h82e4212cd8e9bf6cE
+0000000000034cd0 0000000000000339 t _ZN9core_open18check_db_home_core17hdcac70b81d4d27eaE
+00000000000365d0 0000000000000b84 t _ZN9core_open9OwnedHome4open17h82e4212cd8e9bf6cE
+open=open2 1 windows, 2948 B, 90 fields: 39 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 6 other; every reference equal in 0 windows, 0 B
+0x57c6530 0xb0 other 0x5a007c0 {'function': '_ZN9core_open18check_db_home_core', 'size': 825, 'fields': [51, 78, 90, 97, 113, 137, 149, 156, 172, 258, 270, 286,
+0x57c6530 0x30c other 0x5b9ae60 {'function': '_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter',
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+open=open2i 1 windows, 2948 B, 90 fields: 39 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 6 other; every reference equal in 0 windows, 0 B
+0x57c6530 0xb0 other 0x5a007c0 {'function': '_ZN9core_open18check_db_home_core', 'size': 825, 'fields': [51, 78, 90, 97, 113, 137, 149, 156, 172, 258, 270, 286,
+0x57c6530 0x30c other 0x5b9ae60 {'function': '_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter',
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+open=o2u 1 windows, 2948 B, 90 fields: 41 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+open=o2i 1 windows, 2948 B, 90 fields: 41 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0000000000035e80 0000000000000b84 t _ZN9core_open9OwnedHome4open17he1ab20a3d5a6b121E
+0000000000036a10 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+open=o-cold50 1 windows, 2948 B, 90 fields: 41 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0000000000035dd0 0000000000000b84 t _ZN9core_open9OwnedHome4open17he1ab20a3d5a6b121E
+0000000000036960 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+open=o-cold51 1 windows, 2948 B, 90 fields: 37 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x5c8 other 0x57e2fe0 {'function': '_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$', 'size': 187, 'fields': [28, 53, 94, 1
+0x57c6530 0x6e2 other 0x5b21a70 {'function': '_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$', 'size': 187, 'fields': [28, 53, 94, 1
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x89e other 0x5b21a70 {'function': '_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$', 'size': 187, 'fields': [28, 53, 94, 1
+0x57c6530 0x96e other 0x5b21a70 {'function': '_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$', 'size': 187, 'fields': [28, 53, 94, 1
+0x57c6530 0x9ad other 0x5b21a70 {'function': '_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$', 'size': 187, 'fields': [28, 53, 94, 1
+0x57c6530 0xb06 other 0x57e2fe0 {'function': '_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$', 'size': 187, 'fields': [28, 53, 94, 1
+0000000000035ea0 0000000000000b84 t _ZN9core_open9OwnedHome4open17he1ab20a3d5a6b121E
+0000000000036a30 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+open=o-nodse 1 windows, 2948 B, 90 fields: 41 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 938, 'fields': [229, 298, 499, 904
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 938, 'fields': [229, 298, 499, 904
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0000000000035e90 0000000000000b84 t _ZN9core_open9OwnedHome4open17he1ab20a3d5a6b121E
+0000000000036a20 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+open=o-glue 0 windows, 0 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+00000000000383f0 000000000000047b t _ZN9core_open9OwnedHome4open17he1ab20a3d5a6b121E
+0000000000038870 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+open=o-lean 0 windows, 0 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+drop=o-lean 2 windows, 1144 B, 13 fields: 2 code, 0 data, 0 table, 9 symbol, 2 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 1144 B
+ba8cf2468109e4325ea341039d4be9b4e1fcfac132c76969ac8e0357f209adba  records.json
+42eb4a7a3bf0862f3cb98d1e01f8310d80a267e40a5dfdec0eb22cb2ade99944  chain.json
+038b405271f4fb0977a9989524b145536599712f25ba0e3f376e9399feca2d9f  objects.json
+2b64088090e59d61b79c9dccd73f99521d6e3a80bc164a4fbc06d543c0e032be  controls.json

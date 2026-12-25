@@ -1,0 +1,11 @@
+PASS fresh public-code sections and native results same complete log True
+PASS Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 static only
+PASS zstd43 ingress, 122 selected FDEs (16 overlap), 368 direct transfers, 6 indirect sites
+PASS 113 legacy functions and 5 header/size functions {'code_sections': 118, 'code_bytes': 213493, 'fields_2': 275, 'fields_9': 2, 'fields_4': 225, 'rodata_sections': 93, 'rodata_bytes': 8760, 'switch_words': 616, 'pointer_words': 13, 'relro_sections': 6, 'relro_bytes': 144}
+PASS 4 rejected graph/branch controls ['graph destination zstd_v02 HUF_decompress4X4', 'graph destination zstd_v07 ZSTDv07_decodeLiteralsBlock', 'prelink zstd_v07 ZSTDv07_decompressFrame', 'dynamic slot ZSTDv07_defaultFreeFunction']
+PASS v07 Huffman decision {'7680': {'q': 2, 'x2': 3938, 'x4': 3974}, '7936': {'q': 2, 'x2': 4068, 'x4': 4057}}
+PASS synthetic frames 314, accepted 192 {1: 19, 2: 19, 3: 19, 4: 19, 5: 35, 6: 37, 7: 44} codec errors 122 {1: 6, 14: 2, 20: 49, 30: 5, 70: 28, 72: 32}
+PASS 9 rejected fixture mutations, direct legacy comparisons 238, 4 length rejections per codec
+PASS both codecs 2304 admitted serialized legacy reads + 24 modern roundtrips each
+PASS Rust checkpoint zstd-sys FFI log, 192 successes and 122 expected errors
+PASS records dfdbb11e9e78f8474978aa989842fa0e42bdc80532aeb8c27b0336a552764522

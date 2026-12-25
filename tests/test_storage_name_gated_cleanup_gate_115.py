@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import struct
 import unittest
 from pathlib import Path
 
@@ -60,8 +61,29 @@ class NameGatedCleanupGateTests(unittest.TestCase):
         w = hits[0]
         self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "foundation"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
-        self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
-        self.assertEqual(w["relocations"], dict(path="research/work-items/RE-015-node115-name-gated-cleanup-gate/records.json", pointer=["relocations"]))
+        old = w["prior_candidate"]
+        for key in ("id", "start", "end", "component", "target_body_sha256"):
+            self.assertEqual(w[key], old[key])
+        self.assertEqual(old["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
+        self.assertEqual(old["relocations"], dict(path="research/work-items/RE-015-node115-name-gated-cleanup-gate/records.json",
+                                                  pointer=["relocations"]))
+        # The retry packet places the gate along with the calls it controls.
+        base = "research/work-items/RE-009-i3910-retries34"
+        self.assertEqual(w["evidence"], base + "/comparison.json")
+        self.assertNotIn("relocations", w)
+        proof = json.loads((ROOT / w["evidence"]).read_bytes())
+        row, = [r for r in proof["records"] if r["start"] == verify.FN_VA]
+        self.assertEqual([f["offset"] for f in row["fields"]], [f["offset"] for f in self.rec["relocations"]])
+        body = bytearray(self.ours)
+        for f in row["fields"]:
+            off = f["offset"]
+            self.assertEqual(f["width"], 4)
+            struct.pack_into("<i", body, off, f["selected"] - (verify.FN_VA + off + 4))
+        offset = row["source_offset"]
+        self.assertEqual(w["source"], dict(path=base + "/placed.bin", encoding="binary", offset=offset,
+                                          length=len(body), body_sha256=hashlib.sha256(body).hexdigest()))
+        self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+        self.assertEqual((ROOT / w["source"]["path"]).read_bytes()[offset:offset + len(body)], body)
 
 
 if __name__ == "__main__":

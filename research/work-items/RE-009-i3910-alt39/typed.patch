@@ -1,0 +1,68 @@
+--- a/probe.rs
++++ b/probe.rs
+@@ -1,3 +1,4 @@
++#![forbid(unsafe_code)]
+ #![allow(dead_code)]
+ pub mod admission;
+ use alloy_primitives::Address;
+@@ -8,7 +9,7 @@
+ #[derive(Deserialize)]
+ pub struct EvmArchiveBlock {
+     pub block: admission::SealedBlock,
+-    pub receipts: Vec<Item<ReceiptWire>>,
++    pub receipts: Vec<ReceiptWire>,
+     #[serde(default)]
+     pub system_txs: Vec<SystemTxWire>,
+     #[serde(default)]
+@@ -103,6 +104,8 @@
+         };
+
+         type Inner = UniqueMap<Input, Output>;
++        black_box(drop_in_place::<ReceiptWire> as *const ());
++        black_box(drop_in_place::<node115_archive_block::transaction::TransactionWire> as *const ());
+
+         black_box(drop_in_place::<[(Address, Inner)]> as *const ());
+         black_box(drop_in_place::<IntoIter<Address, Inner>> as *const ());
+@@ -132,32 +135,11 @@
+     }
+ }
+
+-// Keep the item release boundary seen at 0x183ed4d and 0x183ee8c.
+-// This transparent wrapper tests compiler inlining. It adds no wire fields.
+-#[repr(transparent)]
+-pub struct Item<T>(std::mem::ManuallyDrop<T>);
+
+-impl<'de, T: Deserialize<'de>> Deserialize<'de> for Item<T> {
+-    #[inline(always)]
+-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+-        T::deserialize(d).map(|value| Self(std::mem::ManuallyDrop::new(value)))
+-    }
+-}
+-
+-impl<T> Drop for Item<T> {
+-    #[inline(never)]
+-    fn drop(&mut self) {
+-        // SAFETY: The only constructor initializes the value. The private
+-        // field is never moved out or released before this exclusive drop.
+-        // ManuallyDrop prevents a second release, including on unwind.
+-        unsafe { std::mem::ManuallyDrop::drop(&mut self.0) }
+-    }
+-}
+-
+ #[derive(Deserialize)]
+ pub struct SystemTxWire {
+-    pub tx: Item<node115_archive_block::transaction::TransactionWire>,
+-    pub receipt: Option<Item<ReceiptWire>>,
++    pub tx: node115_archive_block::transaction::TransactionWire,
++    pub receipt: Option<ReceiptWire>,
+     #[serde(default)]
+     pub from: Option<Address>,
+ }
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -154,4 +154,4 @@
+ tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+
+ [profile.release.package.decode-reference]
+-codegen-units = 2
++codegen-units = 5

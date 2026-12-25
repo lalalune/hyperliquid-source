@@ -1,0 +1,58 @@
+[
+  {
+    "id": "node115-xcopy-5b11010",
+    "label": "exact copy of node115-evm-context-seq-3d85960 (0x3d85960); every callee and data referent is equivalent. Source window: evm drop_in_place<TransactionSigned> (0x3d85960)",
+    "component": "evm",
+    "dependency": "rust-core",
+    "target": "node115",
+    "start": 95490064,
+    "end": 95490812,
+    "target_body_sha256": "1f7133434f40c24b85f23c0ea2c73970b0000e2da17321acf00fe4e42730338d",
+    "source": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+      "encoding": "binary",
+      "offset": 352007,
+      "length": 748,
+      "body_sha256": "be2b1f9ef416fbfb3c723469020f4fcaed2a76c06c04d674aa51c5edcb8ae124"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+      "pointer": [
+        "records",
+        269,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-evm-context-seq-3d85960",
+    "target": "node115",
+    "component": "evm",
+    "label": "evm drop_in_place<TransactionSigned> (0x3d85960)",
+    "start": 64510304,
+    "end": 64511052,
+    "target_body_sha256": "de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6",
+    "source": {
+      "path": "research/work-items/RE-011-evm-context-seq-2fae280/bodies.bin",
+      "encoding": "binary",
+      "offset": 1882,
+      "length": 748,
+      "body_sha256": "deecbf2d95a8fe85470c80223b130075daba46c9387c83e04e849a036ab6c5ec"
+    },
+    "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+    "evidence": "research/work-items/RE-011-evm-context-seq-2fae280/census.json",
+    "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+    "relocations": {
+      "path": "research/work-items/RE-011-evm-context-seq-2fae280/census.json",
+      "pointer": [
+        "records",
+        3,
+        "relocations"
+      ]
+    },
+    "dependency": "rust-core"
+  }
+]
