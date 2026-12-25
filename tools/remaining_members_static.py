@@ -297,7 +297,8 @@ def analyze(data):
     # --- direct call / tail call / relocation census per body ---
     census = {slug: {'e8': [], 'e9': []} for slug in BODIES}
     for sec in secs:
-        if sec['type'] == 8 or sec['size'] == 0:
+        # Sections that are not loaded hold no code and have no address.
+        if sec['type'] == 8 or sec['size'] == 0 or not sec.get('flags', 2) & 2:
             continue
         blob = _section_bytes(data, secs, sec['address'], sec['address'] + sec['size'])
         for opcode, key in ((0xE8, 'e8'), (0xE9, 'e9')):

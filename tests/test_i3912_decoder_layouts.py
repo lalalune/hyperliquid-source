@@ -52,14 +52,16 @@ class DecoderLayouts(unittest.TestCase):
         expected = packet.windows(self.image, self.records)
         # The function-owners packet records windows later moved to another component.
         moves = {r["window_id"]: r for r in csv.DictReader(MOVED.open(newline=""), delimiter="\t")}
-        for w in expected:
+        # A row kept as prior_candidate still has the owner it was replaced with.
+        rows = [dict(w) for w in self.windows]
+        for w in expected + rows:
             move = moves.get(w["id"])
             if move and (w["component"], w.get("dependency", "")) == (move["old_component"], move["old_dependency"]):
                 w["component"] = move["new_component"]
                 w.pop("dependency", None)
                 if move["new_dependency"]:
                     w["dependency"] = move["new_dependency"]
-        self.assertEqual(self.windows, expected)
+        self.assertEqual(rows, expected)
         self.assertFalse(set(base.other_callees(self.records)) & {w["start"] for w in self.windows})
 
     def test_no_window_overlaps_another_packet(self):

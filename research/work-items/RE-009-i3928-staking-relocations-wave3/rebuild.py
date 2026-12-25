@@ -284,7 +284,8 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
         if live is None:
             raise RuntimeError(f"Window 0x{start:x}..0x{end:x} missing from live registry")
         replacements: list[dict] = []
-        for cand in replaced_rows.chain(live):
+        # The owner and its tag may change later; the replaced rows keep the old ones.
+        for cand in replaced_rows.chain(live, ("id", "target", "start", "end", "target_body_sha256")):
             if cand.get("evidence") == f"research/work-items/{PACKET_ID}/comparison.json":
                 replacements.append(cand)
                 continue
