@@ -114,3 +114,10 @@ def test_tampered_size_constants_refused_1945():
     assert destroy_holder([], "heap", 3) == [
         ("memset_buffer", 24), ("zero_fields", ["+0x10", "+0x18"]),
         ("free_buffer", 24)]
+
+
+def test_zero_qword_begin_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        assert destroy_holder([], null_ptr, 0) == destroy_holder([], None, 0)
+        _expect_value_error(lambda p=null_ptr: destroy_holder([], p, 1))
+    _expect_value_error(lambda: destroy_holder([], False, 0))
