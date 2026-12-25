@@ -42,6 +42,9 @@ CALLEE = 0x5D8CE30
 ARRAY_FIELD_OFFSET = 0xD10
 DEFAULT_FIELD_OFFSET = 0xD08
 MASK64 = (1 << 64) - 1
+# Entry indexes that differ only above bit 60 scale (by 8) to the
+# same 64-bit byte offset.
+ENTRY_INDEX_MASK = MASK64 >> 3
 
 
 def _ptr(value, name):
@@ -129,9 +132,11 @@ def fallback_lookup(obj, query, index, callee):
     # subclass spells the entry it yields.
     if type(array) is not list:
         raise ValueError("array must be an exact list")
-    # A masked -1 is the maximum qword: out of range, raising
+    # The load at 0x5d52b97 is (%rax,%rbx,8): the scaled offset
+    # wraps at 64 bits, so index bits 61-63 do not select the entry.
+    # A masked -1 becomes 2**61 - 1: still out of range, raising
     # IndexError from the list rather than wrapping to the end.
-    entry = _ptr(array[index], "array entry")
+    entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
     if entry is not None:
         return entry
     return _ptr(_field(obj, "default_0xd08"), "default")
