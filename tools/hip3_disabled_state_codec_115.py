@@ -240,11 +240,18 @@ def decode(image, va):
     kw = dict(va=va, w=w, size=size)
     if rep and not (two and op == 0x0f6f):
         raise Reject('unsupported f3 form at 0x%x' % va)
-    if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d, 0x63):
+    if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x10, 0x11, 0x12, 0x13, 0x18, 0x19, 0x1a, 0x1b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d, 0x63):
         reg, rm, _ = modrm()
-        names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
+        names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x10: 'adc', 0x11: 'adc', 0x12: 'adc',
+                 0x13: 'adc', 0x18: 'sbb', 0x19: 'sbb', 0x1a: 'sbb', 0x1b: 'sbb', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
                  0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov', 0x88: 'mov', 0x8d: 'lea', 0x63: 'movsxd'}
-        to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
+        to_reg = op in (0x03, 0x0b, 0x12, 0x13, 0x1a, 0x1b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
+        if op in (0x10, 0x12, 0x18, 0x1a):
+            # Byte ADC/SBB whatever REX.W says; without any REX, registers
+            # 4-7 would be ah/ch/dh/bh, which this subset refuses.
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and 4 <= rm[1] <= 7)):
+                raise Reject('legacy high-byte register at 0x%x' % va)
+            kw['size'] = 1
         if op == 0x88:
             kw['size'] = 1
             if not rex and (reg & 7) >= 4:
@@ -263,7 +270,7 @@ def decode(image, va):
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
-        names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+        names = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
@@ -279,9 +286,14 @@ def decode(image, va):
         else:
             v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
-    elif not two and op in (0x05, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
-        v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
-        names = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
+    elif not two and op in (0x05, 0x0d, 0x14, 0x15, 0x1c, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
+        if op in (0x14, 0x1c):
+            kw['size'] = 1
+            v = imm(1)
+        else:
+            v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
+        names = {0x05: 'add', 0x0d: 'or', 0x14: 'adc', 0x15: 'adc', 0x1c: 'sbb', 0x1d: 'sbb',
+                 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and op == 0xf7:
         reg, rm, sub = modrm()
@@ -504,7 +516,7 @@ class Machine:
             nxt = pc + ins.length
             op, size = ins.op, ins.size
             m = (1 << (8 * size)) - 1
-            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
+            if op in ('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
                     a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
@@ -512,9 +524,14 @@ class Machine:
                 else:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
-                if op == 'add':
-                    r = a + b
+                if op in ('add', 'adc'):
+                    r = a + b + (1 if op == 'adc' and self.cf else 0)
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
+                    self.put(dst, r, size)
+                elif op == 'sbb':
+                    carry = 1 if self.cf else 0
+                    r = (a - b - carry) & m
+                    self.setflags(r, size, a < b + carry, bool((a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
