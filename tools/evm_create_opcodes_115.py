@@ -195,7 +195,7 @@ def decode(code, va):
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b,
                 0x31, 0x33, 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
-                0x0f1f, 0x0fb7, 0x28, 0xd3) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f1f, 0x0fb7, 0x28, 0xd3, 0x0fd2) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op == 0x6b:
         p = modrm(p)
@@ -692,6 +692,21 @@ class Machine:
                     fail(f"xorps/xorpd from unaligned {at:#x} at {va:#x}")
                 other = self.load(at, 16)
             self.xmm[f["reg"]] ^= other
+        elif op == 0x0fd2:  # psrld xmm, xmm/m128 (66 0f d2)
+            if not f["p66"] or f["f2"] or f["rep"]:  # only the 66h SSE2 form; F2/F3/no-66 is #UD/MMX
+                fail(f"psrld without the 66h mandatory prefix at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                count = self.xmm[rm[1]] & M64
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:  # psrld m128 must be 16-byte aligned
+                    fail(f"psrld from unaligned {at:#x} at {va:#x}")
+                count = self.load(at, 16) & M64
+            value = self.xmm[f["reg"]]
+            self.xmm[f["reg"]] = sum(
+                (0 if count > 31 else ((value >> (32 * i)) & 0xffffffff) >> count) << (32 * i)
+                for i in range(4))  # EFLAGS are untouched
         elif op == 0x0f0b:
             fail(f"ud2 reached at {va:#x}")
         elif op == 0x0c:

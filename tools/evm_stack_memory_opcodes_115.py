@@ -81,7 +81,7 @@ MSG_C = {"pc": 0x64a9d28, "mload_range": 0x64af380}
 
 # ---------------------------------------------------------------- evaluator extensions
 _decode = base.decode
-_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # same modrm shape as the stand-in
+_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef, 0x0fd2: 0x0fef}  # same modrm shape as the stand-in
 
 
 def decode(code, va):
@@ -103,7 +103,7 @@ def decode(code, va):
             fail(f"xorps/movaps with F2/F3 mandatory prefix at {va:#x}")
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
-        if real in (0x0f50, 0x0feb, 0x0ff4):
+        if real in (0x0f50, 0x0feb, 0x0ff4, 0x0fd2):
             # F2 or F3 is the mandatory prefix even with a 66 after it:
             # movmskps (none) / movmskpd (66) reject F2/F3, and por
             # is only the 128-bit SSE2 form with 66 (plain 0F EB is
@@ -111,8 +111,8 @@ def decode(code, va):
             mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
             if real == 0x0f50 and mandatory in (0xf2, 0xf3):
                 fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
-            if real == 0x0feb and mandatory != 0x66:
-                fail(f"por without 66 mandatory prefix at {va:#x}")
+            if real in (0x0feb, 0x0fd2) and mandatory != 0x66:
+                fail(f"{'por' if real == 0x0feb else 'psrld'} without 66 mandatory prefix at {va:#x}")
             if real == 0x0ff4 and mandatory != 0x66:
                 # Plain 0F F4 is the 64-bit MMX pmuludq form, not
                 # the 128-bit SSE2 form modelled here.
@@ -163,6 +163,20 @@ class Machine(base.Machine):
                     fail(f"unaligned por m128 operand {at:#x} at {va:#x}")
                 other = self.load(at, 16)
             self.xmm[f["reg"]] |= other
+            return nxt
+        if op == 0x0fd2:  # psrld xmm, xmm/m128 (66 0f d2); mandatory 66 checked in decode
+            rm = f["rm"]
+            if rm[0] == "r":
+                count = self.xmm[rm[1]] & M64
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned psrld m128 operand {at:#x} at {va:#x}")
+                count = self.load(at, 16) & M64
+            value = self.xmm[f["reg"]]
+            self.xmm[f["reg"]] = sum(
+                (0 if count > 31 else ((value >> (32 * i)) & 0xffffffff) >> count) << (32 * i)
+                for i in range(4))  # EFLAGS are untouched
             return nxt
         if op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
             # xorps/xorpd and movaps/movapd fault on a misaligned
