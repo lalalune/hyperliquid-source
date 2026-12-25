@@ -160,7 +160,7 @@ class Wave20SysrootPeerRelocations115Tests(unittest.TestCase):
         registry = load_registry(ROOT)
         # Rows whose fields a later packet filled go back to the row that packet replaced, over the same window.
         for i, w in enumerate(registry["windows"]):
-            if w.get("evidence", "").endswith("-relocations-final/comparison.json"):
+            if w.get("evidence", "").endswith(("-relocations-final/comparison.json", "/RE-001-node115-five-json-field-keys/comparison.json")):
                 prior = registry["windows"][i] = w["prior_candidate"]
                 for key in ("id", "target", "start", "end", "target_body_sha256"):
                     self.assertEqual(prior[key], w[key])

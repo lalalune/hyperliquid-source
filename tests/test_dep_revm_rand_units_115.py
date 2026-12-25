@@ -3,17 +3,11 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-<<<<<<< HEAD
-sys.path.insert(0, str(ROOT / "tools"))
-from packet_files import as_registered  # noqa: E402
-=======
 sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
->>>>>>> origin/main
 PACKET = ROOT / "research/work-items/RE-002-i11389-revm-rand-units"
 spec = importlib.util.spec_from_file_location("revm_rand_units", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -35,11 +29,7 @@ class RevmRandUnitsTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (9, 8146, 7521, 36, 3))
         self.assertEqual(len(self.doc["models"]), 7)
         shard = json.loads((ROOT / census.SHARD).read_text())
-<<<<<<< HEAD
-        shard["windows"] = as_registered(shard["windows"], PACKET.name)
-=======
         shard["windows"] = packet_rows(ROOT, shard["windows"], PACKET.name)
->>>>>>> origin/main
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):

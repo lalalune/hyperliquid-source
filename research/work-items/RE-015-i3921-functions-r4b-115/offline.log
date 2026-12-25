@@ -1,0 +1,35 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r4b-115/verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x2370ff0 1262 bytes 1218 raw equal 12 fields 32 lsda
+verified 1 functions 1262 bytes
+controls rejected: 6 not applicable: 3
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r4b-115/near.py
+0x2a37270 (r2a harness) node 2891 bytes 591 instructions; built 2891 bytes 591 instructions; 2 differing runs, 1 node and 1 built instructions in them; unwind equal ; exception table equal
+  fixed bytes that differ: 15
+  at +0x174: node "-", built "movapd XMMWORD PTR [rsp+0x40],xmm0"
+  at +0x17e: node "movapd XMMWORD PTR [rsp+0x40],xmm0", built "-"
+0x2a57250 (r2c harness) node 3554 bytes 717 instructions; built 3554 bytes 717 instructions; 4 differing runs, 2 node and 2 built instructions in them; unwind equal ; exception table equal
+  fixed bytes that differ: 15
+  at +0x31a: node "-", built "xor r11d,r11d"
+  at +0x31c: node "xor r11d,r11d", built "-"
+  at +0x592: node "-", built "mov r11,QWORD PTR [rsp+0xa8]"
+  at +0x597: node "mov r11,QWORD PTR [rsp+0xa8]", built "-"
+0x2a48e80 (r2c harness) node 1930 bytes 387 instructions; built 1913 bytes 385 instructions; 27 differing runs, 30 node and 28 built instructions in them; unwind different ; exception table different
+  at +0x11: node "mov QWORD PTR [rsp+0xb0],rdx", built "mov QWORD PTR [rsp+0xb8],rdx"
+  at +0x1c: node "mov QWORD PTR [rsp+0xb8],rdi", built "mov r13,rdi"
+  at +0x3e: node "lea r13,[r14+0x6a8]", built "lea r12,[r14+0x6a8]"
+  at +0x5f: node "mov rdi,r13", built "mov rdi,r12"
+0x2a59e90 (r2d harness) node 1528 bytes 327 instructions; built 1535 bytes 328 instructions; 32 differing runs, 49 node and 50 built instructions in them; unwind different ; exception table different
+  at +0x11: node "mov r13,rsi", built "mov r12,rsi"
+  at +0x32: node "lea r12,[rbx+0x6a8]", built "lea r13,[rbx+0x6a8]"
+  at +0x53: node "mov rdi,r12", built "mov rdi,r13"
+  at +0x69: node "lock cmpxchg QWORD PTR [r12],rcx", built "lock cmpxchg QWORD PTR [r13+0x0],rcx"
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r4b-115/verify.py
+0x2370ff0 1262 bytes 1218 raw equal 12 fields 32 lsda
+verified 1 functions 1262 bytes
+exit 0
