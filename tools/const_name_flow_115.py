@@ -392,6 +392,10 @@ def decode(read, va):
             return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x70 and (opsize or repne):
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -883,6 +887,15 @@ class Machine:
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "jmp":
             return row.target
+        elif op == "pshuflw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
+            low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufd":
+            source = self.vector(row.b)
+            words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
+            self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1839,9 +1852,9 @@ class Lcg:
         return self.next() % count
 
 
-PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "\u0085".encode(), b" \n ",
+PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "^E".encode(), b" \n ",
        " ".encode(), b"\x0b", b"\x0c", "  ".encode())
-CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "\u0085", " ", "¡", "ᙿ", " ",
+CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "^E", " ", "¡", "ᙿ", " ",
              "ᚁ", "᠎", "῿", " ", " ", "​", "‧", " ", " ", "‪", " ", "‰",
              "⁞", " ", "⁠", "⿿", "　", "、", "﻿", "\U00010000", "\U0001f600", "\U0010ffff", "é")
 

@@ -416,6 +416,10 @@ def decode(read, va):
             return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x70 and (opsize or repne):
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -864,6 +868,15 @@ class Machine:
             self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
         elif op == "jmp":
             return row.target
+        elif op == "pshuflw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
+            low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufd":
+            source = self.vector(row.b)
+            words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
+            self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
