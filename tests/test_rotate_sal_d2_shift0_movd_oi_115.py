@@ -54,13 +54,13 @@ class RotateSalD2Shift0MovdOiTest(unittest.TestCase):
             machine, row = run(module, [0xD2, 0xE0], {0: 0x1122334455667741, 1: 2})  # shl al, cl
             self.assertEqual((row.op, row.width, machine.regs[0]), ("shl", 1, 0x1122334455667704))
 
-    def test_shift_count_zero_writes_nothing(self):
+    def test_shift_count_zero_clears_the_upper_half_and_keeps_flags(self):
         for module in MODULES:
             for code, regs in (([0xD3, 0xE0], {0: 0x1122334455667788, 1: 32}),
                                ([0xC1, 0xE0, 0x20], {0: 0x1122334455667788})):
                 machine, _ = run(module, code, regs, cf=True, zf=True)
                 self.assertEqual((machine.regs[0], machine.cf, machine.zf),
-                                 (0x1122334455667788, True, True))
+                                 (0x55667788, True, True))
 
     def test_movd_out(self):
         for module in MODULES:
