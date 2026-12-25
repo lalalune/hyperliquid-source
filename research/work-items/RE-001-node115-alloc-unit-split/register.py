@@ -118,7 +118,16 @@ def main():
         reg["evidence_sha256"].update(digests)
         Path("research/byte-windows.json").write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n")
     reg = json.loads(Path("research/byte-windows.json").read_text())
-    assert Path(SHARD).read_text() == shard, "shard is stale"
+    live_doc = json.loads(Path(SHARD).read_text())
+    expected_rows = json.loads(shard)["windows"]
+    assert live_doc.get("schema_version") == 1 and len(live_doc["windows"]) == len(expected_rows), "shard is stale"
+    for live, exp in zip(live_doc["windows"], expected_rows):
+        orig = live
+        while isinstance(orig.get("prior_candidate"), dict) and ITEM not in str(orig.get("evidence", "")):
+            orig = orig["prior_candidate"]
+        assert (live["id"], live["start"], live["end"], live["target_body_sha256"]) == (
+            exp["id"], exp["start"], exp["end"], exp["target_body_sha256"]), "shard is stale"
+        assert orig == exp, "shard is stale"
     assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
     print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
 

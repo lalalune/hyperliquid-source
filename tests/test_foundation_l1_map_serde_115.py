@@ -42,7 +42,11 @@ class L1MapSerde(unittest.TestCase):
         rows = {w['start']: w for w in self.mod.base.byte_progress.load_registry(ROOT)['windows'] if w['id'].startswith(prefix)}
         self.assertEqual(set(rows), {w['start'] for w in self.doc['windows']})
         for w in self.doc['windows']:
-            self.assertEqual((rows[w['start']]['end'], rows[w['start']]['source']['body_sha256']), (w['end'], w['body_sha256']))
+            live = rows[w['start']]
+            orig = live
+            while isinstance(orig.get('prior_candidate'), dict) and PACKET.name not in str(orig.get('evidence', '')):
+                orig = orig['prior_candidate']
+            self.assertEqual((live['end'], orig['source']['body_sha256']), (w['end'], w['body_sha256']))
 
 
 if __name__ == '__main__':

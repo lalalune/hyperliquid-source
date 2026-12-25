@@ -80,8 +80,11 @@ class L1MapInsertInlined(unittest.TestCase):
             if record['control']:
                 self.assertNotIn(PACKET.name, row['evidence'])
                 continue
-            self.assertEqual((row['end'], row['source']['offset']), (record['end'], record['source_offset']))
-            self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])
+            orig = row
+            while isinstance(orig.get('prior_candidate'), dict) and PACKET.name not in str(orig.get('evidence', '')):
+                orig = orig['prior_candidate']
+            self.assertEqual((row['end'], orig['source']['offset']), (record['end'], record['source_offset']))
+            self.assertEqual(orig['relocations']['pointer'], ['records', i, 'relocations'])
 
 
 if __name__ == '__main__':

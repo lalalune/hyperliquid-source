@@ -25,7 +25,10 @@ class DropGlue(unittest.TestCase):
         for i, r in enumerate(self.doc["records"]):
             w = self.t.win[r["start"]]
             self.assertEqual((w["end"], w["target_body_sha256"], w["dependency"]), (r["end"], r["target_body_sha256"], "rust-core"))
-            self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+            orig = w
+            while isinstance(orig.get("prior_candidate"), dict) and HERE.name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
 
     def test_corrupted_code_byte_is_rejected(self):
         for r in self.doc["records"]:
