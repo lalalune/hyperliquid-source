@@ -277,45 +277,59 @@ pub mod normalization {
         /// Assumes allocatable trees. The native length is narrowed *after*
         /// rounding and *before* adding the dynamic length word.
         pub fn layout(&self) -> Result<WordLayout, Error> {
-            use WordLayout::*;
-            match self.tag {
-                0 | 3..=5 => Ok(Static(1)),
-                1 | 2 | 6 => {
-                    let fixed = self.tag == 1;
-                    let padding = if fixed {
-                        Error::FixedPadding
-                    } else {
-                        Error::DynamicPadding
-                    };
-                    let words = (self.byte_len.checked_add(31).ok_or(padding)? >> 5) as u32;
-                    if fixed {
-                        Ok(Static(words))
-                    } else {
-                        Ok(Dynamic(words.checked_add(1).ok_or(Error::LengthWord)?))
-                    }
+            normalize(
+                self.tag,
+                self.byte_len,
+                self.children.iter().map(Self::layout),
+            )
+        }
+    }
+
+    // The encoder can project payload-bearing values directly. Materializing
+    // a second tree of 40-byte input records adds allocations absent at 0x169c190.
+    pub(super) fn normalize(
+        tag: u8,
+        byte_len: u64,
+        nodes: impl ExactSizeIterator<Item = Result<WordLayout, Error>>,
+    ) -> Result<WordLayout, Error> {
+        use WordLayout::*;
+        match tag {
+            0 | 3..=5 => Ok(Static(1)),
+            1 | 2 | 6 => {
+                let fixed = tag == 1;
+                let padding = if fixed {
+                    Error::FixedPadding
+                } else {
+                    Error::DynamicPadding
+                };
+                let words = (byte_len.checked_add(31).ok_or(padding)? >> 5) as u32;
+                if fixed {
+                    Ok(Static(words))
+                } else {
+                    Ok(Dynamic(words.checked_add(1).ok_or(Error::LengthWord)?))
                 }
-                7..=9 => {
-                    // #115 releases exactly one 32-byte layout slot per child.
-                    // Fallible iterator collection can reserve extra slots.
-                    let mut children = Vec::with_capacity(self.children.len());
-                    for child in &self.children {
-                        children.push(child.layout()?);
-                    }
-                    // The two group predicates at 0x169da90 and 0x169db30
-                    // agree on valid tags. Reuse the converted child classes.
-                    if self.tag == 8 {
-                        Ok(Array(children))
-                    } else if children
-                        .iter()
-                        .any(|c| matches!(c, Dynamic(_) | DynamicGroup(_) | Array(_)))
-                    {
-                        Ok(DynamicGroup(children))
-                    } else {
-                        Ok(StaticGroup(children))
-                    }
-                }
-                _ => Err(Error::UnsupportedTag),
             }
+            7..=9 => {
+                // #115 releases exactly one 32-byte layout slot per child.
+                // Fallible iterator collection can reserve extra slots.
+                let mut children = Vec::with_capacity(nodes.len());
+                for child in nodes {
+                    children.push(child?);
+                }
+                // The two group predicates at 0x169da90 and 0x169db30
+                // agree on valid tags. Reuse the converted child classes.
+                if tag == 8 {
+                    Ok(Array(children))
+                } else if children
+                    .iter()
+                    .any(|c| matches!(c, Dynamic(_) | DynamicGroup(_) | Array(_)))
+                {
+                    Ok(DynamicGroup(children))
+                } else {
+                    Ok(StaticGroup(children))
+                }
+            }
+            _ => Err(Error::UnsupportedTag),
         }
     }
 }

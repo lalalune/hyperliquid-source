@@ -61,7 +61,7 @@ pub enum Value<'a> {
 }
 
 impl Value<'_> {
-    fn descriptor(&self) -> normalization::Token {
+    fn layout(&self) -> Result<WordLayout, normalization::Error> {
         use Leaf::*;
         let (tag, len) = match self {
             Self::Scalar(Address(_)) => (0, 0),
@@ -75,11 +75,7 @@ impl Value<'_> {
             Self::Array(_) => (8, 0),
             Self::Tuple(_) => (9, 0),
         };
-        normalization::Token {
-            tag,
-            byte_len: len as u64,
-            children: self.children().iter().map(Self::descriptor).collect(),
-        }
+        normalization::normalize(tag, len as u64, self.children().iter().map(Self::layout))
     }
 
     fn children(&self) -> &[Self] {
@@ -135,12 +131,7 @@ fn sequence(values: &[Value<'_>], layouts: &[WordLayout], out: &mut Vec<[u8; 32]
 pub fn encode(values: &[Value<'_>]) -> Result<Vec<[u8; 32]>, CapacityOverflow> {
     let layouts: Vec<_> = values
         .iter()
-        .map(|value| {
-            value
-                .descriptor()
-                .layout()
-                .expect("request token length overflow")
-        })
+        .map(|value| value.layout().expect("request token length overflow"))
         .collect();
     let mut words = Vec::with_capacity(encoder_word_capacity(&layouts)? as usize);
     sequence(values, &layouts, &mut words);

@@ -1,0 +1,8119 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "research/work-items/RE-009-node115-abci-exchange-launch/bodies.bin": "18a626ff53e5f3f7d64e0909d6c7e7472b2d05384e3c3959f3677f498d7e6aa4",
+    "research/work-items/RE-009-node115-abci-exchange-launch/records.json": "f63de0e4612cc6ed9b0c4e5144ac49f75444f83358c1385b7150e2c0d21b3591",
+    "research/work-items/RE-009-node115-abci-exchange-launch/launch.rs": "d0b43726f05e66b04bd05fe6f5532f01fb3718c1d15de5e0a0cee7872280b9fb",
+    "research/work-items/RE-009-node115-abci-exchange-descriptors/layout.rs": "f6b28791557d1c4a6653552667180114438bb019783e07d49f4d0c01cda16418"
+  },
+  "tables_sha256": "900c2dd5d30c456ad5490e136e61d86368649c22740c906b7dadda503bad2761",
+  "receivers": [
+    {
+      "label": "locus",
+      "capture_offset": 0,
+      "tag": 1,
+      "size": 128,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[&u8; 16], 1>"
+    },
+    {
+      "label": "perp_dexs",
+      "capture_offset": 128,
+      "tag": 2,
+      "size": 24,
+      "align": 8,
+      "drop_mask": 4,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 3], 2>, 2>"
+    },
+    {
+      "label": "spot_books",
+      "capture_offset": 136,
+      "tag": 3,
+      "size": 24,
+      "align": 8,
+      "drop_mask": 8,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 3], 3>, 3>"
+    },
+    {
+      "label": "agent_tracker",
+      "capture_offset": 144,
+      "tag": 4,
+      "size": 360,
+      "align": 8,
+      "drop_mask": 16,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 45], 4>, 4>"
+    },
+    {
+      "label": "funding_distribute_guard",
+      "capture_offset": 152,
+      "tag": 5,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 5>"
+    },
+    {
+      "label": "funding_update_guard",
+      "capture_offset": 160,
+      "tag": 5,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 5>"
+    },
+    {
+      "label": "sub_account_tracker",
+      "capture_offset": 168,
+      "tag": 6,
+      "size": 144,
+      "align": 8,
+      "drop_mask": 64,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 18], 6>, 6>"
+    },
+    {
+      "label": "allowed_liquidators",
+      "capture_offset": 176,
+      "tag": 7,
+      "size": 24,
+      "align": 8,
+      "drop_mask": 128,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 3], 7>, 7>"
+    },
+    {
+      "label": "bridge2",
+      "capture_offset": 184,
+      "tag": 8,
+      "size": 488,
+      "align": 8,
+      "drop_mask": 256,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 61], 8>, 8>"
+    },
+    {
+      "label": "staking",
+      "capture_offset": 192,
+      "tag": 9,
+      "size": 128,
+      "align": 8,
+      "drop_mask": 512,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 16], 9>, 9>"
+    },
+    {
+      "label": "c_staking",
+      "capture_offset": 200,
+      "tag": 10,
+      "size": 864,
+      "align": 8,
+      "drop_mask": 1024,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 108], 10>, 10>"
+    },
+    {
+      "label": "funding_err_dur_guard",
+      "capture_offset": 208,
+      "tag": 11,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 4], 11>"
+    },
+    {
+      "label": "max_order_distance_from_anchor",
+      "capture_offset": 216,
+      "tag": 12,
+      "size": 8,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u64, 12>"
+    },
+    {
+      "label": "scheduled_freeze_height",
+      "capture_offset": 224,
+      "tag": 13,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 13>"
+    },
+    {
+      "label": "cancel_aggressive_orders_at_open_interest_cap_guard",
+      "capture_offset": 232,
+      "tag": 5,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 5>"
+    },
+    {
+      "label": "last_hlp_cancel_time",
+      "capture_offset": 240,
+      "tag": 14,
+      "size": 12,
+      "align": 4,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u32; 3], 14>"
+    },
+    {
+      "label": "post_only_until_time",
+      "capture_offset": 248,
+      "tag": 14,
+      "size": 12,
+      "align": 4,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u32; 3], 14>"
+    },
+    {
+      "label": "post_only_until_height",
+      "capture_offset": 256,
+      "tag": 15,
+      "size": 8,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u64, 15>"
+    },
+    {
+      "label": "spot_twap_tracker",
+      "capture_offset": 264,
+      "tag": 16,
+      "size": 88,
+      "align": 8,
+      "drop_mask": 65536,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 11], 16>, 16>"
+    },
+    {
+      "label": "user_to_display_name",
+      "capture_offset": 272,
+      "tag": 17,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 131072,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 17>, 17>"
+    },
+    {
+      "label": "book_empty_user_states_pruning_guard",
+      "capture_offset": 280,
+      "tag": 5,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 5>"
+    },
+    {
+      "label": "user_to_scheduled_cancel",
+      "capture_offset": 288,
+      "tag": 18,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 262144,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 18>, 18>"
+    },
+    {
+      "label": "hyperliquidity",
+      "capture_offset": 296,
+      "tag": 19,
+      "size": 48,
+      "align": 8,
+      "drop_mask": 524288,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 6], 19>, 19>"
+    },
+    {
+      "label": "spot_disabled",
+      "capture_offset": 304,
+      "tag": 20,
+      "size": 1,
+      "align": 1,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u8, 20>"
+    },
+    {
+      "label": "prune_agent_idx",
+      "capture_offset": 312,
+      "tag": 21,
+      "size": 8,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u64, 21>"
+    },
+    {
+      "label": "max_hlp_withdraw_fraction_per_day",
+      "capture_offset": 320,
+      "tag": 12,
+      "size": 8,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u64, 12>"
+    },
+    {
+      "label": "hlp_start_of_day_account_value",
+      "capture_offset": 328,
+      "tag": 22,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 22>"
+    },
+    {
+      "label": "pvs",
+      "capture_offset": 336,
+      "tag": 23,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 23>"
+    },
+    {
+      "label": "register_token_gas_auction",
+      "capture_offset": 344,
+      "tag": 24,
+      "size": 64,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 8], 24>"
+    },
+    {
+      "label": "perp_deploy_gas_auction",
+      "capture_offset": 352,
+      "tag": 24,
+      "size": 64,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 8], 24>"
+    },
+    {
+      "label": "spot_pair_deploy_gas_auction",
+      "capture_offset": 360,
+      "tag": 24,
+      "size": 64,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 8], 24>"
+    },
+    {
+      "label": "hyper_evm",
+      "capture_offset": 368,
+      "tag": 25,
+      "size": 9944,
+      "align": 8,
+      "drop_mask": 33554432,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 1243], 25>, 25>"
+    },
+    {
+      "label": "vtg",
+      "capture_offset": 376,
+      "tag": 26,
+      "size": 56,
+      "align": 8,
+      "drop_mask": 67108864,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 7], 26>, 26>"
+    },
+    {
+      "label": "begin_block_logic_guard",
+      "capture_offset": 384,
+      "tag": 5,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 5>"
+    },
+    {
+      "label": "user_to_evm_state",
+      "capture_offset": 392,
+      "tag": 27,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 134217728,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 27>, 27>"
+    },
+    {
+      "label": "multi_sig_tracker",
+      "capture_offset": 400,
+      "tag": 28,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 268435456,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 28>, 28>"
+    },
+    {
+      "label": "reserve_accumulators",
+      "capture_offset": 408,
+      "tag": 29,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 536870912,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 29>, 29>"
+    },
+    {
+      "label": "partial_liquidation_cooldown",
+      "capture_offset": 416,
+      "tag": 30,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 30>"
+    },
+    {
+      "label": "evm_enabled",
+      "capture_offset": 424,
+      "tag": 20,
+      "size": 1,
+      "align": 1,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u8, 20>"
+    },
+    {
+      "label": "validator_l1_vote_tracker",
+      "capture_offset": 432,
+      "tag": 31,
+      "size": 72,
+      "align": 8,
+      "drop_mask": 2147483648,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 9], 31>, 31>"
+    },
+    {
+      "label": "staking_link_tracker",
+      "capture_offset": 440,
+      "tag": 32,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 4294967296,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 32>, 32>"
+    },
+    {
+      "label": "action_delayer",
+      "capture_offset": 448,
+      "tag": 33,
+      "size": 120,
+      "align": 8,
+      "drop_mask": 8589934592,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 15], 33>, 33>"
+    },
+    {
+      "label": "default_hip3_limits",
+      "capture_offset": 456,
+      "tag": 34,
+      "size": 48,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 6], 34>"
+    },
+    {
+      "label": "hip3_stale_mark_px_guard",
+      "capture_offset": 464,
+      "tag": 5,
+      "size": 16,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 2], 5>"
+    },
+    {
+      "label": "disabled_precompiles",
+      "capture_offset": 472,
+      "tag": 35,
+      "size": 24,
+      "align": 8,
+      "drop_mask": 34359738368,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 3], 35>, 35>"
+    },
+    {
+      "label": "lvt",
+      "capture_offset": 480,
+      "tag": 14,
+      "size": 12,
+      "align": 4,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u32; 3], 14>"
+    },
+    {
+      "label": "hip3_no_cross",
+      "capture_offset": 488,
+      "tag": 20,
+      "size": 1,
+      "align": 1,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u8, 20>"
+    },
+    {
+      "label": "initial_usdc_evm_system_balance",
+      "capture_offset": 496,
+      "tag": 36,
+      "size": 8,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u64, 36>"
+    },
+    {
+      "label": "validator_l1_stream_tracker",
+      "capture_offset": 504,
+      "tag": 37,
+      "size": 64,
+      "align": 8,
+      "drop_mask": 137438953472,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 8], 37>, 37>"
+    },
+    {
+      "label": "user_to_evm_to_l1_wei_remaining",
+      "capture_offset": 512,
+      "tag": 38,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 274877906944,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 38>, 38>"
+    },
+    {
+      "label": "dex_abstraction_enabled",
+      "capture_offset": 520,
+      "tag": 20,
+      "size": 1,
+      "align": 1,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u8, 20>"
+    },
+    {
+      "label": "hil",
+      "capture_offset": 528,
+      "tag": 39,
+      "size": 40,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u64; 5], 39>"
+    },
+    {
+      "label": "oh",
+      "capture_offset": 536,
+      "tag": 40,
+      "size": 32,
+      "align": 8,
+      "drop_mask": 1099511627776,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 4], 40>, 40>"
+    },
+    {
+      "label": "pt",
+      "capture_offset": 544,
+      "tag": 41,
+      "size": 176,
+      "align": 8,
+      "drop_mask": 2199023255552,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 22], 41>, 41>"
+    },
+    {
+      "label": "pmi",
+      "capture_offset": 552,
+      "tag": 42,
+      "size": 21,
+      "align": 1,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<[u8; 21], 42>"
+    },
+    {
+      "label": "pmn",
+      "capture_offset": 560,
+      "tag": 21,
+      "size": 8,
+      "align": 8,
+      "drop_mask": 0,
+      "rust_type": "launch::Entry<u64, 21>"
+    },
+    {
+      "label": "lhvt",
+      "capture_offset": 568,
+      "tag": 43,
+      "size": 184,
+      "align": 8,
+      "drop_mask": 8796093022208,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 23], 43>, 43>"
+    },
+    {
+      "label": "advt",
+      "capture_offset": 576,
+      "tag": 44,
+      "size": 184,
+      "align": 8,
+      "drop_mask": 17592186044416,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 23], 44>, 44>"
+    },
+    {
+      "label": "msc",
+      "capture_offset": 584,
+      "tag": 45,
+      "size": 248,
+      "align": 8,
+      "drop_mask": 35184372088832,
+      "rust_type": "launch::Entry<launch::Owned<[u64; 31], 45>, 45>"
+    }
+  ],
+  "native_method_pairs": [
+    {
+      "tag": 1,
+      "role": "visit",
+      "lower": "0x3d2a000",
+      "upper": "0x3d2a000",
+      "result": "same address"
+    },
+    {
+      "tag": 1,
+      "role": "create",
+      "lower": "0x3d29f50",
+      "upper": "0x3d29f50",
+      "result": "same address"
+    },
+    {
+      "tag": 2,
+      "role": "drop",
+      "lower": "0x2c9cdb0",
+      "upper": "0x5638670",
+      "result": "operand differences",
+      "operand_offsets": [
+        49,
+        91,
+        145,
+        173,
+        181,
+        187
+      ]
+    },
+    {
+      "tag": 2,
+      "role": "visit",
+      "lower": "0x4307630",
+      "upper": "0x4307630",
+      "result": "same address"
+    },
+    {
+      "tag": 2,
+      "role": "create",
+      "lower": "0x41f7be0",
+      "upper": "0x41f7be0",
+      "result": "same address"
+    },
+    {
+      "tag": 3,
+      "role": "drop",
+      "lower": "0x2c83a70",
+      "upper": "0x5621dd0",
+      "result": "operand differences",
+      "operand_offsets": [
+        49,
+        95,
+        145,
+        177,
+        185,
+        191
+      ]
+    },
+    {
+      "tag": 3,
+      "role": "visit",
+      "lower": "0x26e5580",
+      "upper": "0x5967d80",
+      "result": "operand differences",
+      "operand_offsets": [
+        1
+      ]
+    },
+    {
+      "tag": 3,
+      "role": "create",
+      "lower": "0x26e5530",
+      "upper": "0x5967d30",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 4,
+      "role": "drop",
+      "lower": "0x2c9aab0",
+      "upper": "0x56368c0",
+      "result": "operand differences",
+      "operand_offsets": [
+        92,
+        116,
+        191,
+        223,
+        373,
+        454,
+        489,
+        570,
+        600,
+        663,
+        751,
+        798,
+        840,
+        862,
+        871,
+        877,
+        886,
+        895,
+        901,
+        910,
+        919,
+        925,
+        934,
+        943,
+        949,
+        958,
+        967,
+        973,
+        986,
+        997,
+        1016,
+        1067,
+        1085,
+        1122,
+        1135,
+        1151,
+        1167,
+        1183,
+        1191,
+        1213,
+        1241,
+        1249,
+        1255
+      ]
+    },
+    {
+      "tag": 4,
+      "role": "visit",
+      "lower": "0x3d25960",
+      "upper": "0x3d25960",
+      "result": "same address"
+    },
+    {
+      "tag": 4,
+      "role": "create",
+      "lower": "0x3d25900",
+      "upper": "0x3d25900",
+      "result": "same address"
+    },
+    {
+      "tag": 5,
+      "role": "visit",
+      "lower": "0x46f4560",
+      "upper": "0x46f4560",
+      "result": "same address"
+    },
+    {
+      "tag": 5,
+      "role": "create",
+      "lower": "0x46f4510",
+      "upper": "0x46f4510",
+      "result": "same address"
+    },
+    {
+      "tag": 6,
+      "role": "drop",
+      "lower": "0x2c9c540",
+      "upper": "0x56382d0",
+      "result": "operand differences",
+      "operand_offsets": [
+        88,
+        124,
+        276,
+        351,
+        394,
+        416,
+        425,
+        431,
+        440,
+        449,
+        455,
+        497,
+        505,
+        516,
+        528,
+        536,
+        542
+      ]
+    },
+    {
+      "tag": 6,
+      "role": "visit",
+      "lower": "0x37b96a0",
+      "upper": "0x37b96a0",
+      "result": "same address"
+    },
+    {
+      "tag": 6,
+      "role": "create",
+      "lower": "0x37b9650",
+      "upper": "0x37b9650",
+      "result": "same address"
+    },
+    {
+      "tag": 7,
+      "role": "drop",
+      "lower": "0x2ca5ca0",
+      "upper": "0x5640600",
+      "result": "operand differences",
+      "operand_offsets": [
+        119
+      ]
+    },
+    {
+      "tag": 7,
+      "role": "visit",
+      "lower": "0x229f180",
+      "upper": "0x5330f90",
+      "result": "operand differences",
+      "operand_offsets": [
+        67,
+        90,
+        215,
+        256,
+        954,
+        985,
+        1014,
+        1038,
+        1044,
+        1053,
+        1059,
+        1075,
+        1111,
+        1119
+      ]
+    },
+    {
+      "tag": 7,
+      "role": "create",
+      "lower": "0x229ecc0",
+      "upper": "0x5330220",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 8,
+      "role": "drop",
+      "lower": "0x2c95fb0",
+      "upper": "0x5630e50",
+      "result": "unequal length",
+      "lengths": [
+        776,
+        554
+      ]
+    },
+    {
+      "tag": 8,
+      "role": "visit",
+      "lower": "0x44e7090",
+      "upper": "0x44e7090",
+      "result": "same address"
+    },
+    {
+      "tag": 8,
+      "role": "create",
+      "lower": "0x44e6ff0",
+      "upper": "0x44e6ff0",
+      "result": "same address"
+    },
+    {
+      "tag": 9,
+      "role": "drop",
+      "lower": "0x2c96760",
+      "upper": "0x5631500",
+      "result": "operand differences",
+      "operand_offsets": [
+        27,
+        105,
+        116,
+        140,
+        168,
+        246,
+        257,
+        282,
+        305,
+        324,
+        349,
+        357,
+        381,
+        405,
+        413,
+        425,
+        437,
+        445,
+        451
+      ]
+    },
+    {
+      "tag": 9,
+      "role": "visit",
+      "lower": "0x3713f30",
+      "upper": "0x3713f30",
+      "result": "same address"
+    },
+    {
+      "tag": 9,
+      "role": "create",
+      "lower": "0x3713ed0",
+      "upper": "0x3713ed0",
+      "result": "same address"
+    },
+    {
+      "tag": 10,
+      "role": "drop",
+      "lower": "0x2c9beb0",
+      "upper": "0x5637af0",
+      "result": "unequal length",
+      "lengths": [
+        1342,
+        1236
+      ]
+    },
+    {
+      "tag": 10,
+      "role": "visit",
+      "lower": "0x3d26c30",
+      "upper": "0x3d26c30",
+      "result": "same address"
+    },
+    {
+      "tag": 10,
+      "role": "create",
+      "lower": "0x3d26b40",
+      "upper": "0x3d26b40",
+      "result": "same address"
+    },
+    {
+      "tag": 11,
+      "role": "visit",
+      "lower": "0x15b4950",
+      "upper": "0x15b4950",
+      "result": "same address"
+    },
+    {
+      "tag": 11,
+      "role": "create",
+      "lower": "0x15b48f0",
+      "upper": "0x15b48f0",
+      "result": "same address"
+    },
+    {
+      "tag": 12,
+      "role": "visit",
+      "lower": "0x1419900",
+      "upper": "0x1419900",
+      "result": "same address"
+    },
+    {
+      "tag": 12,
+      "role": "create",
+      "lower": "0x14196d0",
+      "upper": "0x14196d0",
+      "result": "same address"
+    },
+    {
+      "tag": 13,
+      "role": "visit",
+      "lower": "0x22a0fa0",
+      "upper": "0x4d3ebe0",
+      "result": "operand differences",
+      "operand_offsets": [
+        85,
+        114,
+        138,
+        149,
+        173,
+        216,
+        227,
+        251,
+        260
+      ]
+    },
+    {
+      "tag": 13,
+      "role": "create",
+      "lower": "0x22a0b60",
+      "upper": "0x4d3e540",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 14,
+      "role": "visit",
+      "lower": "0x3d5e950",
+      "upper": "0x3d5e950",
+      "result": "same address"
+    },
+    {
+      "tag": 14,
+      "role": "create",
+      "lower": "0x3d5e820",
+      "upper": "0x3d5e820",
+      "result": "same address"
+    },
+    {
+      "tag": 15,
+      "role": "visit",
+      "lower": "0x14199b0",
+      "upper": "0x14199b0",
+      "result": "same address"
+    },
+    {
+      "tag": 15,
+      "role": "create",
+      "lower": "0x14196d0",
+      "upper": "0x14196d0",
+      "result": "same address"
+    },
+    {
+      "tag": 16,
+      "role": "drop",
+      "lower": "0x2c89880",
+      "upper": "0x5625930",
+      "result": "operand differences",
+      "operand_offsets": [
+        36,
+        57,
+        137,
+        148,
+        168,
+        208,
+        286,
+        297,
+        326,
+        355,
+        375,
+        383,
+        389,
+        408,
+        428,
+        436,
+        451,
+        459,
+        465
+      ]
+    },
+    {
+      "tag": 16,
+      "role": "visit",
+      "lower": "0x2e4b7a0",
+      "upper": "0x5ab1260",
+      "result": "operand differences",
+      "operand_offsets": [
+        15,
+        36,
+        57,
+        132
+      ]
+    },
+    {
+      "tag": 16,
+      "role": "create",
+      "lower": "0x2e4b740",
+      "upper": "0x5ab1200",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        77
+      ]
+    },
+    {
+      "tag": 17,
+      "role": "drop",
+      "lower": "0x2caa8c0",
+      "upper": "0x5643360",
+      "result": "operand differences",
+      "operand_offsets": [
+        195,
+        275,
+        309,
+        336,
+        359,
+        494
+      ]
+    },
+    {
+      "tag": 17,
+      "role": "visit",
+      "lower": "0x2d52990",
+      "upper": "0x4d9e710",
+      "result": "operand differences",
+      "operand_offsets": [
+        65,
+        106,
+        148,
+        426,
+        433,
+        440,
+        566,
+        711,
+        769,
+        798,
+        825,
+        859,
+        873,
+        912,
+        939,
+        947
+      ]
+    },
+    {
+      "tag": 17,
+      "role": "create",
+      "lower": "0x2d4fbc0",
+      "upper": "0x4d9db00",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        77
+      ]
+    },
+    {
+      "tag": 18,
+      "role": "drop",
+      "lower": "0x2c86df0",
+      "upper": "0x5623b00",
+      "result": "operand differences",
+      "operand_offsets": [
+        98,
+        151
+      ]
+    },
+    {
+      "tag": 18,
+      "role": "visit",
+      "lower": "0x2d50b90",
+      "upper": "0x4d9df80",
+      "result": "operand differences",
+      "operand_offsets": [
+        65,
+        106,
+        148,
+        426,
+        433,
+        440,
+        566,
+        711,
+        769,
+        798,
+        825,
+        859,
+        873,
+        912,
+        939,
+        947
+      ]
+    },
+    {
+      "tag": 18,
+      "role": "create",
+      "lower": "0x2d4fbc0",
+      "upper": "0x4d9db00",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        77
+      ]
+    },
+    {
+      "tag": 19,
+      "role": "drop",
+      "lower": "0x2c9c3f0",
+      "upper": "0x5638180",
+      "result": "operand differences",
+      "operand_offsets": [
+        91,
+        131,
+        165,
+        202,
+        215,
+        310,
+        318
+      ]
+    },
+    {
+      "tag": 19,
+      "role": "visit",
+      "lower": "0x3917e00",
+      "upper": "0x3917e00",
+      "result": "same address"
+    },
+    {
+      "tag": 19,
+      "role": "create",
+      "lower": "0x3917db0",
+      "upper": "0x3917db0",
+      "result": "same address"
+    },
+    {
+      "tag": 20,
+      "role": "visit",
+      "lower": "0x1419d40",
+      "upper": "0x1419d40",
+      "result": "same address"
+    },
+    {
+      "tag": 20,
+      "role": "create",
+      "lower": "0x14193f0",
+      "upper": "0x14193f0",
+      "result": "same address"
+    },
+    {
+      "tag": 21,
+      "role": "visit",
+      "lower": "0x14199b0",
+      "upper": "0x14199b0",
+      "result": "same address"
+    },
+    {
+      "tag": 21,
+      "role": "create",
+      "lower": "0x14196d0",
+      "upper": "0x14196d0",
+      "result": "same address"
+    },
+    {
+      "tag": 22,
+      "role": "visit",
+      "lower": "0x22a11e0",
+      "upper": "0x4d3f3a0",
+      "result": "operand differences",
+      "operand_offsets": [
+        84,
+        112,
+        136,
+        147,
+        171,
+        214,
+        225,
+        249,
+        258
+      ]
+    },
+    {
+      "tag": 22,
+      "role": "create",
+      "lower": "0x22a0b60",
+      "upper": "0x4d3e540",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 23,
+      "role": "visit",
+      "lower": "0x35c31a0",
+      "upper": "0x35c31a0",
+      "result": "same address"
+    },
+    {
+      "tag": 23,
+      "role": "create",
+      "lower": "0x35c3150",
+      "upper": "0x35c3150",
+      "result": "same address"
+    },
+    {
+      "tag": 24,
+      "role": "visit",
+      "lower": "0x22a1740",
+      "upper": "0x4d3e9b0",
+      "result": "operand differences",
+      "operand_offsets": [
+        69,
+        80,
+        104,
+        162,
+        191,
+        211,
+        222,
+        246,
+        255
+      ]
+    },
+    {
+      "tag": 24,
+      "role": "create",
+      "lower": "0x22a0de0",
+      "upper": "0x4d3e680",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 25,
+      "role": "drop",
+      "lower": "0x2c99a40",
+      "upper": "0x5635bb0",
+      "result": "unequal length",
+      "lengths": [
+        1290,
+        827
+      ]
+    },
+    {
+      "tag": 25,
+      "role": "visit",
+      "lower": "0x2a1ac50",
+      "upper": "0x566ff20",
+      "result": "operand differences",
+      "operand_offsets": [
+        25,
+        49,
+        73,
+        114,
+        138,
+        165,
+        218,
+        248,
+        301,
+        331,
+        361
+      ]
+    },
+    {
+      "tag": 25,
+      "role": "create",
+      "lower": "0x2a1abb0",
+      "upper": "0x566fe80",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        152
+      ]
+    },
+    {
+      "tag": 26,
+      "role": "drop",
+      "lower": "0x2c904b0",
+      "upper": "0x562b610",
+      "result": "operand differences",
+      "operand_offsets": [
+        24,
+        53,
+        62,
+        91,
+        124,
+        132
+      ]
+    },
+    {
+      "tag": 26,
+      "role": "visit",
+      "lower": "0x26684d0",
+      "upper": "0x57c0c70",
+      "result": "operand differences",
+      "operand_offsets": [
+        15,
+        36,
+        57,
+        132
+      ]
+    },
+    {
+      "tag": 26,
+      "role": "create",
+      "lower": "0x2668470",
+      "upper": "0x57c0c10",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        77
+      ]
+    },
+    {
+      "tag": 27,
+      "role": "drop",
+      "lower": "0x2c84980",
+      "upper": "0x56223c0",
+      "result": "operand differences",
+      "operand_offsets": [
+        94,
+        135
+      ]
+    },
+    {
+      "tag": 27,
+      "role": "visit",
+      "lower": "0x2d556a0",
+      "upper": "0x4d9fda0",
+      "result": "operand differences",
+      "operand_offsets": [
+        65,
+        106,
+        148,
+        414,
+        421,
+        428,
+        566,
+        711,
+        769,
+        798,
+        825,
+        859,
+        873,
+        912,
+        939,
+        947
+      ]
+    },
+    {
+      "tag": 27,
+      "role": "create",
+      "lower": "0x2d4fbc0",
+      "upper": "0x4d9db00",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        77
+      ]
+    },
+    {
+      "tag": 28,
+      "role": "drop",
+      "lower": "0x2c9d630",
+      "upper": "0x5638e20",
+      "result": "operand differences",
+      "operand_offsets": [
+        26,
+        34,
+        60,
+        90,
+        98
+      ]
+    },
+    {
+      "tag": 28,
+      "role": "visit",
+      "lower": "0x3d2a5f0",
+      "upper": "0x3d2a5f0",
+      "result": "same address"
+    },
+    {
+      "tag": 28,
+      "role": "create",
+      "lower": "0x3d2a5a0",
+      "upper": "0x3d2a5a0",
+      "result": "same address"
+    },
+    {
+      "tag": 29,
+      "role": "drop",
+      "lower": "0x2c9f0c0",
+      "upper": "0x563a600",
+      "result": "operand differences",
+      "operand_offsets": [
+        16,
+        38
+      ]
+    },
+    {
+      "tag": 29,
+      "role": "visit",
+      "lower": "0x430a330",
+      "upper": "0x430a330",
+      "result": "same address"
+    },
+    {
+      "tag": 29,
+      "role": "create",
+      "lower": "0x430a2d0",
+      "upper": "0x430a2d0",
+      "result": "same address"
+    },
+    {
+      "tag": 30,
+      "role": "visit",
+      "lower": "0x22a1cc0",
+      "upper": "0x4d3f5c0",
+      "result": "operand differences",
+      "operand_offsets": [
+        85,
+        114,
+        138,
+        149,
+        173,
+        216,
+        227,
+        251,
+        260
+      ]
+    },
+    {
+      "tag": 30,
+      "role": "create",
+      "lower": "0x22a0b60",
+      "upper": "0x4d3e540",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 31,
+      "role": "drop",
+      "lower": "0x2ca2390",
+      "upper": "0x563cdf0",
+      "result": "operand differences",
+      "operand_offsets": [
+        89,
+        122,
+        151,
+        188,
+        196
+      ]
+    },
+    {
+      "tag": 31,
+      "role": "visit",
+      "lower": "0x35c41c0",
+      "upper": "0x35c41c0",
+      "result": "same address"
+    },
+    {
+      "tag": 31,
+      "role": "create",
+      "lower": "0x35c4160",
+      "upper": "0x35c4160",
+      "result": "same address"
+    },
+    {
+      "tag": 32,
+      "role": "drop",
+      "lower": "0x2c9f0f0",
+      "upper": "0x563a630",
+      "result": "operand differences",
+      "operand_offsets": [
+        16,
+        38
+      ]
+    },
+    {
+      "tag": 32,
+      "role": "visit",
+      "lower": "0x472ea70",
+      "upper": "0x472ea70",
+      "result": "same address"
+    },
+    {
+      "tag": 32,
+      "role": "create",
+      "lower": "0x472ea20",
+      "upper": "0x472ea20",
+      "result": "same address"
+    },
+    {
+      "tag": 33,
+      "role": "drop",
+      "lower": "0x2c9bbe0",
+      "upper": "0x56376f0",
+      "result": "operand differences",
+      "operand_offsets": [
+        30,
+        40,
+        65,
+        167,
+        215,
+        326,
+        375,
+        423,
+        437,
+        454,
+        462,
+        468
+      ]
+    },
+    {
+      "tag": 33,
+      "role": "visit",
+      "lower": "0x3d26420",
+      "upper": "0x3d26420",
+      "result": "same address"
+    },
+    {
+      "tag": 33,
+      "role": "create",
+      "lower": "0x3d263c0",
+      "upper": "0x3d263c0",
+      "result": "same address"
+    },
+    {
+      "tag": 34,
+      "role": "visit",
+      "lower": "0x44e7560",
+      "upper": "0x44e7560",
+      "result": "same address"
+    },
+    {
+      "tag": 34,
+      "role": "create",
+      "lower": "0x44e7500",
+      "upper": "0x44e7500",
+      "result": "same address"
+    },
+    {
+      "tag": 35,
+      "role": "drop",
+      "lower": "0x2c84900",
+      "upper": "0x56222e0",
+      "result": "operand differences",
+      "operand_offsets": [
+        1
+      ]
+    },
+    {
+      "tag": 35,
+      "role": "visit",
+      "lower": "0x229fa30",
+      "upper": "0x5330b20",
+      "result": "operand differences",
+      "operand_offsets": [
+        67,
+        90,
+        215,
+        256,
+        954,
+        985,
+        1014,
+        1038,
+        1044,
+        1053,
+        1059,
+        1075,
+        1111,
+        1119
+      ]
+    },
+    {
+      "tag": 35,
+      "role": "create",
+      "lower": "0x229ecc0",
+      "upper": "0x5330220",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 36,
+      "role": "visit",
+      "lower": "0x43c6a50",
+      "upper": "0x43c6a50",
+      "result": "same address"
+    },
+    {
+      "tag": 36,
+      "role": "create",
+      "lower": "0x43c6a00",
+      "upper": "0x43c6a00",
+      "result": "same address"
+    },
+    {
+      "tag": 37,
+      "role": "drop",
+      "lower": "0x2ca3a50",
+      "upper": "0x563e5f0",
+      "result": "operand differences",
+      "operand_offsets": [
+        17,
+        39
+      ]
+    },
+    {
+      "tag": 37,
+      "role": "visit",
+      "lower": "0x3b84a10",
+      "upper": "0x3b84a10",
+      "result": "same address"
+    },
+    {
+      "tag": 37,
+      "role": "create",
+      "lower": "0x3b849c0",
+      "upper": "0x3b849c0",
+      "result": "same address"
+    },
+    {
+      "tag": 38,
+      "role": "drop",
+      "lower": "0x2caae50",
+      "upper": "0x5643b50",
+      "result": "operand differences",
+      "operand_offsets": [
+        94,
+        135
+      ]
+    },
+    {
+      "tag": 38,
+      "role": "visit",
+      "lower": "0x2d54f10",
+      "upper": "0x4da2e60",
+      "result": "operand differences",
+      "operand_offsets": [
+        65,
+        106,
+        148,
+        422,
+        429,
+        436,
+        566,
+        711,
+        769,
+        798,
+        825,
+        859,
+        873,
+        912,
+        939,
+        947
+      ]
+    },
+    {
+      "tag": 38,
+      "role": "create",
+      "lower": "0x2d4fbc0",
+      "upper": "0x4d9db00",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        77
+      ]
+    },
+    {
+      "tag": 39,
+      "role": "visit",
+      "lower": "0x44f3030",
+      "upper": "0x44f3030",
+      "result": "same address"
+    },
+    {
+      "tag": 39,
+      "role": "create",
+      "lower": "0x44f2fd0",
+      "upper": "0x44f2fd0",
+      "result": "same address"
+    },
+    {
+      "tag": 40,
+      "role": "drop",
+      "lower": "0x2c8c5e0",
+      "upper": "0x56282d0",
+      "result": "operand differences",
+      "operand_offsets": [
+        122,
+        198,
+        247
+      ]
+    },
+    {
+      "tag": 40,
+      "role": "visit",
+      "lower": "0x2485bd0",
+      "upper": "0x57b9ea0",
+      "result": "operand differences",
+      "operand_offsets": [
+        66,
+        86,
+        256,
+        336,
+        525,
+        556,
+        585,
+        616,
+        650,
+        658
+      ]
+    },
+    {
+      "tag": 40,
+      "role": "create",
+      "lower": "0x24853b0",
+      "upper": "0x57b9920",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 41,
+      "role": "drop",
+      "lower": "0x2c9d100",
+      "upper": "0x5638ae0",
+      "result": "operand differences",
+      "operand_offsets": [
+        57,
+        124,
+        156,
+        171,
+        180,
+        186,
+        216,
+        224
+      ]
+    },
+    {
+      "tag": 41,
+      "role": "visit",
+      "lower": "0x3d29410",
+      "upper": "0x3d29410",
+      "result": "same address"
+    },
+    {
+      "tag": 41,
+      "role": "create",
+      "lower": "0x3d293b0",
+      "upper": "0x3d293b0",
+      "result": "same address"
+    },
+    {
+      "tag": 42,
+      "role": "visit",
+      "lower": "0x22a1970",
+      "upper": "0x4d3f050",
+      "result": "operand differences",
+      "operand_offsets": [
+        84,
+        113,
+        137,
+        148,
+        172,
+        215,
+        226,
+        250,
+        259
+      ]
+    },
+    {
+      "tag": 42,
+      "role": "create",
+      "lower": "0x22a0ca0",
+      "upper": "0x4d3e450",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        73
+      ]
+    },
+    {
+      "tag": 43,
+      "role": "drop",
+      "lower": "0x2c831c0",
+      "upper": "0x56216f0",
+      "result": "unequal length",
+      "lengths": [
+        687,
+        383
+      ]
+    },
+    {
+      "tag": 43,
+      "role": "visit",
+      "lower": "0x2738ee0",
+      "upper": "0x5ad0690",
+      "result": "operand differences",
+      "operand_offsets": [
+        18,
+        39,
+        63,
+        84,
+        108,
+        132,
+        291
+      ]
+    },
+    {
+      "tag": 43,
+      "role": "create",
+      "lower": "0x2738e80",
+      "upper": "0x5ad0630",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        89
+      ]
+    },
+    {
+      "tag": 44,
+      "role": "drop",
+      "lower": "0x2c87e70",
+      "upper": "0x5624f10",
+      "result": "unequal length",
+      "lengths": [
+        687,
+        383
+      ]
+    },
+    {
+      "tag": 44,
+      "role": "visit",
+      "lower": "0x2739010",
+      "upper": "0x5ad07c0",
+      "result": "operand differences",
+      "operand_offsets": [
+        18,
+        39,
+        63,
+        84,
+        108,
+        132,
+        291
+      ]
+    },
+    {
+      "tag": 44,
+      "role": "create",
+      "lower": "0x2738e80",
+      "upper": "0x5ad0630",
+      "result": "operand differences",
+      "operand_offsets": [
+        11,
+        89
+      ]
+    },
+    {
+      "tag": 45,
+      "role": "drop",
+      "lower": "0x2c9b760",
+      "upper": "0x5637170",
+      "result": "operand differences",
+      "operand_offsets": [
+        106,
+        151,
+        184,
+        209,
+        234,
+        359,
+        485,
+        535,
+        567,
+        579,
+        596,
+        604,
+        610
+      ]
+    },
+    {
+      "tag": 45,
+      "role": "visit",
+      "lower": "0x3d25f00",
+      "upper": "0x3d25f00",
+      "result": "same address"
+    },
+    {
+      "tag": 45,
+      "role": "create",
+      "lower": "0x3d25e70",
+      "upper": "0x3d25e70",
+      "result": "same address"
+    }
+  ],
+  "records": [
+    {
+      "address": 105165520,
+      "launcher": 45610416,
+      "tag": 1,
+      "ordinals": [
+        0
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.2",
+        "pc32_offset": 15,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64135168
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64134992
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f5bc",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": "Locus"
+    },
+    {
+      "address": 105165560,
+      "launcher": 45610416,
+      "tag": 2,
+      "ordinals": [
+        1
+      ],
+      "source_offset": 40,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.3",
+        "pc32_offset": 39,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46779824
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 70284848
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 69172192
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f5d4",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165600,
+      "launcher": 45610416,
+      "tag": 3,
+      "ordinals": [
+        2
+      ],
+      "source_offset": 80,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.4",
+        "pc32_offset": 63,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46676592
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 40785280
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 40785200
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f5ec",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165640,
+      "launcher": 45610416,
+      "tag": 4,
+      "ordinals": [
+        3
+      ],
+      "source_offset": 120,
+      "source_body_sha256": "290fdf45418f724db0186ddff417add8e1f74fa360d22073a5873ef30dd012d6",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.5",
+        "pc32_offset": 87,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "290fdf45418f724db0186ddff417add8e1f74fa360d22073a5873ef30dd012d6",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46770864
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64117088
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64116992
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f604",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165680,
+      "launcher": 45610416,
+      "tag": 5,
+      "ordinals": [
+        4,
+        5,
+        14,
+        20,
+        33,
+        43
+      ],
+      "source_offset": 160,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.6",
+        "pc32_offset": 111,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 74401120
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 74401040
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f61c",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165720,
+      "launcher": 45610416,
+      "tag": 6,
+      "ordinals": [
+        6
+      ],
+      "source_offset": 200,
+      "source_body_sha256": "d48410436ca5b261fde5b421cc80cb89b527b5419a761e770503cc1bed948e6d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.7",
+        "pc32_offset": 152,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "d48410436ca5b261fde5b421cc80cb89b527b5419a761e770503cc1bed948e6d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46777664
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 58431136
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 58431056
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f645",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165760,
+      "launcher": 45610416,
+      "tag": 7,
+      "ordinals": [
+        7
+      ],
+      "source_offset": 240,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.8",
+        "pc32_offset": 176,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46816416
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36303232
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36302016
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f65d",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165800,
+      "launcher": 45610416,
+      "tag": 8,
+      "ordinals": [
+        8
+      ],
+      "source_offset": 280,
+      "source_body_sha256": "fa10342e79316a854514238fd1ae99196fa6c99b09806f652e7513fd61cab0a3",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.9",
+        "pc32_offset": 206,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "fa10342e79316a854514238fd1ae99196fa6c99b09806f652e7513fd61cab0a3",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46751664
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72249488
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72249328
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f67b",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165840,
+      "launcher": 45610416,
+      "tag": 9,
+      "ordinals": [
+        9
+      ],
+      "source_offset": 320,
+      "source_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.10",
+        "pc32_offset": 236,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46753632
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 57753392
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 57753296
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f699",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165880,
+      "launcher": 45610416,
+      "tag": 10,
+      "ordinals": [
+        10
+      ],
+      "source_offset": 360,
+      "source_body_sha256": "ce6adcb919ab4070202d6989ea6f94d62374c6b3d5a114cd8cfa12fac6900971",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.11",
+        "pc32_offset": 266,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ce6adcb919ab4070202d6989ea6f94d62374c6b3d5a114cd8cfa12fac6900971",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46775984
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64121904
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64121664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f6b7",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165920,
+      "launcher": 45610416,
+      "tag": 11,
+      "ordinals": [
+        11
+      ],
+      "source_offset": 400,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.12",
+        "pc32_offset": 296,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 22759760
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 22759664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f6d5",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105165960,
+      "launcher": 45610416,
+      "tag": 12,
+      "ordinals": [
+        12,
+        25
+      ],
+      "source_offset": 440,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.13",
+        "pc32_offset": 326,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21076224
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21075664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f6f3",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166000,
+      "launcher": 45610416,
+      "tag": 13,
+      "ordinals": [
+        13
+      ],
+      "source_offset": 480,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.14",
+        "pc32_offset": 356,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36310944
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36309856
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f711",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166040,
+      "launcher": 45610416,
+      "tag": 14,
+      "ordinals": [
+        15,
+        16,
+        45
+      ],
+      "source_offset": 520,
+      "source_body_sha256": "fd851e5215c5675e74cc7ff7675146257349e7d5ae2081feba1a1fb5a9a537bf",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.15",
+        "pc32_offset": 409,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "fd851e5215c5675e74cc7ff7675146257349e7d5ae2081feba1a1fb5a9a537bf",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64350544
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64350240
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f746",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166080,
+      "launcher": 45610416,
+      "tag": 15,
+      "ordinals": [
+        17
+      ],
+      "source_offset": 560,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.16",
+        "pc32_offset": 462,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21076400
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21075664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f77b",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166120,
+      "launcher": 45610416,
+      "tag": 16,
+      "ordinals": [
+        18
+      ],
+      "source_offset": 600,
+      "source_body_sha256": "4215e076ec71a1e4ca99d9dc33b26dceeb5ca6a229ce35f633ba55fc650721d4",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.17",
+        "pc32_offset": 492,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "4215e076ec71a1e4ca99d9dc33b26dceeb5ca6a229ce35f633ba55fc650721d4",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46700672
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 48543648
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 48543552
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f799",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166160,
+      "launcher": 45610416,
+      "tag": 17,
+      "ordinals": [
+        19
+      ],
+      "source_offset": 640,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.18",
+        "pc32_offset": 522,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46835904
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 47524240
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 47512512
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f7b7",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166200,
+      "launcher": 45610416,
+      "tag": 18,
+      "ordinals": [
+        21
+      ],
+      "source_offset": 680,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.19",
+        "pc32_offset": 575,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46689776
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 47516560
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 47512512
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f7ec",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166240,
+      "launcher": 45610416,
+      "tag": 19,
+      "ordinals": [
+        22
+      ],
+      "source_offset": 720,
+      "source_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.20",
+        "pc32_offset": 605,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46777328
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 59866624
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 59866544
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f80a",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166280,
+      "launcher": 45610416,
+      "tag": 20,
+      "ordinals": [
+        23,
+        38,
+        46,
+        50
+      ],
+      "source_offset": 760,
+      "source_body_sha256": "db2c09568b19588349a90c5733cd148eba3ea9adf6d30ad37a563be54f54f887",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.21",
+        "pc32_offset": 635,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "db2c09568b19588349a90c5733cd148eba3ea9adf6d30ad37a563be54f54f887",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21077312
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21074928
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f828",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166320,
+      "launcher": 45610416,
+      "tag": 21,
+      "ordinals": [
+        24,
+        55
+      ],
+      "source_offset": 800,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.22",
+        "pc32_offset": 665,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21076400
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21075664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f846",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166360,
+      "launcher": 45610416,
+      "tag": 22,
+      "ordinals": [
+        26
+      ],
+      "source_offset": 840,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.23",
+        "pc32_offset": 718,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36311520
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36309856
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f87b",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166400,
+      "launcher": 45610416,
+      "tag": 23,
+      "ordinals": [
+        27
+      ],
+      "source_offset": 880,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.24",
+        "pc32_offset": 748,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 56373664
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 56373584
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f899",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166440,
+      "launcher": 45610416,
+      "tag": 24,
+      "ordinals": [
+        28,
+        29,
+        30
+      ],
+      "source_offset": 920,
+      "source_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.25",
+        "pc32_offset": 778,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36312896
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36310496
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f8b7",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166480,
+      "launcher": 45610416,
+      "tag": 25,
+      "ordinals": [
+        31
+      ],
+      "source_offset": 960,
+      "source_body_sha256": "7a890f0ca5ac0293f1b082833f387e20f27eb386f4c1cf2ee8309a0cd9b01a63",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.26",
+        "pc32_offset": 854,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "7a890f0ca5ac0293f1b082833f387e20f27eb386f4c1cf2ee8309a0cd9b01a63",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46766656
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 44149840
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 44149680
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f903",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166520,
+      "launcher": 45610416,
+      "tag": 26,
+      "ordinals": [
+        32
+      ],
+      "source_offset": 1000,
+      "source_body_sha256": "3ecc170279351dfda6cf1edef939f266ac303086f3935d6e048470fc815f4de9",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.27",
+        "pc32_offset": 884,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "3ecc170279351dfda6cf1edef939f266ac303086f3935d6e048470fc815f4de9",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46728368
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 40273104
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 40273008
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f921",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166560,
+      "launcher": 45610416,
+      "tag": 27,
+      "ordinals": [
+        34
+      ],
+      "source_offset": 1040,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.28",
+        "pc32_offset": 937,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46680448
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 47535776
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 47512512
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f956",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166600,
+      "launcher": 45610416,
+      "tag": 28,
+      "ordinals": [
+        35
+      ],
+      "source_offset": 1080,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.29",
+        "pc32_offset": 967,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46782000
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64136688
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64136608
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f974",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166640,
+      "launcher": 45610416,
+      "tag": 29,
+      "ordinals": [
+        36
+      ],
+      "source_offset": 1120,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.30",
+        "pc32_offset": 997,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46788800
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 70296368
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 70296272
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f992",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166680,
+      "launcher": 45610416,
+      "tag": 30,
+      "ordinals": [
+        37
+      ],
+      "source_offset": 1160,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.31",
+        "pc32_offset": 1027,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36314304
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36309856
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f9b0",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166720,
+      "launcher": 45610416,
+      "tag": 31,
+      "ordinals": [
+        39
+      ],
+      "source_offset": 1200,
+      "source_body_sha256": "ed43a7dddeffc3832bbee657bb47589fa9491d25175875f74ff9f8f663a2b5ed",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.32",
+        "pc32_offset": 1080,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ed43a7dddeffc3832bbee657bb47589fa9491d25175875f74ff9f8f663a2b5ed",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46801808
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 56377792
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 56377696
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7f9e5",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166760,
+      "launcher": 45610416,
+      "tag": 32,
+      "ordinals": [
+        40
+      ],
+      "source_offset": 1240,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.33",
+        "pc32_offset": 1110,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46788848
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 74639984
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 74639904
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fa03",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166800,
+      "launcher": 45610416,
+      "tag": 33,
+      "ordinals": [
+        41
+      ],
+      "source_offset": 1280,
+      "source_body_sha256": "e314429c2dad27603824b721de5dc05a59984bb8879b393fb0180e1e0e1c6e70",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.34",
+        "pc32_offset": 1140,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "e314429c2dad27603824b721de5dc05a59984bb8879b393fb0180e1e0e1c6e70",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46775264
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64119840
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64119744
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fa21",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166840,
+      "launcher": 45610416,
+      "tag": 34,
+      "ordinals": [
+        42
+      ],
+      "source_offset": 1320,
+      "source_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.35",
+        "pc32_offset": 1170,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72250720
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72250624
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fa3f",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166880,
+      "launcher": 45610416,
+      "tag": 35,
+      "ordinals": [
+        44
+      ],
+      "source_offset": 1360,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.36",
+        "pc32_offset": 1223,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46680320
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36305456
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36302016
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fa74",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166920,
+      "launcher": 45610416,
+      "tag": 36,
+      "ordinals": [
+        47
+      ],
+      "source_offset": 1400,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.37",
+        "pc32_offset": 1299,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 71068240
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 71068160
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fac0",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105166960,
+      "launcher": 45610416,
+      "tag": 37,
+      "ordinals": [
+        48
+      ],
+      "source_offset": 1440,
+      "source_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.38",
+        "pc32_offset": 1329,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46807632
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 62409232
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 62409152
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fade",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167000,
+      "launcher": 45610416,
+      "tag": 38,
+      "ordinals": [
+        49
+      ],
+      "source_offset": 1480,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.39",
+        "pc32_offset": 1359,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46837328
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 47533840
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 47512512
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fafc",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167040,
+      "launcher": 45610416,
+      "tag": 39,
+      "ordinals": [
+        51
+      ],
+      "source_offset": 1520,
+      "source_body_sha256": "52d9a175c14b9500b4cf4b5ad265eed74031ceafc8de6259747d78951fee067d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.40",
+        "pc32_offset": 1412,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "52d9a175c14b9500b4cf4b5ad265eed74031ceafc8de6259747d78951fee067d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72298544
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72298448
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fb31",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167080,
+      "launcher": 45610416,
+      "tag": 40,
+      "ordinals": [
+        52
+      ],
+      "source_offset": 1560,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.41",
+        "pc32_offset": 1442,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46712288
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 38296528
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 38294448
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fb4f",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167120,
+      "launcher": 45610416,
+      "tag": 41,
+      "ordinals": [
+        53
+      ],
+      "source_offset": 1600,
+      "source_body_sha256": "569e8b0e5976dec7b9d86f91951b6433bfc484b4925bcb1e2894ae97218acc99",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.42",
+        "pc32_offset": 1472,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "569e8b0e5976dec7b9d86f91951b6433bfc484b4925bcb1e2894ae97218acc99",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46780672
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64132112
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64132016
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fb6d",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167160,
+      "launcher": 45610416,
+      "tag": 42,
+      "ordinals": [
+        54
+      ],
+      "source_offset": 1640,
+      "source_body_sha256": "df8accb6af1c54eadfd9078668e3d0f0142152744c9eedd53f803fa888e554f9",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.43",
+        "pc32_offset": 1502,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "df8accb6af1c54eadfd9078668e3d0f0142152744c9eedd53f803fa888e554f9",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 36313456
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 36310176
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fb8b",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167200,
+      "launcher": 45610416,
+      "tag": 43,
+      "ordinals": [
+        56
+      ],
+      "source_offset": 1680,
+      "source_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.44",
+        "pc32_offset": 1555,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46674368
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 41127648
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 41127552
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fbc0",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167240,
+      "launcher": 45610416,
+      "tag": 44,
+      "ordinals": [
+        57
+      ],
+      "source_offset": 1720,
+      "source_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.45",
+        "pc32_offset": 1585,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46694000
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 41127952
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 41127552
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fbde",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105167280,
+      "launcher": 45610416,
+      "tag": 45,
+      "ordinals": [
+        58
+      ],
+      "source_offset": 1760,
+      "source_body_sha256": "704d13cdec7713f55a493f777881cdf2cfc5205f6d6f91550ebf8d0e8e9b23db",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.46",
+        "pc32_offset": 1615,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "704d13cdec7713f55a493f777881cdf2cfc5205f6d6f91550ebf8d0e8e9b23db",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 46774112
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64118528
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64118384
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x2b7fbfc",
+          "owner": "node115-abci-exchange-launch-2b7f5b0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546080,
+      "launcher": 88351680,
+      "tag": 1,
+      "ordinals": [
+        0
+      ],
+      "source_offset": 1800,
+      "source_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.2",
+        "pc32_offset": 15,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64135168
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64134992
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54423cc",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": "Locus"
+    },
+    {
+      "address": 105546120,
+      "launcher": 88351680,
+      "tag": 2,
+      "ordinals": [
+        1
+      ],
+      "source_offset": 1840,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.3",
+        "pc32_offset": 39,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90408560
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 70284848
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 69172192
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54423e4",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546160,
+      "launcher": 88351680,
+      "tag": 3,
+      "ordinals": [
+        2
+      ],
+      "source_offset": 1880,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.4",
+        "pc32_offset": 63,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90316240
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 93748608
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 93748528
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54423fc",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546200,
+      "launcher": 88351680,
+      "tag": 4,
+      "ordinals": [
+        3
+      ],
+      "source_offset": 1920,
+      "source_body_sha256": "290fdf45418f724db0186ddff417add8e1f74fa360d22073a5873ef30dd012d6",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.5",
+        "pc32_offset": 87,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "290fdf45418f724db0186ddff417add8e1f74fa360d22073a5873ef30dd012d6",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90400960
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64117088
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64116992
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442414",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546240,
+      "launcher": 88351680,
+      "tag": 5,
+      "ordinals": [
+        4,
+        5,
+        14,
+        20,
+        33,
+        43
+      ],
+      "source_offset": 1960,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.6",
+        "pc32_offset": 111,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 74401120
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 74401040
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544242c",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546280,
+      "launcher": 88351680,
+      "tag": 6,
+      "ordinals": [
+        6
+      ],
+      "source_offset": 2000,
+      "source_body_sha256": "d48410436ca5b261fde5b421cc80cb89b527b5419a761e770503cc1bed948e6d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.7",
+        "pc32_offset": 152,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "d48410436ca5b261fde5b421cc80cb89b527b5419a761e770503cc1bed948e6d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90407632
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 58431136
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 58431056
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442455",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546320,
+      "launcher": 88351680,
+      "tag": 7,
+      "ordinals": [
+        7
+      ],
+      "source_offset": 2040,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.8",
+        "pc32_offset": 179,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90441216
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 87232400
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 87228960
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442470",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546360,
+      "launcher": 88351680,
+      "tag": 8,
+      "ordinals": [
+        8
+      ],
+      "source_offset": 2080,
+      "source_body_sha256": "fa10342e79316a854514238fd1ae99196fa6c99b09806f652e7513fd61cab0a3",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.9",
+        "pc32_offset": 209,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "fa10342e79316a854514238fd1ae99196fa6c99b09806f652e7513fd61cab0a3",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90377808
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72249488
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72249328
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544248e",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546400,
+      "launcher": 88351680,
+      "tag": 9,
+      "ordinals": [
+        9
+      ],
+      "source_offset": 2120,
+      "source_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.10",
+        "pc32_offset": 239,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ab2f1ba2ffdada5df6a4241dd98f1f83bf8eae12383fffae71f01c6e2a480993",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90379520
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 57753392
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 57753296
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54424ac",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546440,
+      "launcher": 88351680,
+      "tag": 10,
+      "ordinals": [
+        10
+      ],
+      "source_offset": 2160,
+      "source_body_sha256": "ce6adcb919ab4070202d6989ea6f94d62374c6b3d5a114cd8cfa12fac6900971",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.11",
+        "pc32_offset": 269,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ce6adcb919ab4070202d6989ea6f94d62374c6b3d5a114cd8cfa12fac6900971",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90405616
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64121904
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64121664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54424ca",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546480,
+      "launcher": 88351680,
+      "tag": 11,
+      "ordinals": [
+        11
+      ],
+      "source_offset": 2200,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.12",
+        "pc32_offset": 299,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 22759760
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 22759664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54424e8",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546520,
+      "launcher": 88351680,
+      "tag": 12,
+      "ordinals": [
+        12,
+        25
+      ],
+      "source_offset": 2240,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.13",
+        "pc32_offset": 329,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21076224
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21075664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442506",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546560,
+      "launcher": 88351680,
+      "tag": 13,
+      "ordinals": [
+        13
+      ],
+      "source_offset": 2280,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.14",
+        "pc32_offset": 359,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 80997344
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 80995648
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442524",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        },
+        {
+          "instruction": "0x5670086",
+          "owner": "node115-dcopy-566ff20"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546600,
+      "launcher": 88351680,
+      "tag": 14,
+      "ordinals": [
+        15,
+        16,
+        45
+      ],
+      "source_offset": 2320,
+      "source_body_sha256": "fd851e5215c5675e74cc7ff7675146257349e7d5ae2081feba1a1fb5a9a537bf",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.15",
+        "pc32_offset": 412,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "fd851e5215c5675e74cc7ff7675146257349e7d5ae2081feba1a1fb5a9a537bf",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64350544
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64350240
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442559",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546640,
+      "launcher": 88351680,
+      "tag": 15,
+      "ordinals": [
+        17
+      ],
+      "source_offset": 2360,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.16",
+        "pc32_offset": 465,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21076400
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21075664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544258e",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": "u64 leaf copy"
+    },
+    {
+      "address": 105546680,
+      "launcher": 88351680,
+      "tag": 16,
+      "ordinals": [
+        18
+      ],
+      "source_offset": 2400,
+      "source_body_sha256": "4215e076ec71a1e4ca99d9dc33b26dceeb5ca6a229ce35f633ba55fc650721d4",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.17",
+        "pc32_offset": 495,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "4215e076ec71a1e4ca99d9dc33b26dceeb5ca6a229ce35f633ba55fc650721d4",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90331440
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 95097440
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 95097344
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54425ac",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546720,
+      "launcher": 88351680,
+      "tag": 17,
+      "ordinals": [
+        19
+      ],
+      "source_offset": 2440,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.18",
+        "pc32_offset": 525,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90452832
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 81389328
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 81386240
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54425ca",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546760,
+      "launcher": 88351680,
+      "tag": 18,
+      "ordinals": [
+        21
+      ],
+      "source_offset": 2480,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.19",
+        "pc32_offset": 578,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90323712
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 81387392
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 81386240
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54425ff",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546800,
+      "launcher": 88351680,
+      "tag": 19,
+      "ordinals": [
+        22
+      ],
+      "source_offset": 2520,
+      "source_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.20",
+        "pc32_offset": 608,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90407296
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 59866624
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 59866544
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544261d",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546840,
+      "launcher": 88351680,
+      "tag": 20,
+      "ordinals": [
+        23,
+        38,
+        46,
+        50
+      ],
+      "source_offset": 2560,
+      "source_body_sha256": "db2c09568b19588349a90c5733cd148eba3ea9adf6d30ad37a563be54f54f887",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.21",
+        "pc32_offset": 638,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "db2c09568b19588349a90c5733cd148eba3ea9adf6d30ad37a563be54f54f887",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21077312
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21074928
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544263b",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        },
+        {
+          "instruction": "0x566ff8f",
+          "owner": "node115-dcopy-566ff20"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546880,
+      "launcher": 88351680,
+      "tag": 21,
+      "ordinals": [
+        24,
+        55
+      ],
+      "source_offset": 2600,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.22",
+        "pc32_offset": 668,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 21076400
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 21075664
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442659",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": "u64 leaf copy"
+    },
+    {
+      "address": 105546920,
+      "launcher": 88351680,
+      "tag": 22,
+      "ordinals": [
+        26
+      ],
+      "source_offset": 2640,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.23",
+        "pc32_offset": 721,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 80999328
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 80995648
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544268e",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105546960,
+      "launcher": 88351680,
+      "tag": 23,
+      "ordinals": [
+        27
+      ],
+      "source_offset": 2680,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.24",
+        "pc32_offset": 751,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 56373664
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 56373584
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54426ac",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547000,
+      "launcher": 88351680,
+      "tag": 24,
+      "ordinals": [
+        28,
+        29,
+        30
+      ],
+      "source_offset": 2720,
+      "source_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.25",
+        "pc32_offset": 781,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 80996784
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 80995968
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54426ca",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547040,
+      "launcher": 88351680,
+      "tag": 25,
+      "ordinals": [
+        31
+      ],
+      "source_offset": 2760,
+      "source_body_sha256": "7a890f0ca5ac0293f1b082833f387e20f27eb386f4c1cf2ee8309a0cd9b01a63",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.26",
+        "pc32_offset": 857,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "7a890f0ca5ac0293f1b082833f387e20f27eb386f4c1cf2ee8309a0cd9b01a63",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90397616
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 90636064
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 90635904
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442716",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547080,
+      "launcher": 88351680,
+      "tag": 26,
+      "ordinals": [
+        32
+      ],
+      "source_offset": 2800,
+      "source_body_sha256": "3ecc170279351dfda6cf1edef939f266ac303086f3935d6e048470fc815f4de9",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.27",
+        "pc32_offset": 887,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "3ecc170279351dfda6cf1edef939f266ac303086f3935d6e048470fc815f4de9",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90355216
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 92015728
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 92015632
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442734",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547120,
+      "launcher": 88351680,
+      "tag": 27,
+      "ordinals": [
+        34
+      ],
+      "source_offset": 2840,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.28",
+        "pc32_offset": 940,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90317760
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 81395104
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 81386240
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442769",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547160,
+      "launcher": 88351680,
+      "tag": 28,
+      "ordinals": [
+        35
+      ],
+      "source_offset": 2880,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.29",
+        "pc32_offset": 970,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90410528
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64136688
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64136608
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442787",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547200,
+      "launcher": 88351680,
+      "tag": 29,
+      "ordinals": [
+        36
+      ],
+      "source_offset": 2920,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.30",
+        "pc32_offset": 1000,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90416640
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 70296368
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 70296272
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54427a5",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547240,
+      "launcher": 88351680,
+      "tag": 30,
+      "ordinals": [
+        37
+      ],
+      "source_offset": 2960,
+      "source_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.31",
+        "pc32_offset": 1030,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "673cfdeee01a7ec402e503da101afedec1e4db3e145ea07087d146b64802ed3d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 80999872
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 80995648
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54427c3",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547280,
+      "launcher": 88351680,
+      "tag": 31,
+      "ordinals": [
+        39
+      ],
+      "source_offset": 3000,
+      "source_body_sha256": "ed43a7dddeffc3832bbee657bb47589fa9491d25175875f74ff9f8f663a2b5ed",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.32",
+        "pc32_offset": 1083,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "ed43a7dddeffc3832bbee657bb47589fa9491d25175875f74ff9f8f663a2b5ed",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90426864
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 56377792
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 56377696
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54427f8",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547320,
+      "launcher": 88351680,
+      "tag": 32,
+      "ordinals": [
+        40
+      ],
+      "source_offset": 3040,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.33",
+        "pc32_offset": 1113,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90416688
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 74639984
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 74639904
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442816",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547360,
+      "launcher": 88351680,
+      "tag": 33,
+      "ordinals": [
+        41
+      ],
+      "source_offset": 3080,
+      "source_body_sha256": "e314429c2dad27603824b721de5dc05a59984bb8879b393fb0180e1e0e1c6e70",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.34",
+        "pc32_offset": 1143,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "e314429c2dad27603824b721de5dc05a59984bb8879b393fb0180e1e0e1c6e70",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90404592
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64119840
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64119744
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442834",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547400,
+      "launcher": 88351680,
+      "tag": 34,
+      "ordinals": [
+        42
+      ],
+      "source_offset": 3120,
+      "source_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.35",
+        "pc32_offset": 1173,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "53ecc1b118444f3236c2180f8038c1caf22549c47e8603cb339cf301194a1e02",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72250720
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72250624
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442852",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547440,
+      "launcher": 88351680,
+      "tag": 35,
+      "ordinals": [
+        44
+      ],
+      "source_offset": 3160,
+      "source_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.36",
+        "pc32_offset": 1226,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "611cc1a4e4e578158af0f98d1e5bc5a4d2e68bfabbed11d7829448439f4dcf7d",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90317536
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 87231264
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 87228960
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442887",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547480,
+      "launcher": 88351680,
+      "tag": 36,
+      "ordinals": [
+        47
+      ],
+      "source_offset": 3200,
+      "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.37",
+        "pc32_offset": 1302,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 71068240
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 71068160
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54428d3",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547520,
+      "launcher": 88351680,
+      "tag": 37,
+      "ordinals": [
+        48
+      ],
+      "source_offset": 3240,
+      "source_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.38",
+        "pc32_offset": 1332,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "7ffa48cc0138b7c92948aa6fce3e947c2a67707d98c1f868451e78f63d1e8bbc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90433008
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 62409232
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 62409152
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54428f1",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547560,
+      "launcher": 88351680,
+      "tag": 38,
+      "ordinals": [
+        49
+      ],
+      "source_offset": 3280,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.39",
+        "pc32_offset": 1362,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90454864
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 81407584
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 81386240
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544290f",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        },
+        {
+          "instruction": "0x5670015",
+          "owner": "node115-dcopy-566ff20"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547600,
+      "launcher": 88351680,
+      "tag": 39,
+      "ordinals": [
+        51
+      ],
+      "source_offset": 3320,
+      "source_body_sha256": "52d9a175c14b9500b4cf4b5ad265eed74031ceafc8de6259747d78951fee067d",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.40",
+        "pc32_offset": 1415,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "52d9a175c14b9500b4cf4b5ad265eed74031ceafc8de6259747d78951fee067d",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 72298544
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 72298448
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442944",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547640,
+      "launcher": 88351680,
+      "tag": 40,
+      "ordinals": [
+        52
+      ],
+      "source_offset": 3360,
+      "source_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.41",
+        "pc32_offset": 1445,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "48f0acdfe0536e3b4e94444b27ad3f86580af5a37485ef10c07ff06582289cc8",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90342096
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 91987616
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 91986208
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442962",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547680,
+      "launcher": 88351680,
+      "tag": 41,
+      "ordinals": [
+        53
+      ],
+      "source_offset": 3400,
+      "source_body_sha256": "569e8b0e5976dec7b9d86f91951b6433bfc484b4925bcb1e2894ae97218acc99",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.42",
+        "pc32_offset": 1475,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "569e8b0e5976dec7b9d86f91951b6433bfc484b4925bcb1e2894ae97218acc99",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90409696
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64132112
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64132016
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442980",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547720,
+      "launcher": 88351680,
+      "tag": 42,
+      "ordinals": [
+        54
+      ],
+      "source_offset": 3440,
+      "source_body_sha256": "df8accb6af1c54eadfd9078668e3d0f0142152744c9eedd53f803fa888e554f9",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.43",
+        "pc32_offset": 1505,
+        "slots": [
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "df8accb6af1c54eadfd9078668e3d0f0142152744c9eedd53f803fa888e554f9",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 80998480
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 80995408
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x544299e",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547760,
+      "launcher": 88351680,
+      "tag": 43,
+      "ordinals": [
+        56
+      ],
+      "source_offset": 3480,
+      "source_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.44",
+        "pc32_offset": 1558,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90314480
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 95225488
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 95225392
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54429d3",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547800,
+      "launcher": 88351680,
+      "tag": 44,
+      "ordinals": [
+        57
+      ],
+      "source_offset": 3520,
+      "source_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.45",
+        "pc32_offset": 1588,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "5fda8402c76f38a763a6ab19eae53092249078f2abe52535b1a10d61b6a64cfe",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90328848
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 95225792
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 95225392
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x54429f1",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    },
+    {
+      "address": 105547840,
+      "launcher": 88351680,
+      "tag": 45,
+      "ordinals": [
+        58
+      ],
+      "source_offset": 3560,
+      "source_body_sha256": "704d13cdec7713f55a493f777881cdf2cfc5205f6d6f91550ebf8d0e8e9b23db",
+      "model": {
+        "section": ".data.rel.ro..Lanon.f71c5058bd72fda56cf29ffa55ebfbc8.46",
+        "pc32_offset": 1618,
+        "slots": [
+          {
+            "offset": 0,
+            "kind": 1,
+            "addend": 0,
+            "role": "drop"
+          },
+          {
+            "offset": 24,
+            "kind": 1,
+            "addend": 0,
+            "role": "visit"
+          },
+          {
+            "offset": 32,
+            "kind": 1,
+            "addend": 0,
+            "role": "create"
+          }
+        ]
+      },
+      "target_body_sha256": "704d13cdec7713f55a493f777881cdf2cfc5205f6d6f91550ebf8d0e8e9b23db",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 90403184
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 64118528
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 64118384
+        }
+      ],
+      "sites": [
+        {
+          "instruction": "0x5442a0f",
+          "owner": "node115-abci-exchange-launch-54423c0"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 40,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "excluded": null
+    }
+  ]
+}

@@ -83,3 +83,58 @@ impl MarginBook<'_> {
         self.with_spot(address, spot, &positions, reserves)
     }
 }
+
+use std::collections::BTreeMap;
+
+/// Materialize only the candidate for unsigned key zero. On a valid sorted
+/// ring this is always the logical front. Unused capacity can be uninitialized.
+fn zero_candidate<'a, const N: usize>(
+    header: &[u8],
+    memory: &'a BTreeMap<u64, &'a [u8]>,
+    scratch: &'a mut VecDeque<[u8; N]>,
+) -> Result<AccountRows<'a, N>, SnapshotError> {
+    let word = |at: usize| u64::from_le_bytes(header[at..at + 8].try_into().unwrap());
+    let (capacity, id, head) = (word(0), word(8), word(16));
+    if capacity == 1 << 63 {
+        return Ok(AccountRows::Tree {
+            root: id,
+            height: head,
+            nodes: memory,
+        });
+    }
+    let len = word(24);
+    if len != 0 {
+        if head >= capacity || len > capacity {
+            return Err(SnapshotError::WrongStorage);
+        }
+        let size = (capacity as usize)
+            .checked_mul(N)
+            .ok_or(SnapshotError::WrongStorage)?;
+        let data = memory
+            .get(&id)
+            .filter(|data| id != 0 && data.len() >= size)
+            .ok_or(SnapshotError::InvalidNode(id))?;
+        let start = head as usize * N;
+        scratch.push_back(data[start..start + N].try_into().unwrap());
+    }
+    Ok(AccountRows::Deque(scratch))
+}
+
+impl MarginBook<'_> {
+    /// Resolve the nested collection from the selected 56-byte user value.
+    /// IDs name complete offline allocations, never host pointers. Deque keys
+    /// must be unique and sorted in logical order. Tree IDs share this map.
+    pub fn vault_amount_from_positions(
+        &self,
+        address: &[u8; 20],
+        spot: &[SpotEntry<'_>],
+        users: &AccountRows<'_, 80>,
+        reserves: &AccountRows<'_, 184>,
+        memory: &BTreeMap<u64, &[u8]>,
+    ) -> Result<i64, SnapshotError> {
+        let mut front = VecDeque::new();
+        self.vault_amount_from_books(address, spot, users, reserves, |user| {
+            zero_candidate(user, memory, &mut front)
+        })
+    }
+}
