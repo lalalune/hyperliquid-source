@@ -267,6 +267,25 @@ def main():
     check("deleted tag unread on teardown",
           teardown(untagged) == [("node", "A", 0x60)])
 
+    # Child chains far past the recursion limit tear down and
+    # copy iteratively instead of raising RecursionError.
+    deep = None
+    for index in reversed(range(5000)):
+        deep = Node(str(index), child=deep)
+    freed = teardown(deep)
+    check("deep child chain teardown deepest-first",
+          len(freed) == 5000 and freed[0] == ("node", "4999", 0x60)
+          and freed[-1] == ("node", "0", 0x60))
+    deep_copy, deep_order = copy_tree(deep, None)
+    depth = 0
+    cursor = deep_copy
+    while cursor is not None:
+        depth += 1
+        cursor = cursor.child
+    check("deep child chain copy complete",
+          depth == 5000 and len(deep_order) == 5000
+          and deep_order[0] == "0'" and deep_order[-1] == "4999'")
+
     print("%d checks pass" % len(CHECKS))
 
 

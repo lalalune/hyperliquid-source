@@ -73,15 +73,23 @@ def _registry(rev, path, value, windows_required=False, allow_shards=False):
     seen = set()
     for shard in shards:
         parts = PurePosixPath(shard).parts
-        if (not shard or shard in (REG, DATA_REG) or ".." in parts
+        # Identity is the normalized path, not the spelling:
+        # "./research/byte-windows.json" names the index itself
+        # and "research/./shard.json" duplicates
+        # "research/shard.json", but the raw-spelling comparisons
+        # let both through -- the aliased index was then read as
+        # a shard and the duplicated shard's windows collided as
+        # a misleading duplicate-id failure.
+        normalized = PurePosixPath(shard).as_posix()
+        if (not shard or normalized in (REG, DATA_REG) or ".." in parts
                 or PurePosixPath(shard).is_absolute()
                 or PureWindowsPath(shard).drive or PureWindowsPath(shard).anchor
                 or "\\" in shard
                 or any(ord(c) < 32 or ord(c) == 127 for c in shard)):
             _fail(rev, path, f"shard path escapes the repository: {shard!r}")
-        if shard.casefold() in seen:
+        if normalized.casefold() in seen:
             _fail(rev, path, f"duplicate shard: {shard}")
-        seen.add(shard.casefold())
+        seen.add(normalized.casefold())
     return value
 
 
@@ -124,11 +132,20 @@ def windows(rev):
         _registry(rev, DATA_REG, companion, allow_shards=True)
         add(out, companion.get("windows", []), DATA_REG)
         add(out, companion.get("data_windows", []), DATA_REG, data=True)
+    # One shard listed by both indexes (or under two spellings)
+    # is one shard: reading it twice made its windows collide
+    # with themselves as a duplicate-id failure, although the
+    # union of both indexes is exactly its rows once.
+    seen_shards = set()
     for index in (top, companion):
         if index is None:
             continue
         for shard in index.get("shards", []):
-            data = load(rev, shard)
+            normalized = PurePosixPath(shard).as_posix()
+            if normalized.casefold() in seen_shards:
+                continue
+            seen_shards.add(normalized.casefold())
+            data = load(rev, normalized)
             if data is None:
                 sys.exit("listed shard missing at " + rev + ": " + shard)
             _registry(rev, shard, data, windows_required=True)
