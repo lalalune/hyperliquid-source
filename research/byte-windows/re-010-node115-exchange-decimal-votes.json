@@ -3,57 +3,68 @@
   "windows": [
     {
       "id": "node115-node115-exchange-decimal-votes-42151f0",
+      "label": "l1::fixed::fraction [probe names] (0x42151f0)",
       "component": "exchange",
       "target": "node115",
       "start": 69292528,
       "end": 69292883,
-      "label": "l1::fixed::fraction [probe names] (0x42151f0)",
       "target_body_sha256": "3f1a7ac095e11c2f5da65fd64cad1f3886557af0d031fe5695e38054e928e3b4",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-decimal-votes/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 544,
+        "offset": 1508400,
         "length": 355,
-        "body_sha256": "f4c4347e8a47e2890a0d6006d96ea6384a7b64396951cc308c8e45ec21bd37cb"
+        "body_sha256": "3f1a7ac095e11c2f5da65fd64cad1f3886557af0d031fe5695e38054e928e3b4"
       },
       "source_kind": "Independent Rust 1.95.0 probe",
       "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-      "evidence": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
-        "pointer": [
-          "models",
-          1,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-node115-exchange-decimal-votes-42151f0",
+        "component": "exchange",
+        "target": "node115",
+        "start": 69292528,
+        "end": 69292883,
+        "label": "l1::fixed::fraction [probe names] (0x42151f0)",
+        "target_body_sha256": "3f1a7ac095e11c2f5da65fd64cad1f3886557af0d031fe5695e38054e928e3b4",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-decimal-votes/bodies.bin",
+          "encoding": "binary",
+          "offset": 544,
+          "length": 355,
+          "body_sha256": "f4c4347e8a47e2890a0d6006d96ea6384a7b64396951cc308c8e45ec21bd37cb"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
       }
     },
     {
       "id": "node115-node115-exchange-decimal-votes-4215700",
+      "label": "l1::fixed::ltv [probe names] (0x4215700)",
       "component": "exchange",
       "target": "node115",
       "start": 69293824,
       "end": 69294069,
-      "label": "l1::fixed::ltv [probe names] (0x4215700)",
       "target_body_sha256": "1d491cedb0859e783d59850f69d900c4b919acb018e0d802bcb1f258af3af383",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 572761,
+        "offset": 1508755,
         "length": 245,
-        "body_sha256": "7dc405f188f6f2fc318c1a57ad51f488a15d7ecffdfd353a3c49cb770b2843fe"
+        "body_sha256": "1d491cedb0859e783d59850f69d900c4b919acb018e0d802bcb1f258af3af383"
       },
       "source_kind": "Independent Rust 1.95.0 probe",
       "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          138,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-node115-exchange-decimal-votes-4215700",
         "component": "exchange",
@@ -63,51 +74,70 @@
         "label": "l1::fixed::ltv [probe names] (0x4215700)",
         "target_body_sha256": "1d491cedb0859e783d59850f69d900c4b919acb018e0d802bcb1f258af3af383",
         "source": {
-          "path": "research/work-items/RE-010-node115-exchange-decimal-votes/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 899,
+          "offset": 572761,
           "length": 245,
-          "body_sha256": "a2faf47aaaff96015bac0ba8f205dac26222ccc3d5aca5420ce22eb3c537b872"
+          "body_sha256": "7dc405f188f6f2fc318c1a57ad51f488a15d7ecffdfd353a3c49cb770b2843fe"
         },
         "source_kind": "Independent Rust 1.95.0 probe",
         "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-        "evidence": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
-            "models",
-            2,
-            "fields"
+            "records",
+            138,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-node115-exchange-decimal-votes-4215700",
+          "component": "exchange",
+          "target": "node115",
+          "start": 69293824,
+          "end": 69294069,
+          "label": "l1::fixed::ltv [probe names] (0x4215700)",
+          "target_body_sha256": "1d491cedb0859e783d59850f69d900c4b919acb018e0d802bcb1f258af3af383",
+          "source": {
+            "path": "research/work-items/RE-010-node115-exchange-decimal-votes/bodies.bin",
+            "encoding": "binary",
+            "offset": 899,
+            "length": 245,
+            "body_sha256": "a2faf47aaaff96015bac0ba8f205dac26222ccc3d5aca5420ce22eb3c537b872"
+          },
+          "source_kind": "Independent Rust 1.95.0 probe",
+          "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+          "evidence": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+            "pointer": [
+              "models",
+              2,
+              "fields"
+            ]
+          }
         }
       }
     },
     {
       "id": "node115-node115-exchange-decimal-votes-4493270",
+      "label": "l1::fixed::rate_curve [probe names] (0x4493270)",
       "component": "exchange",
       "target": "node115",
       "start": 71905904,
       "end": 71907603,
-      "label": "l1::fixed::rate_curve [probe names] (0x4493270)",
       "target_body_sha256": "553f71a86f78193061d5d07b8471b6753f11ae52c2b1a68607c82562d0eebb12",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 574540,
+        "offset": 1515222,
         "length": 1699,
-        "body_sha256": "31b34e77c06a6df1545c656368b76e36eeba456aa45ee1b57fac4a768f0e818f"
+        "body_sha256": "553f71a86f78193061d5d07b8471b6753f11ae52c2b1a68607c82562d0eebb12"
       },
       "source_kind": "Independent Rust 1.95.0 probe",
       "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          140,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-node115-exchange-decimal-votes-4493270",
         "component": "exchange",
@@ -117,22 +147,49 @@
         "label": "l1::fixed::rate_curve [probe names] (0x4493270)",
         "target_body_sha256": "553f71a86f78193061d5d07b8471b6753f11ae52c2b1a68607c82562d0eebb12",
         "source": {
-          "path": "research/work-items/RE-010-node115-exchange-decimal-votes/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 1144,
+          "offset": 574540,
           "length": 1699,
-          "body_sha256": "38eb0eee25aa37186cc295c4ea2d97cbf765423da6aa1be77eaa220470330ed7"
+          "body_sha256": "31b34e77c06a6df1545c656368b76e36eeba456aa45ee1b57fac4a768f0e818f"
         },
         "source_kind": "Independent Rust 1.95.0 probe",
         "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-        "evidence": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
-            "models",
-            3,
-            "fields"
+            "records",
+            140,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-node115-exchange-decimal-votes-4493270",
+          "component": "exchange",
+          "target": "node115",
+          "start": 71905904,
+          "end": 71907603,
+          "label": "l1::fixed::rate_curve [probe names] (0x4493270)",
+          "target_body_sha256": "553f71a86f78193061d5d07b8471b6753f11ae52c2b1a68607c82562d0eebb12",
+          "source": {
+            "path": "research/work-items/RE-010-node115-exchange-decimal-votes/bodies.bin",
+            "encoding": "binary",
+            "offset": 1144,
+            "length": 1699,
+            "body_sha256": "38eb0eee25aa37186cc295c4ea2d97cbf765423da6aa1be77eaa220470330ed7"
+          },
+          "source_kind": "Independent Rust 1.95.0 probe",
+          "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+          "evidence": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-exchange-decimal-votes/records.json",
+            "pointer": [
+              "models",
+              3,
+              "fields"
+            ]
+          }
         }
       }
     },

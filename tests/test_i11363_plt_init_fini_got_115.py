@@ -39,9 +39,10 @@ class TestPltInitFiniGot115(unittest.TestCase):
         after = {p: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in tracked}
         self.assertEqual(before, after, "--check mutated checked-in files")
 
-    def test_shard_registered_and_no_self_overlaps(self) -> None:
+    def test_shard_not_listed_and_no_self_overlaps(self) -> None:
         dw = json.loads((ROOT / "research/data-windows.json").read_text())
-        self.assertIn("research/data-windows/elf-plt-init-fini-got.json", dw["shards"])
+        # Every window is one that tools/byte_progress.py refuses (README), so the index must not name the shard.
+        self.assertNotIn("research/data-windows/elf-plt-init-fini-got.json", dw["shards"])
         sh = json.loads(SHARD.read_text())
         wins = sh["data_windows"]
         self.assertEqual(len(wins), 311)

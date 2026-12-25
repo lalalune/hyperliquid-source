@@ -1,0 +1,64 @@
+208: 307 objects, 3560 functions placed, 428 predictions, 5s
+210: 234 objects, 2839 functions placed, 367 predictions, 2s
+211: 278 objects, 2958 functions placed, 406 predictions, 3s
+216: 280 objects, 2947 functions placed, 405 predictions, 3s
+217: 348 objects, 2968 functions placed, 360 predictions, 2s
+220: 283 objects, 2971 functions placed, 405 predictions, 2s
+224: 212 objects, 3577 functions placed, 383 predictions, 3s
+229: 277 objects, 2933 functions placed, 405 predictions, 2s
+231: 311 objects, 6169 functions placed, 440 predictions, 17s
+234: 250 objects, 2812 functions placed, 355 predictions, 2s
+239: 213 objects, 2846 functions placed, 374 predictions, 2s
+243: 218 objects, 2760 functions placed, 352 predictions, 2s
+244: 228 objects, 2775 functions placed, 353 predictions, 2s
+246: 226 objects, 2798 functions placed, 364 predictions, 2s
+247: 230 objects, 2787 functions placed, 353 predictions, 2s
+248: 280 objects, 2976 functions placed, 406 predictions, 2s
+251: 231 objects, 2764 functions placed, 352 predictions, 2s
+252: 222 objects, 2767 functions placed, 352 predictions, 2s
+256: 221 objects, 2761 functions placed, 352 predictions, 2s
+257: 214 objects, 2835 functions placed, 374 predictions, 2s
+259: 223 objects, 2947 functions placed, 360 predictions, 2s
+261: 235 objects, 2783 functions placed, 352 predictions, 2s
+262: 213 objects, 2775 functions placed, 352 predictions, 1s
+263: 216 objects, 3633 functions placed, 380 predictions, 3s
+269: 225 objects, 2804 functions placed, 363 predictions, 1s
+271: 231 objects, 2768 functions placed, 352 predictions, 1s
+273: 225 objects, 2760 functions placed, 352 predictions, 2s
+275: 228 objects, 2768 functions placed, 356 predictions, 1s
+282: 243 objects, 2800 functions placed, 367 predictions, 2s
+283: 283 objects, 2980 functions placed, 405 predictions, 3s
+284: 218 objects, 2755 functions placed, 352 predictions, 2s
+286: 218 objects, 2755 functions placed, 352 predictions, 2s
+287: 231 objects, 2811 functions placed, 353 predictions, 2s
+288: 231 objects, 2768 functions placed, 352 predictions, 2s
+289: 254 objects, 2817 functions placed, 362 predictions, 2s
+294: 239 objects, 2779 functions placed, 353 predictions, 2s
+295: 228 objects, 2764 functions placed, 353 predictions, 2s
+297: 211 objects, 2756 functions placed, 352 predictions, 2s
+298: 280 objects, 2949 functions placed, 405 predictions, 2s
+305: 228 objects, 2768 functions placed, 356 predictions, 1s
+306: 233 objects, 2767 functions placed, 352 predictions, 2s
+307: 220 objects, 2777 functions placed, 356 predictions, 2s
+310: 212 objects, 2760 functions placed, 353 predictions, 2s
+311: 216 objects, 2755 functions placed, 352 predictions, 2s
+5: 51 objects, 15264 functions placed, 449 predictions, 69s
+21: 241 objects, 19014 functions placed, 460 predictions, 102s
+58: 150 objects, 13891 functions placed, 451 predictions, 66s
+213: 65 objects, 14145 functions placed, 445 predictions, 65s
+$ packet.py --self-test
+41 records equal .rela.dyn; 593 predictions checked
+control ok: slot: record of slot 0x63f3cc0: differs from .rela.dyn
+control ok: target: record of slot 0x63f3cb8: target
+control ok: function: record of slot 0x63f3cb8: no function at 0x141e3a1
+control ok: operand: record of slot 0x63f3cb8: the operand does not reach the table
+control ok: rule: record of slot 0x63f3cb8: unknown rule
+rc 0
+
+$ python3 -B packet.py --self-test   # after 4 records that rela-dyn-rust-forward-w6 registered first were dropped
+37 records equal .rela.dyn; 593 predictions checked
+control ok: slot: record of slot 0x63f3cc0: differs from .rela.dyn
+control ok: target: record of slot 0x63f3cb8: target
+control ok: function: record of slot 0x63f3cb8: no function at 0x141e3a1
+control ok: operand: record of slot 0x63f3cb8: the operand does not reach the table
+control ok: rule: record of slot 0x63f3cb8: unknown rule
