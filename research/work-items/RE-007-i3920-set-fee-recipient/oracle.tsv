@@ -1,0 +1,97 @@
+# user	0	0000000000000000000000000000000000000000
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	R	404142434445464748494a4b4c4d4e4f50515253
+# user	R2	404142434445464748494a4b4c4d4e4f50515299
+# user	R3	994142434445464748494a4b4c4d4e4f50515253
+# user	S	606162636465666768696a6b6c6d6e6f70717273
+# user	T	808182838485868788898a8b8c8d8e8f90919293
+# user	U	a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3
+# user	V	c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# deployer of every row	Z
+# vector	rows (name,kind,disabled byte,users,sub-deployers,override before)	caller	DEX name	recipient	spot users	vaults	vault map	account classes	flags +0x7b8 +0x7b9	result	overrides after, HIP-3 rows
+spot-one	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	-	0 0	0xe	R
+spot-many	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	S T R U	-	ring	-	0 0	0xe	R
+spot-other	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	S	-	ring	-	0 0	0xf:0x179	-
+spot-many-others	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	S T R2 R3	-	ring	-	0 0	0xf:0x179	-
+nowhere	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	-	-	ring	-	0 0	0xf:0x179	-
+main-user	"",main,0,R,-,-; abc,hip3,0,-,-,-	Z	abc	R	-	-	ring	-	0 0	0xe	R
+main-users	"",main,0,S+T+R,-,-; abc,hip3,0,-,-,-	Z	abc	R	-	-	ring	-	0 0	0xe	R
+own-user	"",main,0,-,-,-; abc,hip3,0,R,-,-	Z	abc	R	-	-	ring	-	0 0	0xe	R
+last-dex-user	"",main,0,-,-,-; abc,hip3,0,R2,-,-; xyz,hip3,0,S+R3,-,-; pqr,hip3,0,T+R,-,-	Z	abc	R	-	-	ring	-	0 0	0xe	R - -
+dex-near-misses	"",main,0,-,-,-; abc,hip3,0,R2,-,-; xyz,hip3,0,R3+R2+S,-,-	Z	abc	R	-	-	ring	-	0 0	0xf:0x179	- -
+near-misses-then-spot	"",main,0,-,-,-; abc,hip3,0,R2,-,-	Z	abc	R	R	-	ring	-	0 0	0xe	R
+to-deployer	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	Z	Z	-	ring	-	0 0	0xe	Z
+to-deployer-unknown	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	Z	-	-	ring	-	0 0	0xf:0x179	-
+to-self-sub-deployer	"",main,0,-,-,-; abc,hip3,0,-,11:A,-	A	abc	A	A	-	ring	-	0 0	0xe	A
+zero-known	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	0	0	-	ring	-	0 0	0xe	0
+zero-unknown	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	0	-	-	ring	-	0 0	0xf:0x179	-
+zero-class-4	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	0	0	-	ring	0:4	0 0	0xe	0
+zero-class-3	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	0	0	-	ring	0:3	0 0	0xe	0
+zero-vault	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	0	0	0	ring	-	0 0	0xf:0x179	-
+replace	"",main,0,-,-,-; abc,hip3,0,-,-,S	Z	abc	R	R	-	ring	-	0 0	0xe	R
+same-again	"",main,0,-,-,-; abc,hip3,0,-,-,R	Z	abc	R	R	-	ring	-	0 0	0xe	R
+refused-keeps	"",main,0,-,-,-; abc,hip3,0,-,-,S	Z	abc	R	-	-	ring	-	0 0	0xf:0x179	S
+first-row-only	"",main,0,-,-,-; abc,hip3,0,-,-,S; xyz,hip3,0,U,-,-	Z	abc	R	R	-	ring	-	0 0	0xe	R -
+second-row-only	"",main,0,-,-,-; abc,hip3,0,-,-,S; xyz,hip3,0,U,-,-	Z	xyz	R	R	-	ring	-	0 0	0xe	S R
+vault-ring	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	R	ring	-	0 0	0xf:0x179	-
+vault-many-ring	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	S R T U	ring	-	0 0	0xf:0x179	-
+vault-others-ring	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	S R2 T R3	ring	-	0 0	0xe	R
+vault-unknown-ring	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	-	R	ring	-	0 0	0xf:0x179	-
+vault-class-4-ring	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	R	ring	R:4	0 0	0xf:0x179	-
+vault-tree	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	R	tree	-	0 0	0xf:0x179	-
+vault-many-tree	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	S R T U	tree	-	0 0	0xf:0x179	-
+vault-others-tree	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	S R2 T R3	tree	-	0 0	0xe	R
+vault-unknown-tree	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	-	R	tree	-	0 0	0xf:0x179	-
+vault-class-4-tree	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	R	tree	R:4	0 0	0xf:0x179	-
+class-0-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:0	0 0	0xe	R
+class-0-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:0	0 1	0xe	R
+class-0-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:0	1 0	0xe	R
+class-0-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:0	1 1	0xe	R
+class-1-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:1	0 0	0xe	R
+class-1-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:1	0 1	0xe	R
+class-1-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:1	1 0	0xe	R
+class-1-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:1	1 1	0xe	R
+class-2-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:2	0 0	0xf:0x180	-
+class-2-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:2	0 1	0xe	R
+class-2-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:2	1 0	0xf:0x180	-
+class-2-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:2	1 1	0xe	R
+class-3-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:3	0 0	0xf:0x180	-
+class-3-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:3	0 1	0xe	R
+class-3-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:3	1 0	0xf:0x180	-
+class-3-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:3	1 1	0xe	R
+class-4-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:4	0 0	0xf:0x180	-
+class-4-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:4	0 1	0xf:0x180	-
+class-4-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:4	1 0	0xe	R
+class-4-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:4	1 1	0xe	R
+class-5-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:5	0 0	0xf:0x180	-
+class-5-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:5	0 1	0xe	R
+class-5-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:5	1 0	0xf:0x180	-
+class-5-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:5	1 1	0xe	R
+class-6-00	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:6	0 0	0xf:0x180	-
+class-6-01	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:6	0 1	0xe	R
+class-6-10	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:6	1 0	0xf:0x180	-
+class-6-11	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R:6	1 1	0xe	R
+class-of-other	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	R2:4	0 0	0xe	R
+class-many	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	S:0 R:4 T:1	0 0	0xf:0x180	-
+class-many-pass	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	S:4 R:1 T:4	0 0	0xe	R
+class-of-caller	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	R	-	ring	Z:4	0 0	0xe	R
+unknown-class-4	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	abc	R	-	-	ring	R:4	0 0	0xf:0x179	-
+stranger	"",main,0,-,-,-; abc,hip3,0,-,-,-	B	abc	R	R	-	ring	-	0 0	0xf:0xf4	-
+stranger-unknown	"",main,0,-,-,-; abc,hip3,0,-,-,-	B	abc	R	-	-	ring	-	0 0	0xf:0xf4	-
+granted-11	"",main,0,-,-,-; abc,hip3,0,-,11:A,-	A	abc	R	R	-	ring	-	0 0	0xe	R
+granted-11-unknown	"",main,0,-,-,-; abc,hip3,0,-,11:A,-	A	abc	R	-	-	ring	-	0 0	0xf:0x179	-
+granted-others	"",main,0,-,-,-; abc,hip3,0,-,9:A+10:A+12:A+17:A,-	A	abc	R	R	-	ring	-	0 0	0xf:0xf4	-
+granted-other-dex	"",main,0,-,-,-; abc,hip3,0,-,-,-; xyz,hip3,0,-,11:A,-	A	abc	R	R	-	ring	-	0 0	0xf:0xf4	- -
+disabled-1	"",main,0,-,-,-; abc,hip3,1,-,-,-	Z	abc	R	R	-	ring	-	0 0	0xf:0x178	-
+disabled-2	"",main,0,-,-,-; abc,hip3,2,-,-,-	Z	abc	R	R	-	ring	-	0 0	0xf:0x178	-
+disabled-3	"",main,0,-,-,-; abc,hip3,3,-,-,-	Z	abc	R	R	-	ring	-	0 0	0xf:0x178	-
+disabled-stranger	"",main,0,-,-,-; abc,hip3,1,-,-,-	B	abc	R	-	-	ring	-	0 0	0xf:0x178	-
+other-dex-disabled	"",main,0,-,-,-; abc,hip3,0,-,-,-; xyz,hip3,1,-,-,-	Z	abc	R	R	-	ring	-	0 0	0xe	R -
+main-row	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	""	R	R	-	ring	-	0 0	0xf:0xf4	-
+unknown-dex	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	qqq	R	R	-	ring	-	0 0	0xf:0x156	-
+prefix	"",main,0,-,-,-; abc,hip3,0,-,-,-	Z	ab	R	R	-	ring	-	0 0	0xf:0x156	-
+name-100	"",main,0,-,-,-; N*100,hip3,0,-,-,-	Z	N*100	R	R	-	ring	-	0 0	0xe	R
+name-101	"",main,0,-,-,-; N*101,hip3,0,-,-,-	Z	N*101	R	R	-	ring	-	0 0	0xf:0x158	-
+name-101-stranger	"",main,0,-,-,-; abc,hip3,0,-,-,-	B	N*101	R	-	-	ring	-	0 0	0xf:0x158	-

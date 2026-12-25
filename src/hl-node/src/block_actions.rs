@@ -1275,8 +1275,11 @@ impl Planned {
             step @ (Step::PerpDeploy(_) | Step::SpotDeploy(_) | Step::SpotToken(_)) => {
                 let effective_user = state.effective_user(&signer);
                 let deployment = state.deployment.as_mut().ok_or("unknown DEX deployment state")?;
+                let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let block = perp_deploy::Block {
                     effective_user,
+                    main: &dex.clearinghouse,
+                    vaults: state.vaults,
                     staking_links: state.staking_links,
                     chain: state.chain,
                     now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid deployment clock")?,
