@@ -415,15 +415,22 @@ def strict_lines(text):
     _text(text, "objdump text")
     out = []
     last_addr = 0
+    seen_insn = False
     for line in text.split("\n"):
         if not line:
             continue
         if line.endswith(":     file format elf64-x86-64") \
                 or re.match(r"Disassembly of section \S+:\Z", line) \
                 or _LABEL_RE.match(line):
+            if seen_insn:
+                raise ValueError(
+                    "objdump header after instructions: %r" % line)
             continue
         cont = _CONT_RE.match(line)
         if cont:
+            if not seen_insn:
+                raise ValueError(
+                    "continuation has no instruction: %r" % line)
             addr = _va(int(cont.group(1), 16), "continuation address")
             if addr <= last_addr:
                 raise ValueError("objdump addresses are not increasing")
@@ -433,6 +440,7 @@ def strict_lines(text):
         if addr <= last_addr:
             raise ValueError("objdump addresses are not increasing")
         last_addr = addr
+        seen_insn = True
         out.append(line)
     return out
 
