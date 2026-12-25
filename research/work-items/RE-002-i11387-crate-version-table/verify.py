@@ -62,7 +62,7 @@ RANGE_EXPLANATIONS = {
     'alloy-consensus': ('open_code_diff', '2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)'),
     'alloy-eips': ('open_code_diff', '2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet'),
     'alloy-evm': ('open_code_diff', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; differ only in BlockEnvironment trait bound and reserve() helper'),
-    'alloy-primitives': ('open_code_diff', '1.6.0..1.8.1 fit all 3 Locations and alloy-consensus ^1.6.0; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
+    'alloy-primitives': ('open_code_diff', '1.6.0 excluded by alloy-sol-types 1.6.1 (^1.6.1); 1.6.1..1.8.1 fit all 3 Locations; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
     'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
     'alloy-rpc-types-eth': ('open_code_diff', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff'),
     'alloy-sol-types': ('open_code_diff', '1.6.0 vs 1.6.1 add Error::InvalidEventSignatureHash (not present in #115 .rodata)'),
@@ -74,14 +74,14 @@ RANGE_EXPLANATIONS = {
     'bzip2-sys': ('proven_indistinguishable_on_linux_x86_64', '0.1.3..0.1.7 bundle bzip2 1.0.6 and are excluded by #115 bzip2 1.0.8 native match; 0.1.8+1.0.8..0.1.12+1.0.8 bundle identical bzip2 1.0.8 C sources and differ only in build.rs and cfg(not(windows))'),
     'const-hex': ('proven_indistinguishable_on_linux_x86_64', 'RE-002-i11387-const-hex-release-ambiguity proves 1.14.0 and 1.14.1 produce identical Linux x86-64 code/data'),
     'const-oid': ('open_code_diff', '0.9.0..0.9.6 fit all 4 Locations; standalone rustc 1.95.0 probe matches identical 2 functions (715 B) across all 7'),
-    'crossbeam-epoch': ('open_code_diff', '0.9.19 vs 0.9.20 differ only in fmt::Pointer for Shared in src/atomic.rs'),
+    'crossbeam-epoch': ('proven_indistinguishable_on_linux_x86_64', '0.9.19 vs 0.9.20 differ only in fmt::Pointer for Owned/Shared (src/atomic.rs), which compiles byte-identically under rustc 1.95.0 -C opt-level=3 for all Sized T (#115 links only crossbeam-deque 0.8.5, zero DST Pointable impls)'),
     'curve25519-dalek-ng': ('proven_indistinguishable_on_linux_x86_64', '3.0.2..4.1.1 have identical u64_backend Rust code (evidenced in #115); diffs are docs, nightly cfg_attr, avx2/ifma unused backends, and Cargo.toml rand_core/subtle-ng bumps'),
     'ethers-core': ('open_code_diff', '2.0.1-alpha.1..2.0.14 fit the single Location and ethabi 18.0.0'),
     'form_urlencoded': ('proven_indistinguishable_on_linux_x86_64', '1.2.1 vs 1.2.2 differ only in lifetime elision syntax (impl<\'a> -> impl ...<\'_>)'),
     'futures-core': ('open_code_diff', '0.3.31..0.3.34 fit the single Location and futures-channel 0.3.31 ^0.3.31; standalone rustc 1.95.0 probe matches identical functions across all 4'),
     'futures-util': ('open_code_diff', '0.3.27..0.3.31 fit all 12 Locations'),
     'httparse': ('open_code_diff', '1.9.0..1.9.2, 1.9.4, 1.9.5 fit all 10 Locations; standalone rustc 1.95.0 probe matches identical 6 functions (1,993 B) across all 5'),
-    'httpdate': ('open_code_diff', '1.0.2..1.0.4 fit all 5 Locations; standalone rustc 1.95.0 probe matches identical functions across all 3'),
+    'httpdate': ('proven_indistinguishable_on_linux_x86_64', '1.0.2->1.0.3 only removes redundant `as u8` casts on u8 fields; 1.0.3->1.0.4 only modifies parse_rfc850_date, which is unlinked in #115 (0 hits for all 7 RFC 850 weekday prefixes "Monday, ".."Sunday, "; only HttpDate::fmt buffer at 0x61a79d is linked)'),
     'iana-time-zone': ('proven_indistinguishable_on_linux_x86_64', '0.1.57..0.1.65 fit all 4 Locations; sole Linux x86-64 source diff (tz_linux.rs:92 ok_or_else -> ok_or in 0.1.62) compiles to byte-identical 12,616 B .text under rustc 1.95.0 -C opt-level=3 (sha256 0a2b4f67...c6f8f3)'),
     'icu_collections': ('open_code_diff', '1.4.0 vs 1.5.0 fit all 19 Locations; coupled to icu_normalizer 1.4.3 (~1.4.0) vs 1.5.0 (~1.5.0)'),
     'icu_normalizer': ('open_code_diff', '1.4.3 vs 1.5.0 fit all 6 Locations and idna_adapter 1.2.0 ^1.4.3; differ in properties.rs singleton check'),
@@ -92,21 +92,21 @@ RANGE_EXPLANATIONS = {
     'keccak-asm': ('proven_indistinguishable_on_linux_x86_64', '0.1.5..0.1.8 have zero non-comment Rust source diff; RE-002-node115-keccak-version-compare also shows sha3-asm assembly is identical across 0.1.8/0.1.9'),
     'lru': ('open_code_diff', '0.16.1..0.18.2 fit the single Location'),
     'lz4_flex': ('proven_indistinguishable_on_linux_x86_64', '0.11.6 vs 0.11.7 differ only by 1 line in unsafe src/block/decompress.rs, which is not compiled under #115 evidenced safe-decode feature (src/block/decompress_safe.rs)'),
-    'memchr': ('open_code_diff', '2.7.3..2.8.2 fit all 9 Locations and all 7 reproduce the same 6 #115 serde_json-linked memchr FDEs (diffs are in memmem/packedpair/vector.rs, unused in #115)'),
+    'memchr': ('proven_indistinguishable_on_linux_x86_64', '2.7.3..2.8.2 fit all 9 Locations and reproduce the exact same 6 #115 FDEs; memmem/packedpair have 0 hits in #115, arch::all::memchr is cfg(not(target_feature = "sse2")) on x86_64, and vector.rs diff is big-endian NEON only'),
     'mio': ('open_code_diff', 'constrained to 1.2.0..1.2.6 by tokio 1.53.x evidenced net feature (^1.2.0)'),
     'num_cpus': ('proven_indistinguishable_on_linux_x86_64', '1.13.0/1.13.1 excluded by cgroups v2 strings (0x93ee1f cpu.max, 0x94a00b cgroup.controllers) and compiled FDEs 0x5ba9c20/0x5ba9ca0; 1.14.0..1.17.0 differ only in target_os = "aix"'),
-    'openssl': ('open_code_diff', '0.10.70..0.10.73 fit all 9 Locations; 0.10.72 and 0.10.73 differ only in #[cfg(boringssl)] (identical for #115 OpenSSL 3.0.0)'),
+    'openssl': ('proven_indistinguishable_on_linux_x86_64', '0.10.70..0.10.73 fit all 9 Locations; all diffed OpenSSL C symbols (EVP_rc2_cbc, EVP_rc2_40_cbc, PKCS12_create, EVP_MD_fetch, EVP_CIPHER_fetch, EVP_PKEY_get_base_id/EVP_PKEY_base_id) and all 9 pkey::Id::Debug strings are absent from #115; remaining diffs are cfg(awslc)/cfg(boringssl)/docs/tests'),
     'openssl-sys': ('proven_indistinguishable_on_linux_x86_64', '0.9.105..0.9.109 (or subset allowed by openssl) differ only in build/ discovery scripts, zero src/ diff'),
     'parking_lot': ('proven_indistinguishable_on_linux_x86_64', '0.12.2 vs 0.12.3 differ only by #[cfg(feature = "arc_lock")] pub use re-export in src/lib.rs'),
     'parking_lot_core': ('open_code_diff', '0.9.4..0.9.12 fit all 14 Locations'),
-    'primitive-types': ('open_code_diff', '0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ in U256::to_f64_lossy'),
+    'primitive-types': ('proven_indistinguishable_on_linux_x86_64', '0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ only in cfg(feature="json-schema") (0xPrefixedHexString absent) and U256::to_f64_lossy (2^128 f64 absent from .rodata, 1277-lzcnt absent from .text)'),
     'ripemd': ('proven_indistinguishable_on_linux_x86_64', '0.1.2 vs 0.1.3 differ only by #[cfg(feature = "oid")] impl AssociatedOid'),
     'sec1': ('open_code_diff', '0.3.0-pre.4, 0.3.0, 0.7.3 fit the single Location'),
-    'secp256k1': ('open_code_diff', '0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 2 serde visitor closures'),
+    'secp256k1': ('proven_indistinguishable_on_linux_x86_64', '0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 4 cfg(feature="serde") visitor closures whose strings are all absent from #115'),
     'serde': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
     'serde_core': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
     'serde_json': ('open_code_diff', '1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); 1.0.150..1.0.152 differ only in RawValue::from_string_unchecked, arbitrary_precision buf!="-0", and Number::as_f32 is_finite()'),
-    'serde_path_to_error': ('open_code_diff', '0.1.12..0.1.19 fit the single Location'),
+    'serde_path_to_error': ('proven_indistinguishable_on_linux_x86_64', '0.1.12..0.1.15 excluded by #115 Path::fmt (0x5c5f3e0) + Segment::fmt (0x5c5f130) added in 0.1.16; 0.1.16..0.1.19 differ only in #![doc(html_root_url)] and #![allow(clippy::...)]'),
     'sha2': ('open_code_diff', 'constrained to 0.10.0..0.10.9 by k256 ^0.10 (0.11.0-pre.* excluded)'),
     'smallvec': ('proven_indistinguishable_on_linux_x86_64', '1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!("index exceeds length")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated'),
     'socket2': ('open_code_diff', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7'),
@@ -478,6 +478,135 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'SmallVec::insert panic string absent from #115 .rodata; sole 1.13.1 vs 1.13.2 non-test diff is uninstantiated',
     }
 
+    # 13. alloy-sol-types 1.6.0 vs 1.6.1:
+    #     1.6.1 added Error::InvalidEventSignatureHash (shifting Error::Other from tag 0xa -> 0xb and
+    #     removing format! in invalid_event_signature_hash) and added trailing-topic rejection
+    #     (`if iter.next().is_some() { return Err(length_mismatch()); }`) in TopicList::detokenize.
+    #     In #115, both the 3-topic Transfer event decoder (0x3897340) and 2-topic decoder (0x38bf120)
+    #     emit `cmp $N; jb; jne`, store tag 0xb for Error::Other ("topic list length mismatch" at 0x79ebef),
+    #     and store tag 0x7 for Error::InvalidEventSignatureHash ("Transfer(address,address,uint256)" at 0x7a0bc4).
+    for va, expected_hex, label in (
+        (0x389734E, '4883fa030f82a00000000f859a000000', '3-topic exact length check (cmp $3; jb; jne)'),
+        (0x38973F8, 'c6070b', 'Error::Other tag 0xb (1.6.1 shifted from 0xa)'),
+        (0x389753D, 'c60707', 'Error::InvalidEventSignatureHash tag 0x7 (added in 1.6.1)'),
+        (0x38BF17E, '4983fa020f82420100000f853c010000', '2-topic exact length check (cmp $2; jb; jne)'),
+    ):
+        got = node.read(va, len(expected_hex) // 2).hex()
+        need(got == expected_hex, f'alloy-sol-types 1.6.1 witness mismatch at {hex(va)} ({label}): {got}')
+    need(node.read(0x79EBEF, 26) == b'topic list length mismatch', 'alloy-sol-types topic mismatch literal changed')
+    need(node.read(0x7A0BC4, 33) == b'Transfer(address,address,uint256)', 'alloy-sol-types Transfer literal changed')
+    exclusions['alloy-sol-types'] = {
+        '1.6.0': 'binary_witness:0x389734e,0x38973f8,0x389753d,0x38bf17e:alloy_sol_types_1.6.1_exact_topic_check_and_InvalidEventSignatureHash'
+    }
+    witnesses['alloy-sol-types'] = {
+        'transfer_decoder_va': '0x3897340',
+        'two_topic_decoder_va': '0x38bf120',
+        'exact_topic_checks': ['0x389734e (cmp $3; jb; jne)', '0x38bf17e (cmp $2; jb; jne)'],
+        'error_tags': {'InvalidEventSignatureHash': '0x7 at 0x389753d', 'Other': '0xb at 0x38973f8'},
+        'meaning': 'TopicList::detokenize trailing-topic rejection and 12-variant Error enum (InvalidEventSignatureHash tag 0x7, Other tag 0xb) prove alloy-sol-types 1.6.1 and exclude 1.6.0; cascades to exclude alloy-primitives 1.6.0 (^1.6.1)',
+    }
+
+    # 14. futures-core 0.3.31 vs 0.3.32..0.3.34:
+    #     0.3.31 AtomicWaker::take releases WAKING via `self.state.fetch_and(!WAKING, Release)`
+    #     (`lock andq $-3`, f0 48 83 XX fd). 0.3.32..0.3.34 replaced it with `self.state.swap(WAITING, Release)`
+    #     (`xor %ecx,%ecx; xchg %rcx, ...`). #115 emits `lock andq $-3` at 3 inlined AtomicWaker::wake sites.
+    for va, expected_hex, label in (
+        (0x14FBD14, 'f048836328fd', 'AtomicWaker::wake #1 lock andq $-3, 0x28(%rbx)'),
+        (0x2E717A4, 'f048836158fd', 'AtomicWaker::wake #2 lock andq $-3, 0x58(%rcx)'),
+        (0x2E72F34, 'f048836128fd', 'AtomicWaker::wake #3 lock andq $-3, 0x28(%rcx)'),
+    ):
+        got = node.read(va, len(expected_hex) // 2).hex()
+        need(got == expected_hex, f'futures-core 0.3.31 witness mismatch at {hex(va)} ({label}): {got}')
+    exclusions['futures-core'] = {
+        v: 'binary_witness:0x14fbd14,0x2e717a4,0x2e72f34:AtomicWaker_take_fetch_and_not_WAKING'
+        for v in ('0.3.32', '0.3.33', '0.3.34')
+    }
+    witnesses['futures-core'] = {
+        'atomic_waker_release_vas': ['0x14fbd14', '0x2e717a4', '0x2e72f34'],
+        'instruction': 'lock andq $-3, disp(%reg) (fetch_and(!WAKING, Release))',
+        'meaning': 'AtomicWaker::take releases WAKING with fetch_and(!WAKING, Release) (0.3.31) rather than swap(WAITING, Release) (0.3.32..0.3.34), proving futures-core 0.3.31 exact',
+    }
+
+    # 15. serde_path_to_error 0.1.12..0.1.15 vs 0.1.16..0.1.19:
+    #     0.1.16 introduced `impl Display for Segment` (0x5c5f130, 168 B) and refactored Path::fmt (0x5c5f3e0)
+    #     to emit `formatter.write_str(separator)?` followed by `write!(formatter, "{}", segment)?`.
+    #     0.1.16..0.1.19 have zero non-doc/non-lint code diff.
+    seg_fmt_sha = 'b731b036dda3ca8bbc5d55facf492ff43fbbb74e567fd7e186b6e23ed60990ea'
+    need(sha(node.read(0x5C5F130, 168)) == seg_fmt_sha, 'serde_path_to_error Segment::fmt digest mismatch at 0x5c5f130')
+    need(node.read(0x5C5F427, 7).hex() == '4c8d2502fdffff', 'Path::fmt lea Segment::fmt mismatch at 0x5c5f427')
+    need(node.read(0x5C5F4A3, 7).hex() == '488d35927acefa', 'Path::fmt lea "." separator mismatch at 0x5c5f4a3')
+    need(node.read(0x946F3C, 2) == b'.?', 'serde_path_to_error ".?" literals mismatch at 0x946f3c')
+    exclusions['serde_path_to_error'] = {
+        v: 'binary_witness:0x5c5f130,0x5c5f3e0:serde_path_to_error_0.1.16+_Segment_Display_and_Path_fmt'
+        for v in ('0.1.12', '0.1.13', '0.1.14', '0.1.15')
+    }
+    witnesses['serde_path_to_error'] = {
+        'segment_fmt_va': '0x5c5f130..0x5c5f1d8',
+        'segment_fmt_sha256': seg_fmt_sha,
+        'path_fmt_va': '0x5c5f3e0',
+        'separator_literals_va': '0x946f3c',
+        'meaning': 'Path::fmt calls standalone Segment::fmt (0x5c5f130) added in 0.1.16, excluding 0.1.12..0.1.15; 0.1.16..0.1.19 differ only in doc/clippy attributes',
+    }
+
+    # 16. secp256k1 0.31.0 vs 0.31.1: all 4 diffed cfg(feature="serde") visitor strings absent from #115.
+    secp_lits = (
+        b'raw 32 bytes SharedSecret',
+        b'raw 32 bytes SecretKey',
+        b'33 bytes compressed public key',
+        b'raw 64 bytes schnorr signature',
+    )
+    for lit in secp_lits:
+        need(lit not in node.data, f'unexpected secp256k1 serde literal in #115: {lit!r}')
+    witnesses['secp256k1'] = {
+        'absent_literals': [s.decode() for s in secp_lits],
+        'meaning': 'All 4 secp256k1 0.31.0 vs 0.31.1 diffed serde visitor strings are absent from #115; remaining diffs are #[deprecated] notes and unit tests',
+    }
+
+    # 17. openssl 0.10.70..0.10.73: all diffed OpenSSL C symbols and pkey::Id::Debug strings absent from #115.
+    ossl_syms = (
+        b'EVP_rc2_cbc', b'EVP_rc2_40_cbc', b'PKCS12_create',
+        b'EVP_MD_fetch', b'EVP_CIPHER_fetch', b'EVP_PKEY_get_base_id', b'EVP_PKEY_base_id',
+    )
+    ossl_pkey_lits = (b'RSA-PSS', b'ECDSA', b'ED25519', b'DHX', b'HKDF', b'CMAC', b'SM2', b'POLY1305', b'SIPHASH')
+    for sym in ossl_syms:
+        need(sym not in node.data, f'unexpected openssl C symbol in #115: {sym!r}')
+    for lit in ossl_pkey_lits:
+        need(lit not in node.data, f'unexpected openssl pkey::Id::Debug literal in #115: {lit!r}')
+    witnesses['openssl'] = {
+        'absent_symbols': [s.decode() for s in ossl_syms],
+        'absent_pkey_debug_literals': [s.decode() for s in ossl_pkey_lits],
+        'meaning': 'All diffed OpenSSL 3.0 functions across 0.10.70..0.10.73 are unlinked in #115; remaining diffs are cfg(awslc)/cfg(boringssl)/docs/tests',
+    }
+
+    # 18. httpdate 1.0.2..1.0.4: only HttpDate::fmt is linked (0x61a79d); all RFC 850 parse prefixes absent.
+    need(node.read(0x61A79D, 24) == b'00     0000 00:00:00 GMT', 'httpdate fmt buffer mismatch at 0x61a79d')
+    rfc850_lits = (b'Monday, ', b'Tuesday, ', b'Wednesday, ', b'Thursday, ', b'Friday, ', b'Saturday, ', b'Sunday, ')
+    for lit in rfc850_lits:
+        need(lit not in node.data, f'unexpected httpdate parse_rfc850_date literal in #115: {lit!r}')
+    witnesses['httpdate'] = {
+        'fmt_buffer_va': '0x61a79d',
+        'absent_rfc850_prefixes': [s.decode() for s in rfc850_lits],
+        'meaning': 'parse_rfc850_date (sole 1.0.3->1.0.4 diff) is unlinked in #115; 1.0.2->1.0.3 only removes redundant `as u8` casts on u8 fields',
+    }
+
+    # 19. memchr 2.7.3..2.8.2: memmem/packedpair absent from #115; x86_64 sse2 memchr code unchanged.
+    for lit in (b'z_vendor/memchr/src/memmem', b'z_vendor/memchr/src/arch/all/packedpair', b'z_vendor/memchr/src/arch/generic/packedpair'):
+        need(lit not in node.data, f'unexpected memchr memmem/packedpair path in #115: {lit!r}')
+    witnesses['memchr'] = {
+        'absent_paths': ['z_vendor/memchr/src/memmem', 'z_vendor/memchr/src/arch/all/packedpair', 'z_vendor/memchr/src/arch/generic/packedpair'],
+        'meaning': 'memmem/packedpair absent from #115, arch::all::memchr is cfg(not(target_feature = "sse2")) on x86_64, vector.rs diff is big-endian NEON only',
+    }
+
+    # 20. primitive-types 0.12.1 vs 0.12.2: json-schema absent and U256::to_f64_lossy unlinked.
+    need(b'0xPrefixedHexString' not in node.data, 'unexpected primitive-types json-schema literal in #115')
+    need(struct.pack('<Q', 0x47F0000000000000) not in node.raw('.rodata'),
+         'unexpected primitive-types 0.12.1 2^128 f64 constant in #115 .rodata')
+    witnesses['primitive-types'] = {
+        'absent_json_schema_literal': '0xPrefixedHexString',
+        'absent_rodata_f64_2_pow_128': '0x47f0000000000000',
+        'meaning': 'json-schema feature absent and U256::to_f64_lossy unlinked in #115, making 0.12.1 and 0.12.2 indistinguishable',
+    }
+
     return exclusions, witnesses
 
 
@@ -821,6 +950,9 @@ def controls(t):
         ('icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness', lambda d: row(d, 'icu_normalizer').update(versions=['1.4.3', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('icu_collections 1.4.0 kept despite icu_normalizer 1.5.0 coupling', lambda d: row(d, 'icu_collections').update(versions=['1.4.0', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('alloy-consensus 2.2.0 kept despite 2.3.0 fallback_decode witness', lambda d: row(d, 'alloy-consensus').update(versions=['2.2.0', '2.3.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('alloy-sol-types 1.6.0 kept despite 1.6.1 topic/error witness', lambda d: row(d, 'alloy-sol-types').update(versions=['1.6.0', '1.6.1'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('futures-core 0.3.32 kept despite 0.3.31 AtomicWaker fetch_and witness', lambda d: row(d, 'futures-core').update(versions=['0.3.31', '0.3.32'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('serde_path_to_error 0.1.15 kept despite 0.1.16+ Segment::fmt witness', lambda d: row(d, 'serde_path_to_error').update(versions=['0.1.15', '0.1.16', '0.1.17', '0.1.18', '0.1.19'], status='range')),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -856,6 +988,8 @@ def controls(t):
             self._flip_va = flip_va
             self._new_byte = new_byte
             self.data = real.data
+        def raw(self, name):
+            return self._real.raw(name)
         def read(self, va, n):
             b = bytearray(self._real.read(va, n))
             if va <= self._flip_va < va + n:
@@ -870,6 +1004,9 @@ def controls(t):
         ('k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE', 0x64F3CD8, node.read(0x64F3CD8, 1)[0] ^ 0xFF),
         ('icu_normalizer_data 0x62b2ac flipped byte in uts46d_v1[0]', 0x62B2AC, node.read(0x62B2AC, 1)[0] ^ 0xFF),
         ('alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)', 0x22DF45E, node.read(0x22DF45E, 1)[0] ^ 0xFF),
+        ('alloy-sol-types 0x3897358 flipped byte in 3-topic jne check', 0x3897358, node.read(0x3897358, 1)[0] ^ 0xFF),
+        ('futures-core 0x14fbd14 flipped byte in AtomicWaker::wake lock andq $-3', 0x14FBD14, node.read(0x14FBD14, 1)[0] ^ 0xFF),
+        ('serde_path_to_error 0x5c5f130 flipped byte in Segment::fmt', 0x5C5F130, node.read(0x5C5F130, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))
