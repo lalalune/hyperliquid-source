@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Standalone tests: mandatory-prefix order for 0f 6f and 66h branch forms.
 
-f3 66 0f 6f is movdqa (16-byte aligned, #GP on unaligned), 66 f3 0f 6f is
-movdqu (unaligned allowed) and bare 66 0f 6f is movdqa.  Both decoders used
+f3 0f 6f is movdqu (unaligned allowed), also with a 66 before or after the f3;
+bare 66 0f 6f is movdqa (16-byte aligned, #GP on unaligned).  Both decoders used
 to keep only two prefix booleans and run every 0f 6f form as an unaligned
 load, and both silently ran 66h branch forms (66 c3 retw pops 2 bytes, not
 8) with 64-bit semantics.  elf_index/fde_extents are stubbed; no capture is
@@ -55,17 +55,11 @@ def run_load(mod, code, addr):
 
 
 class MovdqaPrefixOrder(unittest.TestCase):
-    def test_f3_66_is_movdqa_aligned_only(self):
+    def test_f3_wins_over_66_in_either_order(self):
         for mod in MODULES:
-            with self.assertRaises(mod.Reject):
-                run_load(mod, b'\xf3\x66\x0f\x6f\x00', SCRATCH + 1)
-            got = run_load(mod, b'\xf3\x66\x0f\x6f\x00', SCRATCH)
-            self.assertEqual(got, int.from_bytes(bytes(range(1, 17)), 'little'))
-
-    def test_66_f3_is_movdqu_unaligned_ok(self):
-        for mod in MODULES:
-            got = run_load(mod, b'\x66\xf3\x0f\x6f\x00', SCRATCH + 1)
-            self.assertEqual(got, int.from_bytes(bytes(range(2, 18)), 'little'))
+            for code in (b'\x66\xf3\x0f\x6f\x00', b'\xf3\x66\x0f\x6f\x00'):
+                got = run_load(mod, code, SCRATCH + 1)
+                self.assertEqual(got, int.from_bytes(bytes(range(2, 18)), 'little'))
 
     def test_bare_66_is_movdqa(self):
         for mod in MODULES:

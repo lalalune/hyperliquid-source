@@ -123,12 +123,7 @@ def decode(image, va):
     raw = image.read(va, 16)
     i = 0
     opsize16 = rep = False
-    last_prefix = None
     while raw[i] in (0x66, 0xf3):
-        # The mandatory prefix closest to the opcode wins: f3 66 0f 6f is
-        # movdqa (aligned) while 66 f3 0f 6f is movdqu (unaligned), so the
-        # order must be kept, not just two booleans.
-        last_prefix = raw[i]
         if raw[i] == 0x66:
             opsize16 = True
         else:
@@ -284,9 +279,9 @@ def decode(image, va):
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6f and (rep or opsize16):
         reg, rm, _ = modrm()
-        # 66h last (or bare 66h) is movdqa: a 16-byte-aligned load, not
-        # movdqu.  f3h last is movdqu and stays unaligned.
-        kw.update(op='movdqa_load' if last_prefix == 0x66 else 'movups_load',
+        # f3h wins over 66h in either order: movdqu, unaligned.  66h alone
+        # is movdqa, a 16-byte-aligned load.
+        kw.update(op='movups_load' if rep else 'movdqa_load',
                   reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
