@@ -414,6 +414,10 @@ def relative_relocations(data):
             for cursor in range(0, len(blob), 24):
                 offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+                    if info >> 32 != 0:
+                        raise ValueError(f'R_X86_64_RELATIVE relocation at {offset:#x} has non-zero symbol index')
+                    if offset in result:
+                        raise ValueError(f'duplicate R_X86_64_RELATIVE relocation at {offset:#x}')
                     result[offset] = addend
     return result
 
