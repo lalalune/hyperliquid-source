@@ -1,0 +1,89 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2354670",
+   "end": "0x2354836",
+   "label": "<alloc::vec::Vec<node115_exchange_filter_collect::wide::Item> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_exchange_filter_collect::wide::Item, core::iter::adapters::filter_map::FilterMap<core::slice::iter::Iter<node115_exchange_filter_collect::wide::Record>, _>>>::from_iter [stand-in type arguments]",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_31node115_exchange_filter_collect4wide4ItemEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtNtB2E_5slice4iter4IterNtB13_6RecordENCNvB13_7produce0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "bytes": 454,
+   "raw_equal": 434,
+   "fields": [
+    {
+     "offset": 97,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 304,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjcdqS27sMEy_31node115_exchange_filter_collect",
+     "place": true,
+     "target": "0x231e050"
+    },
+    {
+     "offset": 412,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 442,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 450,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020377010e38410e30420e28420e20420e18420e10410e08410e60",
+   "lsda": "ffff010c99021ba00300b40292010000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "74075578a17b4e2776bae3c8f46f92b385b98f553e606a642ac2e2b178b3500d",
+   "body_sha256": "12543e3543afcecd6fc0a05ca8f80c3660570e0f13d9c1d1e048f461a760edcb",
+   "dependency": "rust-alloc",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsjcdqS27sMEy_31node115_exchange_filter_collect",
+   "target": "0x231e050",
+   "basis": "different body: 127 bytes built, 142 in the node"
+  },
+  {
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "target": "0x141e264",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_rjem_malloc",
+   "target": "0x6355830",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}
