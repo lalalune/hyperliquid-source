@@ -82,6 +82,32 @@ CAPTURED_EXECUTION_ENV = 'HYPERLIQUID_ALLOW_CAPTURED_NODE_EXECUTION'
 CAPTURED_EXECUTION_VALUE = 'I_AUTHORIZE_CAPTURED_NODE_EXECUTION'
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Searching the line for a pc= range with an unanchored regex also
+    accepts rows whose offset/length/id/cie fields are garbage and
+    non-FDE text carrying a pc= range, so a malformed frame line
+    could be retained/recorded as native evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def captured_execution_available():
     """Whether this process has explicit opt-in on the target host ABI."""
     return (os.environ.get(CAPTURED_EXECUTION_ENV) == CAPTURED_EXECUTION_VALUE
@@ -1115,9 +1141,7 @@ def generate(out_dir=None):
                table.values()}
     frame_lines = []
     for line in frames_raw.splitlines():
-        match = re.search(r'pc=([0-9a-f]{16})\.\.([0-9a-f]{16})', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in extents:
+        if _fde_range(line) in extents:
             frame_lines.append(line)
     require(len(frame_lines) == len(extents),
             'a pinned body is missing from the frame dump')
