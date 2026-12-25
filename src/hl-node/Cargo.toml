@@ -153,6 +153,9 @@ socket2 = "=0.6.5"
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# Global allocator of the hl-node program (RE-002 #3929). Node #115 routes __rust_alloc to the _rjem_ copy of
+# jemalloc 5.3.0 that this version builds with these two features.
+tikv-jemallocator = { version = "=0.6.0", features = ["profiling", "stats"] }
 # Outgoing HTTPS/TLS client via OpenSSL (RE-002 #11387: adds libssl.so.3 and libcrypto.so.3).
 native-tls = "=0.2.12"
 tokio = { version = "=1.53.1", default-features = false, features = ["net", "io-util", "rt"] }
@@ -233,6 +236,10 @@ rand_chacha = { path = "../net-utils/vendor/rand_chacha-0.3.1" }
 rand_core = { path = "../net-utils/vendor/rand_core-0.6.4" }
 tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
 zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
+
+# Global allocator (RE-002 #3929).
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
 
 # Native RocksDB recovery (RE-009), vendored for empty-registry offline builds.
 bindgen = { path = "../node115-db/vendor/bindgen-0.65.1" }
