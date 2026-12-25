@@ -224,7 +224,10 @@ class Machine(cpu.Machine):
             # and 67h truncates the address operand() cannot model.
             if mand != 0x66 or bad_prefix:
                 cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
-            src = self.x128(self.operand(insn))
+            operand = self.operand(insn)
+            if operand[0] != "r" and self.address(operand) % 16:
+                cpu.fail(f"unaligned m128 source at {here:#x}")
+            src = self.x128(operand)
             if dest is None or src is None:
                 self.xmm[reg] = None
             elif two == 0xEB:

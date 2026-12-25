@@ -107,12 +107,15 @@ class PorPandn(unittest.TestCase):
                 self.assertEqual(machine.xmm[1], want)
 
     def test_memory_source_unaligned_faults(self):
+        # Both POR (66 0f eb 08) and PANDN (66 0f df 08) fault on an
+        # unaligned m128 source, in both tools.
         for make in MACHINES:
-            machine = make("660feb08")
-            machine.set_reg(0, MEM + 1)
-            with self.assertRaises(Exception):
-                machine.step()
-            self.assertEqual(machine.xmm[1], DEST)
+            for code in ("660feb08", "660fdf08"):
+                machine = make(code)
+                machine.set_reg(0, MEM + 1)
+                with self.assertRaises(Exception):
+                    machine.step()
+                self.assertEqual(machine.xmm[1], DEST)
 
     def test_rex_extends_xmm_registers(self):
         # 66 45 0f eb ca: por xmm9, xmm10 (REX.R + REX.B)
