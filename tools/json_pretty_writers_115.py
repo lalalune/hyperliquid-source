@@ -199,6 +199,24 @@ class Emu(Machine):
 
     def step(self):
         insn = self.image.fetch(self.pc)
+        if isinstance(insn.key, tuple) and len(insn.key) == 2 and 0xc8 <= insn.key[1] <= 0xcf:
+            # BSWAP r32/r64 (0F C8+rd): the shared decoder lengths it
+            # (PLAIN_TWO) but two_byte has no arm, so every bswap fell
+            # through to "not modelled". Reverse the operand bytes
+            # here; REX.B extends rd, REX.W selects 64-bit, otherwise
+            # the 32-bit form zero-extends. 66h without REX.W is the
+            # undefined-result r16 form: refuse it. Flags untouched.
+            if insn.wide16 and not insn.rex & 8:
+                core.fail(f"bswap r16 at {self.pc:#x} is not modelled")
+            bits = 64 if insn.rex & 8 else 32
+            reg = (insn.key[1] & 7) | ((insn.rex & 1) << 3)
+            value = self.get(reg, bits)
+            swapped = None if value is None else int.from_bytes(
+                value.to_bytes(bits // 8, "little"), "big")
+            self.seen.add(self.pc)
+            self.put(reg, bits, swapped)
+            self.pc += insn.size
+            return
         if insn.key == 0xff and (self.image.data[insn.modrm] >> 3) & 7 == 2:
             # Prefixes the shared decoder does not model for this form:
             # 66h without REX.W is call r/m16 (not the 64-bit call
