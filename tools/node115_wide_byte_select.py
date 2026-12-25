@@ -156,8 +156,7 @@ def validate_walk(body):
 
 
 def file_offset(secs, address, size):
-    matches = [s for s in secs if s['type'] != 8
-               and s['address'] <= address
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= address
                and address + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('ambiguous or missing VA mapping')
