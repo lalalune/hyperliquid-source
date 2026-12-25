@@ -72,17 +72,15 @@ impl ForkCondition {
     pub const fn active_at_block(&self, current_block: u64) -> bool {
         match *self {
             Self::Block(block) => current_block >= block,
+            // `activation_block_number` is the first post-merge block; `fork_block`
+            // is only the EIP-2124 `FORK_NEXT` advertisement block (e.g. Sepolia's
+            // post-merge upgrade weeks after Paris activated), so it must not
+            // delay activation. #115 0x47357f3 compares the block with +0x10
+            // (activation_block_number) for both TTD tags.
             Self::TTD {
                 activation_block_number,
-                fork_block,
                 ..
-            } => {
-                let target = match fork_block {
-                    Some(fb) => fb,
-                    None => activation_block_number,
-                };
-                current_block >= target
-            }
+            } => current_block >= activation_block_number,
             Self::Timestamp(_) | Self::Never => false,
         }
     }
@@ -393,6 +391,21 @@ mod tests {
         forks.insert(Shanghai, Timestamp(1));
         assert!(!forks.is_shanghai_active_at_timestamp(0));
         assert!(forks.is_cancun_active_at_timestamp(0));
+    }
+
+    #[test]
+    fn ttd_active_at_block_uses_activation_not_fork_block() {
+        // Sepolia-style schedule: Paris activates at the first post-merge block,
+        // while `fork_block` is the later EIP-2124 FORK_NEXT block (1735371).
+        let paris = ForkCondition::TTD {
+            activation_block_number: 1_450_409,
+            fork_block: Some(1_735_371),
+            total_difficulty: U256::from_u64(17_000_000_000_000_000),
+        };
+        assert!(!paris.active_at_block(1_450_408));
+        assert!(paris.active_at_block(1_450_409));
+        assert!(paris.active_at_block(1_600_000));
+        assert!(paris.active_at_block(1_735_371));
     }
 
     #[test]

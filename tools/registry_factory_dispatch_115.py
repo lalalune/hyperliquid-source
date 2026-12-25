@@ -13,7 +13,7 @@ dispatch at 0x5ffa962):
     dispatcher(out, opts, name, cipher_slot)
       -> dispatch(out, registry=opts+0x40, name, cipher_slot)   [0x5ff9fe0]
         -> lookup(record, registry, name)                        [0x5ff9c60]
-        -> factory(record, name, &slot, &empty_string)           [record+0x18]
+        -> factory(record, name, &slot, &message)                [record+0x18]
 
 ConfigOptions+0x40 is a std::shared_ptr<ObjectRegistry> (object at +0x40,
 control block at +0x48), built by the default init 0x60bb890 through
@@ -436,11 +436,13 @@ def dispatch(registry, name, out_slot, invokers,
     """0x5ff9fe0: build the named object into `out_slot`.
 
     `invokers` maps an invoker address to a callable
-    ``(record, name, raw_slot) -> (raw_ptr, stored_ptr)`` modelling the
+    ``(record, name, raw_slot, message_slot) -> raw_ptr`` modelling the
     creator lambda: it stores the new raw object pointer at the slot and
-    returns it, or returns (None, None) on failure. `out_slot` is a
-    SharedSlot; `raw_slot` is a one-element list holding the raw pointer
-    the factory stored (None when the factory stored nothing).
+    returns it, or returns None on failure, optionally writing an error
+    message into `message_slot[0]` (the 4th argument, 0x5ffa069).
+    `out_slot` is a SharedSlot; `raw_slot` is a one-element list holding
+    the raw pointer the factory stored (None when the factory stored
+    nothing).
 
     Returns (Status, out_slot).
     """
@@ -450,12 +452,23 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    raw = invokers[_field(record, "invoker")](record, name, raw_slot)
+    message_slot = [""]  # 0x5ffa074: size 0 before the call
+    raw = invokers[_field(record, "invoker")](record, name, raw_slot,
+                                              message_slot)
+    # 0x5ffa0cd..0x5ffa0e2: manager op 3 runs on the null path as well,
+    # which rejoins at 0x5ffa0af (from 0x5ffa3a2 and 0x5ffa3de).
+    record.destroy()
     if raw is None:
-        return (Status(K_INVALID_ARGUMENT,
-                       status_message("Could not load " + type_name, name)),
+        # 0x5ffa2f8/0x5ffa30a: a non-empty factory message is msg1
+        # (0x5ffa3b0..0x5ffa3d9); otherwise msg1 is "Could not load <type>".
+        message = message_slot[0] or "Could not load " + type_name
+        # 0x5ffa173..0x5ffa180: an object left in the slot is destroyed
+        # through its vtable slot 1.
+        leftover, raw_slot[0] = raw_slot[0], None
+        if hasattr(leftover, "destroy"):
+            leftover.destroy()
+        return (Status(K_INVALID_ARGUMENT, status_message(message, name)),
                 out_slot)
-    record.destroy()  # manager op 3 (no-op for these lambdas)
     if raw_slot[0] is None:
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
@@ -468,33 +481,33 @@ def dispatch(registry, name, out_slot, invokers,
     return Status(K_OK), out_slot
 
 
-def rot13_creator(record, name, raw_slot):
+def rot13_creator(record, name, raw_slot, message_slot):
     """The ROT13 creator 0x5ff7120: stores the new cipher, returns it."""
     obj = ("ROT13BlockCipher", 32)
     raw_slot[0] = obj
     return obj
 
 
-def ctr_creator(record, name, raw_slot):
+def ctr_creator(record, name, raw_slot, message_slot):
     """The CTR creator 0x5ff6d60: stores the new provider, returns it."""
     obj = ("CTREncryptionProvider", name)
     raw_slot[0] = obj
     return obj
 
 
-def test_creator(record, name, raw_slot):
+def test_creator(record, name, raw_slot, message_slot):
     """The 1://test creator 0x5ff6a00: stores the new provider, returns it."""
     obj = ("CTREncryptionProvider", name)
     raw_slot[0] = obj
     return obj
 
 
-def null_creator(record, name, raw_slot):
+def null_creator(record, name, raw_slot, message_slot):
     """A creator that fails: returns null without storing anything."""
     return None
 
 
-def unguarded_creator(record, name, raw_slot):
+def unguarded_creator(record, name, raw_slot, message_slot):
     """A creator that returns a raw pointer without storing it in the slot."""
     return ("OrphanCipher", name)
 

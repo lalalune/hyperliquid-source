@@ -1,13 +1,12 @@
 //! The synthetic envelopes carry independently interpreted #115 reader and
-//! writer values. Only the unimplemented fields contain sentinel fixints.
+//! writer values. All original sentinel fixints are replaced before decoding.
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use node115_abci::state::{
     named_checkpoint::{CheckpointField as Field, encode_named_checkpoint},
     named_checkpoint_typed::{
-        Error, Hcm, NamedCheckpoint, OPAQUE_EXCHANGE, OPAQUE_LOCUS, Restriction,
-        decode_named_checkpoint,
+        Error, Hcm, NamedCheckpoint, Restriction, decode_named_checkpoint,
         exchange::Side,
         exchange_misc::{AccountType, OracleSource},
     },
@@ -32,30 +31,238 @@ struct Supplemental {
     field: Field,
     populated: &'static [u8],
     alternate: &'static [u8],
-    assign: fn(&mut NamedCheckpoint<'_>, &NamedCheckpoint<'_>),
+    assign: fn(&mut NamedCheckpoint, &NamedCheckpoint),
 }
 
-const SUPPLEMENTAL: &[Supplemental] = &[];
+const SUPPLEMENTAL: &[Supplemental] = &[
+    Supplemental {
+        field: exchange(1),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-perp-checkpoint/populated-1.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-perp-checkpoint/alternate-1.rmp"
+        ),
+        assign: |a, b| a.perp_dexs = b.perp_dexs.clone(),
+    },
+    Supplemental {
+        field: exchange(2),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-spot-checkpoint/populated-2.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-spot-checkpoint/alternate-2.rmp"
+        ),
+        assign: |a, b| a.spot_books = b.spot_books.clone(),
+    },
+    Supplemental {
+        field: exchange(8),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-bridge-checkpoint/populated-8.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-bridge-checkpoint/alternate-8.rmp"
+        ),
+        assign: |a, b| a.bridge2 = b.bridge2.clone(),
+    },
+    Supplemental {
+        field: exchange(9),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-stake-checkpoint/populated-9.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-stake-checkpoint/alternate-9.rmp"
+        ),
+        assign: |a, b| a.staking = b.staking.clone(),
+    },
+    Supplemental {
+        field: exchange(10),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-stake-checkpoint/populated-10.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-stake-checkpoint/alternate-10.rmp"
+        ),
+        assign: |a, b| a.c_staking = b.c_staking.clone(),
+    },
+    Supplemental {
+        field: exchange(31),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-hyper-checkpoint/populated-31.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-hyper-checkpoint/alternate-31.rmp"
+        ),
+        assign: |a, b| a.hyper_evm = b.hyper_evm.clone(),
+    },
+    Supplemental {
+        field: exchange(32),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-32.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/alternate-32.rmp"
+        ),
+        assign: |a, b| a.vtg = b.vtg.clone(),
+    },
+    Supplemental {
+        field: exchange(39),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-39.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/alternate-39.rmp"
+        ),
+        assign: |a, b| a.validator_l1_vote_tracker = b.validator_l1_vote_tracker.clone(),
+    },
+    Supplemental {
+        field: exchange(56),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-56.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/alternate-56.rmp"
+        ),
+        assign: |a, b| a.lhvt = b.lhvt.clone(),
+    },
+    Supplemental {
+        field: exchange(57),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/populated-57.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-vote-checkpoint/alternate-57.rmp"
+        ),
+        assign: |a, b| a.advt = b.advt.clone(),
+    },
+    Supplemental {
+        field: exchange(41),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-timers-checkpoint/populated-41.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-timers-checkpoint/alternate-41.rmp"
+        ),
+        assign: |a, b| a.action_delayer = b.action_delayer.clone(),
+    },
+    Supplemental {
+        field: exchange(53),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-timers-checkpoint/populated-53.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-timers-checkpoint/alternate-53.rmp"
+        ),
+        assign: |a, b| a.priority_tracker = b.priority_tracker.clone(),
+    },
+    Supplemental {
+        field: locus(1),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/locus-populated-1.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/locus-alternate-1.rmp"
+        ),
+        assign: |a, b| a.locus.cls = b.locus.cls.clone(),
+    },
+    Supplemental {
+        field: locus(2),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-populated-2.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/locus-alternate-2.rmp"
+        ),
+        assign: |a, b| a.locus.scl = b.locus.scl.clone(),
+    },
+    Supplemental {
+        field: locus(3),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/populated-locus-3.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/alternate-locus-3.rmp"
+        ),
+        assign: |a, b| a.locus.ftr = b.locus.ftr.clone(),
+    },
+    Supplemental {
+        field: locus(8),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/populated-locus-8.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/alternate-locus-8.rmp"
+        ),
+        assign: |a, b| a.locus.blp = b.locus.blp.clone(),
+    },
+    Supplemental {
+        field: locus(4),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-accounts-checkpoint/populated-locus-4.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-accounts-checkpoint/alternate-locus-4.rmp"
+        ),
+        assign: |a, b| a.locus.ust = b.locus.ust.clone(),
+    },
+    Supplemental {
+        field: locus(12),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-accounts-checkpoint/populated-locus-12.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-accounts-checkpoint/alternate-locus-12.rmp"
+        ),
+        assign: |a, b| a.locus.vlt = b.locus.vlt.clone(),
+    },
+    Supplemental {
+        field: locus(10),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-controls-checkpoint/populated-locus-10.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-controls-checkpoint/alternate-locus-10.rmp"
+        ),
+        assign: |a, b| a.locus.ctr = b.locus.ctr.clone(),
+    },
+    Supplemental {
+        field: locus(11),
+        populated: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-controls-checkpoint/populated-locus-11.rmp"
+        ),
+        alternate: include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-controls-checkpoint/alternate-locus-11.rmp"
+        ),
+        assign: |a, b| a.locus.uac = b.locus.uac.clone(),
+    },
+];
+const EXTRA_REPLAYS: &[&str] = &[
+    include_str!("../../../research/work-items/RE-009-node115-abci-perp-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-spot-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-bridge-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-stake-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-hyper-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-vote-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-timers-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-clearing-checkpoint/replay.tsv"),
+    include_str!(
+        "../../../research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/replay.tsv"
+    ),
+    include_str!("../../../research/work-items/RE-009-node115-abci-fees-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-accounts-checkpoint/replay.tsv"),
+    include_str!("../../../research/work-items/RE-009-node115-abci-controls-checkpoint/replay.tsv"),
+];
 
 fn fixture(original: &[u8], alternate: bool) -> Vec<u8> {
     let mut result = original.to_vec();
     for (i, row) in SUPPLEMENTAL.iter().enumerate() {
         assert!(!SUPPLEMENTAL[..i].iter().any(|prev| prev.field == row.field));
         let state = read_state_file(&result).unwrap();
-        let (sentinel, tag, opaque) = match row.field {
-            Field::Exchange { slot, .. } => (
-                state.exchange.fields[slot],
-                slot as u8 + 15,
-                OPAQUE_EXCHANGE.contains(&slot),
-            ),
-            Field::Locus { index, .. } => (
-                state.locus.fields[index],
-                index as u8,
-                OPAQUE_LOCUS.contains(&index),
-            ),
+        let (sentinel, tag) = match row.field {
+            Field::Exchange { slot, .. } => (state.exchange.fields[slot], slot as u8 + 15),
+            Field::Locus { index, .. } => (state.locus.fields[index], index as u8),
         };
         assert_eq!(sentinel.unwrap(), &[tag]);
-        assert!(!opaque);
         let raw = if alternate {
             row.alternate
         } else {
@@ -121,35 +328,43 @@ fn splice(bytes: &[u8], old: &[u8], new: &[u8]) -> Vec<u8> {
 
 #[test]
 fn writer_frames_and_explicit_boundary() {
+    assert_eq!(
+        populated(),
+        include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp"
+        )
+    );
+    assert_eq!(
+        alternate(),
+        include_bytes!(
+            "../../../research/work-items/RE-009-node115-abci-named-checkpoint/alternate.rmp"
+        )
+    );
+    // The native file reader can leave a tail. The strict API requires
+    // exactly one writer frame.
+    let mut trailing = alternate().to_vec();
+    trailing.push(0);
+    assert!(decode_named_checkpoint(&trailing).is_err());
     for bytes in [populated(), alternate()] {
         let state = decode_named_checkpoint(bytes).unwrap();
         assert_eq!(state.guards.count(), 7);
         assert_eq!(state.records.count(), 7);
         assert_eq!(state.maps.count(), 5);
         assert_eq!(state.trackers.count(), 4);
-        let expected: Vec<_> = OPAQUE_LOCUS
-            .iter()
-            .map(|&i| (locus(i), i as u8))
-            .chain(OPAQUE_EXCHANGE.iter().map(|&i| (exchange(i), i as u8 + 15)))
-            .collect();
-        assert_eq!(expected.len() + SUPPLEMENTAL.len(), 20);
-        for ((field, raw), (expected_field, tag)) in state.opaque_fields().iter().zip(&expected) {
-            assert_eq!(field, expected_field);
-            assert_eq!(*raw, &[*tag]);
+        assert_eq!(SUPPLEMENTAL.len(), 20);
+        assert_eq!(state.encode().unwrap(), bytes);
+        // A decoded value must outlive the temporary input allocation.
+        let independent = {
+            let temporary = Vec::from(bytes);
+            decode_named_checkpoint(&temporary).unwrap()
+        };
+        assert_eq!(independent, state);
+        for row in SUPPLEMENTAL {
+            assert!(decode_named_checkpoint(&replace(bytes, row.field, &[0xc3])).is_err());
         }
-        assert_eq!(state.opaque_fields().len(), expected.len());
-        assert_eq!(state.encode_preserving_opaque().unwrap(), bytes);
     }
-    // Nonminimal encodings of unimplemented fields stay opaque until
-    // the last one has a codec.
-    if let Some(&(field, _)) = decode_named_checkpoint(populated())
-        .unwrap()
-        .opaque_fields()
-        .first()
-    {
-        let changed = replace(populated(), field, &[0x92, 0xcc, 1, 0xc0]);
-        let state = decode_named_checkpoint(&changed).unwrap();
-        assert_eq!(state.encode_preserving_opaque().unwrap(), changed);
+    for previous in [BASE_POPULATED, BASE_ALTERNATE] {
+        assert!(decode_named_checkpoint(previous).is_err());
     }
 }
 
@@ -157,7 +372,6 @@ fn writer_frames_and_explicit_boundary() {
 fn all_known_groups_reencoded_after_replacement() {
     let mut first = decode_named_checkpoint(populated()).unwrap();
     let second = decode_named_checkpoint(alternate()).unwrap();
-    assert_eq!(first.opaque_fields(), second.opaque_fields());
     for row in SUPPLEMENTAL {
         (row.assign)(&mut first, &second);
     }
@@ -174,51 +388,55 @@ fn all_known_groups_reencoded_after_replacement() {
     first.spot_twap_tracker = second.spot_twap_tracker;
     first.validator_l1_stream_tracker = second.validator_l1_stream_tracker;
     first.msc = second.msc;
-    assert_eq!(first.encode_preserving_opaque().unwrap(), alternate());
+    assert_eq!(first.encode().unwrap(), alternate());
 }
 
 #[test]
 fn interpreted_field_values_wrong_types_and_normalized_inputs() {
     let mut rows = BTreeSet::new();
     let mut changed = 0;
-    for line in REPLAY.lines().skip(1) {
-        let cells: Vec<_> = line.split('\t').collect();
-        let bytes = match cells[0] {
-            "populated" => populated(),
-            "alternate" => alternate(),
-            _ => panic!("fixture"),
-        };
-        let frame = read_state_file(bytes).unwrap();
-        let index = cells[2].parse().unwrap();
-        assert!(rows.insert((cells[0], cells[1], index)));
-        let (field, name, raw) = match cells[1] {
-            "locus" => (locus(index), LOCUS_FIELDS[index], frame.locus.fields[index]),
-            "exchange" => (
-                exchange(index),
-                EXCHANGE_FIELDS[index],
-                frame.exchange.fields[index],
-            ),
-            _ => panic!("scope"),
-        };
-        assert_eq!(cells[3], name);
-        let (input, encoded, refused) = (hex(cells[10]), hex(cells[11]), hex(cells[12]));
-        assert_eq!(raw.unwrap(), encoded);
-        let wrong = replace(bytes, field, &refused);
-        let error = decode_named_checkpoint(&wrong).unwrap_err();
-        assert!(
-            matches!(error, Error::Locus(key, _) | Error::Exchange(key, _) if key == name)
-                || (field == exchange(58) && matches!(error, Error::ExchangeMisc(_))),
-            "{field:?}: {error}"
-        );
-        if input != encoded {
-            // Input accepted in isolation by #115. Strict named mode
-            // requires the actual spelling emitted by the writer.
-            let noncanonical = replace(bytes, field, &input);
-            assert!(decode_named_checkpoint(&noncanonical).is_err(), "{field:?}");
-            changed += 1;
+    for replay in std::iter::once(REPLAY).chain(EXTRA_REPLAYS.iter().copied()) {
+        for line in replay.lines().skip(1) {
+            let cells: Vec<_> = line.split('\t').collect();
+            let bytes = match cells[0] {
+                "populated" => populated(),
+                "alternate" => alternate(),
+                _ => panic!("fixture"),
+            };
+            let frame = read_state_file(bytes).unwrap();
+            let index = cells[2].parse().unwrap();
+            assert!(rows.insert((cells[0], cells[1], index)));
+            let (field, name, raw) = match cells[1] {
+                "locus" => (locus(index), LOCUS_FIELDS[index], frame.locus.fields[index]),
+                "exchange" => (
+                    exchange(index),
+                    EXCHANGE_FIELDS[index],
+                    frame.exchange.fields[index],
+                ),
+                _ => panic!("scope"),
+            };
+            assert_eq!(cells[3], name);
+            let last = cells.len() - 3;
+            let (input, encoded, refused) =
+                (hex(cells[last]), hex(cells[last + 1]), hex(cells[last + 2]));
+            assert_eq!(raw.unwrap(), encoded);
+            let wrong = replace(bytes, field, &refused);
+            let error = decode_named_checkpoint(&wrong).unwrap_err();
+            assert!(
+                matches!(error, Error::Locus(key, _) | Error::Exchange(key, _) if key == name)
+                    || (field == exchange(58) && matches!(error, Error::ExchangeMisc(_))),
+                "{field:?}: {error}"
+            );
+            if input != encoded {
+                // Input accepted in isolation by #115. Strict named mode
+                // requires the actual spelling emitted by the writer.
+                let noncanonical = replace(bytes, field, &input);
+                assert!(decode_named_checkpoint(&noncanonical).is_err(), "{field:?}");
+                changed += 1;
+            }
         }
     }
-    assert_eq!((rows.len(), changed), (108, 65));
+    assert_eq!((rows.len(), changed), (148, 105));
 }
 
 #[test]
@@ -306,9 +524,9 @@ fn strict_frame_order_aliases_aux_and_no_trailing_bytes() {
 
 #[test]
 fn every_truncation_and_corrupt_nested_values_fail() {
-    for end in 0..BASE_POPULATED.len() {
+    for end in 0..populated().len() {
         assert!(
-            decode_named_checkpoint(&BASE_POPULATED[..end]).is_err(),
+            decode_named_checkpoint(&populated()[..end]).is_err(),
             "prefix {end}"
         );
     }
@@ -350,28 +568,19 @@ fn mutable_values_obey_type_and_duration_constraints() {
         let mut state = first.clone();
         state.scalars[i] = None;
         assert_eq!(
-            state.encode_preserving_opaque(),
+            state.encode(),
             Err(Error::InvalidValue(exchange(field.index)))
         );
     }
     let mut edited = first.clone();
     edited.scalars[0] = Some(Scalar::Bool(true));
-    assert_eq!(
-        edited.encode_preserving_opaque(),
-        Err(Error::InvalidValue(exchange(12)))
-    );
+    assert_eq!(edited.encode(), Err(Error::InvalidValue(exchange(12))));
     let mut edited = first.clone();
     edited.guards.err_dur.as_mut().unwrap().err_duration = f64::INFINITY.to_bits();
-    assert_eq!(
-        edited.encode_preserving_opaque(),
-        Err(Error::InvalidValue(exchange(11)))
-    );
+    assert_eq!(edited.encode(), Err(Error::InvalidValue(exchange(11))));
     let mut edited = first;
     edited.locus.ctx.time.nanos = 2_000_000_000;
-    assert_eq!(
-        edited.encode_preserving_opaque(),
-        Err(Error::InvalidValue(locus(0)))
-    );
+    assert_eq!(edited.encode(), Err(Error::InvalidValue(locus(0))));
 }
 
 #[test]
@@ -477,25 +686,16 @@ fn invalid_updated_maps_heaps_and_ordered_sets_fail_closed() {
     let mut state = decode_named_checkpoint(populated()).unwrap();
     let rows = &mut state.sub_account_tracker.user_to_sub_accounts.0;
     rows.push(rows[0].clone());
-    assert_eq!(
-        state.encode_preserving_opaque(),
-        Err(Error::InvalidValue(exchange(6)))
-    );
+    assert_eq!(state.encode(), Err(Error::InvalidValue(exchange(6))));
     let mut state = decode_named_checkpoint(populated()).unwrap();
     state.spot_twap_tracker.running_heap.0.swap(0, 1);
-    assert_eq!(
-        state.encode_preserving_opaque(),
-        Err(Error::InvalidValue(exchange(18)))
-    );
+    assert_eq!(state.encode(), Err(Error::InvalidValue(exchange(18))));
     let mut state = decode_named_checkpoint(populated()).unwrap();
     state.agent_tracker.user_to_pending_agent_removals.0[0]
         .1
         .0
         .swap(0, 1);
-    assert_eq!(
-        state.encode_preserving_opaque(),
-        Err(Error::InvalidValue(exchange(3)))
-    );
+    assert_eq!(state.encode(), Err(Error::InvalidValue(exchange(3))));
     for nonces in [[4, 4, 5], [6, 4, 5]] {
         let changed = splice(
             populated(),
@@ -553,11 +753,7 @@ fn nested_exchange_boundaries_match_both_writers_and_stay_scoped() {
                     58 => rebuilt.msc = result.msc,
                     _ => panic!("unexpected slot"),
                 }
-                assert_eq!(
-                    rebuilt.encode_preserving_opaque().unwrap(),
-                    expected,
-                    "{case}"
-                );
+                assert_eq!(rebuilt.encode().unwrap(), expected, "{case}");
             }
             "error" => {
                 counts[1] += 1;
