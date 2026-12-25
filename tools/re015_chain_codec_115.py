@@ -78,6 +78,8 @@ class Image:
         return hits[0]
 
     def read(self, va, n):
+        if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+            raise Reject('read requires exact int va >= 0 and exact int n >= 0')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
