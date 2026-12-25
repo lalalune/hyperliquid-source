@@ -374,14 +374,33 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
-        if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+        if two in (0x10, 0x11):
+            # Bare movups / 66 movupd: 16 bytes, alignment not required
+            # (the F3/F2 scalar forms are handled above).
             reg, rm = modrm(True)
-            # 0F 28/29 are movaps/movapd: the memory operand must be
-            # 16-byte aligned (#GP otherwise), unlike movups 0F 10/11.
-            op = "movaps" if two in (0x28, 0x29) else "movx"
-            if two in (0x10, 0x28, 0x6F):
-                return finish(op, ("x", reg), rm, 16)
-            return finish(op, rm, ("x", reg), 16)
+            if two == 0x10:
+                return finish("movx", ("x", reg), rm, 16)
+            return finish("movx", rm, ("x", reg), 16)
+        if two in (0x28, 0x29):
+            # Movaps/movapd require a 16-byte aligned memory operand;
+            # an F2/F3 prefix here is not a valid encoding.
+            if rep or repne:
+                raise EvidenceError("prefixed movaps at %#x" % va)
+            reg, rm = modrm(True)
+            if two == 0x28:
+                return finish("movaps", ("x", reg), rm, 16)
+            return finish("movaps", rm, ("x", reg), 16)
+        if two in (0x6F, 0x7F):
+            # 66 is movdqa (aligned), F3 is movdqu (unaligned); the bare
+            # form is movq on an MM register and F2 is invalid, so neither
+            # may run as a 16-byte XMM move.
+            if repne or not (opsize or rep):
+                raise EvidenceError("unsupported movq/movdqa prefix at %#x" % va)
+            reg, rm = modrm(True)
+            name = "movx" if rep else "movaps"
+            if two == 0x6F:
+                return finish(name, ("x", reg), rm, 16)
+            return finish(name, rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
