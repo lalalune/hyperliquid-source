@@ -170,6 +170,14 @@ class ControlBlock:
                 f"object={self.object!r})")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x61367f1 / 0x6136bee / 0x6136c54 / 0x6136ca6 / 0x6136cd8 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
@@ -231,24 +239,24 @@ class SharedSlot:
         does. The old control block is returned for inspection.
         """
         old = self.control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous policy.
             _check_control_counts(old)
         self.object = obj
         self.control = control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             _release_control(old)
         return old
 
     def release(self):
         """Empty the slot, releasing its control block."""
         old = self.control
-        if old is not None:
+        if not _is_null_qword(old):
             _check_control_counts(old)
         self.object = None
         self.control = None
-        if old is not None:
+        if not _is_null_qword(old):
             _release_control(old)
         return old
 
@@ -423,7 +431,7 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
-    while reg is not None:
+    while not _is_null_qword(reg):
         for lib in reversed(reg.libraries):
             candidates = lib.map_get(type_name)
             if not candidates:
@@ -433,7 +441,7 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
                     # 0x613678f / 0x61367c5: a null manager is an empty
                     # record, so the walk goes on to the next library
                     # (0x61367d2), not to this library's next entry.
-                    if candidate.record.manager != 0:
+                    if (candidate.record.manager & MASK64) != 0:
                         return candidate.record.clone()
                     break
         reg = reg.parent
@@ -466,10 +474,10 @@ def dispatch(registry, name, out_slot, invokers,
     # 0x6136c2d..0x6136c42: manager op 3 destroys the cloned std::function
     # record on both the raw == NULL error path (via 0x6136e50) and success.
     record.destroy()
-    if raw is None:
+    if _is_null_qword(raw):
         # 0x6136cd3..0x6136ce4: epilogue destroys any raw pointer left in
         # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
-        if raw_slot[0] is not None:
+        if not _is_null_qword(raw_slot[0]):
             leftover = raw_slot[0]
             raw_slot[0] = None
             if hasattr(leftover, "destroy") and callable(leftover.destroy):
@@ -484,7 +492,7 @@ def dispatch(registry, name, out_slot, invokers,
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name
