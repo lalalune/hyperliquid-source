@@ -184,8 +184,11 @@ class Emu:
             p += 1
             base, idx, sc = (sib & 7) | ((rex & 1) << 3), ((sib >> 3) & 7) | ((rex & 2) << 2), sib >> 6
             if (sib & 7) == 5 and mod == 0:
-                raise EmuError('sib without base')
-            addr = self.r[base] + (0 if idx == 4 else self.r[idx] << sc)
+                # SIB with no base: disp32 follows (sign-extended).
+                addr = self.s32(p) + (0 if idx == 4 else self.r[idx] << sc)
+                p += 4
+            else:
+                addr = self.r[base] + (0 if idx == 4 else self.r[idx] << sc)
         elif rm == 5 and mod == 0:
             disp = self.s32(p)
             p += 4

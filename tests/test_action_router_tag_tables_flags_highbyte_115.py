@@ -96,7 +96,7 @@ class Router(unittest.TestCase):
         for hexcode in ("84e0", "84c4", "0fb6c4"):
             with self.assertRaises(router.EmuError, msg=hexcode):
                 emu(hexcode).step()
-        m = emu("4084e0", {0: 0xFF})  # test al, spl with REX present
+        m = emu("4084e0", {0: 0xFF, 4: 0x0F})  # test al, spl with REX present
         m.step()
         self.assertFalse(m.zf)
         m = emu("400fb6c4", {4: 0x1234})  # movzx eax, spl
