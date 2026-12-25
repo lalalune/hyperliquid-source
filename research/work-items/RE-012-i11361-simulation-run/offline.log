@@ -1,0 +1,14 @@
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib simulation
+test http_server::evm_call::tests::a_simulation_ends_at_the_time_limit ... ok
+test http_server::simulation_run_tests::blob_transactions_end_as_in_node115 ... ok
+test http_server::simulation_params_tests::the_simulations_fees_logs_and_raw_transactions_take_the_parameters_node115_takes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 459 filtered out; finished in 8.28s
+$ bash controls.sh
+BLOBHASH pushes zero: rejected
+the clock is not read: rejected
+the cap of the blob fee is paid: rejected
+the blob base fee is what the sender must own: rejected
+the blob fee wraps: rejected
+seven blobs pass: rejected
+a blob has 65,536 gas: rejected
+the limit is 5 seconds: rejected
