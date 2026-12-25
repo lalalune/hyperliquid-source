@@ -287,3 +287,49 @@ pub fn with_encoder_input<S: CleanupStorage, T>(
     storage.release(input.address, 120);
     Ok(result)
 }
+
+/// Call that propagated an exception to the tag-seven owner. A failing
+/// destructor owns its own cleanup, so the caller continues at its successor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EncoderUnwind {
+    Encode,
+    DropLabel,
+    DropMessages,
+    DropScalar,
+}
+
+/// Resume outer cleanup for a live three-token slice from encoder_input.
+/// The snapshot must reflect any earlier drops. Model only the remaining
+/// owners through _Unwind_Resume, assuming no second exception.
+pub fn unwind_encoder_input(
+    input: EncoderInput,
+    site: EncoderUnwind,
+    storage: &mut impl CleanupStorage,
+) {
+    let base = input.address;
+    if site == EncoderUnwind::Encode {
+        let capacity = storage.read_pointer(base.wrapping_add(8));
+        if capacity != 0 {
+            let label = storage.read_pointer(base.wrapping_add(16));
+            storage.release(label, capacity);
+        }
+    }
+    if matches!(site, EncoderUnwind::Encode | EncoderUnwind::DropLabel) {
+        let capacity = storage.read_pointer(base.wrapping_add(48));
+        let array = storage.read_pointer(base.wrapping_add(56));
+        let length = storage.read_pointer(base.wrapping_add(64));
+        for index in 0..length {
+            let slot = array.wrapping_add(index * 40);
+            let size = storage.read_pointer(slot.wrapping_add(8));
+            if size != 0 {
+                let payload = storage.read_pointer(slot.wrapping_add(16));
+                storage.release(payload, size);
+            }
+        }
+        if capacity != 0 {
+            storage.release(array, capacity * 40);
+        }
+    }
+    // The scalar owns no allocation.
+    storage.release(base, 120);
+}
