@@ -347,7 +347,7 @@ def decode_one(code, i, va):
             return done('tzcnt', (gpr(reg | rr << 3, width), rm))
         if b2 == 0xbd:
             reg, rm = modrm(width)
-            return done('bsr', (gpr(reg | rr << 3, width), rm))
+            return done('lzcnt' if mand == 0xf3 else 'bsr', (gpr(reg | rr << 3, width), rm))
         if b2 == 0xaf:
             reg, rm = modrm(width)
             return done('imul', (gpr(reg | rr << 3, width), rm))
@@ -953,6 +953,12 @@ class Machine:
             elif op == 'tzcnt':
                 a = self.rd(ops[1])
                 res = ins.width if a == 0 else (a & -a).bit_length() - 1
+                self.cf = a == 0
+                self.zf = res == 0
+                self.wr(ops[0], res)
+            elif op == 'lzcnt':
+                a = self.rd(ops[1])
+                res = ins.width - a.bit_length()
                 self.cf = a == 0
                 self.zf = res == 0
                 self.wr(ops[0], res)

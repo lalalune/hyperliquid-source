@@ -269,6 +269,9 @@ def decode(read, va):
         w = 1 if byte == 0x80 else width
         value = immediate(4 if byte == 0x81 and w != 2 else 2 if byte == 0x81 else 1)
         return finish(GROUP1[reg & 7], rm, ("i", value), w)
+    if byte in (0x86, 0x87):
+        reg, rm = modrm()
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte in (0x84, 0x85):
         reg, rm = modrm()
         return finish("test", rm, ("r", reg), 1 if byte == 0x84 else width)
@@ -1289,8 +1292,10 @@ def sse_arith(op, a, b):
 
 def fdiv(left, right):
     if right == 0:
-        if left == 0 or left != left:
-            return math.nan
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
         return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
     return left / right
 
