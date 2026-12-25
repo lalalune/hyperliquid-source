@@ -1008,13 +1008,18 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
-        elif op in ("ror", "rol"):
+        elif op in ("rol", "ror"):
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            if op == "rol":
-                count = -count & (bits - 1)
-            self.put(row.a, width, (value >> count | value << (bits - count)) if count else value)
+            rotate = (count if op == "ror" else -count) % bits
+            result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated, also for a full turn; OF is defined for count 1.
+                self.cf = bool(result & (1 if op == "rol" else SIGN[width]))
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != (self.cf if op == "rol" else bool(result >> (bits - 2) & 1))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
