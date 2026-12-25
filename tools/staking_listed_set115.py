@@ -812,16 +812,22 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("ror", "rol"):
             bits = 8 * width
-            count = row.b[1] % bits
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
+            rotate = count % bits
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = row.b[1] % bits
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            if op == "ror":
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & SIGN[width]) if op == "ror" else bool(result & 1)
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf if op == "rol" else bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
