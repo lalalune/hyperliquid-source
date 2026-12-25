@@ -129,7 +129,15 @@ class MempoolSizes(unittest.TestCase):
         # comparison. The original unequal body is still checked above.
         current = HERE.parent / "RE-008-i3926-clocked-counts/records.json"
         active = current.relative_to(ROOT).as_posix()
-        windows = [w for w in data["windows"] if w.get("evidence") in (path, active)]
+        windows = []
+        for w in data["windows"]:
+            cur = w
+            while cur and cur.get("evidence") not in (path, active):
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                windows.append(cur)
         self.assertEqual([w["start"] for w in windows], [*m.NEW, m.WRITER])
         for w in windows:
             a, end = w["start"], w["end"]

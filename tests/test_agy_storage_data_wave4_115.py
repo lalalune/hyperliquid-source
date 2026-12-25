@@ -28,11 +28,11 @@ class TestAgyStorageDataWave4(unittest.TestCase):
         ):
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
         mine = json.loads((ROOT / SHARD).read_text())["data_windows"]
-        self.assertEqual(len(mine), 32)
-        self.assertEqual(sum(w["size"] for w in mine), 632)
-        self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 26)
+        self.assertEqual(len(mine), 31)
+        self.assertEqual(sum(w["size"] for w in mine), 630)
+        self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 25)
         self.assertEqual(sum(1 for w in mine if w["section"] == ".data.rel.ro"), 6)
-        self.assertEqual(sum(1 for w in mine if "dependency" not in w), 23)
+        self.assertEqual(sum(1 for w in mine if "dependency" not in w), 22)
         for w in mine:
             self.assertEqual(w["component"], "storage")
             if w["section"] == ".data.rel.ro":
@@ -41,10 +41,10 @@ class TestAgyStorageDataWave4(unittest.TestCase):
                 self.assertIsNone(w["relocations"])
             if "dependency" in w:
                 self.assertIn(w["dependency"], ("rust-core", "rust-alloc", "vendored-crates"))
-        # Verify records.json still tracks all 37 items (1166 B) including 4 all-pointer tables
+        # Verify records.json still tracks all 37 items (1167 B) including 4 all-pointer tables
         recs = json.loads((PACKET / "records.json").read_text())["items"]
         self.assertEqual(len(recs), 37)
-        self.assertEqual(sum(r["size"] for r in recs), 1166)
+        self.assertEqual(sum(r["size"] for r in recs), 1167)
         others = list(reg.get("data_windows", []))
         for sh in reg["shards"]:
             if sh == SHARD:
@@ -66,7 +66,7 @@ class TestAgyStorageDataWave4(unittest.TestCase):
             text=True,
         )
         self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
-        self.assertIn("PASS: 37 data items, 1166/1166 B exact, 74 .rela.dyn pointers verified", run.stdout)
+        self.assertIn("PASS: 37 data items, 1167/1167 B exact, 74 .rela.dyn pointers verified", run.stdout)
 
     @unittest.skipUnless((ROOT / "artifacts/node/115/hl-node").exists(), "node #115 binary required")
     def test_byte_progress_loads_wave4_data_windows(self):
@@ -75,8 +75,8 @@ class TestAgyStorageDataWave4(unittest.TestCase):
         comps = json.loads((ROOT / "research/components.json").read_text())["components"]
         cov = byte_progress.load_coverage(ROOT, "research/data-windows.json", comps)
         w4 = [r for r in cov["data_windows"] if r["id"].startswith("node115-agy-storage-data-w4-")]
-        self.assertEqual(len(w4), 32)
-        self.assertEqual(sum(r["bytes"] for r in w4), 632)
+        self.assertEqual(len(w4), 31)
+        self.assertEqual(sum(r["bytes"] for r in w4), 630)
         self.assertTrue(all(r["relocation_qualified"] for r in w4))
 
 

@@ -8,6 +8,7 @@
 pub mod admission;
 pub mod asset;
 pub mod decimal;
+pub mod deployer_fees;
 pub mod funding;
 pub mod margin_table_ids;
 pub mod oracle;

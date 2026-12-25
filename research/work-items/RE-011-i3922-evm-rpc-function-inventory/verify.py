@@ -11,8 +11,8 @@
    or origin must fail the closure chain.
 7. Every C typed-callee row is listed in typed-callees.tsv: its only caller is the listed counted row, its panic
    Locations are all /rustc/ ones, and GNU objdump plus readelf show it calling the listed callee directly or
-   through a .got slot; the callee is a registered window with a component and no dependency tag. Controls: a
-   callee moved by 0x10 and an unlisted function are rejected.
+   through a .got slot; the callee is a registered window with a component and no dependency tag. Controls, on the
+   first listed function whether or not it is registered by now: it is accepted as listed, and a callee moved by 0x10 and an unlisted function are rejected.
 """
 import collections, csv, json, re, subprocess, sys
 from pathlib import Path
@@ -112,8 +112,9 @@ def main():
     body, shim, helper, origin = closures()[0]
     controls['closure_wrong_shim_rejected'] = not chain_ok(callers, body, shim + 0x10, helper, origin)
     controls['closure_wrong_origin_rejected'] = not chain_ok(callers, body, shim, helper, origin + 0x10)
-    t = next(r for r in rows if r['rule'].startswith('typed-callee'))
-    tva, tend = int(t['start_va'], 16), int(t['end_va'], 16)
+    tva = min(TYPED)   # a listed function stays usable here after it is registered and becomes an A row
+    tend = F.by[tva][1]
+    controls['typed_listed_accepted'] = typed_ok(tva, tend, callers, F, TYPED, REG)
     controls['typed_wrong_callee_rejected'] = not typed_ok(tva, tend, callers, F, TYPED, REG, wrong=0x10)
     controls['typed_unlisted_rejected'] = not typed_ok(tva, tend, callers, F, {}, REG)
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}

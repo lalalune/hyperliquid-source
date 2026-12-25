@@ -17,7 +17,9 @@ class ActionWireFunctionInventory115Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_progress_denominator_matches_inventory(self) -> None:
-        total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
+        # The count in progress.json comes from the binary inventory; this older packet derives its own from the registry.
+        newer = PKT.with_name("RE-010-node115-action-wire-binary-inventory")
+        total = json.loads((newer / "summary.json").read_text())["total_function_windows"]
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["action-wire"]
         self.assertEqual(row["total_function_windows"], total["functions"])
         self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], total["functions"])
