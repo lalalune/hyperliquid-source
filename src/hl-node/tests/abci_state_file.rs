@@ -41,9 +41,12 @@ impl Drop for Dir {
 
 fn check(dir: &Path, name: &str, bytes: &[u8]) -> (Option<i32>, String, String) {
     fs::write(dir.join(name), bytes).unwrap();
+    // INFERRED #115 RE-012-peer-ingress. Keep the emulator's HOME cache
+    // separate so the assertion on every sibling of the input stays exact.
+    let home = Dir::new(&format!("home-{}", dir.file_name().unwrap().to_string_lossy()));
     let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
         .current_dir(dir)
-        .env("HOME", dir)
+        .env("HOME", &home.0)
         .args(["--chain", "Mainnet", "check-reachability", name])
         .output()
         .unwrap();
