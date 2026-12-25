@@ -72,6 +72,20 @@ class ShldShrdTests(unittest.TestCase):
                     self.assertTrue(machine.sf)
                     self.assertTrue(machine.of)
 
+    def test_dword_count_zero_zero_extends_register(self):
+        for op in ("shld", "shrd"):
+            for tool in TOOLS:
+                with self.subTest(tool=tool.__name__, op=op):
+                    machine = run(tool, op, 4, 0xFFFFFFFF12345678, 0x9ABCDEF0, 32)
+                    self.assertEqual(machine.regs[tool.RBX], 0x12345678)
+                    self.assertTrue(machine.cf and machine.zf and machine.sf and machine.of)
+
+    def test_parity_follows_the_low_result_byte(self):
+        for tool in TOOLS:
+            with self.subTest(tool=tool.__name__):
+                self.assertFalse(run(tool, "shld", 4, 0x12345678, 0, 4).pf)
+                self.assertTrue(run(tool, "shrd", 4, 0x300, 0, 8).pf)
+
 
 if __name__ == "__main__":
     unittest.main()

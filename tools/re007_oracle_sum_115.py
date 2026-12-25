@@ -866,12 +866,30 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
+            raw = self.get(row.b, width)
+            if row.a[0] == "m":
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+                self.memory.write(addr, 1, byte | 1 << bit)
+            else:
+                bit = raw & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            raw = self.get(row.b, width)
+            if row.a[0] == "m":
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                self.cf = bool(self.memory.read(addr, 1) >> bit & 1)
+            else:
+                self.cf = bool(self.get(row.a, width) >> (raw & (8 * width - 1)) & 1)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -928,13 +946,19 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "imul1":
-            left, right = self.regs[RAX], self.get(row.a, 8)
-            left -= (left >> 63) << 64
-            right -= (right >> 63) << 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
             product = left * right
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = (product >> 64) & MASK[8]
-            self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.

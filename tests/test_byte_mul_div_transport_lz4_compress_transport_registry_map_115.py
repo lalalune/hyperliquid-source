@@ -9,6 +9,7 @@ import transport_lz4_compress_115  # noqa: E402
 import transport_registry_map_115  # noqa: E402
 
 TOOLS = (transport_lz4_compress_115, transport_registry_map_115)
+IMUL1_TOOLS = (transport_registry_map_115,)
 
 
 def run(tool, op, width, rax, rbx, rdx):
@@ -64,6 +65,23 @@ class ByteMulDivTests(unittest.TestCase):
                               16, 0x1111111100000000)
                 self.assertEqual(machine.regs[tool.RAX], 0xDEADBEEF00000100)
                 self.assertEqual(machine.regs[tool.RDX], 0x1111111100000005)
+
+    def test_imul1_follows_operand_width(self):
+        cases = (  # width, RAX, RBX, RDX -> RAX, RDX, CF=OF
+            (1, 0x12FE, 3, 0x99, 0xFFFA, 0x99, False),
+            (1, 0x1264, 100, 0x99, 0x2710, 0x99, True),
+            (2, 0xDEADBEEF0000FFFE, 3, 0x1111111100000000,
+             0xDEADBEEF0000FFFA, 0x111111110000FFFF, False),
+            (4, 0xFFFFFFFF40000000, 4, 0x99, 0, 1, True),
+            (8, 1 << 62, 4, 0x99, 0, 1, True),
+        )
+        for tool in IMUL1_TOOLS:
+            for width, rax, rbx, rdx, want_rax, want_rdx, carry in cases:
+                with self.subTest(tool=tool.__name__, width=width, rax=rax):
+                    machine = run(tool, "imul1", width, rax, rbx, rdx)
+                    self.assertEqual(machine.regs[tool.RAX], want_rax)
+                    self.assertEqual(machine.regs[tool.RDX], want_rdx)
+                    self.assertEqual((machine.cf, machine.of), (carry, carry))
 
     def test_qword_mul_div_unchanged(self):
         for tool in TOOLS:
