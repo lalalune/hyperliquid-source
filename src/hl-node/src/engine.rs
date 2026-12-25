@@ -589,14 +589,14 @@ fn lt_hash_from_parts(bytes: &[u8], n_elements: u64, n_bytes: u64) -> Result<LtH
     })
 }
 
+/// The hardfork version that this release runs on a chain without a signed
+/// `node_metadata.json` (`hardfork::binary_version`).
+pub const BINARY_HARDFORK_VERSION: u64 = 1;
+
 /// Deterministic offline node execution engine wiring storage (`node115-db`),
 /// ABCI BLAKE3 state-root hashing & `LtHashes` (`node115-abci` + `node115-abci-blake3`),
 /// serialization (`bincode-fork` + `net-utils` LZ4), books/TWAP/triggers, staking withdrawal queue,
 /// bridge contracts, clearinghouse liquidation, exchange lifecycle, fee solvency, and EVM KVS/CoreWriter.
-/// The hardfork version that this release runs. It starts on no state with
-/// another one (`hardfork::check_version`).
-pub const BINARY_HARDFORK_VERSION: u64 = 1;
-
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
