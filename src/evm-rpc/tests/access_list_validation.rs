@@ -16,10 +16,13 @@ fn call(method: &str, params: &str) -> String {
 
 #[test]
 fn malformed_access_list_entries_are_invalid_params() {
-    // hl-node evm_call.rs RawAccessListItem requires a parseable `address`
-    // and exact 32-byte `storageKeys`, with unknown/duplicate fields
-    // rejected. Counting entries without parsing them charged intrinsic
-    // gas for entries hl-node rejects, and eth_call accepted any value.
+    // Target readers: the entry list is #115's Vec<AccessListItem>
+    // (RE-002-access-list-json); `address` is the 20-byte fixed-bytes
+    // value and each `storageKeys` entry a B256, both read through the
+    // fixed-bytes reader 0x298e150 (byte-array form included). Unknown or
+    // duplicate fields are rejected. Counting entries without parsing
+    // them charged intrinsic gas for entries the target rejects, and
+    // eth_call accepted any value.
     let to = format!("0x{}", "22".repeat(20));
     let addr = format!("0x{}", "11".repeat(20));
     let key = format!("0x{}", "00".repeat(31) + "01");
@@ -61,9 +64,16 @@ fn valid_access_list_still_counts_intrinsic_gas() {
     // 21_000 + 2_400 (one address) + 1_900 (one slot) = 25_300 = 0x62d4.
     for access_list in [
         format!(r#"[{{"address":"{addr}","storageKeys":["{key}"]}}]"#),
-        // storageKeys defaults to empty in hl-node; array form is the
-        // serde struct sequence form.
+        // storageKeys defaults to empty; array form is the serde struct
+        // sequence form.
         format!(r#"[["{addr}",["{key}"]]]"#),
+        // Fixed-bytes reader 0x298e150 forms: 20-byte array address and
+        // 32-byte array storage key.
+        format!(
+            r#"[{{"address":[{}],"storageKeys":[[{}]]}}]"#,
+            vec!["17"; 20].join(","),
+            vec!["0"; 31].join(",") + ",1"
+        ),
     ] {
         let params = format!(r#"{{"to":"{to}","accessList":{access_list}}}"#);
         let response = call("eth_estimateGas", &params);
