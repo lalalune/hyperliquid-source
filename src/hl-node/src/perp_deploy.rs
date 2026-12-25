@@ -52,6 +52,7 @@ use crate::sub_accounts::{SubAccounts, moment};
 use crate::user_vaults::Vaults;
 
 mod checkpoint;
+mod validator_votes;
 
 /// Exchange inputs not carried by the signed action or the existing ledgers.
 /// An absent configuration never grants an action. Inside a supplied snapshot
@@ -569,13 +570,17 @@ fn stamp(time: ExchangeTime) -> [u8; 12] {
 
 impl Deployment {
     fn coin(&self, coin: &str, block: &Block<'_>) -> Result<(Pdi, usize), u16> {
+        self.find_coin(coin, block.perps)
+    }
+
+    fn find_coin(&self, coin: &str, perps: &PerpLedger) -> Result<(Pdi, usize), u16> {
         if coin.len() > 100 {
             return Err(TAG_COIN_TOO_LONG);
         }
         let prefix = registry::dex_name_from_symbol(coin);
         let pdi = self.registry.pdi_by_name(prefix).ok_or(TAG_UNKNOWN_DEX)?;
         let index = if pdi.is_main() {
-            block.perps.markets.iter().position(|m| m.name == coin)
+            perps.markets.iter().position(|m| m.name == coin)
         } else {
             self.registry
                 .get(pdi)
