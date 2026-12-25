@@ -69,11 +69,11 @@ class OrderbookFdeRebuild(unittest.TestCase):
         # Compare under the owners the packet was built with; RE-001-node115-function-owners moved one window to risk.
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
         from moved import restore
-        mine = {w['id']: w for w in restore(rows) if w['id'].startswith(PREFIX)}
-        if not mine:
+        mine_raw = [w for w in rows if w['id'].startswith(PREFIX)]
+        if not mine_raw:
             self.skipTest('packet windows not registered in this checkout')
-        # A later packet may have placed more fields; as_registered compares its rows with #115 again.
-        mine = dict(zip(mine, as_registered(mine.values(), PACKET.name)))
+        # A later packet may have placed more fields; unwrap to PACKET before restoring moved owners.
+        mine = {w['id']: w for w in restore(as_registered(mine_raw, PACKET.name))}
         self.assertEqual(mine, {w['id']: w for w in self.doc['windows']})
 
     def test_corrupted_body_fails(self):

@@ -10,21 +10,41 @@
       "end": 47414514,
       "target_body_sha256": "b653e552be239e0e5d517d9f16fac4db50eff6afcea5e8b64049688721050aac",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9"
+        "offset": 465587,
+        "length": 626,
+        "body_sha256": "b653e552be239e0e5d517d9f16fac4db50eff6afcea5e8b64049688721050aac"
       },
-      "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace)",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p14-retrace-json-2d37a80",
+        "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x2d37a80)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47413888,
+        "end": 47414514,
+        "target_body_sha256": "b653e552be239e0e5d517d9f16fac4db50eff6afcea5e8b64049688721050aac",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9"
+        },
+        "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -36,23 +56,16 @@
       "end": 47415154,
       "target_body_sha256": "351ac59ffc592a3f8773761b88bce69071dc7b1586a359f49fea75737dd95988",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 151373,
+        "offset": 466213,
         "length": 626,
-        "body_sha256": "294b09cf248787f80a420f6174d2fa7510053b51cbacb8a1ece233b2436865af"
+        "body_sha256": "351ac59ffc592a3f8773761b88bce69071dc7b1586a359f49fea75737dd95988"
       },
-      "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          82,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-p14-retrace-json-2d37d00",
         "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x2d37d00)",
@@ -62,21 +75,48 @@
         "end": 47415154,
         "target_body_sha256": "351ac59ffc592a3f8773761b88bce69071dc7b1586a359f49fea75737dd95988",
         "source": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9"
+          "offset": 151373,
+          "length": 626,
+          "body_sha256": "294b09cf248787f80a420f6174d2fa7510053b51cbacb8a1ece233b2436865af"
         },
         "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            1,
+            82,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-retrace-json-2d37d00",
+          "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x2d37d00)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 47414528,
+          "end": 47415154,
+          "target_body_sha256": "351ac59ffc592a3f8773761b88bce69071dc7b1586a359f49fea75737dd95988",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9"
+          },
+          "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -89,23 +129,16 @@
       "end": 59553874,
       "target_body_sha256": "29ff24718e900164c489d615e7b484b389dd7dcf3afe82516bffacf699799275",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 224262,
+        "offset": 561385,
         "length": 626,
-        "body_sha256": "af9e5cfe9fc05bcef4704d0549ffe640a44087f7634b6ff6bc78314eea1b1dbb"
+        "body_sha256": "29ff24718e900164c489d615e7b484b389dd7dcf3afe82516bffacf699799275"
       },
-      "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          116,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-p14-retrace-json-38cb5e0",
         "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x38cb5e0)",
@@ -114,6 +147,79 @@
         "start": 59553248,
         "end": 59553874,
         "target_body_sha256": "29ff24718e900164c489d615e7b484b389dd7dcf3afe82516bffacf699799275",
+        "source": {
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+          "encoding": "binary",
+          "offset": 224262,
+          "length": 626,
+          "body_sha256": "af9e5cfe9fc05bcef4704d0549ffe640a44087f7634b6ff6bc78314eea1b1dbb"
+        },
+        "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+          "pointer": [
+            "records",
+            116,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p14-retrace-json-38cb5e0",
+          "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x38cb5e0)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 59553248,
+          "end": 59553874,
+          "target_body_sha256": "29ff24718e900164c489d615e7b484b389dd7dcf3afe82516bffacf699799275",
+          "source": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9"
+          },
+          "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+          "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-p14-retrace-json-38cb860",
+      "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x38cb860)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59553888,
+      "end": 59554514,
+      "target_body_sha256": "c58dc7602983a747659d029e9ed53baf1fe01b5a4678462e9ce43a928ca29ddb",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 562011,
+        "length": 626,
+        "body_sha256": "c58dc7602983a747659d029e9ed53baf1fe01b5a4678462e9ce43a928ca29ddb"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p14-retrace-json-38cb860",
+        "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x38cb860)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59553888,
+        "end": 59554514,
+        "target_body_sha256": "c58dc7602983a747659d029e9ed53baf1fe01b5a4678462e9ce43a928ca29ddb",
         "source": {
           "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
           "encoding": "binary",
@@ -127,36 +233,10 @@
           "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
           "pointer": [
             "records",
-            2,
+            3,
             "relocations"
           ]
         }
-      }
-    },
-    {
-      "id": "node115-p14-retrace-json-38cb860",
-      "label": "fam_a_decode::book::_::_<impl serde_core::de::Deserialize for fam_a_decode::book::RetraceLimit<M>>::deserialize over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder [callee size differs at +0x6b, +0xfe, +0x1ac, +0x260] (0x38cb860)",
-      "component": "orderbook",
-      "target": "node115",
-      "start": 59553888,
-      "end": 59554514,
-      "target_body_sha256": "c58dc7602983a747659d029e9ed53baf1fe01b5a4678462e9ce43a928ca29ddb",
-      "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/bodies.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9"
-      },
-      "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace) (reused for an additional target copy of the same compiled body)",
-      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-14-retrace-json/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
       }
     }
   ]

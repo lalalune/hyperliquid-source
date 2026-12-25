@@ -10,22 +10,42 @@
       "end": 66943799,
       "target_body_sha256": "4ef3ccaae43fcf130dcbe47bbd362a8e90b476eef4c2f2e37f8727616513aeb6",
       "source": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 65508,
+        "offset": 640994,
         "length": 6455,
-        "body_sha256": "3b079f7ba9bfac71a7304875470fddc6487ff0090255fdeac8d6e4e619c266a8"
+        "body_sha256": "4ef3ccaae43fcf130dcbe47bbd362a8e90b476eef4c2f2e37f8727616513aeb6"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-        "pointer": [
-          "models",
-          35,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p16-json-struct-reader-3fd6200",
+        "label": "JSON reader of struct Level (0x3fd6200)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 66937344,
+        "end": 66943799,
+        "target_body_sha256": "4ef3ccaae43fcf130dcbe47bbd362a8e90b476eef4c2f2e37f8727616513aeb6",
+        "source": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 65508,
+          "length": 6455,
+          "body_sha256": "3b079f7ba9bfac71a7304875470fddc6487ff0090255fdeac8d6e4e619c266a8"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+          "pointer": [
+            "models",
+            35,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "end": 66958159,
       "target_body_sha256": "83208af2caa571fb6e2cf0837af89f795e35b6fa2b8099bcf807b27f4c9c5df6",
       "source": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 26382,
+        "offset": 650025,
         "length": 3103,
-        "body_sha256": "2c4e65dcc7ddc44b02170ed8c9efe9f2178f47f1ebd15698b894b84df3ef6d9d"
+        "body_sha256": "83208af2caa571fb6e2cf0837af89f795e35b6fa2b8099bcf807b27f4c9c5df6"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-        "pointer": [
-          "models",
-          27,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-p16-json-struct-reader-3fda730",
+        "label": "JSON reader of struct OpenOrderTracker (0x3fda730)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 66955056,
+        "end": 66958159,
+        "target_body_sha256": "83208af2caa571fb6e2cf0837af89f795e35b6fa2b8099bcf807b27f4c9c5df6",
+        "source": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 26382,
+          "length": 3103,
+          "body_sha256": "2c4e65dcc7ddc44b02170ed8c9efe9f2178f47f1ebd15698b894b84df3ef6d9d"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+          "pointer": [
+            "models",
+            27,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -503,23 +543,16 @@
       "end": 67905975,
       "target_body_sha256": "755e0587935aa5a072333596fdc5c999d8786ce1a97ed1c87fac0f9b194cfb50",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 287687,
+        "offset": 691840,
         "length": 6455,
-        "body_sha256": "32b8ee2ed8cbf29b7a64e5fae28339c3c2a09d23645e2816e2558f43f10ef183"
+        "body_sha256": "755e0587935aa5a072333596fdc5c999d8786ce1a97ed1c87fac0f9b194cfb50"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          146,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-p16-json-struct-reader-40c1080",
         "label": "JSON reader of struct Level (0x40c1080)",
@@ -529,22 +562,49 @@
         "end": 67905975,
         "target_body_sha256": "755e0587935aa5a072333596fdc5c999d8786ce1a97ed1c87fac0f9b194cfb50",
         "source": {
-          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 59053,
+          "offset": 287687,
           "length": 6455,
-          "body_sha256": "3b079f7ba9bfac71a7304875470fddc6487ff0090255fdeac8d6e4e619c266a8"
+          "body_sha256": "32b8ee2ed8cbf29b7a64e5fae28339c3c2a09d23645e2816e2558f43f10ef183"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
-            "models",
-            34,
-            "fields"
+            "records",
+            146,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p16-json-struct-reader-40c1080",
+          "label": "JSON reader of struct Level (0x40c1080)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 67899520,
+          "end": 67905975,
+          "target_body_sha256": "755e0587935aa5a072333596fdc5c999d8786ce1a97ed1c87fac0f9b194cfb50",
+          "source": {
+            "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 59053,
+            "length": 6455,
+            "body_sha256": "3b079f7ba9bfac71a7304875470fddc6487ff0090255fdeac8d6e4e619c266a8"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+            "pointer": [
+              "models",
+              34,
+              "fields"
+            ]
+          }
         }
       }
     },
