@@ -1,0 +1,84 @@
+[
+ {
+  "start": "0x3f862c0",
+  "twin_start": "0x3f81d30",
+  "component": "dex-registry",
+  "dependency": "vendored-crates",
+  "label": "serde seed reader of a sequence over StrRead, code of the reader of a perp dex's books with another element visitor",
+  "differing_fields": [
+   [
+    195,
+    59357680,
+    59367056
+   ]
+  ],
+  "twin": {
+   "id": "node115-perp-books-seed-3f81d30",
+   "label": "serde seed reader of a perp dex's books over StrRead (0x3f81d30)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 66592048,
+   "end": 66592783,
+   "target_body_sha256": "28e4170bc11086f27ae9604a0ca890fe7f308237799f80e6bb0e46a894fb7cd4",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-perp-books-seed/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 735,
+    "body_sha256": "6b7fb6b96318d3d3892ea5ad840a307c4e1b2dcefb73230c172f9e3157691188"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO, serde_json 1.0.152, clean-room types",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-perp-books-seed/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-perp-books-seed/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ },
+ {
+  "start": "0x4d53a50",
+  "twin_start": "0x2b91f90",
+  "component": "info-api",
+  "label": "clearinghouse state of one user on one venue, instance of another codegen unit with another row collector",
+  "differing_fields": [
+   [
+    747,
+    37162992,
+    95976848
+   ]
+  ],
+  "twin": {
+   "id": "node115-info-api-i3921-r3-2b91f90",
+   "component": "info-api",
+   "target": "node115",
+   "start": 45686672,
+   "end": 45688194,
+   "label": "clearinghouse state of one user on one venue (0x2b91f90)",
+   "target_body_sha256": "050c626385c66a7f015603a503b2efc3ae8930dc704066247ab1d883c0dd5956",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 1671,
+    "length": 1522,
+    "body_sha256": "763d9ac50e974fa574f3569643073b4c22000f27edc135c9fc57795e4417928f"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  }
+ }
+]
