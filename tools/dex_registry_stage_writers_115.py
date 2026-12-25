@@ -294,6 +294,8 @@ def decode(image, va):
             raise Reject('unsupported xorps form at 0x%x' % va)
         kw.update(mn='xorps', size=16, a=('x', reg))
     elif two and 0x0fc8 <= op <= 0x0fcf:
+        if osz == 2:  # bswap r16 result is undefined (SDM)
+            raise Reject('bswap r16 undefined at 0x%x' % va)
         kw.update(mn='bswap', a=('r', (op - 0x0fc8) | (rb << 3)))
     elif two and op == 0x0fbc and rep:
         reg, rm, _ = modrm()
