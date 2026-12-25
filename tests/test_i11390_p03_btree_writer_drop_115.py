@@ -21,7 +21,16 @@ class BtreeWriterDrop(unittest.TestCase):
     def test_registered_windows_are_the_packet_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        prefix = PACKET.relative_to(ROOT).as_posix() + "/"
+        mine = []
+        for w in shard["windows"]:
+            cur = w
+            while cur and not cur.get("evidence", "").startswith(prefix):
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                mine.append(cur)
         self.assertEqual(sorted((w["start"], w["end"], w["component"]) for w in mine),
                          sorted((w["start"], w["end"], w["component"]) for w in doc["windows"]))
 

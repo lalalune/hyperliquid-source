@@ -1,0 +1,23 @@
+[package]
+name = "genesis_user_scans"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+ledger = { path = "ledger" }
+indexmap = { version = "=2.7.1", default-features = false, features = ["std", "rayon"] }
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+crossbeam-deque = "=0.8.5"
+hashbrown = "=0.15.2"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 10

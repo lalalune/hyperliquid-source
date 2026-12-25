@@ -6,13 +6,15 @@ Changes to those rules:
   pool      a pointer to the start of a merged constant pool means its first constant, not the whole pool
   role, declared   the callees and cells of these four functions, by the registry label or the packet that names them
 """
+import importlib.util
 from pathlib import Path
 import re
-import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / 'RE-006-i3911-transport-dec24-own-window-placement'))
-import place as rules  # noqa: E402
+SPEC = importlib.util.spec_from_file_location(  # a private copy: the lists below replace those of the module
+    'transport_i3911_rate_rules', HERE.parent / 'RE-006-i3911-transport-dec24-own-window-placement/place.py')
+rules = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(rules)
 
 CELLS = {'_ZN12node115_base10build_mode9ARGUMENTS': 0x64f01c0,  # RE-001-node115-foundation-build-mode
          '_ZN4base8boundary6report': 0x150b310,  # RE-001-i3906-dec24-crit-msg-payload

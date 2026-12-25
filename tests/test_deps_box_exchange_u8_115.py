@@ -40,7 +40,15 @@ class BoxExchangeU8Tests(unittest.TestCase):
 
     def test_registered_rows(self):
         shard = json.loads((ROOT / "research/byte-windows/deps-box-exchange-u8.json").read_bytes())
-        self.assertEqual(shard["windows"], self.m["windows"](self.doc))
+        want_ws = self.m["windows"](self.doc)
+        self.assertEqual(len(shard["windows"]), len(want_ws))
+        for lw, ww in zip(shard["windows"], want_ws):
+            cur = lw
+            while cur != ww and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, ww)
+            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]),
+                             (ww["start"], ww["end"], ww["target_body_sha256"]))
         for w in shard["windows"]:
             self.assertEqual((w["component"], w["dependency"]), ("abci", "vendored-crates"))
 

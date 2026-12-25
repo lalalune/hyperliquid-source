@@ -1,11 +1,14 @@
 """RE-001 #11355: registered copies of matched node 115 functions, rechecked against the captured bytes."""
+import copy
 import hashlib
 import json
 import re
 import runpy
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-exact-copy-registration'
@@ -36,6 +39,37 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertEqual([r['start'] for r in search.live(rows)], [10, 30, 40])
         # A function that no other packet covers any more takes its index back.
         self.assertEqual(search.settled(rows, [dict(start=20, run=3)])[1], dict(start=20, run=3))
+        # A copy that another packet refreshed in place stays live, whether or not the search still lists it in this group.
+        self.assertEqual(search.settled(old, [], kept={10: None})[0], old[0])
+
+    def test_a_rerun_leaves_refreshed_records(self):
+        # The row that another packet archived names the filled body, so a rerun must not reset the record to the compiled one.
+        row = dict(start=10, end=20, source={'path': 'filled'}, compiled_source={'path': 'compiled'}, filled_fields=[1])
+        rows = [dict(row)]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(search, 'HERE', Path(tmp)):
+            search.fill('strict', rows, None, kept={10: None})
+        self.assertEqual(rows, [row])
+
+    def test_a_refreshed_record_outlives_its_compiled_body(self):
+        # No rerun updates such a record, so --check must accept that the packet which compiled its body rebuilds the file.
+        doc = json.loads((PACKET / 'strict.json').read_text())
+        kept = search.refreshed('strict')
+        first = [r for r in doc['records'] if r['start'] in search.FROZEN]
+        rows = [r for r in search.live(doc['records']) if r['start'] not in search.FROZEN]
+        for refreshed, filled in ((True, False), (True, True), (False, False)):
+            row = copy.deepcopy(next(r for r in rows if (r['start'] in kept, 'filled_fields' in r) == (refreshed, filled)))
+            row['compiled_source' if filled else 'source']['body_sha256'] = '0' * 64
+            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(search, 'HERE', Path(tmp)):
+                table = {**doc, 'records': [*first, row], 'summary': search.totals([*first, row])}
+                (Path(tmp) / 'strict.json').write_text(json.dumps(table))
+                if refreshed:
+                    self.assertEqual(search.check('strict')[0], len(first) + 1)
+                    # What is left of the record is still compared.
+                    row['raw_equal_bytes'] += filled
+                    row['end'] += not filled
+                    (Path(tmp) / 'strict.json').write_text(json.dumps(table))
+                with self.assertRaises(AssertionError):
+                    search.check('strict')
 
     def test_a_rerun_keeps_recorded_moves(self):
         # The hourly --register used to give reviewed copies the owner of their source window again.
@@ -51,9 +85,20 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertEqual(job.place({'start': 0x154f790})[2], 'own-name')
         # Every live record already has the owner that a rerun must keep.
         for group in GROUPS:
+            kept = search.refreshed(group)
             for r in search.live(json.loads((PACKET / f'{group}.json').read_text())['records']):
+                # No rerun updates the record of a copy that another packet refreshed in place; there the window has the owner.
+                w = kept.get(r['start'], r)
                 if r['start'] in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
-                    self.assertEqual((r['component'], r.get('dependency')), moves[r['start']], hex(r['start']))
+                    self.assertEqual((w['component'], w.get('dependency')), moves[r['start']], hex(r['start']))
+
+    def test_a_copy_that_changed_group_is_not_free(self):
+        # --fill used to count the windows of the other group as its own, and registered such a copy a second time.
+        shards = {g: json.loads((ROOT / search.SHARDS[g]).read_text())['windows'] for g in GROUPS}
+        for group in GROUPS:
+            free = search.taken_by_others({w['id'] for w in shards[group]})
+            for g, windows in shards.items():
+                self.assertEqual({free(w) for w in windows}, {g == group}, (group, g))
 
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
@@ -64,6 +109,7 @@ class ExactCopyRegistration115(unittest.TestCase):
         # Copies whose type RE-002-i11389 read from their own vtables, with that packet's label.
         retyped = runpy.run_path(str(ROOT / 'research/work-items/RE-002-i11389-anyhow-errorvtable-types/relabel.py'))['wanted']()
         prefixes = tuple(search.PREFIX.values())
+        sources, image = search.Sources(), search.Image()
         active = [w for w in node if w['id'].startswith(prefixes)]
         by_id = {w['id']: w for w in active}
         self.assertEqual(len(active), len(by_id))
@@ -83,6 +129,7 @@ class ExactCopyRegistration115(unittest.TestCase):
                 for field in ('start', 'end', 'target_body_sha256'):
                     self.assertEqual(prior[field], w[field], key)
                 archived[key] = prior
+        uncovered = search.taken_by_others(own=())
         # Another packet may use the id prefix for copies it registered itself, with its own evidence.
         for ident in by_id.keys() - search.own_ids():
             self.assertFalse(by_id[ident]['evidence'].startswith(search.REL + '/'), ident)
@@ -98,8 +145,10 @@ class ExactCopyRegistration115(unittest.TestCase):
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
                 if r.get('replaced'):
-                    # Another packet has the function; the record keeps its index for the row that packet archived.
+                    # Another packet has the function, or the other group here; the record keeps its index for the row that packet
+                    # archived. settled() sets the mark for every function the search no longer lists, so look for that window.
                     self.assertNotIn(ident, search.own_ids())
+                    self.assertFalse(uncovered(r), f'{ident} is marked replaced, but no window covers the function')
                     ref = archived.get(ident, {}).get('relocations')
                     if isinstance(ref, dict) and ref['path'] == rel:
                         self.assertEqual(ref['pointer'], ['records', i, 'relocations'], ident)
@@ -113,7 +162,7 @@ class ExactCopyRegistration115(unittest.TestCase):
                     self.check_bridge_refresh(registry, w, r)
                     continue
                 if ident in by_id and w['evidence'] != rel:
-                    self.check_refreshed(registry, w, r)
+                    self.check_refreshed(registry, w, r, rel, i, sources, image)
                     continue
                 for key in ('start', 'end', 'component', 'target_body_sha256', 'source'):
                     self.assertEqual(w[key], r[key], w['id'])
@@ -143,23 +192,31 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertEqual((start, end), (window['start'], window['end']), prior['id'])
         return {**prior, 'start': start, 'end': end, 'target_body_sha256': window['target_body_sha256']}
 
-    def check_refreshed(self, registry, window, record):
+    def check_refreshed(self, registry, window, record, rel, index, sources, image):
         # Another packet linked its own body for this copy in place (search.refreshed keeps it). It must cover the same
-        # function for the same owner, from pinned evidence, and equal the target in every byte.
+        # function for the same owner, from pinned evidence. A relocation packet may leave fields open: only fields that
+        # are open in the copy too, with every other byte equal to the target and no equal byte lost.
         ident = window['id']
         for field in ('start', 'end', 'component', 'target_body_sha256'):
             self.assertEqual(window[field], record[field], ident)
         self.assertEqual(window.get('dependency'), record.get('dependency'), ident)
         self.assertFalse(window['evidence'].startswith(search.REL + '/'), ident)
         self.assertFalse(window['source']['path'].startswith(search.REL + '/'), ident)
-        for name in {window['source']['path'], window['evidence']}:
+        open_fields = window.get('relocations')
+        for name in {window['source']['path'], window['evidence'], open_fields['path'] if open_fields else window['evidence']}:
             self.assertEqual(registry['evidence_sha256'][name], hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), name)
-        source = window['source']
-        body = (ROOT / source['path']).read_bytes()[source['offset']:source['offset'] + source['length']]
-        self.assertEqual(len(body), window['end'] - window['start'], ident)
-        self.assertEqual(hashlib.sha256(body).hexdigest(), source['body_sha256'], ident)
-        self.assertEqual(source['body_sha256'], window['target_body_sha256'], ident)
-        self.assertIsNone(window.get('relocations'), ident)
+        body, target = sources.body(window), image.read(window['start'], window['end'] - window['start'])
+        self.assertEqual(hashlib.sha256(target).hexdigest(), window['target_body_sha256'], ident)
+        rows = sources.relocations(window)
+        self.assertLessEqual({x['offset'] for x in rows}, {x['offset'] for x in record['relocations']}, ident)
+        result = search.compare(body, target, rows)
+        self.assertTrue(result['relocation_qualified'], ident)
+        self.assertGreaterEqual(result['raw_equal_bytes'], record['raw_equal_bytes'], ident)
+        # The copy it archived still finds its relocations and its body where it named them.
+        prior = window.get('prior_candidate') or {}
+        if prior.get('evidence') == rel:
+            self.assertEqual(prior['relocations'], {'path': rel, 'pointer': ['records', index, 'relocations']}, ident)
+            self.assertEqual(hashlib.sha256(sources.body(prior)).hexdigest(), prior['source']['body_sha256'], ident)
 
     def check_bridge_refresh(self, registry, window, record):
         # The Bridge2 probe replaced this entry in place. Prove it compiled

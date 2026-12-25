@@ -1,0 +1,286 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling paste v1.0.15
+   Compiling autocfg v1.5.2
+   Compiling cpufeatures v0.3.2
+   Compiling syn v3.0.10
+   Compiling hybrid-array v0.4.16
+   Compiling num-traits v0.2.19
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.14.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling convert_case v0.10.0
+   Compiling syn v2.0.119
+   Compiling ruint v1.21.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling unicode-xid v0.2.6
+   Compiling cc v1.14.0
+   Compiling hashbrown v0.17.2
+   Compiling serde_derive v1.0.229
+   Compiling keccak v0.2.4
+   Compiling digest v0.11.3
+   Compiling cpufeatures v0.2.17
+   Compiling ruint-macro v1.2.1
+   Compiling radium v0.7.0
+   Compiling equivalent v1.0.3
+   Compiling libc v0.2.191
+   Compiling indexmap v2.15.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling sha3 v0.11.0
+   Compiling zmij v1.0.23
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling bytes v1.11.1
+   Compiling derive_more-impl v2.1.1
+   Compiling alloy-rlp v0.3.17
+   Compiling const-hex v1.14.0
+   Compiling once_cell v1.21.4
+   Compiling serde_json v1.0.154
+   Compiling funty v2.0.0
+   Compiling bitvec v1.1.1
+   Compiling byteorder v1.5.1
+   Compiling memchr v2.8.4
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling rmp v0.8.14
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling chrono v0.4.38
+   Compiling rmp-serde v1.3.0
+   Compiling base v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/base)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling code_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/code_probe)
+   Compiling frame_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/frame_probe)
+    Finished `release` profile [optimized] target(s) in 32.84s
+   Compiling code_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/code_probe)
+   Compiling frame_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/frame_probe)
+    Finished `release` profile [optimized] target(s) in 6.06s
+     Running unittests src/main.rs (<tmp>)
+
+running 3 tests
+test tests::stored_code_preserves_original_bytes_and_delegation ... ok
+test tests::stored_code_human_readable_hex_prefixed ... ok
+test tests::stored_code_msgpack_bin_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (<tmp>)
+
+running 1 test
+test tests::frame_serializes_original_bytecode_json_line ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling autocfg v1.5.2
+   Compiling paste v1.0.15
+   Compiling syn v3.0.10
+   Compiling hybrid-array v0.4.16
+   Compiling num-traits v0.2.19
+   Compiling unicode-segmentation v1.14.0
+   Compiling cfg-if v1.0.5
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling convert_case v0.10.0
+   Compiling syn v2.0.119
+   Compiling itoa v1.0.19
+   Compiling unicode-xid v0.2.6
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling ruint v1.21.1
+   Compiling foldhash v0.2.0
+   Compiling serde_derive v1.0.229
+   Compiling hashbrown v0.17.2
+   Compiling cc v1.14.0
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling equivalent v1.0.3
+   Compiling libc v0.2.191
+   Compiling cpufeatures v0.2.17
+   Compiling ruint-macro v1.2.1
+   Compiling radium v0.7.0
+   Compiling indexmap v2.15.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling sha3 v0.11.0
+   Compiling zmij v1.0.23
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling bytes v1.11.1
+   Compiling const-hex v1.14.0
+   Compiling derive_more-impl v2.1.1
+   Compiling alloy-rlp v0.3.17
+   Compiling funty v2.0.0
+   Compiling serde_json v1.0.154
+   Compiling once_cell v1.21.4
+   Compiling bitvec v1.1.1
+   Compiling byteorder v1.5.1
+   Compiling memchr v2.8.4
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling rmp v0.8.14
+   Compiling chrono v0.4.38
+   Compiling base v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/base)
+   Compiling rmp-serde v1.3.0
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling frame_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/frame_probe)
+   Compiling code_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/code_probe)
+    Finished `release` profile [optimized] target(s) in 32.61s
+    Updating const-hex v1.14.0 -> v1.20.0
+    Removing cpufeatures v0.2.17
+    Removing hex v0.4.3
+note: pass `--verbose` to see 5 unchanged dependencies behind latest
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling autocfg v1.5.2
+   Compiling hybrid-array v0.4.16
+   Compiling syn v3.0.10
+   Compiling paste v1.0.15
+   Compiling num-traits v0.2.19
+   Compiling unicode-segmentation v1.14.0
+   Compiling cfg-if v1.0.5
+   Compiling crypto-common v0.2.2
+   Compiling convert_case v0.10.0
+   Compiling block-buffer v0.12.2
+   Compiling syn v2.0.119
+   Compiling find-msvc-tools v0.1.18
+   Compiling itoa v1.0.19
+   Compiling unicode-xid v0.2.6
+   Compiling shlex v2.0.1
+   Compiling ruint v1.21.1
+   Compiling foldhash v0.2.0
+   Compiling cc v1.14.0
+   Compiling hashbrown v0.17.2
+   Compiling serde_derive v1.0.229
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling ruint-macro v1.2.1
+   Compiling radium v0.7.0
+   Compiling equivalent v1.0.3
+   Compiling libc v0.2.191
+   Compiling indexmap v2.15.0
+   Compiling sha3 v0.11.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling const-hex v1.20.0
+   Compiling zmij v1.0.23
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling bytes v1.11.1
+   Compiling alloy-rlp v0.3.17
+   Compiling derive_more-impl v2.1.1
+   Compiling once_cell v1.21.4
+   Compiling funty v2.0.0
+   Compiling serde_json v1.0.154
+   Compiling bitvec v1.1.1
+   Compiling memchr v2.8.4
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling chrono v0.4.38
+   Compiling rmp-serde v1.3.0
+   Compiling base v0.1.0 (<tmp>)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling frame_probe v0.1.0 (<tmp>)
+   Compiling code_probe v0.1.0 (<tmp>)
+    Finished `release` profile [optimized] target(s) in 25.46s
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.14.0
+   Compiling convert_case v0.10.0
+   Compiling hybrid-array v0.4.16
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling ruint v1.21.1
+   Compiling unicode-xid v0.2.6
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling autocfg v1.5.2
+   Compiling serde_derive v1.0.229
+   Compiling paste v1.0.15
+   Compiling hashbrown v0.17.2
+   Compiling num-traits v0.2.19
+   Compiling cc v1.14.0
+   Compiling keccak v0.2.4
+   Compiling digest v0.11.3
+   Compiling ruint-macro v1.2.1
+   Compiling libc v0.2.191
+   Compiling equivalent v1.0.3
+   Compiling radium v0.7.0
+   Compiling cpufeatures v0.2.17
+   Compiling derive_more-impl v2.1.1
+   Compiling zmij v1.0.23
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling indexmap v2.15.0
+   Compiling sha3 v0.11.0
+   Compiling bytes v1.11.1
+   Compiling const-hex v1.14.0
+   Compiling serde_json v1.0.154
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling alloy-rlp v0.3.17
+   Compiling memchr v2.8.4
+   Compiling once_cell v1.21.4
+   Compiling funty v2.0.0
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling bitvec v1.1.1
+   Compiling revm-primitives v41.0.0
+   Compiling chrono v0.4.38
+   Compiling base v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/base)
+warning: field `gate` is never read
+  --> base/src/records.rs:11:5
+   |
+ 8 | pub struct Liner {
+   |            ----- field in this struct
+...
+11 |     gate: Gate,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `base` (lib) generated 1 warning
+   Compiling revm-bytecode v41.0.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling frame_probe v0.1.0 (research/work-items/RE-009-i3910-storage-const-hex-reference-fixes/harness/frame_probe)
+    Finished `release` profile [optimized] target(s) in 25.99s
+CHECK OK: 6 windows (2795 B): 64/65 non-cell equal (+2 cell), 5/6 at 100%, bodies_sha256=b7df9e47e95936d18a26ea1ef764c61d5c04844b590ba53a24c1871ea1c5569b
+  compiled_control[neg_const_hex_120]: REJECTED (0x4592490=absent; 0x38dc850=window_absent; 0x3916360=window_absent)
+  compiled_control[neg_line_stub]: REJECTED (0x38dc850=window_absent)
+  mutation_control[byte_flip]: REJECTED (bodies_sha256 mismatch)
+  mutation_control[class_forgery]: REJECTED (0x3916360+0x9e: class code != other)
+  mutation_control[dest_shift]: REJECTED (0x38dc850+0x55: bad destination)
+  mutation_control[reloc_drop]: REJECTED (0x38dc850: non_relocation_difference_offsets != [])
+  double_build: BIT-IDENTICAL

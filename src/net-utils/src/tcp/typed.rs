@@ -89,3 +89,6 @@ impl super::client::Client {
         .await
     }
 }
+
+#[cfg(test)]
+mod limited_decode_115;
