@@ -160,7 +160,11 @@ class Machine(cpu.Machine):
         if two == 0x57 and insn.wide16:
             # 66 0F 57 /r XORPD xmm1, xmm2/m128: any source is valid;
             # the result is the bitwise xor, zero only for equal operands.
-            src = self.x128(self.operand(insn))
+            operand = self.operand(insn)
+            if operand == ("r", reg):  # zero whatever the register held
+                self.xmm[reg] = bytes(16)
+                return
+            src = self.x128(operand)
             self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
             return
         if two == 0x28 and insn.wide16:

@@ -154,7 +154,11 @@ class Machine(cpu.Machine):
         if two == 0x57 and insn.wide16:
             # 66 0F 57 /r XORPD xmm1, xmm2/m128: any source is valid;
             # the result is the bitwise xor, zero only for equal operands.
-            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            operand = self.operand(insn)
+            if operand == ("r", reg):  # zero whatever the register held
+                self.xmm[reg] = bytes(16)
+                return
+            dest, src = self.xmm[reg], self.x128(operand)
             self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
             return
         if two == 0x28 and insn.wide16:
@@ -166,7 +170,11 @@ class Machine(cpu.Machine):
             # 66 0F 76 /r PCMPEQD xmm1, xmm2/m128: each dword lane is
             # all-ones when the two lanes are equal, else all-zeroes,
             # for register and memory sources alike.
-            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            operand = self.operand(insn)
+            if operand == ("r", reg):  # all ones whatever the register held
+                self.xmm[reg] = b"\xff" * 16
+                return
+            dest, src = self.xmm[reg], self.x128(operand)
             if dest is None or src is None:
                 self.xmm[reg] = None
             else:
