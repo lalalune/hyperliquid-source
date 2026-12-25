@@ -57,7 +57,7 @@ On [`c86df29621a3`](https://github.com/lalalune/hyperliquid-source/commit/c86df2
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 24.2 of 27.4 MB | **88%** |
+| Node code matched | 24.3 of 27.4 MB | **88%** |
 | All code matched, including libraries | 77.1 of 83.7 MB | 92% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
@@ -75,10 +75,10 @@ masking linked addresses. Another 3.4 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 56 of 56 | 46 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **99%** | 145 of 146 | 116 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **96%** | 244 of 245 | 153 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **95%** | 4,618 of 4,663 | 4,978 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **95%** | 4,620 of 4,664 | 4,982 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 425 of 434 | 480 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **94%** | 371 of 375 | 428 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **94%** | 6,502 of 6,637 | 5,130 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **94%** | 6,502 of 6,635 | 5,129 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 998 of 1,030 | 1,127 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 233 of 240 | 387 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **89%** | 590 of 605 | 977 KB |
@@ -86,8 +86,8 @@ masking linked addresses. Another 3.4 MB is not yet assigned to a module or a ma
 | [Block execution and state](docs/COMPONENTS.md#abci) | **86%** | 2,390 of 2,421 | 1,266 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 720 of 756 | 842 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 614 of 648 | 1,233 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **82%** | 982 of 1,038 | 939 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,653 of 1,738 | 2,595 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **83%** | 985 of 1,038 | 939 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,653 of 1,740 | 2,597 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **77%** | 182 of 191 | 297 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 627 of 679 | 445 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **74%** | 581 of 672 | 949 KB |
