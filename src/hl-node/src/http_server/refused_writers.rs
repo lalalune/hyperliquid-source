@@ -10,15 +10,18 @@
 //! | `validator_l1_vote_tracker` (+0x4bc8) | `0x3691520`, from `validatorL1Vote` |
 //! | perp annotations (+0x4638) | `0x2c47660`, from `perpDeploy` |
 //! | borrow-lend reserves (+0x6c8) | `0x36a1330`, from a global vote |
-//! | token annotations (token row +0x80) | `0x2c543a0`, from `spotDeploy` |
 //!
-//! A block with one of these actions is refused, so each store stays as it was created.
+//! A block with one of these actions is refused, so each store stays as it was created. The token
+//! annotations (token row +0x80) are not: `0x2c543a0`, from `spotDeploy`, runs in blocks.
 
+use std::collections::BTreeMap;
+
+use action_dispatch::spot_classes::token_class;
 use global_constants::ChainName;
 use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
-    BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
+    AssetAnnotationSnapshot, BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
     OutcomeMetaSnapshot, all_borrow_lend_reserve_states_json, annotation_opt_json,
     aqav2_interest_history_json, gossip_priority_auction_status_json, outcome_meta_json,
     outcome_templates_json, perp_categories_json, perp_concise_annotations_json,
@@ -84,8 +87,32 @@ pub(super) fn refused(
     }
 }
 
-/// The reply of a request that `refused` accepts, from the stores as they were created.
-pub(super) fn json(request: &InfoRequest) -> Option<String> {
+/// The annotations of the tokens without an outcome class: `0x2a40320` answers `null` for the
+/// others and `0x294cb00` skips them (RE-015-i3921-token-annotation-115).
+fn token_annotations(deployment: Option<&Deployment>) -> BTreeMap<u64, AssetAnnotationSnapshot> {
+    let Some(market) = deployment.and_then(|deployment| deployment.spot_market.as_ref()) else {
+        return BTreeMap::new();
+    };
+    let outcome = |token| {
+        token_class(token, &market.outcome_fixed, |t| market.outcome_links.get(t).copied(), |_| true).is_classified()
+    };
+    let rows = market.records.iter().flat_map(|records| &records.annotations);
+    rows.filter(|&(&token, _)| !outcome(token))
+        .map(|(&token, row)| {
+            let row = AssetAnnotationSnapshot {
+                category: row.category.clone(),
+                description: row.description.clone(),
+                display_name: row.display_name.clone(),
+                keywords: row.keywords.clone(),
+            };
+            (token as u64, row)
+        })
+        .collect()
+}
+
+/// The reply of a request that `refused` accepts, from the stores as they were created, or from the
+/// token annotations.
+pub(super) fn json(request: &InfoRequest, deployment: Option<&Deployment>) -> Option<String> {
     Some(match request {
         // `0x2a50320` -> `0x2ede720`. Every account has class 0 and both flags are clear.
         InfoRequest::UserAbstraction { .. } => {
@@ -100,8 +127,10 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         InfoRequest::PerpCategories => perp_categories_json([]),
         InfoRequest::PerpConciseAnnotations => perp_concise_annotations_json([]),
         // `0x2a40320` (never an error, whatever the token) and `0x2cfa3f0`.
-        InfoRequest::TokenAnnotation { .. } => annotation_opt_json(None),
-        InfoRequest::TokenConciseAnnotations => token_concise_annotations_json([]),
+        InfoRequest::TokenAnnotation { token } => annotation_opt_json(token_annotations(deployment).get(token)),
+        InfoRequest::TokenConciseAnnotations => {
+            token_concise_annotations_json(token_annotations(deployment).iter().map(|(&token, row)| (token, row)))
+        }
         // `0x2a3c600`, and `0x2a47db0` for a user without a position: healthy, no factor.
         InfoRequest::AllBorrowLendReserveStates => all_borrow_lend_reserve_states_json([]),
         InfoRequest::BorrowLendUserState { .. } => {
