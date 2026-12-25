@@ -1,4 +1,6 @@
-"""RE-015 (issue 3909): node 115 base latency observer record 0x1547530, unmatched extent-mismatch candidate."""
+"""RE-015 (issue 3909): node 115 base latency observer record 0x1547530, the earlier unmatched rebuild.
+
+The registered window now uses the exact rebuild of RE-006-i3911-transport-dec24-observer-record."""
 import hashlib
 import json
 import subprocess
@@ -41,17 +43,19 @@ class LatencyObserverRecordTests(unittest.TestCase):
                     '5482, "ours_instructions": 1114, "mnemonic_lcs": 622, "operand_exact_lcs": 211'):
             self.assertIn(row, log)
 
-    def test_registered_once_as_unmatched(self):
+    def test_registered_once_from_the_exact_rebuild(self):
         rows = [w for p in sorted((ROOT / 'research/byte-windows').glob('*.json'))
                 for w in json.loads(p.read_text())['windows']
                 if w.get('target') == 'node115' and w['start'] < 0x1548ba3 and w['end'] > 0x1547530]
         self.assertEqual(len(rows), 1)
         w, = rows
-        self.assertEqual((w['start'], w['end'], w['component'], w['comparison_mode']),
-                         (0x1547530, 0x1548ba3, 'foundation', 'extent-mismatch'))
+        self.assertEqual((w['id'], w['start'], w['end'], w['component']),
+                         ('node115-foundation-latency-observer-record-1547530', 0x1547530, 0x1548ba3, 'foundation'))
+        self.assertNotIn('comparison_mode', w)
         self.assertEqual(w['target_body_sha256'], self.rec['node_sha256'])
-        self.assertEqual((w['source']['body_sha256'], w['source']['length']), (self.rec['ours_sha256'], 4887))
-        self.assertIn('unmatched', w['label'])
+        self.assertEqual(w['source']['length'], 5747)
+        self.assertTrue(w['source']['path'].startswith('research/work-items/RE-006-i3911-transport-dec24-observer-record/'))
+        self.assertNotEqual(w['source']['body_sha256'], self.rec['ours_sha256'])
 
 
 if __name__ == '__main__':
