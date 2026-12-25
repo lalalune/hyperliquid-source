@@ -36,10 +36,12 @@ class Proof:
     def repeated(self, document, row, bodies):
         if not isinstance(document, dict) or document.get('target_sha256') != SHA:
             return False
-        if any(k in row for k in ('id', 'source_length', 'comparison', 'start_va', 'end_va', 'vaddr', 'size', 'size_bytes', 'bytes')):
+        if any(k in row for k in ('id', 'source_length', 'comparison', 'start_va', 'end_va', 'vaddr', 'size', 'size_bytes')):
             return False
         start, end = row.get('start'), row.get('end')
         if type(start) is not int or type(end) is not int:
+            return False
+        if 'bytes' in row and row['bytes'] != end - start:
             return False
         key = start, end
         original, owner = self.records.get(key), self.owned.get(key)
@@ -58,7 +60,7 @@ class Proof:
                 or not same_source(owner, digest(source))
                 or digest(target) != original['target_body_sha256']
                 or digest(target) != owner['target_body_sha256']
-                or row.get('relocations') != original['relocations']):
+                or [(f.get('offset'), f.get('kind'), f.get('width', 4), f.get('addend')) for f in (row.get('relocations') or [])] != [(f['offset'], f['kind'], f.get('width', 4), f['addend']) for f in original['relocations']]):
             return False
         return bp.compare(source, target, row['relocations'])['relocation_qualified']
 
