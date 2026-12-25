@@ -17,6 +17,7 @@ use super::{
             ValidatorL1StreamTracker,
         },
         exchange_misc,
+        fees::{BolePool, BucketLimits, FeeDate, FeeRates, FeeTracker},
         stake::{EpochState, Staking},
         timers::{NodeIp, PriorityTracker},
         vote_trackers::{HashSignatureTracker, Quorum},
@@ -1542,6 +1543,316 @@ fn project_priority_tracker(t: &PriorityTracker) -> Node {
     group([values, wrapped, map, config, amount])
 }
 
+/// 0x141bdb0: packed chrono date (year << 13 | ordinal << 4 | flags) as LE32
+/// day number from the Common Era (day 1 = 0001-01-01).
+fn days_from_ce(packed: u32) -> i32 {
+    let mut year = i64::from(packed as i32 >> 13) - 1;
+    let ordinal = i64::from((packed >> 4) & 0x1ff);
+    let mut days = 0i64;
+    if year < 0 {
+        let cycles = 1 + (-year) / 400;
+        year += cycles * 400;
+        days -= cycles * 146_097;
+    }
+    let hundreds = year / 100;
+    (days + ((year * 1461) >> 2) - hundreds + (hundreds >> 2) + ordinal) as i32
+}
+
+fn path_at(path: &[u64], index: u64) -> Vec<u64> {
+    let mut p = path.to_vec();
+    p.push(index);
+    p
+}
+
+/// Path-indexed leaf streams matching `#115` `locus_ftr` and `locus_blp`.
+#[derive(Default)]
+struct Sink(BTreeMap<Vec<u64>, Stream>);
+
+impl Sink {
+    fn put(&mut self, path: &[u64], bytes: &[u8]) {
+        self.0
+            .entry(path.to_vec())
+            .or_insert_with(Stream::new)
+            .append(bytes);
+    }
+
+    fn word(&mut self, path: &[u64], val: u64) {
+        self.put(path, &val.to_le_bytes());
+    }
+
+    fn clock(&mut self, path: &[u64], t: DateTime) {
+        self.0
+            .entry(path.to_vec())
+            .or_insert_with(Stream::new)
+            .time(t);
+    }
+
+    fn date(&mut self, path: &[u64], d: FeeDate) {
+        self.put(path, &days_from_ce(d.0.packed as u32).to_le_bytes());
+    }
+
+    fn unit(&mut self, path: &[u64], val: u64) {
+        self.word(&path_at(path, 0), val);
+        self.put(&path_at(path, 1), &[]);
+    }
+
+    fn quad(&mut self, path: &[u64], rates: FeeRates) {
+        for (i, r) in rates.0.into_iter().enumerate() {
+            self.word(&path_at(path, i as u64), r.0);
+        }
+    }
+
+    fn string(&mut self, path: &[u64], text: &str) {
+        self.word(path, text.len() as u64);
+        self.put(path, text.as_bytes());
+    }
+
+    fn tagged(&mut self, path: &[u64], some: bool, payload: impl FnOnce(&mut Self, &[u64])) {
+        if some {
+            payload(self, &path_at(path, 0));
+        }
+        self.word(&path_at(path, 1), u64::from(some));
+    }
+
+    fn nonzero_unit(&mut self, path: &[u64], val: Option<u64>) {
+        self.tagged(path, val.is_some(), |s, q| s.unit(q, val.unwrap()));
+    }
+
+    fn finish(self) -> Node {
+        let leaves: Vec<_> = self
+            .0
+            .into_iter()
+            .filter_map(|(path, stream)| Some((path, stream.finish()?)))
+            .collect();
+        Node::Nested(sink_branch(&leaves, 0))
+    }
+}
+
+fn sink_branch(leaves: &[(Vec<u64>, Node)], depth: usize) -> Vec<ReductionRow> {
+    let mut rows = Vec::new();
+    let mut start = 0;
+    while start < leaves.len() {
+        let index = leaves[start].0[depth];
+        let end = start + leaves[start..].partition_point(|(p, _)| p[depth] == index);
+        let group = &leaves[start..end];
+        let value = if group.len() == 1 && group[0].0.len() == depth + 1 {
+            group[0].1.clone()
+        } else {
+            Node::Nested(sink_branch(group, depth + 1))
+        };
+        rows.push(ReductionRow { index, value });
+        start = end;
+    }
+    rows
+}
+
+// Locus child 3 `ftr`: #115 0x3d24e80 (`locus_ftr.rs`).
+fn project_locus_ftr(f: &FeeTracker) -> Node {
+    let mut sink = Sink::default();
+    let s = &f.fee_schedule;
+    sink.quad(&[0, 0], s.rates);
+    for vip in &s.tiers.vip {
+        sink.unit(&[0, 1, 0, 0, 0], vip.ntl_cutoff);
+        sink.quad(&[0, 1, 0, 0, 1], vip.rates);
+        sink.word(&[0, 1, 0, 0, 2], vip.staking_keep_frac_for_referrer.0);
+    }
+    sink.word(&[0, 1, 0, 1], s.tiers.vip.len() as u64);
+    for mm in &s.tiers.mm {
+        sink.word(&[0, 1, 1, 0, 0], mm.maker_fraction_cutoff.0);
+        sink.word(&[0, 1, 1, 0, 1], mm.add.0);
+    }
+    sink.word(&[0, 1, 1, 1], s.tiers.mm.len() as u64);
+    sink.word(&[0, 2], s.referral_discount.0);
+    sink.word(&[0, 3], s.referrer_keep.0);
+    sink.put(&[0, 4], &s.destination.0);
+    for (u, frac) in &s.extra_destination_fractions {
+        sink.put(&[0, 5, 0], &u.0);
+        sink.word(&[0, 5, 1], frac.0);
+    }
+    sink.word(&[0, 5, 2], s.extra_destination_fractions.len() as u64);
+    for tier in &s.stake_discount_tiers.tiers {
+        sink.word(&[0, 6, 0, 0, 0], tier.boms.0);
+        sink.word(&[0, 6, 0, 0, 1], tier.discount.0);
+    }
+    sink.word(&[0, 6, 0, 1], s.stake_discount_tiers.tiers.len() as u64);
+    sink.put(&[0, 7], &[u8::from(s.weigh_spot_volume_double)]);
+
+    for u in &f.unrewarded_users {
+        sink.put(&[1, 0], &u.0);
+    }
+    sink.word(&[1, 1], f.unrewarded_users.len() as u64);
+
+    for (u, fu) in &f.user_states.0 {
+        sink.put(&[2, 0], &u.0);
+        sink.tagged(&[2, 1, 0], fu.r.is_some(), |sk, q| {
+            sk.put(q, &fu.r.unwrap().0);
+        });
+        sink.tagged(&[2, 1, 1], fu.fee.is_some(), |sk, q| {
+            let fee = fu.fee.as_ref().unwrap();
+            sk.quad(&path_at(q, 0), fee.r);
+            sk.word(&path_at(q, 1), fee.b.0);
+            sk.tagged(&path_at(q, 2), fee.t.is_some(), |sk, tq| {
+                let tr = fee.t.as_ref().unwrap();
+                sk.quad(&path_at(tq, 0), tr.b);
+                sk.quad(&path_at(tq, 1), tr.n);
+                sk.date(&path_at(tq, 2), tr.e);
+            });
+            sk.word(&path_at(q, 3), fee.s.0);
+        });
+        for (k, &v) in &fu.m {
+            sink.put(&[2, 1, 2, 0], &k.0);
+            sink.word(&[2, 1, 2, 1], v);
+        }
+        sink.word(&[2, 1, 2, 2], fu.m.len() as u64);
+        sink.tagged(&[2, 1, 3], fu.l.is_some(), |sk, q| {
+            sk.date(q, fu.l.unwrap());
+        });
+        for (&k, ft) in &fu.tokens {
+            sink.word(&[2, 1, 4, 0], k);
+            sink.word(&[2, 1, 4, 1, 0], ft.v);
+            for (i, val) in [ft.u, ft.c, ft.r, ft.f, ft.t].into_iter().enumerate() {
+                sink.unit(&[2, 1, 4, 1, (i + 1) as u64], val);
+            }
+        }
+        sink.word(&[2, 1, 4, 2], fu.tokens.len() as u64);
+    }
+    sink.word(&[2, 2], f.user_states.0.len() as u64);
+
+    for (u, rf) in &f.referrer_states {
+        sink.put(&[3, 0], &u.0);
+        sink.string(&[3, 1, 0], &rf.code);
+        sink.word(&[3, 1, 1], rf.n);
+        for (ru, r) in &rf.referrals {
+            sink.put(&[3, 1, 2, 0], &ru.0);
+            sink.clock(&[3, 1, 2, 1, 0], r.t);
+        }
+        sink.word(&[3, 1, 2, 2], rf.referrals.len() as u64);
+        sink.word(&[3, 1, 3], rf.b);
+        sink.word(&[3, 1, 4], rf.n_per_bucket);
+    }
+    sink.word(&[3, 2], f.referrer_states.len() as u64);
+
+    for (code, u) in &f.code_to_referrer {
+        sink.string(&[4, 0], code);
+        sink.put(&[4, 1], &u.0);
+    }
+    sink.word(&[4, 2], f.code_to_referrer.len() as u64);
+
+    sink.word(&[5], f.referral_bucket_millis);
+    sink.unit(&[6], f.total_fees_collected.0 as u64);
+    sink.unit(&[7], f.total_spot_fees_collected);
+
+    for (u, inner) in &f.collected_builder_fees {
+        sink.put(&[8, 0], &u.0);
+        for (&k, &v) in inner {
+            sink.word(&[8, 1, 0], k);
+            sink.unit(&[8, 1, 1], v);
+        }
+        sink.word(&[8, 1, 2], inner.len() as u64);
+    }
+    sink.word(&[8, 2], f.collected_builder_fees.len() as u64);
+    sink.put(&[9], &[u8::from(f.trials_disabled)]);
+
+    sink.finish()
+}
+
+// Locus child 8 `blp`: #115 0x37146b0 (`locus_blp.rs`).
+fn project_locus_blp(p: &BolePool) -> Node {
+    let mut sink = Sink::default();
+    let put_limits = |sk: &mut Sink, idx: u64, lim: &BucketLimits| {
+        sk.word(&[idx, 0], lim.n);
+        sk.word(&[idx, 1], lim.m.0.get());
+    };
+    for (idx, flag) in [
+        (0, p.dp),
+        (1, p.du),
+        (2, p.o),
+        (3, p.os),
+        (6, p.e),
+        (19, p.bwo),
+    ] {
+        sink.put(&[idx], &[u8::from(flag)]);
+    }
+    sink.word(&[4], p.pmmt);
+    sink.word(&[5], p.pmmu);
+    sink.word(&[7], p.pmv);
+    sink.unit(&[8], p.pma.0 as u64);
+
+    sink.put(&[9, 0], &[u8::from(p.r.u)]);
+    sink.word(&[9, 1], p.r.p);
+    for (&k, res) in &p.r.t {
+        sink.word(&[9, 2, 0], k);
+        sink.clock(&[9, 2, 1, 0], res.time);
+        sink.unit(&[9, 2, 1, 1], res.t);
+        sink.unit(&[9, 2, 1, 2], res.p);
+        sink.unit(&[9, 2, 1, 3], res.pc);
+        sink.nonzero_unit(&[9, 2, 1, 4], res.upper_m.map(|x| x.0.get()));
+        sink.nonzero_unit(&[9, 2, 1, 5], res.m.map(|x| x.0.get()));
+        for leg in [&res.legs.0, &res.legs.1] {
+            sink.unit(&[9, 2, 1, 6, 0, 0], leg.t);
+            sink.unit(&[9, 2, 1, 6, 0, 1], leg.m);
+            sink.unit(&[9, 2, 1, 6, 0, 2], leg.u);
+            sink.word(&[9, 2, 1, 6, 0, 3], leg.i);
+        }
+        sink.word(&[9, 2, 1, 6, 1], 2);
+        for (ci, val) in [res.curve.i, res.curve.a, res.curve.k, res.curve.u]
+            .into_iter()
+            .enumerate()
+        {
+            sink.word(&[9, 2, 1, 7, ci as u64], val);
+        }
+        sink.unit(&[9, 2, 1, 8], res.o.0.get());
+        sink.tagged(&[9, 2, 1, 9], res.v.is_some(), |sk, q| {
+            sk.word(q, res.v.unwrap());
+        });
+    }
+    sink.word(&[9, 2, 2], p.r.t.len() as u64);
+
+    sink.word(&[10], p.p.0);
+    sink.word(&[11], p.n.0);
+
+    sink.tagged(&[12, 0], p.b.e.is_some(), |sk, q| {
+        sk.word(q, p.b.e.unwrap().0);
+    });
+    for (k, bt) in &p.b.er.0 {
+        sink.word(&[12, 1, 0], *k);
+        sink.nonzero_unit(&[12, 1, 1, 0], bt.p.map(|x| x.0.get()));
+        sink.nonzero_unit(&[12, 1, 1, 1], bt.upper_p.map(|x| x.0.get()));
+        sink.tagged(&[12, 1, 1, 2], bt.c.is_some(), |sk, q| {
+            sk.unit(q, bt.c.unwrap());
+        });
+    }
+    sink.word(&[12, 1, 2], p.b.er.0.len() as u64);
+
+    sink.word(&[13, 0], p.bog.last_bucket);
+    sink.word(&[13, 1], p.bog.bucket_millis.get());
+    put_limits(&mut sink, 14, &p.pmdl);
+    put_limits(&mut sink, 15, &p.pml);
+    sink.word(&[16, 0], p.uobc.n);
+    sink.clock(&[16, 1], p.uobc.t);
+    put_limits(&mut sink, 17, &p.ubgl);
+    put_limits(&mut sink, 18, &p.ubul);
+    sink.unit(&[20], p.mbs);
+
+    for (u, bu) in &p.u {
+        sink.put(&[21, 0], &u.0);
+        sink.word(&[21, 1, 0, 0], bu.o.n);
+        sink.clock(&[21, 1, 0, 1], bu.o.t);
+        for (&tk, (l0, l1)) in &bu.t {
+            sink.word(&[21, 1, 1, 0], tk);
+            for leg in [l0, l1] {
+                sink.unit(&[21, 1, 1, 1, 0, 0], leg.b);
+                sink.unit(&[21, 1, 1, 1, 0, 1], leg.s);
+            }
+            sink.word(&[21, 1, 1, 1, 1], 2);
+        }
+        sink.word(&[21, 1, 1, 2], bu.t.len() as u64);
+    }
+    sink.word(&[21, 2], p.u.len() as u64);
+
+    sink.finish()
+}
+
 impl StateFile<'_> {
     /// Project a named checkpoint into the established raw captures.
     /// A refused known value aborts the projection. Unread fields stay
@@ -1674,9 +1985,9 @@ impl StateFile<'_> {
 
     /// Extended projection covering the 32 base Exchange slots + 18 additional
     /// recovered Exchange slots (3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48,
-    /// 49, 52, 53, 56, 57, 58 => 50/59) and the 6 base Locus children + 6
-    /// additional Locus children (4 `ust`, 7 `uaR`, 10 `ctr`, 11 `uac`,
-    /// 12 `vlt`, 15 `msc` => 12/16).
+    /// 49, 52, 53, 56, 57, 58 => 50/59) and the 6 base Locus children + 8
+    /// additional Locus children (3 `ftr`, 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`,
+    /// 11 `uac`, 12 `vlt`, 15 `msc` => 14/16).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -1786,6 +2097,10 @@ impl StateFile<'_> {
             out.slots[58] = Some(CaptureSlot::Value(project_exchange_misc(&msc)));
         }
 
+        if let Some(bytes) = self.locus.fields[3] {
+            let ftr: FeeTracker = decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[3]))?;
+            out.locus[3] = Some(project_locus_ftr(&ftr));
+        }
         if let Some(bytes) = self.locus.fields[LOCUS_UST] {
             let (ust, used) =
                 Ust::decode(bytes).map_err(|_| unsupported(LOCUS_FIELDS[LOCUS_UST]))?;
@@ -1798,6 +2113,10 @@ impl StateFile<'_> {
             let uar: UserMap<BTreeSet<Restriction>> =
                 decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[7]))?;
             out.locus[7] = Some(project_locus_uar(&uar));
+        }
+        if let Some(bytes) = self.locus.fields[8] {
+            let blp: BolePool = decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[8]))?;
+            out.locus[8] = Some(project_locus_blp(&blp));
         }
         if let Some(bytes) = self.locus.fields[10] {
             let ctr: ExchangeCounters =

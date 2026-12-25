@@ -19,7 +19,7 @@ const NAMED_RMP: &[u8] =
 const EXTENDED_SLOTS: [usize; 18] = [
     3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
-const EXTENDED_LOCUS: [usize; 6] = [4, 7, 10, 11, 12, 15];
+const EXTENDED_LOCUS: [usize; 8] = [3, 4, 7, 8, 10, 11, 12, 15];
 const HEIGHT: u64 = 30;
 
 fn mp_str(s: &str) -> Vec<u8> {
@@ -81,8 +81,12 @@ fn mp_nil() -> Vec<u8> {
 
 fn mp_array(items: &[Vec<u8>]) -> Vec<u8> {
     let mut out = Vec::new();
-    assert!(items.len() < 16);
-    out.push(0x90 | (items.len() as u8));
+    if items.len() < 16 {
+        out.push(0x90 | (items.len() as u8));
+    } else {
+        out.push(0xdc);
+        out.extend_from_slice(&(items.len() as u16).to_be_bytes());
+    }
     for item in items {
         out.extend_from_slice(item);
     }
@@ -91,8 +95,12 @@ fn mp_array(items: &[Vec<u8>]) -> Vec<u8> {
 
 fn mp_map(entries: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
     let mut out = Vec::new();
-    assert!(entries.len() < 16);
-    out.push(0x80 | (entries.len() as u8));
+    if entries.len() < 16 {
+        out.push(0x80 | (entries.len() as u8));
+    } else {
+        out.push(0xde);
+        out.extend_from_slice(&(entries.len() as u16).to_be_bytes());
+    }
     for (k, v) in entries {
         out.extend_from_slice(k);
         out.extend_from_slice(v);
@@ -186,7 +194,7 @@ fn write_dense_table(image: &mut [u8], offset: usize, cap: u64, ptr: u64, len: u
 }
 
 #[test]
-fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twentyfour_slots() {
+fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twentysix_slots() {
     let a1 = [0x10u8; 20];
     let a2 = [0x20u8; 20];
     let s1 = [0x51u8; 20];
@@ -910,6 +918,244 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
         (mp_str("mdb"), mp_u64(555)),
     ]);
 
+    let ftr_rmp = mp_map(&[
+        (
+            mp_str("fee_schedule"),
+            mp_map(&[
+                (
+                    mp_str("rates"),
+                    mp_array(&[
+                        mp_f64_bits(neg_zero),
+                        mp_f64_bits(three_quarters),
+                        mp_f64_bits(one_five),
+                        mp_f64_bits(dur),
+                    ]),
+                ),
+                (
+                    mp_str("tiers"),
+                    mp_map(&[
+                        (
+                            mp_str("vip"),
+                            mp_array(&[mp_map(&[
+                                (mp_str("ntl_cutoff"), mp_u64(1000)),
+                                (
+                                    mp_str("rates"),
+                                    mp_array(&[
+                                        mp_f64_bits(three_quarters),
+                                        mp_f64_bits(one_five),
+                                        mp_f64_bits(0u64),
+                                        mp_f64_bits(dur),
+                                    ]),
+                                ),
+                                (mp_str("staking_keep_frac_for_referrer"), mp_f64_bits(three_quarters)),
+                            ])]),
+                        ),
+                        (
+                            mp_str("mm"),
+                            mp_array(&[mp_map(&[
+                                (mp_str("maker_fraction_cutoff"), mp_f64_bits(three_quarters)),
+                                (mp_str("add"), mp_f64_bits(neg_zero)),
+                            ])]),
+                        ),
+                    ]),
+                ),
+                (mp_str("referral_discount"), mp_f64_bits(three_quarters)),
+                (mp_str("referrer_keep"), mp_f64_bits(one_five)),
+                (mp_str("destination"), mp_addr(&s1)),
+                (
+                    mp_str("extra_destination_fractions"),
+                    mp_map(&[(mp_addr(&a1), mp_f64_bits(three_quarters))]),
+                ),
+                (
+                    mp_str("stake_discount_tiers"),
+                    mp_map(&[(
+                        mp_str("tiers"),
+                        mp_array(&[mp_map(&[
+                            (mp_str("boms"), mp_f64_bits(one_five)),
+                            (mp_str("discount"), mp_f64_bits(three_quarters)),
+                        ])]),
+                    )]),
+                ),
+                (mp_str("weigh_spot_volume_double"), mp_bool(true)),
+            ]),
+        ),
+        (mp_str("unrewarded_users"), mp_array(&[mp_addr(&s1), mp_addr(&s2)])),
+        (
+            mp_str("user_states"),
+            mp_array(&[mp_array(&[
+                mp_addr(&a2),
+                mp_map(&[
+                    (mp_str("r"), mp_addr(&s1)),
+                    (
+                        mp_str("F"),
+                        mp_map(&[
+                            (
+                                mp_str("r"),
+                                mp_array(&[
+                                    mp_f64_bits(three_quarters),
+                                    mp_f64_bits(one_five),
+                                    mp_f64_bits(0u64),
+                                    mp_f64_bits(dur),
+                                ]),
+                            ),
+                            (mp_str("b"), mp_f64_bits(one_five)),
+                            (
+                                mp_str("t"),
+                                mp_map(&[
+                                    (
+                                        mp_str("b"),
+                                        mp_array(&[
+                                            mp_f64_bits(one_five),
+                                            mp_f64_bits(0u64),
+                                            mp_f64_bits(0u64),
+                                            mp_f64_bits(0u64),
+                                        ]),
+                                    ),
+                                    (mp_str("e"), mp_str("2024-07-15")),
+                                ]),
+                            ),
+                            (mp_str("s"), mp_f64_bits(three_quarters)),
+                        ]),
+                    ),
+                    (mp_str("m"), mp_map(&[(mp_addr(&a1), mp_u64(42))])),
+                    (mp_str("l"), mp_str("2024-07-16")),
+                    (
+                        mp_str("T"),
+                        mp_map(&[(
+                            mp_u64(1),
+                            mp_map(&[
+                                (mp_str("V"), mp_u64(10)),
+                                (mp_str("U"), mp_u64(20)),
+                                (mp_str("C"), mp_u64(30)),
+                                (mp_str("r"), mp_u64(40)),
+                                (mp_str("F"), mp_u64(50)),
+                                (mp_str("T"), mp_u64(60)),
+                            ]),
+                        )]),
+                    ),
+                ]),
+            ])]),
+        ),
+        (
+            mp_str("referrer_states"),
+            mp_map(&[(
+                mp_addr(&s1),
+                mp_map(&[
+                    (mp_str("c"), mp_str("REF1")),
+                    (mp_str("n"), mp_u64(5)),
+                    (
+                        mp_str("s"),
+                        mp_map(&[(mp_addr(&a1), mp_map(&[(mp_str("t"), mp_str(t1))]))]),
+                    ),
+                    (mp_str("b"), mp_u64(7)),
+                    (mp_str("n_per_bucket"), mp_u64(9)),
+                ]),
+            )]),
+        ),
+        (mp_str("code_to_referrer"), mp_map(&[(mp_str("REF1"), mp_addr(&s1))])),
+        (mp_str("referral_bucket_millis"), mp_u64(1234)),
+        (mp_str("total_fees_collected"), mp_i64(-777)),
+        (mp_str("total_spot_fees_collected"), mp_u64(888)),
+        (
+            mp_str("collected_builder_fees"),
+            mp_map(&[(mp_addr(&a1), mp_map(&[(mp_u64(2), mp_u64(333))]))]),
+        ),
+        (mp_str("trials_disabled"), mp_bool(true)),
+    ]);
+
+    let blp_rmp = mp_map(&[
+        (mp_str("dp"), mp_bool(true)),
+        (mp_str("du"), mp_bool(false)),
+        (mp_str("o"), mp_bool(true)),
+        (mp_str("os"), mp_bool(false)),
+        (mp_str("pmmt"), mp_u64(10)),
+        (mp_str("pmmu"), mp_u64(20)),
+        (mp_str("e"), mp_bool(true)),
+        (mp_str("pmv"), mp_u64(30)),
+        (mp_str("pma"), mp_i64(-99)),
+        (
+            mp_str("r"),
+            mp_map(&[
+                (mp_str("u"), mp_bool(true)),
+                (mp_str("p"), mp_u64(4)),
+                (
+                    mp_str("t"),
+                    mp_map(&[(
+                        mp_u64(2),
+                        mp_map(&[
+                            (mp_str("T"), mp_str(t1)),
+                            (mp_str("t"), mp_u64(11)),
+                            (mp_str("P"), mp_u64(12)),
+                            (mp_str("pc"), mp_u64(13)),
+                            (mp_str("M"), mp_u64(14)),
+                            (
+                                mp_str("l"),
+                                mp_array(&[
+                                    mp_map(&[(mp_str("t"), mp_u64(1)), (mp_str("m"), mp_u64(2)), (mp_str("u"), mp_u64(3)), (mp_str("i"), mp_u64(4))]),
+                                    mp_map(&[(mp_str("t"), mp_u64(5)), (mp_str("m"), mp_u64(6)), (mp_str("u"), mp_u64(7)), (mp_str("i"), mp_u64(8))]),
+                                ]),
+                            ),
+                            (
+                                mp_str("y"),
+                                mp_map(&[(mp_str("i"), mp_u64(21)), (mp_str("a"), mp_u64(22)), (mp_str("k"), mp_u64(23)), (mp_str("u"), mp_u64(24))]),
+                            ),
+                            (mp_str("o"), mp_u64(500)),
+                            (mp_str("v"), mp_u64(77)),
+                        ]),
+                    )]),
+                ),
+            ]),
+        ),
+        (mp_str("p"), mp_f64_bits(three_quarters)),
+        (mp_str("n"), mp_f64_bits(one_five)),
+        (
+            mp_str("b"),
+            mp_map(&[
+                (mp_str("e"), mp_f64_bits(dur)),
+                (
+                    mp_str("er"),
+                    mp_array(&[mp_array(&[
+                        mp_u64(9),
+                        mp_map(&[
+                            (mp_str("p"), mp_u64(101)),
+                            (mp_str("c"), mp_u64(202)),
+                        ]),
+                    ])]),
+                ),
+            ]),
+        ),
+        (
+            mp_str("bog"),
+            mp_map(&[(mp_str("last_bucket"), mp_u64(1)), (mp_str("bucket_millis"), mp_u64(1000))]),
+        ),
+        (mp_str("pmdl"), mp_map(&[(mp_str("n"), mp_u64(2)), (mp_str("m"), mp_u64(2000))])),
+        (mp_str("pml"), mp_map(&[(mp_str("n"), mp_u64(3)), (mp_str("m"), mp_u64(3000))])),
+        (mp_str("uobc"), mp_map(&[(mp_str("n"), mp_u64(4)), (mp_str("t"), mp_str(t2))])),
+        (mp_str("ubgl"), mp_map(&[(mp_str("n"), mp_u64(5)), (mp_str("m"), mp_u64(5000))])),
+        (mp_str("ubul"), mp_map(&[(mp_str("n"), mp_u64(6)), (mp_str("m"), mp_u64(6000))])),
+        (mp_str("bwo"), mp_bool(true)),
+        (mp_str("mbs"), mp_u64(700)),
+        (
+            mp_str("u"),
+            mp_map(&[(
+                mp_addr(&a1),
+                mp_map(&[
+                    (mp_str("o"), mp_map(&[(mp_str("n"), mp_u64(3)), (mp_str("t"), mp_str(t1))])),
+                    (
+                        mp_str("t"),
+                        mp_map(&[(
+                            mp_u64(2),
+                            mp_array(&[
+                                mp_map(&[(mp_str("b"), mp_u64(31)), (mp_str("s"), mp_u64(32))]),
+                                mp_map(&[(mp_str("b"), mp_u64(33)), (mp_str("s"), mp_u64(34))]),
+                            ]),
+                        )]),
+                    ),
+                ]),
+            )]),
+        ),
+    ]);
+
     let mut state = read_state_file(NAMED_RMP).unwrap();
     state.exchange.fields[3] = Some(&f3);
     state.exchange.fields[6] = Some(&f6);
@@ -929,8 +1175,10 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     state.exchange.fields[56] = Some(&f56);
     state.exchange.fields[57] = Some(&f57);
     state.exchange.fields[58] = Some(&f58);
+    state.locus.fields[3] = Some(&ftr_rmp);
     state.locus.fields[4] = Some(&ust_rmp);
     state.locus.fields[7] = Some(&uar_rmp);
+    state.locus.fields[8] = Some(&blp_rmp);
     state.locus.fields[10] = Some(&ctr_rmp);
     state.locus.fields[11] = Some(&uac_rmp);
     state.locus.fields[12] = Some(&vlt_rmp);
@@ -939,9 +1187,9 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
     assert_eq!(named_report.source(), RootInputSource::NamedStateFile);
     assert_eq!(named_report.height(), HEIGHT);
-    // 50/59 Exchange slots present => 9 missing; 12/16 Locus children => 4 missing.
+    // 50/59 Exchange slots present => 9 missing; 14/16 Locus children => 2 missing (cls, scl).
     assert_eq!(named_report.missing_slots().count(), 9);
-    assert_eq!(named_report.missing_locus_children().count(), 4);
+    assert_eq!(named_report.missing_locus_children().count(), 2);
     assert!(matches!(
         named_report.compute_state_root(),
         Err(Node115RootError::MissingSlots(m)) if m.len() == 9
@@ -1565,6 +1813,198 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     write_word(&mut image, b53 + 152, 1); // len
     write_word(&mut image, b53 + 160, 99); // gpc.gm
     write_word(&mut image, b53 + 168, 555); // mdb
+
+    // Locus child 3 `ftr` @ 0x7d8..0x968
+    let bf = 0x7d8;
+    // book @ +0..+0xb0
+    let mut vip_row = vec![0u8; 0x30];
+    write_word(&mut vip_row, 0, three_quarters);
+    write_word(&mut vip_row, 8, one_five);
+    write_word(&mut vip_row, 16, 0);
+    write_word(&mut vip_row, 24, dur);
+    write_word(&mut vip_row, 0x20, 1000);
+    write_word(&mut vip_row, 0x28, three_quarters);
+    allocs.insert(3301, vip_row);
+    write_word(&mut image, bf + 8, 3301);
+    write_word(&mut image, bf + 0x10, 1);
+    let mut mm_row = vec![0u8; 0x10];
+    write_word(&mut mm_row, 0, three_quarters);
+    write_word(&mut mm_row, 8, neg_zero);
+    allocs.insert(3302, mm_row);
+    write_word(&mut image, bf + 0x18 + 8, 3302);
+    write_word(&mut image, bf + 0x18 + 0x10, 1);
+    let mut sd_row = vec![0u8; 0x10];
+    write_word(&mut sd_row, 0, one_five);
+    write_word(&mut sd_row, 8, three_quarters);
+    allocs.insert(3303, sd_row);
+    write_word(&mut image, bf + 0x30 + 8, 3303);
+    write_word(&mut image, bf + 0x30 + 0x10, 1);
+    let mut edf = vec![0u8; 0x20];
+    edf[0..20].copy_from_slice(&a1);
+    write_word(&mut edf, 0x18, three_quarters);
+    allocs.insert(3304, edf);
+    write_ring_header(&mut image, bf + 0x48, 1, 3304, 0, 1);
+    write_word(&mut image, bf + 0x68, neg_zero);
+    write_word(&mut image, bf + 0x70, three_quarters);
+    write_word(&mut image, bf + 0x78, one_five);
+    write_word(&mut image, bf + 0x80, dur);
+    write_word(&mut image, bf + 0x88, three_quarters);
+    write_word(&mut image, bf + 0x90, one_five);
+    image[bf + 0x98..bf + 0xac].copy_from_slice(&s1);
+    image[bf + 0xac] = 1;
+    // user_states table @ +0xb0 (stride 0x100, key +0xe8)
+    let mut f_shares = vec![0u8; 0x20];
+    f_shares[0..20].copy_from_slice(&a1);
+    write_word(&mut f_shares, 0x18, 42);
+    allocs.insert(3305, f_shares);
+    let mut f_tok = vec![0u8; 0x38];
+    write_word(&mut f_tok, 0, 1);
+    for (i, v) in [10, 20, 30, 40, 50, 60].into_iter().enumerate() {
+        write_word(&mut f_tok, 8 + i * 8, v);
+    }
+    allocs.insert(3306, f_tok);
+    let mut fu_row = vec![0u8; 0x100];
+    fu_row[0..4].copy_from_slice(&1u32.to_le_bytes()); // fee = Some
+    write_word(&mut fu_row, 8, three_quarters);
+    write_word(&mut fu_row, 16, one_five);
+    write_word(&mut fu_row, 24, 0);
+    write_word(&mut fu_row, 32, dur);
+    write_word(&mut fu_row, 8 + 0x20, one_five); // b
+    write_word(&mut fu_row, 8 + 0x28, one_five); // trial.b[0]
+    let d_trial = parse_time("2024-07-15T00:00:00").unwrap().date.packed;
+    fu_row[8 + 0x68..8 + 0x6c].copy_from_slice(&d_trial.to_le_bytes());
+    write_word(&mut fu_row, 8 + 0x70, three_quarters); // s
+    write_ring_header(&mut fu_row, 0x80, 1, 3305, 0, 1);
+    write_ring_header(&mut fu_row, 0xa0, 1, 3306, 0, 1);
+    let d_last = parse_time("2024-07-16T00:00:00").unwrap().date.packed;
+    fu_row[0xc0..0xc4].copy_from_slice(&d_last.to_le_bytes());
+    fu_row[0xc4] = 1; // r = Some(s1)
+    fu_row[0xc5..0xd9].copy_from_slice(&s1);
+    fu_row[0xe8..0xfc].copy_from_slice(&a2);
+    allocs.insert(3307, fu_row);
+    write_dense_table(&mut image, bf + 0xb0, 1, 3307, 1);
+    // referrer_states @ +0xf8 (stride 0x68, key +0..+20, value +0x18)
+    allocs.insert(3308, b"REF1".to_vec());
+    let mut f_stamps = vec![0u8; 0x20];
+    f_stamps[0..20].copy_from_slice(&a1);
+    write_time(&mut f_stamps, 0x14, t1);
+    allocs.insert(3309, f_stamps);
+    let mut ref_row = vec![0u8; 0x68];
+    ref_row[0..20].copy_from_slice(&s1);
+    write_word(&mut ref_row, 0x18 + 8, 3308);
+    write_word(&mut ref_row, 0x18 + 16, 4);
+    write_ring_header(&mut ref_row, 0x18 + 0x18, 1, 3309, 0, 1);
+    write_word(&mut ref_row, 0x18 + 0x38, 5);
+    write_word(&mut ref_row, 0x18 + 0x40, 7);
+    write_word(&mut ref_row, 0x18 + 0x48, 9);
+    allocs.insert(3310, ref_row);
+    write_ring_header(&mut image, bf + 0xf8, 1, 3310, 0, 1);
+    // code_to_referrer @ +0x118 (stride 0x30: String key +0..+24, Addr val +0x18)
+    allocs.insert(3311, b"REF1".to_vec());
+    let mut alias_row = vec![0u8; 0x30];
+    write_word(&mut alias_row, 8, 3311);
+    write_word(&mut alias_row, 16, 4);
+    alias_row[0x18..0x18 + 20].copy_from_slice(&s1);
+    allocs.insert(3312, alias_row);
+    write_ring_header(&mut image, bf + 0x118, 1, 3312, 0, 1);
+    // collected_builder_fees @ +0x138 (stride 0x38 -> inner stride 0x10)
+    let mut cbf_in = vec![0u8; 0x10];
+    write_word(&mut cbf_in, 0, 2);
+    write_word(&mut cbf_in, 8, 333);
+    allocs.insert(3313, cbf_in);
+    let mut cbf_out = vec![0u8; 0x38];
+    cbf_out[0..20].copy_from_slice(&a1);
+    write_ring_header(&mut cbf_out, 0x18, 1, 3313, 0, 1);
+    allocs.insert(3314, cbf_out);
+    write_ring_header(&mut image, bf + 0x138, 1, 3314, 0, 1);
+    // unrewarded_users set @ +0x158
+    allocs.insert(3315, make_btreeset_leaf(&[s1, s2]));
+    write_word(&mut image, bf + 0x158, 3315);
+    write_word(&mut image, bf + 0x160, 0);
+    write_word(&mut image, bf + 0x168, 2);
+    write_word(&mut image, bf + 0x170, 1234);
+    write_word(&mut image, bf + 0x178, (-777i64) as u64);
+    write_word(&mut image, bf + 0x180, 888);
+    image[bf + 0x188] = 1;
+
+    // Locus child 8 `blp` @ 0x670..0x7c0
+    let bb = 0x670;
+    // ledger (child 12) @ +0..+0x58
+    image[bb..bb + 4].copy_from_slice(&1u32.to_le_bytes()); // e = Some(dur)
+    write_word(&mut image, bb + 8, dur);
+    let mut er_row = vec![0u8; 0x30];
+    er_row[0..4].copy_from_slice(&1u32.to_le_bytes()); // c = Some(202)
+    write_word(&mut er_row, 8, 202);
+    write_word(&mut er_row, 0x10, 101); // p
+    write_word(&mut er_row, 0x18, 0); // upper_p = None
+    write_word(&mut er_row, 0x28, 9); // key
+    allocs.insert(8801, er_row);
+    write_dense_table(&mut image, bb + 0x10, 1, 8801, 1);
+    // pools (child 9) @ +0x58..+0x88
+    let mut pool_row = vec![0u8; 0xb8];
+    write_word(&mut pool_row, 0, 2); // key
+    let pv = 8;
+    pool_row[pv..pv + 4].copy_from_slice(&1u32.to_le_bytes()); // v = Some(77)
+    write_word(&mut pool_row, pv + 8, 77);
+    write_word(&mut pool_row, pv + 0x10, 500); // o
+    write_word(&mut pool_row, pv + 0x18, 11); // t
+    write_word(&mut pool_row, pv + 0x20, 12); // P
+    write_word(&mut pool_row, pv + 0x28, 13); // pc
+    write_word(&mut pool_row, pv + 0x30, 14); // M
+    write_word(&mut pool_row, pv + 0x38, 0); // m = None
+    for (li, vals) in [(0usize, [1, 2, 3, 4]), (1usize, [5, 6, 7, 8])] {
+        for (vi, v) in vals.into_iter().enumerate() {
+            write_word(&mut pool_row, pv + 0x40 + li * 0x20 + vi * 8, v);
+        }
+    }
+    for (ci, v) in [21, 22, 23, 24].into_iter().enumerate() {
+        write_word(&mut pool_row, pv + 0x80 + ci * 8, v);
+    }
+    write_time(&mut pool_row, pv + 0xa0, t1);
+    allocs.insert(8802, pool_row);
+    write_ring_header(&mut image, bb + 0x58, 1, 8802, 0, 1);
+    write_word(&mut image, bb + 0x58 + 0x20, 4); // r.p
+    image[bb + 0x58 + 0x28] = 1; // r.u
+    // users (child 21) @ +0x88..+0xa8 (stride 0x50, val +0x18: map +0..+32, o.n +0x20, o.t +0x28)
+    let mut slot_row = vec![0u8; 0x28];
+    write_word(&mut slot_row, 0, 2);
+    for (i, v) in [31, 32, 33, 34].into_iter().enumerate() {
+        write_word(&mut slot_row, 8 + i * 8, v);
+    }
+    allocs.insert(8803, slot_row);
+    let mut bu_row = vec![0u8; 0x50];
+    bu_row[0..20].copy_from_slice(&a1);
+    write_ring_header(&mut bu_row, 0x18, 1, 8803, 0, 1);
+    write_word(&mut bu_row, 0x18 + 0x20, 3);
+    write_time(&mut bu_row, 0x18 + 0x28, t1);
+    allocs.insert(8804, bu_row);
+    write_ring_header(&mut image, bb + 0x88, 1, 8804, 0, 1);
+    // pairs (+0xa8..+0xf8): +0 = m/bucket_millis, +8 = n/last_bucket
+    for (off, m, n) in [
+        (0xa8, 1000, 1),
+        (0xb8, 2000, 2),
+        (0xc8, 3000, 3),
+        (0xd8, 5000, 5),
+        (0xe8, 6000, 6),
+    ] {
+        write_word(&mut image, bb + off, m);
+        write_word(&mut image, bb + off + 8, n);
+    }
+    write_word(&mut image, bb + 0xf8, 4);
+    write_time(&mut image, bb + 0xf8 + 8, t2);
+    write_word(&mut image, bb + 0x110, 10); // pmmt
+    write_word(&mut image, bb + 0x118, 20); // pmmu
+    write_word(&mut image, bb + 0x120, 30); // pmv
+    write_word(&mut image, bb + 0x128, (-99i64) as u64); // pma
+    write_word(&mut image, bb + 0x130, three_quarters); // p
+    write_word(&mut image, bb + 0x138, one_five); // n
+    write_word(&mut image, bb + 0x140, 700); // mbs
+    image[bb + 0x148] = 1; // dp
+    image[bb + 0x149] = 0; // du
+    image[bb + 0x14a] = 1; // o
+    image[bb + 0x14b] = 0; // os
+    image[bb + 0x14c] = 1; // e
+    image[bb + 0x14d] = 1; // bwo
 
     let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
     let compact_report =

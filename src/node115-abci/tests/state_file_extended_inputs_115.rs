@@ -20,7 +20,7 @@ const FILE: &[u8] =
 const EXTENDED_EXCHANGE_SLOTS: [usize; 18] = [
     3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
-const EXTENDED_LOCUS_CHILDREN: [usize; 6] = [4, 7, 10, 11, 12, 15];
+const EXTENDED_LOCUS_CHILDREN: [usize; 8] = [3, 4, 7, 8, 10, 11, 12, 15];
 
 fn mp_str(s: &str) -> Vec<u8> {
     let b = s.as_bytes();
@@ -319,11 +319,19 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.exchange.fields[49] = Some(&empty_map);
     state.exchange.fields[52] = Some(&empty_arr);
     state.exchange.fields[53] = Some(&empty_pt);
+    const FTR_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/populated-locus-3.rmp"
+    );
+    const BLP_POP: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-fees-checkpoint/populated-locus-8.rmp"
+    );
     state.exchange.fields[56] = Some(&empty_sig);
     state.exchange.fields[57] = Some(&empty_sig);
     state.exchange.fields[58] = Some(&empty_emsc);
+    state.locus.fields[3] = Some(FTR_POP);
     state.locus.fields[4] = Some(&empty_arr);
     state.locus.fields[7] = Some(&empty_map);
+    state.locus.fields[8] = Some(BLP_POP);
     state.locus.fields[10] = Some(&empty_map);
     state.locus.fields[11] = Some(&empty_arr);
     state.locus.fields[12] = Some(&empty_map);
@@ -331,14 +339,17 @@ fn empty_collections_emit_exact_node115_shapes() {
 
     let out = state.root_inputs_extended().unwrap();
     assert_eq!(out.slots.iter().flatten().count(), 50);
-    assert_eq!(out.locus.iter().flatten().count(), 12);
-    // Slot 0 remains None because 4 Locus children (cls, scl, ftr, blp) remain unread.
+    assert_eq!(out.locus.iter().flatten().count(), 14);
+    // Slot 0 remains None because 2 Locus children (cls, scl) remain unread.
     assert!(out.slots[0].is_none());
     for slot in [3, 6, 9, 18, 53, 56, 57, 58] {
         let Some(CaptureSlot::Value(node)) = &out.slots[slot] else {
             panic!("slot {slot} missing");
         };
         assert!(!encode_reduction_node(node).unwrap().is_empty());
+    }
+    for child in [3, 8] {
+        assert!(!encode_reduction_node(out.locus[child].as_ref().unwrap()).unwrap().is_empty());
     }
 
     let empty_map_node = branch([(2, word(0))]);
@@ -995,7 +1006,9 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
     let bad_vlt = mp_map(&[(mp_addr_hex(&a1), mp_map(&[]))]);
     let bad_msc = mp_map(&[(mp_str("apw"), mp_u64(1))]);
     for (idx, raw, name) in [
+        (3, bad_empty_map.as_slice(), "ftr"),
         (7, bad_uar.as_slice(), "uaR"),
+        (8, bad_empty_map.as_slice(), "blp"),
         (10, bad_ctr.as_slice(), "ctr"),
         (11, bad_uac.as_slice(), "uac"),
         (12, bad_vlt.as_slice(), "vlt"),

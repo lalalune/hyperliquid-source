@@ -222,9 +222,9 @@ impl Node115RootReport {
 
     /// Extended named MessagePack state-file projection covering 50/59
     /// Exchange slots (+3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52,
-    /// 53, 56, 57, 58) and 12/16 Locus children (+0.4 `ust`, 0.7 `uaR`,
-    /// 0.10 `ctr`, 0.11 `uac`, 0.12 `vlt`, 0.15 `msc`). Unread slots stay
-    /// missing and still prevent complete-root reduction.
+    /// 53, 56, 57, 58) and 14/16 Locus children (+0.3 `ftr`, 0.4 `ust`,
+    /// 0.7 `uaR`, 0.8 `blp`, 0.10 `ctr`, 0.11 `uac`, 0.12 `vlt`, 0.15 `msc`).
+    /// Unread slots stay missing and still prevent complete-root reduction.
     pub fn from_state_file_extended(
         state: &node115_abci::state::state_file::StateFile<'_>,
     ) -> Result<Self, node115_abci::state::state_file_inputs::InputError> {
