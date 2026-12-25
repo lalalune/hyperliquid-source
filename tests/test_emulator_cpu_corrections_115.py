@@ -131,7 +131,7 @@ class CpuCorrections(unittest.TestCase):
                 self.assertEqual(m.xmm[0], 0x1122334455667788)
 
     def test_cvttsd2si_without_rex_w_has_a_32_bit_result(self):
-        for name in ("bole_index_writer_115", "oi_cap_predicate_115", "oi_price_gate_115", "prune_user_states_115"):
+        for name in ("bole_index_writer_115", "node115_consensus_timeout_flow", "oi_cap_predicate_115", "oi_price_gate_115", "prune_user_states_115"):
             mod = importlib.import_module(name)
             for source, narrow, wide in ((0xBFF8000000000000, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF),  # -1.5
                                          (0x41F0000000000000, 0x80000000, 0x100000000)):  # 2**32
