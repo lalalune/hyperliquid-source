@@ -66,6 +66,21 @@ def _require_fields(obj, *names):
             raise ValueError("state is missing field %r" % name)
 
 
+def _mandatory_prefix(data, insn):
+    """Last of 66/F2/F3 before the opcode: the mandatory SSE prefix.
+
+    The shared decoder keeps only wide16/rep booleans, losing order:
+    f2 66 0f 58 is addpd, 66 f2 0f 58 is addsd.  Re-read the prefix
+    bytes so subclass forms key on the prefix hardware would use.
+    """
+    mand, i = 0, insn.off
+    while data[i] in cpu.PREFIXES:
+        if data[i] in (0x66, 0xF2, 0xF3):
+            mand = data[i]
+        i += 1
+    return mand
+
+
 class Machine(cpu.Machine):
     """Shared evaluator plus the scalar and packed double forms these bodies use."""
 
@@ -74,6 +89,10 @@ class Machine(cpu.Machine):
         if operand[0] == "r":
             return self.xmm[operand[1]]
         at = self.address(operand)
+        # Legacy SSE m128 sources (subpd/punpckldq/unpckhpd/andpd/
+        # orpd/xorpd) must be 16-byte aligned or #GP.
+        if at % 16:
+            cpu.fail(f"unaligned m128 source {at:#x}")
         low, high = self.load(at, 8), self.load(at + 8, 8)
         return None if low is None or high is None else struct.pack("<QQ", low, high)
 
@@ -89,14 +108,32 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
-        if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f) and insn.rep == 0xf2:
+        mand = _mandatory_prefix(data, insn)
+        # Forms below are selected by the mandatory prefix, not by
+        # whichever of 66/F2/F3 merely appears: f2 66 0f 58 is addpd
+        # (not modelled here), 66 f3 0f 28 is #UD, and so on.  Refuse
+        # every mandatory-prefix form this override does not model
+        # instead of executing it as the scalar/packed-double form.
+        if two in (0x58, 0x59, 0x5D, 0x5F) and mand != 0xF2:
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
+        if two == 0x5C and mand not in (0xF2, 0x66):
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 5c not modelled at {here:#x}")
+        if two == 0x10 and mand in (0x66, 0xF3):
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 10 not modelled at {here:#x}")
+        if two in (0x62, 0x15, 0x54, 0x56, 0x6E, 0x7E, 0x2E) and mand != 0x66:
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
+        if two == 0x2C and mand != 0xF2:
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 2c not modelled at {here:#x}")
+        if two in (0x57, 0x28) and mand in (0xF2, 0xF3):
+            cpu.fail(f"invalid mandatory prefix {mand:#x} for 0f {two:#x} at {here:#x}")
+        if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f) and mand == 0xF2:
             left, right = struct.unpack("<d", dest[:8])[0], self.xd(self.operand(insn))
             res = {0x58: lambda: left + right, 0x59: lambda: left * right, 0x5c: lambda: left - right,
                    0x5d: lambda: left if left < right else right,
                    0x5f: lambda: left if left > right else right}[two]()
             self.xmm[reg] = struct.pack("<d", res) + dest[8:]
             return
-        if two == 0x10 and insn.rep == 0xf2:
+        if two == 0x10 and mand == 0xF2:
             # F2 0F 10 /r MOVSD xmm1, xmm2/m64: the register form merges
             # the source low qword into the destination, preserving its
             # upper qword; only the m64 load zeroes the upper qword.
@@ -108,24 +145,24 @@ class Machine(cpu.Machine):
             value = self.load(self.address(operand), 8)
             self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
-        if two == 0x5c and insn.wide16:
+        if two == 0x5C and mand == 0x66:
             a, b = struct.unpack("<dd", dest), struct.unpack("<dd", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<dd", a[0] - b[0], a[1] - b[1])
             return
-        if two == 0x62 and insn.wide16:
+        if two == 0x62 and mand == 0x66:
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<4I", a[0], b[0], a[1], b[1])
             return
-        if two == 0x15 and insn.wide16:
+        if two == 0x15 and mand == 0x66:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<QQ", a[1], b[1])
             return
-        if two in (0x54, 0x56) and insn.wide16:
+        if two in (0x54, 0x56) and mand == 0x66:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
             op = (lambda x, y: x & y) if two == 0x54 else (lambda x, y: x | y)
             self.xmm[reg] = struct.pack("<QQ", op(a[0], b[0]), op(a[1], b[1]))
             return
-        if two == 0x6e and insn.wide16 and insn.rex & 8:
+        if two == 0x6E and mand == 0x66 and insn.rex & 8:
             # 66 REX.W 0F 6E /r MOVQ xmm, r/m64: the m64 form loads the
             # low qword and zeroes the upper qword, like the r64 form.
             operand = self.operand(insn)
@@ -135,7 +172,7 @@ class Machine(cpu.Machine):
                 value = self.load(self.address(operand), 8)
             self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
-        if two == 0x7e and insn.wide16 and insn.rex & 8:
+        if two == 0x7E and mand == 0x66 and insn.rex & 8:
             # 66 REX.W 0F 7E /r MOVQ r/m64, xmm: the m64 form stores the
             # low qword of the xmm register to memory.
             operand = self.operand(insn)
@@ -145,19 +182,19 @@ class Machine(cpu.Machine):
             else:
                 self.store(self.address(operand), 8, value)
             return
-        if two == 0x2e and insn.wide16:
+        if two == 0x2E and mand == 0x66:
             left, right = struct.unpack("<d", dest[:8])[0], self.xd(self.operand(insn))
             unordered = left != left or right != right
             self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             return
-        if two == 0x2c and insn.rep == 0xf2 and insn.rex & 8:
+        if two == 0x2C and mand == 0xF2 and insn.rex & 8:
             value = self.xd(self.operand(insn))
             if value != value or not -(2.0 ** 63) <= value < 2.0 ** 63:
                 self.put(reg, 64, 1 << 63)
             else:
                 self.put(reg, 64, int(value) & U64)
             return
-        if two == 0x57 and insn.wide16:
+        if two == 0x57 and mand == 0x66:
             # 66 0F 57 /r XORPD xmm1, xmm2/m128: any source is valid;
             # the result is the bitwise xor, zero only for equal operands.
             operand = self.operand(insn)
@@ -167,11 +204,13 @@ class Machine(cpu.Machine):
             src = self.x128(operand)
             self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
             return
-        if two == 0x28 and insn.wide16:
+        if two == 0x28 and mand == 0x66:
             operand = self.operand(insn)
             if operand[0] == "r":
                 self.xmm[reg] = self.xmm[operand[1]]
                 return
+            if self.address(operand) % 16:
+                cpu.fail(f"unaligned movapd source at {here:#x}")
         super().two_byte(insn, key, bits, rexr, here)
 
 

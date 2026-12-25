@@ -153,6 +153,21 @@ def jcc_sites(image, start):
 
 # ---------------------------------------------------------------- evaluator with stubs
 
+def _mandatory_prefix(data, insn):
+    """Last of 66/F2/F3 before the opcode: the mandatory SSE prefix.
+
+    The shared decoder keeps only wide16/rep booleans, losing order:
+    f2 66 0f 58 is addpd, 66 f2 0f 58 is addsd.  Re-read the prefix
+    bytes so subclass forms key on the prefix hardware would use.
+    """
+    mand, i = 0, insn.off
+    while data[i] in cpu.PREFIXES:
+        if data[i] in (0x66, 0xF2, 0xF3):
+            mand = data[i]
+        i += 1
+    return mand
+
+
 class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
         super().__init__(image)
@@ -176,14 +191,21 @@ class Machine(cpu.Machine):
                 v = self.get(cpu.RAX, 16)
                 self.put(cpu.RAX, 32, None if v is None else ((v | 0xffff0000) if v >> 15 else v))
             return
-        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 6:   # push r/m64
+        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 6:   # push r/m
+            # 66 ff /6 is push r/m16: RSP moves 2 and only 2 bytes are
+            # stored (REX.W wins over 66h and keeps the 8-byte form).
+            size = 2 if insn.wide16 and not insn.rex & 8 else 8
             self.pc = here + insn.size
-            v = self.read(self.operand(insn), 64)
-            sp = self.get(cpu.RSP, 64) - 8
+            v = self.read(self.operand(insn), size * 8)
+            sp = self.get(cpu.RSP, 64) - size
             self.set_reg(cpu.RSP, sp)
-            self.store(sp, 8, v)
+            self.store(sp, size, v)
             return
         if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 2:
+            if insn.wide16 and not insn.rex & 8:
+                # 66 ff /2 is CALL r/m16 (16-bit target and return
+                # address), not the 64-bit call modelled below.
+                cpu.fail(f"opsize16 indirect call at {here:#x}")
             # FF /2 is CALL r/m64: memory forms (FF 10 call [rax],
             # FF 50 08 call [rax+8]) are valid too; the shared
             # evaluator only resolves the rip-relative slot form.
@@ -199,7 +221,7 @@ class Machine(cpu.Machine):
             self.pc = here + insn.size
             self.call(target, here)
             return
-        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and insn.wide16:
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and _mandatory_prefix(data, insn) == 0x66:
             self.pc = here + insn.size
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
             operand = self.operand(insn)
