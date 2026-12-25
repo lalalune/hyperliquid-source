@@ -36,7 +36,7 @@ class ShldShrdTests(unittest.TestCase):
         self.assertEqual(machine.regs[target.RBX], 0x000000000000001F)
         self.assertTrue(machine.cf)
         machine.regs[target.RBX] = 0x000000000000001F
-        machine.regs[target.RCX] = 0x8000000000000000
+        machine.regs[target.RCX] = 0x0000000000000008
         machine.step(target.decode(window([0x48, 0x0F, 0xAC, 0xCB, 0x04]), 0x1000))
         self.assertEqual(machine.regs[target.RBX], 0x8000000000000001)
         machine.regs[target.RCX] = 0
