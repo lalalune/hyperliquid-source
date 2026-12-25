@@ -36,7 +36,7 @@ class OrderbookExpectedVtables115(unittest.TestCase):
                 and r["address"] not in elsewhere]
         self.assertEqual([w["component"] for w in shard], [r["component"] for r in kept])
         self.assertEqual([w.get("dependency") for w in shard], [r.get("slot_dependency") for r in kept])
-        self.assertEqual(len(shard), 204)
+        self.assertEqual(len(shard), 206)
         self.assertEqual(sum("dependency" in w for w in shard), 42)
         self.assertEqual({r["component"] for r in records if r["address"] in elsewhere}, {"foundation"})
         for r in kept:
@@ -62,7 +62,7 @@ class OrderbookExpectedVtables115(unittest.TestCase):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-") and "-vtable-" in r["id"]]
-        self.assertEqual(len(mine), 204)
+        self.assertEqual(len(mine), 206)
         self.assertTrue(all(r["raw_equal"] for r in mine))
         self.assertEqual(sorted({r["relocation_bytes"] for r in mine}), [8, 16])
 
