@@ -161,3 +161,12 @@ def packet_rows(root, rows, packet, same=SAME):
     chain = ReplacedRows(root, json.loads((Path(root) / "research/byte-windows.json").read_bytes()))
     prefix = f"research/work-items/{packet}/"
     return [chain.pinned(row, lambda old: old["evidence"].startswith(prefix), same) for row in rows]
+
+
+def placed_rows(root, rows, packet, same=SAME):
+    """Each row as it was while its stored body was `packet`'s placed.bin; the same check as packet_rows.
+
+    A packet that only fills operands of an earlier body leaves `evidence` with the packet that compiled it."""
+    chain = ReplacedRows(root, json.loads((Path(root) / "research/byte-windows.json").read_bytes()))
+    path = f"research/work-items/{packet}/placed.bin"
+    return [chain.pinned(row, lambda old: old["source"]["path"] == path, same) for row in rows]

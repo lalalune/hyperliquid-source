@@ -28,9 +28,15 @@ unchanged rustc output. The `cfg` names select spellings that were tried; they a
 - `0x237c590`: the node reads the range before the allocation and has no second capacity check; the build has both.
 - `0x2bed270`: the source of `RE-004-node115-fees-reassess` with both steps of the change list in one function, one state
   layout and a second user of the user map gives the same calls and blocks; `RawTable::find` stays a function and equals
-  `0x26fe590`, as in the node. What differs is register assignment from the loop over the dexes on, and the drop of the
-  iterator. `or_default` is not yet the node's instance (`0x26f6360`, matched elsewhere). This is a compiled confirmation
-  that the three functions share one source, not a match.
+  `0x26fe590`, as in the node. Without register names 25 instructions differ (node and built together). This is a compiled
+  confirmation that the three functions share one source, not a match.
+  About 90 builds (2 to 20 units, filler modules, indexmap 2.7.1 and 2.10.0) show that the rest depends on what shares a
+  unit with the function. Each feature of the node occurs in some build, never all in one:
+  the code up to the loop over the changes is identical (stack offsets and alignment aside) with 9 units and `f0 f2 f3`,
+  where the drop of the iterator is a call; the drop has the node's form in builds with 2 to 5 units, where `find` or
+  `or_default` is inlined; `or_default` is a large function, as `0x26f6360`, with 3 to 5 units.
+  Next: a layout in which the drop of the deque shares the unit of the function, while `find` and `or_default` with
+  `insert_unique` are in others. More index maps of other types (up to four) did not give it.
 - `0x4e386d0`: the node writes the result marker as one byte, the build as eight. The neighbour `0x4e38270` was matched only
   with an added compiler pass; that recipe is not used here, because such a body counts as open.
 

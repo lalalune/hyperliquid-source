@@ -1,0 +1,190 @@
+$ python3 research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 25,
+ "bytes": 77071,
+ "raw_equal_windows": 25,
+ "raw_equal_bytes": 77071,
+ "fields": 1844,
+ "placed": 1844,
+ "predicted_independently": 391,
+ "read_from_115": 1453,
+ "left_open": {},
+ "by_rule": {
+  "got-import": 25,
+  "got-peer-symbol": 138,
+  "got-window-symbol": 173,
+  "jump-table": 15,
+  "plt": 40,
+  "read": 1453
+ },
+ "read_fields_also_checked_by": {
+  "nothing else": 1434,
+  "table": 19
+ },
+ "by_type": {
+  "GOTPCREL": 364,
+  "PC32": 666,
+  "PLT32": 814
+ },
+ "by_destination": {
+  ".data.rel.ro": 340,
+  ".rodata": 188,
+  "function": 878,
+  "got function": 339,
+  "got import": 25,
+  "jump table": 34,
+  "plt": 40
+ },
+ "fields_with_addend_other_than_-4": 14
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 25,
+ "flipped code byte refused": 25,
+ "moved destination refused (function)": 25,
+ "refuted window left unfilled": 75,
+ "moved destination refused (predicted)": 115,
+ "moved destination refused (jump table)": 19,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 29,
+ "moved witness refused": 12
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-named-variants-2-relocations-final/rebuild.py --texts
+0x212f440+122 'tuple variant Hip3StarOperation::Proxy with 2 elements'
+0x212f440+775 'tuple variant'
+0x212f440+838 'tuple variant'
+0x212f860+125 'tuple variant Hip3StarOperation::Proxy with 2 elements'
+0x212f860+875 'tuple variant'
+0x212f860+1001 'tuple variant'
+0x2132fc0+388 'struct variant SetGossipPriority::Params with 1 element'
+0x2132fc0+2269 'struct variant'
+0x2132fc0+2386 'struct variant'
+0x2132fc0+2520 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2136a50+331 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+2209 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+2946 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+3082 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+3139 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2136a50+3176 'struct variant'
+0x2136a50+3416 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+3513 'struct variant'
+0x2136a50+4393 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+4799 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2136a50+4848 'struct variant SetBole::RateLimit with 7 elements'
+0x2136a50+5009 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2148120+291 'struct variant SetGossipPriority::Params with 1 element'
+0x2148120+1665 'struct variant'
+0x2148120+1707 'struct variant'
+0x2148120+1756 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2155e60+1054 'struct variant Hip3StarProxyOperation::CancelAll with 1 element'
+0x2155e60+1940 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2155e60+2163 'struct variant'
+0x2155e60+2332 'struct variant'
+0x2161060+1444 'struct variant Hip3StarProxyOperation::SendAsset with 2 elements'
+0x2161060+2747 'struct variant'
+0x2161060+2940 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2161060+3030 'struct variant'
+0x2175ce0+1079 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x2175ce0+1930 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x2175ce0+3038 'struct variant'
+0x2175ce0+3369 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x2175ce0+3480 'struct variant'
+0x2175ce0+3567 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x217d9f0+1289 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x217d9f0+1950 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x217d9f0+3516 'struct variant'
+0x217d9f0+3922 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x217d9f0+3964 'struct variant'
+0x217d9f0+4265 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x21af7b0+983 'struct variant Hip3StarProxyOperation::CancelAll with 1 element'
+0x21af7b0+1693 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x21af7b0+1737 'struct variant'
+0x21af7b0+1934 'struct variant'
+0x3aaa1a0+125 'tuple variant Hip3StarOperation::Proxy with 2 elements'
+0x3aaa1a0+875 'tuple variant'
+0x3aaa1a0+1001 'tuple variant'
+0x3aac500+122 'tuple variant Hip3StarOperation::Proxy with 2 elements'
+0x3aac500+775 'tuple variant'
+0x3aac500+838 'tuple variant'
+0x3abc4a0+1444 'struct variant Hip3StarProxyOperation::SendAsset with 2 elements'
+0x3abc4a0+2747 'struct variant'
+0x3abc4a0+2940 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3abc4a0+3030 'struct variant'
+0x3ac60f0+1289 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x3ac60f0+1950 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x3ac60f0+3516 'struct variant'
+0x3ac60f0+3922 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3ac60f0+3964 'struct variant'
+0x3ac60f0+4265 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3ace6f0+331 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+2209 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+2946 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+3082 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+3139 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3ace6f0+3176 'struct variant'
+0x3ace6f0+3416 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+3513 'struct variant'
+0x3ace6f0+4393 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+4799 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3ace6f0+4848 'struct variant SetBole::RateLimit with 7 elements'
+0x3ace6f0+5009 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3ae08a0+388 'struct variant SetGossipPriority::Params with 1 element'
+0x3ae08a0+2269 'struct variant'
+0x3ae08a0+2386 'struct variant'
+0x3ae08a0+2520 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3af7480+1054 'struct variant Hip3StarProxyOperation::CancelAll with 1 element'
+0x3af7480+1940 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3af7480+2163 'struct variant'
+0x3af7480+2332 'struct variant'
+0x3b17110+291 'struct variant SetGossipPriority::Params with 1 element'
+0x3b17110+1665 'struct variant'
+0x3b17110+1707 'struct variant'
+0x3b17110+1756 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3b21470+1079 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x3b21470+1930 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x3b21470+3038 'struct variant'
+0x3b21470+3369 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3b21470+3480 'struct variant'
+0x3b21470+3567 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3b23f10+983 'struct variant Hip3StarProxyOperation::CancelAll with 1 element'
+0x3b23f10+1693 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x3b23f10+1737 'struct variant'
+0x3b23f10+1934 'struct variant'
+0x5746f40+125 'tuple variant Hip3StarOperation::Proxy with 2 elements'
+0x5746f40+875 'tuple variant'
+0x5746f40+1001 'tuple variant'
+0x574d0f0+1289 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x574d0f0+1950 'struct variant VoteGlobalAction::CValidator with 2 elements'
+0x574d0f0+3516 'struct variant'
+0x574d0f0+3922 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x574d0f0+3964 'struct variant'
+0x574d0f0+4265 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x5756380+331 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+2209 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+2946 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+3082 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+3139 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x5756380+3176 'struct variant'
+0x5756380+3416 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+3513 'struct variant'
+0x5756380+4393 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+4799 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x5756380+4848 'struct variant SetBole::RateLimit with 7 elements'
+0x5756380+5009 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x576b5d0+1054 'struct variant Hip3StarProxyOperation::CancelAll with 1 element'
+0x576b5d0+1940 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+0x576b5d0+2163 'struct variant'
+0x576b5d0+2332 'struct variant'
+0x5796c90+388 'struct variant SetGossipPriority::Params with 1 element'
+0x5796c90+2269 'struct variant'
+0x5796c90+2386 'struct variant'
+0x5796c90+2520 '/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs'
+129
+$ results of the builds (renamed.py extract)
+operations u4: 8 of 8 windows
+requests u32: 4 of 4 windows
+requests u12: 3 of 3 windows
+requests u16: 3 of 3 windows
+requests u2: 3 of 3 windows
+operations u2: 2 of 2 windows
+requests u8s: 2 of 2 windows

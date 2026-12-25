@@ -21,7 +21,7 @@ for n in ${@:-$(python3 -B -c "import sys; sys.path.insert(0, '$H'); import sour
   rm -rf "$O/$n"; mkdir -p "$O/$n"; cd "$S/$n"
   case $n in
     volume-folds|referral-total) "${R[@]}" --crate-type=lib lib.rs -o "$O/$n/lib.o";;
-    referral-volume) "${R[@]}" --crate-type=lib --crate-name=fees_probe -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=40 --out-dir "$O/$n" lib.rs;;
+    referral-volume) "${R[@]}" --crate-type=lib --crate-name=fees_probe -Ccodegen-units=16 --out-dir "$O/$n" lib.rs;;
     stake-delta) "${R[@]}" --crate-type=lib --crate-name=fees_probe -Ccodegen-units=2 --out-dir "$O/$n" lib.rs;;
     owned-scaling) cp "$H/../RE-004-i3913-fees-scaling-location/scaled.o" "$O/$n/";;  # compiled by that packet
     reward-claim)  # the source tree owned-scaling only serves to compile the allocator crate

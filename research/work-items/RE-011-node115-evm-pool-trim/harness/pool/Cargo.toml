@@ -1,0 +1,11 @@
+[package]
+name = "evm_pool"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-consensus = { version = "=2.1.1", default-features = false, features = ["serde", "std", "secp256k1"] }
+alloy-eips = { version = "=2.1.1", default-features = false }
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["asm-keccak"] }

@@ -1,21 +1,19 @@
-$ git rev-parse HEAD  (working tree: this commit plus the packet)
-5fbdba46ff77d1df3d84ced16de29f53b7ec61a4
 $ python3 -B research/work-items/RE-011-i3917-bridge-identity-closure/closure.py --check
-424 functions, 547440 bytes; 418 raw-equal, 6 equal outside fields
+424 functions, 547440 bytes; 424 raw-equal, 0 equal outside fields
 point 1 extents              pass
-point 2 raw-equal            FAIL; equal bytes, but built with a serde_json release that #115 contradicts: 35 (0x1e0da40 0x1e75780 0x1ea8d00 0x1ecde20 0x1ee1880 0x1ee94c0 0x1f541b0 0x1f92800); equal bytes, but from an edited library source: 23 (0x2920320 0x2922440 0x367d890 0x367e750 0x367ee80 0x367f100 0x3680740 0x36811f0); equal outside fields: 6 (0x208da10 0x20d0090 0x3a346d0 0x3a8a1f0 0x47daad0 0x571d250)
+point 2 raw-equal            FAIL; equal bytes, but built with a serde_json release that #115 contradicts: 1 (0x5afebd0); equal bytes, but from an edited library source: 5 (0x413b390 0x420ccf0 0x5305ca0 0x53067a0 0x5afe9a0)
 point 3 relocation operands  pass
 point 4 code destinations    FAIL; function without a window: 2 (0x3968880 0x396d0a0)
-point 5 data destinations    FAIL; first-party panic Location known only from a probe: 15 (0x63fdcf8 0x63fdd10 0x63fe5a0 0x644d780 0x647dc70 0x647dc88 0x648bd40 0x648c3d0); no data window: 2 (0x450630 0x93eb06); reached through a pointer, no data window: 3 (0x43e33a 0x43e34c 0x44d4c1)
-point 6 unwind records       FAIL; equal but for the padding of the record: 6 (0x155ca60 0x368a570 0x3b2c7e0 0x44d6680 0x44d69f0 0x44d7210); personality routine and types not compared: 15 (0x14b0e20 0x1e75780 0x2f84690 0x30f5f90 0x3675e90 0x3676390 0x36898b0 0x3689fd0)
+point 5 data destinations    FAIL; first-party panic Location compiled in its function, but at a line and column read from #115: 15 (0x63fdcf8 0x63fdd10 0x63fe5a0 0x644d780 0x647dc70 0x647dc88 0x648bd40 0x648c3d0)
+point 6 unwind records       pass
 operands: 8923 leave their function, 8923 have a compiled relocation record; all recorded fields: 8923
 compiled names: 234 on 800 code operands; 215 reach one body each, 19 generic ones several
-support: {'placed by an older packet, not classified': 1142, 'predicted': 320, 'read': 5389, 'read, body': 11, 'read, compiled content equal': 680, 'read, compiled object equal': 648, 'read, constant': 577, 'read, constant of another release': 12, 'read, peer': 78, 'read, table': 66}
-destinations: {'.data, equal': 7, '.data.rel.ro, equal': 201, '.rodata, equal': 564, '.rodata, none': 2, 'function, equal outside fields': 522, 'function, none': 2, 'function, raw-equal': 677, 'import, named': 3}
+support: {'placed by an older packet, not classified': 1124, 'predicted': 320, 'read': 5219, 'read, body': 11, 'read, compiled content equal': 868, 'read, compiled object equal': 645, 'read, constant': 577, 'read, constant of another release': 12, 'read, peer': 81, 'read, table': 66}
+destinations: {'.data, equal': 7, '.data.rel.ro, equal': 201, '.rodata, equal': 566, 'function, equal outside fields': 415, 'function, none': 2, 'function, raw-equal': 784, 'import, named': 3}
 check passed; the committed files are current
 exit 0
 $ python3 -B research/work-items/RE-011-i3917-bridge-identity-closure/closure.py --self-test
-control function 0x193fa10, 4838 bytes
+control function 0x14b0e20, 2814 bytes
 refused at point 1: a function one byte longer than its unwind entry (extent is not that of its unwind entry, no single registered window of this extent)
 refused at point 1: a function counted twice (counted twice)
 refused at point 1: a function without a window (no single registered window of this extent)

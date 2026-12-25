@@ -1,0 +1,22 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3914-l1-shared-system-address-421a680/harness/Cargo.toml
+
+running 5 tests
+test tests::accepts_inclusive_spot_system_range_0_through_99998 ... ok
+test tests::matches_exact_hype_system_address_and_rejects_single_bit_flips ... ok
+test tests::address_layout_is_20_bytes_align_1 ... ok
+test tests::rejects_exclusive_upper_bound_99999_and_above ... ok
+test tests::rejects_ordinary_and_nonzero_middle_byte_addresses ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B research/work-items/RE-001-i3914-l1-shared-system-address-421a680/verify.py --check --controls --rebuild
+OK: 0x421a680..0x421a732 (178 B) verified against a6e2897cd051... (raw_equal=162/178, non_reloc=162/162, relocation_qualified=True, 4/4 external witnesses [.rodata 0x451390, 0x450f20, .got 0x64dfb50 x2], 3 GOT callers via 0x64e7b70)
+OK: 7/7 single-byte tamper controls rejected:
+  - simd_movdqu_load: Missing SIMD 20-byte load (movdqu/movd) at +0x00
+  - rodata_hype_tail_disp: Tail .rodata RIP-rel at +0x0d resolved to 0x45138f, expected 0x451390
+  - rodata_hype_head_disp: Head .rodata RIP-rel at +0x15 resolved to 0x450f1f, expected 0x450f20
+  - spot_upper_prefix_0x20: Missing upper-bound prefix 0x20 or big-endian 99_999 constant at +0x52
+  - spot_upper_token_99999: Missing upper-bound prefix 0x20 or big-endian 99_999 constant at +0x52
+  - memcmp_lower_got_disp: Lower-bound GOT call at +0x81 resolved to 0x64dfb4f, expected 0x64dfb50
+  - compiled_shr_sign_bit: relocation_qualified dropped to False (equal_non_reloc=161/162)

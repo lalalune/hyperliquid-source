@@ -40,7 +40,7 @@ EXPECT_PREFIX = "struct variant NodeInfoRequest::"
 
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
-from census_evidence import is_target_disassembly, own_placements  # noqa: E402
+from census_evidence import is_target_disassembly, own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -145,6 +145,7 @@ def load_occupied_intervals(prior=None):
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    repeats = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     shard_windows = []
     for shard in bw.get("shards", []):
         shard_windows.extend(json.loads((ROOT / shard).read_text())["windows"])
@@ -195,6 +196,8 @@ def load_occupied_intervals(prior=None):
                         and repeats_wave1_input(w, owners[wid], *prior[wid])
                         and (ROOT / WAVE1 / "comparison.json", wid, s, e,
                              owners[wid]["source"]["body_sha256"]) in placements):
+                    continue
+                if repeats_owned_window(repeats, w, s, e):
                     continue
                 intervals.append((s, e))
     intervals.sort()
