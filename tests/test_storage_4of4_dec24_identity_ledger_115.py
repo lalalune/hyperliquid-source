@@ -27,7 +27,7 @@ class Ledger(unittest.TestCase):
         table = rows()
         self.assertEqual(len({r['start'] for r in table}), 145)
         self.assertEqual(sum(int(r['bytes']) for r in table), 115773)
-        self.assertEqual({r['start'] for r in table if r['code'] != 'raw'}, {'0x2ddea30'})
+        self.assertEqual({r['start'] for r in table if r['code'] != 'raw'}, set())
         self.assertNotIn('open', {r['code'] for r in table} | {r['unwind'] for r in table})
         self.assertEqual(len((PACKET / 'unregistered.txt').read_text().split()), 4)
 

@@ -12,7 +12,7 @@
 | Pillar | Result |
 | --- | --- |
 | Functions | 145, 115,773 bytes; each is one complete FDE |
-| Code | 144 registered bodies equal #115 in every byte; 0x2ddea30 is equal once placed (raw-equal wave 6) |
+| Code | all 145 registered bodies equal #115 in every byte; the last was 0x2ddea30, placed by [route-release](../RE-009-i3910-storage-dec24-route-release/README.md) |
 | Unwind | 145 records called equal by an unwind packet; each digest is recomputed here from #115 |
 | Direct branches out | 573, each to an FDE start or the PLT |
 | Data references | 423, of which 414 are inside a registered data window |

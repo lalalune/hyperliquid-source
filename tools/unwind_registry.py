@@ -40,6 +40,7 @@ COMPONENT_TSV_LEDGERS = (
     ("research/work-items/RE-005-node115-serialization-unwind-records/results.tsv", "start", "result", None),
     ("research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave2/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave3/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-006-node115-transport-4of4-dec24-rate-exempt-closure/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave4/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-006-node115-transport-unwind-closure-dec24/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-008-node115-consensus-unwind-join/supplement.tsv", "start", "unwind", "compiled_record"),
