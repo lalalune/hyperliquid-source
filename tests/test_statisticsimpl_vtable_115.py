@@ -470,4 +470,40 @@ check(cs.to_string(["\u00e9" * 120], []) == "\u00e9" * 99 + "\udcc3",
 check(cs.to_string([], ["\u00e9" * 70]) == "",
       "ToString drops a histogram line of >= 200 bytes (0x6070978)")
 
+# --- regression: IsInstanceOf 0x5d2e770 C-string strlen + NULL NickName + single call ---
+class _CustomStats(m.StatisticsImpl):
+    def __init__(self, name_val, nick_val):
+        super().__init__(shard_bits=0)
+        self._name_val = name_val
+        self._nick_val = nick_val
+        self.name_calls = 0
+        self.nick_calls = 0
+
+    def name(self):
+        self.name_calls += 1
+        return self._name_val
+
+    def nickname(self):
+        self.nick_calls += 1
+        return self._nick_val
+
+_is_nul = _CustomStats("BasicStatistics\x00extra", "Nick\x00tail")
+check(_is_nul.is_instance_of("BasicStatistics") is True,
+      "IsInstanceOf truncates Name() at NUL via strlen (0x5d2e79f)")
+check(_is_nul.name_calls == 1 and _is_nul.nick_calls == 0,
+      "IsInstanceOf calls Name() once and skips NickName() on match (0x5d2e7f7)")
+check(_is_nul.is_instance_of("BasicStatistics\x00extra") is False,
+      "IsInstanceOf compares candidate std::string length to strlen(Name())")
+check(_is_nul.is_instance_of("Nick") is True,
+      "IsInstanceOf truncates NickName() at NUL via strlen (0x5d2e7c5)")
+check(_is_nul.is_instance_of("Nick\x00tail") is False,
+      "IsInstanceOf compares candidate std::string length to strlen(NickName())")
+
+_is_null_nick = _CustomStats("BasicStatistics", None)
+check(_is_null_nick.is_instance_of("Other") is False,
+      "IsInstanceOf returns False when NickName() is NULL (0x5d2e7b9)")
+_is_zero_nick = _CustomStats("BasicStatistics", 0)
+check(_is_zero_nick.is_instance_of("Other") is False,
+      "IsInstanceOf returns False when NickName() is 0 qword (0x5d2e7b9)")
+
 print("%d checks passed" % CHECKS)
