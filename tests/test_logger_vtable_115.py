@@ -317,6 +317,16 @@ class TestNativeWidth(unittest.TestCase):
                 bad()
 
 
+class TestPerfLevelByte(unittest.TestCase):
+    def test_perf_level_read_as_unsigned_byte(self):
+        # 0x5fce2e1 movzbl (%rax),%eax; 0x5fce2e8 cmp $0x2,%al;
+        # 0x5fce2ea jbe: only the unsigned low byte decides.
+        for level in (0x100, 0x102, -256):
+            self.assertFalse(m.perf_timing_active(level), level)
+        for level in (0x103, 0xFF, -1):
+            self.assertTrue(m.perf_timing_active(level), level)
+
+
 class TestLevelByteAndExactFlags(unittest.TestCase):
     def test_level_argument_read_as_byte(self):
         # sil == 0 for 256: DEBUG does not pass an ERROR gate.
