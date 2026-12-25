@@ -263,10 +263,12 @@ def run_once(
         resolved_slots = [slot_map[ro] for ro in sorted(slot_map)]
 
         replacements = []
+        chain = []
         try:
-            chain = list(replaced_rows.chain(win))
+            for row in replaced_rows.chain(win):
+                chain.append(row)
         except AssertionError:
-            chain = [win]
+            pass  # a row older than this packet has another id; the rows above it stay usable
         for row in chain:
             raw_src = bytearray(read_source_bytes(row, length))
             for ro, _rt, _ra, _tva, _rule in resolved_slots:
