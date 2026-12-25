@@ -418,6 +418,22 @@ def main():
                                            set_parameter) == 0
                and owner_ok["holder"] is not None)
 
+    # Regression: zero pointer qwords spelled 0 are null at 0x62187ed/0x6218830/0x62188be.
+    _freed = []
+    reset_cctx({0x370: 0, 0x378: 0, 0xE48: "ws", 0xE68: 0}, _freed.append)
+    n += check("reset treats +0x370 == 0 as plain free (0x62188be)", _freed == ["ws"])
+    _c_got = []
+    _cd = CDict(backing=0, custom_free=lambda o, p: _c_got.append(p))
+    free_cdict(_cd)
+    n += check("free_cdict skips zero backing (0x6218830)", _c_got == [_cd])
+    n += check("free_cdict treats custom_free == 0 as null (0x62187ed)",
+               free_cdict(CDict(backing="b", custom_free=0)) == 0)
+    try:
+        reset_cctx({0x370: 5, 0xE48: "ws"})
+        n += check("non-zero non-callable +0x370 refused", False)
+    except ValueError:
+        n += check("non-zero non-callable +0x370 refused", True)
+
     print("all %d tests passed" % n)
     return 0
 

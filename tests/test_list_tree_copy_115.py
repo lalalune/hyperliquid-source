@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from list_tree_copy_115 import CopyFailed, copy_list, site_tails
+from list_tree_copy_115 import CopyFailed, _destroy, copy_list, site_tails
 
 CHECKS = []
 
@@ -375,6 +375,18 @@ def main():
                  lambda: copy_list(0x1000, pair, 0, lambda: 0x9000))
     expect_raise("null alloc address refused", ValueError,
                  lambda: copy_list(0x1000, pair, 0, lambda: 0))
+    # Cleanup teardown of a deep child chain deletes
+    # deepest-first iteratively instead of raising
+    # RecursionError over the CopyFailed it serves.
+    deep_copies = {
+        address: {"child": address + 1 if address < 5000 else 0,
+                  "next": 0}
+        for address in range(1, 5001)
+    }
+    deep_deletes = []
+    _destroy(deep_copies, 1, deep_deletes)
+    check("deep cleanup teardown deepest-first", deep_deletes,
+          [(address, 0x30) for address in range(5000, 0, -1)])
     print("%d checks passed" % len(CHECKS))
 
 

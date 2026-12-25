@@ -358,6 +358,13 @@ def main():
         check("destroyed factory refused", True)
     else:
         check("destroyed factory refused", False)
+    # Regression: std::string byte lengths (0x61f828b, 0x61f868b) and dtor clearing options_records (0x6070f87).
+    check("PatternEntry.name_length uses UTF-8 bytes", PatternEntry("\u00e9").name_length == 2)
+    check("submatch byte pos for multibyte", submatch(2, "\u00e9", "\u00e9x", 0) == 2)
+    check("extra_patterns prefix_len uses bytes", PatternEntry("zz", extra_patterns=[("\u00e9", 2)]).matches("\u00e9"))
+    check("offset gate uses UTF-8 byte length", PatternEntry("a", offset=2, sub_patterns=[(0, "")]).matches("a\u00e9"))
+    _ds = StatisticsImpl(); _ds.destroy()
+    check("StatisticsImpl.destroy clears options_records", _ds.options_records == [])
     reset_for_tests()
 
     print()
