@@ -35,9 +35,6 @@ fn a_request_becomes_the_transaction_of_node115_or_is_refused() {
         let reply: Value = serde_json::from_str(&reply).unwrap();
         let same = if expected.get("code").is_some() {
             reply["error"] == *expected
-        } else if expected["type"] == 3 {
-            // `src/evm` cannot run a blob transaction.
-            reply["error"]["message"] == "eth_call requires EVM state that is not loaded"
         } else {
             ran += 1;
             let request = &serde_json::from_str::<Value>(params).unwrap()[0];
@@ -64,5 +61,5 @@ fn a_request_becomes_the_transaction_of_node115_or_is_refused() {
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(wrong.is_empty(), "{} of {}:\n{}", wrong.len(), vectors.len(), wrong.join("\n"));
-    assert_eq!((vectors.len(), ran), (239, 137));
+    assert_eq!((vectors.len(), ran), (239, 138));
 }
