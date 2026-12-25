@@ -1473,45 +1473,93 @@ impl EvmRpcServer {
         }
     }
 
-    /// `authorizationList` of a call request is a list of EIP-7702
-    /// authorization objects. `eth_estimateGas` charges 25_000 intrinsic
-    /// gas per entry and `eth_call` otherwise never reads the field, so a
-    /// non-array list or an entry that cannot be an authorization object
-    /// must be invalid params, not a successful call (or an estimate
-    /// charged for authorizations that do not exist). Absent/null stays
-    /// absent, like the sibling `accessList` handling.
+    /// #115 `Vec<SignedAuthorization>::deserialize` (`0x1e37810 -> 0x26874f0 ->
+    /// 0x1e24f80`, flattened `Authorization` at `0x26fb120`):
+    /// - Entry must be a JSON object (`0x1e24ffd: cmp esi, 0x7b`).
+    /// - Required fields: `chainId` (ruint U256, `0x1fd2600 -> 0x29fe3b0`),
+    ///   `address` (exact 20B hex or 20B array, `0x1fd60f0`), `nonce` (ruint u64,
+    ///   `0x1fe7720`), `r` & `s` (ruint U256, `0x1e254e6`/`0x1e2554f -> 0x29ff420`),
+    ///   and at least one non-null `yParity` or `v` (ruint u64, `0x22a7090 ->
+    ///   0x29fee40`; `0x268769c..0x26876ad` prefers `yParity` and errors
+    ///   `"missing yParity or v"` at `0x26877e7` if both are absent/null).
+    /// - Duplicate known fields are rejected (`0x2e31fb0` / `0x26fb6d8`);
+    ///   unknown fields are ignored (`0x26fb399 -> 0x21d8eb0` `IgnoredAny`).
     fn validate_authorization_list(obj: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-        match obj.get_field("authorizationList") {
-            None | Some(JsonVal::Null) => Ok(()),
-            Some(JsonVal::Array(items))
-                if items.iter().all(|item| matches!(item, JsonVal::Object(_))) =>
-            {
-                Ok(())
-            }
-            Some(_) => Err(invalid()),
-        }
-    }
-
-    /// Fields of the call request these handlers read must not repeat.
-    /// `get_field` is last-wins, so a repeated `to` silently flips
-    /// create-vs-call in the estimate, a repeated `from` replaces the
-    /// sender used for the big-block cap, and a repeated
-    /// `authorizationList` drops the earlier authorizations from the
-    /// intrinsic-gas count. The typed hl-node `RawCallRequest`
-    /// (evm_call.rs) rejects a repeated known field as a duplicate-field
-    /// error; repeated `data`/`input` and `accessList` are handled with
-    /// their own parsers.
-    fn validate_call_request_fields(obj: &JsonVal, estimate: bool) -> Result<(), RpcError> {
-        let JsonVal::Object(entries) = obj else {
-            return Ok(());
+        let items = match obj.get_field("authorizationList") {
+            None | Some(JsonVal::Null) => return Ok(()),
+            Some(JsonVal::Array(items)) => items,
+            Some(_) => return Err(invalid()),
         };
-        for field in ["to", "from", "authorizationList"] {
-            if field == "authorizationList" && !estimate {
-                continue;
+        for item in items {
+            let JsonVal::Object(fields) = item else {
+                return Err(invalid());
+            };
+            let mut seen: BTreeSet<&str> = BTreeSet::new();
+            let mut has_chain_id = false;
+            let mut has_address = false;
+            let mut has_nonce = false;
+            let mut has_r = false;
+            let mut has_s = false;
+            let mut has_y_parity = false;
+            let mut has_v = false;
+            for (name, value) in fields {
+                let field = name.as_str();
+                let known = matches!(
+                    field,
+                    "chainId" | "address" | "nonce" | "r" | "s" | "yParity" | "v"
+                );
+                if !known {
+                    // 0x26fb399 -> 0x21d8eb0 (IgnoredAny) skips unknown fields.
+                    continue;
+                }
+                if !seen.insert(field) {
+                    return Err(invalid());
+                }
+                match field {
+                    "chainId" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_chain_id = true;
+                    }
+                    "address" => {
+                        Self::validate_fixed(value, 20)?;
+                        has_address = true;
+                    }
+                    "nonce" => {
+                        Self::validate_quantity(value, 64)?;
+                        has_nonce = true;
+                    }
+                    "r" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_r = true;
+                    }
+                    "s" => {
+                        Self::validate_quantity(value, 256)?;
+                        has_s = true;
+                    }
+                    "yParity" => {
+                        if !matches!(value, JsonVal::Null) {
+                            Self::validate_quantity(value, 64)?;
+                            has_y_parity = true;
+                        }
+                    }
+                    "v" => {
+                        if !matches!(value, JsonVal::Null) {
+                            Self::validate_quantity(value, 64)?;
+                            has_v = true;
+                        }
+                    }
+                    _ => unreachable!(),
+                }
             }
-            if entries.iter().filter(|(name, _)| name == field).count() > 1 {
-                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+            if !(has_chain_id
+                && has_address
+                && has_nonce
+                && has_r
+                && has_s
+                && (has_y_parity || has_v))
+            {
+                return Err(invalid());
             }
         }
         Ok(())
@@ -1523,7 +1571,7 @@ impl EvmRpcServer {
     /// the typed shapes modelled in `hl-node` `state_overrides.rs` and
     /// `block_overrides.rs`; a malformed override is invalid params, not a
     /// successful call computed without it.
-    fn validate_quantity(value: &JsonVal, max_bits: u32) -> Result<(), RpcError> {
+    fn parse_quantity_word(value: &JsonVal, max_bits: u32) -> Result<[u8; 32], RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let word = match value {
             JsonVal::Number(text) => {
@@ -1549,7 +1597,168 @@ impl EvmRpcServer {
         if word[..32 - keep].iter().any(|byte| *byte != 0) {
             return Err(invalid());
         }
-        Ok(())
+        Ok(word)
+    }
+
+    fn validate_quantity(value: &JsonVal, max_bits: u32) -> Result<(), RpcError> {
+        Self::parse_quantity_word(value, max_bits).map(|_| ())
+    }
+
+    /// #115 AccessList::deserialize (0x1e2b8f0 -> 0x2684490 -> 0x1f99770
+    /// alloy_eips::eip2930::AccessListItem):
+    /// - Object form ignores unknown fields (0x1f9999a -> 0x1d75560 IgnoredAny),
+    ///   rejects duplicate `address`/`storageKeys`, and requires BOTH `address`
+    ///   and `storageKeys` (0x1f99bdd "storageKeys" -> 0x1f99c08 "missing field").
+    /// - Array form requires 2 elements `[address, storageKeys]` (0x5d29ea
+    ///   "struct AccessListItem with 2 elements").
+    /// - `address` uses 0x298d2f0 (exact 20-byte hex optional 0x, or 20-byte array).
+    /// - `storageKeys` uses 0x1e398d0 -> 0x298e150 (array of exact 32-byte hex
+    ///   optional 0x, or 32-byte array).
+    fn validate_access_list(value: &JsonVal) -> Result<(u64, u64), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Array(entries) = value else {
+            return Err(invalid());
+        };
+        let validate_keys = |keys_val: &JsonVal| -> Result<u64, RpcError> {
+            let JsonVal::Array(keys) = keys_val else {
+                return Err(invalid());
+            };
+            for key in keys {
+                Self::validate_fixed(key, 32)?;
+            }
+            Ok(keys.len() as u64)
+        };
+        let mut slots = 0u64;
+        for entry in entries {
+            match entry {
+                JsonVal::Object(fields) => {
+                    let mut address: Option<&JsonVal> = None;
+                    let mut storage_keys: Option<&JsonVal> = None;
+                    for (name, val) in fields {
+                        match name.as_str() {
+                            "address" => {
+                                if address.replace(val).is_some() {
+                                    return Err(invalid());
+                                }
+                            }
+                            "storageKeys" => {
+                                if storage_keys.replace(val).is_some() {
+                                    return Err(invalid());
+                                }
+                            }
+                            // 0x1f9999a calls 0x1d75560 (IgnoredAny) for unknown fields.
+                            _ => {}
+                        }
+                    }
+                    let addr = address.ok_or_else(invalid)?;
+                    let keys = storage_keys.ok_or_else(invalid)?;
+                    Self::validate_fixed(addr, 20)?;
+                    slots += validate_keys(keys)?;
+                }
+                JsonVal::Array(items) => {
+                    if items.len() != 2 {
+                        return Err(invalid());
+                    }
+                    Self::validate_fixed(&items[0], 20)?;
+                    slots += validate_keys(&items[1])?;
+                }
+                _ => return Err(invalid()),
+            }
+        }
+        Ok((entries.len() as u64, slots))
+    }
+
+    /// #115 TransactionRequest::deserialize (0x1e26230..0x1e28e9d, 14-field jump
+    /// table 0x5cfd88) plus fee-conflict validation (.rodata 0x941260 / 0x941518):
+    /// - Rejects duplicate occurrences of any of the 14 known fields (0x2e31fb0).
+    /// - `from`/`to`: Address/TxKind (0x298d2f0 / 0x26e5b70 -> exact 20B hex or 20B array).
+    /// - `gas`/`nonce`/`chainId`: ruint u64 (0x29a0530 -> 0x29ffb40).
+    /// - `type`: ruint u8 (0x29aec70 -> 0x29fee40 + cmp rax, 0x100).
+    /// - `value`: ruint U256 (0x22a8980 -> 0x29ff420).
+    /// - `gasPrice`/`maxFeePerGas`/`maxPriorityFeePerGas`/`maxFeePerBlobGas`:
+    ///   ruint u128 (0x29aeb00 -> 0x2a00130).
+    /// - `blobVersionedHashes`: Vec<B256> (0x22ad210 -> 0x1e398d0 -> 0x298e150).
+    /// - `accessList`: AccessList (0x1e2b8f0 -> 0x2684490 -> 0x1f99770).
+    /// - Rejects gasPrice combined with maxFeePerGas/maxPriorityFeePerGas (0x941260)
+    ///   and maxPriorityFeePerGas > maxFeePerGas (0x941518 / 0x941f2e).
+    fn validate_call_request(obj: &JsonVal) -> Result<(u64, u64), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(entries) = obj else {
+            return Err(invalid());
+        };
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        let mut gas_price = false;
+        let mut max_fee: Option<[u8; 32]> = None;
+        let mut max_priority: Option<[u8; 32]> = None;
+        let mut access_counts = (0u64, 0u64);
+        for (name, value) in entries {
+            let field = name.as_str();
+            let is_known = matches!(
+                field,
+                "from"
+                    | "to"
+                    | "gasPrice"
+                    | "maxFeePerGas"
+                    | "maxPriorityFeePerGas"
+                    | "maxFeePerBlobGas"
+                    | "gas"
+                    | "value"
+                    | "nonce"
+                    | "chainId"
+                    | "accessList"
+                    | "type"
+                    | "blobVersionedHashes"
+                    | "authorizationList"
+            );
+            if !is_known {
+                continue;
+            }
+            if !seen.insert(field) {
+                return Err(invalid());
+            }
+            if matches!(value, JsonVal::Null) {
+                continue;
+            }
+            match field {
+                "from" | "to" => Self::validate_fixed(value, 20)?,
+                "gas" | "nonce" | "chainId" => Self::validate_quantity(value, 64)?,
+                "type" => Self::validate_quantity(value, 8)?,
+                "value" => Self::validate_quantity(value, 256)?,
+                "gasPrice" => {
+                    Self::validate_quantity(value, 128)?;
+                    gas_price = true;
+                }
+                "maxFeePerGas" => {
+                    max_fee = Some(Self::parse_quantity_word(value, 128)?);
+                }
+                "maxPriorityFeePerGas" => {
+                    max_priority = Some(Self::parse_quantity_word(value, 128)?);
+                }
+                "maxFeePerBlobGas" => Self::validate_quantity(value, 128)?,
+                "blobVersionedHashes" => {
+                    let JsonVal::Array(hashes) = value else {
+                        return Err(invalid());
+                    };
+                    for hash in hashes {
+                        Self::validate_fixed(hash, 32)?;
+                    }
+                }
+                "accessList" => {
+                    access_counts = Self::validate_access_list(value)?;
+                }
+                "authorizationList" => {}
+                _ => unreachable!(),
+            }
+        }
+        if gas_price && (max_fee.is_some() || max_priority.is_some()) {
+            return Err(invalid());
+        }
+        if let (Some(fee), Some(priority)) = (max_fee, max_priority) {
+            if priority > fee {
+                return Err(invalid());
+            }
+        }
+        Ok(access_counts)
     }
 
     fn validate_fixed(value: &JsonVal, bytes: usize) -> Result<(), RpcError> {
@@ -1798,8 +2007,8 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
+        let _ = Self::validate_call_request(obj)?;
         Self::validate_authorization_list(obj)?;
-        Self::validate_call_request_fields(obj, false)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1836,8 +2045,8 @@ impl EvmRpcServer {
             Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
+        let (access_addresses, access_slots) = Self::validate_call_request(obj)?;
         Self::validate_authorization_list(obj)?;
-        Self::validate_call_request_fields(obj, true)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -1855,23 +2064,8 @@ impl EvmRpcServer {
                 // using it as the gas limit gets an out-of-gas failure.
                 let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
                 let mut input = Mode13GasInput::from_calldata(&data, is_create);
-                if let Some(access_list) = obj
-                    .get_field("accessList")
-                    .filter(|value| !matches!(value, JsonVal::Null))
-                {
-                    let JsonVal::Array(entries) = access_list else {
-                        return Err(invalid());
-                    };
-                    input.access_addresses = entries.len() as u64;
-                    for entry in entries {
-                        if let Some(keys) = entry.get_field("storageKeys") {
-                            let JsonVal::Array(keys) = keys else {
-                                return Err(invalid());
-                            };
-                            input.access_slots += keys.len() as u64;
-                        }
-                    }
-                }
+                input.access_addresses = access_addresses;
+                input.access_slots = access_slots;
                 if let Some(authorizations) = obj
                     .get_field("authorizationList")
                     .filter(|value| !matches!(value, JsonVal::Null))
@@ -1887,8 +2081,7 @@ impl EvmRpcServer {
                 let base = breakdown.initial.max(breakdown.floor);
                 let cap = if obj
                     .get_field("from")
-                    .and_then(JsonVal::as_str)
-                    .and_then(parse_address_str)
+                    .and_then(parse_address_val)
                     .is_some_and(|a| self.backend.big_block_users.contains(&a))
                 {
                     BIG_BLOCK_GAS_LIMIT
@@ -2937,6 +3130,20 @@ fn parse_index_text(s: &str) -> Option<u64> {
 fn parse_address_str(s: &str) -> Option<[u8; 20]> {
     let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
     bytes.try_into().ok()
+}
+
+/// #115 Address::deserialize (0x298d2f0): exact 20-byte hex string (optional 0x,
+/// via const_hex 0x167a9c0) or 20-byte JSON array (0x2694df0).
+fn parse_address_val(value: &JsonVal) -> Option<[u8; 20]> {
+    match value {
+        JsonVal::Str(s) => parse_address_str(s),
+        JsonVal::Array(items) if items.len() == 20 => items
+            .iter()
+            .map(hash_byte)
+            .collect::<Option<Vec<u8>>>()
+            .and_then(|v| v.try_into().ok()),
+        _ => None,
+    }
 }
 
 fn parse_address_param(val: Option<&JsonVal>) -> Result<[u8; 20], RpcError> {

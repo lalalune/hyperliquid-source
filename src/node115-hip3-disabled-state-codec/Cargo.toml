@@ -8,3 +8,14 @@ publish = false
 
 [lib]
 path = "src/lib.rs"
+
+# The standalone rustc probes for the parser do not link the display dependency.
+[features]
+default = ["float-message"]
+float-message = ["dep:zmij"]
+
+[dependencies]
+zmij = { version = "=1.0.23", optional = true }
+
+[patch.crates-io]
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }
