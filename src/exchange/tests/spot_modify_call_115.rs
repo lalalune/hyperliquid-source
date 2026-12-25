@@ -32,6 +32,9 @@ use std::{collections::BTreeMap, fmt::Write};
 
 const VECTORS: &str = include_str!("data/spot_modify_call_115.tsv");
 const BUILDER_VECTORS: &str = include_str!("data/spot_builder_orders_115.tsv");
+/// `modify` with a trigger order, a copy of
+/// `research/work-items/RE-006-i3915-spot-trigger-modify/vectors.tsv`.
+const TRIGGER_VECTORS: &str = include_str!("data/spot_trigger_modify_115.tsv");
 /// Clearinghouse +0x510 for base token 1 (`MAX_SUPPLY` of the replay).
 const MAX_SUPPLY: u64 = 200_000_000_000;
 /// External asset of pair 0 (`0x46aac00`).
@@ -287,8 +290,15 @@ impl Replay {
         // price and size words in units of 10^-8, asset +32, client ID +36,
         // is-buy +53.
         let mut row = [0u8; 56];
-        row[0] = int(6) as u8;
-        row[9] = 2;
+        if let Some(trigger) = f[6].strip_prefix('t') {
+            // Trigger price, market flag and kind.
+            let v: Vec<u64> = trigger.split('/').map(|v| v.parse().unwrap()).collect();
+            row[..8].copy_from_slice(&(v[0] * 100).to_le_bytes());
+            (row[8], row[9]) = (v[1] as u8, v[2] as u8);
+        } else {
+            row[0] = int(6) as u8;
+            row[9] = 2;
+        }
         row[16..24].copy_from_slice(&(int(4) * 100).to_le_bytes());
         row[24..32].copy_from_slice(&(int(5) * 1_000_000).to_le_bytes());
         row[32..36].copy_from_slice(&SPOT_ASSET.to_le_bytes());
@@ -318,6 +328,9 @@ impl Replay {
             }
             Err(SpotModifyError::Order(OrderError::Market { external, reason })) => {
                 write!(head, " {external} {}", reason & !(1 << 63)).unwrap()
+            }
+            Err(SpotModifyError::Order(OrderError::UnsupportedSpot(what))) => {
+                write!(head, " {what}").unwrap()
             }
             Err(SpotModifyError::Order(_)) => {}
             Err(SpotModifyError::NotPlaced(OrderError::Market { reason, .. })) => {
@@ -491,6 +504,15 @@ fn spot_builder_orders_print_the_target_lines() {
         failed.len(),
         failed.join("\n")
     );
+}
+
+#[test]
+fn spot_trigger_modify_prints_the_target_lines() {
+    let (operations, failed) = differences(TRIGGER_VECTORS);
+    assert_eq!(operations, 37);
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+    detected(TRIGGER_VECTORS, "reply modify 0x104", "0x104", "0x3b");
+    detected(TRIGGER_VECTORS, "reply modify 0x69", "0x69", "0x104");
 }
 
 #[test]

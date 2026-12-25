@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: vendored-crates. Issues: ['#11389', '#3929'].
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `b94ebbe2e0`.
+- Base: `origin/main` `53ed4e4275`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -44,7 +44,7 @@ the `complete` of its folder with the whole folder in memory (0x229b990), as in 
 
 For every function: length, all bytes outside the relocation fields, the unwind program and the exception table. Every field is resolved in the node: read-only constants by content, jump tables entry by entry, panic locations by file, line and column, string slices by text, and each call or data reference to one address per symbol. `cases.json` holds the bindings, `records.json` every field.
 
-Of the 43 referenced symbols: 25 equal body; 14 different body; 2 static or table; 1 not compiled by this harness; 1 import. (The basis is stated per symbol in `records.json`, `referents`. "equal body" means that the harness compiles the callee too and it equals the node function outside its own fields; the others are tied to the node only by their place in the caller.)
+Of the 43 referenced symbols: 24 equal body; 15 different body; 2 static or table; 1 not compiled by this harness; 1 import. (The basis is stated per symbol in `records.json`, `referents`. "equal body" means that the harness compiles the callee too and it equals the node function outside its own fields; the others are tied to the node only by their place in the caller.)
 
 Callees whose harness body is not the one in the node (the harness types are layout stand-ins, or the unit count splits the callee differently):
 
@@ -52,17 +52,18 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | --- | --- | --- | --- |
 | `core::ptr::drop_in_place::<rayon::iter::extend::ListVecFolder<(user_state::User, user_stat` | `0x24abe30` | log4rs relocation-qualified match: _ZN4core3ptr82drop_in_place$LT$alloc..vec..Ve (RE-001-i3906-foundation-relocations-wave5) | different body: 94 bytes built, 100 in the node |
 | `core::ptr::drop_in_place::<rayon::iter::extend::ListVecFolder<(user_state::User, user_stat` | `0x22ff4c0` | log4rs relocation-qualified match: _ZN4core3ptr82drop_in_place$LT$alloc..vec..Ve (RE-001-i3906-foundation-relocations-wave5) | different body: 94 bytes built, 100 in the node |
-| `core::ptr::drop_in_place::<alloc::collections::linked_list::LinkedList<alloc::vec::Vec<(us` | `0x2e4bdc0` | LinkedList cleanup: 80-byte element vectors (RE-001-i3929-list-entries) | different body: 222 bytes built, 227 in the node |
+| `core::ptr::drop_in_place::<alloc::collections::linked_list::LinkedList<alloc::vec::Vec<(us` | `0x2e4bdc0` | LinkedList cleanup: 80-byte element vectors (RE-011-i3921-info-api-relocations-wave3) | different body: 222 bytes built, 227 in the node |
 | `core::ptr::drop_in_place::<(user_state::User, user_state::View)>` | `0x2312e20` | core drop_in_place, snapshot row layout, 24-byte prefix (RE-001-node115-snapshot-row-drops) | different body: 268 bytes built, 252 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fa060` | nothing | different body: 604 bytes built, 793 in the node |
-| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fb190` | nothing | different body: 604 bytes built, 793 in the node |
-| `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::` | `0x24e59e0` | nothing | different body: 797 bytes built, 790 in the node |
-| `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::` | `0x24e63c0` | nothing | different body: 797 bytes built, 790 in the node |
-| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2956450` | nothing | different body: 1421 bytes built, 1521 in the node |
-| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2959330` | nothing | different body: 1421 bytes built, 1521 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fa060` | rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProd (RE-002-node115-rayon-user-rows) | different body: 604 bytes built, 793 in the node |
+| `rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<index` | `0x29fb190` | rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProd (RE-002-node115-rayon-user-rows) | different body: 604 bytes built, 793 in the node |
+| `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::` | `0x24e59e0` | <rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(us (RE-002-node115-rayon-user-rows) | different body: 797 bytes built, 790 in the node |
+| `<rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(user_state::` | `0x24e63c0` | <rayon::iter::filter_map::FilterMapFolder<rayon::iter::extend::ListVecFolder<(us (RE-002-node115-rayon-user-rows) | different body: 797 bytes built, 790 in the node |
+| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2956450` | rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer (RE-002-node115-rayon-user-rows) | different body: 1421 bytes built, 1521 in the node |
+| `rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<r` | `0x2959330` | rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer (RE-002-node115-rayon-user-rows) | different body: 1421 bytes built, 1521 in the node |
 | `<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::resize` | `0x2d0ecc0` | crossbeam-deque (0.8.5) _ZN15crossbeam_deque5deque15Worker$LT$T$GT$6resize17hde8 (RE-002-node115-rust-tls-runtime-census) | different body: 826 bytes built, 547 in the node |
 | `<rayon::iter::extend::ListVecFolder<(user_state::User, user_state::View)> as rayon::iter::` | `0x229b990` | Rayon ListVecFolder::complete, 80-byte layout at (RE-002-rayon-list-complete) | different body: 297 bytes built, 250 in the node |
-| `user_state::view` | `0x2f10640` | nothing | different body: 80 bytes built, 1127 in the node |
+| `rayon_core::registry::WorkerThread::wait_until_cold` | `0x5bbbb60` | rayon-core (1.13.0) _ZN10rayon_core8registry12WorkerThread15wait_until_cold17he4 (RE-002-node115-rayon-link) | different body: 996 bytes built, 985 in the node |
+| `user_state::view` | `0x2f10640` | bound to symbol /^_ZN10user_state4view17h[0-9a-f]{16}E(\.llvm\.\d+)?$/ (RE-002-node115-rayon-user-rows) | different body: 80 bytes built, 1127 in the node |
 | `alloc::raw_vec::RawVec<T,A>::grow_one` | `0x5963030` | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h9 (RE-002-node115-vecdeque-growth-link) | different body: 38 bytes built, 100 in the node |
 
 Panic locations in crates that the node builds from its own `z_vendor` copy (`crossbeam-deque/src/deque.rs`, `rayon-core/src/job.rs`, `rayon-core/src/sleep/counters.rs`, `rayon/src/iter/plumbing/mod.rs`, `rayon/src/slice/mod.rs`) have the file, line and column of the published version used here.

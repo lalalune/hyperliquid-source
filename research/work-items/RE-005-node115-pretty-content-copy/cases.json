@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389 #3907: serde's private `Content` written as indented JSON, second copy (0x46f5570)",
+  "issues": "#11389, #3907",
+  "notes": "Observed:\n\n- `0x46f5570` (8,661 B) writes one buffered value as indented JSON into a byte vector. It switches over the value kind: `true`/`false`, integers, floats, texts, bytes, `null`, unit and newtype variants, sequences, tuples, maps, records and record variants. It calls itself nine times for nested values, and it has a second switch for map keys, where numbers get quotes.\n- It is a second copy of the matched function `0x5107960`.\n- The record arms compare the name with `$serde_json::private::RawValue` and call `0x46f39b0` (`expected RawValue`), so serde_json is built with its raw-value feature.\n\nInferred: the type is serde 1.0.229's private `Content`, written by serde_json 1.0.154 (features `raw_value`, `unbounded_depth`) with itoa 1.0.11 and zmij 1.0.23.\n\n`0x3d984d0` carries the registry label `BufMut::put_slice` for `Vec<u8>`; the harness calls `Vec::<u8>::extend_from_slice` there. The label is an example of a source that gives those bytes, not a contradiction: `put_slice` only forwards to `extend_from_slice`.\n\nBuild devices (not claims about the node): 2 codegen units and thin LTO for the program, 1 unit for zmij; a weighted method on `Vec<u8>`, which keeps the unit of `alloc::vec` apart, so that `extend_from_slice` stays a call; two methods on `PrettyFormatter` that give itoa's u32 and u64 writers a second caller in the unit of the JSON writers; the modules `variant` and `shown`, a compact writer of four integers and four function addresses as further users of the shared helpers.\n\nWhat decided the match: without the raw-value feature `serialize_key::<str>` is smaller and gets inlined; itoa's integer writers cost 405 against a limit of 325, so they are inlined only where a unit has one caller.\n\nNot claimed: which first-party type is written through this function."
+ },
+ "bindings": {
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB[0-9A-Za-z]+_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtB[0-9A-Za-z]+_5alloc6GlobalECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u32\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x46ef430",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x46ef580",
+  "^_RINvYNtNtCs[0-9A-Za-z]+_10serde_json3ser15PrettyFormatterNtB[0-9A-Za-z]+_9Formatter9write_i64QINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x4671060",
+  "^_ZN45_\\$LT\\$f32\\$u20\\$as\\$u20\\$zmij\\.\\.private\\.\\.Sealed\\$GT\\$20write_to_zmij_buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d0e0a0",
+  "^_ZN45_\\$LT\\$f64\\$u20\\$as\\$u20\\$zmij\\.\\.private\\.\\.Sealed\\$GT\\$20write_to_zmij_buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d0e4c0",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x46708b0",
+  "^_RINvYNtNtCs[0-9A-Za-z]+_10serde_json3ser15PrettyFormatterNtB[0-9A-Za-z]+_9Formatter16write_byte_arrayQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x4670ae0",
+  "^_RINvYNtNtCs[0-9A-Za-z]+_10serde_json3ser15PrettyFormatterNtB[0-9A-Za-z]+_9Formatter9write_i32QINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x4670e90",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB[0-9A-Za-z]+_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x4593400",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB[0-9A-Za-z]+_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x4713ba0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_5alloc3vecINtB[0-9A-Za-z]+_3VechE17extend_from_sliceCs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x3d984d0",
+  "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB[0-9A-Za-z]+_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterEECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x46f5570",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB[0-9A-Za-z]+_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant3endCs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x4734790",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB[0-9A-Za-z]+_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer23serialize_tuple_variantCs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x45930a0",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvXs5_NtCs[0-9A-Za-z]+_10serde_json3serINtB[0-9A-Za-z]+_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser21SerializeTupleVariant3endCs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x472fef0",
+  "^_RINvXse_NtCs[0-9A-Za-z]+_10serde_json3serNtB[0-9A-Za-z]+_15PrettyFormatterNtB[0-9A-Za-z]+_9Formatter10end_objectQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x46f4120",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json5errorNtB[0-9A-Za-z]+_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core3ser5Error6customReECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$": "0x46f39b0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40"
+ },
+ "cases": [
+  {
+   "address": "0x46f5570",
+   "build": "main",
+   "symbol": "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB[0-9A-Za-z]+_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB[0-9A-Za-z]+_15PrettyFormatterEECs[0-9A-Za-z]+_14pretty_content(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::Content as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyForma",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "builds": {
+  "main-u6": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "Account wrappers of a spot order, limited (0x2c3b470) and counted (0x2c3a5e0)",
+  "issues": "#3919, #3929",
+  "notes": "Both functions run a spot order (0x22e8390, not modelled) for an account and, depending on the account class at +0x3c of its row, bring collateral to the right DEX first and take the rest back afterwards. The conditions and the moves are those of 0x2c39ab0, 0x2c3a010 and 0x2c3c2b0 (packets RE-010-node115-abstraction-wrappers, ..-abstraction-perp-order, ..-abstraction-perp-counted).\n\nWhat the node code shows:\n\n1. The order arrives as one value of 0xb8 bytes: words at +0, the second part at +0x48 (the only part with a destructor, 0x2c83470), and two references at +0xa8 (the 20-byte user that is passed on) and +0xb0 (one byte).\n2. Around each call of 0x22e8390 the counter at +0x58 of the state is raised and lowered with saturation.\n3. 0x2c3b470 calls the rate check 0x239e390 for an account of class 3 or 4 and returns its error. 0x2c3a5e0 has no check there: it raises +0xaa8 of the state and +0x30 of the row in the map at +0x9b0.\n4. The order is placed at three places: alone, after a move of collateral to the order's DEX (0x2a83ef0; from the main DEX when the collateral token at +0x58 of the DEX is 0, otherwise from place tag 0, read as spot), and after 0x2a88af0. In 0x2c3a5e0 the two references are read after the counter is raised at all three. In 0x2c3b470 this holds only for the order alone; at the other two places they are read before.\n\nHow the harness reaches this: the wrappers are written for the order itself and not as a generic function over a closure. The generic form of the other packets gives the same length and differs only in the order of item 4 (37 and 111 bytes). The macro argument `late` or `early` states that order per place. This is a finding about the machine code; whether the original source has a closure, a trait or a method there is not known.\n\nInferred: all names, the variants of `Kind`, `Asset` and `Class`, and the type of the byte behind the second reference. Callees are stand-ins with the right signature. Build devices: 6 codegen units (7 also fits), `#[inline(never)]` on callees and on the two wrappers, filler functions `weight` and the tables of `tables.rs` that keep units apart, and varied extra calls in `actions.rs` that keep the signatures of the callees. The harness is compiled and never run."
+ },
+ "bindings": {
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus3row(\\.llvm\\.\\d+)?$": "0x2a8a770",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5UsageE4hashBO_EB1l_(\\.llvm\\.\\d+)?$": "0x2b6e540",
+  "^_RNvMNtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_12IndexMapCoreNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5UsageE5entryB1B_(\\.llvm\\.\\d+)?$": "0x26f7eb0",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5UsageE10or_defaultB1v_(\\.llvm\\.\\d+)?$": "0x26f6ff0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus7prepare(\\.llvm\\.\\d+)?$": "0x2a88af0",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction11abstraction10spot_order(\\.llvm\\.\\d+)?$": "0x22e8390",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus7refresh(\\.llvm\\.\\d+)?$": "0x2a88380",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus6update(\\.llvm\\.\\d+)?$": "0x2a83ef0",
+  "^_RNvMs0_Cs[0-9A-Za-z]+_7base_l1NtB5_4Dexs2at(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_11abstraction5state10SpotPlacedNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEEB16_(\\.llvm\\.\\d+)?$": "0x2c92f20",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11abstraction5state10OrderExtraEBK_(\\.llvm\\.\\d+)?$": "0x2c83470",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction6limits10check_rate(\\.llvm\\.\\d+)?$": "0x239e390",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultIBH_NtNtCs[0-9A-Za-z]+_11abstraction5state10SpotPlacedNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEB1T_EEB1a_(\\.llvm\\.\\d+)?$": "0x2c92600"
+ },
+ "cases": [
+  {
+   "address": "0x2c3a5e0",
+   "build": "main-u6",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB4_5state8Exchange18place_spot_counted(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange, impl_abstraction.rs: spot order of an account with shared collateral, counted form: class, flag gates, action counters, collateral moves around 0x22e8390",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  },
+  {
+   "address": "0x2c3b470",
+   "build": "main-u6",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB4_5state8Exchange10place_spot(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange, impl_abstraction.rs: spot order of an account with shared collateral, limited form: class, flag gates, rate check, collateral moves around 0x22e8390",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+$ bash build.sh b
+work/perp-meta-readers/b/t/x86_64-unknown-linux-gnu/release/deps
+$ python3 -B replay.py --verify work/perp-meta-readers/b/t/x86_64-unknown-linux-gnu/release/deps (second, separate build)
+0x2f88180 1485 bytes 1339 raw-equal 38 relocations 0 differing bytes outside them; operands {'function': 15, 'got-function': 8, 'plt-or-data': 5, 'relocated-data': 10}
+0x4021c60 7638 bytes 7080 raw-equal 147 relocations 0 differing bytes outside them; operands {'constant': 14, 'function': 77, 'got-function': 25, 'jump-table': 1, 'plt-or-data': 15, 'relocated-data': 15}
+verified 2 windows 9123 bytes 8419 raw-equal against fresh objects
+$ python3 -B replay.py --verify
+0x2f88180 1485 bytes 1339 raw-equal 38 relocations 0 differing bytes outside them; operands {'function': 15, 'got-function': 8, 'plt-or-data': 5, 'relocated-data': 10}
+0x4021c60 7638 bytes 7080 raw-equal 147 relocations 0 differing bytes outside them; operands {'constant': 14, 'function': 77, 'got-function': 25, 'jump-table': 1, 'plt-or-data': 15, 'relocated-data': 15}
+verified 2 windows 9123 bytes 8419 raw-equal from the saved packet

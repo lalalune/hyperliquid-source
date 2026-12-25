@@ -17,6 +17,15 @@ if str(ROOT / "tools") not in sys.path:
 
 import byte_progress as bp
 from elf_index import sections
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
+
+
+def _held(reg, packet_rel, ids):
+    """The rows of these windows that cite the packet, also where a later packet kept them as prior_candidate."""
+    chain = ReplacedRows(ROOT, reg)
+    ours = lambda w: w.get("evidence") == f"{packet_rel}/comparison.json"
+    return [chain.pinned(w, ours) for w in reg["windows"] if w["id"] in ids and any(map(ours, chain.chain(w, ())))]
 
 PACKET = ROOT / "research/work-items/RE-012-i3911-transport-fp-relocations-wave4"
 
@@ -53,10 +62,7 @@ class TransportI3911FpRelocationsWave4Test(unittest.TestCase):
 
     def test_deterministic_rebuild_and_counts(self) -> None:
         reg = bp.load_registry(ROOT, "research/byte-windows.json")
-        already_integrated = any(
-            w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
-            for w in reg["windows"]
-        )
+        already_integrated = bool(_held(reg, self.mod.PACKET_REL, {r["id"] for r in self.comp["records"]}))
         s = self.comp["summary"]
         self.assertEqual(s["upgraded_windows"], 14)
         self.assertEqual(s["upgraded_bytes"], 2718)
@@ -131,10 +137,7 @@ class TransportI3911FpRelocationsWave4Test(unittest.TestCase):
 
     def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
         reg = bp.load_registry(ROOT, "research/byte-windows.json")
-        already_integrated = any(
-            w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
-            for w in reg["windows"]
-        )
+        already_integrated = bool(_held(reg, self.mod.PACKET_REL, {r["id"] for r in self.comp["records"]}))
         if already_integrated:
             comps = json.loads(
                 (ROOT / "research/components.json").read_text(encoding="utf-8")

@@ -1,5 +1,5 @@
 $ CARGO_HOME=$(mktemp -d) verify.py --rebuild --controls
-rebuilt 9 bodies equal to bodies.bin
+rebuilt 12 bodies equal to bodies.bin
 0x414cdb0 1581 bytes 1490 raw equal 24 fields 60 lsda
 0x4192d80 1581 bytes 1489 raw equal 24 fields 60 lsda
 0x415f430 1095 bytes 1034 raw equal 16 fields 36 lsda
@@ -9,6 +9,9 @@ rebuilt 9 bodies equal to bodies.bin
 0x3dd3990 400 bytes 381 raw equal 5 fields 16 lsda
 0x4134730 1589 bytes 1496 raw equal 25 fields 88 lsda
 0x418b5c0 1589 bytes 1496 raw equal 25 fields 88 lsda
-verified 9 functions 11312 bytes
-controls rejected: 61 not applicable: 20
+0x52b8430 3755 bytes 3597 raw equal 46 fields 132 lsda
+0x5295670 1568 bytes 1490 raw equal 22 fields 52 lsda
+0x527f000 1405 bytes 1343 raw equal 18 fields 36 lsda
+verified 12 functions 18040 bytes
+controls rejected: 83 not applicable: 25
 exit 0

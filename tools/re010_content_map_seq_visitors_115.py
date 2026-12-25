@@ -355,7 +355,10 @@ def decode(img, va):
     elif op == 0xc3:
         ins.op = 'ret'
     elif op == 0x90:
-        ins.op = 'nop'
+        if rex & 1:
+            ins.op, ins.a, ins.b = 'xchg', ('r', 0), ('r', 8)
+        else:
+            ins.op = 'nop'
     elif op == 0x0f:
         op2 = b[p]
         p += 1
@@ -710,6 +713,10 @@ class Machine:
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Stop('ud2')
+        elif op == 'xchg':
+            a, b = self.get(ins.a, w, nxt), self.get(ins.b, w, nxt)
+            self.put(ins.a, w, b, nxt)
+            self.put(ins.b, w, a, nxt)
         elif op == 'nop':
             pass
         else:
