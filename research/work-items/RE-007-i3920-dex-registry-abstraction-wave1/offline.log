@@ -1,0 +1,22 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+external_crates: 0
+deterministic_double_build: True
+rust_unit_tests: 2 passed (tests::abi_layouts_match_node115, tests::perp_dexs_lookup_valid_and_oob)
+total_windows: 9
+total_bytes: 18643
+total_raw_equal_bytes: 17183
+total_relocations: 426
+bodies_sha256: 51d88b83502d37d0673be84c7c428d97018909dfb990f4dfc57e288a7da5c521
+  OK node115-dex-registry-abs-w1-direct-u64-2c2d6f0 0x2c2d6f0..0x2c2de60 (1904 B, raw_eq=1732, relocs=44, diffs=0)
+  OK node115-dex-registry-abs-w1-direct-f64-2c2f930 0x2c2f930..0x2c30093 (1891 B, raw_eq=1719, relocs=44, diffs=0)
+  OK node115-dex-registry-abs-w1-direct-bool-u32-2c2cf50 0x2c2cf50..0x2c2d6e6 (1942 B, raw_eq=1770, relocs=44, diffs=0)
+  OK node115-dex-registry-abs-w1-timed-u64-556b3a0 0x556b3a0..0x556bbf5 (2133 B, raw_eq=1975, relocs=49, diffs=0)
+  OK node115-dex-registry-abs-w1-timed-f64-556fdf0 0x556fdf0..0x557065c (2156 B, raw_eq=1998, relocs=49, diffs=0)
+  OK node115-dex-registry-abs-w1-timed-bool-u32-556ab20 0x556ab20..0x556b394 (2164 B, raw_eq=2006, relocs=49, diffs=0)
+  OK node115-dex-registry-abs-w1-rec-u64-556bc00 0x556bc00..0x556c455 (2133 B, raw_eq=1975, relocs=49, diffs=0)
+  OK node115-dex-registry-abs-w1-rec-f64-556f580 0x556f580..0x556fdec (2156 B, raw_eq=1999, relocs=49, diffs=0)
+  OK node115-dex-registry-abs-w1-rec-bool-u32-556a2a0 0x556a2a0..0x556ab14 (2164 B, raw_eq=2009, relocs=49, diffs=0)
+  NEG_CTL_REJECTED timed_pdi_divisor_10000_to_10001 (node115-dex-registry-abs-w1-timed-u64-556b3a0): 7 non-reloc byte diffs
+  NEG_CTL_REJECTED rec_dex_abs_offset_shift (node115-dex-registry-abs-w1-rec-f64-556f580): 14 non-reloc byte diffs
+  NEG_CTL_REJECTED direct_clearinghouse_zero_literal (node115-dex-registry-abs-w1-direct-bool-u32-2c2cf50): extent changed (1941 B vs 1942 B)
