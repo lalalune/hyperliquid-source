@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Measure the seven points of the identity bar for the counted transport functions of node #115. See README.md.
 
-A point passes only if its cause is settled: point 2 fails for a body that needs an edited library source or an added compiler pass,
-point 5 for a panic Location that only a probe compiled, for an operand without recorded compiled content, for a pointer to a function that
-is not matched and for a data packet that was never rebuilt from start to end.
+A point passes only if its cause is settled: point 2 fails for a body that needs an edited library source, a library release that #115
+contradicts or an added compiler pass; point 5 for a panic Location that only a probe compiled, for an operand whose compiled content is not
+recorded or differs, for a pointer to a function that is not matched and for a data packet that was never rebuilt from start to end.
 
   closure.py --write      functions.tsv, destinations.tsv and measure.json from #115, the registry and the ledgers of this checkout
   closure.py --check      the same measurement again; fails if a point got worse than the committed files say
@@ -61,7 +61,13 @@ LIBRARIES = {'tokio': 'src/net-utils/vendor/tokio-1.53.1', 'serde_json': 'src/gl
              'rmp-serde': 'src/node-runtime/vendor/rmp-serde-1.3.0', 'serde_core': 'src/node-runtime/vendor/serde_core-1.0.229'}
 PANICS = re.compile(r'(assert!|panic!|unreachable!|unwrap\(|split_at\(|copy_within|expect\(|check_recursion!|depth_count!|borrow\(\)|PollEvented::new\(|context::defer\(|\{$)|[-+*]')
 AUDIT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
-REBUILT = {'RE-012-node115-transport-named-data': 'recorded sections rebuilt equal'}
+# Compiled contents of operands that the audit has none for. LAID_OUT compiled matched functions at the file, line and column that #115
+# records; its rules content and group start from a compiled Location that agrees in all three.
+CONTENTS = ITEMS / 'RE-012-i3911-transport-operand-contents/contents.tsv'
+LAID_OUT = ('RE-006-i3911-transport-dec24-own-window-placement',)
+KNOWN = ('equal', 'only a path or line difference')
+# Data packets that must have been compiled again from start to end: the number of compiled sections in the log and in the records.
+REBUILT = ('RE-012-node115-transport-named-data',)
 STATUS = {'extent mismatch': 'not matched: extent mismatch', None: 'no window'}
 DATA = ('.rodata', '.data.rel.ro', '.data')
 FUNCTIONS = 'start bytes basis code window owner tag fields recorded compiled_fields unwind record'.split()
@@ -114,7 +120,15 @@ class World:
         with lzma.open(AUDIT, 'rt') as f:
             self.audit = {(int(r['window'], 16), int(r['field'])): r['class'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
                           if r['component'] == COMPONENT}
+        self.audited = {a for a, _ in self.audit}
+        for r in table(CONTENTS) if CONTENTS.is_file() else ():
+            key = int(r['window'], 16), int(r['field'])
+            if self.audit.get(key) not in (*KNOWN, 'differs'):
+                self.audit[key] = {'location': 'only a path or line difference', 'none': 'not recorded in the evidence'}.get(r['class'], r['class'])
         self.logs = {p: (ITEMS / p / 'offline.log').read_text() for p in REBUILT}
+        self.sections = {p: sum(len(r['harness']) for r in json.loads((ITEMS / p / 'records.json').read_text())) for p in REBUILT}
+        self.laid_out = {x['value'] - x['addend'] for p in LAID_OUT for r in json.loads((ITEMS / p / 'records.json').read_text())['records']
+                         for x in r['fields'] if x['rule'] in ('content', 'group') and x['equal']}
 
         # The unwind packets of this component keep where the compiled body has relocations, without their type.
         self.places = collections.defaultdict(set)
@@ -387,7 +401,9 @@ def measure(world, support):
                 own[start].append(off)
             if kind in DATA or kind == '.bss':
                 content[to][world.audit.get((start, off), 'window not in the audit')] += 1
-                if world.audit.get((start, off)) not in ('equal', 'only a path or line difference', 'differs'):
+                if world.audit.get((start, off)) in ('differs', 'unproved'):
+                    bad[5]['operand whose compiled content differs or names something not compared'].append('%s+%d' % (name, off))
+                elif world.audit.get((start, off)) not in KNOWN:
                     bad[5]['operand without recorded compiled content'].append('%s+%d' % (name, off))
         for off in compiled.keys() - operands.keys():
             bad[3]['recorded field is not an operand'].append('%s+%d' % (name, off))
@@ -426,7 +442,7 @@ def measure(world, support):
                 how[k] = 'read, nothing else'
     basis = collections.Counter(how.values())
 
-    places = []
+    places, laid_out = [], {location(image, a) for a in world.laid_out if image.section(a) == '.data.rel.ro'}
     for (to, kind), who in sorted(users.items(), key=str):
         where = location(image, to) if kind == '.data.rel.ro' else None
         w = world.cover(to) if kind in DATA else None
@@ -439,14 +455,16 @@ def measure(world, support):
                 state = 'emitted by a transport build'
             elif text_there:
                 state = 'probe; the library source has the panic there'
+            elif where in laid_out:
+                state = 'emitted by matched source laid out at the position of #115'
             else:
                 state = 'probe only'
                 bad[5]['panic Location that only a probe compiled'].append(hex(to))
             places.append([hex(to), *where, fields_to[to, kind], packet, state, text_there])
     places.sort(key=lambda r: int(r[0], 16))
 
-    for packet, text_there in REBUILT.items():
-        if text_there not in world.logs[packet]:
+    for packet, log in world.logs.items():
+        if sum(map(int, re.findall(r'^(\d+) recorded sections rebuilt equal$', log, re.M))) != world.sections[packet]:
             bad[5]['packet never rebuilt from start to end'].append(packet)
 
     rows = []
@@ -509,7 +527,8 @@ def measure(world, support):
         'destinations': {'%s, %s' % k: n for k, n in sorted(kinds.items())},
         'data_operands': dict(sorted(sum(content.values(), collections.Counter()).items())),
         'locations': {k: [sum(r[6] == k for r in places), sum(r[4] for r in places if r[6] == k)] for k in sorted({r[6] for r in places})},
-        'pointers_to_functions_in_used_data': dict(sorted(pointers.items())), 'unusual_builds': dict(sorted(unusual.items())),
+        'pointers_to_functions_in_used_data': dict(sorted(pointers.items())),
+        'unusual_builds': dict(sorted(unusual.items())),
         'points': {str(p): {'name': POINTS[p], 'passes': not bad[p], 'open': {k: sorted(v) for k, v in sorted(bad[p].items())}} for p in POINTS}}
     return functions, rows, result, places
 

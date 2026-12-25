@@ -91,7 +91,7 @@ class TransportIdentityClosure(unittest.TestCase):
     def test_sources(self):
         predictions, statics = table(PACKET / 'predictions.tsv'), table(PACKET / 'statics.tsv')
         self.assertEqual((len(predictions), [r for r in predictions if r['reason'] == 'open']), (46, []))
-        self.assertEqual(collections.Counter(r['function'] for r in statics if r['compared'] == 'not matched'), {'0x1568de0': 7})
+        self.assertEqual([r for r in statics if r['compared'] == 'not matched'], [])
         self.assertEqual(len(statics), 20)
 
     def test_reused_rows_have_their_own_bodies(self):
@@ -110,17 +110,18 @@ class TransportIdentityClosure(unittest.TestCase):
         self.assertEqual([p for p, r in points.items() if not r['passes']], ['2', '5'])
         self.assertIn('## Result: points 2 and 5 are not met', text)
         self.assertEqual({k: len(v) for k, v in points['2']['open'].items()},
-                         {'equal only with an added compiler pass': 1, 'equal only with an edited library source': 13})
+                         {'equal only with a library release that #115 contradicts': 2, 'equal only with an added compiler pass': 1,
+                          'equal only with an edited library source': 13})
         self.assertEqual({k: len(v) for k, v in points['5']['open'].items()},
-                         {'operand without recorded compiled content': 478, 'packet never rebuilt from start to end': 1,
-                          'panic Location that only a probe compiled': 57, 'pointer to a function that is not matched': 1})
-        for n in ('478 operands', '57 panic Locations', '**464 it found none**', '0x1568de0'):
+                         {'operand whose compiled content differs or names something not compared': 20, 'operand without recorded compiled content': 472,
+                          'packet never rebuilt from start to end': 1, 'panic Location that only a probe compiled': 36})
+        for n in ('472 operands', '36 panic Locations', '**458 it found none**', '20 operands whose compiled content differs', '0x5649680'):
             self.assertIn(n, text)
 
     def test_unusual_builds_are_named_in_the_rows(self):
         registry = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         builds = [(int(a, 16), r) for r in table(PACKET / 'builds.tsv') for a in r['windows'].split()]
-        self.assertEqual(len(builds), 20)
+        self.assertEqual(len(builds), 22)
         for start, r in builds:
             for word in r['flags'].split() + ([] if r['kind'] == 'flag' else [r['kind']]):
                 self.assertIn(word, registry[start]['label'], hex(start))
@@ -136,7 +137,8 @@ class TransportIdentityClosure(unittest.TestCase):
         probed = [r for r in rows if r['compiled'] == 'probe only']
         self.assertEqual(sorted(r['address'] for r in probed), sorted(self.measure['points']['5']['open']['panic Location that only a probe compiled']))
         own = [r for r in probed if '/library/' not in r['path']]
-        self.assertEqual((len(rows), len(probed), len(own), sum(int(r['operands']) for r in own)), (137, 57, 53, 191))
+        self.assertEqual((len(rows), len(probed), len(own), sum(int(r['operands']) for r in own)), (137, 36, 32, 115))
+        self.assertEqual(collections.Counter(r['compiled'] for r in rows)['emitted by matched source laid out at the position of #115'], 21)
 
     def test_functions_are_those_of_the_binary_list(self):
         """A function may leave the list by a reviewed owner move; none may join it unmeasured."""

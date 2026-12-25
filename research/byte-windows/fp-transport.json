@@ -2921,7 +2921,7 @@
     },
     {
       "id": "node115-fp-chunk-write-5ab5be0",
-      "label": "TCP write body poll (0x5ab5be0)",
+      "label": "TCP write body poll (0x5ab5be0) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
       "component": "transport",
       "target": "node115",
       "start": 95116256,
@@ -2934,7 +2934,7 @@
         "length": 4348,
         "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
       },
-      "source_kind": "first-party clean-room rebuild (relocations placed)",
+      "source_kind": "first-party clean-room rebuild (relocations placed) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
       "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
       "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
       "relocations": null,
@@ -3262,7 +3262,7 @@
     },
     {
       "id": "node115-fp-greeting-write-2b7a290",
-      "label": "TCP timed write poll with inlined body (0x2b7a290)",
+      "label": "TCP timed write poll with inlined body (0x2b7a290) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
       "component": "transport",
       "target": "node115",
       "start": 45589136,
@@ -3275,7 +3275,7 @@
         "length": 4755,
         "body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb"
       },
-      "source_kind": "first-party clean-room rebuild (relocations placed)",
+      "source_kind": "first-party clean-room rebuild (relocations placed) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]",
       "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 118 relocation fields placed (2 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (47 rows)",
       "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
       "relocations": null,

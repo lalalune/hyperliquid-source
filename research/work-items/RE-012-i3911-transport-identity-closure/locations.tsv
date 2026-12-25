@@ -5,9 +5,9 @@ address	path	line	column	operands	packet	compiled	source_text
 0x6443cf0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs	479	25	9	RE-001-node115-foundation-dependency-locations	emitted by a transport build	
 0x6444230	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs	28	9	9	RE-001-node115-foundation-dependency-locations	probe; the library source has the panic there	assert!(e.is_entered(), "asked to exit w
 0x6446210	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs	82	9	1	RE-002-node115-lib-panic-locations	emitted by a transport build	
-0x6447128	base/src/lu.rs	35	15	6	RE-001-node115-foundation-base-src-locations	probe only	
-0x6447140	base/src/lu.rs	33	16	6	RE-001-node115-foundation-base-src-locations	probe only	
-0x6447288	base/src/lu.rs	16	16	6	RE-001-node115-foundation-base-src-locations	probe only	
+0x6447128	base/src/lu.rs	35	15	6	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
+0x6447140	base/src/lu.rs	33	16	6	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
+0x6447288	base/src/lu.rs	16	16	6	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
 0x6449378	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	139	74	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x6449390	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	118	82	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x644aaa8	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/future/ready.rs	23	35	1	RE-002-node115-lib-panic-locations	probe only	
@@ -16,12 +16,12 @@ address	path	line	column	operands	packet	compiled	source_text
 0x644ac68	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	682	29	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x644ae08	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/util/write_all.rs	45	57	1	RE-002-i3929-elf-http-stack-locations	emitted by a transport build	split_at(n);
 0x644af18	net_utils/src/tcp/tcp_stream.rs	45	80	4	RE-012-node115-m-transport-b	probe only	
-0x644af30	net_utils/src/tcp/tcp_stream.rs	50	73	2	RE-012-node115-m-transport-b	probe only	
+0x644af30	net_utils/src/tcp/tcp_stream.rs	50	73	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x644af48	net_utils/src/tcp/tcp_stream.rs	60	82	2	RE-012-node115-m-transport-b	probe only	
 0x644af60	net_utils/src/tcp/tcp_stream.rs	33	60	2	RE-012-node115-m-transport-b	probe only	
-0x644afa8	net_utils/src/tcp/read.rs	24	77	2	RE-012-node115-m-transport-b	probe only	
-0x644afc0	net_utils/src/tcp/read.rs	35	13	1	RE-012-node115-m-transport-b	probe only	
-0x644afd8	net_utils/src/tcp/read.rs	51	47	1	RE-012-node115-m-transport-b	probe only	
+0x644afa8	net_utils/src/tcp/read.rs	24	77	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x644afc0	net_utils/src/tcp/read.rs	35	13	1	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x644afd8	net_utils/src/tcp/read.rs	51	47	1	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x644aff0	net_utils/src/tcp/read.rs	19	110	2	RE-012-node115-m-transport-b	probe only	
 0x644b008	net_utils/src/tcp/write.rs	11	17	2	RE-012-node115-m-transport-b	probe only	
 0x644b020	net_utils/src/tcp/write.rs	34	17	2	RE-012-node115-m-transport-b	probe only	
@@ -97,10 +97,10 @@ address	path	line	column	operands	packet	compiled	source_text
 0x64b0fd8	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/util/write_all.rs	45	57	1	RE-002-i3929-elf-http-stack-locations	emitted by a transport build	split_at(n);
 0x64b6f68	net_utils/src/rate_limiter.rs	131	20	2	RE-012-node115-m-transport-b	emitted by a transport build	
 0x64b7a98	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs	82	9	1	RE-002-node115-lib-panic-locations	emitted by a transport build	
-0x64b8148	base/src/lu.rs	35	15	10	RE-001-node115-foundation-base-src-locations	probe only	
-0x64b8160	base/src/lu.rs	33	16	10	RE-001-node115-foundation-base-src-locations	probe only	
-0x64b81d8	base/src/lu.rs	24	16	2	RE-001-node115-foundation-base-src-locations	probe only	
-0x64b81f0	base/src/lu.rs	16	16	8	RE-001-node115-foundation-base-src-locations	probe only	
+0x64b8148	base/src/lu.rs	35	15	10	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
+0x64b8160	base/src/lu.rs	33	16	10	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
+0x64b81d8	base/src/lu.rs	24	16	2	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
+0x64b81f0	base/src/lu.rs	16	16	8	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
 0x64b9480	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	144	92	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x64b9498	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	139	74	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x64b94b0	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	118	82	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
@@ -110,22 +110,22 @@ address	path	line	column	operands	packet	compiled	source_text
 0x64bac68	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	680	18	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x64bac80	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	682	29	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x64bad88	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/read_buf.rs	182	9	1	RE-002-i3929-elf-http-stack-locations	emitted by a transport build	self.capacity() - self.filled
-0x64bafd8	net_utils/src/tcp/tcp_client.rs	50	115	2	RE-012-node115-m-transport-b	probe only	
-0x64baff0	net_utils/src/tcp/tcp_client.rs	55	13	2	RE-012-node115-m-transport-b	probe only	
-0x64bb038	net_utils/src/tcp/tcp_client.rs	25	70	2	RE-012-node115-m-transport-b	probe only	
-0x64bb050	net_utils/src/tcp/tcp_client.rs	45	84	2	RE-012-node115-m-transport-b	probe only	
+0x64bafd8	net_utils/src/tcp/tcp_client.rs	50	115	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x64baff0	net_utils/src/tcp/tcp_client.rs	55	13	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x64bb038	net_utils/src/tcp/tcp_client.rs	25	70	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x64bb050	net_utils/src/tcp/tcp_client.rs	45	84	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x64bb068	net_utils/src/tcp/tcp_stream.rs	45	80	2	RE-012-node115-m-transport-b	probe only	
-0x64bb080	net_utils/src/tcp/tcp_stream.rs	50	73	4	RE-012-node115-m-transport-b	probe only	
+0x64bb080	net_utils/src/tcp/tcp_stream.rs	50	73	4	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x64bb098	net_utils/src/tcp/tcp_stream.rs	60	82	2	RE-012-node115-m-transport-b	probe only	
 0x64bb0b0	net_utils/src/tcp/tcp_stream.rs	33	60	2	RE-012-node115-m-transport-b	probe only	
-0x64bb0f8	net_utils/src/tcp/read.rs	24	77	2	RE-012-node115-m-transport-b	probe only	
-0x64bb110	net_utils/src/tcp/read.rs	35	13	1	RE-012-node115-m-transport-b	probe only	
-0x64bb128	net_utils/src/tcp/read.rs	51	47	1	RE-012-node115-m-transport-b	probe only	
+0x64bb0f8	net_utils/src/tcp/read.rs	24	77	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x64bb110	net_utils/src/tcp/read.rs	35	13	1	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
+0x64bb128	net_utils/src/tcp/read.rs	51	47	1	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x64bb170	net_utils/src/tcp/write.rs	34	17	2	RE-012-node115-m-transport-b	probe only	
 0x64bb188	net_utils/src/tcp/write.rs	54	13	2	RE-012-node115-m-transport-b	probe only	
-0x64bb1a0	net_utils/src/tcp/write.rs	25	98	2	RE-012-node115-m-transport-b	probe only	
+0x64bb1a0	net_utils/src/tcp/write.rs	25	98	2	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x64bb1b8	net_utils/src/tcp/write.rs	15	120	2	RE-012-node115-m-transport-b	probe only	
-0x64bb1d0	net_utils/src/channel.rs	117	30	4	RE-012-node115-m-transport-b	probe only	
+0x64bb1d0	net_utils/src/channel.rs	117	30	4	RE-012-node115-m-transport-b	emitted by matched source laid out at the position of #115	
 0x64c5840	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/poll_evented.rs	302	26	1	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	unwrap()
 0x64c5858	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	164	18	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	PollEvented::new(connected)?;
 0x64c58d0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs	479	25	23	RE-001-node115-foundation-dependency-locations	emitted by a transport build	
