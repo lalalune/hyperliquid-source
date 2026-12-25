@@ -429,9 +429,9 @@ class Machine:
             elif op == 'movsxd':
                 self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
