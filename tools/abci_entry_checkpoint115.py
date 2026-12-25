@@ -288,7 +288,7 @@ def file_offset(data, secs, va, size, executable=False):
         for key in ('type', 'size', 'address') + (('flags',) if executable else ()):
             value = _exact_field(s, key)
             require(type(value) is int and value >= 0, 'invalid section rows')
-    matches = [s for s in rows if s['type'] != 8 and s['size'] and
+    matches = [s for s in rows if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                (not executable or s['flags'] & 4) and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'address is not uniquely file-backed')
