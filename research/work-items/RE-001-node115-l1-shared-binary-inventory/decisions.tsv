@@ -1,0 +1,106 @@
+start	decision	reason	checks
+0x1609100	foreign:serialization	Debug code of another type; Range is a field or variant name there	name:Range
+0x18037c0	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x187c200	library	drop_in_place of a Hyperliquidity result: drop glue is sysroot code by the owner rules (RE-001-node115-function-owners); registered under l1-shared without a tag	
+0x1a62250	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x1f541b0	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x222f090	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x224c890	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x24a8b30	undecided	order of global votes in a deque; no Location, type or text, and the earlier ownership packet left it unresolved. The owner of the caller in the allocator run would decide it	callers:0x24c7fa0
+0x250f620	foreign:action-wire	writes an action payload through the serde content serializer; the newtype name belongs to one field	name:Decibps
+0x250fb40	foreign:action-wire	writes an action payload through the serde content serializer; the newtype name belongs to one field	name:Decibps
+0x2757cd0	undecided	writer of the stake rule {q, i}; its sibling writers 0x2757df0 0x2758030 0x58dc9d0 0x58dcd30 are l1-shared and tracker writers call it, but it is registered under abci and an abci writer calls it too	called-by:0x275ce30 called-by:0x28a6bf0
+0x278c660	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:NoVoter
+0x27a02f0	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:Round
+0x27ae9a0	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:Decibps
+0x27c8a90	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:NoVoter
+0x292ce10	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x2bb48c0	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x2bb68e0	owned	BOLE user state: stands between functions of bole/user_state.rs; owner decision of RE-001-node115-open-lead-rulings	calls:0x2bb98a0 calls:0x2bba100 no-own-location
+0x2bba100	owned	same code as 0x548f430 outside call targets and rip-relative operands; owner decision of RE-001-node115-open-lead-rulings	called-by:0x2bb52a0 called-by:0x2bb68e0 no-own-location
+0x2bbbba0	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x2bbd0b0	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x2bbf970	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x2c61630	undecided	lending step; RE-001-node115-open-lead-rulings names exchange and l1-shared as candidates	no-own-location
+0x2c61b30	undecided	lending step; RE-001-node115-open-lead-rulings names exchange and l1-shared as candidates	no-own-location
+0x2c62590	undecided	lending step; RE-001-node115-open-lead-rulings names exchange and l1-shared as candidates	no-own-location
+0x2c71eb0	foreign:exchange	applies a block: Locations in exchange/exchange.rs, evm/hyper_evm.rs and spot_meta.rs; the check of simulate_panic.rs is inlined. Whether exchange or abci owns it is not settled here	location:l1/src/simulate_panic.rs location:l1/src/exchange/exchange.rs
+0x2d13840	foreign:orderbook	derived code of RetraceLimit (orderbook); it only passes the newtype name of one field	name:Decibps
+0x2d13930	foreign:orderbook	derived code of RetraceLimit (orderbook); it only passes the newtype name of one field	name:Decibps
+0x2f87c90	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x2fb79c0	foreign:action-wire	MultiSigVecData: its only decoder chain starts in action-wire (0x3c262a0), which owns it on main	derive:MultiSigVecData
+0x311a850	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x31fe860	foreign:action-wire	MultiSigVecData: its only decoder chain starts in action-wire (0x3c262a0), which owns it on main	derive:MultiSigVecData
+0x367e9f0	owned	row writer of a signature tracker (field jvt of the staking state) under the tracker writer 0x3684750; registered under bridge; owner ruling of 2026-12-25: neither bridge nor staking, goes to l1-shared	
+0x3686d90	undecided	quorum check whose only callers are tracker functions with Locations of raw_signature_tracker.rs; registered under bridge because it calls bridge map code. No text or type of its own	callers:0x368acd0,0x368e2e0
+0x36872c0	undecided	quorum check whose only callers are tracker functions with Locations of raw_signature_tracker.rs; registered under bridge because it calls bridge map code. No text or type of its own	callers:0x368b9d0,0x368c5b0
+0x3689390	owned	remove method of RawSignatureTracker among the tracker methods 0x3688f90..0x368fa30; registered under bridge; owner ruling of 2026-12-25: goes to l1-shared	no-own-location
+0x3692f30	undecided	share of one BOLE leg: no Location; its three callers have no owner on main; the type table gives the BOLE leg types to exchange	callers:0x28cd7a0,0x538cd30,0x5397b50
+0x36931e0	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x3695880	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x36961e0	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x369be70	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x369d2c0	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x369f950	undecided	lending step; RE-001-node115-open-lead-rulings names exchange and l1-shared as candidates	no-own-location
+0x36a1330	undecided	lending step; RE-001-node115-open-lead-rulings names exchange and l1-shared as candidates	no-own-location
+0x372a7f0	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:NoVoter
+0x372caa0	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:Decibps
+0x37312e0	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:NoVoter
+0x3763390	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:Round
+0x38b3270	foreign:orderbook	derived code of RetraceLimit (orderbook); it only passes the newtype name of one field	name:Decibps
+0x38b3500	foreign:orderbook	derived code of RetraceLimit (orderbook); it only passes the newtype name of one field	name:Decibps
+0x3bed8a0	undecided	VecDeque and BTreeMap code; two of three callers hold l1-shared Locations, the third has no owner	callers:0x2d23610,0x5483850,0x5483f50
+0x3c13960	foreign:abci	compact writer of the whole exchange state; the keys belong to its fields	holds:user_to_main_agent,agent_to_user name:exchange name:token_infos
+0x3c4d070	undecided	names struct MultiSigVecData, split between action-wire and l1-shared in the type table; the two other functions of the type are action-wire on main. A Rust path of the type would decide it; action-wire is more likely	derive:MultiSigVecData
+0x3dbb170	undecided	collects addresses from a validator set for BTreeSet::from_iter; it names nothing and its callee is node-runtime	callers:0x451d7f0
+0x3dcded0	undecided	collects addresses from a validator set for BTreeSet::from_iter; it names nothing and its callee is node-runtime	callers:0x451d490
+0x40002b0	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x4174db0	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x421b150	undecided	name of the first token (USDC); its callers are the token bootstrap, one of them dex-registry	name:USDC called-by:0x3c48b40
+0x430a340	undecided	stake test of a vote; one caller is an l1-shared quorum, the other one is bridge	callers:0x3686fc0,0x3688520
+0x4351a50	undecided	sum over a filter (core Locations only); its only caller is the raw_signature_tracker.rs function 0x368eeb0	callers:0x368eeb0
+0x4353610	owned	open votes of one voter: its only caller holds a Location of raw_signature_tracker.rs	callers:0x368fa30
+0x4353990	undecided	EVM call with a spot_meta.rs accessor after the vote sums of the bridge; RE-001-node115-open-lead-rulings names evm, bridge and l1-shared	location:l1/src/spot_meta.rs
+0x44db400	undecided	Debug of a one-field value Float, reached only through a core forwarding function; no type path	name:Float
+0x44dcc90	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x451d7f0	undecided	BTreeSet<[u8; 20]>::from_iter, a library body; its copy 0x451d490 is node-runtime	calls:0x3dbb170
+0x454f450	undecided	VecDeque::retain_mut, a library body with an alloc Location; its only caller is foundation	callers:0x3cea900 location:vec_deque
+0x45a5d40	foreign:action-wire	writes an action payload through the serde content serializer; the newtype name belongs to one field	name:Decibps
+0x45a70c0	foreign:action-wire	writes an action payload through the serde content serializer; the newtype name belongs to one field	name:Decibps
+0x47daad0	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x4850f00	library	drop_in_place of a Hyperliquidity result: drop glue is sysroot code by the owner rules (RE-001-node115-function-owners); registered under l1-shared without a tag	
+0x4b5b4b0	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x4e40990	owned	open votes of one signer: both callers hold Locations of raw_signature_tracker.rs	callers:0x537aa60,0x537b870
+0x4e41510	undecided	votes of a tracker over B-trees: its only caller is a raw_signature_tracker.rs function and its neighbour 0x4e40990 is owned, but its callees and position are foundation	callers:0x5378220
+0x4feeb70	foreign:action-wire	writes an action payload through the serde content serializer; the newtype name belongs to one field	name:Decibps
+0x4ff1540	foreign:action-wire	writes an action payload through the serde content serializer; the newtype name belongs to one field	name:Decibps
+0x527f770	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x5291bd0	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x5298980	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x529a5d0	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x529b7a0	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x529bdc0	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x52c1050	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x52e3ef0	undecided	rmp-serde sequence writer over the votes of a tracker: the only Location is rmp-serde/encode.rs and no type is named, the element writer is l1-shared. By the owner rules a library body, by its element l1-shared; the ruling of 2026-12-25 on 0x529b7a0 leaves this open	location:rmp-serde/src/encode.rs no-own-location
+0x53485b0	undecided	no Location; all three callers are vote quorum functions of the tracker. Probably a library sort	callers:0x5373810,0x5373e40,0x5374b70
+0x5486720	foreign:exchange	applies a block: Locations in exchange/exchange.rs, evm/hyper_evm.rs and spot_meta.rs; the check of simulate_panic.rs is inlined. Whether exchange or abci owns it is not settled here	location:l1/src/simulate_panic.rs location:l1/src/exchange/exchange.rs
+0x54897e0	foreign:exchange	applies a block: Locations in exchange/exchange.rs, evm/hyper_evm.rs and spot_meta.rs; the check of simulate_panic.rs is inlined. Whether exchange or abci owns it is not settled here	location:l1/src/simulate_panic.rs location:l1/src/exchange/exchange.rs
+0x548f430	owned	BOLE user state: stands between functions of bole/user_state.rs; owner decision of RE-001-node115-open-lead-rulings	called-by:0x5491190 called-by:0x5490660 no-own-location
+0x5490660	owned	BOLE user state: stands between functions of bole/user_state.rs; owner decision of RE-001-node115-open-lead-rulings	calls:0x548ebd0 calls:0x548f430 no-own-location
+0x5492440	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x5493080	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x5493c30	undecided	BOLE lending step without a Location of bole/user_state.rs: the path rule says l1-shared, the type table gives the reserve types to exchange; RE-001-node115-open-lead-rulings left it open	no-own-location
+0x57d5580	undecided	order of global votes in a deque; no Location, type or text, and the earlier ownership packet left it unresolved. The owner of the caller in the allocator run would decide it	callers:0x57fa7e0
+0x58dcc10	undecided	writer of the stake rule {q, i}; its sibling writers 0x2757df0 0x2758030 0x58dc9d0 0x58dcd30 are l1-shared and tracker writers call it, but it is registered under abci and an abci writer calls it too	called-by:0x518c8d0 called-by:0x53706e0
+0x596a190	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:NoVoter
+0x598e150	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:NoVoter
+0x598e2f0	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:Round
+0x598ef30	foreign:foundation	reads the rows of an L1Map; the type name belongs to its key or value. L1Map code is foundation (RE-001-node115-function-owners)	name:Decibps
+0x59ff1e0	foreign:orderbook	derived code of RetraceLimit (orderbook); it only passes the newtype name of one field	name:Decibps
+0x59ff3a0	foreign:orderbook	derived code of RetraceLimit (orderbook); it only passes the newtype name of one field	name:Decibps
+0x5a0b300	owned	BOLE reserve update with caps: all three callers are functions of bole/user_state.rs	callers:0x548ebd0,0x55defd0,0x55e16d0
+0x5a0b6e0	owned	BOLE reserve update: its only caller is the bole/user_state.rs function 0x5491190	callers:0x5491190
+0x5afce10	foreign:bridge	writes the keys user and usd (UserAndUsd, bridge in the type table) and is reached only from a writer of the bridge state; owner ruling of 2026-12-25	holds:user,usd
+0x5b08b00	undecided	Debug of a one-field value Unverified; its field formatter is consensus	name:Unverified calls:0x4f0dd90
+0x5b09290	foreign:bridge	UserAndNonce: every reader of it is a decoder of the three bridge fields keyed by it (withdrawal_signatures, withdrawal_finalized_votes, finished_withdrawal_to_time); owner ruling of 2026-12-25	derive:UserAndNonce
+0x5b3fd50	undecided	Clone of a recursive 168-byte node whose type is not known	

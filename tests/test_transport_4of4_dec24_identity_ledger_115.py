@@ -27,10 +27,11 @@ class Ledger(unittest.TestCase):
         table = rows()
         self.assertEqual(len({r['start'] for r in table}), 246)
         self.assertEqual(sum(int(r['bytes']) for r in table), 149919)
-        self.assertEqual({r['start'] for r in table if r['code'] == 'open'}, {'0x1505980', '0x17409d0', '0x4784130'})
-        self.assertEqual({r['start'] for r in table if r['code'] == 'placed'}, {'0x4773ef0', '0x50df4c0'})
+        self.assertFalse([r['start'] for r in table if r['code'] == 'open'])
+        self.assertEqual({r['start'] for r in table if r['code'] == 'placed'},
+                         {'0x1505980', '0x17409d0', '0x4773ef0', '0x4784130', '0x50df4c0'})
         self.assertFalse([r['start'] for r in table if r['unwind'] == 'open'])
-        self.assertEqual(len((PACKET / 'unregistered.txt').read_text().split()), 2)
+        self.assertEqual(len((PACKET / 'unregistered.txt').read_text().split()), 1)
 
     @unittest.skipUnless(NODE.exists(), 'node #115 binary required')
     def test_table_agrees_with_the_node(self):

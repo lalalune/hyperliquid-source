@@ -1,0 +1,15 @@
+ok    every condition of decisions.tsv holds in #115: 105 functions, 130 conditions
+ok    inventory.tsv is reproduced: 9499 candidates
+ok    a second reader of .eh_frame gives the same 135313 extents
+ok    every candidate is one whole .eh_frame function
+ok    owned.tsv has one row per owned function: 815
+ok    data-objects.tsv holds every referenced address: 1082
+ok    call-targets.tsv holds every reached function: 2874
+ok    proposed-moves.tsv follows from inventory.tsv: 276 rows
+ok    summary.json counts the tables: 815 functions, 1461050 bytes
+ok    the eight files are the l1-shared files among the 77 l1/src files in Locations
+ok    control: without its derive text the decision on 0x1eeb790 changes
+ok    control: without the keys qst and vts the decision on 0x28a05e0 changes
+ok    control: without its Location 0x2bb7270 is not owned
+ok    control: without its call to 0x2bb98a0 the decision on 0x2bb68e0 fails
+ok    control: leaving one owned function out changes the summary

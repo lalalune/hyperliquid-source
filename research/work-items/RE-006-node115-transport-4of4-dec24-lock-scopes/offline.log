@@ -1,0 +1,26 @@
+1 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+4 foundation windows, 10407 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+49 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x4f122c0: cfa differs)
+control rejected: CIE bit (0x4f122c0: cie differs)
+control rejected: LSDA call-site bit (0x4f122c0: lsda differs)
+control rejected: LSDA header bit (0x4f122c0: lsda differs)
+control rejected: code bit (0x4f122c0: code outside relocation fields)
+control rejected: range (0x4f122c0: range)
+control rejected: personality (0x4f122c0: personality)
+control rejected: four DW_CFA_nop more (0x4f122c0: cfa differs)
+control rejected: branch field (0x4f122c0+0x8c: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x4f122c0: .eh_frame_hdr entry)
+placement of both builds equals placement.json
+0x4f122c0: 2613/2613 bytes equal; 79 neighbour, 1 neighbour, by name, 4 read
+0x4f152a0: 2613/2613 bytes equal; 79 neighbour, 1 neighbour, by name, 4 read
+0x4f18bd0: 2602/2602 bytes equal; 78 neighbour, 1 neighbour, by name, 3 read
+0x4f23720: 2579/2579 bytes equal; 75 neighbour, 1 neighbour, by name, 3 read
+control rejected: code bit
+control rejected: thread-local offset
+control rejected: operations of the twins exchanged
+control rejected: neighbour address bit
+control rejected: read address bit
+control rejected: witness inside a window
+control rejected: extent

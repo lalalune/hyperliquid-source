@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-i3929-json-collect-seq-p10'
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 sys.path[:0] = [str(PACKET), str(ROOT / 'tools')]
 spec = importlib.util.spec_from_file_location("json_collect_seq_p10", PACKET / "rebuild.py")
 rebuild = importlib.util.module_from_spec(spec)
@@ -33,7 +35,7 @@ class JsonCollectSeq(unittest.TestCase):
             rebuild.replay(image, self.code, broken)
 
     def test_windows(self):
-        live = {w['id']: w for w in rebuild.load_registry(ROOT)['windows'] if w['id'].startswith(rebuild.PREFIX)}
+        live = {w['id']: w for w in as_registered(rebuild.load_registry(ROOT)['windows'], PACKET.name) if w['id'].startswith(rebuild.PREFIX)}
         self.assertEqual(live, {w['id']: w for w in rebuild.windows(self.report)})
 
 

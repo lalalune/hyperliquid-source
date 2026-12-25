@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 #![forbid(unsafe_code)]
-//! Action that links named perp assets to the spot pair of a named token (node #115, assets). Compiled for comparison only, never executed.
+//! Action that links named perp assets to the spot pair of a named token (node #115, exchange). Compiled for comparison only, never executed.
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 use base_l1map::L1Map;
@@ -42,13 +42,13 @@ pub mod dex_links {
     use super::*;
     pub trait ApplyLinks { fn apply_links(&mut self, diffs: Links); }
     impl ApplyLinks for PerpDex {
-        fn apply_links(&mut self, diffs: Links) { apply(&mut self.links, diffs) }
+        fn apply_links(&mut self, diffs: Links) { apply(&mut self.meta, diffs) }
     }
-    /// Stand-in for 0x38bbd70.
+    /// Stand-in for 0x38bbd70, which changes the map inside the part it gets.
     #[inline(never)]
-    pub fn apply(links: &mut [u64; 4], diffs: Links) {
+    pub fn apply(meta: &mut DexMeta, diffs: Links) {
         if black_box(1) == 2 { panic!("a") }
-        for row in diffs { black_box((&mut *links, row)); }
+        for row in diffs { black_box((&mut meta.links, row)); }
     }
 }
 pub mod action {

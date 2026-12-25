@@ -1,0 +1,167 @@
+eth_call                closure 0x2d03200 poll 0x2a2a0e0: 1765 requests, 736 received, 1028 refused,  1 not JSON
+eth_estimateGas         closure 0x2d03ba0 poll 0x2a225c0:  251 requests, 109 received, 141 refused,  1 not JSON
+eth_feeHistory          closure 0x2d032b0 poll 0x2a1fd20:  210 requests,  93 received, 106 refused, 11 not JSON
+eth_getLogs             closure 0x2d03a40 poll 0x2a2cb70:  303 requests, 116 received, 186 refused,  1 not JSON
+eth_sendRawTransaction  closure 0x16b3d20 poll 0x17480e0:   53 requests,  19 received,  34 refused,  0 not JSON
+requests: 2582
+refusals, with # for a value and without the place:
+     6 Expected `blockNumber` or `blockHash` with `requireCanonical` optionally
+    17 Invalid character 'g' at position #
+     3 Invalid character 'z' at position #
+    14 Invalid params. Expected one of '[', ']' or ',' but found #
+    53 Invalid string length
+    50 Invalid variadic value or array type: data did not match any variant of untagged enum Variadic
+    17 No more params
+     2 Non-valid require_canonical field
+    52 Odd number of digits
+    10 cannot parse integer from empty string
+     6 cannot specify both blockHash and fromBlock/toBlock, choose one or the other
+     2 duplicate field `accessList`
+     4 duplicate field `address`
+     3 duplicate field `authorizationList`
+     2 duplicate field `balance`
+     3 duplicate field `blobVersionedHashes`
+     8 duplicate field `blockHash`
+     4 duplicate field `blockNumber`
+     3 duplicate field `block_count`
+     8 duplicate field `block_id`
+     4 duplicate field `block_overrides`
+     1 duplicate field `bytes`
+     2 duplicate field `data`
+     1 duplicate field `filter`
+     2 duplicate field `fromBlock`
+     3 duplicate field `from`
+     4 duplicate field `gas`
+     2 duplicate field `input`
+     2 duplicate field `movePrecompileToAddress`
+     3 duplicate field `newest_block`
+     3 duplicate field `nonce`
+     2 duplicate field `number`
+     3 duplicate field `r`
+     2 duplicate field `random`
+     2 duplicate field `request`
+     4 duplicate field `requireCanonical`
+     3 duplicate field `reward_percentiles`
+     4 duplicate field `state_override`
+     4 duplicate field `state_overrides`
+     2 duplicate field `storageKeys`
+     2 duplicate field `time`
+     2 duplicate field `toBlock`
+     3 duplicate field `to`
+     2 duplicate field `topics`
+     2 duplicate field `type`
+     2 duplicate field `value`
+     4 exceeded maximum topics len
+     4 expected `"`
+     5 expected value
+    34 hex string without #x prefix
+     8 invalid digit found in string
+    42 invalid length #, expected exactly # bytes
+     4 invalid length #, expected struct AccessListItem with # elements
+     2 invalid number
+     7 invalid type: boolean #, expected # bytes, represented as a hex string of length #, an array of u#, or raw bytes
+     2 invalid type: boolean #, expected Block identifier following EIP#
+     2 invalid type: boolean #, expected Filter object
+    45 invalid type: boolean #, expected a # byte hex string
+     2 invalid type: boolean #, expected a sequence
+     6 invalid type: boolean #, expected a string
+     9 invalid type: boolean #, expected a variable number of bytes represented as a hex string, an array of u#, or raw bytes
+     2 invalid type: boolean #, expected f#
+     2 invalid type: boolean #, expected struct AccountOverride
+     2 invalid type: boolean #, expected struct BlockOverrides
+     2 invalid type: boolean #, expected struct TransactionRequest
+     5 invalid type: floating point `#`, expected # bytes, represented as a hex string of length #, an array of u#, or raw bytes
+    90 invalid type: floating point `#`, expected a # byte hex string
+     2 invalid type: floating point `#`, expected struct TransactionRequest
+    18 invalid type: floating point `#`, expected u#
+    45 invalid type: floating point `#e+#`, expected a # byte hex string
+     2 invalid type: floating point `#e+#`, expected u#
+    31 invalid type: integer `#`, expected # bytes, represented as a hex string of length #, an array of u#, or raw bytes
+     9 invalid type: integer `#`, expected Block identifier following EIP#
+     2 invalid type: integer `#`, expected Filter object
+    45 invalid type: integer `#`, expected a # byte hex string
+     2 invalid type: integer `#`, expected a boolean
+    13 invalid type: integer `#`, expected a map
+    13 invalid type: integer `#`, expected a sequence
+    14 invalid type: integer `#`, expected a string
+     9 invalid type: integer `#`, expected a variable number of bytes represented as a hex string, an array of u#, or raw bytes
+     2 invalid type: integer `#`, expected struct AccessListItem
+     5 invalid type: integer `#`, expected struct AccountOverride
+     4 invalid type: integer `#`, expected struct BlockOverrides
+     2 invalid type: integer `#`, expected struct Helper
+     4 invalid type: integer `#`, expected struct TransactionRequest
+    15 invalid type: map, expected # bytes, represented as a hex string of length #, an array of u#, or raw bytes
+    22 invalid type: map, expected a # byte hex string
+    10 invalid type: map, expected a sequence
+     6 invalid type: map, expected a string
+     8 invalid type: map, expected a variable number of bytes represented as a hex string, an array of u#, or raw bytes
+    12 invalid type: null, expected # bytes, represented as a hex string of length #, an array of u#, or raw bytes
+     2 invalid type: null, expected Filter object
+     4 invalid type: null, expected a # byte hex string
+     3 invalid type: null, expected a sequence
+     6 invalid type: null, expected a string
+     2 invalid type: null, expected a variable number of bytes represented as a hex string, an array of u#, or raw bytes
+     2 invalid type: null, expected f#
+     2 invalid type: null, expected struct AccessListItem
+     2 invalid type: null, expected struct AccountOverride
+     3 invalid type: null, expected struct Helper
+     2 invalid type: null, expected struct TransactionRequest
+     2 invalid type: sequence, expected Block identifier following EIP#
+     4 invalid type: sequence, expected Filter object
+    45 invalid type: sequence, expected a # byte hex string
+     9 invalid type: sequence, expected a map
+     6 invalid type: sequence, expected a string
+     2 invalid type: sequence, expected f#
+     2 invalid type: sequence, expected struct Helper
+     5 invalid type: sequence, expected struct TransactionRequest
+     2 invalid type: string #, expected Filter object
+     2 invalid type: string #, expected a map
+     9 invalid type: string #, expected a sequence
+     2 invalid type: string #, expected f#
+     2 invalid type: string #, expected struct BlockOverrides
+     2 invalid type: string #, expected struct Helper
+     3 invalid type: string #, expected struct TransactionRequest
+     9 invalid type: string #, expected u#
+     8 invalid value: expected key to be a number in quotes
+     2 invalid value: integer `#`, expected a # byte hex string
+    21 invalid value: integer `#`, expected u#
+   296 invalid value: string #, expected a # byte hex string
+    48 invalid value: string #, expected a valid hex string
+     6 missing `yParity` or `v`
+     8 missing field `address`
+     2 missing field `block_count`
+     3 missing field `bytes`
+     2 missing field `chainId`
+     3 missing field `filter`
+     1 missing field `newest_block`
+     2 missing field `nonce`
+     6 missing field `r`
+     6 missing field `request`
+     2 missing field `s`
+     6 missing field `storageKeys`
+    14 not JSON: Parse error
+     2 number out of range
+     8 number too large to fit in target type
+    10 trailing characters
+     2 unknown field `FromBlock`, expected one of `fromBlock`, `toBlock`, `address`, `topics`, `blockHash`
+     2 unknown field `a`, expected one of `blockNumber`, `blockHash`, `requireCanonical`
+     2 unknown field `foo`, expected one of `balance`, `nonce`, `code`, `state`, `stateDiff`, `MovePrecompileToAddress`, `movePrecompileToAddress`
+     2 unknown field `foo`, expected one of `fromBlock`, `toBlock`, `address`, `topics`, `blockHash`
+     2 unknown field `from`, expected one of `fromBlock`, `toBlock`, `address`, `topics`, `blockHash`
+     2 unknown field `state_diff`, expected one of `balance`, `nonce`, `code`, `state`, `stateDiff`, `MovePrecompileToAddress`, `movePrecompileToAddress`
+changes to the target:
+  the name of the sender is `From` (0x299fc21): eth_call
+    before: {"request": {"from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}, "block": null}
+    after:  {"request": {}, "block": null}
+  bytes start with 0X (0x167aff9): eth_sendRawTransaction
+    before: {"bytes": "0x1122"}
+    after:  refused: invalid value: string "0x1122", expected a valid hex string at line 1 column 8
+  no sign in a number (0x143e206): eth_feeHistory
+    before: {"count": 1, "newest": "number 5", "percentiles": null}
+    after:  refused: invalid digit found in string
+  a text of 64 letters is a hash (0x26e38cf): eth_call
+    before: {"request": {}, "block": "hash 0x2222222222222222222222222222222222222222222222222222222222222222"}
+    after:  refused: number too large to fit in target type at line 1 column 68
+  at most three topics (0x26e8732): eth_getLogs
+    before: {"address": [], "topics": [[], [], [], []]}
+    after:  refused: exceeded maximum topics len at line 1 column 32

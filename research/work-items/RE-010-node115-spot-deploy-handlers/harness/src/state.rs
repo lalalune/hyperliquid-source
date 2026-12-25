@@ -54,7 +54,7 @@ out! {
     freeze_user(token: usize, address: &User, flag: bool) -> () = ();
     revoke_freeze(token: usize) -> () = ();
     enable_quote(user: &User, token: usize, flag: bool) -> () = ();
-    enable_aligned(token: usize) -> () = ();
+    disable_quote(token: usize) -> () = ();
 }
 #[inline(never)] pub fn spec_guard(spec: Spec) -> R<Spec> { if spec.name.len() > 6 { return Err(L1Error::Text(spec.name)); } Ok(spec) }
 #[inline(never)] pub fn user_row<'a>(users: &'a Users, user: &User) -> Option<&'a UserRow> { users.get(user) }

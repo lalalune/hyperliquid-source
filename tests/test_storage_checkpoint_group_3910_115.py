@@ -20,7 +20,7 @@ class StorageCheckpointGroup(unittest.TestCase):
     def test_references(self):
         run = subprocess.run([sys.executable, '-B', PACKET / 'verify.py'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn('every reference equal in 15 windows, 6426 B (3 damaged records refused)', run.stdout)
+        self.assertIn('every reference equal in 21 windows, 8442 B (3 damaged records refused)', run.stdout)
 
 
 if __name__ == '__main__':

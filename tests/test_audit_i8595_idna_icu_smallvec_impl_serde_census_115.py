@@ -19,6 +19,7 @@ SUPERSEDED = [0x2631490, 0x26315E0, 0x3EE77F0, 0x4E1C360, 0x4E1C600]
 
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 import verify_packets  # noqa: E402
 
 
@@ -197,7 +198,7 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         self.assertEqual(sorted(held), sorted(w["id"] for w in delta["windows"]))
         superseded = []
         for want in delta["windows"]:
-            got = dict(held[want["id"]])
+            got = dict(as_registered([held[want["id"]]], PACKET.name)[0])
             prior = got.pop("prior_candidate", None)
             self.assertEqual(got, want)
             if prior is not None:

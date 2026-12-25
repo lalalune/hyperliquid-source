@@ -122,6 +122,7 @@ fn registry(case: &Value) -> Registry {
         daily_limit: number(&case["daily_limit"]),
         outcome_limit: number(&case["outcomes_limit"]),
         question_limit: number(&case["questions_limit"]),
+        ..Default::default()
     }
 }
 

@@ -321,6 +321,8 @@ def read(va, data, size=None):
         # byte; a float size crashed the slice with TypeError.
         raise ValueError('size is not a byte count: %r' % (size,))
     for section in sections(data):
+        if section['type'] == 8 or not (section['flags'] & 2):
+            continue
         start = section['address']
         if start <= va < start + section['size']:
             offset = section['offset'] + (va - start)

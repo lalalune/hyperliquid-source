@@ -3,6 +3,7 @@ import sys
 import unittest
 from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-relocation-engine"))
@@ -56,6 +57,29 @@ class Instances(unittest.TestCase):
         for name in ("_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7b28aabe39ab3ccE",  # the type is a parameter
                      "_ZN46_$LT$a..B$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hd7b28aabe39ab3ccE"):  # the method has one
             self.assertIsNone(engine.source_path(name), name)
+
+    def test_a_hand_named_window_needs_a_text_that_names_the_type(self):
+        name = "_ZN68_$LT$vote_clones..action..Template$u20$as$u20$core..clone..Clone$GT$5clone17hc3299ec1a0f27143E"
+        mangled = "_RNvXNtCsx_11vote_clones6actionNtB2_%sNtNtCsy_4core5clone5Clone5clone"
+        doc = {"records": [{"start": NEW}, {"start": OLD}], "symbols": [mangled % "8Template", mangled % "16TemplateInstance"]}
+
+        def check(row, symbol, text):
+            files = SimpleNamespace(json=lambda path: doc)
+            hit = {"windows": [], "instances": [[NEW, "f", ["records", row], ["symbols", symbol], text]]}
+            engine.check_witnesses(SimpleNamespace(starts={OLD, NEW}), files, {"symbols": {name: hit}}, set())
+
+        check(0, 0, "6actionNtB2_8Template")
+        for wrong in ((0, 1, "6actionNtB2_16TemplateInstance"),  # another type
+                      (0, 1, "Template"),  # part of another type's name
+                      (0, 1, "6actionNtB2_8Template"),  # the text does not hold the quotation any more
+                      (1, 0, "6actionNtB2_8Template")):  # the record of another window
+            with self.assertRaisesRegex(ValueError, "named instance"):
+                check(*wrong)
+
+    def test_a_hand_named_window_does_not_support_another_destination(self):
+        hit = {"symbols": {self.name: {"windows": [[OLD]], "instances": [[NEW, "f", [], [], ""]]}}}
+        self.assertNotIn(0x3000, engine.instance_windows(hit, [self.name]))
+        self.assertEqual(self.predict(hit["symbols"][self.name], [{OLD, NEW}, {0x3000}])[1], {OLD, NEW})
 
 
 if __name__ == "__main__":

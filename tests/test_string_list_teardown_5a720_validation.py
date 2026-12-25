@@ -33,7 +33,9 @@ def test_buffer_span_wraps_at_qword_width():
 
 def test_unknown_begin_raises_instead_of_skipping_the_free():
     _raises(destroy_holder, [], "Heap", 1)
-    _raises(destroy_holder, [], 0, 0)
+    _raises(destroy_holder, [], 1, 0)
+    # 0x5d5a791 loads the begin pointer as a qword, so a zero is the null pointer.
+    assert destroy_holder([], 0, 0) == destroy_holder([], None, 0)
 
 
 def test_capacity_and_inline_are_validated():

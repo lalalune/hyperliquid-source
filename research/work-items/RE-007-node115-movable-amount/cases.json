@@ -1,0 +1,42 @@
+{
+ "builds": {
+  "long": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Amount of collateral that can move between the spot balances and a perp DEX (0x5588940)",
+  "issues": "#3920",
+  "notes": "**What the function does** (0x5588940, 1,092 bytes, state layout with the clearinghouses at +0x1330), read from the node code:\n\n- Arguments: state, account, token, source (tag, DEX), target (tag, DEX). Result: an amount. Callers: 0x55806e0 (RE-007-node115-collateral-move) and 0x55e4ad0.\n- Target is a DEX: its clearinghouse (stride 0x510) limits the amount if the word at +0x378 is not `i64::MIN`. The limit is the word at +0x488 (a value above `i64::MAX` panics, `qtys/mod.rs:847:1`) minus the word at +0x4a8, and at least 0. An overflow of the subtraction is reported to 0x4524e40 (`impl_ntl.rs:70:1`) and saturates.\n- Source is a DEX: the token at +0x58 of its clearinghouse must be the given one; else the error 0x17d \"token mismatch\" is built and dropped and the result is 0. The amount is 0x447c3b0(clearinghouse, account, 4, byte at +0x509), at least 0.\n- Source is spot: the account's row in the map at +0x3f0 (0x4716cc0), else a default row; the token's balance in the L1 map at the start of the row (ring search 0x45584b0, tree search inlined), else 0. The amount is (first word - second word) / 100; a second word above the first one is reported (`impl_wei.rs:6:1`) and gives 0.\n- The result is the smaller one of limit and amount.\n\n`src/node115-modify-window-admission/amount.rs` described the same selection before; this packet adds a body that is equal to the node's.\n\n**What the code showed about the source** (inferred):\n\n- Both places are turned into `Option<usize>` before the first test: the tag of the source is tested as a bool in two places.\n- The lookup in the L1 map takes the key by value and is not optimized by the MIR inliner: the key gets a slot that is written just before the search. With the lookup in place the blocks have another order.\n- The signed subtraction is a function of its own (no `#[inline]`); with `#[inline]` two registers are swapped.\n- `limit.min(amount)`, not `amount.min(limit)`.\n\nWhat +0x378, +0x488 and +0x4a8 mean is not known; the names `deployer`, `cap` and `used` are descriptive.\n\n**Stand-ins and build devices**: the harness is that of RE-007-node115-collateral-move with a real body for this function, so it also contains 0x55806e0, which has its own packet. Callees are `#[inline(never)]` and may panic; field names and row types only have the node's offsets, sizes and tags. The clearinghouse lookup is in a crate of its own, because the node drops its error with another copy of the drop glue. `vary` is an extra caller. The feature `short` is meant for the second state layout and is not used here. 16 units."
+ },
+ "bindings": {
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_ZN6lookup3Dex9net_value17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x447c3b0",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_22node115_movable_amount5stateNtB5_9SpotUsers3get(\\.llvm\\.\\d+)?$": "0x4716cc0",
+  "^_RINvNtCs[0-9A-Za-z]+_22node115_movable_amount5state6searchNtB2_7BalanceEB4_(\\.llvm\\.\\d+)?$": "0x45584b0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_22node115_movable_amount(\\.llvm\\.\\d+)?$": "0x5630000",
+  "^_ZN4base14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5588940",
+   "build": "long",
+   "symbol": "^_RNvMs4_NtCs[0-9A-Za-z]+_22node115_movable_amount5stateINtB5_5StateKjb70_E7movableB7_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<node115_movable_amount::state::State<2928>>::movable [probe names]",
+   "bindings": {
+    "^\\.data\\._RNvNtCsgZPPd6UTnBA_22node115_movable_amount5state11NO_BALANCES(\\.llvm\\.\\d+)?$": [
+     "0x64fd958",
+     "0x64fd9a8"
+    ]
+   }
+  }
+ ]
+}

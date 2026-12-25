@@ -8,8 +8,8 @@
  },
  "auto_readme": {
   "title": "Action that links perp assets to spot pairs by token name (three copies)",
-  "issues": "#3908, #3927, #3929",
-  "notes": "The three functions are copies of one method on the exchange state. They differ only in the offset of the perp dex vector: pointer at +0x7c8 in 0x2bf9e20 and 0x54de500, at +0x1338 in 0x54dda00.\n\nWhat the code does (read from the disassembly; names are descriptive, not recovered):\n\n1. It takes the first perp dex of the vector (`get_mut(0).ok_or(0x156).unwrap()`, panic location clearinghouses.rs:17:33; row 0 only) and starts an empty map from asset to optional spot pair.\n2. The argument is a map from perp name to optional token name, passed by value. More than 10,000 rows give error 0x158.\n3. For each row: a perp name longer than 100 bytes gives error 0x158; 0x421a8b0 turns the name into an asset of the dex, its error is returned.\n4. No token name: the asset is stored with `None`. Otherwise 0x4308890 checks the name (its error is returned), and the token is searched by name in the spot metadata at +0x90 (rows of 0x158 bytes, name at +0x30). Not found gives error 0xfa.\n5. The token's list of spot pairs (+0x50) is searched for the first pair (32 bytes) whose second token is 0. No such pair, or 0x3c49e70(metadata, pair) true, gives error 0x195.\n6. `insert(asset, Some(pair))` (0x2dc1c50 or 0x4dd0660) stores the pair. After the last row 0x38bbd70 applies the map to the field at +0x148 of the dex; the result is `Ok(())`, tag 0x1a2.\n\nWhat decided the match:\n\n- The token search counts with an index up to the length and steps the row pointer apart from it: `(0..tokens.len()).zip(tokens.iter()).find(..)` (a `position` over the index range gives the same code). `iter().enumerate()` compares pointers and gives other code. The name is taken as `&String`, so its fields are loaded after the row pointer.\n- The functions that stand in for 0x421a8b0, 0x4308890 and 0x3c49e70 must be able to unwind. With a stand-in that cannot unwind the caller keeps the asset in another register.\n- The result pointer comes back in rax: the function is reached through a pointer, so its signature is not changed.\n- The optional name is checked in its own function (`as_ref().map(..).transpose()`) that LLVM, not rustc, inlines.\n\nBuild devices, not claims about the node: five small crates and 16 units; an unused empty `String` in small functions, which keeps rustc from inlining them early; second users of the error's drop glue (`pair`, `any_pair`) and of the map iterators (`walk_diffs`, `drop_rows`); stand-in bodies for the called functions; stand-in types with the observed sizes and offsets. The names of the types, of the crates and of the errors are inferred or invented; the error numbers are observed.\n"
+  "issues": "#3919, #3908, #3927, #3929",
+  "notes": "The three functions are copies of one method on the exchange state. They differ only in the offset of the perp dex vector: pointer at +0x7c8 in 0x2bf9e20 and 0x54de500, at +0x1338 in 0x54dda00.\n\nOwner: `exchange`, as in RE-001-node115-open-lead-rulings (strong, by the order of the neighbouring functions). The locations in spot_meta.rs and clearinghouses.rs inside the body come from inlined functions and do not show the owner.\n\nWhat the code does (read from the disassembly; names are descriptive, not recovered):\n\n1. It takes the first perp dex of the vector (`get_mut(0).ok_or(0x156).unwrap()`, panic location clearinghouses.rs:17:33; row 0 only) and starts an empty map from asset to optional spot pair.\n2. The argument is a map from perp name to optional token name, passed by value. More than 10,000 rows give error 0x158.\n3. For each row: a perp name longer than 100 bytes gives error 0x158; 0x421a8b0 turns the name into an asset of the dex, its error is returned.\n4. No token name: the asset is stored with `None`. Otherwise 0x4308890 checks the name (its error is returned), and the token is searched by name in the spot metadata at +0x90 (rows of 0x158 bytes, name at +0x30). Not found gives error 0xfa.\n5. The token's list of spot pairs (+0x50) is searched for the first pair (32 bytes) whose second token is 0. No such pair, or 0x3c49e70(metadata, pair) true, gives error 0x195.\n6. `insert(asset, Some(pair))` (0x2dc1c50 or 0x4dd0660) stores the pair. After the last row 0x38bbd70 is called with the sub-structure at +0x148 of the dex and applies the rows to the `L1Map<u64, u64>` at +0x110 of it (dex +0x258): `Some` inserts, `None` removes; the result is `Ok(())`, tag 0x1a2.\n\nWhat decided the match:\n\n- The token search counts with an index up to the length and steps the row pointer apart from it: `(0..tokens.len()).zip(tokens.iter()).find(..)` (a `position` over the index range gives the same code). `iter().enumerate()` compares pointers and gives other code. The name is taken as `&String`, so its fields are loaded after the row pointer.\n- The functions that stand in for 0x421a8b0, 0x4308890 and 0x3c49e70 must be able to unwind. With a stand-in that cannot unwind the caller keeps the asset in another register.\n- The result pointer comes back in rax: the function is reached through a pointer, so its signature is not changed.\n- The optional name is checked in its own function (`as_ref().map(..).transpose()`) that LLVM, not rustc, inlines.\n\nBuild devices, not claims about the node: five small crates and 16 units; an unused empty `String` in small functions, which keeps rustc from inlining them early; second users of the error's drop glue (`pair`, `any_pair`) and of the map iterators (`walk_diffs`, `drop_rows`); stand-in bodies for the called functions; stand-in types with the observed sizes and offsets. The names of the types, of the crates and of the errors are inferred or invented; the error numbers are observed.\n"
  },
  "bindings": {
   "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
@@ -29,7 +29,7 @@
    "address": "0x2bf9e20",
    "build": "main",
    "symbol": "^_RNvMNtCs[0-9A-Za-z]+_15perp_spot_links6actionINtB4_8ExchangeNtB4_7AuxNoopE10link_spotsB4_(\\.llvm\\.\\d+)?$",
-   "component": "assets",
+   "component": "exchange",
    "label": "<perp_spot_links::Exchange<perp_spot_links::AuxNoop>>::link_spots [probe names]",
    "bindings": {
     "^_ZN4core3ptr31drop_in_place\\$LT\\$err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
@@ -51,7 +51,7 @@
    "address": "0x54dda00",
    "build": "main",
    "symbol": "^_RNvMNtCs[0-9A-Za-z]+_15perp_spot_links6actionINtB4_8ExchangeNtB4_7AuxLiveE10link_spotsB4_(\\.llvm\\.\\d+)?$",
-   "component": "assets",
+   "component": "exchange",
    "label": "<perp_spot_links::Exchange<perp_spot_links::AuxLive>>::link_spots [probe names]",
    "bindings": {
     "^_ZN4core3ptr31drop_in_place\\$LT\\$err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
@@ -73,7 +73,7 @@
    "address": "0x54de500",
    "build": "main",
    "symbol": "^_RNvMNtCs[0-9A-Za-z]+_15perp_spot_links6actionINtB4_8ExchangeNtB4_7AuxNoopE10link_spotsB4_(\\.llvm\\.\\d+)?$",
-   "component": "assets",
+   "component": "exchange",
    "label": "<perp_spot_links::Exchange<perp_spot_links::AuxNoop>>::link_spots [probe names]",
    "bindings": {
     "^_ZN4core3ptr31drop_in_place\\$LT\\$err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [

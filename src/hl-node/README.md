@@ -93,7 +93,7 @@ with `--dry-run`. A mismatch skips that peer. A long-running watcher
 keeps the original pin until restarted. Agreement covers the version
 only. The height, round and peer identity remain unauthenticated.
 
-Only stream modes (including checkpoint sync below) accept `--gossip-bind <IPv4>`. This opens local
+Stream modes and startup transfer accept `--gossip-bind <IPv4>`. This opens local
 ports 4001 and 4002 to answer return checks from the selected root. It requires
 both ports to be reachable at the source address seen by that root. There
 is no listener by default. Local-chain observations require loopback.
@@ -102,9 +102,12 @@ Stream modes also accept `--discover-gossip` when the configuration enables
 `try_new_peers` (the Testnet default). This opts into the [inferred fallback
 path](../../research/work-items/RE-012-peer-ingress/named.md). After a failed
 greeting the node may request `Peers` on port 4002 once per configured root.
+For both stream and startup discovery the [connection retry](../../research/work-items/RE-012-peer-ingress/peers-dial.md)
+waits two seconds between failed dials. One ten-second deadline covers
+all dials, sleeps and the exchange. Once connected, the request is sent once.
 It tries at most four distinct additional addresses per run. Only flagged
-entries are eligible. A flag proves no identity. Public chains exclude private
-and special-use ranges, and Local accepts only loopback. The node never asks
+entries are eligible. A flag proves no identity. Public roots exclude private
+and special-use referrals. Local and loopback-only roots stay on loopback. The node never asks
 referred addresses for further referrals. Rate-limit replies skip discovery.
 Reloading cannot enable discovery without the command flag or reset the
 four-address limit. Checkpoint streams with only loopback roots refuse
@@ -149,6 +152,16 @@ inbound TCP ports 4001 and 4002, `--gossip-bind <local IPv4>` enables
 the selected peer's return checks. Keep the destination private and allow
 enough space for the database, staging files and compaction. The verifier
 reads the persisted EVM rows one at a time.
+
+Add `--discover-gossip` with `try_new_peers` enabled for the
+[inferred startup fallback](../../research/work-items/RE-012-peer-ingress/state-peers.md).
+After a failed greeting, rejected state or incomplete remote transfer,
+the node can ask that configured root for `Peers` on TCP 4002. A rate-limit
+reply skips the lookup. At most four distinct flagged referrals join the
+remaining shuffled queue across all roots. Each goes through fresh state
+and quorum checks. Referrals cannot supply more referrals or change the
+roots used by `--verify-first-batch`. Both discovery and return listeners
+are off by default.
 
 Map signatures require a verified policy. Supply `node_artifact_2.json`
 in the working directory or let the public bootstrap fetch the active

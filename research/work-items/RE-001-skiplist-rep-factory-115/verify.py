@@ -588,9 +588,12 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_skiplist_rep_factory_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "all 180 checks passed" not in out.stdout:
+    # 180 checks on 2026-12-23, and 13 for the header charge at 0x605df8d
+    # since 07e9696eac. Later additions are welcome, lost checks are not.
+    done = re.search(r"^all (\d+) checks passed$", out.stdout, re.M)
+    if out.returncode != 0 or done is None or int(done[1]) < 193:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (180 checks)")
+    print("model tests ok (%s checks)" % done[1])
 
 
 def main():

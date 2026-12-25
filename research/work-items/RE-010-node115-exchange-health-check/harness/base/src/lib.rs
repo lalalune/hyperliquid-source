@@ -30,3 +30,15 @@ impl Health {
     #[inline(never)]
     pub fn net(self, user: &User) -> i64 { let me = black_box(self); me.0[black_box(user.0[1]) as usize] }
 }
+/// A reserve (0xb0 bytes). It starts with a tagged word: this niche puts the plan at offset 0 of the closure.
+pub struct Reserve(pub Option<u64>, pub [u64; 20]);
+impl Reserve {
+    /// Stands for the insertion of the reserve in its map.
+    #[inline(never)]
+    pub fn store(self, token: u64) { if black_box(false) { panic!() } black_box((self, token)); }
+}
+impl UserState {
+    /// Stands for the insertion of the row in the map of the users.
+    #[inline(never)]
+    pub fn store(self, user: User) { if black_box(false) { panic!() } black_box((self, user)); }
+}

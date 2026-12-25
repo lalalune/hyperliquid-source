@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-wave20-consolidation'
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 def load():
@@ -266,7 +268,7 @@ class Wave20Consolidation115(unittest.TestCase):
     def test_skipped_duplicates_match_kept_copy(self):
         windows = {}
         for p in self.records['per_packet']:
-            for w in json.loads((ROOT / p['packet'] / 'windows.json').read_text())['windows']:
+            for w in as_registered(json.loads((ROOT / p['packet'] / 'windows.json').read_text())['windows'], PACKET.name):
                 windows[w['id']] = w
         for r in self.records['skipped']:
             a, b = windows[r['id']], windows[r['blocking_window']]
@@ -281,7 +283,7 @@ class Wave20Consolidation115(unittest.TestCase):
     def test_reinjected_duplicate_is_rejected(self):
         skipped = self.records['skipped'][0]
         packet = next(p['packet'] for p in self.records['per_packet'] if p['bucket'] == skipped['bucket'])
-        window = next(w for w in json.loads((ROOT / packet / 'windows.json').read_text())['windows']
+        window = next(w for w in as_registered(json.loads((ROOT / packet / 'windows.json').read_text())['windows'], PACKET.name)
                       if w['id'] == skipped['id'])
         registry = copy.deepcopy(self.registry)
         registry['windows'].append(window)

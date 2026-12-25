@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-btree-quad-rows"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 # Offsets of `movabs $0x8000000000000000, reg` in insert_recursing: the Option<SplitResult> niche is the first
 # niche value of the `Vec` capacity at value+0. The 8-byte immediate starts two bytes after the offset.
@@ -88,7 +89,7 @@ class BTreeQuadRows(unittest.TestCase):
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])))
 
     def test_the_shard_is_current(self):
-        rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        rows = {w["id"]: w for w in as_registered(load_registry(ROOT)["windows"], PACKET.name)}
         for row in register.windows(ROOT):
             self.assertEqual(rows[row["id"]], row)
 

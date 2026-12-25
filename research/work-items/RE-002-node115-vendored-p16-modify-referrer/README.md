@@ -14,8 +14,8 @@ instruction?
 [vendored-p05 harness](../RE-001-node115-vendored-p05-json-access/README.md) declares `c: String`.
 [build.sh](build.sh) builds a copy of that harness with this one line changed ([plan.json](plan.json), [patch.py](patch.py)).
 The harness itself is not modified. The window is in `research/byte-windows/vendored-crates-p16-modify-referrer.json`
-under component action-wire, dependency vendored-crates, which is where the other `VoteGlobalAction` decoders are
-registered. No gate changes.
+under component action-wire, where the other `VoteGlobalAction` decoders are registered. It had the tag vendored-crates until
+2026-12-25 (`tag-moves.tsv` of RE-001-node115-function-owners: derived code of a first-party type has no tag). No gate changes.
 
 ## Observed, inferred, unknown
 

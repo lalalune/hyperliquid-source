@@ -438,10 +438,16 @@ def parse_fde(blob, pos, cie, base_va, record_end=None):
             lsda_encoding = _check_encoding(
                 cie.get('lsda_encoding'), 'LSDA', allow_indirect=True,
                 applications=(0x00, 0x10))
+            lsda_pos = pos
             value, pos, indirect = read_encoded(
                 blob, pos, lsda_encoding, base_va + pos)
-            fde['lsda'] = {'encoding': lsda_encoding, 'value': value,
-                           'indirect': indirect}
+            # A stored zero is the null pointer whatever the application:
+            # the unwinder never adds the pc-relative base to it, so the
+            # FDE carries no LSDA.
+            stored, _end = _read_raw(blob, lsda_pos, lsda_encoding & 0x0F)
+            if stored != 0:
+                fde['lsda'] = {'encoding': lsda_encoding, 'value': value,
+                               'indirect': indirect}
         if pos != aug_end:
             raise ValueError('FDE augmentation length mismatch')
     return fde, pos

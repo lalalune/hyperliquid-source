@@ -7,6 +7,7 @@ mod block_overrides;
 pub(crate) mod deployed_dexs;
 #[cfg(test)]
 mod archive_tests;
+mod call_params;
 mod evm_call;
 mod evm_rpc_views;
 mod gas_search;
@@ -29,6 +30,10 @@ mod perp_dexs_tests;
 mod refusal_tests;
 mod refused_writers;
 mod rpc_params;
+#[cfg(test)]
+mod simulated_transaction_tests;
+#[cfg(test)]
+mod simulation_params_tests;
 mod state_overrides;
 mod state_params;
 
@@ -709,20 +714,38 @@ pub(crate) fn handle_info_request(
             "[]".to_owned()
         }
         InfoRequest::Meta { dex }
-        | InfoRequest::ClearinghouseState { dex, .. }
-        | InfoRequest::PerpDexStatus { dex }
-        | InfoRequest::SubAccounts { dex, .. }
-        | InfoRequest::MarginTable { dex, .. }
-            if deployed(dex).is_some() =>
+            if let Some(meta) = deployed(dex).and_then(deployed_dexs::meta) =>
         {
-            return unanswered(wire_name, "only the main DEX is answered");
+            perp_meta_snapshot_json(&meta)
+        }
+        InfoRequest::MarginTable { dex, id }
+            if deployed(dex).is_some()
+                && let Some(table) = deployed_dexs::margin_table(*id) =>
+        {
+            table.to_json()
+        }
+        // Row +0x4a8. No action that this engine runs moves money into a created DEX.
+        InfoRequest::PerpDexStatus { dex } if deployed(dex).is_some() => {
+            PerpDexStatusSnapshot { total_net_deposit: crate::spot_state::decimal(0.0) }.to_json()
+        }
+        // A created DEX has no accounts here.
+        InfoRequest::ClearinghouseState { dex, .. } if deployed(dex).is_some() => {
+            match crate::clearinghouse_state::empty_json(eng.exchange_time_ms()) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        InfoRequest::SubAccounts { user: User(user), dex } if deployed(dex).is_some() => {
+            match eng.sub_accounts_on_empty_dex_json(user) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
         }
         InfoRequest::ActiveAssetData { coin, .. }
             if coin.split_once(':').is_some_and(|(dex, _)| deployed(dex).is_some()) =>
         {
             return unanswered(wire_name, "only the main DEX is answered");
         }
-        InfoRequest::AllPerpMetas if has_deployed => return unanswered(wire_name, "only the main DEX is answered"),
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
@@ -787,13 +810,20 @@ pub(crate) fn handle_info_request(
         InfoRequest::Meta { dex } if dex.is_empty() && has_builtin_main_meta(eng.perps()) => {
             perp_meta_snapshot_json(&main_perp_meta_snapshot(eng.perps()))
         }
-        // Arm 36 reads the synchronized DEX rows at 0x2a36cb1 and maps them
-        // in order through 0x2f18a60. The response writer at 0x2eb99a0 emits
-        // one metadata object per row. This ledger stores only Main; custom
-        // tables and non-built-in IDs remain unsupported for the same missing
-        // fields as Main meta, without changing that separate request arm.
-        InfoRequest::AllPerpMetas if has_builtin_main_meta(eng.perps()) => {
-            all_perp_metas_json(&[main_perp_meta_snapshot(eng.perps())])
+        // Arm 36 maps the rows of all DEXes in order (0x2a36cb1, 0x237b7f0). A Main with custom tables
+        // or IDs above the built-in ones has no reply here, as for `meta`.
+        InfoRequest::AllPerpMetas
+            if has_builtin_main_meta(eng.perps())
+                && let Some(created) = eng
+                    .deployment()
+                    .into_iter()
+                    .flat_map(|deployment| deployment.hip3_dexes())
+                    .map(deployed_dexs::meta)
+                    .collect::<Option<Vec<_>>>() =>
+        {
+            let mut metas = vec![main_perp_meta_snapshot(eng.perps())];
+            metas.extend(created);
+            all_perp_metas_json(&metas)
         }
         // The local ledger can establish a configured main DEX only. Custom
         // tables lack the description consumed by 0x2f138f0.
@@ -976,7 +1006,7 @@ pub(crate) fn handle_info_request(
             }
         }
         // See RE-015-i3921-web-data-state-115. A request without a user has no reply.
-        InfoRequest::WebData2 { user: Some(User(user)) } if has_builtin_main_meta(eng.perps()) && !has_deployed => {
+        InfoRequest::WebData2 { user: Some(User(user)) } if has_builtin_main_meta(eng.perps()) => {
             match web_data::web_data2(&eng, user) {
                 Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, &reason),
@@ -1264,7 +1294,7 @@ fn evm_result(
             format!("\"{}\"", format_hex_32(&value.unwrap_or_default()))
         }
         "eth_getLogs" => {
-            let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
+            let (bounds, query) = rpc_params::log_query(
                 params,
                 eng.evm_head(),
                 |hash| eng.evm_block_number_by_hash(hash),
@@ -1290,7 +1320,7 @@ fn evm_result(
             } else {
                 None
             };
-            evm_rpc_views::scan_logs_for_engine(&eng, &raw_filter, &query)?
+            evm_rpc_views::scan_logs_for_engine(&eng, bounds, &query)?
         }
         "eth_call" | "eth_estimateGas" => {
             // #115 parses parameters before acquiring the CallOrEstimateGas permit

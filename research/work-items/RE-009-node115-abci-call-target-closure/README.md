@@ -26,18 +26,23 @@ shift. See the [Linux replay](current/offline.log).
 
 The table before this one was decoded from the inventory with SHA-256
 `ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18`: 2,392
-callers, 8,111 sites and 2,286 targets. Its files are in commit `43896ed90c`.
-Of the [targets](current/targets.tsv), 2,282 also occur there. There are 68
+callers, 8,111 sites and 2,286 targets. Its [targets](inventory-ba2a04ef/targets.tsv),
+[summary](inventory-ba2a04ef/summary.json) and [log](inventory-ba2a04ef/offline.log)
+are kept as `43896ed90c` recorded them.
+Of the [current targets](current/targets.tsv), 2,282 also occur there. There are 68
 additions and 4 removals. The [new snapshot](current/summary.json)
 counts 673 inventory targets, 1,652 registered targets outside the counted
 set and 25 unregistered targets totaling 84,887 bytes. Of these 25,
 22 have a caller with a comparison window. The inventory labels 12 as
 library, leaves 3 open and omits the other 10. These labels alone do
 not establish ownership. The comparison tests recheck all recorded
-window extents and ELF digests across the three snapshots, including
-the 2,321 targets with a window in this run. The 4 removed targets are in
-both older snapshots, so their windows are still checked. No new comparison
-credit or gate change follows from identifying an edge.
+window extents and ELF digests across the four snapshots, including
+the 2,321 targets with a window in this run and the 4 removed targets.
+Of those 4, `0x2bc1e40`, `0x3d3fa20` and `0x3d40b30` have a window in all
+three older tables and `0x412ad90` only in `inventory-ba2a04ef`. `f239fa9e5f`
+had overwritten that table, so the window of `0x412ad90` was not checked
+until the table was put back. No new comparison credit or gate change
+follows from identifying an edge.
 
 ## #17906 replay of the previous inventory
 
@@ -140,7 +145,9 @@ state readers. Neither is first-party abci code; closing them helps abci identit
   function and are not targets.
 - The class column reads the registry at the time of writing. The test accepts classes that move from unregistered
   to registered; the binary columns (target, size, counted callers, inventory row) must reproduce exactly.
-- The default output directory is now `current/`. Retain the original files when refreshing the current inventory.
+- The default output directory is now `current/`. Before a refresh, copy its `targets.tsv`, `summary.json` and
+  `offline.log` to `inventory-<first eight digits of the inventory digest>/` and add that folder to `REPLACED` in the
+  test. A window registered since the table before may be recorded nowhere else.
 - The current table covers the counted functions of `current/inventory.tsv`. Functions that a later inventory adds are
   missing from it until `calltargets.py` runs again. `cmp` of the copy and the inventory shows whether that is due.
 
@@ -151,4 +158,4 @@ state readers. Neither is first-party abci code; closing them helps abci identit
     python3 $P/verify.py
 
 Without arguments `calltargets.py` decodes the inventory as it is now and replaces the table and the copy in `current/`.
-The two totals in the test then have to follow.
+Keep the replaced table first (see Limits). The two totals in the test then have to follow.

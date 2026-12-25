@@ -142,7 +142,8 @@ Packets that judged single cases reach the same answer (the Exchange visitor in 
 `ApiSecrets` visitor in RE-001-i11362-w10), RE-001-node115-vendored-crates-owner-evidence asked for this rule and found both labellings in the registry,
 and a search of the packet READMEs found none that argues the other way. `own-type` already applies this rule, and its hold-out agrees with first-party labels in 1,278 / 1,278.
 `proposed-moves.tsv` lists the 1,442 registered windows (5,086,107 bytes) that still carry a tag on such code: 1,441 `vendored-crates` and 1,
-`rust-alloc`. 889 of them go to action-wire. They are not moved yet; see Next.
+`rust-alloc`. 889 of them go to action-wire. On 2026-12-25, 372 of the 1,442 had lost the tag (moves of the exchange, orderbook, l1-shared and vaults
+leads, and the first batch under *Moves made after review*); 1,070 (3,939,022 bytes) still have it.
 
 ## Accuracy
 
@@ -619,6 +620,44 @@ censuses, 58 first-party functions ([RE-015-node115-constants-denominator](../RE
 so it now moves to staking too. The row of SignatureTrackerName in `type-owners.tsv` (consensus, reviewed) is contradicted: its only holder is
 `VoteGlobalAction` (`l1/src/action/vote_global.rs`), and l1 cannot hold a type of the node crate. See
 [RE-001-node115-unit-enum-type-ties](../RE-001-node115-unit-enum-type-ties/README.md).
+
+2026-12-25 (issue #11362), first batch of rule 1 (*Dependency tag on derived code* above): **232 windows (848,481 B) lose their `vendored-crates` tag** and
+belong to the owner of their type. It is every tagged window of the registry whose own code names a type with basis `file`, except three (below).
+Each function loads the length error of exactly one type, and a panic Location names the source file of that type.
+[tag_moves.py](tag_moves.py) derives [tag-moves.tsv](tag-moves.tsv) (extent, digest, text, file, old and new owner) and checks it; callers are not used.
+
+| Source file | Windows | Bytes | Before | Now |
+| --- | ---: | ---: | --- | --- |
+| `l1/src/action/vote_global.rs` | 189 | 540,639 | foundation 134, action-wire 55 | action-wire |
+| `l1/src/action/user_outcome.rs` | 8 | 28,289 | action-wire | action-wire |
+| `l1/src/action/withdraw3.rs`, `vault_transfer.rs` | 10 | 53,836 | foundation | action-wire |
+| `l1/src/clearinghouse/oracle/`, `spot_clearinghouse.rs` | 8 | 111,419 | risk | risk |
+| `l1/src/raw_signature_tracker.rs`, `hyperliquidity.rs` | 8 | 35,834 | l1-shared | l1-shared |
+| `l1/src/spot_meta.rs` | 1 | 30,958 | assets | assets |
+| `l1/src/abci/hash_signature_tracker.rs` | 2 | 19,266 | foundation | abci |
+| `l1/src/staking.rs` | 2 | 17,312 | staking | staking |
+| `node/src/gossip_config.rs` | 1 | 8,702 | foundation | node-runtime |
+| `base/src/time.rs` | 3 | 2,226 | foundation | foundation |
+
+- No window is added and no comparison result changes. The bytes move from dependency credit to first-party credit, 451,666 of them out of foundation.
+- **Three windows that the rule also selects keep their tag**, because another packet reviewed them one by one: `0x17785d0` (`StaticConfig`, tagged on
+  purpose by the constants list) and the `RawSignatureTracker` decoders `0x1e68620` and `0x1f89dd0`. RE-001-node115-foundation-serde-dependency-tags
+  tagged those two with 62 others on 2026-12-23, because "the tag follows the symbol" of a library generic. That is the opposite of rule 1. The six
+  sibling decoders of `RawSignatureTracker` are untagged here, so one of the two rules has to give way; the maintainer decides which.
+- 1,070 windows of `proposed-moves.tsv` still carry a tag. Basis of their type: `payload` 428 (1,931,407 B), `reviewed` 448 (1,425,247 B),
+  `payload-part` 67, `split` 80, `pattern` 33, `layer` 12, and two others (`0x17785d0` above and one by Location). The first two are proved classes and come next.
+
+2026-12-25 (issue #11362): 14 decoders (55,524 B) listed in `moved-windows.tsv` no longer had the owner of their last row, although no review had changed
+them; later commits wrote back an older copy of a registry file. They have their reviewed owner again:
+
+| Windows | Undone by | Owner restored |
+| --- | --- | --- |
+| `0x19119f0`, `0x1dffc60`, `0x1e02230`, `0x1f28d90`, `0x1f469c0`, `0x1f9d710`, `0x2090cc0`, `0x3a1b0b0`, `0x4a6c710` | merge af1dc4c376, which brought an older `fp-action-wire.json` | exchange |
+| `0x1e53e00`, `0x1f14f70`, `0x1f47e20`, `0x1f7ae10` | 7f5a88f2ca, which rewrote `vendored-p05-json-access.json` for a new window | orderbook |
+| `0x1ee7330` ("struct PerpDex with 4 elements", `l1/src/dex_registry/perp_dex.rs`) | not found in the last 60 changes of `fp-exchange.json` | dex-registry |
+
+`0x1768aa0` also differs from its last row, and is right as it stands: 2f5002fa4b moved it from rust-alloc to rust-core on purpose and added no row here.
+The copy search keeps reviewed copies in place by itself (rule `recorded-move`); a commit that writes back an old registry file can still undo a move.
 
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:

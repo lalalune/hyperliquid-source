@@ -1,0 +1,434 @@
+start	bytes	owner_on_main	proposed	rule	evidence
+0x14a1a00	457	node-runtime	foundation	derive-text	derive text names Ignore: split; its writer 0x1508f20 is in BLOCK
+0x14a1bd0	580	node-runtime	foundation	derive-text	derive text names BugAlertAck: split; its writers 0x15095d0 and 0x1509820 and its reader 0x1596860 are in BLOCK
+0x14aaab0	6076	node-runtime	foundation	derive-text	derive text names Ignore: split; its writer 0x1508f20 is in BLOCK
+0x14aeeb0	5556	node-runtime	foundation	derive-text	derive text names BugAlertAck: split; its writers 0x15095d0 and 0x1509820 and its reader 0x1596860 are in BLOCK
+0x154d390	5594	bridge	foundation	base-location	base/src/cid.rs:39, in the base part of .text
+0x155cd10	439	bridge	foundation	base-location	base/src/cid.rs:28, in the base part of .text
+0x1585010	25	node-runtime	foundation	derive-text	derive text names SignedIndexedUpload: split; its reader 0x1573090 has only callers in BLOCK
+0x1597e80	3188	node-runtime	foundation	derive-text	derive text names Ignore: split; its writer 0x1508f20 is in BLOCK
+0x15d2ed0	212	foundation/rust-std	foundation	base-location	base/src/lazy_mutex.rs:35, in the base part of .text
+0x15d3300	243	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:115, in the base part of .text
+0x15d3400	1501	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:73 base/src/lock_id.rs:98 base/src/lock_id.rs:108, in the base part of .text
+0x15d3a10	1501	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:73 base/src/lock_id.rs:98 base/src/lock_id.rs:108, in the base part of .text
+0x15d3ff0	244	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:52, in the base part of .text
+0x15d40f0	1501	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:73 base/src/lock_id.rs:98 base/src/lock_id.rs:108, in the base part of .text
+0x15d46d0	1501	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:73 base/src/lock_id.rs:98 base/src/lock_id.rs:108, in the base part of .text
+0x15d8450	212	foundation/rust-core	foundation	base-location	base/src/lazy_mutex.rs:35, in the base part of .text
+0x15d8530	340	foundation/rust-core	foundation	base-location	base/src/lu.rs:242, in the base part of .text
+0x17b3720	541	foundation	evm	reached-type	field reader or writer; every way up meets first ReceiptWire: reviewed
+0x17fbdf0	63	foundation	l1-shared	reached-type	field reader or writer; every way up meets first ValueState: held by UniqueKeyState only (same packet)
+0x1808950	263	foundation	dex-registry	reached-type	field reader or writer; every way up meets first MainOrHip3: reviewed
+0x18092b0	425	foundation	bridge	by-hand	derived visit_seq over bytes; names no type itself; its only caller is the DepositVoteStats reader 0x1a79050 (call at +0x5e0), and the body occurs only in the three copies of that reader [not tested]
+0x1809b50	537	foundation	evm	derive-text	derive text names Mempool: layer
+0x180c420	326	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x180f0d0	1088	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x1814070	468	foundation	exchange	derive-text	derive text names ReserveLegState: split
+0x1814510	150	foundation	fees	by-hand	visit_seq of ReferralState: first field read as Time; only caller is the reader 0x18c8170 [not tested]
+0x1828e50	272	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x1831870	554	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1833a90	325	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x1833cb0	1135	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x1835410	264	foundation	fees	by-hand	visit_seq of AddCrossScaledVlm: reads two ScaledVlm (0x28957d0); only caller is the fees reader 0x1be12b0; volume types belong to l1/src/scaled_vlm.rs and raw_vlm.rs (fees) [not tested]
+0x1835c60	264	foundation	fees	by-hand	visit_seq of ScaledAndRawVlm: reads ScaledVlm and RawVlm (0x28957d0 0x2bdd330); only caller is the fees reader 0x1adf620; volume types belong to l1/src/scaled_vlm.rs and raw_vlm.rs (fees) [not tested]
+0x183d900	161	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x183eed0	268	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x183efe0	1095	foundation	risk	reached-type	field reader or writer; every way up meets first SpotClearinghouse: file
+0x183ff10	424	foundation	risk	reached-type	field reader or writer; every way up meets first SpotClearinghouse: file
+0x1841c50	141	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x184db60	502	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x184ef20	264	foundation	staking	reached-type	field reader or writer; every way up meets first CValidatorStakes: reviewed
+0x1865e30	889	foundation	dex-registry	derive-text	derive text names DeployerState: split
+0x18742e0	568	foundation	risk	derive-text	derive text names MidToSpotOracleEmaTracker: split
+0x1874d90	563	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x1875530	562	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x1875fb0	895	foundation	action-wire	by-hand	loads "struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements"; walk up the callers ends only in decoder of ValidatorL1VoteTracker, variant dispatch of VoteGlobalAction [not tested]
+0x1876a50	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x1876ff0	370	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x18772c0	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x1877470	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x1877620	370	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x18777a0	589	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x1879580	129	foundation	fees	reached-type	field reader or writer; every way up meets first FeeTiers: reviewed
+0x187b190	39	foundation	fees	reached-type	field reader or writer; every way up meets first FeeTracker: reviewed
+0x187e480	69	foundation	action-wire	reached-type	field reader or writer; every way up meets first VoteGlobalAction: file
+0x187f7d0	105	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1881520	125	foundation	risk	reached-type	field reader or writer; every way up meets first MarginTableSerde: file
+0x1882f70	188	foundation	exchange	reached-type	field reader or writer; every way up meets first QuestionSpec: reviewed
+0x1889670	123	foundation	exchange	reached-type	field reader or writer; every way up meets first SettledQuestionSpec: reviewed
+0x1893580	113	foundation	risk	reached-type	field reader or writer; every way up meets first MidToSpotOracleEmaTracker: split
+0x189f2f0	60	foundation	fees	reached-type	field reader or writer; every way up meets first FeeSchedule: reviewed; FeeTiers: reviewed
+0x18a5bc0	56	foundation	risk	reached-type	field reader or writer; every way up meets first MarginTableSerde: file
+0x18a70c0	105	foundation	exchange	reached-type	field reader or writer; every way up meets first OutcomeTracker: reviewed; QuestionSpec: reviewed
+0x18ab580	58	foundation	exchange	reached-type	field reader or writer; every way up meets first SettledOutcomeHistory: reviewed; SettledQuestionSpec: reviewed
+0x18c8170	4293	foundation	fees	by-hand	reader of {time_ref, referred} = ReferralState, reached only from FeeTracker decoders, as is the JSON reader that names the type [not tested]
+0x18f40c0	5636	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x19968d0	8889	foundation	dex-registry	derive-text	derive text names DeployerState: split
+0x19c0bd0	5172	foundation	action-wire	by-hand	loads "struct variant SetUsdcRouting::PreferCctp with 2 elements"; walk up the callers ends only in variant dispatch of VoteGlobalAction [not tested]
+0x19c3eb0	4937	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x1a79050	5640	foundation	bridge	by-hand	MessagePack reader, fields ms, nv, ne; calls the visitor methods 0x283ebd0 0x2849540 0x2858df0, which use the vtable of "struct DepositVoteStats"; only Bridge2 decoders use it [not tested]
+0x1aeb300	4392	foundation	dex-registry	reached-type	field reader or writer; every way up meets first MainOrHip3: reviewed
+0x1afb620	10190	foundation	action-wire	by-hand	loads "struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements"; walk up the callers ends only in decoder of ValidatorL1VoteTracker, variant dispatch of VoteGlobalAction [not tested]
+0x1b4bed0	5198	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1bba6d0	5640	foundation	l1-shared	derive-text	derive text names Range: held by Hyperliquidity only (same packet)
+0x1bc8620	4462	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1bd8050	6626	foundation	risk	derive-text	derive text names MidToSpotOracleEmaTracker: split
+0x1bda240	6662	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x1d94280	39	foundation	fees	reached-type	field reader or writer; every way up meets first ReferrerState: reviewed
+0x1dac950	60	foundation	fees	reached-type	field reader or writer; every way up meets first FeeSchedule: reviewed; NewFeeSchedule: reviewed
+0x1db8be0	58	foundation	exchange	reached-type	field reader or writer; every way up meets first SettledOutcomeHistory: reviewed
+0x1df82c0	2077	foundation	action-wire	by-hand	loads "struct variant SetUsdcRouting::PreferCctp with 2 elements"; walk up the callers ends only in variant dispatch of VoteGlobalAction [not tested]
+0x1e51aa0	2918	foundation	exchange	reached-type	field reader or writer; every way up meets first AbstractionCounters: reviewed
+0x1e5d850	1950	foundation	action-wire	by-hand	loads "struct DelayedActionId with 2 elements"; walk up the callers ends only in decoder of DelayedAction [not tested]
+0x1e73300	1841	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x1e848c0	3567	foundation	evm	derive-text	derive text names Mempool: layer
+0x1e9aec0	1792	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x1ea9800	2494	foundation	exchange	reached-type	field reader or writer; every way up meets first PriorityTracker: layer
+0x1ee1880	2044	foundation	bridge	by-hand	JSON reader, fields ms, nv, ne; loads the visitor vtable whose expecting 0x292d990 says "struct DepositVoteStats"; only Bridge2 decoders use it [not tested]
+0x1eea9b0	3552	foundation	exchange	derive-text	derive text names GasAuction: split
+0x1eecc90	1738	foundation	fees	by-hand	Expected vtable names ScaledAndRawVlm; nearest type-naming callers Clearinghouse SpotClearinghouse UserStates [not tested]
+0x1ef5670	3761	foundation	risk	derive-text	derive text names MidToSpotOracleEmaTracker: split
+0x1f16c30	2447	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1f175c0	2042	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1f32740	1950	foundation	node-runtime	derive-text	derive text names Hardfork: split
+0x1f42360	2301	foundation	risk	reached-type	field reader or writer; every way up meets first Position: file
+0x1f569e0	1469	foundation	fees	by-hand	Expected vtable names ReferralState; nearest type-naming callers FeeTracker [not tested]
+0x1f5a4b0	1752	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x1f62ed0	2740	foundation	orderbook	derive-text	derive text names TwapHeapKey: split
+0x1f6e1c0	2345	foundation	staking	derive-text	derive text names RetiredSigner: split
+0x1f6ff40	1842	foundation	staking	reached-type	field reader or writer; every way up meets first CValidatorStakes: reviewed
+0x1f89700	1738	foundation	fees	by-hand	Expected vtable names AddCrossScaledVlm; nearest type-naming callers SpotClearinghouse UserStates [not tested]
+0x1f90020	1681	foundation	dex-registry	reached-type	field reader or writer; every way up meets first Hip3StarState: reviewed
+0x22a53e0	226	foundation	action-wire	reached-type	field reader or writer; every way up meets first GasAuctionChangeParams: reviewed; SetBole: reviewed; VoteGlobalAction: file
+0x22d9880	677	foundation	evm	reached-type	field reader or writer; every way up meets first ReceiptWire: reviewed
+0x22f8fb0	17	foundation	assets	type-name	passes the type name SideMap: reviewed
+0x23cd170	95	foundation	orderbook	reached-type	field reader or writer; every way up meets first Book: file
+0x23cd1d0	95	foundation	orderbook	reached-type	field reader or writer; every way up meets first Book: file
+0x24022d0	641	foundation	orderbook	reached-type	field reader or writer; every way up meets first Trigger: reviewed
+0x2406080	17	foundation	assets	type-name	passes the type name Perp: reviewed
+0x241e200	17	foundation	staking	type-name	passes the type name CSigner: reviewed
+0x25d70f0	687	foundation	risk	reached-type	field reader or writer; every way up meets first Position: file
+0x25d7420	17	foundation	risk	type-name	passes the type name RawLeverage: reviewed
+0x25d7440	17	foundation	risk	type-name	passes the type name RawLeverage: reviewed
+0x25db2f0	982	foundation	orderbook	reached-type	field reader or writer; every way up meets first OrderCore: reviewed
+0x25dfb60	1705	foundation	risk	reached-type	field reader or writer; every way up meets first UserBalance: reviewed
+0x26a6f30	641	foundation	orderbook	reached-type	field reader or writer; every way up meets first OrderCore: reviewed; TwapSchedule: reviewed
+0x26b7540	58	foundation	exchange	reached-type	field reader or writer; every way up meets first SettledOutcomeHistory: reviewed
+0x27437c0	974	foundation	action-wire	reached-type	field reader or writer; every way up meets first ActionDelayer: split
+0x27629f0	17	foundation	assets	type-name	passes the type name Boms: reviewed
+0x276ab70	17	foundation	l1-shared	type-name	passes the type name SystemNonce: reviewed
+0x2889930	497	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2889b30	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2889c60	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2889d90	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2889ec0	328	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x288a010	328	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x289aae0	820	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x289ae20	753	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x289b1a0	753	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x289b4a0	820	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x289b7e0	811	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x289bb10	648	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x28bb610	641	foundation	vaults	reached-type	field reader or writer; every way up meets first Vault: file; VoteGlobalVaultModification: split
+0x28dcd10	744	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x28e59c0	744	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x28f9ab0	743	foundation	action-wire	by-hand	reader of GasAuctionChange: passes GasAuctionChangeParams; reached only from a VoteGlobalAction decoder [not tested]
+0x29296d0	641	foundation	assets	reached-type	field reader or writer; every way up meets first SpotMeta: file
+0x292c770	25	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x292caf0	25	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x29a08c0	17	foundation	risk	type-name	passes the type name MaxLeverage: reviewed
+0x29a0eb0	641	foundation	risk	reached-type	field reader or writer; every way up meets first OracleUpdates: split
+0x29ac430	641	foundation	exchange	reached-type	field reader or writer; every way up meets first ExchangeMisc: reviewed
+0x2b1d460	1331	foundation/vendored-crates	foundation	base-location	base/src/shell.rs:129: library generic with a base closure inlined; no other first-party Location
+0x2b27960	1304	foundation/vendored-crates	foundation	base-location	base/src/fu.rs:252: library generic with a base closure inlined; no other first-party Location
+0x2b2b3f0	1262	foundation/vendored-crates	foundation	base-location	base/src/fu.rs:256: library generic with a base closure inlined; no other first-party Location
+0x2b4c770	1405	fees	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1a4fdc0
+0x2b556c0	903	exchange	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1e30110
+0x2b5a2f0	973	fees	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1e36670
+0x2ba4330	2802	foundation	dex-registry	reached-type	field reader or writer; every way up meets first SetSubDeployerInput: split
+0x2ba65f0	169	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x2ba66a0	169	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x2bad4a0	17	foundation	l1-shared	type-name	passes the type name Nonce: reviewed
+0x2bb15e0	17	foundation	exchange	type-name	passes the type name Outcome: reviewed
+0x2bb1f90	17	foundation	exchange	type-name	passes the type name SettledOutcome: reviewed
+0x2bdd2d0	17	foundation	l1-shared	type-name	passes the type name Decibps: reviewed
+0x2bdd2f0	17	foundation	l1-shared	type-name	passes the type name Decibps: reviewed
+0x2cf08b0	650	foundation/vendored-crates	foundation	base-location	base/src/lu.rs:386: library generic with a base closure inlined; no other first-party Location
+0x2d13770	198	foundation	orderbook	reached-type	field reader or writer; every way up meets first TrailingStopOrder: reviewed
+0x2d13a20	198	foundation	orderbook	reached-type	field reader or writer; every way up meets first TrailingStopOrder: reviewed
+0x2d15be0	17	foundation	l1-shared	type-name	passes the type name NRounds: reviewed
+0x2d1ce30	1863	foundation	dex-registry	reached-type	field reader or writer; every way up meets first DeployerState: split
+0x2d1fed0	701	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x2d20190	701	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x2d22e00	1792	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x2d3b990	17	foundation	assets	type-name	passes the type name Spot: reviewed
+0x2d4a160	25	node-runtime	foundation	derive-text	derive text names ErrDurGuard: layer; decoded from l1 types, so the node crate cannot hold it (README of RE-001-node115-function-owners)
+0x2d4a400	25	foundation	l1-shared	derive-text	derive text names Range: held by Hyperliquidity only (same packet)
+0x2d4a690	25	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x2f80270	63	foundation	l1-shared	reached-type	field reader or writer; every way up meets first ValueState: held by UniqueKeyState only (same packet)
+0x2f8d2c0	263	foundation	dex-registry	reached-type	field reader or writer; every way up meets first MainOrHip3: reviewed
+0x2f8dc20	425	foundation	bridge	by-hand	derived visit_seq over bytes; names no type itself; its only caller is the DepositVoteStats reader 0x335a1d0 (call at +0x5e0), and the body occurs only in the three copies of that reader [not tested]
+0x2f911d0	326	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x2f94130	1088	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x2f99030	468	foundation	exchange	derive-text	derive text names ReserveLegState: split
+0x2f994d0	150	foundation	fees	by-hand	visit_seq of ReferralState: first field read as Time; only caller is the reader 0x308d720 [not tested]
+0x2faed40	272	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x2fb7690	554	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x2fb9d30	325	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x2fb9f50	1135	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x2fbb640	264	foundation	fees	by-hand	visit_seq of AddCrossScaledVlm: reads two ScaledVlm (0x469a2c0); only caller is the fees reader 0x3242730; volume types belong to l1/src/scaled_vlm.rs and raw_vlm.rs (fees) [not tested]
+0x2fbbe90	264	foundation	fees	by-hand	visit_seq of ScaledAndRawVlm: reads ScaledVlm and RawVlm (0x469a2c0 0x421ece0); only caller is the fees reader 0x31c32d0; volume types belong to l1/src/scaled_vlm.rs and raw_vlm.rs (fees) [not tested]
+0x2fc4660	161	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x2fc55b0	268	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x2fc56c0	1195	foundation	risk	reached-type	field reader or writer; every way up meets first SpotClearinghouse: file
+0x2fc6880	424	foundation	risk	reached-type	field reader or writer; every way up meets first SpotClearinghouse: file
+0x2fc86d0	141	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x2fd4390	502	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x2fd5bf0	264	foundation	staking	reached-type	field reader or writer; every way up meets first CValidatorStakes: reviewed
+0x2fed650	889	foundation	dex-registry	derive-text	derive text names DeployerState: split
+0x2ff1550	704	foundation	abci	derive-text	derive text names HashHardQuorum: split
+0x2ff1810	704	foundation	abci	derive-text	derive text names HashHardQuorum: split
+0x2ff4420	857	exchange	foundation	derive-text	derive text names MedianStreamTracker: split (foundation, dex-registry); holds LatestValue and has several holders, so no single component above base
+0x2ff4780	739	exchange	foundation	derive-text	derive text names MedianStreamTracker: split (foundation, dex-registry); holds LatestValue and has several holders, so no single component above base
+0x2ffd9f0	895	foundation	action-wire	by-hand	loads "struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements"; walk up the callers ends only in decoder of ValidatorL1VoteTracker, variant dispatch of VoteGlobalAction [not tested]
+0x2ffe2e0	370	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2ffe460	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2ffe8b0	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2ffea60	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2ffec10	589	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x2ffefb0	370	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x30271c0	60	foundation	fees	reached-type	field reader or writer; every way up meets first FeeSchedule: reviewed; FeeTiers: reviewed
+0x302e010	56	foundation	risk	reached-type	field reader or writer; every way up meets first MarginTableSerde: file
+0x306cda0	4937	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x308d720	4293	foundation	fees	by-hand	reader of {time_ref, referred} = ReferralState, reached only from FeeTracker decoders, as is the JSON reader that names the type [not tested]
+0x3110060	10190	foundation	action-wire	by-hand	loads "struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements"; walk up the callers ends only in decoder of ValidatorL1VoteTracker, variant dispatch of VoteGlobalAction [not tested]
+0x3118e40	6662	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x313f840	5636	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x31c9130	5198	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x3288280	5534	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x32b1830	8889	foundation	dex-registry	derive-text	derive text names DeployerState: split
+0x334d170	5069	exchange	foundation	derive-text	derive text names MedianStreamTracker: split (foundation, dex-registry); holds LatestValue and has several holders, so no single component above base
+0x335a1d0	5640	foundation	bridge	by-hand	MessagePack reader, fields ms, nv, ne; calls the visitor methods 0x43e9050 0x43ee590 0x441d040, which use the vtable of "struct DepositVoteStats"; only Bridge2 decoders use it [not tested]
+0x3370780	4392	foundation	dex-registry	reached-type	field reader or writer; every way up meets first MainOrHip3: reviewed
+0x338b0b0	5640	foundation	l1-shared	derive-text	derive text names Range: held by Hyperliquidity only (same packet)
+0x3396780	5172	foundation	action-wire	by-hand	loads "struct variant SetUsdcRouting::PreferCctp with 2 elements"; walk up the callers ends only in variant dispatch of VoteGlobalAction [not tested]
+0x3664570	169	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x3664620	169	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x3669690	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x36697c0	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x36698f0	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x3669a20	328	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x3669b70	351	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x3669ed0	328	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x366c970	641	foundation	risk	reached-type	field reader or writer; every way up meets first OracleUpdates: split
+0x3671d40	701	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x3672000	332	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x3672150	701	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x36784f0	753	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x36788f0	820	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x3678c30	753	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x3678fb0	811	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x36792e0	648	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x36ccef0	25	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x36ccf90	25	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x38b3360	198	foundation	orderbook	reached-type	field reader or writer; every way up meets first TrailingStopOrder: reviewed
+0x38b3430	198	foundation	orderbook	reached-type	field reader or writer; every way up meets first TrailingStopOrder: reviewed
+0x38d2880	17	foundation	assets	type-name	passes the type name Perp: reviewed
+0x38dba60	25	foundation	l1-shared	derive-text	derive text names Range: held by Hyperliquidity only (same packet)
+0x38dbac0	25	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x38dbb20	25	node-runtime	foundation	derive-text	derive text names ErrDurGuard: layer; decoded from l1 types, so the node crate cannot hold it (README of RE-001-node115-function-owners)
+0x3bcb550	359	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcb810	398	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcb9a0	354	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcbde0	387	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcbf70	522	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcc180	346	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcc2e0	346	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcc440	354	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bcc5b0	345	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3bd2d10	974	foundation	action-wire	reached-type	field reader or writer; every way up meets first ActionDelayer: split
+0x3c46c50	641	foundation	assets	reached-type	field reader or writer; every way up meets first SpotMeta: file
+0x3c6d100	176	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3c6d1b0	176	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3c6d260	180	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3c6d320	176	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3c6d3d0	176	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map) [tested: no-first-party-location]
+0x3cb0dd0	1848	foundation	l1-shared	reached-type	field reader or writer; every way up meets first ValueState: held by UniqueKeyState only (same packet)
+0x3cc5980	289	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map from a list of rows: it sorts by a 20-byte key, removes doubles and puts more than 64 rows in a BTreeMap. No name, Location or constant of staking; the limit of 64 is that of base/src/l1_map. Two copies of the body (0x2db0090, 0x3cc5ef0) are registered under consensus [tested: no-first-party-location]
+0x3cec4e0	1799	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: L1Map::split_off for one row type; the operation belongs to base/src/l1_map, as the instances registered under foundation [tested: no-first-party-location]
+0x3d52b90	641	foundation	orderbook	reached-type	field reader or writer; every way up meets first OrderCore: reviewed; TwapSchedule: reviewed
+0x3f39d20	60	foundation	fees	reached-type	field reader or writer; every way up meets first FeeSchedule: reviewed
+0x3fb2b50	2191	foundation	action-wire	by-hand	loads "struct variant SetUsdcRouting::PreferCctp with 2 elements"; walk up the callers ends only in variant dispatch of VoteGlobalAction [not tested]
+0x3fdede0	2527	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x3fdf7c0	1903	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x3fe1dc0	3041	foundation	exchange	reached-type	field reader or writer; every way up meets first AbstractionCounters: reviewed
+0x3fea760	3782	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x3ff2540	1913	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x4004180	1925	foundation	staking	reached-type	field reader or writer; every way up meets first CValidatorStakes: reviewed
+0x4012050	2650	foundation	exchange	reached-type	field reader or writer; every way up meets first PriorityTracker: layer
+0x4018390	7422	foundation	orderbook	reached-type	field reader or writer; every way up meets first Book: file
+0x4029300	2851	foundation	exchange	derive-text	derive text names ValidatorL1StreamTracker: layer
+0x4035850	4216	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x403bcf0	2230	foundation	bridge	by-hand	JSON reader, fields ms, nv, ne; loads the visitor vtable whose expecting 0x44dca70 says "struct DepositVoteStats"; only Bridge2 decoders use it [not tested]
+0x403fd60	7422	foundation	orderbook	reached-type	field reader or writer; every way up meets first Book: file
+0x404cb30	1635	foundation	fees	by-hand	Expected vtable names ReferralState; nearest type-naming callers FeeTracker [not tested]
+0x4072e60	2444	foundation	risk	reached-type	field reader or writer; every way up meets first Position: file
+0x40758a0	1814	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4083f90	2817	foundation	orderbook	derive-text	derive text names TwapHeapKey: split
+0x408bb50	1806	foundation	fees	by-hand	Expected vtable names AddCrossScaledVlm; nearest type-naming callers SpotClearinghouse UserStates [not tested]
+0x40b36e0	1701	foundation	dex-registry	reached-type	field reader or writer; every way up meets first Hip3StarState: reviewed
+0x40c0970	1806	foundation	fees	by-hand	Expected vtable names ScaledAndRawVlm; nearest type-naming callers Clearinghouse SpotClearinghouse UserStates [not tested]
+0x40c5220	5992	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x40c8780	2894	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x40cc700	4167	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x40f6cb0	2022	foundation	action-wire	by-hand	loads "struct DelayedActionId with 2 elements"; walk up the callers ends only in decoder of DelayedAction [not tested]
+0x41046b0	2023	foundation	node-runtime	derive-text	derive text names Hardfork: split
+0x4105ad0	4183	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x4111ac0	3673	foundation	exchange	derive-text	derive text names GasAuction: split
+0x4116e60	2402	foundation	staking	derive-text	derive text names RetiredSigner: split
+0x420aa40	687	foundation	risk	reached-type	field reader or writer; every way up meets first Position: file
+0x420ad70	17	foundation	risk	type-name	passes the type name RawLeverage: reviewed
+0x420ad90	17	foundation	risk	type-name	passes the type name RawLeverage: reviewed
+0x420da50	224	foundation	exchange	reached-type	field reader or writer; every way up meets first OutcomeTracker: reviewed
+0x421acd0	17	foundation	orderbook	type-name	passes the type name Cloid: reviewed
+0x421b1a0	17	foundation	assets	type-name	passes the type name Token: reviewed
+0x421db60	17	foundation	l1-shared	type-name	passes the type name SystemNonce: reviewed
+0x421e180	17	foundation	l1-shared	type-name	passes the type name Decibps: reviewed
+0x421e1a0	17	foundation	l1-shared	type-name	passes the type name Decibps: reviewed
+0x4227c90	17	foundation	staking	type-name	passes the type name CSigner: reviewed
+0x4228a70	71	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: Debug of a one-field struct: its format text is User( with the length before it. type-owners.tsv gives User to foundation [tested: no-first-party-location]
+0x422fa30	224	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x444e060	2802	foundation	dex-registry	reached-type	field reader or writer; every way up meets first SetSubDeployerInput: split
+0x4469be0	17	foundation	l1-shared	type-name	passes the type name Nonce: reviewed
+0x446bcb0	17	foundation	risk	type-name	passes the type name MaxLeverage: reviewed
+0x44992e0	982	foundation	orderbook	reached-type	field reader or writer; every way up meets first OrderCore: reviewed
+0x449c160	641	foundation	orderbook	reached-type	field reader or writer; every way up meets first Trigger: reviewed
+0x44a7b90	121	foundation	vaults	reached-type	field reader or writer; every way up meets first Vault: file
+0x44a7ec0	641	foundation	vaults	reached-type	field reader or writer; every way up meets first Vault: file; VoteGlobalVaultModification: split
+0x451c630	226	foundation	action-wire	reached-type	field reader or writer; every way up meets first GasAuctionChangeParams: reviewed; SetBole: reviewed; VoteGlobalAction: file
+0x4524b80	17	foundation	l1-shared	type-name	passes the type name NRounds: reviewed
+0x4527220	95	foundation	orderbook	reached-type	field reader or writer; every way up meets first Book: file
+0x4527280	95	foundation	orderbook	reached-type	field reader or writer; every way up meets first Book: file
+0x45274a0	17	foundation	assets	type-name	passes the type name Spot: reviewed
+0x46a6350	17	foundation	assets	type-name	passes the type name Boms: reviewed
+0x46aa760	1048	foundation	assets	by-hand	asset name to asset number (PURR/USDC, @index, #outcome); both callers and both nearest first-party neighbours are assets [tested: no-first-party-location calls:0x141e264 callers:0x2c6fa00,0x2c6fdb0]
+0x46d4df0	641	foundation	exchange	reached-type	field reader or writer; every way up meets first ExchangeMisc: reviewed
+0x46e0d30	17	foundation	assets	type-name	passes the type name SideMap: reviewed
+0x46e0d50	17	foundation	assets	type-name	passes the type name SideMap: reviewed
+0x46e0f30	17	foundation	assets	type-name	passes the type name SideMap: reviewed
+0x4704a00	957	fees	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x3fc6000
+0x470ab70	903	exchange	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x3fc3510
+0x470bc90	1405	fees	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x30809c0
+0x476a290	243	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:115: library generic with a base closure inlined; no other first-party Location
+0x476a390	1501	foundation/rust-std	foundation	base-location	base/src/lock_id.rs:73 base/src/lock_id.rs:98 base/src/lock_id.rs:108: library generic with a base closure inlined; no other first-party Location
+0x47d2fb0	63	foundation	l1-shared	reached-type	field reader or writer; every way up meets first ValueState: held by UniqueKeyState only (same packet)
+0x47e0000	263	foundation	dex-registry	reached-type	field reader or writer; every way up meets first MainOrHip3: reviewed
+0x47e0960	425	foundation	bridge	by-hand	derived visit_seq over bytes; names no type itself; its only caller is the DepositVoteStats reader 0x497d630 (call at +0x5e0), and the body occurs only in the three copies of that reader [not tested]
+0x47e1260	537	foundation	evm	derive-text	derive text names Mempool: layer
+0x47e3bd0	326	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x47e69f0	1088	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x47eb880	468	foundation	exchange	derive-text	derive text names ReserveLegState: split
+0x47ebd20	150	foundation	fees	by-hand	visit_seq of ReferralState: first field read as Time; only caller is the reader 0x4896cc0 [not tested]
+0x4802260	272	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x4809aa0	554	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x480bcc0	325	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x480bee0	1313	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x480d810	264	foundation	fees	by-hand	visit_seq of AddCrossScaledVlm: reads two ScaledVlm (0x5479ae0); only caller is the fees reader 0x4b95190; volume types belong to l1/src/scaled_vlm.rs and raw_vlm.rs (fees) [not tested]
+0x480e060	264	foundation	fees	by-hand	visit_seq of ScaledAndRawVlm: reads ScaledVlm and RawVlm (0x5479ae0 0x57cde00); only caller is the fees reader 0x48d8630; volume types belong to l1/src/scaled_vlm.rs and raw_vlm.rs (fees) [not tested]
+0x48159e0	161	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4816910	268	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4817b80	424	foundation	risk	reached-type	field reader or writer; every way up meets first SpotClearinghouse: file
+0x4819950	141	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x481ba30	720	node-runtime	foundation	derive-text	derive text names SignedIndexedUpload: split; its reader 0x1573090 has only callers in BLOCK
+0x4825010	502	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x4826870	264	foundation	staking	reached-type	field reader or writer; every way up meets first CValidatorStakes: reviewed
+0x483a5f0	889	foundation	dex-registry	derive-text	derive text names DeployerState: split
+0x4849ce0	562	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x4849f20	563	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x484aa80	895	foundation	action-wire	by-hand	loads "struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements"; walk up the callers ends only in decoder of ValidatorL1VoteTracker, variant dispatch of VoteGlobalAction [not tested]
+0x484baf0	370	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x484bc70	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x484be20	589	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x484c1c0	370	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x484c340	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x484c4f0	428	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x484e1d0	129	foundation	fees	reached-type	field reader or writer; every way up meets first FeeTiers: reviewed
+0x484ea30	91	foundation	l1-shared	reached-type	field reader or writer; every way up meets first Range: held by Hyperliquidity only (same packet)
+0x484f3a0	100	foundation	action-wire	reached-type	field reader or writer; every way up meets first BoleAction: reviewed
+0x484f850	43	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it); ValueState: held by UniqueKeyState only (same packet)
+0x484fec0	39	foundation	fees	reached-type	field reader or writer; every way up meets first FeeTracker: reviewed
+0x4850700	39	foundation	fees	reached-type	field reader or writer; every way up meets first FeeTracker: reviewed
+0x4850760	66	foundation	action-wire	reached-type	field reader or writer; every way up meets first SetBole: reviewed
+0x4850db0	153	foundation	exchange	reached-type	field reader or writer; every way up meets first RawRateCurve: reviewed
+0x4852980	43	foundation	staking	reached-type	field reader or writer; every way up meets first ValidatorState: reviewed
+0x4853120	69	foundation	action-wire	reached-type	field reader or writer; every way up meets first VoteGlobalAction: file
+0x4853ba0	39	foundation	risk	reached-type	field reader or writer; every way up meets first MidToSpotOracleEmaTracker: split
+0x4854290	105	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4855f70	125	foundation	risk	reached-type	field reader or writer; every way up meets first MarginTableSerde: file
+0x4856b70	121	foundation	risk	reached-type	field reader or writer; every way up meets first RawMarginTable: reviewed
+0x48579c0	188	foundation	exchange	reached-type	field reader or writer; every way up meets first QuestionSpec: reviewed
+0x4858de0	39	foundation	risk	reached-type	field reader or writer; every way up meets first Clearinghouse: file; Oracle: file
+0x4858e10	43	foundation	staking	reached-type	field reader or writer; every way up meets first Delegations: reviewed
+0x485b2a0	39	foundation	risk	reached-type	field reader or writer; every way up meets first Clearinghouse: file; MidToSpotOracleEmaTracker: split; Oracle: file
+0x485def0	123	foundation	exchange	reached-type	field reader or writer; every way up meets first SettledQuestionSpec: reviewed
+0x4867d10	113	foundation	risk	reached-type	field reader or writer; every way up meets first MidToSpotOracleEmaTracker: split
+0x48734a0	60	foundation	fees	reached-type	field reader or writer; every way up meets first FeeSchedule: reviewed; FeeTiers: reviewed
+0x48788e0	43	foundation	staking	reached-type	field reader or writer; every way up meets first ValidatorState: reviewed
+0x4879ba0	56	foundation	risk	reached-type	field reader or writer; every way up meets first MarginTableSerde: file
+0x487b0a0	105	foundation	exchange	reached-type	field reader or writer; every way up meets first OutcomeTracker: reviewed; QuestionSpec: reviewed
+0x4896cc0	4293	foundation	fees	by-hand	reader of {time_ref, referred} = ReferralState, reached only from FeeTracker decoders, as is the JSON reader that names the type [not tested]
+0x48c7510	9027	node-runtime	foundation	derive-text	derive text names SignedIndexedUpload: split; its reader 0x1573090 has only callers in BLOCK
+0x4901dd0	4937	foundation	staking	reached-type	field reader or writer; every way up meets first CStaking: reviewed
+0x497d630	5640	foundation	bridge	by-hand	MessagePack reader, fields ms, nv, ne; calls the visitor methods 0x5abc9c0 0x5abead0 0x5ac7a10, which use the vtable of "struct DepositVoteStats"; only Bridge2 decoders use it [not tested]
+0x49f2b50	8889	foundation	dex-registry	derive-text	derive text names DeployerState: split
+0x4a099c0	10190	foundation	action-wire	by-hand	loads "struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements"; walk up the callers ends only in decoder of ValidatorL1VoteTracker, variant dispatch of VoteGlobalAction [not tested]
+0x4a2ed50	6662	foundation	exchange	reached-type	field reader or writer; every way up meets first Locus: reviewed
+0x4a91120	5172	foundation	action-wire	by-hand	loads "struct variant SetUsdcRouting::PreferCctp with 2 elements"; walk up the callers ends only in variant dispatch of VoteGlobalAction [not tested]
+0x4afa940	4392	foundation	dex-registry	reached-type	field reader or writer; every way up meets first MainOrHip3: reviewed
+0x4b561b0	6626	foundation	risk	derive-text	derive text names MidToSpotOracleEmaTracker: split
+0x4b78820	5198	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4ba2ce0	5636	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4bdd5b0	4462	foundation	exchange	reached-type	field reader or writer; every way up meets first Exchange: file
+0x4bef5b0	5640	foundation	l1-shared	derive-text	derive text names Range: held by Hyperliquidity only (same packet)
+0x4d44cc0	226	foundation	action-wire	reached-type	field reader or writer; every way up meets first GasAuctionChangeParams: reviewed; SetBole: reviewed; VoteGlobalAction: file
+0x4d68ea0	974	foundation	action-wire	reached-type	field reader or writer; every way up meets first ActionDelayer: split
+0x4d7aa00	17	foundation	exchange	type-name	passes the type name Outcome: reviewed
+0x4d7b1a0	17	foundation	exchange	type-name	passes the type name SettledOutcome: reviewed
+0x4d7e440	17	foundation	assets	type-name	passes the type name Spot: reviewed
+0x4d933c0	17	foundation	l1-shared	type-name	passes the type name SystemNonce: reviewed
+0x4d9c550	25	node-runtime	foundation	derive-text	derive text names ErrDurGuard: layer; decoded from l1 types, so the node crate cannot hold it (README of RE-001-node115-function-owners)
+0x4de75a0	39	foundation	abci	reached-type	field reader or writer; every way up meets first AbciStateDe: reviewed
+0x4de75d0	43	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x4de7ae0	43	foundation	abci	reached-type	field reader or writer; every way up meets first AbciStateDe: reviewed
+0x4ed74f0	910	action-wire	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x4ab4480
+0x50d9080	25	node-runtime	foundation	derive-text	derive text names SignedIndexedUpload: split; its reader 0x1573090 has only callers in BLOCK
+0x510e650	3233	foundation	action-wire	by-hand	derived Clone of OutcomeDeployOperation; clones its parts through action-wire clones and is called by the clones of VoteGlobalAction and ValidatorL1VoteAction [not tested]
+0x51ad700	25	foundation	l1-shared	derive-text	derive text names Range: held by Hyperliquidity only (same packet)
+0x51ad8c0	25	foundation	l1-shared	derive-text	derive text names Point: held by Range only (same packet)
+0x52076d0	3232	foundation	action-wire	by-hand	derived Clone of OutcomeDeployOperation; clones its parts through action-wire clones and is called by the clones of VoteGlobalAction and ValidatorL1VoteAction [not tested]
+0x525be30	60	foundation	fees	reached-type	field reader or writer; every way up meets first NewFeeSchedule: reviewed
+0x5264220	5478	node-runtime	foundation	derive-text	derive text names SignedIndexedUpload: split; its reader 0x1573090 has only callers in BLOCK
+0x535ace0	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x535ae10	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x535b0a0	328	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x535b3f0	289	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x535b520	328	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x5380000	17	foundation	assets	type-name	passes the type name Perp: reviewed
+0x53d4e10	71	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: Debug of a one-field struct: its format text is User( with the length before it. type-owners.tsv gives User to foundation [tested: no-first-party-location]
+0x53d5970	25	foundation	l1-shared	derive-text	derive text names ValueState: held by UniqueKeyState only (same packet)
+0x53d5bb0	25	foundation	l1-shared	derive-text	derive text names UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)
+0x5495170	17	foundation	assets	type-name	passes the type name Boms: reviewed
+0x596f010	1119	foundation/vendored-crates	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x4b75f00
+0x598b6c0	651	foundation/vendored-crates	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x4a5c800
+0x598fa00	1415	foundation/vendored-crates	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x4897d90
+0x59acf10	809	foundation/vendored-crates	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x47aa570
+0x59adf80	553	foundation/vendored-crates	foundation	map-visitor	raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x4d9d3b0
+0x59fed80	169	foundation	exchange	reached-type	field reader or writer; every way up meets first ReserveLegState: split
+0x59ff2d0	198	foundation	orderbook	reached-type	field reader or writer; every way up meets first TrailingStopOrder: reviewed
+0x59ff490	198	foundation	orderbook	reached-type	field reader or writer; every way up meets first TrailingStopOrder: reviewed
+0x5a025a0	701	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x5a02a60	332	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x5a02bb0	701	staking	foundation	by-hand	given up by RE-001-node115-staking-binary-inventory: writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation [tested: no-first-party-location]
+0x5afdc80	690	foundation	bridge	by-hand	writes keys u (Address), s, t (Time) = FinishedDeposit (bridge; its readers have the same three keys and the derive text); reached only from the Bridge2 writer 0x5afb950, field finished_deposits_data; the other writers of the type (0x44d4c50 0x44d4e00 0x44d50e0 0x5afda20) are bridge [not tested]
+0x5afebd0	402	foundation	bridge	by-hand	writes keys destination, usd = DestinationAndUsd (bridge); reached only from the Bridge2 writer 0x5afb5a0; the copy 0x2922440 is bridge [not tested]
+0x5b0ad00	43	foundation	l1-shared	reached-type	field reader or writer; every way up meets first UniqueKeyState: held by RawSignatureTracker only (RE-001-node115-l1-shared-binary-inventory counts it)

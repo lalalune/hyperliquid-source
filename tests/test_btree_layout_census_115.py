@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-btree-layout-census'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
+from packet_files import previous as step_back  # noqa: E402
 from elf_index import sections  # noqa: E402
 
 NODE = ROOT / 'artifacts/node/115/hl-node'
@@ -58,7 +59,13 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         records = self.census['records']
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(self.census['summary']['windows'], len(records))
-        rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith('node115-btl-')}
+        # The foundation relocation waves place references on rows that are checked below. Step back over them.
+        registered = []
+        for w in self.registry['windows']:
+            while '-foundation-relocations-wave' in w['evidence'] and 'evidence' in w.get('prior_candidate', {}):
+                w = step_back(w)
+            registered.append(w)
+        rows = {w['start']: w for w in registered if w['id'].startswith('node115-btl-')}
         # Reconstruct the seven layout candidates preceding the split placements.
         splits = [w for w in rows.values()
                   if w['evidence'].endswith('node115-hashbrown-collection-splits-link/linked-comparison.json')]
@@ -87,7 +94,7 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         shared = []
         peer_count = 0
         storage_starts = []
-        for active in self.registry['windows']:
+        for active in registered:
             if active['id'].startswith('node115-btl-'):
                 continue
             prior = active.get('prior_candidate', {})
