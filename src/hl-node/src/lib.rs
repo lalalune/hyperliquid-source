@@ -73,6 +73,7 @@ pub mod trades;
 pub mod user_fees;
 pub mod user_signed_cli;
 mod usd;
+mod usdc_check;
 pub mod user_vaults;
 mod user_rate_limit;
 mod vault_address;

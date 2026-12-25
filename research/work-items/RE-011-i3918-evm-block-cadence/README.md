@@ -53,11 +53,11 @@ changes a flag of the report only and must change none.
 
 ## Limitations
 
-- `hl-node` refuses an L1 block with a due EVM block if the contract of token 0 has -2 extra decimals, because the comparison of
-  `0x2c70160` is not reconstructed.
+- The comparison of `0x2c70160` was not reconstructed here. [RE-011-i3918-usdc-check](../RE-011-i3918-usdc-check/README.md) does that, and
+  `hl-node` runs it after each of these blocks.
 - `hl-node` has no transactions for the pools and does not know the aligned tokens, so its blocks have only the queued rows.
-- While `ul` is set, `0x2c71250` moves the USDC that a block sends to the L1 into `put` (`+0x3780`) instead of crediting it. `hl-node` has no `put`.
-  Its run loop builds from empty pools, and the logs of system transactions do not reach the L1, so no such deposit arises yet. It must be added before the pools are filled.
+- While `ul` is set, `0x2c71250` moves the USDC that a block sends to the L1 into `put` (`+0x3780`) instead of crediting it, as `hl-node` does now.
+  Its run loop builds from empty pools, and the logs of system transactions do not reach the L1, so no such deposit arises yet.
 - A period of 0 divides by zero in #115; `hl-node` builds no block then.
 - An L1 block without actions carries no time in `hl-node` and builds nothing; #115 has a time for each block.
 - Inference: the caller runs this after the actions of the block. The file name of the builder, `end_block.rs`, says so;
@@ -65,6 +65,4 @@ changes a flag of the report only and must change none.
 
 Earlier readings of the same path: `RE-010-node115-end-block-caller` and `RE-010-node115-exchange-transitions`.
 
-Next question: what are the terms of `0x2c70160`? Static reading, not run: it adds the USDC of the system address of token 0 and
-two amounts that it reads from the EVM (`0x29a9e60` or `0x29aa110`), and subtracts `+0x4268`, the sum of `put`, the sends passed by the
-caller, the result of the call through `0x64e7eb0` and 100 times the queued USDC rows. A result below 0 sets `ul`; a higher one than before goes to `ub` (`+0x37b8`).
+Next question, answered in `RE-011-i3918-usdc-check`: what are the terms of `0x2c70160`?
