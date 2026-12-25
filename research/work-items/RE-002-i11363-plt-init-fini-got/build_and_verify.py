@@ -125,7 +125,7 @@ def verify_live_rust_lld_rules(rustc_cmd: list[str], tmp: Path) -> dict[str, obj
     for off in range(0, p_rd_s, 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", pb, p_rd_o + off)
         rt = r_info & 0xFFFFFFFF
-        if p_got_a <= r_off < p_got_a + p_got_s and rt in (6, 8, 18):
+        if p_got_a <= r_off < p_got_a + p_got_s and rt in (6, 8, 16, 17, 18, 37):
             sl = pb[p_got_o + (r_off - p_got_a) : p_got_o + (r_off - p_got_a) + 8]
             require(sl == b"\x00" * 8, f"live probe .got slot {hex(r_off)} non-zero")
             checked_got += 1
@@ -225,7 +225,10 @@ def collect_forward_inputs(repo: Path, pinned_shards: list[str] | None = None) -
             for off in range(0, len(raw), 24):
                 r_off, r_info, _ = struct.unpack_from("<QQq", raw, off)
                 rt = r_info & 0xFFFFFFFF
-                if GOT_VA <= r_off < GOT_VA + GOT_SIZE and (r_off - GOT_VA) % 8 == 0 and rt in (6, 8, 18):
+                # .got slots are also backed by DTPMOD64/DTPOFF64 (TLS GD/LD pair),
+                # TPOFF64 (TLS IE) and IRELATIVE (IFUNC) records, not only
+                # GLOB_DAT/RELATIVE; all are zero-filled explicit-addend disk slots.
+                if GOT_VA <= r_off < GOT_VA + GOT_SIZE and (r_off - GOT_VA) % 8 == 0 and rt in (6, 8, 16, 17, 18, 37):
                     got_slots_set.add(r_off)
                     found_any = True
             if found_any:
