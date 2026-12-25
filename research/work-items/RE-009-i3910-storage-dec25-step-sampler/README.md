@@ -53,3 +53,5 @@ gave the match. The real crate gets its split from its other code, so neither th
 
 `offline.log` is the output of `python3 verify.py --rebuild --self-test`: two offline builds with an empty `CARGO_HOME`, then the controls.
 The lock file has no registry entry.
+
+Registered elsewhere: `0x5b298d0` by `node115-nr-dec25-w2-5b298d0`. Another packet put the same function on main first, so this packet keeps its evidence without a window.
