@@ -92,13 +92,12 @@ def main():
     # Oracles stay unread on the arms that never call them.
     eq(dispatch(count=0, compare=42, entries="junk").run(), 0)
     eq(dispatch(find=42).run(), 0)
+    test_zero_qword_smallest_and_largest_pointers_are_null()
     print("%d checks pass" % CHECKS)
 
 
-
-
 def test_zero_qword_smallest_and_largest_pointers_are_null():
-    from selector_dispatch_6a820_115 import SelectorDispatch
+    SelectorDispatch = m.SelectorDispatch
     # 0x5f6a862/0x5f6a922/0x5f6a9c5/0x5f6aa38/0x5f6aaa0 test %rcx/%r13/%r8 for 0.
     entries = [((b"a" * 10, 10), (b"z" * 10, 10))]
     for null_ptr in (0, 1 << 64):
