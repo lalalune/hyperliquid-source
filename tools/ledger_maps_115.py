@@ -409,6 +409,8 @@ def decode_one(code, i, va):
         return done('mov', (rm, g) if not b & 2 else (g, rm), bits)
     if b == 0x8d:
         reg, rm = modrm(width)
+        if rm[0] == 'r':
+            raise EvidenceError(f'{va:#x}: lea register operand')
         return done('lea', (gpr(reg | rr << 3, width), rm))
     if b == 0x90:
         if rb:
