@@ -509,7 +509,7 @@ MODELS = {"grow": model_grow, "itoa_a": model_itoa, "itoa_b": model_itoa, "escap
 
 # ---------------------------------------------------------------- machine side
 def decode2(code, va):
-    """The repository decoder plus the two encodings it lacks: `66 c7` (16-bit immediate) and `66 0f d6` (movq store)."""
+    """The repository decoder plus the two encodings it lacks: `66 c7` (16-bit immediate), `66 0f d6` (movq store) and `66 0f e1` (psraw)."""
     code = bytes(code)
     if code[0] == 0x66:
         j = 2 if 0x40 <= code[1] <= 0x4f else 1
@@ -518,6 +518,13 @@ def decode2(code, va):
             f["imm"] &= 0xffff
             f["size"] = 16
             f["len"] -= 1  # one prefix byte more, two immediate bytes fewer than the 32-bit decode
+            f["bytes"] = code[:f["len"]]
+            return f
+        if code[j] == 0x0f and code[j + 1] == 0xe1:  # psraw xmm, xmm/m128
+            ba = bytearray(code)
+            ba[j + 1] = 0x29
+            f = ev.decode(bytes(ba), va)
+            f["op"] = 0xfe1
             f["bytes"] = code[:f["len"]]
             return f
         if code[j] == 0x0f and code[j + 1] == 0xd6:
@@ -546,6 +553,18 @@ class Mach(ev.Machine):
         f = self.fetch(va)
         op = f["op"]
         nxt = (va + f["len"]) & M64
+        if op == 0xfe1:  # psraw: arithmetic shift of eight signed 16-bit lanes
+            rm = f["rm"]
+            src = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            count = min(src & M64, 15)
+            dst = self.xmm[f["reg"]]
+            res = 0
+            for i in range(8):
+                lane = (dst >> (16 * i)) & 0xffff
+                signed = lane - 0x10000 if lane & 0x8000 else lane
+                res |= ((signed >> count) & 0xffff) << (16 * i)
+            self.xmm[f["reg"]] = res
+            return nxt
         if op == 0xfd6:
             self.store(self.ea(f["rm"], f, va), 8, self.xmm[f["reg"]] & M64)
             return nxt

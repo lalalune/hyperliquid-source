@@ -295,6 +295,29 @@ class Machine(cpu.Machine):
                     fail(f"cwde of an unknown value at {here:#x}")
                 self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
             return
+        if isinstance(key, tuple) and key == (0x0f, 0xe1):       # psraw xmm, xmm/m128
+            if not insn.wide16 or insn.rep:
+                fail(f"MMX/F2/F3 psraw form at {here:#x} is not modelled")
+            operand = self.operand(insn)
+            reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            dst = self.xmm[reg]
+            if dst is None or src is None:
+                fail(f"psraw of an unknown register at {here:#x}")
+            count = min(struct.unpack_from("<Q", src)[0], 15)
+            lanes = []
+            for lane in struct.unpack("<8H", dst):
+                signed = lane - 0x10000 if lane & 0x8000 else lane
+                lanes.append((signed >> count) & 0xffff)
+            self.seen.add(here)
+            self.pc = here + insn.size
+            self.xmm[reg] = struct.pack("<8H", *lanes)
+            return
         if key == 0xff and data[insn.modrm] >> 6 == 3 and (data[insn.modrm] >> 3) & 7 == 2:
             self.seen.add(here)
             self.pc = here + insn.size
