@@ -559,6 +559,12 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xBC:
+            reg, rm = modrm()
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xBD:
+            reg, rm = modrm()
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1016,6 +1022,28 @@ class Machine:
             # An aliased register keeps the sum. For memory, use its address before updating the register.
             if row.a != row.b:
                 self.put(row.b, width, first)
+        elif op == "bsf":  # a zero source sets ZF and keeps the destination
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "tzcnt":
+            source = self.get(row.b, width)
+            count = (source & -source).bit_length() - 1 if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
+        elif op == "bsr":  # a zero source sets ZF and keeps the destination
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length()
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
