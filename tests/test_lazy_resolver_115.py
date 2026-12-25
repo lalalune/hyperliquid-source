@@ -332,6 +332,23 @@ def main():
         respell({"c18": 1, "c60": 1, "c30": 1}, "c18")) is False,
         "divert arm leaves respelled c18 unread")
 
+    # Zero 64-bit owned pointer qword (0 or 1<<64) skips delete[] per 0x5f075bf.
+    for zero in (0, 1 << 64):
+        def cb_zero(nid, out, z=zero):
+            out["value"] = 0x42
+            out["skip_cache"] = False
+            out["owned"] = z
+        own_z = model.fresh_owner(chain_head=1)
+        inst_z, freed_z = model.resolve(own_z, {1: {"slot24": cb_zero, "next": None}})
+        check(inst_z is True and freed_z == [], "zero owned qword skips delete[]")
+    def cb_nonzero(nid, out):
+        out["value"] = 0x43
+        out["skip_cache"] = False
+        out["owned"] = 1
+    own_nz = model.fresh_owner(chain_head=1)
+    inst_nz, freed_nz = model.resolve(own_nz, {1: {"slot24": cb_nonzero, "next": None}})
+    check(inst_nz is True and freed_nz == [1], "non-zero owned qword still frees")
+
     print("all %d checks passed" % CHECKS[0])
 
 

@@ -1,7 +1,7 @@
-"""RE-006 (#3915). Runs the builder-fee, activation-minimum and trailing-modify
-sequences through node #115's order calls on the +0xb70 exchange copy: modify
-0x555f0d0, placement 0x5900070, cancel 0x58e0fa0, activation 0x58ef750 and
-trailing placement 0x5568a80. Every line must equal the committed vectors, which
+"""RE-006 (#3915). Runs the builder-fee, activation-minimum, trailing-modify and
+stored-order scan sequences through node #115's order calls on the +0xb70 exchange copy: modify
+0x555f0d0, placement 0x5900070, cancel 0x58e0fa0, activation 0x58ef750,
+trailing placement 0x5568a80 and scan 0x591b240. Every line must equal the committed vectors, which
 the originals wrote. Nothing is executed natively.
 
   python3 -B research/work-items/RE-006-i3915-order-twins/verify.py          # check
@@ -22,13 +22,15 @@ sys.path.insert(0,str(WI/"RE-006-i3915-builder-orders"))
 import replay_builder as rb
 sys.path.insert(0,str(WI/"RE-006-i3915-modify-whole-call"))
 tw=load("twin_verify",WI/"RE-006-i3915-modify-twin-sink/verify.py")
+sys.path.insert(0,str(WI/"RE-006-i3915-trailing-scan"))
+import replay_scan as rs
 r,x,require=rb.r,rb.x,rb.require
 
 TARGET=tw.TARGET
-SETS=("RE-006-i3915-builder-orders","RE-006-i3915-activation-minimum","RE-006-i3915-trailing-modify")
+SETS=("RE-006-i3915-builder-orders","RE-006-i3915-activation-minimum","RE-006-i3915-trailing-modify","RE-006-i3915-trailing-scan")
 # original -> copy. The lookup 0x58f9900 is shared by both sides.
 PAIRS={0x555d440:0x555f0d0,0x58fc770:0x5900070,0x58e0280:0x58e0fa0,0x58f1c20:0x58ef750,0x5569000:0x5568a80,
-       0x5901dd0:0x5909b30,0x5919fc0:0x5919780}
+       0x591c1e0:0x591b240,0x5901dd0:0x5909b30,0x5919fc0:0x5919780}
 
 
 class Twins(tw.Twin,rb.BuilderWorld):
@@ -48,6 +50,14 @@ class Twins(tw.Twin,rb.BuilderWorld):
         return R
 
 
+class ScanTwins(Twins,rs.ScanWorld):
+    """Twins with the operations `mark`, `scan` and `sweep` of ScanWorld."""
+    def scan(self):
+        keep=rs.SCAN; rs.SCAN=PAIRS[keep]
+        try: return super().scan()
+        finally: rs.SCAN=keep
+
+
 class Unshifted(Twins):
     SHIFT=0
 
@@ -63,8 +73,20 @@ def run(image,header,ops,kind=Twins,patches=None):
     return w,lines
 
 
+def operations(block):
+    """The operations of a block. `sweep` prints one `> activate` line for
+    each order that its scan selected; those are results, not operations."""
+    out=[]; nested=0
+    for i,l in enumerate(block):
+        if not l.startswith("> "): continue
+        if nested: require(l.startswith("> activate "),"activation of a sweep"); nested-=1; continue
+        out.append(l)
+        if l=="> sweep" and block[i+1]!="reply scan none": nested=len(block[i+1].split())-5
+    return out
+
+
 def outcome(image,block,kind=Twins,patches=None):
-    try: _,lines=run(image,block[0],[l for l in block if l.startswith("> ")],kind,patches)
+    try: _,lines=run(image,block[0],operations(block),kind,patches)
     except RuntimeError: return "stops"
     return "same" if lines==block else "differs"
 
@@ -81,19 +103,26 @@ def copied(image,at):
 
 # Conditional jumps named by the three packets, by their address in the original.
 JUMPS={"RE-006-i3915-builder-orders":[(0x555dd44,"modify"),(0x58f21c2,"trigger_market")],
-       "RE-006-i3915-activation-minimum":[(0x590297f,"rest_199"),(0x5902858,"close_ro_market")]}
+       "RE-006-i3915-activation-minimum":[(0x590297f,"rest_199"),(0x5902858,"close_ro_market")],
+       "RE-006-i3915-trailing-scan":[(0x591c82f,"sell_follows"),(0x591cb7d,"sell_follows"),(0x591c7dd,"triggers")]}
+# begin_block 0x54a9c70 -> 0x54cfa90 -> the scan copy: call instructions, read not run.
+CALLS=[(0x54b1f18,0x54a9c70,0x54cfa90),(0x54d1055,0x54cfa90,0x591b240)]
+KIND={"RE-006-i3915-trailing-scan":ScanTwins}
 
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--save",action="store_true"); a=ap.parse_args()
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==TARGET,"node #115")
+    for at,inside,to in CALLS:
+        b=image.blob[image.offset(at):image.offset(at)+5]
+        require(b[0]==0xe8 and at+5+int.from_bytes(b[1:],"little",signed=True)==to and image.fde(at)[0]==inside,f"call at {at:#x}")
     t=time.time(); seen=set(); steps=0; log=[]; sets={}; blocks={}; sink=set()
     for s in SETS:
         text=(WI/s/"vectors.tsv").read_text(); rows=tw.blocks(text); same=ops=0
         for b in rows:
-            todo=[l for l in b if l.startswith("> ")]; name=b[0].split()[1]; blocks[s,name]=b
-            w,lines=run(image,b[0],todo); seen|=w.seen; steps+=w.steps; ops+=len(todo); sink|=w.sink_reads
+            todo=operations(b); name=b[0].split()[1]; blocks[s,name]=b
+            w,lines=run(image,b[0],todo,KIND.get(s,Twins)); seen|=w.seen; steps+=w.steps; ops+=len(todo); sink|=w.sink_reads
             if lines==b: same+=1
             else:
                 bad=next((i for i,(p,q) in enumerate(zip(lines,b)) if p!=q),min(len(lines),len(b)))
@@ -109,10 +138,11 @@ def main():
     for s,rows in JUMPS.items():
         for at,name in rows:
             j,raw=copied(image,at); own=image.blob[image.offset(at):image.offset(at)+len(raw)]
-            require(raw[0]==own[0] and 0x70<=raw[0]<0x80,f"short jump {at:#x}")
-            flip=lambda v:{v:raw[0]^1}
-            got=dict(at=hex(at),copy=hex(j),sequence=name,copy_inverted=outcome(image,blocks[s,name],patches=flip(j)),
-                     original_inverted=outcome(image,blocks[s,name],patches=flip(at)))
+            k=int(raw[0]==0x0f)  # near form: the condition is in the second byte
+            require(raw[:k+1]==own[:k+1] and raw[k]>>4==(8 if k else 7),f"conditional jump {at:#x}")
+            flip=lambda v:{v+k:raw[k]^1}
+            got=dict(at=hex(at),copy=hex(j),sequence=name,copy_inverted=outcome(image,blocks[s,name],KIND.get(s,Twins),flip(j)),
+                     original_inverted=outcome(image,blocks[s,name],KIND.get(s,Twins),flip(at)))
             require(got["copy_inverted"]!="same" and got["original_inverted"]=="same","control "+str(got)); controls.append(got)
     got=outcome(image,blocks[SETS[0],"modify"],Unshifted); require(got!="same","unshifted fields"); controls.append(dict(fields="original offsets",result=got))
     records=dict(target=TARGET,pairs={hex(k):hex(v) for k,v in PAIRS.items()},sets=sets,instructions=steps,functions=len(seen),controls=controls)

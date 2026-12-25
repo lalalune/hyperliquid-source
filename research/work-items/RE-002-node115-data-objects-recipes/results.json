@@ -1,11 +1,11 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "records": 1079,
- "bytes": 92251,
- "pointer_slots": 465,
+ "records": 1206,
+ "bytes": 108873,
+ "pointer_slots": 483,
  "rejected": {
   "no registered code reaches it": 66,
-  "already registered, whole or in part": 28583,
+  "already registered, whole or in part": 29163,
   "only pointer slots": 112,
   "inside a larger kept object": 0
  },
@@ -14,47 +14,47 @@
    "bytes": 4420868,
    "before": 3332892,
    "with the rust-alloc builds": 3337324,
-   "with all builds of this packet": 3856840,
-   "registered before": 4186876,
-   "registered after": 4258812
+   "with all builds of this packet": 3918656,
+   "registered before": 4187168,
+   "registered after": 4274176
   },
   ".rodata binary data, referenced": {
    "bytes": 2562571,
    "before": 2378570,
    "with the rust-alloc builds": 2378570,
-   "with all builds of this packet": 2380685,
-   "registered before": 2515931,
-   "registered after": 2515931
+   "with all builds of this packet": 2380719,
+   "registered before": 2515956,
+   "registered after": 2515956
   },
   ".rodata text, referenced": {
    "bytes": 483039,
    "before": 119310,
    "with the rust-alloc builds": 119310,
-   "with all builds of this packet": 151031,
-   "registered before": 337028,
-   "registered after": 345667
+   "with all builds of this packet": 152580,
+   "registered before": 338139,
+   "registered after": 347234
   },
   ".data.rel.ro Rust vtable": {
    "bytes": 438720,
    "before": 233192,
    "with the rust-alloc builds": 233192,
-   "with all builds of this packet": 276512,
-   "registered before": 382184,
-   "registered after": 386112
+   "with all builds of this packet": 279440,
+   "registered before": 382312,
+   "registered after": 386592
   },
   ".rodata text, length from a slice": {
    "bytes": 220825,
    "before": 134151,
    "with the rust-alloc builds": 134151,
-   "with all builds of this packet": 153674,
-   "registered before": 160700,
-   "registered after": 164533
+   "with all builds of this packet": 155555,
+   "registered before": 160742,
+   "registered after": 165109
   },
   ".data.rel.ro panic location": {
    "bytes": 203400,
    "before": 65040,
    "with the rust-alloc builds": 65088,
-   "with all builds of this packet": 67008,
+   "with all builds of this packet": 67080,
    "registered before": 147696,
    "registered after": 147696
   },
@@ -62,9 +62,9 @@
    "bytes": 114272,
    "before": 77184,
    "with the rust-alloc builds": 77184,
-   "with all builds of this packet": 90176,
+   "with all builds of this packet": 91744,
    "registered before": 101856,
-   "registered after": 104336
+   "registered after": 104448
   },
   ".data.rel.ro tracing metadata": {
    "bytes": 68520,
@@ -94,9 +94,9 @@
    "bytes": 35698,
    "before": 9995,
    "with the rust-alloc builds": 9995,
-   "with all builds of this packet": 12254,
-   "registered before": 21467,
-   "registered after": 22797
+   "with all builds of this packet": 12478,
+   "registered before": 21531,
+   "registered after": 22957
   },
   ".data.rel.ro function pointer table": {
    "bytes": 25376,
@@ -166,7 +166,7 @@
    "bytes": 10328,
    "before": 6136,
    "with the rust-alloc builds": 6136,
-   "with all builds of this packet": 6320,
+   "with all builds of this packet": 6328,
    "registered before": 2328,
    "registered after": 2336
   },
@@ -207,14 +207,14 @@
    "before": 3200,
    "with the rust-alloc builds": 3200,
    "with all builds of this packet": 3385,
-   "registered before": 3444,
-   "registered after": 3477
+   "registered before": 3449,
+   "registered after": 3482
   },
   ".data.rel.ro zero words after a record": {
    "bytes": 2344,
    "before": 160,
    "with the rust-alloc builds": 160,
-   "with all builds of this packet": 320,
+   "with all builds of this packet": 328,
    "registered before": 776,
    "registered after": 784
   },
@@ -222,7 +222,7 @@
    "bytes": 1736,
    "before": 256,
    "with the rust-alloc builds": 256,
-   "with all builds of this packet": 272,
+   "with all builds of this packet": 288,
    "registered before": 392,
    "registered after": 408
   },
@@ -312,18 +312,18 @@
   "bytes": 27981,
   "before": 10177,
   "with the rust-alloc builds": 10225,
-  "with all builds of this packet": 15469,
-  "registered before": 21211,
-  "registered after": 21719
+  "with all builds of this packet": 15517,
+  "registered before": 21762,
+  "registered after": 22270
  },
  "exclusive_owners": {
   "vendored-crates": {
-   "bytes": 3526839,
-   "before": 2629986,
-   "with the rust-alloc builds": 2629986,
-   "with all builds of this packet": 2861803,
-   "registered before": 3272959,
-   "registered after": 3296206
+   "bytes": 3532720,
+   "before": 2630089,
+   "with the rust-alloc builds": 2630089,
+   "with all builds of this packet": 2886408,
+   "registered before": 3273109,
+   "registered after": 3301673
   },
   "native-libraries": {
    "bytes": 2521229,
@@ -334,84 +334,84 @@
    "registered after": 2512643
   },
   "action-wire": {
-   "bytes": 505655,
+   "bytes": 506127,
    "before": 368307,
    "with the rust-alloc builds": 370771,
-   "with all builds of this packet": 432955,
-   "registered before": 445568,
-   "registered after": 463425
+   "with all builds of this packet": 439559,
+   "registered before": 445832,
+   "registered after": 466690
   },
   "exchange": {
-   "bytes": 211019,
+   "bytes": 211042,
    "before": 128325,
    "with the rust-alloc builds": 128325,
-   "with all builds of this packet": 188302,
+   "with all builds of this packet": 188446,
    "registered before": 183044,
-   "registered after": 201784
+   "registered after": 201848
   },
   "orderbook": {
    "bytes": 193872,
    "before": 78365,
    "with the rust-alloc builds": 78365,
-   "with all builds of this packet": 153971,
-   "registered before": 189783,
-   "registered after": 192118
+   "with all builds of this packet": 158143,
+   "registered before": 189785,
+   "registered after": 192180
   },
   "foundation": {
    "bytes": 183555,
    "before": 129009,
    "with the rust-alloc builds": 129009,
-   "with all builds of this packet": 140343,
+   "with all builds of this packet": 140450,
    "registered before": 167748,
-   "registered after": 173192
+   "registered after": 173223
+  },
+  "staking": {
+   "bytes": 144010,
+   "before": 117501,
+   "with the rust-alloc builds": 117501,
+   "with all builds of this packet": 133612,
+   "registered before": 137054,
+   "registered after": 137910
   },
   "(uncompared function)": {
-   "bytes": 144892,
+   "bytes": 138744,
    "before": 0,
    "with the rust-alloc builds": 0,
    "with all builds of this packet": 2684,
    "registered before": 17919,
    "registered after": 17919
   },
-  "staking": {
-   "bytes": 144010,
-   "before": 117501,
-   "with the rust-alloc builds": 117501,
-   "with all builds of this packet": 127096,
-   "registered before": 137054,
-   "registered after": 137736
-  },
   "rust-core": {
    "bytes": 136826,
    "before": 84887,
    "with the rust-alloc builds": 86855,
-   "with all builds of this packet": 104659,
-   "registered before": 118007,
-   "registered after": 120379
+   "with all builds of this packet": 105879,
+   "registered before": 118114,
+   "registered after": 121398
   },
   "evm": {
    "bytes": 136020,
    "before": 77600,
    "with the rust-alloc builds": 77600,
-   "with all builds of this packet": 106086,
-   "registered before": 127423,
-   "registered after": 128232
+   "with all builds of this packet": 110257,
+   "registered before": 127438,
+   "registered after": 128275
   },
   "assets": {
-   "bytes": 133739,
-   "before": 91736,
-   "with the rust-alloc builds": 91736,
-   "with all builds of this packet": 100980,
-   "registered before": 126612,
-   "registered after": 126676
+   "bytes": 134133,
+   "before": 91785,
+   "with the rust-alloc builds": 91785,
+   "with all builds of this packet": 107288,
+   "registered before": 126723,
+   "registered after": 128842
   },
   "abci": {
    "bytes": 96873,
    "before": 11128,
    "with the rust-alloc builds": 11128,
-   "with all builds of this packet": 19944,
+   "with all builds of this packet": 23525,
    "registered before": 90687,
-   "registered after": 90831
+   "registered after": 92339
   },
   "dex-registry": {
    "bytes": 91624,
@@ -425,41 +425,41 @@
    "bytes": 86161,
    "before": 65640,
    "with the rust-alloc builds": 65640,
-   "with all builds of this packet": 72053,
-   "registered before": 84065,
-   "registered after": 84211
+   "with all builds of this packet": 72363,
+   "registered before": 84075,
+   "registered after": 84221
   },
   "risk": {
    "bytes": 80100,
    "before": 57910,
    "with the rust-alloc builds": 57910,
    "with all builds of this packet": 73801,
-   "registered before": 77326,
-   "registered after": 77330
+   "registered before": 77372,
+   "registered after": 77376
   },
   "fees": {
    "bytes": 61479,
    "before": 55789,
    "with the rust-alloc builds": 55789,
-   "with all builds of this packet": 58877,
-   "registered before": 59776,
-   "registered after": 59776
+   "with all builds of this packet": 58973,
+   "registered before": 59900,
+   "registered after": 59900
   },
   "node-runtime": {
    "bytes": 58612,
    "before": 31934,
    "with the rust-alloc builds": 31934,
-   "with all builds of this packet": 36711,
+   "with all builds of this packet": 40965,
    "registered before": 42629,
-   "registered after": 46459
+   "registered after": 46713
   },
   "rust-std": {
    "bytes": 51726,
    "before": 42334,
    "with the rust-alloc builds": 42334,
    "with all builds of this packet": 42845,
-   "registered before": 45929,
-   "registered after": 46009
+   "registered before": 45969,
+   "registered after": 46049
   },
   "vaults": {
    "bytes": 40475,
@@ -473,25 +473,25 @@
    "bytes": 32705,
    "before": 22409,
    "with the rust-alloc builds": 22409,
-   "with all builds of this packet": 27374,
+   "with all builds of this packet": 29544,
    "registered before": 28409,
-   "registered after": 29038
+   "registered after": 31161
   },
   "consensus": {
    "bytes": 29752,
    "before": 11777,
    "with the rust-alloc builds": 11777,
-   "with all builds of this packet": 11957,
+   "with all builds of this packet": 16859,
    "registered before": 20419,
-   "registered after": 20419
+   "registered after": 21331
   },
   "rust-alloc": {
    "bytes": 22829,
    "before": 6428,
    "with the rust-alloc builds": 6476,
-   "with all builds of this packet": 10923,
-   "registered before": 15899,
-   "registered after": 16347
+   "with all builds of this packet": 10971,
+   "registered before": 16409,
+   "registered after": 16857
   },
   "info-api": {
    "bytes": 21847,
@@ -513,17 +513,17 @@
    "bytes": 8964,
    "before": 106,
    "with the rust-alloc builds": 106,
-   "with all builds of this packet": 2391,
+   "with all builds of this packet": 2907,
    "registered before": 3602,
-   "registered after": 5695
+   "registered after": 6147
   },
   "action-dispatch": {
-   "bytes": 8630,
+   "bytes": 8158,
    "before": 0,
    "with the rust-alloc builds": 0,
-   "with all builds of this packet": 472,
-   "registered before": 2208,
-   "registered after": 2680
+   "with all builds of this packet": 0,
+   "registered before": 2518,
+   "registered after": 2518
   },
   "constants": {
    "bytes": 8148,
@@ -537,9 +537,9 @@
    "bytes": 6398,
    "before": 47,
    "with the rust-alloc builds": 47,
-   "with all builds of this packet": 47,
+   "with all builds of this packet": 346,
    "registered before": 5827,
-   "registered after": 5827
+   "registered after": 5890
   },
   "serialization": {
    "bytes": 2912,
@@ -719,7 +719,7 @@
    "node_functions": 51599,
    "equal_ranges": 13882,
    "equal_bytes": 2780497,
-   "registered_objects": 60
+   "registered_objects": 58
   },
   {
    "tag": "risk-oracle-dispatch.risk.a",
@@ -1041,6 +1041,188 @@
    "node_functions": 19040,
    "equal_ranges": 4399,
    "equal_bytes": 162587,
+   "registered_objects": 0
+  },
+  {
+   "tag": "alt-state-misc-alerts",
+   "node_functions": 18176,
+   "equal_ranges": 2253,
+   "equal_bytes": 112919,
+   "registered_objects": 7
+  },
+  {
+   "tag": "alt-state-misc-alerts-4",
+   "node_functions": 18274,
+   "equal_ranges": 2256,
+   "equal_bytes": 112996,
+   "registered_objects": 3
+  },
+  {
+   "tag": "alt-state-misc-rpc",
+   "node_functions": 3953,
+   "equal_ranges": 1154,
+   "equal_bytes": 67462,
+   "registered_objects": 17
+  },
+  {
+   "tag": "alt-state-misc-alerts-json",
+   "node_functions": 2991,
+   "equal_ranges": 851,
+   "equal_bytes": 56267,
+   "registered_objects": 5
+  },
+  {
+   "tag": "alt-state-misc-snapshot",
+   "node_functions": 3296,
+   "equal_ranges": 911,
+   "equal_bytes": 59155,
+   "registered_objects": 1
+  },
+  {
+   "tag": "alt-state-vt-rows-json-value",
+   "node_functions": 11588,
+   "equal_ranges": 2109,
+   "equal_bytes": 92920,
+   "registered_objects": 8
+  },
+  {
+   "tag": "alt-state-units-2",
+   "node_functions": 36274,
+   "equal_ranges": 7327,
+   "equal_bytes": 1462190,
+   "registered_objects": 8
+  },
+  {
+   "tag": "alt-state-units-4",
+   "node_functions": 37364,
+   "equal_ranges": 7545,
+   "equal_bytes": 1469004,
+   "registered_objects": 0
+  },
+  {
+   "tag": "bytes-visit-seq-perpmeta-u2",
+   "node_functions": 45579,
+   "equal_ranges": 13412,
+   "equal_bytes": 2890749,
+   "registered_objects": 9
+  },
+  {
+   "tag": "bytes-visit-seq-perpmeta-u12",
+   "node_functions": 52596,
+   "equal_ranges": 14221,
+   "equal_bytes": 2992827,
+   "registered_objects": 0
+  },
+  {
+   "tag": "bridge2-third-reader",
+   "node_functions": 40958,
+   "equal_ranges": 8318,
+   "equal_bytes": 1620282,
+   "registered_objects": 13
+  },
+  {
+   "tag": "foundation-value-seq",
+   "node_functions": 41660,
+   "equal_ranges": 7761,
+   "equal_bytes": 1466715,
+   "registered_objects": 2
+  },
+  {
+   "tag": "inline-drops.a-decimal",
+   "node_functions": 5047,
+   "equal_ranges": 1066,
+   "equal_bytes": 44332,
+   "registered_objects": 2
+  },
+  {
+   "tag": "inline-drops.a-plain",
+   "node_functions": 5046,
+   "equal_ranges": 1065,
+   "equal_bytes": 43860,
+   "registered_objects": 1
+  },
+  {
+   "tag": "inline-drops.a-shared",
+   "node_functions": 5045,
+   "equal_ranges": 1064,
+   "equal_bytes": 43388,
+   "registered_objects": 0
+  },
+  {
+   "tag": "inline-drops.g-full",
+   "node_functions": 5032,
+   "equal_ranges": 1051,
+   "equal_bytes": 38140,
+   "registered_objects": 1
+  },
+  {
+   "tag": "inline-drops.g-key",
+   "node_functions": 5031,
+   "equal_ranges": 1050,
+   "equal_bytes": 37228,
+   "registered_objects": 0
+  },
+  {
+   "tag": "inline-drops.g-oracle",
+   "node_functions": 5031,
+   "equal_ranges": 1050,
+   "equal_bytes": 37228,
+   "registered_objects": 0
+  },
+  {
+   "tag": "global-vote-53b2db0",
+   "node_functions": 3910,
+   "equal_ranges": 1393,
+   "equal_bytes": 39642,
+   "registered_objects": 2
+  },
+  {
+   "tag": "oid-global-set-readers.actions16",
+   "node_functions": 32395,
+   "equal_ranges": 9041,
+   "equal_bytes": 385666,
+   "registered_objects": 17
+  },
+  {
+   "tag": "oid-global-set-readers.actions8",
+   "node_functions": 32019,
+   "equal_ranges": 8958,
+   "equal_bytes": 377101,
+   "registered_objects": 8
+  },
+  {
+   "tag": "oid-global-set-readers.multi4",
+   "node_functions": 31378,
+   "equal_ranges": 8646,
+   "equal_bytes": 326772,
+   "registered_objects": 0
+  },
+  {
+   "tag": "oid-global-set-readers.wires3",
+   "node_functions": 7422,
+   "equal_ranges": 3507,
+   "equal_bytes": 132934,
+   "registered_objects": 2
+  },
+  {
+   "tag": "elf-root-enums.constructors.objects",
+   "node_functions": 356,
+   "equal_ranges": 4,
+   "equal_bytes": 888,
+   "registered_objects": 3
+  },
+  {
+   "tag": "elf-root-enums.large.objects",
+   "node_functions": 412,
+   "equal_ranges": 24,
+   "equal_bytes": 1556,
+   "registered_objects": 20
+  },
+  {
+   "tag": "elf-root-enums.small.objects",
+   "node_functions": 360,
+   "equal_ranges": 1,
+   "equal_bytes": 48,
    "registered_objects": 0
   },
   {

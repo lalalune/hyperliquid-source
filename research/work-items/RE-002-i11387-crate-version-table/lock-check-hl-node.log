@@ -31,7 +31,7 @@ MISSING curve25519-dalek-ng table 3.0.2,3.0.3,4.0.0,4.0.1,4.1.0,4.1.1 lock -
 MISSING ethabi table 18.0.0 lock -
 MISSING ethers-core table 2.0.14 lock -
 MISSING foldhash table 0.2.0 lock -
-MISSING form_urlencoded table 1.2.1,1.2.2 lock -
+MISSING form_urlencoded table 1.2.1 lock -
 MISSING futures-channel table 0.3.31 lock -
 MISSING h2 table 0.3.26 lock -
 MISSING hashbrown-0.15.2 table 0.15.2 lock -
@@ -40,7 +40,7 @@ MISSING http-0.2.12 table 0.2.12 lock -
 MISSING httparse table 1.9.4 lock -
 MISSING httpdate table 1.0.2,1.0.3,1.0.4 lock -
 MISSING hyper table 0.14.29 lock -
-MISSING iana-time-zone table 0.1.57,0.1.58,0.1.59,0.1.60,0.1.61,0.1.62,0.1.63,0.1.64,0.1.65 lock -
+MISSING iana-time-zone table 0.1.60 lock -
 MISSING icu_collections table 1.5.0 lock -
 MISSING icu_normalizer table 1.5.0 lock -
 MISSING idna table 1.0.3 lock -
@@ -54,11 +54,14 @@ MISSING keccak-asm table 0.1.5,0.1.6,0.1.7,0.1.8 lock -
 MISSING log-mdc table 0.1.0 lock -
 MISSING log4rs table 1.3.0 lock -
 MISSING lru table 0.16.2,0.16.3,0.16.4 lock -
-MISSING lz4_flex table 0.11.6,0.11.7 lock -
+MISSING lz4_flex table 0.11.6 lock -
 MISSING matchit table 0.7.3 lock -
 MISSING mime table 0.3.17 lock -
+CONFLICT mio table 1.2.2 lock 1.2.5
 MISSING num_cpus table 1.14.0,1.15.0,1.16.0,1.17.0 lock -
 MISSING nybbles table 0.4.8 lock -
+CONFLICT openssl table 0.10.72 lock 0.10.73
+CONFLICT openssl-sys table 0.9.107 lock 0.9.109
 MISSING percent-encoding table 2.3.1 lock -
 MISSING primitive-types table 0.12.1,0.12.2 lock -
 MISSING rayon table 1.10.0 lock -
@@ -82,6 +85,7 @@ MISSING sha2 table 0.10.0,0.10.1,0.10.2,0.10.3,0.10.4,0.10.5,0.10.6,0.10.7,0.10.
 MISSING sha2-0.9.9 table 0.9.9 lock -
 MISSING signal-hook-registry table 1.4.2 lock -
 MISSING slab table 0.4.9 lock -
+CONFLICT socket2 table 0.6.4 lock 0.6.5
 CONFLICT socket2-0.4.10 table 0.4.10 lock 0.6.5
 CONFLICT socket2-0.5.7 table 0.5.7 lock 0.6.5
 MISSING subtle table 2.6.1 lock -
@@ -94,4 +98,4 @@ MISSING tower-0.4.13 table 0.4.13 lock -
 MISSING unicode-width table 0.1.13 lock -
 MISSING url table 2.5.4 lock -
 MISSING want table 0.3.1,0.3.2 lock -
-SUMMARY {"conflict": 6, "match": 35, "missing": 90}
+SUMMARY {"conflict": 10, "match": 31, "missing": 90}

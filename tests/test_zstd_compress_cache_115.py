@@ -434,6 +434,22 @@ def main():
     except ValueError:
         n += check("non-zero non-callable +0x370 refused", True)
 
+    for _np in (0, 1 << 64):
+        n += check("free_cdict treats zero qword %#x as null" % _np,
+                   free_cdict(_np) == 0)
+        n += check("reset_cctx treats zero qword %#x slots as null" % _np,
+                   reset_cctx({0xE48: _np, 0xE68: _np}) == [])
+    try:
+        reset_cctx({0xE68: False})
+        n += check("bool cdict slot refused", False)
+    except ValueError:
+        n += check("bool cdict slot refused", True)
+    try:
+        free_cdict(False)
+        n += check("bool cdict refused in free_cdict", False)
+    except ValueError:
+        n += check("bool cdict refused in free_cdict", True)
+
     print("all %d tests passed" % n)
     return 0
 

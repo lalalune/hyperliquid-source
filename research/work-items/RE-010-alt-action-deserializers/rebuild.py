@@ -434,7 +434,6 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
 # Owners reviewed elsewhere (RE-001-node115-chain-decoder-owners, issue 11362): variant literals of these copies
 # name another type and component than the compiled projection does. register() keeps them.
 REVIEWED_OWNERS = {
-    0x23c1930: ('action-wire', 'Deserialize for GovCategory'),
     0x2416260: ('exchange', 'Deserialize for UserAbstraction'),
     0x268fe60: ('constants', 'Deserialize for Chain'),
     0x21d2400: ('orderbook', 'Deserialize for Oid'),
@@ -448,6 +447,16 @@ REVIEWED_OWNERS = {
     0x467fec0: ('constants', 'global_constants <Chain as Deserialize>::deserialize::__Visitor::visit_enum, serde borrowed Content (0x467fec0)'),
     0x57c23c0: ('constants', 'global_constants <Chain as Deserialize>::deserialize, serde_json StrRead (0x57c23c0)'),
     0x57c2930: ('constants', 'global_constants <Chain as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x57c2930)'),
+    # RE-001-node115-unit-enum-type-ties
+    0x23c1930: ('staking', 'staking <ProposalCategory as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x23c1930)'),
+    0x241c5b0: ('staking', 'staking <ProposalCategory as Deserialize>::deserialize, serde_json StrRead (0x241c5b0)'),
+    0x269baf0: ('exchange', 'exchange <BoleOperation as Deserialize>::deserialize, serde_json StrRead (0x269baf0)'),
+    0x3bd70a0: ('staking', 'staking <ProposalCategory as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x3bd70a0)'),
+    0x3c31740: ('staking', 'staking <ProposalCategory as Deserialize>::deserialize, serde_json StrRead (0x3c31740)'),
+    0x3d43700: ('exchange', 'exchange <BoleOperation as Deserialize>::deserialize::__Visitor::visit_enum, serde borrowed Content (0x3d43700)'),
+    0x3d43ae0: ('exchange', 'exchange <BoleOperation as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x3d43ae0)'),
+    0x4d69e90: ('staking', 'staking <ProposalCategory as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x4d69e90)'),
+    0x57c2e00: ('exchange', 'exchange <BoleOperation as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x57c2e00)'),
 }
 
 

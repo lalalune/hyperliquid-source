@@ -182,6 +182,8 @@ class Decoder:
             return done('mov', [('r', r, 8), ('i', struct.unpack_from('<Q', c, pos)[0])], pos + 8)
         if 0xb8 <= op <= 0xbf:
             r = (op & 7) | ((rex & 1) << 3)
+            if opsz == 2:
+                return done('mov', [('r', r, 2), ('i', struct.unpack_from('<H', c, pos)[0])], pos + 2)
             return done('mov', [('r', r, 4), ('i', struct.unpack_from('<I', c, pos)[0])], pos + 4)
         if op in (0xa8, 0x3c, 0x2c):
             mn = {0xa8: 'test', 0x3c: 'cmp', 0x2c: 'sub'}[op]
@@ -195,6 +197,9 @@ class Decoder:
             return done('imul', [('r', reg, opsz), rm, ('i', imm)], pos + 1)
         if op == 0x69:
             pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
+            if opsz == 2:
+                imm = struct.unpack_from('<h', c, pos)[0] & 0xffff
+                return done('imul', [('r', reg, opsz), rm, ('i', imm)], pos + 2)
             imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * opsz)) - 1)
             return done('imul', [('r', reg, opsz), rm, ('i', imm)], pos + 4)
         if op in (0xf6, 0xf7, 0x80, 0x81, 0x83):
@@ -204,6 +209,9 @@ class Decoder:
             if op in (0xf6, 0x80, 0x83):
                 imm = struct.unpack_from('<b' if op != 0xf6 else '<B', c, pos)[0] & ((1 << (8 * size)) - 1)
                 pos += 1
+            elif size == 2:
+                imm = struct.unpack_from('<h', c, pos)[0] & 0xffff
+                pos += 2
             else:
                 imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
                 pos += 4

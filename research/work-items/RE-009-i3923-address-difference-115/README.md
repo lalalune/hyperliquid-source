@@ -48,9 +48,10 @@ inlined. It and the codegen-unit count are build devices and say nothing about t
 
 * The vector growth helper 0x231e050 (142 bytes) keeps its layout arguments in #115; the build folds them (117 bytes). That
   callee is not claimed.
-* The four prune routines are still not reproduced. A search over about 1,100 source forms, with 17 further roots that
-  give the same set of calls as 0x5376540, found no match. The most similar form has 2,589 bytes and a stack frame of
-  0x1f8 against 2,619 and 0x208. No bytes are claimed for them.
+* This packet does not reproduce the four prune routines. They were matched later in
+  [RE-009-node115-agy-abci-b1](../RE-009-node115-agy-abci-b1/). A search made here over about 1,100 source forms, with 17
+  further roots that give the same set of calls as 0x5376540, found no match. Its most similar form has 2,589 bytes and a
+  stack frame of 0x1f8 against 2,619 and 0x208.
 * Type and field names in `l1` are a model.
 
 ## Replay

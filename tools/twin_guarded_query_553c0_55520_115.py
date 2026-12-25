@@ -152,7 +152,7 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         out.tag = tag
         out.ptr = temp.ptr
         temp.zero()
-        if old_ptr is not None:  # unreachable given step 1; kept for shape
+        if not _is_null(old_ptr):  # 0x5d55486 / 0x5d555e6: test %rdi,%rdi; je
             holder.freed.append(old_ptr)
         return out
     finally:

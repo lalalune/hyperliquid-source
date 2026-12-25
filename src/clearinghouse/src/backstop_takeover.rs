@@ -192,28 +192,49 @@ pub fn backstop_takeover(
     Ok(records.into_values().collect())
 }
 
-/// `0x3beb390` with the backstop requirement, then the search at `0x4473dd3`/`0x4474598`. Every
-/// margin is computed, so an isolated position without a price stops a cross takeover too.
+/// `0x3beb390` with the backstop requirement, then the search at `0x4473dd3`/`0x4474598`.
 fn below_backstop(
     ch: &PerpClearinghouseState,
     user: &Address,
     isolated: Option<u64>,
     diags: &mut Vec<&'static str>,
 ) -> Result<bool, ClearinghouseFault> {
+    Ok(shortfalls(ch, user, MarginRequirement::Backstop, diags)?.contains(&isolated))
+}
+
+/// `0x3beb390`: the isolated assets of an account, or `None` for its cross account, that are below
+/// `requirement`. Every margin is computed, so a position without a price stops all of them.
+pub(crate) fn shortfalls(
+    ch: &PerpClearinghouseState,
+    user: &Address,
+    requirement: MarginRequirement,
+    diags: &mut Vec<&'static str>,
+) -> Result<Vec<Option<u64>>, ClearinghouseFault> {
     let account = ch.accounts.get(user);
     let assets = account.into_iter().flat_map(|a| &a.positions).filter(|(_, p)| p.is_isolated);
-    let mut found = false;
+    let mut found = Vec::new();
     for asset in std::iter::once(None).chain(assets.map(|(&asset, _)| Some(asset))) {
-        let margin = ch.available_margin(
-            account,
-            asset.is_some(),
-            asset.unwrap_or(0),
-            MarginRequirement::Backstop,
-            diags,
-        )?;
-        found |= margin < 0 && asset == isolated;
+        let margin =
+            ch.available_margin(account, asset.is_some(), asset.unwrap_or(0), requirement, diags)?;
+        if margin < 0 {
+            found.push(asset);
+        }
     }
     Ok(found)
+}
+
+/// `0x4479a20` with requirement 3, for the accounts that `0x2bf2ed0` gives it.
+pub fn accounts_below_backstop(
+    ch: &PerpClearinghouseState,
+    users: &BTreeSet<Address>,
+    diags: &mut Vec<&'static str>,
+) -> Result<Vec<(Address, Option<u64>)>, ClearinghouseFault> {
+    let mut below = Vec::new();
+    for user in users {
+        let found = shortfalls(ch, user, MarginRequirement::Backstop, diags)?;
+        below.extend(found.into_iter().map(|isolated| (*user, isolated)));
+    }
+    Ok(below)
 }
 
 /// `0x4473eb0..0x447448b` with `0x42038e0`: give the liquidator a cross row for every asset.

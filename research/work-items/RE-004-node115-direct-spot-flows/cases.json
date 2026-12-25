@@ -1,0 +1,67 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Spot flows of the direct state layout: close-out of a user (0x2c01570) and charge of a request (0x2bfbe20)",
+  "issues": "#3908 #3927",
+  "notes": "The node has three copies of these functions, one per state layout. The timed and the recording copies are rebuilt in\n[RE-004-node115-spot-closeout](../RE-004-node115-spot-closeout/README.md) (`0x54ef2c0`, `0x54ef7b0`) and\n[RE-004-node115-spot-claim-and-moves](../RE-004-node115-spot-claim-and-moves/README.md) (`0x54e3f00`, `0x54e3740`); `harness/l1`, `harness/base`, `harness/moves` and\n`harness/names` are adapted from those packets. This packet adds the copies for the direct layout.\n\n**Observed in the node.** The direct layout has the offsets of the timed copy (ledger `+0x80`, user totals `+0x968`, prices `+0x3ad8`). The difference in both functions is the\nsame: where the other copies add an amount to the user's totals inline, the direct copies call `0x2a8a8e0(state, user, amount, 1, 0)`, that is `Some(0)` for the optional net amount\n(packet RE-004-i3908-b6-user-totals rebuilds that function). The amount is passed before the division by 10,000, which the callee does.\n\n- `0x2c01570` (937 bytes, `l1::removal::close_direct`): removes the user's row from the map at `+0x5d0` and, for every token of it, reads the price, calls the balance change `0x3bfa910`,\n  values the amount (token 0: a hundredth; other tokens but 1 and `HYPE` capped at 10^16) and adds the value to the user's totals. Callers include `0x2bfbe20` and `0x2c00e90`.\n- `0x2bfbe20` (1,714 bytes, `moves::charge_direct`): takes a token amount from the payer's spot balance or returns the error 0x105 with the token's name, subtracts its value from the payer's\n  totals, adds the amount to the map at `+0x5b0`; if asked, clears the payer's flag at row `+0x3e` and closes the user out; if asked, sets the user's flag. Callers: `0x2bfdfc7`, `0x2bff942`.\n\n**Inferred.** All names; that the two addresses of `0x2bfbe20` are passed by value (with references the build copies the payer's address once more).\n\n**Build devices.** Library `l1` with 4 codegen units, library `moves` with 2; the functions of the other two layouts stay in the harness as further users of the helpers, and so do\n`accrue_more`, `get`, `contains`, `entry`, `sent` and the `anchor` functions. The token name comes from a crate of its own. Callees are stand-ins that say nothing about their bodies."
+ },
+ "bindings": {
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtNtCs[0-9A-Za-z]+_17hl_re004_moves_l14rows3RowE4hashBO_EBY_(\\.llvm\\.\\d+)?$": "0x2b6e540",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentAhj14_NtNtCs[0-9A-Za-z]+_17hl_re004_moves_l14rows3RowB1N_E0EB1X_(\\.llvm\\.\\d+)?$": "0x26fe6d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17hl_re004_moves_l13err5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15state9can_spend(\\.llvm\\.\\d+)?$": "0x3bf4b00",
+  "^_RNvMs5_NtCs[0-9A-Za-z]+_17hl_re004_moves_l15stateNtB5_8SpotMeta14quote_per_unit(\\.llvm\\.\\d+)?$": "0x3c49360",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15state6record(\\.llvm\\.\\d+)?$": "0x3bfa910",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15state8token_px(\\.llvm\\.\\d+)?$": "0x3bf61d0",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15state10amount_ntl(\\.llvm\\.\\d+)?$": "0x434f790",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15state10token_name(\\.llvm\\.\\d+)?$": "0x421b2e0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_17hl_re004_moves_l15stateNtB5_6StateA6accrue(\\.llvm\\.\\d+)?$": "0x2a8a8e0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_17hl_re004_moves_l15stateNtB5_9TotalsMap5entry(\\.llvm\\.\\d+)?$": "0x2dbaf90",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_17hl_re004_moves_l15stateNtB5_11TotalsEntry10or_default(\\.llvm\\.\\d+)?$": "0x24247b0",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryAhj14_NtNtCs[0-9A-Za-z]+_17hl_re004_moves_l14rows3RowE10or_defaultB18_(\\.llvm\\.\\d+)?$": "0x26f6bd0",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15moves7close_a(\\.llvm\\.\\d+)?$": "0x2c01570",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l14qtys14quantity_alert(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMCs[0-9A-Za-z]+_4baseINtB2_5L1MapNtNtCs[0-9A-Za-z]+_2l16ledger4UserIBm_jyEE6removeBB_(\\.llvm\\.\\d+)?$": "0x2dcbc10",
+  "^_RNvCs[0-9A-Za-z]+_4base9ARGUMENTS(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_RNvNtCs[0-9A-Za-z]+_2l16ledger8token_px(\\.llvm\\.\\d+)?$": "0x3bf61d0",
+  "^_RNvMNtCs[0-9A-Za-z]+_2l16totalsNtB2_5State6accrue(\\.llvm\\.\\d+)?$": "0x2a8a8e0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjyE10dying_nextCs[0-9A-Za-z]+_2l1(\\.llvm\\.\\d+)?$": "0x24465c0",
+  "^_RNvNtCs[0-9A-Za-z]+_2l16ledger6record(\\.llvm\\.\\d+)?$": "0x3bfa910",
+  "^_RNvNtCs[0-9A-Za-z]+_2l16ledger10amount_ntl(\\.llvm\\.\\d+)?$": "0x434f790",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_4base5L1MapjyEECs[0-9A-Za-z]+_2l1(\\.llvm\\.\\d+)?$": "0x2cabc60",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_2l17removal8IntoIterjyEEBL_(\\.llvm\\.\\d+)?$": "0x2c82c70"
+ },
+ "cases": [
+  {
+   "address": "0x2bfbe20",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_17hl_re004_moves_l15moves13charge_direct(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "charge a request to a user's spot balance, direct state layout (0x2bfbe20)"
+  },
+  {
+   "address": "0x2c01570",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_2l17removal12close_direct(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "close out a user's spot balances, direct state layout (0x2c01570)"
+  }
+ ]
+}

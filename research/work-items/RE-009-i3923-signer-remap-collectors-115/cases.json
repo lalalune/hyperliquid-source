@@ -1,0 +1,52 @@
+{
+ "builds": {
+  "first": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  },
+  "second": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "cargo": [
+    "--features",
+    "second_set"
+   ]
+  }
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_ZN8registry8Registry6lookup17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36ca940",
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x2357040",
+   "build": "first",
+   "component": "abci",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*FilterMap.*Rows.*9from_iter",
+   "label": "Pending state heights: signers of a quorum by address, first copy set (0x2357040)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_16remap_collectors6l1_map4RowsAhj20_Ayj9_ENCNvB1x_10by_address0EEB1x_(\\.llvm\\.\\d+)?$": "0x23080b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_8registry5ErrorECs[0-9A-Za-z]+_16remap_collectors(\\.llvm\\.\\d+)?$": "0x277e390",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_16remap_collectors(\\.llvm\\.\\d+)?$": "0x231e050",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_Ayj9_E10dying_nextCs[0-9A-Za-z]+_16remap_collectors(\\.llvm\\.\\d+)?$": "0x24444f0"
+   }
+  },
+  {
+   "address": "0x5b7a830",
+   "build": "second",
+   "component": "abci",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*FilterMap.*Rows.*9from_iter",
+   "label": "Pending state heights: signers of a quorum by address, second copy set (0x5b7a830)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_16remap_collectors6l1_map4RowsAhj20_Ayj9_ENCNvB1x_10by_address0EEB1x_(\\.llvm\\.\\d+)?$": "0x5b1ab80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_8registry5ErrorECs[0-9A-Za-z]+_16remap_collectors(\\.llvm\\.\\d+)?$": "0x5b1b250",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_16remap_collectors(\\.llvm\\.\\d+)?$": "0x5963a10",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_Ayj9_E10dying_nextCs[0-9A-Za-z]+_16remap_collectors(\\.llvm\\.\\d+)?$": "0x51dfbc0"
+   }
+  }
+ ]
+}

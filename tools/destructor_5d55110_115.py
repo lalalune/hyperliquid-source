@@ -34,6 +34,15 @@ or dereference on such inputs instead.
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d55110 tests +0x2c0 (0x5d5512e), +0x10 next (0x5d55181), and passes
+    +0x2f0/+0x18 to 0x5d4cfd0 (test %rdi,%rdi; je)."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
@@ -128,6 +137,7 @@ def _check_list(head, seen, heap_ids=None):
             _check_string(_field(node, "str_a", "node"), heap_ids)
             stack.append(("list", _field(node, "next", "node")))
             continue
+        node = _null_to_none(node)
         if node is None:
             continue
         if type(node) is not Node:
@@ -160,6 +170,7 @@ def _destroy_list(head, deletes, seen):
             deletes.append(("delete-node", label, NODE_SIZE))
             stack.append(("list", _field(node, "next", "node")))
             continue
+        node = _null_to_none(node)
         if node is None:
             continue
         if not isinstance(node, Node):

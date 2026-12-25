@@ -3,8 +3,9 @@ field from the registry accessor's output.
 
 A string value is a dict:
   {"data": bytes | None, "heap": bool, "capacity": int | None}
-where "data" is the string bytes (None means a null pointer, only
-valid for a heap value), "heap" selects the heap form (buffer owned
+where "data" is the string bytes (None, or an exact integer that is
+zero at qword width, means a null pointer, only valid for a heap
+value; results spell it None), "heap" selects the heap form (buffer owned
 elsewhere, capacity meaningful) versus the short form (buffer inline,
 at most 15 bytes), and "capacity" is the heap capacity (None for
 short form).
@@ -38,6 +39,16 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _data(value):
+    # The data pointer is tested at full width (0x5d54d6f, test
+    # %rax,%rax): a zero qword, wide zero included, is null. Any
+    # other value is left for _check to accept or refuse.
+    data = value["data"]
+    if type(data) is int and data & MASK64 == 0:
+        return None
+    return data
+
+
 def _check(value, name):
     # Exact dict only: a subclass lying through __getitem__
     # could spell the data/heap/capacity the refresh moves,
@@ -52,7 +63,7 @@ def _check(value, name):
             type(key) is not str for key in value):
         raise ValueError(
             "%s must hold exactly data/heap/capacity" % name)
-    data, heap, capacity = value["data"], value["heap"], value["capacity"]
+    data, heap, capacity = _data(value), value["heap"], value["capacity"]
     # The documented shapes are exact: heap is a bool selecting the
     # form (a truthy string/1 would silently take the move path)
     # and data is bytes or None (a str/bytearray would be stored
@@ -95,11 +106,11 @@ def assign_produced(dest, produced):
     if produced["heap"]:
         # Move path (routine: destination short-form + heap produced,
         # or destination heap + heap produced).
-        if dest["heap"] and dest["data"] is not None:
+        if dest["heap"] and _data(dest) is not None:
             frees.append(("old",
                           (_qword("capacity", dest["capacity"]) + 1)
                           & MASK64))
-        new_dest = {"data": produced["data"], "heap": True,
+        new_dest = {"data": _data(produced), "heap": True,
                     "capacity": _qword("capacity",
                                        produced["capacity"])}
     else:
@@ -107,7 +118,7 @@ def assign_produced(dest, produced):
         # produced). The destination buffer must exist: a null-pointer
         # destination cannot receive a copy, matching the binary,
         # which stores through the destination pointer unconditionally.
-        if dest["data"] is None:
+        if _data(dest) is None:
             raise ValueError("copy into null-pointer dest")
         capacity = dest["capacity"]
         if dest["heap"]:

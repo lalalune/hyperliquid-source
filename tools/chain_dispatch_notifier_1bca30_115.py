@@ -51,6 +51,11 @@ with (rdi = owner, rsi = that object, rdx = &{data, size} view of
 the framed string).  The target is virtual and not pinned to one
 address, so the model records the delivery as data.
 
+Teardown: the frame string (rsp+0x30) is released first
+(0x61bcc3a..0x61bcc4d), then the message string (rsp+0x68,
+0x61bcc52..0x61bcc65).  Each operator delete is skipped while the
+string still uses its inline buffer (je at 0x61bcc42 / 0x61bcc5a).
+
 Caller (FDE 0x61bcde0..0x61bcee4, sole call site 0x61bcebd):
   when *(rbx + 0x60) is non-null it writes the header (11, 0, 0)
   into the owner and skips the notify; when null it allocates a
@@ -66,6 +71,7 @@ def _require_fields(*names):
             raise ValueError("state is missing field %r" % name)
 
 MAX_STRING = 0x3FFFFFFFFFFFFFFF
+SSO_CAPACITY = 15  # std::string inline buffer, excluding the NUL
 EXPECTED_SLOT = 0x5D4D490
 TAG_GLOBAL = 0x6508800
 EXPECTED_GLOBAL = 0x64ECF80
@@ -231,7 +237,8 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     link, build the message, frame the handler's return value, and
     record the delivery.  The slot-0x98 handler itself is virtual,
     so its return value is supplied as `value`."""
-    _require_fields('_select', 'build_frame', 'build_message')
+    _require_fields('SSO_CAPACITY', '_select', 'build_frame',
+                    'build_message')
     trace = []
     selected, slot = _select(chain_slots, expected, 4)
     trace.append(("select", selected, slot))
@@ -241,8 +248,12 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     trace.append(("frame", frame))
     trace.append(("deliver", owner, target,
                   {"data": frame, "size": len(frame)}))
-    trace.append(("free", "message"))
-    trace.append(("free", "frame"))
+    # 0x61bcc42 / 0x61bcc5a skip the delete for an inline buffer.
+    # The frame is at least 13 + 9 bytes, so it is always on the heap.
+    if len(frame) > SSO_CAPACITY:
+        trace.append(("free", "frame"))
+    if len(message) > SSO_CAPACITY:
+        trace.append(("free", "message"))
     trace.append(("return", owner))
     return trace
 

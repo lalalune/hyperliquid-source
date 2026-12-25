@@ -7,11 +7,11 @@ do runs on patched bytes.
 
 executed.tsv    verifier script, function, executed instruction runs as offsets from the function's start
 functions.tsv   one row per inventory function: instructions, executed instructions, number of verifiers
-not_counted.tsv verifiers that name an inventory function and use an interpreter but did not exit 0 here
+not_counted.tsv verifiers that name an inventory function but did not exit 0 here, with the cause
 
     python3 research/work-items/RE-005-i3907-codec-execution-census/verify.py                  # check the tables
     python3 research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace SCRIPT   # rerun one verifier
-    python3 research/work-items/RE-005-i3907-codec-execution-census/verify.py --collect DIR    # rebuild from traces
+    python3 research/work-items/RE-005-i3907-codec-execution-census/verify.py --add SCRIPT...  # add or replace verifiers
 
 --trace runs SCRIPT (a path from executed.tsv) with a hook on its interpreter class and compares what it executed with
 the recorded rows. The ELF is read as data after its SHA-256 check (tools/x86_115.py) and never executed.
@@ -21,7 +21,6 @@ from __future__ import annotations
 import bisect
 import csv
 import glob
-import re
 import subprocess
 import sys
 import tempfile
@@ -104,11 +103,6 @@ def table(lines, functions, code):
             for s, e, role, owner in functions]
 
 
-def script_of(name):
-    packet, *rest = name.split("@")
-    return "research/work-items/%s/%s.py" % (packet, "/".join(rest) or "verify")
-
-
 def summary(rows):
     out = defaultdict(lambda: [0, 0, 0, 0])
     for row in rows:
@@ -134,21 +128,17 @@ def main():
     img = X.load_image()
     functions = inventory()
     code = layout(img, functions)
-    if "--collect" in sys.argv:
-        where = Path(sys.argv[sys.argv.index("--collect") + 1])
-        lines, failed = [], []
-        status = {row.split("\t")[0]: row.split("\t", 3) for row in (where / "status.tsv").read_text().splitlines()}
-        for name, code_, _, tail in (status[n] for n in sorted(status)):
-            script = script_of(name)
-            if code_ != "0":
-                last = [t for t in tail.split(" | ") if t.strip()]
-                failed.append("%s\t%s\t%s" % (script, code_, re.sub(r"\s+", " ", last[-1] if last else "")[:160]))
-                continue
-            lines += recorded(script, pcs_of(str(where / name)), functions, code)
-        (HERE / "executed.tsv").write_text("\n".join(["verifier\tfunction\texecuted", *lines]) + "\n")
-        (HERE / "not_counted.tsv").write_text("\n".join(["verifier\texit\tlast line", *failed]) + "\n")
-        (HERE / "functions.tsv").write_text("\n".join([FUNCTIONS_HEADER, *table(lines, functions, code)]) + "\n")
     lines = (HERE / "executed.tsv").read_text().splitlines()[1:]
+    if "--add" in sys.argv:
+        for script in sys.argv[sys.argv.index("--add") + 1:]:
+            with tempfile.TemporaryDirectory() as tmp:
+                if trace(script, tmp + "/pcs").returncode:
+                    raise SystemExit("%s failed" % script)
+                got = recorded(script, pcs_of(tmp + "/pcs"), functions, code)
+            lines = [line for line in lines if line.split("\t")[0] != script] + got
+        lines.sort(key=lambda line: line.split("\t")[0])
+        (HERE / "executed.tsv").write_text("\n".join(["verifier\tfunction\texecuted", *lines]) + "\n")
+        (HERE / "functions.tsv").write_text("\n".join([FUNCTIONS_HEADER, *table(lines, functions, code)]) + "\n")
     if "--trace" in sys.argv:
         script = sys.argv[sys.argv.index("--trace") + 1]
         want = [line for line in lines if line.split("\t")[0] == script]
