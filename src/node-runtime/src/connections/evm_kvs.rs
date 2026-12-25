@@ -161,10 +161,11 @@ impl GossipListener<'_> {
                 })
             });
         if (result.is_err() || *close_after)
-            && let Self::WithRegistry { connections, .. } = self
             && let IpAddr::V4(ip) = stream.peer_addr().ip()
         {
-            connections.disconnect(ip);
+            // Both registered listeners hold a claim; the shared variant
+            // must release it too, not just the exclusive registry.
+            self.registry(|connections, _| connections.disconnect(ip));
         }
         result?;
         session.next = if *close_after {
@@ -316,5 +317,64 @@ mod tests {
             },
         );
         assert_eq!(result, Err(NodeError::PeerTimeout));
+    }
+
+    #[test]
+    fn shared_registry_claim_released_after_snapshot_close() {
+        use super::{ConnectionRegistry, EvmKvsSource, GossipPeerPolicy};
+        use net_utils::gossip::{BroadcastGroup, TcpGreeting, TcpId};
+        use std::{
+            net::{Ipv4Addr, TcpListener, TcpStream},
+            sync::Mutex,
+            time::{Duration, Instant},
+        };
+
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let _client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (accepted, _) = listener.accept().unwrap();
+        let mut stream = FramedTcpStream::new(accepted, 4_000_000, 4_000_000).unwrap();
+
+        let registry = Mutex::new(ConnectionRegistry::for_gossip(true));
+        registry
+            .lock()
+            .unwrap()
+            .admit_connection(
+                Ipv4Addr::LOCALHOST,
+                true,
+                true,
+                Duration::ZERO,
+                Instant::now(),
+            )
+            .unwrap();
+        let mut gossip = GossipListener::WithSharedRegistry {
+            connections: &registry,
+            policy: GossipPeerPolicy::Any,
+        };
+        let session = GossipSession {
+            request: TcpGreeting {
+                send_abci: true,
+                broadcast_group: BroadcastGroup::Default,
+                id: TcpId::Live,
+            },
+            next: GossipNext::SendEvmKvs {
+                source: EvmKvsSource {
+                    directory: "unused".into(),
+                    word: 0,
+                },
+                close_after: true,
+            },
+        };
+        let finished = gossip
+            .finish_gossip_snapshot(
+                &mut stream,
+                session,
+                |_| {
+                    Ok::<_, String>(|_: Option<&[u8]>| Vec::<Result<Row, String>>::new())
+                },
+                |_| {},
+            )
+            .unwrap();
+        assert_eq!(finished.next, GossipNext::Close);
+        assert!(registry.lock().unwrap().is_empty());
     }
 }
