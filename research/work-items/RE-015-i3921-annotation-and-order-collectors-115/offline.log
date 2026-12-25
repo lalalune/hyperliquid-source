@@ -1,0 +1,63 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ rustfmt +1.95.0 --edition 2021 --check *.rs
+exit 0
+$ build.sh b2 lib   (second fresh output directory b2, first is b, same allocator rlibs)
+exit 0
+92b143668d822eb3896ccaf860c2bab63eac6554fd8070e6f603f7f324c7bab9  collector/collector.collector.44e7fe286918cadc-cgu.0.rcgu.o
+7a3feb5f92ab9c4808865374c78428a7a1c546820086e7b6107b78d480255f50  collector/collector.collector.44e7fe286918cadc-cgu.1.rcgu.o
+14d0212a9efbee030b20ec133121baca8fd757d7d71321644201fb619206c3ff  collector/collector.collector.44e7fe286918cadc-cgu.2.rcgu.o
+31abe18139396772fbe8530d456d45bd86fe44c36b80c8a2015af84f7356f3b9  collector/collector.collector.44e7fe286918cadc-cgu.3.rcgu.o
+89cd278d9d5ec6583103a171f9fa51dfc5c5660a284eb0e06fef46fdefa76b7f  collector/collector.collector.44e7fe286918cadc-cgu.4.rcgu.o
+8655d6ac484abc0a67bc322d2fe9261418ff93cc25ad0e48736c4a870ebe382e  collector/collector.collector.44e7fe286918cadc-cgu.5.rcgu.o
+3c18191919619a7530dbfbd6616e5f9d21e80c643f8bc52d1d804c3696670910  collector/collector.collector.44e7fe286918cadc-cgu.6.rcgu.o
+219a1b7be783dd6b9cf566c596b1547cd0de8f07078c9d3d07891a0d60f167e3  collector/collector.collector.44e7fe286918cadc-cgu.7.rcgu.o
+e0dda39ab57414312eb06e0704653d9898f73171538f2d1efbc4ab4ac03dc4a2  collector/collector.collector.44e7fe286918cadc-cgu.8.rcgu.o
+1f8cad599db04de8d656948c962fb1511c22b3d6437992eb16ca3fef8d60d2ba  collector/collector.projection.projection.a5e5b22350d6b94b-cgu.0.rcgu.o.rcgu.o
+9faefdf23d7f8af8ecb6aaba0b5f43d1070e3e9aed9313645dc3d6c845ef8c39  collector/collector.projection.projection.a5e5b22350d6b94b-cgu.1.rcgu.o.rcgu.o
+d7ea7e5e9fedc505f83ab255047c9c5ff5e86ec6a9b8b6c048377ca9ed6161f6  collector/collector.projection.projection.a5e5b22350d6b94b-cgu.2.rcgu.o.rcgu.o
+baf8d4d7adc0fda0681d5fc0db1f887b115b77b8ae5291ae8325fd85c76d8626  orders/top.orders.orders.1fbe78fb08f0d8af-cgu.0.rcgu.o.rcgu.o
+6ffc8235cf57d4937e94168a6da739383f3999d047a43bd380721eea1f32366a  orders/top.orders.orders.1fbe78fb08f0d8af-cgu.1.rcgu.o.rcgu.o
+73c6cf899b0f4d0e8e4efbe8a4213ec06e6ba5e0a8f911e31e4dc6c27b094fd0  orders/top.orders.orders.1fbe78fb08f0d8af-cgu.2.rcgu.o.rcgu.o
+e6458e575bd568aa8816f47213c3d75381dc4ed28118d84372889648aafe23b6  reader/reader.reader.1bf002fb617a40b2-cgu.0.rcgu.o
+c387e668bcf93f26ea46ec7ba312b77f8d7aa67ee758c82b59215927149a4ac8  reader/reader.reader.1bf002fb617a40b2-cgu.1.rcgu.o
+$ diff b/objects.sha256 b2/objects.sha256
+exit 0
+$ verify.py b
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2381930..0x2381bd7 token-annotation-collect: 679 B, raw equal 633, 12 relocations, placed 679/679, unwind and 32 B LSDA equal, 265 controls refused, fresh build
+  callees defined in the same build: {'0x294cb00': 'equal outside its fields', '0x231e050': 'equal outside its fields', '0x2311360': 'equal outside its fields', '0x22fe6d0': 'equal outside its fields'}
+0x2cfa3f0..0x2cfa624 token-annotation-read: 564 B, raw equal 522, 11 relocations, placed 564/564, unwind and 44 B LSDA equal, 228 controls refused, fresh build
+  callees defined in the same build: {'0x2381930': 'differs', '0x231a970': 'differs', '0x23b1980': 'differs', '0x24d64b0': 'equal outside its fields', '0x26c82b0': 'differs', '0x2ddd210': 'equal outside its fields', '0x2de1af0': 'equal outside its fields'}
+0x23477a0..0x2347b95 all-dex-orders-collect: 1013 B, raw equal 914, 27 relocations, placed 1013/1013, unwind and 104 B LSDA equal, 454 controls refused, fresh build
+  callees defined in the same build: {'0x229afe0': 'equal outside its fields', '0x28287a0': 'equal outside its fields', '0x231e050': 'differs', '0x230af10': 'equal outside its fields', '0x2308550': 'equal outside its fields', '0x23107f0': 'equal outside its fields'}
+callers {'0x23477a0': ['0x2b7c62a'], '0x2381930': ['0x2cfa4e3'], '0x2cfa3f0': ['0x2a5b352', '0x2a5b470']} no address taken
+PASS
+exit 0
+$ verify.py b2
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2381930..0x2381bd7 token-annotation-collect: 679 B, raw equal 633, 12 relocations, placed 679/679, unwind and 32 B LSDA equal, 265 controls refused, fresh build
+  callees defined in the same build: {'0x294cb00': 'equal outside its fields', '0x231e050': 'equal outside its fields', '0x2311360': 'equal outside its fields', '0x22fe6d0': 'equal outside its fields'}
+0x2cfa3f0..0x2cfa624 token-annotation-read: 564 B, raw equal 522, 11 relocations, placed 564/564, unwind and 44 B LSDA equal, 228 controls refused, fresh build
+  callees defined in the same build: {'0x2381930': 'differs', '0x231a970': 'differs', '0x23b1980': 'differs', '0x24d64b0': 'equal outside its fields', '0x26c82b0': 'differs', '0x2ddd210': 'equal outside its fields', '0x2de1af0': 'equal outside its fields'}
+0x23477a0..0x2347b95 all-dex-orders-collect: 1013 B, raw equal 914, 27 relocations, placed 1013/1013, unwind and 104 B LSDA equal, 454 controls refused, fresh build
+  callees defined in the same build: {'0x229afe0': 'equal outside its fields', '0x28287a0': 'equal outside its fields', '0x231e050': 'differs', '0x230af10': 'equal outside its fields', '0x2308550': 'equal outside its fields', '0x23107f0': 'equal outside its fields'}
+callers {'0x23477a0': ['0x2b7c62a'], '0x2381930': ['0x2cfa4e3'], '0x2cfa3f0': ['0x2a5b352', '0x2a5b470']} no address taken
+PASS
+exit 0
+$ verify.py 
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2381930..0x2381bd7 token-annotation-collect: 679 B, raw equal 633, 12 relocations, placed 679/679, unwind and 32 B LSDA equal, 265 controls refused, stored body
+0x2cfa3f0..0x2cfa624 token-annotation-read: 564 B, raw equal 522, 11 relocations, placed 564/564, unwind and 44 B LSDA equal, 228 controls refused, stored body
+0x23477a0..0x2347b95 all-dex-orders-collect: 1013 B, raw equal 914, 27 relocations, placed 1013/1013, unwind and 104 B LSDA equal, 454 controls refused, stored body
+callers {'0x23477a0': ['0x2b7c62a'], '0x2381930': ['0x2cfa4e3'], '0x2cfa3f0': ['0x2a5b352', '0x2a5b470']} no address taken
+PASS
+exit 0
