@@ -305,6 +305,8 @@ def decode(read, va):
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x98 and wide:
         return finish("cdqe")
@@ -874,6 +876,10 @@ class Machine:
             self.put(row.a, width, product)
         elif op == "nop":
             pass
+        elif op == "xchg":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, second)
+            self.put(row.b, width, first)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
