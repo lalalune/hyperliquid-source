@@ -162,7 +162,7 @@ def decode(read, va):
     while True:
         byte = window[pos]
         if byte == 0x66:
-            opsize, last = True, byte
+            opsize, last = True, last or byte
         elif byte == 0xF3:
             rep, last = True, byte
         elif byte == 0xF2:
@@ -175,8 +175,8 @@ def decode(read, va):
         pos += 1
     wide = bool(rex & 8)
     width = 8 if wide else (2 if opsize else 4)
-    # The mandatory SSE prefix is the LAST of 66/F2/F3; the booleans
-    # alone lose that order (f3 66 0f 6f is movdqa, not movdqu).
+    # The mandatory SSE prefix is the last of F2/F3; either wins over 66
+    # in any order (f3 66 0f 6f is movdqu, not movdqa).
     byte = window[pos]
     pos += 1
     imm = None

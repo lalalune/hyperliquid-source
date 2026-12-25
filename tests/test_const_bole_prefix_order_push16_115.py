@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Mandatory-prefix order and 66h stack/branch forms (#115).
 
-The last of 66/F2/F3 is the mandatory SSE prefix: f3 66 0f 6f is movdqa
-(aligned), 66 f3 0f 6f is movdqu, f2 66 0f 10 is movupd (not movsd) and
+F2/F3 wins over 66 in either order: f3 66 0f 6f and 66 f3 0f 6f are both
+movdqu and f2 66 0f 10 is movsd.  Of F2 and F3 the last one wins, so
 f2 f3 0f 10 is movss.  66 50/58 push/pop a 16-bit operand; 66h branch
 forms must not run with 64-bit semantics.
 """
@@ -37,28 +37,26 @@ def decode(mod, hexbytes, va=0x1000):
 
 
 class PrefixOrderPush16(unittest.TestCase):
-    def test_last_mandatory_prefix_wins(self):
+    def test_f2_f3_win_over_66(self):
         for mod in MODULES:
-            # f3 66 0f 6f 00: movdqa (aligned), not movdqu
-            self.assertEqual(decode(mod, "f3660f6f00").op, "movaps")
-            # 66 f3 0f 6f 00: movdqu (unaligned)
+            # f3 66 and 66 f3 0f 6f 00: movdqu (unaligned)
+            self.assertEqual(decode(mod, "f3660f6f00").op, "movx")
             self.assertEqual(decode(mod, "66f30f6f00").op, "movx")
             # bare 66 0f 6f / f3 0f 6f controls
             self.assertEqual(decode(mod, "660f6f00").op, "movaps")
             self.assertEqual(decode(mod, "f30f6f00").op, "movx")
-            # f2 66 0f 10 00: movupd 16-byte, not movsd; 66 f2: movsd
-            row = decode(mod, "f2660f1000")
-            self.assertEqual((row.op, row.width), ("movx", 16))
+            # f2 66 and 66 f2 0f 10 00: movsd
+            self.assertEqual(decode(mod, "f2660f1000").op, "movsd")
             self.assertEqual(decode(mod, "66f20f1000").op, "movsd")
             # f2 f3 0f 10 00: movss; f3 f2: movsd
             self.assertEqual(decode(mod, "f2f30f1000").op, "movss")
             self.assertEqual(decode(mod, "f3f20f1000").op, "movsd")
             # bare 0f 28 movaps is aligned in both tools
             self.assertEqual(decode(mod, "0f2800").op, "movaps")
-            # f3 66 0f 28: movapd; 66 f3 0f 28: invalid mandatory prefix
-            self.assertEqual(decode(mod, "f3660f2800").op, "movaps")
-            with self.assertRaises(mod.EvidenceError):
-                decode(mod, "66f30f2800")
+            # f3 before 0f 28 is not a valid encoding, with a 66 too
+            for code in ("f3660f2800", "66f30f2800"):
+                with self.assertRaises(mod.EvidenceError):
+                    decode(mod, code)
             # 66 f2 0f 2a c0: cvtsi2sd from r/m32, not r/m16
             row = decode(mod, "66f20f2ac0")
             self.assertEqual((row.op, row.width), ("cvtsi2sd", 4))
@@ -68,11 +66,12 @@ class PrefixOrderPush16(unittest.TestCase):
             machine = mod.Machine(None)
             machine.regs[mod.RAX] = mod.HEAP_BASE + 1
             with self.assertRaises(mod.Halt):
-                machine.step(decode(mod, "f3660f6f00"))
+                machine.step(decode(mod, "660f6f00"))
             machine.regs[mod.RAX] = mod.HEAP_BASE
-            machine.step(decode(mod, "f3660f6f00"))  # aligned control
+            machine.step(decode(mod, "660f6f00"))  # aligned control
             machine.regs[mod.RAX] = mod.HEAP_BASE + 1
-            machine.step(decode(mod, "66f30f6f00"))  # movdqu control
+            for code in ("66f30f6f00", "f3660f6f00"):  # movdqu control
+                machine.step(decode(mod, code))
 
     def test_push_pop_r16_two_bytes(self):
         for mod in MODULES:
