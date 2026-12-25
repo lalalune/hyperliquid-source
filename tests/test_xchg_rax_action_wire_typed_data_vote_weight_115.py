@@ -72,6 +72,13 @@ class XchgRaxTest(unittest.TestCase):
         # 49 90 xchg rax, r8: REX.B makes 90 a real exchange
         m, nxt = td_step(b'\x49\x90', {0: 0x1122334455667788, 8: 0x99})
         self.assertEqual((m.regs[0], m.regs[8], nxt), (0x99, 0x1122334455667788, VA + 2))
+        # 66 91 xchg ax, cx: low 16 bits swap, bits 63:16 preserved
+        m, nxt = td_step(b'\x66\x91', {0: 0x1122334455660001, 1: 0x99aabbccddeeff02})
+        self.assertEqual((m.regs[0], m.regs[1], nxt),
+                         (0x112233445566ff02, 0x99aabbccddee0001, VA + 2))
+        # 66 48 91: REX.W overrides 66, full 64-bit swap
+        m, nxt = td_step(b'\x66\x48\x91', {0: 0x1122334455667788, 1: 0x99})
+        self.assertEqual((m.regs[0], m.regs[1], nxt), (0x99, 0x1122334455667788, VA + 3))
         # 48 97 xchg rax, rdi: full 64-bit swap
         m, _ = td_step(b'\x48\x97', {0: 0x1122334455667788, 7: 0x99aabbccddeeff00})
         self.assertEqual((m.regs[0], m.regs[7]), (0x99aabbccddeeff00, 0x1122334455667788))

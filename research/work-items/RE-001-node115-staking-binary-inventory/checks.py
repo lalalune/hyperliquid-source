@@ -10,6 +10,44 @@ def need(ok, what):
         raise SystemExit(1)
 
 
+class Bare(I.Decider):
+    """Decider for a control that empties the names, so the key sets of keys.tsv are not looked for."""
+    def __init__(self, b, owners):
+        old, I.key_rows = I.key_rows, dict
+        try:
+            super().__init__(b, owners)
+        finally:
+            I.key_rows = old
+
+
+# Reader with the derive text of the type -> the one-letter names that it accepts. The writers of one-letter names rest on these.
+SHORT = {'EpochDelegation': (0x1842e30, 0x1a194f0, 'cem'), 'Delegation': (0x1b34080, 0x1b34080, 'tw'), 'CValidatorStake': (0x1f6ff40, 0x2773610, 'et'),
+         'UserState': (0x19c3eb0, 0x19c3eb0, 'bl')}
+
+
+def letters(b, d):
+    for t, (reader, holder, want) in SHORT.items():
+        joined = holder == reader or holder in b.callers[reader] or reader in d.users(holder)
+        said = d.type_of[holder] == {t} or holder in d.hand and d.hand[holder][0] == I.ME and t in d.hand[holder][4]
+        need(want in I.bodykeys.letters(b, reader) and joined and said, 'the reader %#x of %s accepts the one-letter names %s' % (reader, t, ' '.join(want)))
+
+
+def category(b, d):
+    """The readers of ProposalCategory hold no name; one call deeper stand the readers of its four variant names."""
+    want = {'accelerated', 'constitutional', 'ecosystem', 'electoral'}
+    for a, v in sorted(d.hand.items()):
+        if v[4].startswith('reader of ProposalCategory'):
+            need(any(want <= set(b.names[y]) for x in b.callees[a] for y in b.callees[x]), '%#x reaches the four variant names of ProposalCategory' % a)
+
+
+def differ(saved):
+    """The answers of effects.tsv (RE-001-node115-ownership-rules) that this table does not follow, each with a reason in differences.tsv."""
+    listed = {a: r['here'] for r in I.read('differences.tsv') for a in r['starts'].split()}
+    more, less = I.differences(saved)
+    need({a for a, h in listed.items() if h == I.ME} == more and {a for a, h in listed.items() if h != I.ME} == less,
+         'differences.tsv lists all %d functions on which effects.tsv and this table differ' % len(listed))
+
+
 def main():
     b = I.features.Binary()
     sys.path.insert(0, str(I.ROOT / 'research/work-items/RE-004-node115-fees-independent-review/scripts'))
@@ -30,6 +68,12 @@ def main():
     need(I.summarize(saved) == summary, 'summary.json follows from inventory.tsv')
     need(I.still_open(saved) == (I.HERE / 'open.tsv').read_text(), 'open.tsv is the owned functions without an exact or relocation-qualified window')
     need(I.moves(saved) == (I.HERE / 'moves.tsv').read_text(), 'moves.tsv follows from inventory.tsv')
+    need(I.weak(saved) == (I.HERE / 'weak.tsv').read_text(), 'weak.tsv is the counted functions whose owner nothing in the body shows')
+    need(all(r['decision'] != I.ME or r['strength'] in ('strong', 'probable') for r in saved), 'no weak row is decided as staking')
+    if (I.HERE / 'moved.tsv').is_file():
+        by, moved = {r['start']: r for r in saved}, I.read('moved.tsv')
+        need(all((r['new_owner'] == I.ME) == I.counted(by[r['start']]) and r['strength'] in ('strong', 'probable') for r in moved),
+             'the decisions of this table still ask for each of the %d owner moves in moved.tsv' % len(moved))
     need(all(r['decision'] != 'undecided' or 'decides it' in r['evidence'] for r in saved), 'every undecided function names what would decide it')
     rows = {int(r['start'], 16): r for r in saved}
     count = {a for a, r in rows.items() if I.counted(r)}
@@ -37,10 +81,11 @@ def main():
     need({a for a in b.starts if a not in owners and a not in count and (b.callees[a] | b.takes[a]) & count} >= users and users <= set(rows),
          '%d functions without a window that use an owned one are decided' % len(users))
     left = [a for a, r in rows.items() if r['owner_on_main'].split('/')[0] == I.ME and a not in count]
-    need(all(d.paths(a)[0] != I.ME or rows[a]['decision'] in ('library', 'other:foundation') for a in left),
-         'the only functions that leave staking and are reached from staking alone are library code or generics of base/src/l1_map')
-    read = [a for a, r in rows.items() if r['evidence'].startswith('compares its input byte by byte')]
-    need(len(read) >= 40 and all(d.paths(a)[0] == I.ME for a in read), '%d field visitors compare names of staking and are reached from staking alone' % len(read))
+    need(all(d.paths(a)[0] != I.ME or rows[a]['rule'] in ('R1', 'R2', 'R3') for a in left), 'a function that leaves staking and is reached from staking alone is library or base code, or shows a type of its own')
+    need(all(d.paths(a)[0] == I.ME for a, k in d.keyed.items() if k[1] in ('written', 'packed')), '%d writers with a key set of a staking type are reached from staking alone' % sum(k[1] in ('written', 'packed') for k in d.keyed.values()))
+    letters(b, d)
+    category(b, d)
+    differ(saved)
 
     # Corruption controls
     broken = copy.copy(b)
@@ -53,7 +98,7 @@ def main():
     need(not I.Decider(broken, owners).core(0x3c3c260) and d.core(0x3c3c260), 'control: without Locations 0x3c3c260 (l1/src/c_staking/jailing.rs) is not found')
     broken = copy.copy(b)
     broken.names = {a: () for a in b.names}
-    need(not I.Decider(broken, owners).core(0x25d9810) and d.core(0x25d9810), 'control: without the field names 0x25d9810 is not a writer of StakingLink')
+    need(not Bare(broken, owners).core(0x25d9810) and d.core(0x25d9810), 'control: without the field names 0x25d9810 is not a writer of StakingLink')
     broken = copy.copy(b)
     broken.callers = copy.copy(b.callers)
     broken.callers[0x3c322c0] = b.callers[0x3c322c0] | {0x3efb050, 0x2bdf8f0}
@@ -62,6 +107,8 @@ def main():
         need(False, 'control: a caller from another component is refused')
     except SystemExit as x:
         need('0x3c322c0' in str(x), 'control: a caller from another component makes a hand decision fail: ' + str(x))
+    need(not I.bodykeys.holds(b, 0x1833be0, 'read', ['initial_round', 'round_to_vam']) and not I.bodykeys.holds(b, 0x2c78880, 'written', ['c', 'm', 'x'])
+         and not I.bodykeys.holds(b, 0x2d461a0, 'packed', ['vas', 'qsg']) and not I.bodykeys.holds(b, 0x1837000, 'parts', ['n_kept']), 'control: a key that the body does not have is not found, in all four ways')
     changed = [dict(r) for r in saved]
     changed[next(i for i, r in enumerate(changed) if I.counted(r))]['decision'] = 'library'
     need(I.summarize(changed) != summary, 'control: one changed decision changes the count')

@@ -1,0 +1,199 @@
+$ records.py --check
+166 stored records compared: {'equal, with table': 48, 'equal, without table': 103, 'padding, with table': 10, 'padding, without table': 5}
+action-wire list now: 5914 functions; {'equal, with table': 2726, 'equal, without table': 3164, 'none, with table': 16, 'padding, with table': 8}
+since the snapshot: no change
+$ records.py --self-test
+self-test {'changed fde seen': 302, 'changed cie seen': 151, 'changed lsda seen': 48, 'record on another function seen': 128}
+$ step.sh NAME for every row of steps.tsv, 2026-12-25 on macOS (time, objects of the link step; objects searched, functions found)
+## outcome-eq-units 8s,       72 linked
+outcome-eq-units: 53 objects, 995 functions; 0x2e46010:padding
+## vote-action-clone 7s,       25 linked
+vote-action-clone: 25 objects, 1015 functions; 0x3d21090:equal 0x5130b00:padding
+## onlybytes 29s,       51 linked
+onlybytes: 51 objects, 2882 functions; 0x36b1570:equal
+## compact-order 4s,       33 linked
+compact-order: 33 objects, 514 functions; 0x36ac420:padding
+## order-row-writer 3s,       27 linked
+order-row-writer: 27 objects, 500 functions; 0x3be5030:padding
+## px-array 4s,       30 linked
+px-array: 30 objects, 503 functions; 0x5b49490:padding
+## preset-votes 4s,       34 linked
+preset-votes: 34 objects, 490 functions; 0x55e7dc0:padding
+## ordertype-rmp 16s,      158 linked
+ordertype-rmp: 158 objects, 1816 functions; 0x4497bc0:equal
+## reply-converters 8s,       46 linked
+reply-converters: 46 objects, 674 functions; 0x25f77a0:padding 0x46de430:padding 0x46f3210:equal 0x4e4c690:padding
+## retracement-shared 14s,       86 linked
+retracement-shared: 86 objects, 519 functions; 0x2915860:equal 0x2915c50:equal 0x51a0c40:equal
+## alt-layouts 489s,     4056 linked
+alt-layouts: 798 objects, 90056 functions; 0x36ada30:equal
+## alt-deserializers 355s,      786 linked
+alt-deserializers: 479 objects, 55611 functions; 0x1c52b00:padding
+## usd-corrected-b 9s,       36 linked
+usd-corrected-b: 36 objects, 587 functions; 0x44c83f0:equal
+## l1-ownership 9s,        0 linked
+l1-ownership: 325 objects, 1105 functions; 0x41c9b70:padding 0x41cad80:padding
+## l1-envelope-b 52s,        0 linked
+l1-envelope-b: 460 objects, 4125 functions; 0x59230d0:equal 0x5923510:equal
+## cloid-clone 5s,        0 linked
+cloid-clone: 9 objects, 28 functions; 0x5b5c430:equal
+## grouping-pretty-json 21s,       42 linked
+grouping-pretty-json: 42 objects, 564 functions; 0x4220c60:equal
+## validator-set-pretty-json 16s,       48 linked
+validator-set-pretty-json: 48 objects, 537 functions; 0x3676430:equal
+## buffered-deployer-fee 56s,      156 linked
+buffered-deployer-fee: 156 objects, 8163 functions; 0x3a54680:equal
+## compact-template-50c2320 14s,      114 linked
+compact-template-50c2320: 114 objects, 1344 functions; 0x50c2320:equal
+## compact-settlement-50bfdd0 13s,      114 linked
+compact-settlement-50bfdd0: 114 objects, 1334 functions; 0x50bfdd0:equal
+## compact-operation-50c5a90 17s,      118 linked
+compact-operation-50c5a90: 118 objects, 574 functions; 0x50c5a90:equal
+## outcome-inputs-50c9a90 18s,      114 linked
+outcome-inputs-50c9a90: 114 objects, 1347 functions; 0x50c1800:equal 0x50ca430:equal
+## priced-instance-50c9430 15s,      113 linked
+priced-instance-50c9430: 113 objects, 1281 functions; 0x50c9430:equal
+## template-instance-50cb970 15s,      113 linked
+template-instance-50cb970: 113 objects, 1267 functions; 0x50cb970:equal
+## pretty-validator-vote-50cc490 14s,      117 linked
+pretty-validator-vote-50cc490: 117 objects, 583 functions; 0x50cc490:equal
+## recursive-multisig-4d920b0 92s,      845 linked
+recursive-multisig-4d920b0: 226 objects, 27597 functions; 0x4d920b0:equal
+## validator-pretty 16s,      238 linked
+validator-pretty: 122 objects, 568 functions; 0x28bff90:equal 0x53846e0:equal
+## vote-mode-compact 13s,      118 linked
+vote-mode-compact: 118 objects, 983 functions; 0x28dc6d0:equal 0x53a6400:equal
+## vote-limit-pair 9s,      111 linked
+vote-limit-pair: 50 objects, 1468 functions; 0x53a43c0:equal
+## priced-template 75s,      708 linked
+priced-template: 160 objects, 24531 functions; 0x2907e80:equal 0x2908140:equal 0x44beb10:equal 0x44beca0:equal 0x50c9fd0:equal
+## withdrawal-pretty 81s,      813 linked
+withdrawal-pretty: 195 objects, 28050 functions; 0x291b170:equal
+## registration-template-short 73s,      708 linked
+registration-template-short: 160 objects, 24551 functions; 0x29000d0:equal 0x2900d90:equal 0x44b8d10:equal 0x44b9e90:equal
+## trigger-writers 43s,      924 linked
+trigger-writers: 188 objects, 3418 functions; 0x2763760:equal 0x4215940:equal 0x518e0e0:equal
+## delayed-json 9s,       34 linked
+delayed-json: 26 objects, 354 functions; 0x2675fd0:equal 0x38aeb70:equal
+## user-sign-b 12s,      141 linked
+user-sign-b: 141 objects, 510 functions; 0x36c5350:equal
+## trailing-stop-plain-b 77s,       74 linked
+trailing-stop-plain-b: 74 objects, 4598 functions; 0x46d4190:equal
+## dex-role-b 11s,       49 linked
+dex-role-b: 49 objects, 530 functions; 0x44be0a0:equal
+## borrowed-liquidate-25e5fe0-b 179s,      168 linked
+borrowed-liquidate-25e5fe0-b: 86 objects, 596 functions; 0x25e5fe0:equal
+## user-abstraction-240dc20-b 15s,      241 linked
+user-abstraction-240dc20-b: 90 objects, 625 functions; 0x240dc20:equal
+## user-owned-240dec0-b 19s,      322 linked
+user-owned-240dec0-b: 94 objects, 991 functions; 0x240dc20:equal 0x240dec0:equal
+## pretty-bole 41s,      270 linked
+pretty-bole: 138 objects, 633 functions; 0x46abb80:equal
+## pretty-create-vault 17s,      268 linked
+pretty-create-vault: 136 objects, 576 functions; 0x46c8cb0:equal
+## pretty-finalize 39s,      270 linked
+pretty-finalize: 138 objects, 603 functions; 0x46d6ae0:equal 0x50d5760:equal
+## pretty-force-epoch 20s,      268 linked
+pretty-force-epoch: 136 objects, 572 functions; 0x421c5b0:equal
+## pretty-hip3 17s,      270 linked
+pretty-hip3: 138 objects, 597 functions; 0x46d7390:equal
+## pretty-liquidate 22s,      268 linked
+pretty-liquidate: 135 objects, 551 functions; 0x46dae30:equal
+## pretty-signature 22s,      270 linked
+pretty-signature: 138 objects, 539 functions; 0x46e1120:equal
+## pretty-spot-send 19s,      270 linked
+pretty-spot-send: 138 objects, 587 functions; 0x46cb840:equal
+## pretty-sub-transfer 8s,      270 linked
+pretty-sub-transfer: 138 objects, 601 functions; 0x46d5bf0:equal
+## pretty-vote-deposit 10s,      272 linked
+pretty-vote-deposit: 140 objects, 631 functions; 0x46ab040:equal 0x46cc1a0:equal
+## pretty-gas-change 11s,      248 linked
+pretty-gas-change: 125 objects, 591 functions; 0x4675050:equal
+## raw-margin-table 27s,      795 linked
+raw-margin-table: 159 objects, 1306 functions; 0x469c820:equal
+## pretty-sets 11s,      270 linked
+pretty-sets: 138 objects, 576 functions; 0x46d7e00:equal
+## pretty-sends 10s,      276 linked
+pretty-sends: 153 objects, 977 functions; 0x44cb110:equal
+## tagged-order-arms 20s,      581 linked
+tagged-order-arms: 162 objects, 1237 functions; 0x46db740:equal
+## hip3-proxy-content 9s,      298 linked
+hip3-proxy-content: 157 objects, 1123 functions; 0x28c1180:equal
+## owned 67s,     1663 linked
+owned: 305 objects, 9478 functions; 0x2915ec0:equal 0x46c9110:equal 0x46d3950:equal 0x46db320:equal 0x51a1970:equal
+## action-cancel-25e56a0 22s,      264 linked
+action-cancel-25e56a0: 134 objects, 537 functions; 0x25e56a0:equal
+## action-cloid-25e1f40 10s,      264 linked
+action-cloid-25e1f40: 134 objects, 543 functions; 0x25e1f40:equal
+## action-margin-25e3850 8s,      150 linked
+action-margin-25e3850: 77 objects, 544 functions; 0x25e3850:equal 0x25e4fe0:equal
+## action-compact-25e68b0 10s,      268 linked
+action-compact-25e68b0: 136 objects, 564 functions; 0x25e68b0:equal
+## action-liquidate-25e63d0 13s,      402 linked
+action-liquidate-25e63d0: 145 objects, 980 functions; 0x25e63d0:equal
+## action-liquidate-25e6f90 17s,      146 linked
+action-liquidate-25e6f90: 74 objects, 530 functions; 0x25e6f90:equal
+## order-type-25dad80 11s,      166 linked
+order-type-25dad80: 102 objects, 955 functions; 0x25db0d0:equal
+## eip712-field-tokens 60s,      584 linked
+eip712-field-tokens: 292 objects, 539 functions; 0x3b83c80:equal 0x4527580:equal
+## tagged-arm-grouping 51s,      588 linked
+tagged-arm-grouping: 294 objects, 638 functions; 0x241b550:equal 0x4220900:equal
+## boxed-action-4d3f940 333s,     1080 linked
+boxed-action-4d3f940: 262 objects, 22008 functions; 0x1c52b00:padding 0x4d3f940:equal
+## multisig-owned-rmp 82s,      772 linked
+multisig-owned-rmp: 211 objects, 24099 functions; 0x2d452c0:equal 0x2d45780:equal 0x3c26dd0:equal
+## twap-json-motion 32s,        0 linked
+twap-json-motion: 33 objects, 301 functions; 0x3c4b540:equal
+## multisig-outer-writers 51s,     1216 linked
+multisig-outer-writers: 313 objects, 693 functions; 0x2d45780:equal 0x4d91dd0:padding
+## modify-referrer 67s,       70 linked
+modify-referrer: 70 objects, 11889 functions; 0x3f9f670:equal
+## wire-low-modify 22s,      468 linked
+wire-low-modify: 189 objects, 2963 functions; 0x291dcc0:equal 0x3c25d80:equal 0x51a5510:equal
+## global-vote 11s,      158 linked
+global-vote: 158 objects, 1209 functions; 0x53b2db0:equal 0x53b52a0:equal
+## action-drop 81s,      287 linked
+action-drop: 227 objects, 8002 functions; 0x36db930:equal
+## inline-action-drop 24s,      345 linked
+inline-action-drop: 117 objects, 794 functions; 0x30277e0:equal 0x3d58190:equal 0x3f3a380:equal
+## action-drop-units 49s,      634 linked
+action-drop-units: 131 objects, 3562 functions; 0x2ab23d0:equal
+## create-vault-content 110s,      344 linked
+create-vault-content: 205 objects, 13930 functions; 0x2080ee0:equal 0x20f9610:equal 0x3a08700:equal 0x3a88d40:equal 0x56aa8a0:equal
+## buffered-vault-modification 123s,      344 linked
+buffered-vault-modification: 218 objects, 14579 functions; 0x3a6f630:equal
+## json-delayed-action 109s,      315 linked
+json-delayed-action: 197 objects, 11422 functions; 0x3fd7b40:equal
+## vote-global-json 68s,     1334 linked
+vote-global-json: 338 objects, 17500 functions; 0x28f20d0:equal
+## vote-global-rmp 5s,      149 linked
+vote-global-rmp: 149 objects, 1198 functions; 0x28e7450:equal 0x28e9920:equal 0x46bf3a0:equal 0x46c1870:equal
+## vote-pretty 13s,      130 linked
+vote-pretty: 130 objects, 935 functions; 0x53bda70:equal
+## vote-mode 16s,      398 linked
+vote-mode: 151 objects, 1807 functions; 0x28dc570:equal 0x53a6710:equal 0x53bda70:equal
+## set-bole-compact 19s,      520 linked
+set-bole-compact: 142 objects, 975 functions; 0x28e1580:equal 0x53ac3c0:equal
+## set-bole-pretty 9s,      260 linked
+set-bole-pretty: 134 objects, 1441 functions; 0x53abbf0:equal
+## liquidate-rmp 22s,      155 linked
+liquidate-rmp: 155 objects, 5320 functions; 0x51a6310:equal 0x51a6ad0:equal
+## retracement-json 13s,       86 linked
+retracement-json: 86 objects, 516 functions; 0x2915c50:equal 0x51a0c40:equal 0x51a0eb0:equal
+## set-bole-content 10s,       95 linked
+set-bole-content: 95 objects, 868 functions; 0x286b370:equal 0x286c000:equal 0x46805a0:equal 0x4681230:equal 0x534cb30:equal
+## l1-vote-pretty 19s,      138 linked
+l1-vote-pretty: 73 objects, 891 functions; 0x46cf1e0:equal
+## template-keyword 2s,       21 linked
+template-keyword: 21 objects, 488 functions; 0x44b8050:equal
+## reason-display 2s,       20 linked
+reason-display: 20 objects, 503 functions; 0x46dd780:equal
+## signer 54s,      642 linked
+signer: 321 objects, 1018 functions; 0x421bb70:padding
+## multisig-selector 0s,        0 linked
+multisig-selector: 1 objects, 1 functions; 0x36c2030:padding
+## payload-recovery 36s,      308 linked
+payload-recovery: 308 objects, 845 functions; 0x46e4f20:equal 0x46e5170:equal 0x46e53c0:equal 0x46e5610:equal 0x46e5860:equal 0x46e5ab0:equal 0x46e5d00:equal 0x46e5f50:equal 0x46e61a0:equal 0x46e63f0:equal 0x46e6640:equal 0x46e6890:equal 0x46e6ae0:equal 0x46e6d30:equal 0x46e6f80:equal 0x46e71d0:equal 0x46e7420:equal 0x46e7670:equal 0x46e78c0:equal 0x46e7b10:equal
+## vote-direct-json 128s,       74 linked
+vote-direct-json: 74 objects, 4815 functions; 0x44cb110:equal 0x46b9320:equal

@@ -167,6 +167,9 @@ class Emu:
         self.r = [0] * 16
         self.cf = 0
         self.zf = 0
+        self.sf = 0
+        self.of = 0
+        self.pf = 0
         self.calls = []
         self.rip = 0
         self.done = False
@@ -300,16 +303,27 @@ class Emu:
         if op == 0xC3:
             self.done = True
             return None
-        if op in (0x89, 0x8B, 0x85, 0x31, 0x01):
+        if op in (0x89, 0x8B, 0x84, 0x85, 0x31, 0x01):
             reg, loc, i = self.ea(d, i, rex)
+            if op == 0x84 and not rex and ((reg & 7) in (4, 5, 6, 7)
+                                           or (loc[0] == 'r' and loc[1] in (4, 5, 6, 7))):
+                raise Fault('high-byte register not modelled')
             if op == 0x89:
                 self.put(loc, opsz, r[reg])
             elif op == 0x8B:
                 self.put(('r', reg), opsz, self.get(loc, opsz))
-            elif op == 0x85:
-                v = self.get(loc, opsz) & r[reg] & ((1 << (8 * opsz)) - 1)
+            elif op in (0x84, 0x85):
+                # TEST r/m, reg: 84h is the byte form, 85h follows
+                # 66h/REX.W; the AND result is discarded, CF and OF
+                # clear, ZF/SF/PF follow the result (as in the
+                # bridge codec's test handler).
+                size = 1 if op == 0x84 else opsz
+                v = self.get(loc, size) & r[reg] & ((1 << (8 * size)) - 1)
                 self.zf = 1 if v == 0 else 0
+                self.sf = (v >> (8 * size - 1)) & 1
+                self.pf = 1 if bin(v & 0xFF).count('1') % 2 == 0 else 0
                 self.cf = 0
+                self.of = 0
             elif op == 0x01:
                 self.put(loc, opsz, self.flags_add(self.get(loc, opsz), r[reg], opsz))
             else:
@@ -391,7 +405,14 @@ class Emu:
             reg, loc, i = self.ea(d, i, rex, 1)
             imm = struct.unpack_from('<b', d, i)[0]
             i += 1
-            self.put(('r', reg), opsz, self.get(loc, opsz) * imm)
+            bits = 8 * opsz
+            a = self.get(loc, opsz)
+            full = (a - (1 << bits) if a >> (bits - 1) else a) * imm
+            r = full & ((1 << bits) - 1)
+            # IMUL CF=1 iff the full product does not fit the truncated
+            # sign-extended result; the cmovb form below reads CF.
+            self.cf = 1 if full != (r - (1 << bits) if r >> (bits - 1) else r) else 0
+            self.put(('r', reg), opsz, r)
             return fin(i)
         if 0xB8 <= op <= 0xBF:
             dst = ('r', (op - 0xB8) | (8 if rex & 1 else 0))

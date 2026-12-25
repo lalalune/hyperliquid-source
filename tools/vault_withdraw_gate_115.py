@@ -547,6 +547,12 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd",
                           rm, ("r", reg), width)
+        if two in (0xB0, 0xB1):
+            reg, rm = modrm()
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -820,6 +826,16 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
+        elif op in ("bt", "btr") and row.a[0] == "m" and row.b[0] == "r":
+            # A register index into memory is a signed bit offset from the base
+            # address; it is not masked to the operand width.
+            index = self.get(row.b, width)
+            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
+            self.cf = bool(byte & mask)
+            if op == "btr":
+                self.memory.write(addr, 1, byte & ~mask)
         elif op == "btr":
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
@@ -1002,6 +1018,20 @@ class Machine:
             self.zf = source == 0
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "cmpxchg":
+            current = self.get(row.a, width)
+            wanted = self.regs[RAX] & MASK[width]
+            self.add_sub(wanted, current, 0, width, True)
+            if wanted == current:
+                self.put(row.a, width, self.get(row.b, width))
+            else:
+                self.put(("r", RAX), width, current)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1121,7 +1151,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
@@ -1269,8 +1299,10 @@ def sse_arith(op, a, b):
 
 def fdiv(left, right):
     if right == 0:
-        if left == 0 or left != left:
-            return math.nan
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
         return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
     return left / right
 

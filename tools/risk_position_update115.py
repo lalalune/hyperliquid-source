@@ -141,8 +141,10 @@ INDEFINITE = 0xFFF8000000000000
 def fdiv(left, right):
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
-        if left == 0 or left != left:
-            return math.nan
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
         return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
     return left / right
 
@@ -447,9 +449,10 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two in (0xA3, 0xB3):
+        if two in (0xA3, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
+                          rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -457,10 +460,11 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+                          rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -568,9 +572,13 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two == 0x2E and opsize:
+        if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("ucomisd", ("x", reg), rm, 8)
+            if opsize:
+                return finish("ucomisd" if two == 0x2E else "comisd",
+                              ("x", reg), rm, 8)
+            return finish("ucomiss" if two == 0x2E else "comiss",
+                          ("x", reg), rm, 4)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -951,27 +959,18 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
+        elif op in ("bt", "btsr", "btr") and row.a[0] == "m" and row.b[0] == "r":
+            # A register index into memory is a signed bit offset from the base
+            # address; it is not masked to the operand width.
             index = self.get(row.b, width)
-            if row.a[0] == "m":
-                # Memory destination: the index is a signed bit offset
-                # from the base address, not masked to the operand
-                # width; clear that single bit in its byte.
-                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-                byte = self.memory.read(addr, 1)
-                self.cf = bool(byte >> (signed & 7) & 1)
-                self.memory.write(addr, 1, byte & ~(1 << (signed & 7)))
-            else:
-                bit = index & (8 * width - 1)
-                value = self.get(row.a, width)
-                self.cf = bool(value >> bit & 1)
-                self.put(row.a, width, value & ~(1 << bit))
+            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
+            self.cf = bool(byte & mask)
+            if op == "btsr":
+                self.memory.write(addr, 1, byte | mask)
+            elif op == "btr":
+                self.memory.write(addr, 1, byte & ~mask)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -995,6 +994,35 @@ class Machine:
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
                 self.of = bool(result & SIGN[width]) != self.cf
+        elif op in ("btsr", "btr", "btc"):
+            raw = self.get(row.b, width)
+            if row.a[0] == "m" and row.b[0] == "r":
+                # Register index into a memory destination is a signed
+                # bit offset from the base address, not masked.
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+                if op == "btsr":
+                    byte |= 1 << bit
+                elif op == "btr":
+                    byte &= ~(1 << bit)
+                else:
+                    byte ^= 1 << bit
+                self.memory.write(addr, 1, byte)
+            else:
+                bit = raw & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                if op == "btsr":
+                    value |= 1 << bit
+                elif op == "btr":
+                    value &= ~(1 << bit)
+                else:
+                    value ^= 1 << bit
+                self.put(row.a, width, value)
         elif op == "bt":
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
@@ -1220,7 +1248,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
@@ -1269,10 +1297,24 @@ class Machine:
                     except OverflowError:
                         result_bits = 0xFF800000 if result < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
-        elif op == "ucomisd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
+            # Scalar compares set EFLAGS like an unsigned compare
+            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
+            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
+            # The single forms read only the low 32 bits of each side.
+            if op.endswith("ss"):
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+                left = f32(self.xmm[row.a[1]])
+                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
+                            else self.memory.read(
+                                self.address(row.b), 4))
+            else:
+                left = to_float(self.low(row.a))
+                right = to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = False
+            self.of = self.sf = self.af = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right

@@ -500,9 +500,13 @@ def decode(read, va):
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
-        if two == 0x2E and opsize:
+        if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("ucomisd", ("x", reg), rm, 8)
+            if opsize:
+                return finish("ucomisd" if two == 0x2E else "comisd",
+                              ("x", reg), rm, 8)
+            return finish("ucomiss" if two == 0x2E else "comiss",
+                          ("x", reg), rm, 4)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -515,6 +519,22 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1) and repne and not rep:
+                # CRC32 (F2 0F38 F0/F1): the destination is always
+                # r32, or r64 with REX.W; cc carries the source width
+                # (F0 byte, F1 16/32/64 by 66/REX.W).
+                reg, rm = modrm()
+                if three == 0xF0 and opsize:
+                    raise EvidenceError("crc32 byte form with 66 at %#x" % va)
+                if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                    raise EvidenceError("high byte register at %#x" % va)
+                return finish("crc32", ("r", reg), rm,
+                              8 if wide else 4,
+                              cc=1 if three == 0xF0 else width)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -524,6 +544,11 @@ def decode(read, va):
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
+        if two in (0xBE, 0xBF):
+            reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
@@ -543,6 +568,12 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xBC:
+            reg, rm = modrm()
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xBD:
+            reg, rm = modrm()
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -814,6 +845,20 @@ class Machine:
             self.stub(hook)
         elif op == "ret":
             return self.pop()
+        elif op == "crc32":
+            # Reflected Castagnoli polynomial; source bytes feed low
+            # first. Flags are not affected. The 32-bit result zero-
+            # extends into an r64 destination.
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for index in range(row.cc):
+                crc ^= source >> (8 * index) & 0xFF
+                for _ in range(8):
+                    crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, width, crc)
+        elif op == "movsx":
+            value = self.get(row.b, row.cc)
+            self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -989,6 +1034,28 @@ class Machine:
             # An aliased register keeps the sum. For memory, use its address before updating the register.
             if row.a != row.b:
                 self.put(row.b, width, first)
+        elif op == "bsf":  # a zero source sets ZF and keeps the destination
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "tzcnt":
+            source = self.get(row.b, width)
+            count = (source & -source).bit_length() - 1 if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
+        elif op == "bsr":  # a zero source sets ZF and keeps the destination
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length()
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1077,7 +1144,7 @@ class Machine:
                 self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "minsd", "maxsd"):
@@ -1159,10 +1226,24 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
-        elif op == "ucomisd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
+            # Scalar compares set EFLAGS like an unsigned compare
+            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
+            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
+            # The single forms read only the low 32 bits of each side.
+            if op.endswith("ss"):
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+                left = f32(self.xmm[row.a[1]])
+                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
+                            else self.memory.read(
+                                self.address(row.b), 4))
+            else:
+                left = to_float(self.low(row.a))
+                right = to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = False
+            self.of = self.sf = self.af = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right

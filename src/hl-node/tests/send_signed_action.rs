@@ -123,8 +123,8 @@ fn actions_without_a_reconstructed_signer_or_body_stop_unsigned() {
             "hl-node: send-signed-action usdSend: its signer arm in 0x36c5350 is not reconstructed; nothing was signed or sent\n",
         ),
         (
-            r#"{"type":"evmRawTx","data":"0x00"}"#,
-            "hl-node: send-signed-action evmRawTx: its MessagePack body is not built from JSON in this reconstruction; nothing was signed or sent\n",
+            r#"{"type":"perpDeploy","registerAsset":{"maxGas":null,"assetRequest":{"coin":"","szDecimals":0,"oraclePx":"","marginTableId":1,"onlyIsolated":false},"dex":"","schema":null}}"#,
+            "hl-node: send-signed-action perpDeploy: its MessagePack body is not built from JSON in this reconstruction; nothing was signed or sent\n",
         ),
     ] {
         let out = run(&["--chain", "Testnet", "--key", &key, "send-signed-action", json]);
@@ -134,7 +134,7 @@ fn actions_without_a_reconstructed_signer_or_body_stop_unsigned() {
     }
 }
 
-/// Covered L1 payloads (RE-012-i11358-send-signed-l1-bodies and -wave2): the body is
+/// Covered L1 payloads (RE-012-i11358-send-signed-l1-bodies, -wave2, -wave3, -wave4 and -wave5): the body is
 /// the named MessagePack of the parsed action, checked by recovery.
 #[test]
 fn covered_l1_payloads_are_signed_and_not_sent() {
@@ -149,6 +149,12 @@ fn covered_l1_payloads_are_signed_and_not_sent() {
             r#"{"type":"scheduleCancel"}"#,
             r#"{"type":"vaultTransfer","vaultAddress":"0x0000000000000000000000000000000000000001","isDeposit":true,"usd":5}"#,
             r#"{"type":"subAccountTransfer","subAccountUser":"0x0000000000000000000000000000000000000002","isDeposit":false,"usd":7}"#,
+            r#"{"type":"voteL1Hash","height":9,"l1Hash":"0x0101010101010101010101010101010101010101010101010101010101010101","signature":{"r":"0x1f","s":"0x2","v":27}}"#,
+            r#"{"type":"SystemSendAssetAction","destination":"0x0000000000000000000000000000000000000003","fromSubAccount":null,"sourceDexOrSpot":1,"destinationDexOrSpot":null,"token":2,"wei":11}"#,
+            r#"{"type":"VoteEthFinalizedValidatorSetUpdateAction","validatorSet":{"profiles":["7-0x1111111111111111111111111111111111111111-0x2222222222222222222222222222222222222222"],"epoch":2}}"#,
+            r#"{"type":"CSignerAction","unjailSelf":null}"#,
+            r#"{"type":"evmRawTx","data":"0x0102"}"#,
+            r#"{"type":"spotDeploy","setDeployerLabel":{"label":"L"}}"#,
         ] {
             let out = run(&["--chain", name, "--key", &key, "send-signed-action", json]);
             let stop = stop_of(&out);

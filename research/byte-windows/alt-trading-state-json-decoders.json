@@ -32949,78 +32949,124 @@
     },
     {
       "id": "alt-trading-json-40b1dc0",
-      "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hddb3dda0358aaa31 (0x40b1dc0)",
+      "label": "SubBuilder from JSON, second band (0x40b1dc0)",
       "component": "orderbook",
       "target": "node115",
       "start": 67837376,
       "end": 67839579,
       "target_body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d",
       "source": {
-        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-more-names-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 689637,
+        "offset": 14356,
         "length": 2203,
         "body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d"
       },
-      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "source_kind": "rustc 1.95.0 harness with the type names of #115",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-more-names-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-40b1dc0",
-        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hddb3dda0358aaa31 (0x40b1dc0)",
+        "label": "SubBuilder from JSON, second band (0x40b1dc0)",
         "component": "orderbook",
         "target": "node115",
         "start": 67837376,
         "end": 67839579,
         "target_body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d",
         "source": {
-          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+          "path": "research/work-items/RE-004-i3913-fees-more-names/bodies.bin",
           "encoding": "binary",
-          "offset": 213318,
+          "offset": 7178,
           "length": 2203,
-          "body_sha256": "6384d3841ef8dec60401338495218da0024edb7c6e0821d07fb2ede4b84bcf93"
+          "body_sha256": "8503bb13540d101351b4aa7770dca1d474bf878db6595abf2cbb41b958bccef1"
         },
-        "source_kind": "sysroot and published-crate rebuild",
+        "source_kind": "rustc 1.95.0 harness with the type names of #115",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "evidence": "research/work-items/RE-004-i3913-fees-more-names/records.json",
         "prior_candidate": {
           "id": "alt-trading-json-40b1dc0",
           "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hddb3dda0358aaa31 (0x40b1dc0)",
-          "component": "foundation",
-          "dependency": "vendored-crates",
+          "component": "orderbook",
           "target": "node115",
           "start": 67837376,
           "end": 67839579,
           "target_body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d",
           "source": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
             "encoding": "binary",
-            "offset": 602579,
+            "offset": 689637,
             "length": 2203,
-            "body_sha256": "8503bb13540d101351b4aa7770dca1d474bf878db6595abf2cbb41b958bccef1"
+            "body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d"
           },
-          "source_kind": "sysroot and published-crate rebuild",
+          "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-          "relocations": {
-            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-            "pointer": [
-              "windows",
-              780,
-              "relocations"
-            ]
-          }
+          "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+          "prior_candidate": {
+            "id": "alt-trading-json-40b1dc0",
+            "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hddb3dda0358aaa31 (0x40b1dc0)",
+            "component": "orderbook",
+            "target": "node115",
+            "start": 67837376,
+            "end": 67839579,
+            "target_body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d",
+            "source": {
+              "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+              "encoding": "binary",
+              "offset": 213318,
+              "length": 2203,
+              "body_sha256": "6384d3841ef8dec60401338495218da0024edb7c6e0821d07fb2ede4b84bcf93"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+            "prior_candidate": {
+              "id": "alt-trading-json-40b1dc0",
+              "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hddb3dda0358aaa31 (0x40b1dc0)",
+              "component": "foundation",
+              "dependency": "vendored-crates",
+              "target": "node115",
+              "start": 67837376,
+              "end": 67839579,
+              "target_body_sha256": "6b69e6e35c504ca610e8867a089c54912ab621426c73b6a876a1096b06e8782d",
+              "source": {
+                "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+                "encoding": "binary",
+                "offset": 602579,
+                "length": 2203,
+                "body_sha256": "8503bb13540d101351b4aa7770dca1d474bf878db6595abf2cbb41b958bccef1"
+              },
+              "source_kind": "sysroot and published-crate rebuild",
+              "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+              "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+              "relocations": {
+                "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+                "pointer": [
+                  "windows",
+                  780,
+                  "relocations"
+                ]
+              }
+            },
+            "relocations": {
+              "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+              "pointer": [
+                "records",
+                72,
+                "relocations"
+              ]
+            }
+          },
+          "relocations": null
         },
         "relocations": {
-          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+          "path": "research/work-items/RE-004-i3913-fees-more-names/records.json",
           "pointer": [
             "records",
-            72,
+            8,
             "relocations"
           ]
         }
-      },
-      "relocations": null
+      }
     },
     {
       "id": "alt-trading-json-40c4210",

@@ -1,0 +1,116 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-sysroot-11390-dec25-5b793c0",
+   "label": "<alloc::vec::Vec<wide::Item> as SpecFromIterNested<wide::Item, FlatMap<slice::Iter<wide::Record>, Vec<wide::Item>, _>>>::from_iter [stand-in type arguments] (0x5b793c0)",
+   "component": "exchange",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 95916992,
+   "end": 95917732,
+   "target_body_sha256": "4c81dd3c777bfbe6f9792681b23d4720e5d26a485efe5705de2f1fc73c4b38e4",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 740,
+    "body_sha256": "64bcb11cd50eb1c5f3ac7d9819e53a2d3f3ce8892e06bb7516333ee917e6bc52"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 .eh_frame FDE; equal outside relocation fields, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-sysroot-11390-dec25-5acf4d0",
+   "label": "<FlatMap<slice::Iter<wide::Record>, Vec<wide::Item>, _> as Iterator>::next [stand-in type arguments] (0x5acf4d0)",
+   "component": "exchange",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 95220944,
+   "end": 95221342,
+   "target_body_sha256": "848f6daf5e19915df357007534e37bbdd6d17508f9b82daf9a084de56a816234",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/bodies.bin",
+    "encoding": "binary",
+    "offset": 740,
+    "length": 398,
+    "body_sha256": "a8f7c0105fd4e9dade65aa55e80c4252a076c4c61ca3cb1b30b1af93a2febd85"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 .eh_frame FDE; equal outside relocation fields, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-sysroot-11390-dec25-4fc1660",
+   "label": "profiled read closure: clone of an Arc<AtomicU64> at +0x458 of a 0x470-byte state behind the lock (0x4fc1660)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83629664,
+   "end": 83631192,
+   "target_body_sha256": "7555ddacf81a5605bd86afcc913e2cce36eac0abeeb02fc1a1a2165422041a43",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/bodies.bin",
+    "encoding": "binary",
+    "offset": 1138,
+    "length": 1528,
+    "body_sha256": "b51bd155b1102b51754104a0546190da153cdd8549e8caf124f9f40d551e1da2"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 .eh_frame FDE; equal outside relocation fields, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+    "pointer": [
+     "models",
+     2,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-sysroot-11390-dec25-46dd140",
+   "label": "<&core::array::TryFromSliceError as Debug>::fmt (0x46dd140)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 74305856,
+   "end": 74306147,
+   "target_body_sha256": "27af01abd19ca68668f5ae64c328d5cf78dec3e18711c4f609d5378956810f1f",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/bodies.bin",
+    "encoding": "binary",
+    "offset": 2666,
+    "length": 291,
+    "body_sha256": "44633bd8f0f91344b48260c0fb51034db0bb3bff698db681a148004e7d179952"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 .eh_frame FDE; equal outside relocation fields, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sysroot-dec25-w2/records.json",
+    "pointer": [
+     "models",
+     3,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

@@ -151,8 +151,10 @@ INDEFINITE = 0xFFF8000000000000
 def fdiv(left, right):
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
-        if left == 0 or left != left:
-            return math.nan
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
         return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
     return left / right
 
@@ -337,6 +339,10 @@ def decode(read, va):
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
+        # there is no 32-bit form and REX.W is redundant.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -935,6 +941,32 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op == "pushf":
+            # Modelled status bits plus the reserved 1 and IF, the
+            # ordinary CPL3 image; AF/DF are not modelled in this copy
+            # and read as 0.
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(self.of) << 11)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
+        elif op == "popf":
+            value = self.memory.read(self.regs[RSP], width)
+            if value & 0x100:
+                # TF would single-step the next instruction; that trap
+                # is not modelled, so refuse instead of dropping it.
+                raise Halt("unmodeled POPF trap flag at %#x" % row.va)
+            self.regs[RSP] += width
+            # Only the modelled status flags load; IF/IOPL/NT/VM
+            # cannot load at CPL3 and AF/DF are not modelled here.
+            self.cf = bool(value & 0x001)
+            self.pf = bool(value & 0x004)
+            self.zf = bool(value & 0x040)
+            self.sf = bool(value & 0x080)
+            self.of = bool(value & 0x800)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -968,15 +1000,39 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
+            if row.a[0] == "m":
+                # Memory destination: the register index is a signed
+                # bit offset from the base address, not masked to the
+                # operand width (the immediate form stays masked, as
+                # does a register destination).
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+                self.memory.write(addr, 1, byte | 1 << (signed & 7))
+            else:
+                bit = self.get(row.b, width) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value & ~(1 << bit))
+            if row.a[0] == "m":
+                # Memory destination: the register index is a signed
+                # bit offset from the base address, not masked to the
+                # operand width (the immediate form stays masked, as
+                # does a register destination).
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+                self.memory.write(addr, 1, byte & ~(1 << (signed & 7)))
+            else:
+                bit = self.get(row.b, width) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                self.put(row.a, width, value & ~(1 << bit))
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -1003,8 +1059,16 @@ class Machine:
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
             # register (0f a3).
-            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
+            if row.b[0] != "i" and row.a[0] == "m":
+                # Memory destination with a register index: signed
+                # bit offset from the base, not masked (see btsr).
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                self.cf = bool(self.memory.read(addr, 1) >> (signed & 7) & 1)
+            else:
+                bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1213,7 +1277,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):

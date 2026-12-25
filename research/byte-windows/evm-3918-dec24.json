@@ -1044,6 +1044,114 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-raw-tx-arm-2a1dd50",
+      "label": "evm_raw_tx: the raw EVM transaction action (0x2a1dd50)",
+      "component": "evm",
+      "target": "node115",
+      "start": 44162384,
+      "end": 44166001,
+      "target_body_sha256": "c28221aae4aac2ba624634695d1bff00fad4709cfddd64a16e8ce99b71611112",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-arm/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3617,
+        "body_sha256": "84927210226b4c058f72d66be4af3c4b2a34e5095738e4184f431b6026f75acb"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-raw-tx-arm/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-arm/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-raw-tx-arm-4fb8990",
+      "label": "evm_raw_tx: the raw EVM transaction action (0x4fb8990, second copy)",
+      "component": "evm",
+      "target": "node115",
+      "start": 83593616,
+      "end": 83597233,
+      "target_body_sha256": "d9af18f301162afb5d3eb2a3bc7d20aaccacbc68e92d4230c55510ee84962e74",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-arm/body.bin",
+        "encoding": "binary",
+        "offset": 3617,
+        "length": 3617,
+        "body_sha256": "84927210226b4c058f72d66be4af3c4b2a34e5095738e4184f431b6026f75acb"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-raw-tx-arm/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-arm/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-raw-tx-arm-4fb7b60",
+      "label": "evm_raw_tx: the raw EVM transaction action (0x4fb7b60, recording state)",
+      "component": "evm",
+      "target": "node115",
+      "start": 83589984,
+      "end": 83593601,
+      "target_body_sha256": "574f682abe8e5efd9e28e0a20c5cef524c46ef612615fee939d1be5e12d52fa3",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-arm/body.bin",
+        "encoding": "binary",
+        "offset": 7234,
+        "length": 3617,
+        "body_sha256": "1381a0b7098c88280f10e464b8d13918d11529df20acf253bc9b51862e30fd16"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-raw-tx-arm/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-raw-tx-arm/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pool-trim-42119d0",
+      "label": "evm_pool::trim: rebuild a pool from its best 5,000 transactions (0x42119d0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 69278160,
+      "end": 69280354,
+      "target_body_sha256": "22ef65cfd39ecd092d020c4a388b7e21a5b1fd31d97b014c1110daaac68ffb6f",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-pool-trim/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2194,
+        "body_sha256": "8e91fd546e415bab1e3fc8e11c4f3929635ff981304975bd56836c6a3f181025"
+      },
+      "source_kind": "independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change)",
+      "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object with stand-in callees",
+      "evidence": "research/work-items/RE-011-node115-evm-pool-trim/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-pool-trim/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

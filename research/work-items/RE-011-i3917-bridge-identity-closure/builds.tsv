@@ -23,3 +23,7 @@ RE-011-i3917-bridge-deposit-finish	all	flag	-import-instr-limit=40	import decisi
 RE-011-i3917-bridge-withdrawal-sign	all	flag	-import-instr-limit=40	import decisions of the whole node	not recorded	verify.py
 RE-011-i3917-bridge-stream-votes	all	none		a build without such a setting that replaced an older body of the row		
 RE-011-i3917-bridge-withdrawal-key	all	none		a build without such a setting that replaced an older body of the row		
+RE-011-i3917-bridge-plain-writers-relocations-final	all	none		a build without such a setting that replaced an older body of the row		
+RE-011-i3917-bridge-plain-serde-json	0x2920320 0x2922440 0x44d3d10 0x44d5f70	none		a build without such a setting that replaced an older body of the row		
+RE-011-i3917-bridge-plain-serde-json	0x5afce10 0x5afe850	flag	-import-instr-evolution-factor=0.45	import decisions of the whole node	306 bytes	build.sh, README.md
+RE-011-i3917-bridge-plain-sequence-writers	all	none		a build without such a setting that replaced an older body of the row		
