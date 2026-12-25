@@ -1,0 +1,31 @@
+1 harnesses built twice, registry-free, empty CARGO_HOME: placements identical
+rebuilt placement equals records.json
+1 foundation windows, 1346 bytes: raw-equal to #115 after blind placement
+fields by rule: beside 1, content 29, near 2, witness 4
+windows without a near rule: 0 (0 bytes)
+control rejected: placed value bit (0x5bde030: placed.bin is not the compiled body with the placed values)
+control rejected: compiled code bit (0x5bde030: placed.bin is not the compiled body with the placed values)
+control rejected: other equal copy (0x5bde030+0x3fc: value is not the choice of rule near)
+control rejected: field offset (0x5bde030: placed.bin is not the compiled body with the placed values)
+control rejected: field removed (0x5bde030: placed.bin is not the compiled body with the placed values)
+control rejected: rule name (0x5bde030+0x47: rule)
+control rejected: window start (0x5bde020: not a complete FDE)
+control rejected: window size (0x5bde030: not a complete FDE)
+control rejected: placed.bin bit (0x5bde030: placed.bin is not the compiled body with the placed values)
+control rejected: unblinded window (0x5bde030: window is not blinded)
+control rejected: beside: other equal copy (0x5bde030+0x3d2: another copy)
+control rejected: beside: chosen copy left out (0x5bde030+0x3d2: another copy)
+1 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+1 foundation windows, 1346 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+4 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x5bde030: cfa differs)
+control rejected: CIE bit (0x5bde030: cie differs)
+control rejected: LSDA call-site bit (0x5bde030: lsda differs)
+control rejected: LSDA header bit (0x5bde030: lsda differs)
+control rejected: code bit (0x5bde030: code outside relocation fields)
+control rejected: range (0x5bde030: range)
+control rejected: personality (0x5bde030: personality)
+control rejected: four DW_CFA_nop more (0x5bde030: cfa differs)
+control rejected: branch field (0x5bde030+0x3fb: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x5bde030: .eh_frame_hdr entry)
