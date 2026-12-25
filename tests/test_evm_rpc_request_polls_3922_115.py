@@ -45,8 +45,13 @@ class RequestPolls(unittest.TestCase):
         self.assertIn("0x2a26d40 5568 B", out)
         self.assertIn("controls=4/4 rejected", out)
 
+    def test_system_transactions(self):
+        out = self.run_packet("RE-011-node115-evm-rpc-identity-batch-18", "--self-test")
+        self.assertIn("0x232dff0 2005 B", out)
+        self.assertIn("controls=4/4 rejected", out)
+
     def test_unwind(self):
-        self.assertIn("PASS: 7 ", self.run_packet("RE-002-i11364-unwind-sweep-evm-rpc-polls-3922"))
+        self.assertIn("PASS: 8 ", self.run_packet("RE-002-i11364-unwind-sweep-evm-rpc-polls-3922"))
 
 
 if __name__ == "__main__":
