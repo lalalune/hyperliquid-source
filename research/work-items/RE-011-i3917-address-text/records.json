@@ -1,0 +1,201 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "-Csave-temps",
+    "-Cllvm-args=-import-instr-limit=100",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+  ],
+  "records": [
+    {
+      "start": 22074944,
+      "end": 22075713,
+      "symbol": "_ZN12address_text17address_from_text17h<path-hash>E",
+      "source_offset": 0,
+      "source_body_sha256": "c0bd66f57a3b4b8f61b2c572945b7856c95b3fb277ece2130eb3fc7f73d42c43",
+      "target_sha256": "58b12f392e13d76fd1e8ddf128ab5824590ad68ddfc52768a553120f7496d69d",
+      "relocations": [
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.<path-hash>.16",
+          "observed_destination": 9699500
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN81_$LT$rustc_hex..FromHexIter$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h<path-hash>E",
+          "observed_destination": 105778064
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN81_$LT$rustc_hex..FromHexIter$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h<path-hash>E",
+          "observed_destination": 105778064
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8eef4a5cbd5a1a05ed82d2f7ffe276b0.1",
+          "observed_destination": 4611128
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h<path-hash>E",
+          "observed_destination": 21806656
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8eef4a5cbd5a1a05ed82d2f7ffe276b0.4",
+          "observed_destination": 4611191
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN93_$LT$address_text..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h<path-hash>E",
+          "observed_destination": 21817184
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.8eef4a5cbd5a1a05ed82d2f7ffe276b0.3",
+          "observed_destination": 4438103
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8eef4a5cbd5a1a05ed82d2f7ffe276b0.2",
+          "observed_destination": 4611143
+        },
+        {
+          "offset": 631,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN93_$LT$address_text..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h<path-hash>E",
+          "observed_destination": 21817184
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.8eef4a5cbd5a1a05ed82d2f7ffe276b0.3",
+          "observed_destination": 4438103
+        },
+        {
+          "offset": 665,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "observed_destination": 105772776
+        },
+        {
+          "offset": 673,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h<path-hash>E",
+          "observed_destination": 21806544
+        },
+        {
+          "offset": 737,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from17h<path-hash>E",
+          "observed_destination": 21809840
+        }
+      ],
+      "comparison": {
+        "bytes": 769,
+        "raw_equal_bytes": 713,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 713,
+        "equal_non_relocation_bytes": 713,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          255,
+          256,
+          257,
+          258,
+          357,
+          358,
+          359,
+          360,
+          451,
+          452,
+          453,
+          454,
+          521,
+          522,
+          523,
+          524,
+          531,
+          532,
+          533,
+          534,
+          543,
+          544,
+          545,
+          546,
+          574,
+          575,
+          576,
+          577,
+          586,
+          587,
+          588,
+          589,
+          600,
+          601,
+          602,
+          603,
+          631,
+          632,
+          633,
+          634,
+          643,
+          644,
+          645,
+          646,
+          665,
+          666,
+          667,
+          668,
+          673,
+          674,
+          675,
+          676,
+          737,
+          738,
+          739,
+          740
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

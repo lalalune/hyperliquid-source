@@ -1,0 +1,10 @@
+$ python3 -B research/work-items/RE-011-i3917-bridge-stake-quorum/verify.py
+RE-011-i3917-bridge-stake-quorum node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Registry check passed after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x430a340 648/663 raw 647/647 outside RELA, rejected 663 flips, 4 omissions, 4 redirects, 1 truncation
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-011-i3917-bridge-stake-quorum/Cargo.toml
+test tests::all_interpreted_cases_agree ... ok
+test tests::layout_matches_the_observed_offsets ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

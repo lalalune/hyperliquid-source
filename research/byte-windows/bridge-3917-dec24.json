@@ -378,6 +378,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3917-bridge-stake-quorum-430a340",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 70296384,
+   "end": 70297047,
+   "target_body_sha256": "f92d8d6edcdd5e740db72272e2d4a9b7a58b736e8bba272d8e0bd9f0087dde55",
+   "label": "Stake test of a vote: voters against a part of all weights",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-stake-quorum/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 663,
+    "body_sha256": "70210d053d6691723cfab45f9be5897f12ab03544ef3efdd3d6030dc01e4cf54"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 4 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-stake-quorum/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-stake-quorum/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-address-text-150d640",
+   "component": "foundation",
+   "target": "node115",
+   "start": 22074944,
+   "end": 22075713,
+   "target_body_sha256": "58b12f392e13d76fd1e8ddf128ab5824590ad68ddfc52768a553120f7496d69d",
+   "label": "Address from text with optional 0x and zero padding",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-address-text/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 769,
+    "body_sha256": "c0bd66f57a3b4b8f61b2c572945b7856c95b3fb277ece2130eb3fc7f73d42c43"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 14 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-address-text/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-address-text/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
