@@ -60,6 +60,10 @@ class LengthError(Exception):
     pass
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias.
     if type(value) is not int:
@@ -211,7 +215,7 @@ def stats_emit(producer, file=EMIT_FILE):
     record). Otherwise the produce call's string is emitted
     with the db_impl.cc:774 format. `producer` is None or the
     string the slot-0xe8 callee produced."""
-    if producer is None:
+    if _is_null_qword(producer):
         return None
     # 0x5d52058..0x5d52078 passes file (%rcx) and producer.c_str() (%r8)
     # as C strings to the "[%s:774] STATISTICS:\n %s" formatter.
@@ -245,6 +249,8 @@ def shared_ptr_copy(dst, src):
             raise ValueError("%s must be an exact ptr/control dict" % name)
     ptr = _exact(src["ptr"], "ptr")
     control = src["control"]
+    if _is_null_qword(control):
+        control = None
     new_count = None
     if control is not None:
         if type(control) is not dict or any(
@@ -281,6 +287,8 @@ def stats_copy_site(dst, src):
     byte540 = _exact(src[0x2B0], "src+0x2b0", 0xFF)
     ptr = _exact(src[0x2B8], "src+0x2b8")
     ctrl = src[0x2C0]
+    if _is_null_qword(ctrl):
+        ctrl = None
     if ctrl is not None:
         if type(ctrl) is not dict or any(
                 type(key) is not str for key in ctrl) or not (
@@ -290,7 +298,7 @@ def stats_copy_site(dst, src):
     dst[0x530] = qword530
     dst[0x538] = qword538
     dst[0x540] = byte540
-    raw = {"ptr": ptr, "control": src[0x2C0]}
+    raw = {"ptr": ptr, "control": ctrl}
     dst_slot = {"ptr": dst.get(0x548), "control": dst.get(0x550)}
     use = shared_ptr_copy(dst_slot, raw)
     dst[0x548] = dst_slot["ptr"]
