@@ -22,6 +22,7 @@ mod publication;
 pub use publication::{SnapshotPublisher, publish_snapshot};
 pub mod restore;
 pub mod save_link;
+pub mod state_accounts;
 pub mod state_file;
 pub mod state_file_inputs;
 mod state_file_inputs_books;
@@ -33,12 +34,14 @@ mod state_file_inputs_vtg;
 pub mod state_gas_auctions;
 pub mod state_guards;
 pub mod state_maps;
+pub mod state_misc;
 pub mod state_records;
 pub mod state_scalars;
 pub mod state_times;
 pub mod state_trackers;
 pub mod state_ust;
 pub mod state_vaults;
+pub mod state_votes;
 
 use node115_db::db_home::find_checkpoint;
 
