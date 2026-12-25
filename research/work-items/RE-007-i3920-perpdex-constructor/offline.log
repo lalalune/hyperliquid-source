@@ -1,0 +1,35 @@
+$ taskset -c 5 python -B research/work-items/RE-007-i3920-perpdex-constructor/verify.py --record
+RE-007-i3920-perpdex-constructor Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Validated caller, paired box, nine named writer offsets and 8 prior bodies.
++ cargo +1.95.0 build --release --offline --locked -j1
+Previous probe [('0x44d9510', 953, 953, 'padding'), ('0x3f11000', 83, 83, 'equal'), ('0x44dec40', 120, 180, 'range'), ('0x392e0b0', 637, 139, 'range'), ('0x44dd6e0', 493, 504, 'range')]
++ cargo +1.95.0 rustc --release --offline --locked -j1 --target x86_64-unknown-linux-gnu -- -Csave-temps
++ cargo +1.95.0 test --release --offline --locked -j1 --target x86_64-unknown-linux-gnu -- --exact --test-threads=1 tests::empty_headers_and_defaults tests::independent_tables_and_instances_at_key_boundaries
+running 2 tests
+test tests::empty_headers_and_defaults ... ok
+test tests::independent_tables_and_instances_at_key_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++ cargo +1.95.0 rustc --release --offline --locked -j1 --target x86_64-unknown-linux-gnu -- -Csave-temps
++ cargo +1.95.0 rustc --release --offline --locked -j1 --target x86_64-unknown-linux-gnu -- -Csave-temps
+0x44d9510 953 raw 879 outside 870 fields 20 placed and unwind equal
+0x3f11000 83 raw 79 outside 79 fields 1 placed and unwind equal
+0x44dec40 180 raw 156 outside 152 fields 7 placed and unwind equal
+0x392e0b0 139 raw 135 outside 135 fields 1 placed and unwind equal
+0x44dd6e0 504 raw 484 outside 480 fields 6 placed and unwind equal
+Same-build deeper B-tree iterators [('0x3905a40', 938, 938, 137), ('0x390d330', 850, 834, None)]
+Rejected source/target bit changes 3718 shifted destinations 35 unwind flips 424
+Changed defaults non-relocation offsets [439, 440, 441, 442, 443, 444, 445, 456, 501]
+6fcdb6814cc3d83e0f31af776b4ef67e847489909206d007c8be874d9427bc1e records.json
+73c56c583bb797e4f0525bc90f29bc00260eb8020188ad9111e12ec503340255 helpers.bin
+e7a66492f3c07007f3bce0a19982eee7cee38a272ddf2f0af754e6992a797cb8 target.asm
+PASS two clean builds and all controls. No component or window count changes.
