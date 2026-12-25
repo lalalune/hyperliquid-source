@@ -1,74 +1,108 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 2292,
+  "functions_examined": 2314,
   "decisions": {
-    "library": 1554,
-    "other:abci": 34,
+    "library": 1559,
+    "other:abci": 35,
     "other:action-dispatch": 30,
-    "other:action-wire": 46,
+    "other:action-wire": 52,
     "other:assets": 16,
-    "other:bridge": 29,
+    "other:bridge": 31,
     "other:consensus": 4,
     "other:dex-registry": 24,
     "other:evm": 16,
-    "other:exchange": 45,
-    "other:fees": 2,
-    "other:foundation": 143,
+    "other:exchange": 48,
+    "other:fees": 6,
+    "other:foundation": 147,
+    "other:foundation/vendored-crates": 14,
     "other:info-api": 8,
     "other:l1-shared": 2,
     "other:orderbook": 20,
     "other:risk": 16,
     "other:staking": 8,
-    "undecided": 10,
-    "vaults": 285
+    "undecided": 14,
+    "vaults": 264
   },
   "owned": {
-    "functions": 289,
-    "bytes": 404797,
+    "functions": 272,
+    "bytes": 404655,
     "states": {
-      "raw-equal": 188,
-      "relocation-qualified": 101
+      "raw-equal": 180,
+      "relocation-qualified": 92
+    },
+    "strength": {
+      "strong": {
+        "functions": 261,
+        "bytes": 385897
+      },
+      "probable": {
+        "functions": 3,
+        "bytes": 11083
+      },
+      "weak": {
+        "functions": 8,
+        "bytes": 7675
+      }
     },
     "undecided_among_them": [
+      "0x2940610",
       "0x2bdd3b0",
+      "0x3694920",
+      "0x44fad20",
       "0x46dba10",
+      "0x4e0c820",
       "0x54a45a0",
       "0x54a4cb0"
     ]
   },
   "registered_under_vaults": {
-    "functions": 240,
-    "bytes": 366775,
+    "functions": 236,
+    "bytes": 362055,
     "states": {
       "raw-equal": 187,
-      "relocation-qualified": 53
+      "relocation-qualified": 49
     }
   },
+  "registered_under_vaults_with_a_library_tag_not_counted": [
+    "0x21f9730",
+    "0x2263f50",
+    "0x3dda220",
+    "0x415d040"
+  ],
   "registered_under_vaults_not_owned": {
-    "functions": 27,
-    "bytes": 15155,
+    "functions": 38,
+    "bytes": 14371,
     "decisions": {
-      "library": 4,
       "other:action-wire": 2,
       "other:bridge": 1,
       "other:dex-registry": 6,
       "other:exchange": 7,
+      "other:foundation": 1,
+      "other:foundation/vendored-crates": 14,
       "other:info-api": 4,
       "other:orderbook": 3
+    },
+    "needs_the_other_session": {
+      "functions": 3,
+      "bytes": 2350
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 76,
-    "bytes": 53177,
+    "functions": 74,
+    "bytes": 56971,
     "owners": {
       "abci": 3,
-      "action-wire": 11,
+      "action-wire": 19,
       "action-wire/vendored-crates": 3,
       "foundation": 15,
-      "foundation/vendored-crates": 37,
+      "foundation/vendored-crates": 27,
       "info-api": 2,
       "risk": 3,
       "staking": 2
+    },
+    "needs_the_other_session": {
+      "functions": 22,
+      "bytes": 5043
     }
   },
   "owned_without_a_window": [],

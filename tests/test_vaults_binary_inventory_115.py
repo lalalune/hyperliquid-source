@@ -21,8 +21,9 @@ def counted(r):
 
 def totals(table):
     own = [r for r in table if counted(r)]
-    return {"functions": len(own), "bytes": sum(int(r["bytes"]) for r in own),
-            "states": dict(sorted(collections.Counter(r["compare_state"] for r in own).items())),
+    part = lambda x: {"functions": len(x), "bytes": sum(int(r["bytes"]) for r in x)}  # noqa: E731
+    return {**part(own), "states": dict(sorted(collections.Counter(r["compare_state"] for r in own).items())),
+            "strength": {k: part([r for r in own if r["strength"] == k]) for k in ("strong", "probable", "weak")},
             "undecided_among_them": [r["start"] for r in own if r["decision"] == "undecided"]}
 
 
@@ -52,14 +53,25 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
                          {r["start"] for r in self.owned if r["compare_state"] not in ("raw-equal", "relocation-qualified")})
 
     def test_every_registered_window_is_decided(self) -> None:
-        mine = [r for r in self.rows if r["owner_on_main"].split("/")[0] == "vaults"]
+        mine = [r for r in self.rows if r["owner_on_main"] == "vaults"]
         self.assertEqual(len(mine), self.summary["registered_under_vaults"]["functions"])
         moved = {r["start"] for r in rows("moves.tsv")}
         for r in mine:
             self.assertTrue(r["evidence"], r["start"])
             if not counted(r):
                 self.assertIn(r["start"], moved)
-                self.assertTrue(r["paths"] != "vaults" or r["decision"] == "library", r["start"])
+                self.assertTrue(r["paths"] != "vaults" or r["rule"] in ("R2", "R3"), r["start"])
+
+    def test_a_weak_row_changes_no_owner(self) -> None:
+        weak = {r["start"] for r in self.owned if r["strength"] == "weak"}
+        self.assertEqual({r["start"] for r in rows("weak.tsv")}, weak)
+        self.assertEqual({r["start"] for r in self.owned if r["decision"] == "undecided"}, weak)
+        self.assertTrue(all(r["owner_on_main"] == "vaults" for r in self.owned if r["strength"] == "weak"))
+        peer = {"action-wire", "bridge", "fees", "transport"}
+        for r in rows("moves.tsv"):
+            self.assertIn(r["strength"], ("strong", "probable"), r["start"])
+            touches = {r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & peer
+            self.assertEqual(r["scope"] == "peer", bool(touches), r["start"])
 
     def test_measured_tables_add_up(self) -> None:
         unwind = rows("unwind.tsv")
@@ -73,7 +85,7 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
         self.assertEqual([r["target"] for r in called if r["compare_state"] == "none"], self.measure["call_targets"]["without_a_window"])
 
     def test_corrupted_rows_are_noticed(self) -> None:
-        for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "none")):
+        for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "none"), ("strength", "none")):
             changed = [dict(r) for r in self.rows]
             next(r for r in changed if counted(r))[key] = value
             self.assertNotEqual(totals(changed), self.summary["owned"], key)
@@ -81,17 +93,17 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
     def test_hand_decision_needs_its_call_graph(self) -> None:
         """A decision made by reading is refused when the call graph no longer shows what decisions.tsv states."""
         sys.path.insert(0, str(PKT))
-        names = ("inventory", "features", "rules", "spec", "scan")
+        names = ("inventory", "bodykeys", "features", "rules", "spec", "scan")
         old = {n: sys.modules.pop(n) for n in names if n in sys.modules}
         try:
             import inventory
             d = inventory.Decider.__new__(inventory.Decider)
             d.hand, d.owners = inventory.hand(), {}
-            d.paths = lambda a: ("vaults", set())
-            self.assertEqual(d.decide(0x18030A0)[0], "vaults")
             d.paths = lambda a: ("mixed", set())
+            self.assertEqual(d.decide(0x2861470)[0], "vaults")
+            d.paths = lambda a: ("vaults", set())
             with self.assertRaises(SystemExit):
-                d.decide(0x18030A0)
+                d.decide(0x2861470)
         finally:
             sys.path.remove(str(PKT))
             for n in names:

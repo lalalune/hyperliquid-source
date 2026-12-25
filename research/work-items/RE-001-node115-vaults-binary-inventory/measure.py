@@ -45,8 +45,8 @@ def stub(im, va):
 
 
 def decode(b, a):
-    """(kind, address, has an operand-size prefix) for every branch out, rip-relative operand and call. scan.py leaves out the rip-relative operands
-    of instructions with a 0x66 prefix, because the decoder reports a 2-byte displacement there, so the operands are used here."""
+    """(kind, address, has an operand-size prefix) for every branch out, rip-relative operand and call. scan.py computes the same addresses from the
+    encoding, so the two can be compared."""
     import capstone
     from capstone import x86 as X
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)

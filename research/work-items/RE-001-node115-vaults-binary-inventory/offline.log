@@ -1,26 +1,31 @@
 $ inventory.py --check
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
-ok    2292 decisions are reproduced from the binary, decisions.tsv and the recorded owners
+ok    2314 decisions are reproduced from the binary, decisions.tsv and the recorded owners
 ok    summary.json follows from inventory.tsv
 ok    open.tsv is the owned functions without an exact or relocation-qualified window
 ok    moves.tsv follows from inventory.tsv
+ok    weak.tsv is the counted functions whose owner nothing in the body shows
+ok    no weak row is decided as vaults
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
 ok    25 functions without a window that use an owned one are decided
-ok    no first-party function that leaves vaults is reached from vaults alone
-ok    21 functions hold the variant names D and U; the first named functions above them are of vaults or VoteGlobalVaultModification
+ok    a function that leaves vaults and is reached from vaults alone is library or base code
+ok    35 functions hold the variant names D and U; every path up from them first meets vaults or VoteGlobalVaultModification
+ok    differences.tsv lists all 58 functions on which effects.tsv and this table differ
+ok    3 copies of the visit_enum 0x2861470 reach the names D and U, 21 reach the names of another enum
 ok    the 8 readers of a UserState with 4 elements are reached from vaults alone
 ok    control: without derive texts 57 readers and writers of vault types are no longer found
 ok    control: without Locations 0x44a97b0 (Vault::distribute) is not found
 ok    control: without the field names 0x276ef80 is not a writer of ParentVaultState
-ok    control: a caller from another component makes a hand decision fail: 0x18030a0: decisions.tsv says vaults, the call graph says mixed
+ok    control: a caller from another component makes a hand decision fail: 0x3694920: decisions.tsv says vaults, the call graph says mixed
+ok    control: a key that the body does not have is not found
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
 $ measure.py --check
-ok    the two decodes of the 289 owned functions agree; scan.py lacks 93 operands of instructions with a 0x66 prefix
-ok    666 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    941 called or referenced functions are reproduced
+ok    the two decodes of the 272 owned functions agree on every branch and rip-relative operand
+ok    655 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    939 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
