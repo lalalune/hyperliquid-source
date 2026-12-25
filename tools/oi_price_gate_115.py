@@ -498,9 +498,9 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC and rep:
+        if two == 0xBC and not repne:
             reg, rm = modrm()
-            return finish("tzcnt", ("r", reg), rm, width)
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -1147,6 +1147,12 @@ class Machine:
         elif op == "pmovmskb":
             source = self.xmm[row.b[1]]
             self.put(row.a, 4, sum(((source >> (8 * at + 7)) & 1) << at for at in range(16)))
+        elif op == "bsf":
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source == 0:
+                raise Halt("bsf of zero at %#x" % row.va)
+            self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "tzcnt":
             value = self.get(row.b, row.width)
             result = 8 * row.width if value == 0 else (value & -value).bit_length() - 1
