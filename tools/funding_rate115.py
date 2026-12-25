@@ -566,6 +566,9 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shld", rm, ("r", reg), width, target=value)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
         if two == 0xAC:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
