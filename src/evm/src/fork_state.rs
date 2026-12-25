@@ -325,10 +325,22 @@ impl EvmStateAdapter {
     /// Add code without assigning it to an account.
     pub fn insert_code(&mut self, code_hash: [u8; 32], bytecode: Vec<u8>) {
         if !self.contracts.contains_key(&code_hash) {
-            // 0x3c29210: the code hash, then the code.
-            self.lt_hashes.contracts_hash.replace(None, Some(&[&code_hash[..], &bytecode].concat()));
-            self.contracts.insert(code_hash, bytecode);
+            self.store_contract_code(code_hash, bytecode);
         }
+    }
+
+    /// The system installer can replace stale code under the expected key.
+    /// Account commits check for an existing row first (0x38c2a40).
+    pub(crate) fn store_contract_code(&mut self, code_hash: [u8; 32], bytecode: Vec<u8>) {
+        let old = self.contracts.get(&code_hash);
+        if old == Some(&bytecode) {
+            return;
+        }
+        // 0x3c28a90 and 0x3c29210 use the key followed by the original bytes.
+        let element = |code: &[u8]| [&code_hash[..], code].concat();
+        let previous = old.map(|code| element(code));
+        self.lt_hashes.contracts_hash.replace(previous.as_deref(), Some(&element(&bytecode)));
+        self.contracts.insert(code_hash, bytecode);
     }
 
     pub fn code_by_hash(&self, code_hash: &[u8; 32]) -> Option<&[u8]> {

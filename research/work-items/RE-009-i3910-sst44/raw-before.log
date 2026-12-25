@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-rawdict44/verify.py", line 187, in <module>
+    main()
+  File "research/work-items/RE-009-i3910-rawdict44/verify.py", line 174, in main
+    restore(args.proposal, root/"prior", unchanged=args.unchanged)
+  File "research/work-items/RE-009-i3910-rawdict44/restore.py", line 40, in restore
+    (scratch/path).write_bytes(bound(source, digest))
+                               ^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-009-i3910-rawdict44/restore.py", line 26, in bound
+    assert sha256(data).hexdigest() == digest, file
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: src/node115-db/src/block_reader/block_contents/zstd.rs

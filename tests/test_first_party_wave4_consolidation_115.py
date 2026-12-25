@@ -82,8 +82,25 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
             self.assertEqual(row['prior_candidate']['source']['body_sha256'],
                              census[start]['source_body_sha256'])
             self.assertEqual(row['target_body_sha256'], census[start]['target_body_sha256'])
+        # RE-009-i3910-db-markers attributed three write-error formatters
+        # to rmp. The final placements must retain the Wave 4 object bytes.
+        report = PACKET.parent / 'RE-009-i3910-marker-errors' / 'records.json'
+        errors = {r['start']: r for r in json.loads(report.read_bytes())['records']}
+        self.assertEqual(set(errors), {0x25eaba0, 0x3d525a0, 0x57d0ec0})
+        markers = {r['start']: r for r in deps if r['start'] in errors}
+        self.assertEqual(markers.keys(), errors.keys())
+        for start, row in markers.items():
+            proof = errors[start]
+            self.assertEqual((row['component'], row['dependency']), ('foundation', 'vendored-crates'))
+            self.assertEqual(row['id'], proof['id'])
+            self.assertEqual(proof['raw_source_sha256'], census[start]['source_body_sha256'])
+            self.assertEqual(proof['source_body_sha256'], row['source']['body_sha256'])
+            self.assertEqual(row['target_body_sha256'], census[start]['target_body_sha256'])
+            self.assertEqual((len(proof['fields']), proof['equal_after']), (9, 326))
+            self.assertTrue(row['raw_equal'])
+            self.assertIsNone(row['relocations'])
         original_deps = [r for r in deps if r['start'] not in owners and r['start'] not in fork_core
-                         and r['start'] not in moved]
+                         and r['start'] not in moved and r['start'] not in markers]
         self.assertEqual({r['id'] for r in original_deps}, expected | {'node115-fp-w4-1609960'})
         drop, = [r for r in deps if r['id'] == 'node115-fp-w4-1609960']
         self.assertEqual((drop['component'], drop['dependency'], drop['bytes']), ('serialization', 'rust-core', 209))

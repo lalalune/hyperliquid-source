@@ -1,0 +1,18 @@
+Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS saved Tokio library ET_REL b48b58da00d1350eef1dc9e22bdb08685ef42cb157141cbb4a4c3ac8a7b424c9
+PASS saved six probe ET_REL sets aa07384617ee7d132d41a605bc4b83b5d11baca8e008e514b760077a72897fb3
+PASS hidden 0x0 plan 50e946fe606a974c7fcab04382cb6268aa13c6e1ea2ea73ca3cdc69192b39e0c
+PASS hidden 0xcc plan 50e946fe606a974c7fcab04382cb6268aa13c6e1ea2ea73ca3cdc69192b39e0c
+PASS predictions.json 166700 50e946fe606a974c7fcab04382cb6268aa13c6e1ea2ea73ca3cdc69192b39e0c
+PASS 0x2b1cbc0 join 674 3c0ee57f240ad9a4a7f0e2c132f2b6cbf2f34fb6c160d0d3aa0d4b392f5ccded fields 27 FDE 0x117f414 LSDA 0x262af4 previous raw 563
+PASS 0x2b39490 complete 900 1bda7fbf801b497d43e3a4753e7fdbac65e86d6c007702202e2521825ae64a12 fields 38 FDE 0x1182640 LSDA 0x265634 previous raw 745
+PASS 0x2b31de0 cancel 547 880ee8404854c0a364ec3cd3cbf709275d4dac882cc35dccb469186110fcdd6e fields 26 FDE 0x1181ac4 LSDA 0x264a74 previous raw 440
+PASS 0x2ded1b0 poll 904 b01c00c65f2b26690e916c3a537d67bf6c274e0aff96c407501002bbdf30c977 fields 24 FDE 0x11ac898 LSDA 0x284d98 previous raw 812
+PASS 4 direct Storage calls and one indirect slot. 115 signed fields, 3025/3025 raw, no masks
+PASS previous raw 2560/3025, 469 masked bytes including 3 initial-exec relaxations
+PASS 4 unique FDEs and 4 LSDAs from independent adjacent gaps
+PASS 8 exact literals, 8 Tokio Locations by suffix and coordinates. 3 lines agree in 1.52.3
+PASS 234 wrong links, 3025 single-byte mutations, 8 unwind mutations, wrong output tag
+LIMIT separate compiler shapes. Local Stage 200 vs 236 and BlockBody 430 vs 429
+PASS comparison.json 119393 567e5648acb07f8ff5bd82399f4497305d48cce671953ac8deed33a1fbce399b
+PASS placed.bin 3025 093e83e9109f6a6ddcd318a11cf5e973e4426bd588276b9f932d64fd53e61683

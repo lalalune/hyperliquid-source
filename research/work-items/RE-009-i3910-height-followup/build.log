@@ -1,0 +1,124 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3 numpy 2.3.5 Capstone 5.0.7
+Using prebuilt archive-cross dependencies
+753e72d9bf22f5d1294516f0aea00c8d1d7f75e3b683b0df187726e10624e695  libchrono.rlib
+Profile marker, writer-reference library 39 local
+02f4a25e702021eeca12caea8c68083376a81dea122904be78acf356d666b62f  mod.rs
+9a3e54197b1e8fa3a21a5581e50e406b353d2a01938da4d9d01f083a1e968c9a  uint.rs
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+660b544eec9d812c8b3031b69ad579cd5173c678d23a103a01d17075c6801f6c  rows.so
+0000000000768880 0000000000001840 t evm_ser::hashrow::put_height
+0000000000770720 0000000000001967 t evm_ser::hashrow::put_place
+0000000000818720 0000000000000405 t rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>
+0000000000847120 0000000000001438 t <alloc::collections::btree::map::entry::Entry<[u8; 32], evm_ser::hashrow::tracker::Rows<()>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<evm_ser::hashrow::archive::Place, [u8; 32], ()>::{closure#0}>
+0000000000848560 0000000000001438 t <alloc::collections::btree::map::entry::Entry<[u8; 32], evm_ser::hashrow::tracker::Rows<()>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<u64, [u8; 32], ()>::{closure#0}>
+0000000000851632 0000000000001453 t <alloc::collections::btree::map::entry::Entry<(), evm_ser::hashrow::tracker::Rows<u64>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<evm_ser::hashrow::archive::Block, (), u64>::{closure#0}>
+0000000000871744 0000000000000373 t <rocksdb::db::DBCommon<rocksdb::db::SingleThreaded, rocksdb::db::DBWithThreadModeInner>>::write
+function 0x57c49f0 0xbbb70 1840 39 / 39
+function 0x57c5120 0xbc2a0 1967 40 / 40
+function 0x57d00b0 0xc7e20 405 3 / 6
+function 0x58287c0 0xd4d40 373 18 / 18
+before 2 windows, 3807 B, 79 fields: 24 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+after 2 windows, 3807 B, 79 fields: 28 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 3807 B
+withheld 3807 99d9a5064256694954e2a61d227bfda4a39c57207ca37e03c5c0fa5d6cdc24aa
+Profile original, writer-reference library 39 local
+454d609a06db09e58241d89bbbb8fd5a254ca7e7362ac5e44ae45b5181efa0e8  mod.rs
+9a3e54197b1e8fa3a21a5581e50e406b353d2a01938da4d9d01f083a1e968c9a  uint.rs
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+36a6d2de736f40a38ef5f2a56174b6bb75b55a7c711831ee80fe6ff9b33625ab  rows.so
+0000000000768752 0000000000001840 t evm_ser::hashrow::put_height
+0000000000770592 0000000000001967 t evm_ser::hashrow::put_place
+0000000000822368 0000000000000788 t rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>
+0000000000847136 0000000000001438 t <alloc::collections::btree::map::entry::Entry<[u8; 32], evm_ser::hashrow::tracker::Rows<()>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<evm_ser::hashrow::archive::Place, [u8; 32], ()>::{closure#0}>
+0000000000848576 0000000000001438 t <alloc::collections::btree::map::entry::Entry<[u8; 32], evm_ser::hashrow::tracker::Rows<()>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<u64, [u8; 32], ()>::{closure#0}>
+0000000000851648 0000000000001453 t <alloc::collections::btree::map::entry::Entry<(), evm_ser::hashrow::tracker::Rows<u64>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<evm_ser::hashrow::archive::Block, (), u64>::{closure#0}>
+0000000000884544 0000000000000373 t <rocksdb::db::DBCommon<rocksdb::db::SingleThreaded, rocksdb::db::DBWithThreadModeInner>>::write
+function 0x57c49f0 0xbbaf0 1840 37 / 39
+function 0x57c5120 0xbc220 1967 40 / 40
+function 0x58287c0 0xd7f40 373 18 / 18
+original 2 windows, 3807 B, 79 fields: 26 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1967 B
+unresolved 0x57c49f0 0x3df 0x57d00b0 788
+unresolved 0x57c49f0 0x574 0x57d00b0 788
+Profile byte, writer-reference library 39 local
+454d609a06db09e58241d89bbbb8fd5a254ca7e7362ac5e44ae45b5181efa0e8  mod.rs
+765cdb59b479962f1a3126fb2427186398c07af3e654652a5890005013504db3  uint.rs
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+d6b88b86dbb1b6da1d063748f9ea888aa118fb10e13d38b230a26c2aea3f61c1  rows.so
+0000000000768800 0000000000001840 t evm_ser::hashrow::put_height
+0000000000770640 0000000000001967 t evm_ser::hashrow::put_place
+0000000000822176 0000000000000409 t rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>
+0000000000846704 0000000000001438 t <alloc::collections::btree::map::entry::Entry<[u8; 32], evm_ser::hashrow::tracker::Rows<()>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<evm_ser::hashrow::archive::Place, [u8; 32], ()>::{closure#0}>
+0000000000848144 0000000000001438 t <alloc::collections::btree::map::entry::Entry<[u8; 32], evm_ser::hashrow::tracker::Rows<()>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<u64, [u8; 32], ()>::{closure#0}>
+0000000000851216 0000000000001453 t <alloc::collections::btree::map::entry::Entry<(), evm_ser::hashrow::tracker::Rows<u64>>>::or_insert_with::<evm_ser::hashrow::tracker::entry<evm_ser::hashrow::archive::Block, (), u64>::{closure#0}>
+0000000000884112 0000000000000373 t <rocksdb::db::DBCommon<rocksdb::db::SingleThreaded, rocksdb::db::DBWithThreadModeInner>>::write
+function 0x57c49f0 0xbbb20 1840 37 / 39
+function 0x57c5120 0xbc250 1967 40 / 40
+function 0x58287c0 0xd7d90 373 18 / 18
+byte 2 windows, 3807 B, 79 fields: 26 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1967 B
+unresolved 0x57c49f0 0x3df 0x57d00b0 409
+unresolved 0x57c49f0 0x574 0x57d00b0 409
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+compiler ELF 660b544eec9d812c8b3031b69ad579cd5173c678d23a103a01d17075c6801f6c verified object and linked bytes 4585
+rules {'import': 4, 'integer': 2, 'io': 2, 'key': 6, 'line': 2, 'linked-order': 2, 'native': 43, 'plt': 4, 'submit': 2, 'unique': 12}
+predicted 3807 99d9a5064256694954e2a61d227bfda4a39c57207ca37e03c5c0fa5d6cdc24aa
+prior 2 windows, 3807 B, 79 fields: 24 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+today 2 windows, 3807 B, 79 fields: 28 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 3807 B
+resolved 0x57c49f0 +0x3df 0x57d00b0 788 -> 405 linked 0xc7e20
+resolved 0x57c49f0 +0x574 0x57d00b0 788 -> 405 linked 0xc7e20
+resolved 0x57c49f0 +0x5d3 0x58287c0 370 -> 373 linked 0xd4d40
+resolved 0x57c5120 +0x61e 0x58287c0 370 -> 373 linked 0xd4d40
+child 0x57d00b0 1 windows, 405 B, 6 fields: 3 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+child 0x58287c0 1 windows, 373 B, 18 fields: 3 code, 1 data, 0 table, 13 symbol, 1 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 373 B
+deeper mismatch 0x68 0x57d0510 compiler, node 393 402
+deeper mismatch 0x92 0x57d0750 compiler, node 391 397
+deeper mismatch 0xd5 0x57d08e0 compiler, node 400 410
+original 39 units 788 byte write_uint 2 windows, 3807 B, 79 fields: 26 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1967 B
+byte 39 units 409 byte write_uint 2 windows, 3807 B, 79 fields: 26 code, 0 data, 0 table, 51 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 1 windows, 1967 B
+rejected overclaimed old code
+rejected call operand
+rejected missing operand
+rejected code hash
+rejected native import
+rejected GOT type
+rejected linked byte with new digest
+rejected wrong called instance
+rejected held read
+rejected collapsed trackers
+rejected tracker spacing
+rejected one disagreeing integer witness
+12 corruptions rejected, predictions unchanged with both root bodies poisoned
+fresh root records equal
+PASS

@@ -1,0 +1,66 @@
+$ nice -n 19 bash packet/build.sh repeat
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ nice -n 19 bash packet/build.sh other
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cmp repeat/compiler.json other/compiler.json
+$ sha256sum repeat/compiler.json other/compiler.json packet/compiler.json
+9f07cd3181ac415704cb1a6717138ed5e05cc67905637fcbff4e73b58f86a9ce  repeat/compiler.json
+9f07cd3181ac415704cb1a6717138ed5e05cc67905637fcbff4e73b58f86a9ce  other/compiler.json
+9f07cd3181ac415704cb1a6717138ed5e05cc67905637fcbff4e73b58f86a9ce  packet/compiler.json
+$ sha256sum -c packet/INPUTS.sha256
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+research/work-items/RE-002-node115-tokio-revm-bytecode-arc/body.bin: OK
+research/work-items/RE-002-node115-tokio-revm-bytecode-arc/records.json: OK
+research/work-items/RE-002-node115-tokio-revm-jump-table/body.bin: OK
+research/work-items/RE-002-node115-tokio-revm-jump-table/records.json: OK
+research/work-items/RE-009-i3910-account-link/compiler.json: OK
+research/work-items/RE-009-i3910-dep-relro/compiler.json: OK
+src/node115-base/vendor/anyhow-1.0.86/Cargo.toml: OK
+src/node115-base/vendor/anyhow-1.0.86/src/backtrace.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/chain.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/context.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/ensure.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/error.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/fmt.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/kind.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/lib.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/macros.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs: OK
+src/node115-base/vendor/anyhow-1.0.86/src/wrapper.rs: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/src/eip7702.rs: OK
+src/node115-db/vendor/shlex-1.3.0/Cargo.toml: OK
+src/node115-db/vendor/shlex-1.3.0/src/bytes.rs: OK
+src/node115-db/vendor/shlex-1.3.0/src/lib.rs: OK
+$ nice -n 19 python3 -B packet/verify.py --registry --proposal proposal.json
+static #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+equal predictions with 0x55 and 0xcc c5e2694e1cb3e664c0a67227d972dca54d2df84d47126b5512a8ef0ccf88f91e
+hidden object bytes 380 hidden ELF64 RELAs 26
+0x63f99a0 borrow 32 bytes raw equal, 8 pointer bytes elf-data-core-dec24-w1-section-63f99a0
+0x63f9f40 boxed 32 bytes raw equal, 16 pointer bytes proposed
+0x941d03 InvalidLength 28 bytes raw equal, 0 pointer bytes proposed
+0x941d1f InvalidMagic 36 bytes raw equal, 0 pointer bytes proposed
+0x941d43 UnsupportedVersion 28 bytes raw equal, 0 pointer bytes proposed
+witness constructor 0x14cbe80 129 / 152 raw equal, 128 outside fields
+witness borrow 0x14cb630 8 / 12 raw equal, 8 outside fields
+witness boxed 0x14cb970 7 / 11 raw equal, 7 outside fields
+witness boxed_display 0x14cd390 23 / 23 raw equal, 23 outside fields
+witness drop 0x14c5370 13 / 16 raw equal, 12 outside fields
+witness lazy 0x1553950 268 / 316 raw equal, 268 outside fields
+witness borrow_display 0x5c66f50 21 / 25 raw equal, 21 outside fields
+rejected {'data_flips': 156, 'rela_flips': 336, 'structural': ['equal-length diagnostic swap', 'different 56-byte peer destructor', 'omitted boxed drop relocation']}
+isolated registry {'bytes': 124, 'raw_equal_bytes': 124, 'relocation_bytes': 16, 'non_relocation_bytes': 108, 'equal_non_relocation_bytes': 108, 'windows': 4, 'raw_equal_windows': 4, 'relocation_qualified_windows': 4}
+PASS 5 checked, 4 proposed, 124 new bytes, 14 complete RELA checks
+$ sha256sum proposal.json
+c9b1d3dbd2ee83994750626f7ce5c4cd4d701b4adc9264ee57cfc7204da30585  proposal.json

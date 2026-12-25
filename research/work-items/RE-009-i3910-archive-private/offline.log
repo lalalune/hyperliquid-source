@@ -1,0 +1,214 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+capstone 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1b3afee447323924af4b9a47f1b0296f6809eb8bb22664fff4818a33d86937d6  research/work-items/RE-009-i3910-archive-private/placed.bin
+ba073385792156593464923e4eed8253a78e14b454ee34933ca7f52aaf6f2f56  research/work-items/RE-009-i3910-archive-private/unplaced.bin
+f86e87ad430b3dbf744d9fb4cf04f596af87fb389ecef4f2bf33e94a8d44e7cf  research/work-items/RE-009-i3910-archive-private/records.json
+Boat 05 two fresh builds
+Identical extracted objects
+59
+== final1 build, tests, comparison ==
+    Finished `release` profile [optimized] target(s) in 1m 17s
+0000000000000000 0000000000000534 T store
+
+running 7 tests
+test fixture::first_only_negative_sink_and_submit_error ... ok
+test fixture::height_big_endian_and_named ... ok
+test fixture::kind_masks_all_29 ... ok
+test fixture::panic_releases_batch_and_owned_row ... ok
+test fixture::partial_writer_failure_discards_bytes ... ok
+test fixture::stale_equal_advance_and_saturation ... ok
+test fixture::tracker_miss_seeks_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ctl_equal
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_height
+test fixture::first_only_negative_sink_and_submit_error ... FAILED
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test fixture::partial_writer_failure_discards_bytes ... FAILED
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test fixture::tracker_miss_seeks_zero ... FAILED
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_format
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+6ab150286eb7a223007909fffd17da54045324bb0b38156defc40de39fdd12eb  final1/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1332 target bytes 1355
+Raw 290/1355, outside compiler fields 277/1239, placed 295/1355
+Independent equal runs from each boundary outside fields {'prefix': {'size': 232, 'instructions': 57, 'raw_equal': 219, 'field_bytes': 16, 'outside_equal': 216, 'compiled_start': 0, 'native_start': 0}, 'suffix': {'size': 415, 'instructions': 110, 'raw_equal': 376, 'field_bytes': 48, 'outside_equal': 367, 'compiled_start': 917, 'native_start': 940}}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 32/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences ['range', 'cfa', 'lsda'] CFA offsets [40]
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal False
+Stored body, placed body, disassembly and comparison agree
+== final2 build, tests, comparison ==
+    Finished `release` profile [optimized] target(s) in 1m 15s
+0000000000000000 0000000000000534 T store
+
+running 7 tests
+test fixture::first_only_negative_sink_and_submit_error ... ok
+test fixture::height_big_endian_and_named ... ok
+test fixture::kind_masks_all_29 ... ok
+test fixture::panic_releases_batch_and_owned_row ... ok
+test fixture::partial_writer_failure_discards_bytes ... ok
+test fixture::stale_equal_advance_and_saturation ... ok
+test fixture::tracker_miss_seeks_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ctl_equal
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_height
+test fixture::first_only_negative_sink_and_submit_error ... FAILED
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test fixture::partial_writer_failure_discards_bytes ... FAILED
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test fixture::tracker_miss_seeks_zero ... FAILED
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_format
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+6ab150286eb7a223007909fffd17da54045324bb0b38156defc40de39fdd12eb  final2/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1332 target bytes 1355
+Raw 290/1355, outside compiler fields 277/1239, placed 295/1355
+Independent equal runs from each boundary outside fields {'prefix': {'size': 232, 'instructions': 57, 'raw_equal': 219, 'field_bytes': 16, 'outside_equal': 216, 'compiled_start': 0, 'native_start': 0}, 'suffix': {'size': 415, 'instructions': 110, 'raw_equal': 376, 'field_bytes': 48, 'outside_equal': 367, 'compiled_start': 917, 'native_start': 940}}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 32/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences ['range', 'cfa', 'lsda'] CFA offsets [40]
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal False
+Stored body, placed body, disassembly and comparison agree
+== independent3 build, tests, comparison ==
+    Finished `release` profile [optimized] target(s) in 1m 13s
+0000000000000000 0000000000000534 T store
+
+running 7 tests
+test fixture::first_only_negative_sink_and_submit_error ... ok
+test fixture::height_big_endian_and_named ... ok
+test fixture::kind_masks_all_29 ... ok
+test fixture::panic_releases_batch_and_owned_row ... ok
+test fixture::partial_writer_failure_discards_bytes ... ok
+test fixture::stale_equal_advance_and_saturation ... ok
+test fixture::tracker_miss_seeks_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ctl_equal
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_height
+test fixture::first_only_negative_sink_and_submit_error ... FAILED
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test fixture::partial_writer_failure_discards_bytes ... FAILED
+test fixture::stale_equal_advance_and_saturation ... FAILED
+test fixture::tracker_miss_seeks_zero ... FAILED
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ctl_format
+test fixture::height_big_endian_and_named ... FAILED
+test fixture::kind_masks_all_29 ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+22f86dffcef55df489de694a5638524b3ef97048379f23a92d7601bb2014a3b7  independent3/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1332 target bytes 1355
+Raw 290/1355, outside compiler fields 277/1239, placed 295/1355
+Independent equal runs from each boundary outside fields {'prefix': {'size': 232, 'instructions': 57, 'raw_equal': 219, 'field_bytes': 16, 'outside_equal': 216, 'compiled_start': 0, 'native_start': 0}, 'suffix': {'size': 415, 'instructions': 110, 'raw_equal': 376, 'field_bytes': 48, 'outside_equal': 367, 'compiled_start': 917, 'native_start': 940}}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 32/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences ['range', 'cfa', 'lsda'] CFA offsets [40]
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal False
+Checkout-dependent compiler symbol spellings 7
+anon.fae8329e807e830a6695b2ace61e8bec.8.llvm.6773845512457316931 -> anon.6728159bc85489669349e1173d7f204f.8.llvm.14430451422494718595
+anon.fae8329e807e830a6695b2ace61e8bec.14.llvm.6773845512457316931 -> anon.6728159bc85489669349e1173d7f204f.14.llvm.14430451422494718595
+anon.fae8329e807e830a6695b2ace61e8bec.15.llvm.6773845512457316931 -> anon.6728159bc85489669349e1173d7f204f.15.llvm.14430451422494718595
+_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hf3ea3c2a2e5a6b37E -> _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hd940e499712e7a07E
+_ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17h59cd7a51f1196449E -> _ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17hb2431bca0a7acdfcE
+anon.705cd56e6fc86db4a70aad9e4ad9b2dd.1.llvm.9864530605254670988 -> anon.fd4b8122516c4419a6768ba9ce0c87ce.1.llvm.18144038999618038651
+_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h92565d66910859caE.llvm.9864530605254670988 -> _ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h3fd0a2d9c52555dfE.llvm.18144038999618038651
+Stored body, placed body, disassembly and comparison agree
+== Stored packet replay ==
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5828a30..0x5828f7b 1355 bytes, FDE 0x137f30c
+Caller probes 21 direct references [('0x5b57860', '0x5b579af', 'call 0x5828a30')]
+Compiler bytes 1332 target bytes 1355
+Raw 290/1355, outside compiler fields 277/1239, placed 295/1355
+Independent equal runs from each boundary outside fields {'prefix': {'size': 232, 'instructions': 57, 'raw_equal': 219, 'field_bytes': 16, 'outside_equal': 216, 'compiled_start': 0, 'native_start': 0}, 'suffix': {'size': 415, 'instructions': 110, 'raw_equal': 376, 'field_bytes': 48, 'outside_equal': 367, 'compiled_start': 917, 'native_start': 940}}
+Field counts {4: 11, 9: 18} resolved roles 17
+Matching events 64 edges 104 branch predicates with identical flag producer 32/33
+Selected instruction witnesses 42
+Matching middle def-use routes 650 {'allocation-failed': 1, 'tracking': 648, 'submit-stale': 1}
+Frame differences ['range', 'cfa', 'lsda'] CFA offsets [40]
+Helper 0x57c4620 216/240 raw, 208/208 outside fields, unwind equal
+Helper 0x57c48f0 210/244 raw, 200/200 outside fields, unwind equal
+Helper 0x58287c0 318/373 raw, 301/301 outside fields, unwind equal
+Boundary entry 0x51eb190 emits 1453 B, node 1625 B
+Boundary writer 0x4e3a980 emits 20 B, node 477 B
+Boundary encode 0x5af60d0 emits 38 B, node 533 B
+Boundary io 0x57e1970 emits 170 B, node 206 B
+Boundary release 0x57e3180 emits 659 B, node 620 B
+Whole placed body equal False
+Stored body, placed body, disassembly and comparison agree
+== Negative controls ==
+Rejected 116 compiler field changes (kind, addend, offset, symbol)
+Rejected 29 native call redirections
+Rejected missing and duplicate fields and truncated compiler body
+Rejected inverted stale-height branch and changed writer unwind destination
+Rejected 7 operand-only changes using middle def-use slices
+Rejected three mask mutations and four changes to the write data or its reference
+Rejected symbol, offset and inconsistent checkout renaming
+Rejected prior 1340-byte vec! candidate, 240 raw, 232 outside RELA and the wrong allocation helper
+Rejected prior 1355-byte vec! candidate, 137 raw, 124 outside RELA and the wrong allocation helper

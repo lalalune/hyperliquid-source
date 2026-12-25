@@ -1,0 +1,74 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo +1.95.0 rustc --locked --offline --release -j1 --manifest-path research/work-items/RE-009-i3910-a-snapshot-vectors/Cargo.toml -- -C link-arg=-Wl,--emit-relocs
+   Compiling find-msvc-tools v0.1.18 (/home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/home/user/storage-1223/vector-link/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.14.0 (/home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling libc v0.2.191 (/home/user/storage-1223/vector-link/src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling snapshot-vectors v0.1.0 (/home/user/storage-1223/vector-link/research/work-items/RE-009-i3910-a-snapshot-vectors)
+    Finished `release` profile [optimized] target(s) in 2m 01s
+cargo +1.95.0 rustc --locked --offline --release -j1 --manifest-path research/work-items/RE-009-i3910-a-root-release/Cargo.toml -- -C link-arg=-Wl,--emit-relocs
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/storage-1223/vector-link/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling node115-abci-blake3 v0.1.0 (/home/user/storage-1223/vector-link/src/node115-abci-blake3)
+   Compiling snapshot-root v0.1.0 (/home/user/storage-1223/vector-link/research/work-items/RE-009-i3910-a-root-release)
+    Finished `release` profile [optimized] target(s) in 6.09s
+child 316 / 316 raw source agreement 9 fields 939f72eca6f9d9951e721357f7f9bd248c41ab46759ea7d443a0fe3449f107ed
+record 297 / 297 raw source agreement 11 fields c5548d4e695616dc2c8b6b5f059dd5862f8c98592cf9089b93c62905b22343aa
+root 300 / 300 raw source agreement 9 fields 471a4c3f498217795bb02ec50e3e1bd806cc88e89b220decab3efd8c27088b85
+vec200 202 / 202 raw source agreement 6 fields f2348c0efada890b32da2654f85d26780aceed6127f95b23da2788f0142c12de
+vec208 202 / 202 raw source agreement 6 fields 4e5779398adbf881001fbfa288fe06e6e647ccea6a9d9b0b30cbe90a523742e6

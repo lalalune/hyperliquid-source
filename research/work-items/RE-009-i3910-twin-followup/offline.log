@@ -1,0 +1,242 @@
+=== First build, pinned native archives and prebuilt archive-private dependencies ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+e9ed84b9cf8d7241c6b2457ea89e917f47045a7f35efb708cc0a30fb7669a2eb  libnode115_base-4e8a0d6accdc5503.rlib
+81ff4e83923fc1b908e0554fd61eda0260c824c53c38bab8fe41ef3fbecda8c6  libnode115_db-b9fba73f4d879dd7.rlib
+b9671b2654519fa33961ff1daa57bc842c64261fe576af817722b04d85c7daa0  libchrono-df152df55adf954c.rlib
+ba7786db2ade1dff5011be87282dea932758c327113524bc1b201702dc2de6a1  libanyhow-2b15496f70d8f475.rlib
+01dcb62bd1210232ed3771b3e7a66c3e4bd321f94a26c4bdf907a7450904b6cd  librocksdb-0eefd6dacf63363a.rlib
+89b108a78542f2d50895a48eebf8e4cafb4f933afc7f206ece75760861adddd8  libtikv_jemallocator-b30db4defcd55941.rlib
+selected cgus=2 objects=219
+5fe9e85c31a8d30d8aa1963cb68dcd410f3f585c2566773b6c92dd9eacea11a5  selected/route.rs
+11f4f3d5d3ef855a2378800ebdd90acade2c1ac6edef06e02b6c9aaf329b6632  selected/liner.rs
+ec6d74fd2d6d5f22d971bc5a225793ec0d687e4239e8e76b78dca32f191121ae  selected/use_routes
+partition cgus=3 objects=220
+5fe9e85c31a8d30d8aa1963cb68dcd410f3f585c2566773b6c92dd9eacea11a5  partition/route.rs
+11f4f3d5d3ef855a2378800ebdd90acade2c1ac6edef06e02b6c9aaf329b6632  partition/liner.rs
+f2c159774f2d1497cdcc0dab2ff861d73c3d4d100fe3b1bb9e475e8cdc20fb27  partition/use_routes
+original cgus=2 objects=218
+1db268345b952378cd690bb4da24123222cd5fda6f6cee537d41675c533f7765  original/route.rs
+c46f21ace0046857c6db8d25abed92ae60f524047b30b236c49123e6c9951400  original/liner.rs
+86d2a6c436f9eca4ca6c7aa3ce171ee109f228bbec4d3288081fb5955ccda893  original/use_routes
+=== Second build, pinned native archives and fresh offline Rust dependencies ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling glob v0.3.4 (/checkout/src/node115-db/vendor/glob-0.3.4)
+   Compiling clang-sys v1.9.1 (/checkout/src/node115-db/vendor/clang-sys-1.9.1)
+   Compiling prettyplease v0.2.37 (/checkout/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling libc v0.2.192
+   Compiling minimal-lexical v0.2.1 (/checkout/src/node115-db/vendor/minimal-lexical-0.2.1)
+   Compiling regex-syntax v0.8.12 (/checkout/src/node115-db/vendor/regex-syntax-0.8.12)
+   Compiling memchr v2.8.4 (/checkout/src/node115-db/vendor/memchr-2.8.4)
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.8.9 (/checkout/src/node115-db/vendor/libloading-0.8.9)
+   Compiling nom v7.1.3 (/checkout/src/node115-db/vendor/nom-7.1.3)
+   Compiling regex-automata v0.4.19 (/checkout/src/node115-db/vendor/regex-automata-0.4.19)
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1 (/checkout/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling regex v1.13.2 (/checkout/src/node115-db/vendor/regex-1.13.2)
+   Compiling cexpr v0.6.0 (/checkout/src/node115-db/vendor/cexpr-0.6.0)
+   Compiling bitflags v1.3.2 (/checkout/src/node115-db/vendor/bitflags-1.3.2)
+   Compiling peeking_take_while v0.1.2 (/checkout/src/node115-db/vendor/peeking_take_while-0.1.2)
+   Compiling lazy_static v1.5.1 (/checkout/src/node115-db/vendor/lazy_static-1.5.1)
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling shlex v1.3.0 (/checkout/src/node115-db/vendor/shlex-1.3.0)
+   Compiling lazycell v1.3.0 (/checkout/src/node115-db/vendor/lazycell-1.3.0)
+   Compiling rustc-hash v1.1.0 (/checkout/src/node115-db/vendor/rustc-hash-1.1.0)
+   Compiling cc v1.15.0
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.230
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling librocksdb-sys v0.11.0+8.1.1 (/checkout/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling rocksdb v0.21.0 (/checkout/src/node115-db/vendor/rocksdb-0.21.0)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 1m 55s
+e9ed84b9cf8d7241c6b2457ea89e917f47045a7f35efb708cc0a30fb7669a2eb  libnode115_base-4e8a0d6accdc5503.rlib
+b71b830594225a55794d383856f7148900e6f50eb40b298bf8452028797bfbb4  libnode115_db-b9fba73f4d879dd7.rlib
+b9671b2654519fa33961ff1daa57bc842c64261fe576af817722b04d85c7daa0  libchrono-df152df55adf954c.rlib
+ba7786db2ade1dff5011be87282dea932758c327113524bc1b201702dc2de6a1  libanyhow-2b15496f70d8f475.rlib
+32b18bb4f4b4f380972ce991650306118fcb67834872cbeb14c42749d93402b2  librocksdb-1bc26408eed5563e.rlib
+89b108a78542f2d50895a48eebf8e4cafb4f933afc7f206ece75760861adddd8  libtikv_jemallocator-b30db4defcd55941.rlib
+selected cgus=2 objects=219
+5fe9e85c31a8d30d8aa1963cb68dcd410f3f585c2566773b6c92dd9eacea11a5  selected/route.rs
+11f4f3d5d3ef855a2378800ebdd90acade2c1ac6edef06e02b6c9aaf329b6632  selected/liner.rs
+ae13bcd0f744799843d79a354d695941ca5345eaf352506eab9ff2cc31844e21  selected/use_routes
+partition cgus=3 objects=220
+5fe9e85c31a8d30d8aa1963cb68dcd410f3f585c2566773b6c92dd9eacea11a5  partition/route.rs
+11f4f3d5d3ef855a2378800ebdd90acade2c1ac6edef06e02b6c9aaf329b6632  partition/liner.rs
+c5d9128f50df1bde5ee7309253fe71ca11c872ad1070c5836f04cdfd5c547188  partition/use_routes
+original cgus=2 objects=218
+1db268345b952378cd690bb4da24123222cd5fda6f6cee537d41675c533f7765  original/route.rs
+c46f21ace0046857c6db8d25abed92ae60f524047b30b236c49123e6c9951400  original/liner.rs
+f8f8e50f8ca1450c2e8ca92986901b67730bb723459c8e615adac5e0243509ce  original/use_routes
+=== Checks ===
+=== proof ===
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 543 source and comparator pins
+selected 8 complete candidates 4 windows, 612 B, 32 fields: 24 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 612 B
+partition 8 complete candidates 4 windows, 612 B, 32 fields: 16 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+original 8 complete candidates 4 windows, 612 B, 32 fields: 8 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 16 other; every reference equal in 0 windows, 0 B
+ELF selected 26102480 ec6d74fd2d6d5f22d971bc5a225793ec0d687e4239e8e76b78dca32f191121ae
+LINK 0x51b2d90 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+LINK 0x5b0a510 0x1ece50 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1ec6e0 112=0x1ecf90 135=0x1ec6e0 143=0x51a930 149=0x1acf8b
+LINK 0x5b0d4b0 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+LINK 0x5b27940 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+PASS 4 linked controls, caller opcode, both writer displacements, writer opcode
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+PASS compiler object search and linked ELF replay
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+LIMIT 0x51c3960 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x51aff30', 103, 103, True), (336, '0x51c4520', 79, 79, True)]
+LIMIT 0x5b1f1c0 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x5b0b790', 103, 103, True), (336, '0x5b20840', 79, 79, True)]
+PASS 13 record corruption controls
+=== second ===
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 543 source and comparator pins
+selected 8 complete candidates 4 windows, 612 B, 32 fields: 24 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 612 B
+partition 8 complete candidates 4 windows, 612 B, 32 fields: 16 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+original 8 complete candidates 4 windows, 612 B, 32 fields: 8 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 16 other; every reference equal in 0 windows, 0 B
+ELF selected 26102464 ae13bcd0f744799843d79a354d695941ca5345eaf352506eab9ff2cc31844e21
+LINK 0x51b2d90 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+LINK 0x5b0a510 0x1ece50 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1ec6e0 112=0x1ecf90 135=0x1ec6e0 143=0x51a930 149=0x1acf8b
+LINK 0x5b0d4b0 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+LINK 0x5b27940 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+PASS 4 linked controls, caller opcode, both writer displacements, writer opcode
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+PASS compiler object search and linked ELF replay
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+LIMIT 0x51c3960 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x51aff30', 103, 103, True), (336, '0x51c4520', 79, 79, True)]
+LIMIT 0x5b1f1c0 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x5b0b790', 103, 103, True), (336, '0x5b20840', 79, 79, True)]
+PASS 13 record corruption controls
+=== Fresh build and replay after integrating 55e6c914e837 ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4 (/checkout/src/node115-db/vendor/glob-0.3.4)
+   Compiling clang-sys v1.9.1 (/checkout/src/node115-db/vendor/clang-sys-1.9.1)
+   Compiling libc v0.2.192
+   Compiling prettyplease v0.2.37 (/checkout/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling memchr v2.8.4 (/checkout/src/node115-db/vendor/memchr-2.8.4)
+   Compiling regex-syntax v0.8.12 (/checkout/src/node115-db/vendor/regex-syntax-0.8.12)
+   Compiling minimal-lexical v0.2.1 (/checkout/src/node115-db/vendor/minimal-lexical-0.2.1)
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.8.9 (/checkout/src/node115-db/vendor/libloading-0.8.9)
+   Compiling nom v7.1.3 (/checkout/src/node115-db/vendor/nom-7.1.3)
+   Compiling regex-automata v0.4.19 (/checkout/src/node115-db/vendor/regex-automata-0.4.19)
+   Compiling syn v2.0.119
+   Compiling autocfg v1.5.2
+   Compiling bindgen v0.65.1 (/checkout/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling num-traits v0.2.19
+   Compiling regex v1.13.2 (/checkout/src/node115-db/vendor/regex-1.13.2)
+   Compiling cexpr v0.6.0 (/checkout/src/node115-db/vendor/cexpr-0.6.0)
+   Compiling shlex v1.3.0 (/checkout/src/node115-db/vendor/shlex-1.3.0)
+   Compiling peeking_take_while v0.1.2 (/checkout/src/node115-db/vendor/peeking_take_while-0.1.2)
+   Compiling lazy_static v1.5.1 (/checkout/src/node115-db/vendor/lazy_static-1.5.1)
+   Compiling bitflags v1.3.2 (/checkout/src/node115-db/vendor/bitflags-1.3.2)
+   Compiling lazycell v1.3.0 (/checkout/src/node115-db/vendor/lazycell-1.3.0)
+   Compiling rustc-hash v1.1.0 (/checkout/src/node115-db/vendor/rustc-hash-1.1.0)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.15.0
+   Compiling serde_core v1.0.230
+   Compiling paste v1.0.15
+   Compiling librocksdb-sys v0.11.0+8.1.1 (/checkout/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rocksdb v0.21.0 (/checkout/src/node115-db/vendor/rocksdb-0.21.0)
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 1m 33s
+e9ed84b9cf8d7241c6b2457ea89e917f47045a7f35efb708cc0a30fb7669a2eb  libnode115_base-4e8a0d6accdc5503.rlib
+3e00744bd297d1444a602b37782ccbcca78fc7835e308a6a24aeae0f4ef9cc5e  libnode115_db-b9fba73f4d879dd7.rlib
+b9671b2654519fa33961ff1daa57bc842c64261fe576af817722b04d85c7daa0  libchrono-df152df55adf954c.rlib
+ba7786db2ade1dff5011be87282dea932758c327113524bc1b201702dc2de6a1  libanyhow-2b15496f70d8f475.rlib
+9ae9f2b4b8f71553de13c1ac5f2be15d7ee4bde343d381b8eaa93c02cc6e73bf  librocksdb-1bc26408eed5563e.rlib
+89b108a78542f2d50895a48eebf8e4cafb4f933afc7f206ece75760861adddd8  libtikv_jemallocator-b30db4defcd55941.rlib
+selected cgus=2 objects=219
+5fe9e85c31a8d30d8aa1963cb68dcd410f3f585c2566773b6c92dd9eacea11a5  selected/route.rs
+11f4f3d5d3ef855a2378800ebdd90acade2c1ac6edef06e02b6c9aaf329b6632  selected/liner.rs
+3e6a51a7724863d681fd911870f34c2f6397bb48c053c7582d0195a57d364253  selected/use_routes
+partition cgus=3 objects=220
+5fe9e85c31a8d30d8aa1963cb68dcd410f3f585c2566773b6c92dd9eacea11a5  partition/route.rs
+11f4f3d5d3ef855a2378800ebdd90acade2c1ac6edef06e02b6c9aaf329b6632  partition/liner.rs
+f75d2bcf3d8306751e37f19f93bc8a8d03724f195c0651495b1bab255e5fb892  partition/use_routes
+original cgus=2 objects=218
+1db268345b952378cd690bb4da24123222cd5fda6f6cee537d41675c533f7765  original/route.rs
+c46f21ace0046857c6db8d25abed92ae60f524047b30b236c49123e6c9951400  original/liner.rs
+49455ef0b91ee20152a2627656128dbbdde2e5b557f6f0c359d268964a2a09a1  original/use_routes
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 543 source and comparator pins
+selected 8 complete candidates 4 windows, 612 B, 32 fields: 24 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 612 B
+partition 8 complete candidates 4 windows, 612 B, 32 fields: 16 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+original 8 complete candidates 4 windows, 612 B, 32 fields: 8 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 16 other; every reference equal in 0 windows, 0 B
+ELF selected 26102456 3e6a51a7724863d681fd911870f34c2f6397bb48c053c7582d0195a57d364253
+LINK 0x51b2d90 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+LINK 0x5b0a510 0x1ece50 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1ec6e0 112=0x1ecf90 135=0x1ec6e0 143=0x51a930 149=0x1acf8b
+LINK 0x5b0d4b0 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+LINK 0x5b27940 0x1ecef0 24=0x4da300 44=0x1b15f0 60=0x1ecf90 85=0x1eca40 112=0x1ecf90 135=0x1eca40 143=0x51a930 149=0x1acf8b
+PASS 4 linked controls, caller opcode, both writer displacements, writer opcode
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+PASS compiler object search and linked ELF replay
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+COMBINED 29 windows, 13463 B, 406 fields: 280 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 29 windows, 13463 B
+LIMIT 0x51c3960 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x51aff30', 103, 103, True), (336, '0x51c4520', 79, 79, True)]
+LIMIT 0x5b1f1c0 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x5b0b790', 103, 103, True), (336, '0x5b20840', 79, 79, True)]
+PASS 13 record corruption controls

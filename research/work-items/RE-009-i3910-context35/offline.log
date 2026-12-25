@@ -1,0 +1,41 @@
+research/work-items/RE-011-alt-evm-decoders/harness/Cargo.lock: OK
+research/work-items/RE-011-alt-evm-decoders/harness/Cargo.toml: OK
+research/work-items/RE-011-alt-evm-decoders/harness/b/Cargo.toml: OK
+research/work-items/RE-011-alt-evm-decoders/harness/b/src/main.rs: OK
+research/work-items/RE-011-alt-evm-decoders/harness/l/Cargo.toml: OK
+research/work-items/RE-011-alt-evm-decoders/harness/l/src/lib.rs: OK
+research/work-items/RE-011-alt-evm-decoders/harness/l/src/node.rs: OK
+research/work-items/RE-011-alt-evm-decoders/harness/l/src/state.rs: OK
+research/work-items/RE-011-alt-evm-decoders/harness/p/Cargo.toml: OK
+research/work-items/RE-011-alt-evm-decoders/harness/p/src/lib.rs: OK
+research/work-items/RE-011-alt-evm-decoders/harness/u/Cargo.toml: OK
+research/work-items/RE-011-alt-evm-decoders/harness/u/src/lib.rs: OK
+research/work-items/RE-001-node115-foundation-mempool-sequence-drop/build.sh: OK
+research/work-items/RE-011-evm-tx-collect-1768fe0/transactions.rs: OK
+research/work-items/RE-009-i3910-props-link/image.py: OK
+research/work-items/RE-009-i3910-row-link/extract.py: OK
+research/work-items/RE-009-i3910-storage-reference-check/refs.py: OK
+research/work-items/RE-009-i3910-storage-reference-check/verify.py: OK
+research/work-items/RE-009-i3910-value-drops/objects.json: OK
+research/work-items/RE-011-evm-context-seq-2fae280/census.json: OK
+research/work-items/RE-011-evm-context-seq-2fae280/bodies.bin: OK
+research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin: OK
+research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin: OK
+research/work-items/RE-002-node115-std-vtable-link/linked-code.bin: OK
+tests/test_exact_copy_registration_115.py: OK
+research/work-items/RE-001-node115-exact-copy-registration/search.py: OK
+Static Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 0x55 and 0xcc projections over both code, index, FDE and exception-table ranges
+PASS 13 outside users, 273 paired diagnostic LEAs and 2 disjoint 748-byte controls
+0x3d85960 4844=0x3d93690 7702=0x3d93750 message=0x7be329 location=0x647a7d0 table=0x7bda20 _rjem_sdallocx=0x64df4a0 panic_in_cleanup=0x64df4c0 panic_fmt=0x64df6b8 _Unwind_Resume=0x63f0a50
+0x5b11010 4844=0x5b23ca0 7702=0x5b23d60 message=0x93ed6f location=0x64bcbc0 table=0x93d368 _rjem_sdallocx=0x64df4a0 panic_in_cleanup=0x64df4c0 panic_fmt=0x64df6b8 _Unwind_Resume=0x63f0a50
+PASS mask and identity 2 windows, 1496 B, 62 fields: 26 code, 12 data, 2 table, 10 symbol, 12 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 1496 B
+PASS Storage integration 22 dependencies from 11 indexed callers
+0x5b11010 compiler 648/748 outside 624 prior 696/748 placed 748/748 sha256 1f7133434f40c24b85f23c0ea2c73970b0000e2da17321acf00fe4e42730338d
+0x3d85960 compiler 628/748 outside 624 prior 628/748 placed 748/748 sha256 de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6
+PASS index 16/16, FDE 136/136, LSDA 184/184, 28 call-site rows, zero new data claims
+PASS 11,968 bit flips, 336 metadata byte flips, 190 alternatives, 62 reference mutations and 8 switch flips
+PASS prior 1324/1496 to 1496/1496 raw (+172) and 248 masked bytes to zero
+PASS research/byte-windows/dep-rust-core-02.json node115-evm-context-seq-3d85960 unaltered identity, archived source and complete replacement
+PASS research/byte-windows/exact-copies.json node115-xcopy-5b11010 strict index 269 check_refreshed and four negative controls
+PASS two in-place replacements, complete prior candidates and preserved owners. No writes.

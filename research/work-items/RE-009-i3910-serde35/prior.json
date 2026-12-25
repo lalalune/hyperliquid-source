@@ -1,0 +1,149 @@
+[
+  {
+    "shard": "research/byte-windows/dep-vendored-crates-05.json",
+    "row": {
+      "id": "node115-rmp-json-w13-17fbb40",
+      "label": "serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 25148224,
+      "end": 25148317,
+      "target_body_sha256": "bcaa4e476af211188184afe30a637062b384380c84974470a49a3bbbce07cb5b",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 35193,
+        "length": 93,
+        "body_sha256": "5024814061b093f18817c181ffa9756d29ba25eb35f31b0e2d6500813e62529c"
+      },
+      "source_kind": "peer-relocation vendored-crate placement",
+      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+      "evidence": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          129,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-rmp-json-w13-17fbb40",
+        "label": "serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 25148224,
+        "end": 25148317,
+        "target_body_sha256": "bcaa4e476af211188184afe30a637062b384380c84974470a49a3bbbce07cb5b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 2074,
+          "body_sha256": "b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-13 monomorphization with PIE .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+          "pointer": [
+            "windows",
+            74,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "id": "node115-deps-wave-newtypes-21d8eb0",
+      "label": "serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 35491504,
+      "end": 35491949,
+      "target_body_sha256": "9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 424677,
+        "length": 445,
+        "body_sha256": "445527126ab31b68f31eb77078c7ea4781aa31cf461ea6e859c0de1fd8c462fc"
+      },
+      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          1514,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-deps-wave-newtypes-21d8eb0",
+        "label": "serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 35491504,
+        "end": 35491949,
+        "target_body_sha256": "9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-newtypes/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 445,
+          "body_sha256": "d261e12bc48bc5b1bcf4e8a0a60a92d223cbe45d60564ea77b26bcc8eb53d64f"
+        },
+        "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+          "pointer": [
+            "records",
+            126,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-vendored-crates-05.json",
+    "row": {
+      "id": "node115-rmp-json-w13-21df140",
+      "label": "serde_core (1.0.229) _ZN5serde7private2de7content28ContentDeserializer$LT$E$GT$12invalid_type17h94f5965dc4494e04E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 35516736,
+      "end": 35516836,
+      "target_body_sha256": "4ed066c10f20c3df9175db5e934f63950e2283b501ab1a0556be2df9c25623ca",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 22607,
+        "body_sha256": "a129490e2e34c93d13d78a5e0e6b407e7bdbc5d102a705e01d9ad21effbba1ab"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-13 monomorphization with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+        "pointer": [
+          "windows",
+          141,
+          "relocations"
+        ]
+      }
+    }
+  }
+]

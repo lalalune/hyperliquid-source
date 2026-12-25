@@ -1,0 +1,61 @@
+4adc757b45d6aad35e7b3e1df943e7b19360984204dc731efd4ac470b66bf992  research/work-items/RE-002-node115-deps-wave-alloy-serde/Cargo.toml
+7a582ebf7ffa334f60a18f030a1a547323f3dc147a0f733df658eaeddf915059  research/work-items/RE-002-node115-deps-wave-alloy-serde/Cargo.lock
+warning: patch `bindgen v0.65.1 (/src/src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (/src/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (/src/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (/src/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (/src/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 (/src/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (/src/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (/src/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling autocfg v1.5.1 (/src/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (/src/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (/src/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling syn v2.0.119 (/src/src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling zmij v1.0.23 (/src/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling alloy-rlp-derive v0.3.17 (/src/src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+   Compiling bytes v1.12.2 (/src/src/net-utils/vendor/bytes-1.12.2)
+   Compiling arrayvec v0.7.9 (/src/src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling serde_json v1.0.157 (/src/src/node115-db/vendor/serde_json-1.0.157)
+   Compiling byteorder v1.5.1 (/src/src/node115-db/vendor/byteorder-1.5.1)
+   Compiling ruint v1.21.1 (/src/src/node115-db/vendor/ruint-1.21.1)
+   Compiling rmp v0.8.14 (/src/src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> /src/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling alloy-rlp v0.3.17 (/src/src/node115-db/vendor/alloy-rlp-0.3.17)
+   Compiling itoa v1.0.19 (/src/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.4 (/src/src/node115-db/vendor/memchr-2.8.4)
+   Compiling ruint-macro v1.2.1 (/src/src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling rmp-serde v1.3.0 (/src/src/node-runtime/vendor/rmp-serde-1.3.0)
+    Finished `release` profile [optimized] target(s) in 32.35s
+91cd538bc18bc57887012ddb5d18d493f84a79af2c08b4f2b47bdf9a078214c2  liballoy_rlp-acc9d1991e75943f.rlib
+fd805d9e1b726564d511c29ad31c96e3b1c7612845cb729f1c831f070075feca  libarrayvec-2d7bb53a82af399d.rlib
+70e79959d1f82becc623c98c63059cc2a7d4e0b2d1d11c12833b37d7c94d6338  libautocfg-cce62b951ac8162e.rlib
+a42c5266e61c1dbc1aa50a8e8c0338eba15f16220aa5df2375be86b039aa8637  libbyteorder-b52ba84aa88ea01a.rlib
+63c753b004555d5899ec92f1b35c01fe33c12aa60dbda1e0c55eb32c02095cbb  libbytes-918d6e0f3e9bddcb.rlib
+111ac0c722f9468e2a562198693afff6e2a9fcfbe30067ae505c121be111b19b  libitoa-922b8c981ad90ff4.rlib
+7a41d42fd060f3df82ecb88957f327b7d784696641a72c3094b71a07046f71ea  libmemchr-453b6eeffe49b68c.rlib
+4e7bc170805b86f1d904cf30baf46b5cd6099da8adf9d5ded52ae2a0bea27a9b  libnum_traits-654450fcfcd31fd9.rlib
+6fdd22ef887bd89897869cfe8723ee5df1fbfab4070f62f09b4483b806594630  libproc_macro2-97a403f75e86e087.rlib
+b00bd31d50c2202072082387d783c21c2efd570afdbb0bc2b7935302cf985373  libquote-1bfbd14ebe55b28f.rlib
+0a0eb13c090e221ac2ed99a0d7c8cc9c149e57b1b713efe48f078036a96dbc75  librmp-194824d83dd247e6.rlib
+7c63dd721a0a579838215a425f3b78998397a62057041650db8e326d94473798  librmp_serde-5ab7395711189cd2.rlib
+4d6393da369f3609778b3c081553ccf50aaedad09f3b66b4cf48434b364620ee  libruint-e89a09fe04c030f6.rlib
+c9be7ed3d81f1078cd9da24d887141e7b453e1b247aa98c47f2b5f1086c05e0a  libserde-c1c7e53959b1288e.rlib
+283dc2fd72b68dfd17f7ae456550ad79312ddb438e0054d2d82617a549e060bd  libserde_core-9568e3c40ae1a7be.rlib
+7f0db1eb159330887d44b6f4cc15b2e486977504244932a96ec713ee6fdfe56a  libserde_json-acff9e6d0d1a8377.rlib
+e061cb60bfd292bdcd777ce342f994834372cd9ba3a7d3162aa1cfce356019c1  libsyn-13fe4b449ea83f14.rlib
+a49428dc7c09bab4980148ba64f17767ad69241a859bcee5fb0159c252cb551e  libsyn-1fb53788a733a968.rlib
+0c3a8110a272c3500186b4ae7939b9b7c7bd0411c3686878da5c4a5d63d4bce7  libunicode_ident-e1749c9a63f3129b.rlib
+73b881f299151003752bef1ae557bf88c58f063936619ef00a5c163c62794fd2  libzmij-c51bd1ab827ecd4e.rlib

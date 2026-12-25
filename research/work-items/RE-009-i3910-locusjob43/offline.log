@@ -1,0 +1,20 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS full-text and FDE exclusion, 0x00 and 0xcc 0d80b1549f4e82b8cc0a139bd5fd5b355b3d88d13f4f567df24d01a63e4362c1
+PASS separate callback shape and reference tests d8498159f18534d3aaf8cf0b64b081d0ca63dbd777aa030287385c284fc4dc52
+PASS INPUTS.sha256 22 a1e400f4c3c769681ceb12b87641588f1544b43bd743f610a1a0d4b6bffc5aac
+PASS BUILD.sha256 270 d656acb061029dd213ec8b9a7ea05334d6e1d32f4e2ddb067947b7d90b1d5864
+PASS eight historical records d4566b0aaf3c228b9e6c77965a486df9ebc61e9d
+PASS 0x3ddbda0 callback 151 prior_equal 140 placed 151 fields 3 / 3
+PASS 0x3ebe3f0 bridge 575 prior_equal 536 placed 575 fields 10 / 10
+PASS 0x457ccb0 folder 438 prior_equal 430 placed 438 fields 2 / 2
+PASS 0x3b91fe0 in_worker 164 prior_equal 134 placed 164 fields 7 / 7
+PASS 0x3b8ab50 join 964 prior_equal 861 placed 964 fields 27 / 27
+PASS 0x41c70d0 local 316 prior_equal 306 placed 316 fields 3 / 9
+PASS 0x3d95590 shared 316 prior_equal 305 placed 316 fields 3 / 9
+PASS 0x41d4490 writer 348 prior_equal 320 placed 348 fields 7 / 14
+PASS totals {'kind_4': 27, 'kind_9': 36, 'bodies': 8, 'bytes': 3272, 'prior_equal': 3032, 'first_equal': 2956, 'unmasked_equal': 3272, 'compiler_fields': 81, 'remaining_masks': 0, 'prior_fields': 62, 'prior_masks': 251, 'fde_bytes': 672, 'lsda_bytes': 213, 'kind_2': 15, 'kind_22': 1, 'kind_23': 2, 'cie_bytes': 56}
+PASS rejection controls {'operand_bit_flips': 2592, 'text_flips': 3272, 'cie_flips': 56, 'fde_flips': 672, 'lsda_flips': 213, 'exterior_changes': 14, 'wrong_placements': 31, 'profile_failures': 9, 'masked_placements': 31}
+PASS comparison.json e87d84622ae90040a517175ba2d2f085040a092d5e98ca371586645c84ec7862
+PASS controls.json 2dcbb48fc15d8fd140002a75d8b4034acf526558a6f64d320c8ffb237e5c9468
+PASS proposal 8 bd0ef53918f0b56d6ca2e21ab23e73c8a988d564edfb91e69ac4ecea2ffe502f
+PASS byte-identical proposed registry records

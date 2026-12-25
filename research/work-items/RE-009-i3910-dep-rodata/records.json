@@ -1,0 +1,962 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "owners": {
+    "0x141d8f0": {
+      "extent": 1927,
+      "fde": "0x103de2c",
+      "id": "node115-sysroot-storage-shard-141d8f0",
+      "input_fields": 15,
+      "input_sha256": "ad31ac135cacf590f4c50d8a734b2d23c2b8539fb7edf117c007f948f547c6ac",
+      "nonfield_bytes": 1867
+    },
+    "0x14ca700": {
+      "extent": 25,
+      "fde": "0xcae79c",
+      "id": "node115-vendored-crates-storage-restore-copy-14ca700",
+      "input_fields": 1,
+      "input_sha256": "94c782a1d8078cad0de4457b93f7c712b1fb0b62a8deaac1e8f1564451a2c5df",
+      "nonfield_bytes": 21
+    },
+    "0x1768680": {
+      "extent": 1056,
+      "fde": "0x1080684",
+      "id": "node115-xcopy-1768680",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x176fa90": {
+      "extent": 1056,
+      "fde": "0x1080dd8",
+      "id": "node115-rust-core-storage-archive-value-ownership-176fa90",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x26e2a80": {
+      "extent": 430,
+      "fde": "0x1131988",
+      "id": "node115-vendored-crates-storage-errors-26e2a80",
+      "input_fields": 15,
+      "input_sha256": "7b629dbf86b98f5249bb18bd18572c8a08d5fd75c7543c5f958cd38f3d950e9d",
+      "nonfield_bytes": 370
+    },
+    "0x27785d0": {
+      "extent": 1056,
+      "fde": "0x1138a6c",
+      "id": "node115-xcopy-27785d0",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x2a0d810": {
+      "extent": 576,
+      "fde": "0x1169848",
+      "id": "node115-vendored-crates-storage-pin-2a0d810",
+      "input_fields": 16,
+      "input_sha256": "20be84256b6db72fcb5d8052f847cba921364321f872f554605557c76432204b",
+      "nonfield_bytes": 512
+    },
+    "0x2b2be60": {
+      "extent": 1681,
+      "fde": "0x1180248",
+      "id": "node115-storage-point-task-2b2be60",
+      "input_fields": 74,
+      "input_sha256": "98e6565e4de859dc92d323ef7887633c688176e98a69ed1b4ea67cc725e0a1a9",
+      "nonfield_bytes": 1364
+    },
+    "0x3046600": {
+      "extent": 189,
+      "fde": "0x11cfcec",
+      "id": "node115-storage-contract-decoder-3046600",
+      "input_fields": 6,
+      "input_sha256": "fcb1ee6a578080443c96f0bb912c2ef448c086fa97a81ef022861cdce72179cc",
+      "nonfield_bytes": 165
+    },
+    "0x3d59810": {
+      "extent": 1056,
+      "fde": "0x125cc18",
+      "id": "node115-xcopy-3d59810",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x3d5e960": {
+      "extent": 569,
+      "fde": "0x125d744",
+      "id": "node115-storage-pinned-3d5e960",
+      "input_fields": 16,
+      "input_sha256": "ff411afa3167462b7fe57b5e81d49329cca5717d0e271b6f73a209665d74d0ba",
+      "nonfield_bytes": 505
+    },
+    "0x4f30850": {
+      "extent": 1056,
+      "fde": "0x130d050",
+      "id": "node115-xcopy-4f30850",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x5626f50": {
+      "extent": 1056,
+      "fde": "0x1361ae4",
+      "id": "node115-xcopy-5626f50",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x594a500": {
+      "extent": 1056,
+      "fde": "0x138d148",
+      "id": "node115-xcopy-594a500",
+      "input_fields": 35,
+      "input_sha256": "46a6465f633ba1e92e4227d28699a6c297e24f5151b792c96e1e56e8274e63a1",
+      "nonfield_bytes": 916
+    },
+    "0x5c66f50": {
+      "extent": 25,
+      "fde": "0xfe04ec",
+      "id": "node115-vendored-crates-storage-restore-copy-5c66f50",
+      "input_fields": 1,
+      "input_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+      "nonfield_bytes": 21
+    },
+    "0x5c67050": {
+      "extent": 1284,
+      "fde": "0x13cb838",
+      "id": "node115-vendored-crates-storage-restore-copy-5c67050",
+      "input_fields": 25,
+      "input_sha256": "f8ea5f7b16d1e1b05825a5aff8c09d6314dfde86e39f0b74a8026bba2b27c2f4",
+      "nonfield_bytes": 1184
+    }
+  },
+  "records": [
+    {
+      "address": "0x451530",
+      "basis": [
+        "node115-i11363-dobj-w1-451520",
+        "end",
+        "node115-i11363-dobj-w1-451540",
+        "start"
+      ],
+      "compiler": "uppercase",
+      "dependency": "rust-alloc",
+      "rodata_occurrences": 1,
+      "role": "uppercase",
+      "sha256": "46aab65014ba7dd5577c45b160b73dc538fb9d9f42d26b0f835231eee84746a5",
+      "size": 16,
+      "source_offset": 0,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "660f6f05ef3b03ff",
+          "kind": 2,
+          "offset": 77,
+          "pc": "0x141d939",
+          "symbol": ".LCPI4_0",
+          "user": "0x141d8f0"
+        }
+      ]
+    },
+    {
+      "address": "0x464a88",
+      "basis": [
+        "node115-i11363-dobj-w1-464a79",
+        "end"
+      ],
+      "compiler": "nul",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 5,
+      "role": "nul",
+      "sha256": "e54bdb0574893801ba7aeaee1c30b3b3ef20f9f91cd9e4944a859b578b12c7bb",
+      "size": 3,
+      "source_offset": 16,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3576a3f9fe",
+          "kind": 2,
+          "offset": 14,
+          "pc": "0x14ca70b",
+          "symbol": ".rodata..Lanon.a6d17a678f5a25c41d65ea8fd370f839.7",
+          "user": "0x14ca700"
+        }
+      ]
+    },
+    {
+      "address": "0x481370",
+      "basis": [
+        "node115-decoder-switch-481360",
+        "end"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/0",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 19,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3dff89d1fe",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x176896a",
+          "symbol": ".rodata.constant0",
+          "user": "0x1768680"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dcc89d1fe",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x176899d",
+          "symbol": ".rodata.constant0",
+          "user": "0x1768680"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d8e89d1fe",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x17689db",
+          "symbol": ".rodata.constant0",
+          "user": "0x1768680"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d5889d1fe",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x1768a11",
+          "symbol": ".rodata.constant0",
+          "user": "0x1768680"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d2589d1fe",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x1768a44",
+          "symbol": ".rodata.constant0",
+          "user": "0x1768680"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dea88d1fe",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x1768a7f",
+          "symbol": ".rodata.constant0",
+          "user": "0x1768680"
+        }
+      ]
+    },
+    {
+      "address": "0x48156c",
+      "basis": [
+        "node115-elf-layout-w5-jt-48155c",
+        "end"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/1",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 79,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3deb17d1fe",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x176fd7a",
+          "symbol": ".rodata.constant0",
+          "user": "0x176fa90"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3db817d1fe",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x176fdad",
+          "symbol": ".rodata.constant0",
+          "user": "0x176fa90"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d7a17d1fe",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x176fdeb",
+          "symbol": ".rodata.constant0",
+          "user": "0x176fa90"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d4417d1fe",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x176fe21",
+          "symbol": ".rodata.constant0",
+          "user": "0x176fa90"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d1117d1fe",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x176fe54",
+          "symbol": ".rodata.constant0",
+          "user": "0x176fa90"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dd616d1fe",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x176fe8f",
+          "symbol": ".rodata.constant0",
+          "user": "0x176fa90"
+        }
+      ]
+    },
+    {
+      "address": "0x5f405b",
+      "basis": [
+        "node115-rust-literal-5f4043",
+        "end",
+        "node115-i11363-dobj-w1-5f419e",
+        "start"
+      ],
+      "compiler": "engine",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 2,
+      "role": "engine",
+      "sha256": "1f212a9c12e26c282381cd68d17e152199e8be39d05e2c0858a242269d568661",
+      "size": 323,
+      "source_offset": 139,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d4b15f1fd",
+          "kind": 2,
+          "offset": 140,
+          "pc": "0x26e2b09",
+          "symbol": ".rodata..Lanon.b50dbf912d49493ece034dd3976299c1.366",
+          "user": "0x26e2a80"
+        }
+      ]
+    },
+    {
+      "address": "0x5f448e",
+      "basis": [
+        "node115-i11363-dobj-w1-5f449a",
+        "start"
+      ],
+      "compiler": "utf8",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 2,
+      "role": "utf8",
+      "sha256": "5b3788bf9224c2a4535fc33817a0aca40e16ad5a39c1fcf70d4d0590bb0f1a6b",
+      "size": 12,
+      "source_offset": 462,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3db418f1fd",
+          "kind": 2,
+          "offset": 342,
+          "pc": "0x26e2bd3",
+          "symbol": ".rodata..Lanon.b50dbf912d49493ece034dd3976299c1.446",
+          "user": "0x26e2a80"
+        }
+      ]
+    },
+    {
+      "address": "0x5f73fb",
+      "basis": [
+        "node115-rust-literal-5f7437",
+        "start"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/2",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 474,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d3aebe7fd",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x27788ba",
+          "symbol": ".rodata.constant0",
+          "user": "0x27785d0"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d07ebe7fd",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x27788ed",
+          "symbol": ".rodata.constant0",
+          "user": "0x27785d0"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dc9eae7fd",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x277892b",
+          "symbol": ".rodata.constant0",
+          "user": "0x27785d0"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d93eae7fd",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x2778961",
+          "symbol": ".rodata.constant0",
+          "user": "0x27785d0"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d60eae7fd",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x2778994",
+          "symbol": ".rodata.constant0",
+          "user": "0x27785d0"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d25eae7fd",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x27789cf",
+          "symbol": ".rodata.constant0",
+          "user": "0x27785d0"
+        }
+      ]
+    },
+    {
+      "address": "0x602622",
+      "basis": [
+        "eth_latestBlockNumberassertion failed: !data.is_null()",
+        "end"
+      ],
+      "compiler": "options",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 2,
+      "role": "options/0",
+      "sha256": "9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955",
+      "size": 152,
+      "source_offset": 534,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d35174dbffd",
+          "kind": 2,
+          "offset": 247,
+          "pc": "0x2a0d904",
+          "symbol": "anon.8bea931417c6652c14a2d599d818296a.0.llvm.8965983300073322360",
+          "user": "0x2a0d810"
+        }
+      ]
+    },
+    {
+      "address": "0x604e4a",
+      "basis": [
+        "node115-vaults-literal2-604e06",
+        "conn.ping_pong",
+        "end"
+      ],
+      "compiler": "twice",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 5,
+      "role": "twice",
+      "sha256": "ddbe974bb7154ec758119e6a897227c03b1bba7458d783ddf0a2b3c501b16f6f",
+      "size": 45,
+      "source_offset": 686,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3df78cadfd",
+          "kind": 2,
+          "offset": 751,
+          "pc": "0x2b2c14c",
+          "symbol": ".rodata..Lanon.10",
+          "user": "0x2b2be60"
+        }
+      ]
+    },
+    {
+      "address": "0x797980",
+      "basis": [
+        "node115-rust-literal-797998",
+        "start"
+      ],
+      "compiler": "lengths",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 2,
+      "role": "lengths",
+      "sha256": "05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927",
+      "size": 24,
+      "source_offset": 731,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d0d4a1375fd",
+          "kind": 2,
+          "offset": 50,
+          "pc": "0x304662f",
+          "symbol": ".rodata..Lswitch.table._ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3729712a2fee45f7E",
+          "user": "0x3046600"
+        }
+      ]
+    },
+    {
+      "address": "0x7bd742",
+      "basis": [
+        "node115-vaults-literal-7bd730",
+        "end",
+        "node115-storage-family-link-7bd7da",
+        "start"
+      ],
+      "compiler": "options",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 2,
+      "role": "options/1",
+      "sha256": "9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955",
+      "size": 152,
+      "source_offset": 755,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d35e9eca5fc",
+          "kind": 2,
+          "offset": 245,
+          "pc": "0x3d5ea52",
+          "symbol": ".rodata..Lanon.f19ba2b680c1656fd06b1c3eb32546d8.7",
+          "user": "0x3d5e960"
+        }
+      ]
+    },
+    {
+      "address": "0x7bd823",
+      "basis": [
+        "node115-storage-family-link-7bd805",
+        "end"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/3",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 907,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d223da6fc",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x3d59afa",
+          "symbol": ".rodata.constant0",
+          "user": "0x3d59810"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3def3ca6fc",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x3d59b2d",
+          "symbol": ".rodata.constant0",
+          "user": "0x3d59810"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3db13ca6fc",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x3d59b6b",
+          "symbol": ".rodata.constant0",
+          "user": "0x3d59810"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d7b3ca6fc",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x3d59ba1",
+          "symbol": ".rodata.constant0",
+          "user": "0x3d59810"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d483ca6fc",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x3d59bd4",
+          "symbol": ".rodata.constant0",
+          "user": "0x3d59810"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d0d3ca6fc",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x3d59c0f",
+          "symbol": ".rodata.constant0",
+          "user": "0x3d59810"
+        }
+      ]
+    },
+    {
+      "address": "0x919b18",
+      "basis": [
+        "ClientBlock::hash_quorumClientBlock::compute_abci_greeting",
+        "start"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/4",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 967,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3dd78f9efb",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x4f30b3a",
+          "symbol": ".rodata.constant0",
+          "user": "0x4f30850"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3da48f9efb",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x4f30b6d",
+          "symbol": ".rodata.constant0",
+          "user": "0x4f30850"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d668f9efb",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x4f30bab",
+          "symbol": ".rodata.constant0",
+          "user": "0x4f30850"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d308f9efb",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x4f30be1",
+          "symbol": ".rodata.constant0",
+          "user": "0x4f30850"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dfd8e9efb",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x4f30c14",
+          "symbol": ".rodata.constant0",
+          "user": "0x4f30850"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dc28e9efb",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x4f30c4f",
+          "symbol": ".rodata.constant0",
+          "user": "0x4f30850"
+        }
+      ]
+    },
+    {
+      "address": "0x92ae0c",
+      "basis": [
+        "elf-data-core-dec24-w1-section-92ae0b",
+        "end"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/5",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 1027,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3dcb3b30fb",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x562723a",
+          "symbol": ".rodata.constant0",
+          "user": "0x5626f50"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d983b30fb",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x562726d",
+          "symbol": ".rodata.constant0",
+          "user": "0x5626f50"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d5a3b30fb",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x56272ab",
+          "symbol": ".rodata.constant0",
+          "user": "0x5626f50"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d243b30fb",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x56272e1",
+          "symbol": ".rodata.constant0",
+          "user": "0x5626f50"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3df13a30fb",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x5627314",
+          "symbol": ".rodata.constant0",
+          "user": "0x5626f50"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3db63a30fb",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x562734f",
+          "symbol": ".rodata.constant0",
+          "user": "0x5626f50"
+        }
+      ]
+    },
+    {
+      "address": "0x938571",
+      "basis": [
+        "node115-serialization-diagnostics-938568",
+        "end"
+      ],
+      "compiler": "once",
+      "dependency": "rust-std",
+      "rodata_occurrences": 36,
+      "role": "once/6",
+      "sha256": "4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075",
+      "size": 60,
+      "source_offset": 1087,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d80ddfefa",
+          "kind": 2,
+          "offset": 749,
+          "pc": "0x594a7ea",
+          "symbol": ".rodata.constant0",
+          "user": "0x594a500"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d4dddfefa",
+          "kind": 2,
+          "offset": 800,
+          "pc": "0x594a81d",
+          "symbol": ".rodata.constant0",
+          "user": "0x594a500"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d0fddfefa",
+          "kind": 2,
+          "offset": 862,
+          "pc": "0x594a85b",
+          "symbol": ".rodata.constant0",
+          "user": "0x594a500"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3dd9dcfefa",
+          "kind": 2,
+          "offset": 916,
+          "pc": "0x594a891",
+          "symbol": ".rodata.constant0",
+          "user": "0x594a500"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3da6dcfefa",
+          "kind": 2,
+          "offset": 967,
+          "pc": "0x594a8c4",
+          "symbol": ".rodata.constant0",
+          "user": "0x594a500"
+        },
+        {
+          "addend": -4,
+          "instruction": "488d3d6bdcfefa",
+          "kind": 2,
+          "offset": 1026,
+          "pc": "0x594a8ff",
+          "symbol": ".rodata.constant0",
+          "user": "0x594a500"
+        }
+      ]
+    },
+    {
+      "address": "0x947200",
+      "basis": [
+        "node115-i11363-dobj-w1-94728d",
+        "start",
+        "shlex order"
+      ],
+      "compiler": "mid",
+      "dependency": "rust-core",
+      "rodata_occurrences": 44,
+      "role": "mid",
+      "sha256": "61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7",
+      "size": 9,
+      "source_offset": 1147,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d1bfdcdfa",
+          "kind": 2,
+          "offset": 1169,
+          "pc": "0x5c674de",
+          "symbol": ".rodata..Lanon.49ef79e49eac6475aead7187fb03f17f.0",
+          "user": "0x5c67050"
+        }
+      ]
+    },
+    {
+      "address": "0x947209",
+      "basis": [
+        "node115-i11363-dobj-w1-94728d",
+        "start",
+        "shlex order"
+      ],
+      "compiler": "display",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 1,
+      "role": "display",
+      "sha256": "1cb6c0db3fa12495d18dafb4f15c829711743c573a20dda8e1089e287e993f9c",
+      "size": 45,
+      "source_offset": 1156,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d35a702cefa",
+          "kind": 2,
+          "offset": 14,
+          "pc": "0x5c66f5b",
+          "symbol": ".rodata..Lanon.49ef79e49eac6475aead7187fb03f17f.4",
+          "user": "0x5c66f50"
+        }
+      ]
+    },
+    {
+      "address": "0x947236",
+      "basis": [
+        "node115-i11363-dobj-w1-94728d",
+        "start",
+        "shlex order"
+      ],
+      "compiler": "unreachable",
+      "dependency": "rust-core",
+      "rodata_occurrences": 151,
+      "role": "unreachable",
+      "sha256": "ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+      "size": 40,
+      "source_offset": 1201,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d1bfdcdfa",
+          "kind": 2,
+          "offset": 1223,
+          "pc": "0x5c67514",
+          "symbol": ".rodata..Lanon.49ef79e49eac6475aead7187fb03f17f.6",
+          "user": "0x5c67050"
+        }
+      ]
+    },
+    {
+      "address": "0x94725e",
+      "basis": [
+        "node115-i11363-dobj-w1-94728d",
+        "start",
+        "shlex order"
+      ],
+      "compiler": "empty",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 56,
+      "role": "empty",
+      "sha256": "6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede",
+      "size": 2,
+      "source_offset": 1241,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d051ffecdfa",
+          "kind": 2,
+          "offset": 1003,
+          "pc": "0x5c67438",
+          "symbol": ".rodata..Lanon.49ef79e49eac6475aead7187fb03f17f.10",
+          "user": "0x5c67050"
+        }
+      ]
+    },
+    {
+      "address": "0x947260",
+      "basis": [
+        "node115-i11363-dobj-w1-94728d",
+        "start",
+        "shlex order"
+      ],
+      "compiler": "suffix",
+      "dependency": "vendored-crates",
+      "rodata_occurrences": 1,
+      "role": "suffix",
+      "sha256": "572aa0b011e7afce704a6968a0a2373472af5e12b1f6cc480d0514a3033081fc",
+      "size": 45,
+      "source_offset": 1243,
+      "uses": [
+        {
+          "addend": -4,
+          "instruction": "488d3d60fdcdfa",
+          "kind": 2,
+          "offset": 1196,
+          "pc": "0x5c674f9",
+          "symbol": ".rodata..Lanon.49ef79e49eac6475aead7187fb03f17f.12",
+          "user": "0x5c67050"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+fill cc route [1, 33, 1, 4, 1, 1, 1, 7, 2, 1, 1]
+fill 00 route [1, 33, 1, 4, 1, 1, 1, 7, 2, 1, 1]
+object members 372 route 159fd7923f270cd6c8f6813bc052c3ec792889147fdbc004d3d6713d689a029e
+link 5dc1c4f1400e676819d2d8f29d1ca3bc015efb5cc295929badc397d6fd3385c8 route 0xe2580
+both passing 11 of 11 release 555
+Traceback (most recent call last):
+  File "$PACKET/collect.py", line 66, in <module>
+    main()
+  File "$PACKET/collect.py", line 61, in main
+    require(path.read_text() == blob, "changed extraction " + name)
+  File "$CHECKOUT/research/work-items/RE-006-node115-transport-unwind-closure-dec24/closure.py", line 34, in require
+    raise ValueError(message)
+ValueError: changed extraction compiler

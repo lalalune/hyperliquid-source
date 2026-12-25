@@ -2844,21 +2844,41 @@
       "end": 22205615,
       "target_body_sha256": "4a4b1d7448ba782f2a9f06278a3072d5960fbcda97781dde7fff4d3731e83555",
       "source": {
-        "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-helpers41/placed.bin",
         "encoding": "binary",
-        "offset": 18580,
-        "body_sha256": "96656c415cf1d3c87397cae8596707109365d32b244efbbef0339dc97d5ebd0d"
+        "offset": 6,
+        "length": 287,
+        "body_sha256": "4a4b1d7448ba782f2a9f06278a3072d5960fbcda97781dde7fff4d3731e83555"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave-20 unattributed-a rebuild (high_entropy_multi_copy) with PIE .data.rel.ro Location gate",
-      "evidence": "research/work-items/RE-001-node115-wave20-unattributed-a-census/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/windows.json",
-        "pointer": [
-          "records",
-          140,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All sixteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-helpers41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-w20-unattributed-a-152d390",
+        "label": "core (rustc-1.95.0-sysroot) _ZN4core5slice4sort6stable14driftsort_main17he4358c43c5ce56a5E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 22205328,
+        "end": 22205615,
+        "target_body_sha256": "4a4b1d7448ba782f2a9f06278a3072d5960fbcda97781dde7fff4d3731e83555",
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 18580,
+          "body_sha256": "96656c415cf1d3c87397cae8596707109365d32b244efbbef0339dc97d5ebd0d"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave-20 unattributed-a rebuild (high_entropy_multi_copy) with PIE .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-001-node115-wave20-unattributed-a-census/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/windows.json",
+          "pointer": [
+            "records",
+            140,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -169433,23 +169453,15 @@
       "end": 36739629,
       "target_body_sha256": "d802494e87dfd903c1648e7c2f12c46f02bde1c7b26005a246ba8459ec72bfd4",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 489527,
+        "offset": 419,
         "length": 637,
-        "body_sha256": "850ecdc75606c9ecde2283aacc130286b4cead85d1ea292f8b980609ab75ef67"
+        "body_sha256": "d802494e87dfd903c1648e7c2f12c46f02bde1c7b26005a246ba8459ec72bfd4"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          1644,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode4-23097b0",
         "label": "core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x23097b0)",
@@ -169460,22 +169472,50 @@
         "end": 36739629,
         "target_body_sha256": "d802494e87dfd903c1648e7c2f12c46f02bde1c7b26005a246ba8459ec72bfd4",
         "source": {
-          "path": "research/work-items/RE-011-alt-evm-decoders/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3487,
+          "offset": 489527,
           "length": 637,
-          "body_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af"
+          "body_sha256": "850ecdc75606c9ecde2283aacc130286b4cead85d1ea292f8b980609ab75ef67"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-011-alt-evm-decoders/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-alt-evm-decoders/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
-            "windows",
-            132,
+            "records",
+            1644,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-decode4-23097b0",
+          "label": "core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x23097b0)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 36738992,
+          "end": 36739629,
+          "target_body_sha256": "d802494e87dfd903c1648e7c2f12c46f02bde1c7b26005a246ba8459ec72bfd4",
+          "source": {
+            "path": "research/work-items/RE-011-alt-evm-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 3487,
+            "length": 637,
+            "body_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-011-alt-evm-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-alt-evm-decoders/census.json",
+            "pointer": [
+              "windows",
+              132,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -171437,23 +171477,15 @@
       "end": 64547021,
       "target_body_sha256": "8af4a8fc737ddca0417b42529db16f939f6c1f835f3c34ab88a810dbc28c3f7f",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 1662034,
+        "offset": 2508,
         "length": 637,
-        "body_sha256": "1cfa3613758fcba509356751b192a2c462766bba0c52af3a87e538d42298a00e"
+        "body_sha256": "8af4a8fc737ddca0417b42529db16f939f6c1f835f3c34ab88a810dbc28c3f7f"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          4321,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-decode4-3d8e650",
         "label": "core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x3d8e650)",
@@ -171464,22 +171496,50 @@
         "end": 64547021,
         "target_body_sha256": "8af4a8fc737ddca0417b42529db16f939f6c1f835f3c34ab88a810dbc28c3f7f",
         "source": {
-          "path": "research/work-items/RE-011-alt-evm-decoders/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3487,
+          "offset": 1662034,
           "length": 637,
-          "body_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af"
+          "body_sha256": "1cfa3613758fcba509356751b192a2c462766bba0c52af3a87e538d42298a00e"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-011-alt-evm-decoders/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-alt-evm-decoders/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
-            "windows",
-            295,
+            "records",
+            4321,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-decode4-3d8e650",
+          "label": "core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x3d8e650)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 64546384,
+          "end": 64547021,
+          "target_body_sha256": "8af4a8fc737ddca0417b42529db16f939f6c1f835f3c34ab88a810dbc28c3f7f",
+          "source": {
+            "path": "research/work-items/RE-011-alt-evm-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 3487,
+            "length": 637,
+            "body_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-011-alt-evm-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-alt-evm-decoders/census.json",
+            "pointer": [
+              "windows",
+              295,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -174648,31 +174708,51 @@
       }
     },
     {
-      "id": "node115-alt-decode4-5b1ccc0",
-      "label": "core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x5b1ccc0)",
+      "boundary_basis": "Complete #115 FDE and compiler body. Five roots withheld. SystemTxWire vector names TransactionWire. Independent retained wire layout and eight peers.",
       "component": "foundation",
       "dependency": "rust-core",
-      "target": "node115",
-      "start": 95538368,
       "end": 95539005,
-      "target_body_sha256": "fbe1338f8b6e7f619262bf122cef48cb1f8078984b4c2028c53ab5f153381e47",
+      "evidence": "research/work-items/RE-009-i3910-alt39/comparison.json",
+      "id": "node115-alt-decode4-5b1ccc0",
+      "label": "core::ptr::drop_in_place::<node115_archive_block::transaction::TransactionWire> (0x5b1ccc0)",
       "source": {
-        "path": "research/work-items/RE-011-alt-evm-decoders/bodies.bin",
-        "encoding": "binary",
-        "offset": 3487,
+        "path": "research/work-items/RE-009-i3910-alt39/placed.bin",
+        "offset": 4590,
         "length": 637,
-        "body_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af"
+        "encoding": "binary",
+        "body_sha256": "fbe1338f8b6e7f619262bf122cef48cb1f8078984b4c2028c53ab5f153381e47"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-011-alt-evm-decoders/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-alt-evm-decoders/census.json",
-        "pointer": [
-          "windows",
-          558,
-          "relocations"
-        ]
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "start": 95538368,
+      "target": "node115",
+      "target_body_sha256": "fbe1338f8b6e7f619262bf122cef48cb1f8078984b4c2028c53ab5f153381e47",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "end": 95539005,
+        "evidence": "research/work-items/RE-011-alt-evm-decoders/census.json",
+        "id": "node115-alt-decode4-5b1ccc0",
+        "label": "core::ptr::drop_in_place::<alt_evm_decode::TransactionSignedWire> (0x5b1ccc0)",
+        "relocations": {
+          "path": "research/work-items/RE-011-alt-evm-decoders/census.json",
+          "pointer": [
+            "windows",
+            558,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af",
+          "encoding": "binary",
+          "length": 637,
+          "offset": 3487,
+          "path": "research/work-items/RE-011-alt-evm-decoders/bodies.bin"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "start": 95538368,
+        "target": "node115",
+        "target_body_sha256": "fbe1338f8b6e7f619262bf122cef48cb1f8078984b4c2028c53ab5f153381e47"
       }
     },
     {
@@ -175757,28 +175837,48 @@
       "id": "node115-alt-l1map-ops-1896930",
       "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x1896930)",
       "component": "foundation",
-      "dependency": "rust-core",
       "target": "node115",
       "start": 25782576,
       "end": 25782873,
       "target_body_sha256": "015c442235b52be0e62029217b1f8352cc27e8fa9e457d2cb0a67d0cbfc2e9e9",
+      "dependency": "rust-core",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-maps36/placed.bin",
         "encoding": "binary",
-        "offset": 3405,
+        "offset": 655,
         "length": 297,
-        "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+        "body_sha256": "015c442235b52be0e62029217b1f8352cc27e8fa9e457d2cb0a67d0cbfc2e9e9"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
-        "pointer": [
-          "records",
-          13,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO map and iterator sections linked from disjoint compiler users",
+      "boundary_basis": "Complete STT_FUNC and node #115 FDE. Four bodies hidden together for operand prediction with independent unwind and unmasked raw comparison.",
+      "evidence": "research/work-items/RE-009-i3910-maps36/comparison.json",
+      "prior_candidate": {
+        "id": "node115-alt-l1map-ops-1896930",
+        "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x1896930)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 25782576,
+        "end": 25782873,
+        "target_body_sha256": "015c442235b52be0e62029217b1f8352cc27e8fa9e457d2cb0a67d0cbfc2e9e9",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+          "encoding": "binary",
+          "offset": 3405,
+          "length": 297,
+          "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -177891,23 +177991,15 @@
       "end": 40556057,
       "target_body_sha256": "93264ae06e4ef87260d5df81cac358484e182a337b2045aa1d531f0fbc8ccc5b",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 634301,
+        "offset": 1056,
         "length": 297,
-        "body_sha256": "1ea7f9a99128133a910dce852fbebdbef5d166ee371a03f5a3f4bb000954bab4"
+        "body_sha256": "93264ae06e4ef87260d5df81cac358484e182a337b2045aa1d531f0fbc8ccc5b"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          2067,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-l1map-ops-26ad4f0",
         "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x26ad4f0)",
@@ -177918,22 +178010,50 @@
         "end": 40556057,
         "target_body_sha256": "93264ae06e4ef87260d5df81cac358484e182a337b2045aa1d531f0fbc8ccc5b",
         "source": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3405,
+          "offset": 634301,
           "length": 297,
-          "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          "body_sha256": "1ea7f9a99128133a910dce852fbebdbef5d166ee371a03f5a3f4bb000954bab4"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-        "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            67,
+            2067,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-l1map-ops-26ad4f0",
+          "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x26ad4f0)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 40555760,
+          "end": 40556057,
+          "target_body_sha256": "93264ae06e4ef87260d5df81cac358484e182a337b2045aa1d531f0fbc8ccc5b",
+          "source": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+            "encoding": "binary",
+            "offset": 3405,
+            "length": 297,
+            "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+          "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+            "pointer": [
+              "records",
+              67,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -178059,23 +178179,15 @@
       "end": 41406409,
       "target_body_sha256": "f4406a76e39f1e7ed5284eb912ff7cfaa2305fe18126ec5d20ab93f577cdbe3f",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 656267,
+        "offset": 1726,
         "length": 297,
-        "body_sha256": "693b3a7e45cedcbd975368588a7cd9d270bc69ab14c695964cb60f02d3582be6"
+        "body_sha256": "f4406a76e39f1e7ed5284eb912ff7cfaa2305fe18126ec5d20ab93f577cdbe3f"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          2144,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-l1map-ops-277cea0",
         "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x277cea0)",
@@ -178086,22 +178198,50 @@
         "end": 41406409,
         "target_body_sha256": "f4406a76e39f1e7ed5284eb912ff7cfaa2305fe18126ec5d20ab93f577cdbe3f",
         "source": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3405,
+          "offset": 656267,
           "length": 297,
-          "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          "body_sha256": "693b3a7e45cedcbd975368588a7cd9d270bc69ab14c695964cb60f02d3582be6"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-        "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            70,
+            2144,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-l1map-ops-277cea0",
+          "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x277cea0)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 41406112,
+          "end": 41406409,
+          "target_body_sha256": "f4406a76e39f1e7ed5284eb912ff7cfaa2305fe18126ec5d20ab93f577cdbe3f",
+          "source": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+            "encoding": "binary",
+            "offset": 3405,
+            "length": 297,
+            "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+          "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+            "pointer": [
+              "records",
+              70,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -178647,23 +178787,15 @@
       "end": 44737369,
       "target_body_sha256": "64d6be0ce68af3e3cb3be533193159aa700ac7a7cd3a3bdf41dbff66bc64367b",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 701257,
+        "offset": 2117,
         "length": 297,
-        "body_sha256": "3d518dd6b914ca93fdd66d826eb87cf2513ec26c5fea20bae45521cf7ac70a73"
+        "body_sha256": "64d6be0ce68af3e3cb3be533193159aa700ac7a7cd3a3bdf41dbff66bc64367b"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          2317,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-l1map-ops-2aaa230",
         "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x2aaa230)",
@@ -178674,22 +178806,50 @@
         "end": 44737369,
         "target_body_sha256": "64d6be0ce68af3e3cb3be533193159aa700ac7a7cd3a3bdf41dbff66bc64367b",
         "source": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3405,
+          "offset": 701257,
           "length": 297,
-          "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          "body_sha256": "3d518dd6b914ca93fdd66d826eb87cf2513ec26c5fea20bae45521cf7ac70a73"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-        "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            84,
+            2317,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-l1map-ops-2aaa230",
+          "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x2aaa230)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 44737072,
+          "end": 44737369,
+          "target_body_sha256": "64d6be0ce68af3e3cb3be533193159aa700ac7a7cd3a3bdf41dbff66bc64367b",
+          "source": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+            "encoding": "binary",
+            "offset": 3405,
+            "length": 297,
+            "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+          "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+            "pointer": [
+              "records",
+              84,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -185745,23 +185905,15 @@
       "end": 85706585,
       "target_body_sha256": "d2fe07beedc3b4f5182a43342d55b9103bfc7906685893d14af3e8b6b1268096",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 2202553,
+        "offset": 3848,
         "length": 297,
-        "body_sha256": "1ad99d1c1752e4b2dd8c2db88d8b5373f221f52405725b498ce30738e9aaea6d"
+        "body_sha256": "d2fe07beedc3b4f5182a43342d55b9103bfc7906685893d14af3e8b6b1268096"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          5885,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-l1map-ops-51bc630",
         "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bc630)",
@@ -185772,22 +185924,50 @@
         "end": 85706585,
         "target_body_sha256": "d2fe07beedc3b4f5182a43342d55b9103bfc7906685893d14af3e8b6b1268096",
         "source": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3405,
+          "offset": 2202553,
           "length": 297,
-          "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          "body_sha256": "1ad99d1c1752e4b2dd8c2db88d8b5373f221f52405725b498ce30738e9aaea6d"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-        "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            247,
+            5885,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-l1map-ops-51bc630",
+          "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bc630)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 85706288,
+          "end": 85706585,
+          "target_body_sha256": "d2fe07beedc3b4f5182a43342d55b9103bfc7906685893d14af3e8b6b1268096",
+          "source": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+            "encoding": "binary",
+            "offset": 3405,
+            "length": 297,
+            "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+          "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+            "pointer": [
+              "records",
+              247,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -187005,23 +187185,15 @@
       "end": 92136409,
       "target_body_sha256": "e60a7d397eda401c1c3be748e1ce976644e19f8f32f7968e763f552484624734",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-wave540/placed.bin",
         "encoding": "binary",
-        "offset": 2340088,
+        "offset": 4239,
         "length": 297,
-        "body_sha256": "81431026bdf7f66620d544602e7140397c890e2fa6df0e687596af8a4f889ac6"
+        "body_sha256": "e60a7d397eda401c1c3be748e1ce976644e19f8f32f7968e763f552484624734"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          6244,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE. All 20 functions withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-wave540/comparison.json",
       "prior_candidate": {
         "id": "node115-alt-l1map-ops-57de2b0",
         "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x57de2b0)",
@@ -187032,22 +187204,50 @@
         "end": 92136409,
         "target_body_sha256": "e60a7d397eda401c1c3be748e1ce976644e19f8f32f7968e763f552484624734",
         "source": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 3405,
+          "offset": 2340088,
           "length": 297,
-          "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          "body_sha256": "81431026bdf7f66620d544602e7140397c890e2fa6df0e687596af8a4f889ac6"
         },
         "source_kind": "sysroot-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-        "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            275,
+            6244,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-alt-l1map-ops-57de2b0",
+          "label": "core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x57de2b0)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 92136112,
+          "end": 92136409,
+          "target_body_sha256": "e60a7d397eda401c1c3be748e1ce976644e19f8f32f7968e763f552484624734",
+          "source": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/bodies.bin",
+            "encoding": "binary",
+            "offset": 3405,
+            "length": 297,
+            "body_sha256": "9754791e948d42e93bac05797020513289a1106281a58c3cd141414d8885308f"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+          "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+            "pointer": [
+              "records",
+              275,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -255068,24 +255268,45 @@
       "end": 43928782,
       "target_body_sha256": "aa6794aba0ec6cad75764ba836b22d4f92787f1c7e9ffbac14a72b476e6ac084",
       "source": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-route-drops/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1953,
         "length": 190,
-        "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        "body_sha256": "aa6794aba0ec6cad75764ba836b22d4f92787f1c7e9ffbac14a72b476e6ac084"
       },
-      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-      "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 drop glue placed from disjoint callers, helper families and compiler unwind profiles",
+      "boundary_basis": "Complete #115 .text FDE and matching compiler function with all 22 releases held out together",
+      "evidence": "research/work-items/RE-009-i3910-route-drops/comparison.json",
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-tabledrop3-29e4c10",
+        "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x29e4c10)",
+        "component": "storage",
+        "target": "node115",
+        "start": 43928592,
+        "end": 43928782,
+        "target_body_sha256": "aa6794aba0ec6cad75764ba836b22d4f92787f1c7e9ffbac14a72b476e6ac084",
+        "source": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 190,
+          "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
       },
-      "dependency": "rust-core"
+      "relocations": null
     },
     {
       "id": "node115-tabledrop3-2a9ef00",
@@ -255096,24 +255317,45 @@
       "end": 44691390,
       "target_body_sha256": "a36b1f32edf13c3624db06b641ffd7b909dc1568136de3a698a8662035e48050",
       "source": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-route-drops/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 2143,
         "length": 190,
-        "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        "body_sha256": "a36b1f32edf13c3624db06b641ffd7b909dc1568136de3a698a8662035e48050"
       },
-      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-      "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 drop glue placed from disjoint callers, helper families and compiler unwind profiles",
+      "boundary_basis": "Complete #115 .text FDE and matching compiler function with all 22 releases held out together",
+      "evidence": "research/work-items/RE-009-i3910-route-drops/comparison.json",
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-tabledrop3-2a9ef00",
+        "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2a9ef00)",
+        "component": "storage",
+        "target": "node115",
+        "start": 44691200,
+        "end": 44691390,
+        "target_body_sha256": "a36b1f32edf13c3624db06b641ffd7b909dc1568136de3a698a8662035e48050",
+        "source": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 190,
+          "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
       },
-      "dependency": "rust-core"
+      "relocations": null
     },
     {
       "id": "node115-tabledrop3-2c8be90",
@@ -255124,24 +255366,45 @@
       "end": 46710606,
       "target_body_sha256": "97376891ba38f485f387834dd1772aa3624e79762526b113277a9388332dd844",
       "source": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-route-drops/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 2333,
         "length": 190,
-        "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        "body_sha256": "97376891ba38f485f387834dd1772aa3624e79762526b113277a9388332dd844"
       },
-      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-      "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 drop glue placed from disjoint callers, helper families and compiler unwind profiles",
+      "boundary_basis": "Complete #115 .text FDE and matching compiler function with all 22 releases held out together",
+      "evidence": "research/work-items/RE-009-i3910-route-drops/comparison.json",
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-tabledrop3-2c8be90",
+        "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2c8be90)",
+        "component": "storage",
+        "target": "node115",
+        "start": 46710416,
+        "end": 46710606,
+        "target_body_sha256": "97376891ba38f485f387834dd1772aa3624e79762526b113277a9388332dd844",
+        "source": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 190,
+          "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
       },
-      "dependency": "rust-core"
+      "relocations": null
     },
     {
       "id": "node115-tabledrop3-2ddf700",
@@ -255152,24 +255415,45 @@
       "end": 48101310,
       "target_body_sha256": "efd375fdedbdfa0f5e5079018665046ac413594fa8c32d4ebf685e2279663024",
       "source": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-route-drops/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 2523,
         "length": 190,
-        "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        "body_sha256": "efd375fdedbdfa0f5e5079018665046ac413594fa8c32d4ebf685e2279663024"
       },
-      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-      "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 drop glue placed from disjoint callers, helper families and compiler unwind profiles",
+      "boundary_basis": "Complete #115 .text FDE and matching compiler function with all 22 releases held out together",
+      "evidence": "research/work-items/RE-009-i3910-route-drops/comparison.json",
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-tabledrop3-2ddf700",
+        "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2ddf700)",
+        "component": "storage",
+        "target": "node115",
+        "start": 48101120,
+        "end": 48101310,
+        "target_body_sha256": "efd375fdedbdfa0f5e5079018665046ac413594fa8c32d4ebf685e2279663024",
+        "source": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 190,
+          "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
       },
-      "dependency": "rust-core"
+      "relocations": null
     },
     {
       "id": "node115-tabledrop3-5a42a90",
@@ -255180,24 +255464,45 @@
       "end": 94645070,
       "target_body_sha256": "c0d24551f1b97c3b1d72e2296398fabe711970528e20d565745799ef045a9acc",
       "source": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-route-drops/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 2713,
         "length": 190,
-        "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        "body_sha256": "c0d24551f1b97c3b1d72e2296398fabe711970528e20d565745799ef045a9acc"
       },
-      "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
-      "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 drop glue placed from disjoint callers, helper families and compiler unwind profiles",
+      "boundary_basis": "Complete #115 .text FDE and matching compiler function with all 22 releases held out together",
+      "evidence": "research/work-items/RE-009-i3910-route-drops/comparison.json",
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-tabledrop3-5a42a90",
+        "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x5a42a90)",
+        "component": "storage",
+        "target": "node115",
+        "start": 94644880,
+        "end": 94645070,
+        "target_body_sha256": "c0d24551f1b97c3b1d72e2296398fabe711970528e20d565745799ef045a9acc",
+        "source": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 190,
+          "body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9"
+        },
+        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-008-node115-three-table-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-three-table-drop/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
       },
-      "dependency": "rust-core"
+      "relocations": null
     },
     {
       "id": "node115-nr-drop18-51b2c50",
@@ -259531,51 +259836,92 @@
       "end": 36700906,
       "target_body_sha256": "b52034d31e9642ec0b2122106d70825c1839da40ba8cf8df4d0a366cccc61846",
       "source": {
-        "path": "research/work-items/RE-011-evm-node-drops-23046c0/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-drop35/placed.bin",
         "encoding": "binary",
-        "offset": 607,
+        "offset": 0,
         "length": 330,
-        "body_sha256": "b95e87101066a0a4f23a4c0b32892a2d6bc4863d2b17156e3e8cdb73d501d971"
+        "body_sha256": "b52034d31e9642ec0b2122106d70825c1839da40ba8cf8df4d0a366cccc61846"
       },
-      "source_kind": "independent model with sysroot and published-crate rebuild",
-      "boundary_basis": "Full #115 FDE, rustc 1.95.0 post-ThinLTO FUNC, caller and child bindings, CFI and LSDA",
-      "evidence": "research/work-items/RE-011-evm-node-drops-23046c0/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-evm-node-drops-23046c0/census.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "source_kind": "Independent Rust object with #115 placement inferred from disjoint callers",
+      "boundary_basis": "Complete #115 FDE and 330-byte Rust object. Placed 21 fields with all three bodies, frame records, search rows and LSDAs hidden. See packet for linkage assumptions.",
+      "evidence": "research/work-items/RE-009-i3910-drop35/records.json",
+      "prior_candidate": {
+        "id": "node115-evm-node-drop-23001a0",
+        "label": "HyperEVM node rethp::TransactionSigned drop (0x23001a0)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 36700576,
+        "end": 36700906,
+        "target_body_sha256": "b52034d31e9642ec0b2122106d70825c1839da40ba8cf8df4d0a366cccc61846",
+        "source": {
+          "path": "research/work-items/RE-011-evm-node-drops-23046c0/bodies.bin",
+          "encoding": "binary",
+          "offset": 607,
+          "length": 330,
+          "body_sha256": "b95e87101066a0a4f23a4c0b32892a2d6bc4863d2b17156e3e8cdb73d501d971"
+        },
+        "source_kind": "independent model with sysroot and published-crate rebuild",
+        "boundary_basis": "Full #115 FDE, rustc 1.95.0 post-ThinLTO FUNC, caller and child bindings, CFI and LSDA",
+        "evidence": "research/work-items/RE-011-evm-node-drops-23046c0/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-evm-node-drops-23046c0/census.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
-      "id": "node115-evm-archive-row-drop-230e6e0",
-      "label": "HyperEVM node BlockAndReceipts drop (0x230e6e0)",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO FUNC with code, FDE, index and any LSDA withheld during placement",
       "component": "foundation",
       "dependency": "rust-core",
-      "target": "node115",
-      "start": 36759264,
       "end": 36759819,
-      "target_body_sha256": "413516f7b76d92a36c9d891187ffa5e82ad2a60223611e6b903f8144db9133ad",
-      "source": {
-        "path": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/bodies.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 555,
-        "body_sha256": "d0024500b0ad080df27caa4103e27f73cae84da610dbaffc35272bb6cd4c928a"
+      "evidence": "research/work-items/RE-009-i3910-libs34/records.json",
+      "id": "node115-evm-archive-row-drop-230e6e0",
+      "label": "HyperEVM node BlockAndReceipts drop (0x230e6e0)",
+      "prior_candidate": {
+        "boundary_basis": "Full #115 FDE, rustc 1.95.0 post-ThinLTO FUNC, caller and child bindings, CFI and LSDA",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "end": 36759819,
+        "evidence": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/census.json",
+        "id": "node115-evm-archive-row-drop-230e6e0",
+        "label": "HyperEVM node BlockAndReceipts drop (0x230e6e0)",
+        "relocations": {
+          "path": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "d0024500b0ad080df27caa4103e27f73cae84da610dbaffc35272bb6cd4c928a",
+          "encoding": "binary",
+          "length": 555,
+          "offset": 0,
+          "path": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/bodies.bin"
+        },
+        "source_kind": "independent model with sysroot and published-crate rebuild",
+        "start": 36759264,
+        "target": "node115",
+        "target_body_sha256": "413516f7b76d92a36c9d891187ffa5e82ad2a60223611e6b903f8144db9133ad"
       },
-      "source_kind": "independent model with sysroot and published-crate rebuild",
-      "boundary_basis": "Full #115 FDE, rustc 1.95.0 post-ThinLTO FUNC, caller and child bindings, CFI and LSDA",
-      "evidence": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
+      "relocations": null,
+      "source": {
+        "body_sha256": "413516f7b76d92a36c9d891187ffa5e82ad2a60223611e6b903f8144db9133ad",
+        "encoding": "binary",
+        "length": 555,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-libs34/placed.bin"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with disjoint #115 operand placement",
+      "start": 36759264,
+      "target": "node115",
+      "target_body_sha256": "413516f7b76d92a36c9d891187ffa5e82ad2a60223611e6b903f8144db9133ad"
     },
     {
       "id": "node115-evm-archive-row-drop-2de8f90",
@@ -262391,29 +262737,49 @@
       "id": "node115-evm-context-seq-3d85960",
       "target": "node115",
       "component": "evm",
-      "label": "evm drop_in_place<TransactionSigned> (0x3d85960)",
+      "label": "EVM signed transaction destructor, shared Rust drop glue (0x3d85960)",
       "start": 64510304,
       "end": 64511052,
       "target_body_sha256": "de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6",
       "source": {
-        "path": "research/work-items/RE-011-evm-context-seq-2fae280/bodies.bin",
-        "encoding": "binary",
-        "offset": 1882,
+        "path": "research/work-items/RE-009-i3910-context35/placed.bin",
+        "offset": 748,
         "length": 748,
-        "body_sha256": "deecbf2d95a8fe85470c80223b130075daba46c9387c83e04e849a036ab6c5ec"
+        "encoding": "binary",
+        "body_sha256": "de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
-      "evidence": "research/work-items/RE-011-evm-context-seq-2fae280/census.json",
-      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-011-evm-context-seq-2fae280/census.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-core"
+      "source_kind": "Rust 1.95.0 post-ThinLTO STT_FUNC, 31 independently placed ELF operands",
+      "evidence": "research/work-items/RE-009-i3910-context35/comparison.json",
+      "boundary_basis": "Complete Linux #115 FDE, matching compiler extent, CFI, exception table and indexed callers. Both transaction bodies withheld together.",
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-evm-context-seq-3d85960",
+        "target": "node115",
+        "component": "evm",
+        "label": "evm drop_in_place<TransactionSigned> (0x3d85960)",
+        "start": 64510304,
+        "end": 64511052,
+        "target_body_sha256": "de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6",
+        "source": {
+          "path": "research/work-items/RE-011-evm-context-seq-2fae280/bodies.bin",
+          "encoding": "binary",
+          "offset": 1882,
+          "length": 748,
+          "body_sha256": "deecbf2d95a8fe85470c80223b130075daba46c9387c83e04e849a036ab6c5ec"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+        "evidence": "research/work-items/RE-011-evm-context-seq-2fae280/census.json",
+        "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-011-evm-context-seq-2fae280/census.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-core-family-tree-38f8cd0",
@@ -262425,22 +262791,42 @@
       "end": 59740309,
       "target_body_sha256": "a98fc0b23ef31e12263b114b7a1f4c4bc142a2808d492ee5f64e681fc25bce8d",
       "source": {
-        "path": "research/work-items/RE-001-family-tree-38f8cd0/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-paths41/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4968,
         "length": 965,
-        "body_sha256": "add76e5b9126d7efff7304ae577410e2229963951bd7b1b8043aeecbf3de3a90"
+        "body_sha256": "a98fc0b23ef31e12263b114b7a1f4c4bc142a2808d492ee5f64e681fc25bce8d"
       },
-      "source_kind": "Rust 1.95.0 core drop glue, String and opaque RocksDB column family handle",
-      "boundary_basis": "Complete .eh_frame FDE and object STT_FUNC with caller, CFI, LSDA, Locations and operand checks",
-      "evidence": "research/work-items/RE-001-family-tree-38f8cd0/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-family-tree-38f8cd0/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE with all 22 bodies withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-paths41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-core-family-tree-38f8cd0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<alloc::string::String, state::Family>> (representative layout, 0x38f8cd0)",
+        "start": 59739344,
+        "end": 59740309,
+        "target_body_sha256": "a98fc0b23ef31e12263b114b7a1f4c4bc142a2808d492ee5f64e681fc25bce8d",
+        "source": {
+          "path": "research/work-items/RE-001-family-tree-38f8cd0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 965,
+          "body_sha256": "add76e5b9126d7efff7304ae577410e2229963951bd7b1b8043aeecbf3de3a90"
+        },
+        "source_kind": "Rust 1.95.0 core drop glue, String and opaque RocksDB column family handle",
+        "boundary_basis": "Complete .eh_frame FDE and object STT_FUNC with caller, CFI, LSDA, Locations and operand checks",
+        "evidence": "research/work-items/RE-001-family-tree-38f8cd0/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-family-tree-38f8cd0/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

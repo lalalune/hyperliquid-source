@@ -1,0 +1,197 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": {
+    "0x26985d0": {
+      "bytes": 398,
+      "sha256": "9a8c2b80e4d527ab9ade141d4d45e33c729b5730a64b6f09a39b0dfb84b618a1",
+      "ops": {
+        "0x26985fb": "mov byte ptr [rsp + 0x44], 0",
+        "0x2698605": "mov word ptr [rsp + 0x42], 0x20",
+        "0x2698611": "lea rsi, [rsp + 0x20]",
+        "0x2698618": "call 0x1968f20"
+      }
+    },
+    "0x1968f20": {
+      "bytes": 12255,
+      "sha256": "c5561c7f7b2e9c587c8d25e4115dd7b85c55728b86c01965f9caab98709bc19a",
+      "ops": {
+        "0x1968f40": "mov r14, rsi",
+        "0x19698d0": "movzx edx, byte ptr [r14 + 0x24]",
+        "0x19698d5": "mov rsi, r14",
+        "0x19698d8": "call 0x18c9bc0",
+        "0x196a5e8": "movzx edx, byte ptr [r14 + 0x24]",
+        "0x196a5f5": "mov rsi, r14",
+        "0x196a5f8": "call 0x18c9bc0"
+      }
+    },
+    "0x18c9bc0": {
+      "bytes": 2073,
+      "sha256": "fa50e77d68c79ec3893cfc4603cb7e83a393dbc2330ed1d47bf21934503d450c",
+      "ops": {
+        "0x18c9cf5": "call 0x2799980",
+        "0x18c9da3": "call 0x27fb8e0",
+        "0x18c9c44": "lea rcx, [rip - 0x140e98b]",
+        "0x18c9c4b": "movsxd r10, dword ptr [rcx + r9*4]",
+        "0x18c9c4f": "add r10, rcx",
+        "0x18c9c52": "jmp r10",
+        "0x18c9ed0": "movzx ecx, byte ptr [rax]",
+        "0x18c9ede": "jmp 0x18ca082",
+        "0x18c9e17": "jae 0x18ca068",
+        "0x18ca06c": "movzx ecx, word ptr [rax]",
+        "0x18ca06f": "rol cx, 8",
+        "0x18c9dfe": "mov ecx, dword ptr [rax]",
+        "0x18c9e04": "bswap ecx",
+        "0x18c9e06": "jmp 0x18c9ed6",
+        "0x18ca084": "sub r8, rcx",
+        "0x18ca087": "jb 0x18ca100",
+        "0x18ca089": "lea r9, [rax + rcx]",
+        "0x18ca095": "test dl, dl",
+        "0x18ca097": "jne 0x18ca2e7",
+        "0x18ca09d": "mov qword ptr [rsp + 0x28], rax",
+        "0x18ca0a2": "mov qword ptr [rsp + 0x30], r9",
+        "0x18ca0a7": "mov qword ptr [rsp + 0x38], 0",
+        "0x18ca0b8": "call 0x27d3ce0",
+        "0x18ca2f0": "call 0x270f0b0",
+        "0x18ca213": "call 0x27208b0"
+      }
+    },
+    "0x2799980": {
+      "bytes": 1036,
+      "sha256": "e8bdd5659e2fbc6d47f9cca5a1dcf82e50cc8c338ef8d7093c252a33d42a1975",
+      "ops": {
+        "0x2799a94": "movzx edx, byte ptr [r15 + 0x24]",
+        "0x2799aa1": "call 0x1bca080"
+      }
+    },
+    "0x27fb8e0": {
+      "bytes": 764,
+      "sha256": "c7a19a8a664071f6363a21267399842dcb22b55a96cf1ebc41916c563e9f73d3",
+      "ops": {
+        "0x27fb9bf": "call 0x19505d0"
+      }
+    },
+    "0x19505d0": {
+      "bytes": 3195,
+      "sha256": "d01f3f5ed404145e4536f988c0b29eb9634c5cfabc98d6af4e24ad0858854fa3",
+      "ops": {
+        "0x1950829": "movzx edx, byte ptr [rsi + 0x24]",
+        "0x1950832": "call 0x1bca080"
+      }
+    },
+    "0x27208b0": {
+      "bytes": 116,
+      "sha256": "4e955e82783ceca0f5b7494e373ec05fa0eceac0554ad64eaf1cc13bd8c0ea4b",
+      "ops": {
+        "0x27208cb": "lea rax, [rip + 0x3d18e86]"
+      }
+    },
+    "0x1bca080": {
+      "bytes": 2073,
+      "sha256": "36b54ce906f6aaa749c8d13fbffb6beb563772f126519d03e82f470e0b0cfa3b",
+      "ops": {
+        "0x1bca104": "lea rcx, [rip - 0x1627d4b]",
+        "0x1bca10b": "movsxd r10, dword ptr [rcx + r9*4]",
+        "0x1bca10f": "add r10, rcx",
+        "0x1bca112": "jmp r10",
+        "0x1bca390": "movzx ecx, byte ptr [rax]",
+        "0x1bca39e": "jmp 0x1bca542",
+        "0x1bca2d7": "jae 0x1bca528",
+        "0x1bca52c": "movzx ecx, word ptr [rax]",
+        "0x1bca52f": "rol cx, 8",
+        "0x1bca2be": "mov ecx, dword ptr [rax]",
+        "0x1bca2c4": "bswap ecx",
+        "0x1bca2c6": "jmp 0x1bca396",
+        "0x1bca544": "sub r8, rcx",
+        "0x1bca547": "jb 0x1bca5c0",
+        "0x1bca549": "lea r9, [rax + rcx]",
+        "0x1bca555": "test dl, dl",
+        "0x1bca557": "jne 0x1bca7a7",
+        "0x1bca55d": "mov qword ptr [rsp + 0x28], rax",
+        "0x1bca562": "mov qword ptr [rsp + 0x30], r9",
+        "0x1bca567": "mov qword ptr [rsp + 0x38], 0",
+        "0x1bca578": "call 0x2813940",
+        "0x1bca7b0": "call 0x270e1e0",
+        "0x1bca6d3": "call 0x2720c20"
+      }
+    },
+    "0x2720c20": {
+      "bytes": 116,
+      "sha256": "18de629c7c682be61e030738984a6233f2a6f698e01261719d61afb1e3369c96",
+      "ops": {
+        "0x2720c3b": "lea rax, [rip + 0x3d18a36]"
+      }
+    },
+    "0x27d3ce0": {
+      "bytes": 798,
+      "sha256": "e7db955f3c48b58e219499a8bb19f532c44c8d07d8cb4d55e8852564ec6257f5",
+      "ops": {
+        "0x27d3d67": "cmp r12, r13",
+        "0x27d3d6a": "je 0x27d3eae",
+        "0x27d3dec": "movzx esi, byte ptr [r12]",
+        "0x27d3df9": "call 0x264b790",
+        "0x27d3ecf": "call 0x2da77c0"
+      }
+    },
+    "0x2813940": {
+      "bytes": 922,
+      "sha256": "45fa4addbbec947b4e5c56c72552aa90db214489fabf3d2414aff7cd0116df26",
+      "ops": {
+        "0x28139c6": "cmp r12, r13",
+        "0x28139c9": "je 0x2813b85",
+        "0x2813a66": "movzx esi, byte ptr [r12]",
+        "0x2813a73": "call 0x264dc40",
+        "0x2813baf": "call 0x2dabca0"
+      }
+    },
+    "0x2772ff0": {
+      "bytes": 25,
+      "sha256": "bd3466404c5701c8f67631072a6d46f3e49f41a115eb3d423fb62eb8db27f006",
+      "ops": {
+        "0x2772ffb": "lea rsi, [rip - 0x217bbcb]",
+        "0x2773002": "mov edx, 0x1d"
+      }
+    }
+  },
+  "tables": {
+    "0x18c9bc0": {
+      "base": "0x4bb2c0",
+      "bin": {
+        "0xc4": [
+          "0x4bb5d0",
+          "0x18c9ec0"
+        ],
+        "0xc5": [
+          "0x4bb5d4",
+          "0x18c9e0b"
+        ],
+        "0xc6": [
+          "0x4bb5d8",
+          "0x18c9dec"
+        ]
+      },
+      "vtable": "0x6439758"
+    },
+    "0x1bca080": {
+      "base": "0x5a23c0",
+      "bin": {
+        "0xc4": [
+          "0x5a26d0",
+          "0x1bca380"
+        ],
+        "0xc5": [
+          "0x5a26d4",
+          "0x1bca2cb"
+        ],
+        "0xc6": [
+          "0x5a26d8",
+          "0x1bca2ac"
+        ]
+      },
+      "vtable": "0x6439678"
+    }
+  },
+  "expecting": [
+    "0x5f7437",
+    "a map or a sequence of tuples"
+  ]
+}

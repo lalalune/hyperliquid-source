@@ -1,0 +1,33 @@
+ 7f3:	48 8d 44 24 30       	lea    rax,[rsp+0x30]
+ 7f8:	48 8b 05 00 00 00 00 	mov    rax,QWORD PTR [rip+0x0]        # 7ff <_ZN3app4main17hb8e83cc3f1e59450E+0x7ff>
+			7fb: R_X86_64_GOTPCREL	_ZN2db8rocks_db12RocksDbShard24mark_checkpoint_complete17h9b636b9fc86ae1deE-0x4
+ 7ff:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 804:	48 8d 44 24 30       	lea    rax,[rsp+0x30]
+ 809:	31 ff                	xor    edi,edi
+ 80b:	4c 89 f6             	mov    rsi,r14
+ 80e:	4c 89 fa             	mov    rdx,r15
+ 811:	ff 54 24 30          	call   QWORD PTR [rsp+0x30]
+ 815:	48 89 e7             	mov    rdi,rsp
+ 818:	e8 00 00 00 00       	call   81d <_ZN3app4main17hb8e83cc3f1e59450E+0x81d>
+
+dispatch/linked.elf:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000001e11b8 <_ZN3app4main17hb8e83cc3f1e59450E+0x7f8>:
+  1e11b8:	48 8b 05 d9 d0 56 00 	mov    rax,QWORD PTR [rip+0x56d0d9]        # 74e298 <_DYNAMIC+0x408>
+  1e11bf:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+  1e11c4:	48 8d 44 24 30       	lea    rax,[rsp+0x30]
+  1e11c9:	31 ff                	xor    edi,edi
+  1e11cb:	4c 89 f6             	mov    rsi,r14
+  1e11ce:	4c 89 fa             	mov    rdx,r15
+  1e11d1:	ff 54 24 30          	call   QWORD PTR [rsp+0x30]
+000000000074e298  0000000000000008 R_X86_64_RELATIVE                         1fe040
+ 10089: 00000000001fe040   128 FUNC    GLOBAL DEFAULT   15 _ZN2db8rocks_db12RocksDbShard24mark_checkpoint_complete17h9b636b9fc86ae1deE
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libbz2.so.1.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
