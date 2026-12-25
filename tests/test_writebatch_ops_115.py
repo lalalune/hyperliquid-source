@@ -222,7 +222,7 @@ def test_pipeline_success():
           "timestamped put record bytes")
     check(len(seen) == 1, "timestamped put still dispatches")
 
-    # Virtual slot 0xe0 writes its Status directly into sret out (%rbx)
+    # Virtual slot 0xe0 writes its Status directly into sret out
     # across all six impls (impl_put.txt 0x5e9447a..0x5e9447d et al.).
     def failing_dispatch(db_object, batch, op):
         return Status(code=5, subcode=2, message="io failure on " + op)
