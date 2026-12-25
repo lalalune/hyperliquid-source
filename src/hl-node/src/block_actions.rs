@@ -282,23 +282,20 @@ pub(crate) fn plan(
     ledgers: &Ledgers,
 ) -> Result<Option<Plan>, String> {
     static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
+    let mut bundles = Vec::new();
     let (time_ms, records) = if let Some(rest) = payload.strip_prefix(&MAGIC) {
         let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
         let time_ms = u64::from_le_bytes(*time);
         let records = SignedAction::decode_batch(batch).ok_or("malformed action batch")?;
         (time_ms, records)
     } else if let Some(client_payload) = crate::client_block_sync::decode_verified_client_payload(payload) {
-        let mut decoded_bundles = 0usize;
-        let mut records = Vec::new();
-        for (_, raw_attachment) in client_payload.attachments {
-            if let Some(bundle) = crate::client_block_sync::decode_signed_action_bundle(raw_attachment, &CURVE) {
-                decoded_bundles += 1;
-                records.extend(bundle.actions);
-            }
-        }
-        if decoded_bundles == 0 {
+        bundles.extend(client_payload.attachments.iter().filter_map(|(_, attachment)| {
+            crate::client_block_sync::decode_signed_action_bundle(attachment, &CURVE)
+        }));
+        if bundles.is_empty() {
             return Ok(None);
         }
+        let records = bundles.iter().flat_map(|bundle| bundle.actions()).collect();
         let secs = u64::try_from(client_payload.timestamp_secs)
             .map_err(|_| "block time out of range".to_owned())?;
         let time_ms = secs
