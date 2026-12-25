@@ -171,6 +171,13 @@ class Machine(base.Machine):
             else:
                 self.xmm[f["reg"]] = self.load(at, 16)
             return nxt
+        if op == 0x0f29 and f["rm"][0] == "m":
+            # movaps/movapd store faults on a misaligned m128 too.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.store(at, 16, self.xmm[f["reg"]])
+            return nxt
         if op == 0x0f50:
             if f["rm"][0] != "r":
                 fail(f"movmskps/pd memory source at {va:#x}")

@@ -113,6 +113,26 @@ class AlignAndControlTest(unittest.TestCase):
                     run(bytes.fromhex(code), xmm0=1, regs={0: BASE + 1},
                         mem_at=BASE, mem=MEM)
 
+    def test_movaps_store_m128_alignment_both(self):
+        # 0f 29 00 movaps [rax], xmm0; 66 0f 29 00 movapd store.
+        for run in RUNNERS:
+            m = run(bytes.fromhex("0f2900"), xmm0=0x1234, regs={0: BASE},
+                    mem_at=BASE, mem=MEM)
+            self.assertEqual(m.load(BASE, 16), 0x1234)
+            for code in ("0f2900", "660f2900"):
+                with self.assertRaises((arith.ToolError, stack.ToolError), msg=code):
+                    run(bytes.fromhex(code), xmm0=0x1234, regs={0: BASE + 1},
+                        mem_at=BASE, mem=MEM)
+
+    def test_arith_aligned_m128_loads_misaligned(self):
+        # andps/andnps/orps, punpckhqdq and pxor m128 loads fault too.
+        for code in ("0f5400", "0f5500", "0f5600", "660f6c00", "660fef00"):
+            with self.assertRaises(arith.ToolError, msg=code):
+                arith_run(bytes.fromhex(code), xmm0=1, regs={0: BASE + 1},
+                          mem_at=BASE, mem=MEM)
+            m = arith_run(bytes.fromhex(code), xmm0=0xFFFF, regs={0: BASE},
+                          mem_at=BASE, mem=MEM)
+
     def test_register_controls_both(self):
         for run in RUNNERS:
             m = run(bytes.fromhex("0f57c1"), xmm0=0x0f0f, xmm1=0xf0f0)

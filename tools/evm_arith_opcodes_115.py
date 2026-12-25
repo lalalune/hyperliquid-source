@@ -169,7 +169,7 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] = {0x0f56: dst | src, 0x0f54: dst & src, 0x0f55: ~dst & src & ((1 << 128) - 1)}[op]
         elif op == 0x0f6c:
             src = self.xmm_operand(f, va)
-            self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (src & M64) << 64
+            self.xmm[f["reg"]] = (self.xmm[f["reg"]] >> 64) | (src >> 64) << 64
         elif op == 0x0feb:
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
         elif op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
@@ -182,6 +182,12 @@ class XMachine(base.TraceMachine):
                 self.xmm[f["reg"]] ^= self.load(at, 16)
             else:
                 self.xmm[f["reg"]] = self.load(at, 16)
+        elif op == 0x0f29 and f["rm"][0] == "m":
+            # movaps/movapd store faults on a misaligned m128 too.
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0x0fef and f["rm"][0] == "m":
             self.xmm[f["reg"]] ^= self.xmm_operand(f, va)
         elif op in (0x0fad, 0x0fac, 0x0fa4):
