@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 383,383 | 770 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 644,124 | 841 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,113,764 | 2,412 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,028,083 | 5,915 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,027,369 | 5,914 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 731,424 | 731 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,285,128 | 1,202 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,203,933 | 1,694 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **74/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17332 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17334 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -55,11 +55,11 @@ These inventory counts describe available work, not completed components.
 | Non-.text file-backed bytes raw-equal | 20,428,511/22,176,096 | 92.11951% |
 | Whole-ELF bytes compared | 99,047,429/105,896,032 | 93.53271% |
 | Whole-ELF bytes raw-equal | 97,607,787/105,896,032 | 92.17322% |
-| First-party .text bytes compared | 29,932,272/83,719,936 | 35.75286% |
+| First-party .text bytes compared | 29,931,558/83,719,936 | 35.75201% |
 | Indexed unwind starts with a comparison window at the same address | 134,224/135,313 | 99.19520% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,230/17,332 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,232/17,334 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,753,547/7,938,703 (97.67%) | 11,019/21,267 (51.81%) | 21,266/21,267 (100.00%) |
 | node115 | rust-std | 516,733/535,032 (96.58%) | 603/1,262 (47.78%) | 1,262/1,262 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,532,929/25,599,376 (95.83%) | 37,272/61,002 (61.10%) | 60,992/61,002 (99.98%) |
+| node115 | vendored-crates | 24,533,643/25,600,090 (95.83%) | 37,273/61,003 (61.10%) | 60,993/61,003 (99.98%) |
 
 ### Unmatched candidates with different extents
 
