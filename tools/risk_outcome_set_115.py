@@ -828,6 +828,17 @@ class Machine:
                 fail(f"unsupported d3 form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                if kind == 4:
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                elif kind == 5:
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                else:
+                    self.cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+                self.of = (
+                    (bool(res >> (size - 1)) != self.cf if kind == 4
+                     else bool(a >> (size - 1)) if kind == 5 else False)
+                    if count == 1 else None
+                )
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
