@@ -1,9 +1,11 @@
 # scripts/setup.sh installs the pinned test packages in .venv. Use it when it
-# exists, also for the python3 that tests start by name.
+# exists, also for the python3 that tests start by name. Prepend .venv/bin
+# unconditionally: the ifneq was evaluated when make parsed this file, so a
+# venv created by `make setup test` in one invocation was invisible to child
+# python3 lookups (PYTHON itself is recursively expanded and did see it).
+# A not-yet-existing .venv/bin entry on PATH is harmless.
 PYTHON ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
-ifneq ($(wildcard .venv/bin/python3),)
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
-endif
 .PHONY: setup pull fetch verify test reproduce doctor index fde-index visor-index catalogue catalogue-check provenance rea-install rea-doctor rea-mcp rea-smoke rea-mcp-check rea-native-smoke question-ownership-refresh
 setup:
 	./scripts/setup.sh
