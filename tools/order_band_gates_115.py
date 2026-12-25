@@ -443,6 +443,13 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not rep and not repne and (not opsize or two == 0x5D):
+            reg, rm = modrm(True)
+            if opsize:
+                return finish("minpd", ("x", reg), rm, 16)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps",
+                           0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two],
+                          ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1191,6 +1198,59 @@ class Machine:
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
             self.xmm[row.a[1]] |= self.vector(row.b)
+        elif op in ("addps", "mulps", "subps", "minps", "divps",
+                    "maxps", "minpd"):
+            # Packed single arithmetic (and minpd, the one packed
+            # double form missing): lane semantics mirror the scalar
+            # forms, including NaN payload quieting and min/max
+            # returning the second operand unless the first wins.
+            right_vec = self.vector(row.b)
+            if op == "minpd":
+                lanes = []
+                for shift in (0, 64):
+                    lb = (self.xmm[row.a[1]] >> shift) & MASK[8]
+                    rb = (right_vec >> shift) & MASK[8]
+                    lanes.append(lb if to_float(lb) < to_float(rb) else rb)
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+                result = 0
+                for lane in range(4):
+                    lb = (self.xmm[row.a[1]] >> (32 * lane)) & MASK[4]
+                    rb = (right_vec >> (32 * lane)) & MASK[4]
+                    nan_bits = None
+                    for bits in (lb, rb):
+                        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                            nan_bits = bits | (1 << 22)
+                            break
+                    if nan_bits is not None and op not in ("minps", "maxps"):
+                        lane_bits = nan_bits
+                    elif op in ("minps", "maxps"):
+                        left, right = f32(lb), f32(rb)
+                        lane_bits = lb if (left < right if op == "minps"
+                                           else left > right) else rb
+                    else:
+                        left, right = f32(lb), f32(rb)
+                        if op == "addps":
+                            value = left + right
+                        elif op == "subps":
+                            value = left - right
+                        elif op == "mulps":
+                            value = left * right
+                        else:
+                            value = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+                        if value != value:
+                            lane_bits = 0xFFC00000
+                        else:
+                            try:
+                                lane_bits = struct.unpack(
+                                    "<I", struct.pack("<f", value))[0]
+                            except OverflowError:
+                                lane_bits = 0xFF800000 if value < 0 else 0x7F800000
+                    result |= lane_bits << (32 * lane)
+                self.xmm[row.a[1]] = result
         elif op == "subpd":
             right = self.vector(row.b)
             left = self.xmm[row.a[1]]
