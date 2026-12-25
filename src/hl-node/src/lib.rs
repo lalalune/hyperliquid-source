@@ -1,6 +1,11 @@
 #![forbid(unsafe_code)]
 //! Unified node #115 workspace library exports and CLI frontend.
 
+// rustc passes the native libraries of the crate that it loads last to the linker first. #115 needs libstdc++ (RocksDB)
+// before libssl, so its TLS crate was loaded before its RocksDB crate (RE-002-i11387-needed-order).
+#[cfg(target_os = "linux")]
+extern crate native_tls as _;
+
 pub mod abci_state_file;
 pub mod agents;
 pub mod approve_agent;

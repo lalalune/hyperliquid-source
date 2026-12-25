@@ -153,19 +153,10 @@ def jcc_sites(image, start):
 
 # ---------------------------------------------------------------- evaluator with stubs
 
-def _mandatory_prefix(data, insn):
-    """F2/F3 (the last one) or else 66: the mandatory SSE prefix.
-
-    F2/F3 wins over 66 in either order: f2 66 0f 58 and 66 f2 0f 58 are
-    both addsd.  Re-read the prefix bytes so subclass forms key on the
-    prefix hardware would use.
-    """
-    mand, i = 0, insn.off
-    while data[i] in cpu.PREFIXES:
-        if data[i] in (0xF2, 0xF3) or data[i] == 0x66 and not mand:
-            mand = data[i]
-        i += 1
-    return mand
+def _mandatory_prefix(insn):
+    """The mandatory SSE prefix. F2/F3 wins over 66 in either order,
+    so f2 66 0f 58 and 66 f2 0f 58 are both addsd."""
+    return insn.rep or (0x66 if insn.wide16 else 0)
 
 
 class Machine(cpu.Machine):
@@ -221,7 +212,7 @@ class Machine(cpu.Machine):
             self.pc = here + insn.size
             self.call(target, here)
             return
-        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and _mandatory_prefix(data, insn) == 0x66:
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and _mandatory_prefix(insn) == 0x66:
             self.pc = here + insn.size
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
             operand = self.operand(insn)

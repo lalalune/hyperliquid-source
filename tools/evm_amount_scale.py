@@ -240,7 +240,8 @@ class Machine:
           'b': lambda s: s.flag('cf'), 'ae': lambda s: not s.flag('cf'),
           'a': lambda s: not (s.flag('cf') or s.flag('zf')), 'be': lambda s: s.flag('cf') or s.flag('zf'),
           's': lambda s: s.flag('sf'), 'ns': lambda s: not s.flag('sf'),
-          'o': lambda s: s.flag('of'), 'no': lambda s: not s.flag('of')}
+          'o': lambda s: s.flag('of'), 'no': lambda s: not s.flag('of'),
+          'p': lambda s: s.flag('pf'), 'np': lambda s: not s.flag('pf')}
 
     def __init__(self, insns, img, slots):
         self.img = img
@@ -263,7 +264,7 @@ class Machine:
         self.xmm = [None] * 16
         self.ram = bytearray(RAM_SIZE)
         self.valid = bytearray(RAM_SIZE)
-        self.cf = self.zf = self.sf = self.of = None
+        self.cf = self.zf = self.sf = self.of = self.pf = None
         self.steps = 0
         self.pc = None
 
@@ -355,6 +356,7 @@ class Machine:
     def nz(self, res, bits):
         self.zf = res == 0
         self.sf = bool(res >> (bits - 1))
+        self.pf = bin(res & 0xff).count('1') % 2 == 0  # PF: even parity of low byte
 
     # moves
 
@@ -449,6 +451,7 @@ class Machine:
             self.wr(ops[0], 0)
             self.cf = self.of = self.sf = False
             self.zf = True
+            self.pf = True  # xor r,r: result 0, PF=1
             return
         self.logic(ops, lambda a, b: a ^ b)
 
@@ -557,7 +560,7 @@ class Machine:
         if src == 0:
             raise Unmodelled(f'bsr of zero at {self.pc:#x}')
         self.zf = False
-        self.cf = self.of = self.sf = None
+        self.cf = self.of = self.sf = self.pf = None
         self.wr(ops[0], src.bit_length() - 1)
 
     def i_mul(self, ops):
@@ -568,7 +571,7 @@ class Machine:
             raw = self.rd(('r', RAX, 1)) * self.rd(ops[0])
             self.wr(('r', RAX, 2), raw)
             self.cf = self.of = raw >> 8 != 0
-            self.zf = self.sf = None
+            self.zf = self.sf = self.pf = None
             return
         bits = size * 8
         lo_op, hi_op = ('r', RAX, size), ('r', RDX, size)
@@ -576,7 +579,7 @@ class Machine:
         self.wr(lo_op, raw)
         self.wr(hi_op, raw >> bits)
         self.cf = self.of = raw >> bits != 0
-        self.zf = self.sf = None
+        self.zf = self.sf = self.pf = None
 
     def i_imul(self, ops):
         bits = self.size(ops[0]) * 8
@@ -590,7 +593,7 @@ class Machine:
         raw = signed(a, bits) * signed(b, bits)
         res = raw & ((1 << bits) - 1)
         self.cf = self.of = signed(res, bits) != raw
-        self.zf = self.sf = None
+        self.zf = self.sf = self.pf = None
         self.wr(ops[0], res)
 
     def i_div(self, ops):
@@ -603,7 +606,7 @@ class Machine:
             if den == 0 or num // den >> 8:
                 raise Unmodelled(f'divide fault at {self.pc:#x}')
             self.wr(('r', RAX, 2), ((num % den) << 8) | (num // den))
-            self.cf = self.of = self.zf = self.sf = None
+            self.cf = self.of = self.zf = self.sf = self.pf = None
             return
         bits = size * 8
         lo_op, hi_op = ('r', RAX, size), ('r', RDX, size)
@@ -613,7 +616,7 @@ class Machine:
             raise Unmodelled(f'divide fault at {self.pc:#x}')
         self.wr(lo_op, num // den)
         self.wr(hi_op, num % den)
-        self.cf = self.of = self.zf = self.sf = None
+        self.cf = self.of = self.zf = self.sf = self.pf = None
 
     # control flow
 
@@ -691,7 +694,7 @@ class Machine:
     def after_stub(self, result):
         self.setreg(RAX, result)
         self.poison(RCX, RDX, RSI, RDI, R8, R9, R10, R11)
-        self.cf = self.zf = self.sf = self.of = None
+        self.cf = self.zf = self.sf = self.of = self.pf = None
         self.i_ret(())
 
     def memset(self):

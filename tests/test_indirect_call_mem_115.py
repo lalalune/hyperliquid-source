@@ -20,7 +20,7 @@ import json_pretty_writers_115 as jpw  # noqa: E402
 
 def insn(key, modrm_byte, size=2, wide16=False):
     return types.SimpleNamespace(key=key, modrm=1, size=size, rex=0,
-                                 wide16=wide16, va=0x1000)
+                                 wide16=wide16, rep=0, va=0x1000, off=0)
 
 
 def machine(cls, instruction, modrm_byte):
