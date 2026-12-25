@@ -79,18 +79,17 @@ def _require_fields(obj, *names):
 
 
 def _mandatory_prefix(insn, data):
-    """Last of 66/F2/F3 before the opcode, plus any F0/67 prefix.
+    """F2/F3 (the last one) or else 66, plus any F0/67 prefix.
 
-    The shared decoder keeps only wide16/rep, losing prefix order:
-    f2 66 0f 59 is mulpd (not mulsd) and 66 f3 0f 57 is #UD (not
-    xorpd), because the last mandatory prefix wins.  F0 (lock) is
+    F2/F3 wins over 66 in either order: f2 66 0f 59 is mulsd, and
+    0f 57 with F3 is #UD (not xorpd) with a 66 too.  F0 (lock) is
     #UD on these SSE forms and 67 truncates the effective address
     to 32 bits, which the shared operand() does not model.
     """
     mand, bad = None, False
     p = insn.off
     while data[p] in cpu.PREFIXES:
-        if data[p] in (0x66, 0xF2, 0xF3):
+        if data[p] in (0xF2, 0xF3) or data[p] == 0x66 and not mand:
             mand = data[p]
         elif data[p] in (0xF0, 0x67):
             bad = True

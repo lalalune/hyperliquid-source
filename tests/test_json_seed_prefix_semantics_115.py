@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Mandatory-prefix order, m128 alignment, indirect-call prefixes (#115).
 
-The last of 66/F2/F3 is the mandatory SSE prefix: f2 66 0f 59 is
-mulpd (not mulsd), 66 f3 0f 57/28 is #UD.  The shared decoder keeps
-only wide16/rep booleans, so the hyperliquidity_seed override must
-re-read the prefix order; its xorpd/pcmpeqd/movapd m128 sources must
+F2/F3 wins over 66 in either order: f2 66 0f 59 is mulsd, and
+0f 57/28 with F3 is #UD with a 66 too.  The hyperliquidity_seed xorpd/pcmpeqd/movapd m128 sources must
 be 16-byte aligned.  In json_pretty_writers, 66 ff /2 is call r/m16
 (not call r/m64), F0 ff /2 is #UD and 67 ff /2 truncates the
 effective address to 32 bits.
@@ -67,38 +65,39 @@ def json_machine(hexbytes):
 
 
 class SeedMandatoryPrefix(unittest.TestCase):
-    def test_scalar_double_needs_f2_last(self):
-        # f2 0f 59 c1 mulsd and 66 f2 0f 59 c1 (F2 last) controls.
-        for code in ("f20f59c1", "66f20f59c1"):
+    def test_scalar_double_needs_f2(self):
+        # f2 0f 59 c1 mulsd, also with a 66 before or after F2.
+        for code in ("f20f59c1", "66f20f59c1", "f2660f59c1"):
             machine = seed_machine(code)
             machine.step()
             self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (3.75, 9.0))
-        # f2 66 0f 59 c1 is mulpd, not modelled: refused, xmm intact.
-        machine = seed_machine("f2660f59c1")
+        # 66 0f 59 c1 is mulpd, not modelled: refused, xmm intact.
+        machine = seed_machine("660f59c1")
         with self.assertRaises(SEED.cpu.ToolError):
             machine.step()
         self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (1.5, 9.0))
-        # f2 66 0f 10 c1 movupd / f2 66 48 0f 2c c1 cvttpd2pi refused;
-        # 66 f2 0f 10 c1 movsd merges the low qword, upper preserved.
-        for code in ("f2660f10c1", "f266480f2cc1", "66f20f2ec1"):
+        # 66 0f 10 c1 movupd / 66 48 0f 2c c1 cvttpd2pi refused;
+        # movsd with a 66 merges the low qword, upper preserved.
+        for code in ("660f10c1", "66480f2cc1", "66f20f2ec1", "f2660f2ec1"):
             machine = seed_machine(code)
             with self.assertRaises(SEED.cpu.ToolError):
                 machine.step()
-        machine = seed_machine("66f20f10c1")
-        machine.step()
-        self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (2.5, 9.0))
+        for code in ("66f20f10c1", "f2660f10c1"):
+            machine = seed_machine(code)
+            machine.step()
+            self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (2.5, 9.0))
 
-    def test_packed_forms_need_66_last(self):
-        # 66 0f 57 c1 xorpd and f3 66 0f 57 c1 (66 last) controls.
-        for code in ("660f57c1", "f3660f57c1"):
+    def test_packed_forms_need_66_alone(self):
+        # 66 0f 57 c1 xorpd control.
+        for code in ("660f57c1",):
             machine = seed_machine(code)
             machine.step()
             self.assertEqual(machine.xmm[0],
                              bytes(a ^ b for a, b in zip(struct.pack("<dd", 1.5, 9.0),
                                                          struct.pack("<dd", 2.5, 7.0))))
-        # 66 f3 0f 57 c1 / 66 f3 0f 28 c1 / 66 f2 0f 76 c1: the last
-        # mandatory prefix is F3/F2, so these are not the 66h forms.
-        for code in ("66f30f57c1", "66f30f28c1", "66f20f76c1", "f0660f57c1"):
+        # 66 f3 0f 57 c1 / 66 f3 0f 28 c1 / 66 f2 0f 76 c1: F3/F2
+        # wins over 66 in either order, so these are not the 66h forms.
+        for code in ("66f30f57c1", "f3660f57c1", "66f30f28c1", "f3660f28c1", "66f20f76c1", "f0660f57c1"):
             machine = seed_machine(code)
             with self.assertRaises(SEED.cpu.ToolError):
                 machine.step()
