@@ -112,13 +112,35 @@ class CpuCorrections(unittest.TestCase):
                 continue  # this tool does not model divsd
             tried += 1
             for left, right, want in ((0, 1 << 63, 0xFFF8000000000000), (0xFFF8000000000001, 0, 0xFFF8000000000001),
-                                      (0x7FF8000000000005, 1 << 63, 0x7FF8000000000005)):
+                                      (0x7FF8000000000005, 1 << 63, 0x7FF8000000000005),
+                                      (0x3FF0000000000000, 1 << 63, 0xFFF0000000000000)):
                 with self.subTest(tool=name, left=hex(left), right=hex(right)):
                     m = machine(mod)
                     m.xmm[0], m.xmm[1] = left, right
                     step(mod, m, (0xF2, 0x0F, 0x5E, 0xC1))
                     self.assertEqual(m.xmm[0], want)
         self.assertGreaterEqual(tried, 5)
+
+    def test_movq_copies_the_low_half_between_vector_registers(self):
+        for name in MEMORY:
+            mod = importlib.import_module(name)
+            with self.subTest(tool=name):
+                m = machine(mod)
+                m.xmm[0], m.xmm[1] = (1 << 128) - 1, 7 << 64 | 0x1122334455667788
+                step(mod, m, (0xF3, 0x0F, 0x7E, 0xC1))
+                self.assertEqual(m.xmm[0], 0x1122334455667788)
+
+    def test_cvttsd2si_without_rex_w_has_a_32_bit_result(self):
+        for name in ("bole_index_writer_115", "oi_cap_predicate_115", "oi_price_gate_115", "prune_user_states_115"):
+            mod = importlib.import_module(name)
+            for source, narrow, wide in ((0xBFF8000000000000, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF),  # -1.5
+                                         (0x41F0000000000000, 0x80000000, 0x100000000)):  # 2**32
+                for raw, want in (((0xF2, 0x0F, 0x2C, 0xC1), narrow), ((0xF2, 0x48, 0x0F, 0x2C, 0xC1), wide)):
+                    with self.subTest(tool=name, source=hex(source), raw=bytes(raw).hex()):
+                        m = machine(mod)
+                        m.xmm[1] = source
+                        step(mod, m, raw)
+                        self.assertEqual(m.regs[0], want)
 
 
 if __name__ == "__main__":

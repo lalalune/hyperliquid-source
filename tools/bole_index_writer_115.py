@@ -13,6 +13,7 @@ import bisect
 import datetime
 import hashlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -51,6 +52,16 @@ POISON = 0xA5A5A5A5A5A5A5A5
 STEP_LIMIT = 400000
 MUTANT_STEP_LIMIT = 120000
 BUMP = HEAP_BASE + 0x8000
+
+
+def fdiv(left, right):
+    if right == 0:
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
+        return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
+    return left / right
 
 
 class EvidenceError(Exception):
@@ -548,7 +559,7 @@ def decode(read, va):
             return finish("movq", ("x", reg), rm, 8)
         if two == 0x2C and last == 0xF2:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, 8)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and last == 0xF2:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
@@ -1242,10 +1253,11 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            if value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
-                self.put(row.a, 8, 1 << 63)
+            bound = float(1 << (8 * row.width - 1))
+            if value != value or not -bound <= value < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, 8, int(value))
+                self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1267,7 +1279,7 @@ class Machine:
             parts = []
             for at in (0, 64):
                 x, y = to_float(left >> at & MASK[8]), to_float(right >> at & MASK[8])
-                parts.append(x + y if op == "addpd" else x * y if op == "mulpd" else x / y if op == "divpd" else (x if x > y else y))
+                parts.append(x + y if op == "addpd" else x * y if op == "mulpd" else fdiv(x, y) if op == "divpd" else (x if x > y else y))
             self.xmm[row.a[1]] = to_bits(parts[0]) | to_bits(parts[1]) << 64
         elif op == "cmplepd":
             right = self.vector(row.b)
