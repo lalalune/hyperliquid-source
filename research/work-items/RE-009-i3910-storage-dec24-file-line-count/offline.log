@@ -1,0 +1,38 @@
+OK 0x1500e50 1083 B, 1003 non-relocation bytes equal, 1007 raw-equal, 20 relocations
+    offset=45 destination=0x64f01d8 unchecked_data=True
+    offset=60 destination=0x4659f2 equal_data_bytes=2
+    offset=81 destination=0x4659f4 equal_data_bytes=2
+    offset=135 destination=0x15b0450 registered=node115-i3927-startup-join-15b0450
+    offset=204 destination=0x64e0960 got=0x1536720 registered=node115-i3927-startup-output-1536720
+    offset=242 destination=0x64dfc30 got=0x479266 registered=None
+    offset=788 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=818 destination=0x15ebba0 unchecked_data=True
+    offset=830 destination=0x442df6 equal_data_bytes=32
+    offset=840 destination=0x150d950 registered=node115-foundation-record-writer-150d950
+    offset=847 destination=0x14cca10 registered=node115-vendored-crates-storage-restore-copy-14cca10
+    offset=907 destination=0x14ccb10 registered=node115-fde-twin-14ccb10
+    offset=929 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=977 destination=0x64f01c0 unchecked_data=True
+    offset=999 destination=0x64f01d8 unchecked_data=True
+    offset=1006 destination=0x63fe250 unchecked_data=True
+    offset=1013 destination=0x63fe278 unchecked_data=True
+    offset=1038 destination=0x64df9f0 got=0x5c87d50 registered=node115-std-5c87d50
+    offset=1071 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1079 destination=0x63f0a50 registered=None
+CHECK OK: {"windows": 1, "bytes": 1083, "relocations": 20}
+NEGATIVE 0x1500e50 bit 0 at +0x0 rejected: FAIL: 0x1500e50: non-relocation differences at [0]
+NEGATIVE 0x1500e50 bit 3 at +0xd rejected: FAIL: 0x1500e50: non-relocation differences at [13]
+NEGATIVE 0x1500e50 bit 5 at +0x48 rejected: FAIL: 0x1500e50: non-relocation differences at [72]
+NEGATIVE 0x1500e50 bit 7 at +0xab rejected: FAIL: 0x1500e50: non-relocation differences at [171]
+NEGATIVE 0x1500e50 bit 2 at +0x120 rejected: FAIL: 0x1500e50: non-relocation differences at [288]
+NEGATIVE 0x1500e50 bit 4 at +0x240 rejected: FAIL: 0x1500e50: non-relocation differences at [576]
+NEGATIVE 0x1500e50 bit 1 at +0x34e rejected: FAIL: 0x1500e50: non-relocation differences at [846]
+NEGATIVE 0x1500e50 bit 6 at +0x3c2 rejected: FAIL: 0x1500e50: non-relocation differences at [962]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x1500e50: non-relocation differences at [45]
+SELF-TEST OK: 8 bit controls, 5 E8/E9 destinations at FDE starts
+ALSO EQUAL 0x1536720 737 B, 28 relocations (not registered here)
+NEGATIVE source control (anyhow! called directly in the arm) 0x1500e50 rejected: FAIL: 0x1500e50: compiled 1093 B, FDE 1083 B
+NEGATIVE source control (return instead of a tail expression) 0x1500e50 rejected: FAIL: 0x1500e50: compiled 1104 B, FDE 1083 B
+NEGATIVE source control (command output bound by its own statement) 0x1500e50 rejected: FAIL: 0x1500e50: compiled 1109 B, FDE 1083 B
+NEGATIVE source control (inline Shell::new) 0x1500e50 rejected: FAIL: 0x1500e50: non-relocation differences at [171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 18
+REBUILD OK: two identical builds, 0 registry crates

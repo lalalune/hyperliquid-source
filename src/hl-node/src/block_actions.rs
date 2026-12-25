@@ -65,6 +65,7 @@ use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
 use crate::global_votes::{Choice, DisabledNodes, Freeze};
 use crate::l1_validators::{self, L1Validators};
+use crate::l1_votes::{self, L1Votes};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
 use crate::multi_sig_users::{self, MultiSigUsers};
@@ -174,6 +175,8 @@ enum Step {
     ForceEpoch(force_epoch::Request),
     /// A `VoteGlobalAction`.
     VoteGlobal(Choice),
+    /// A `validatorL1Vote`.
+    L1Vote(l1_votes::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
@@ -383,6 +386,14 @@ pub(crate) fn plan(
                     && let Some(choice) = Choice::decode(record.action) =>
             {
                 Step::VoteGlobal(choice)
+            }
+            // Arm 21, without its choice `O`.
+            ("validatorL1Vote", _)
+                if ledgers.l1_votes.is_some()
+                    && ledgers.epochs.is_set()
+                    && let Some(request) = l1_votes::Request::decode(record.action) =>
+            {
+                Step::L1Vote(request)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
@@ -704,7 +715,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -757,6 +768,7 @@ impl Plan {
                 quote_tokens,
                 freeze,
                 disabled_nodes,
+                l1_votes,
                 deployment,
                 has_twaps,
                 chain: self.chain,
@@ -865,6 +877,7 @@ struct State<'a> {
     has_twaps: bool,
     freeze: &'a mut Freeze,
     disabled_nodes: &'a mut DisabledNodes,
+    l1_votes: &'a mut Option<L1Votes>,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -960,6 +973,10 @@ fn begin_block(
     // `0x54bcae1`, which comes after the payouts, also if there are none.
     ledgers.validators.prune_jail_votes(now);
     ledgers.validators.prune_jail_times(now);
+    // `0x2be5ce0`, the next step there.
+    if let Some(votes) = &mut ledgers.l1_votes {
+        votes.begin_block(time_ms, now);
+    }
     let Some(token) = native_token(&ledgers.spot) else {
         return true;
     };
@@ -1130,7 +1147,8 @@ impl Planned {
             | Step::ValidatorSetVote(_)
             // `0x36c5a80` weighs arm 9 as one.
             | Step::ForceEpoch(_)
-            | Step::VoteGlobal(_) => ActionWeight::ONE,
+            | Step::VoteGlobal(_)
+            | Step::L1Vote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -1235,6 +1253,26 @@ impl Planned {
                 .freeze
                 .vote(state.disabled_nodes, state.l1_validators, state.chain, state.height, signer, choice)
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
+            Step::L1Vote(request) => {
+                let Staking { validators, delegations, epochs, chain, now, spot, .. } = &mut state.staking;
+                let voters = l1_votes::Voters {
+                    validators,
+                    delegations,
+                    limit: epochs.limit,
+                    members: &state.l1_validators.members,
+                    chain: *chain,
+                    now: *now,
+                };
+                let targets = l1_votes::Targets {
+                    restricted: state.restricted,
+                    deployment: state.deployment.as_mut(),
+                    perps: state.perps,
+                    tokens: spot.tokens.len(),
+                    now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid vote clock")?,
+                };
+                let votes = state.l1_votes.as_mut().ok_or("unknown votes of the L1")?;
+                votes.run(&request, signer, voters, targets)?.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::SubAccount(request) => {
                 match state.sub_accounts.run(state.venue, state.staking.spot, &mut moves, signer, state.time_ms, &request)? {
                     Err(tag) => ActionResult::Rejected(tag),

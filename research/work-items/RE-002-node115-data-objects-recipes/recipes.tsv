@@ -1,0 +1,35 @@
+build	objects	command
+config-median-user-state-readers	first-alert,first-file,first-state12,first-state16	RUNS=first bash research/work-items/RE-002-node115-config-median-user-state-readers/build.sh {}
+exchange-map-readers-first	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-010-node115-exchange-map-readers first {}
+exchange-map-readers-second	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-010-node115-exchange-map-readers second {}
+exchange-map-readers-first_json	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-010-node115-exchange-map-readers first_json {}
+ip-overrides-reader-p02	release/deps	python3 -B research/work-items/RE-012-node115-ip-overrides-reader-p02/run.py --build $PWD/{}
+book-json-readers-first	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-006-node115-book-json-readers first {}
+agy-wire-delayed-action	out/rmp,out/json	bash research/work-items/RE-010-node115-agy-wire-delayed-action/build.sh {}/out {}/deps
+evm-state-rmp-3197450	o/plain,o/near	bash research/work-items/RE-011-evm-state-rmp-3197450/build.sh {}/o
+evm-hyper-rmp-33b8530	o/wire,o/lifted	bash research/work-items/RE-011-evm-hyper-rmp-33b8530/build.sh {}/o
+serialization-template-role	votes16	bash research/work-items/RE-005-node115-serialization-template-role/build.sh {}
+serialization-unit-partitions	order6,exch6,exch4	bash research/work-items/RE-005-node115-serialization-unit-partitions/build.sh {}
+main-hip3-twins-16	o/release/deps	python3 -B research/work-items/RE-007-i3920-main-hip3-twins/build.py {}/o --units 16
+main-hip3-twins-24	o/release/deps	python3 -B research/work-items/RE-007-i3920-main-hip3-twins/build.py {}/o --units 24
+exchange-misc-readers	o/deps	bash research/work-items/RE-010-i3919-exchange-misc-readers/build.sh {}/o
+risk-oracle-dispatch	risk/a,risk/c	bash research/work-items/RE-007-risk-oracle-dispatch/run.sh; mv work/risk-oracle-dispatch.*/ {}/risk
+risk-reference-oracle-messagepack	risk/a	bash research/work-items/RE-007-risk-reference-oracle-messagepack/run.sh; mv work/risk-ref-parent.*/ {}/risk
+staking-link-tuple-p02	release/deps	CARGO_TARGET_DIR={} CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked --features rmp --manifest-path research/work-items/RE-005-i3912-l1map-rmp-visitors-2/harness/Cargo.toml
+action-drop-units	u8/input,p-*,q-*,v-*	bash research/work-items/RE-005-i3912-action-u8/build.sh {}/u8 {}/deps && bash research/work-items/RE-005-node115-action-drop-partitions/run.sh {}/p- {}/deps && bash research/work-items/RE-005-i3912-action-drop-units-2/run.sh {}/q- {}/deps; for m in plain oracle dex neither no-vote no-decimal; do bash research/work-items/RE-005-i3912-vote-drop-options/build.sh {}/v-$m {}/deps $m; done
+spot-deploy-readers	o/spot5	bash research/work-items/RE-005-i3912-spot-deploy-readers/build.sh {}/o
+named-outcome-493b470	o/direct/x86_64-unknown-linux-gnu/release/deps,o/stock/x86_64-unknown-linux-gnu/release/deps	bash research/work-items/RE-005-named-outcome-493b470/build.sh {}/o
+action-register-1e0a620	o/json/x86_64-unknown-linux-gnu/release/deps,o/rmp/x86_64-unknown-linux-gnu/release/deps	bash research/work-items/RE-005-action-register-1e0a620/build.sh {}/o
+owned-tree-map-readers	o/rmp,o/second	bash research/work-items/RE-009-node115-owned-tree-map-readers/build.sh {}/o
+l1-vault-twin	first.*/out/release/deps	bash research/work-items/RE-001-node115-l1-vault-twin/build.sh; mv work/l1-vault-twin/first.*/ {}/; rm -rf work/l1-vault-twin
+l1-vault-lockup	second.*/build/release/deps	bash research/work-items/RE-001-node115-l1-vault-lockup/build.sh; mv work/l1-vault-lockup/second.*/ {}/; rm -rf work/l1-vault-lockup
+l1-fee-tracker	first.*/release/deps	bash research/work-items/RE-001-node115-l1-fee-tracker/build.sh tracker; mv work/l1-fee-tracker/first.*/ {}/; rm -rf work/l1-fee-tracker
+vault-outer-rmp	release/deps	CARGO_INCREMENTAL=0 RUSTFLAGS="-C symbol-mangling-version=v0" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 cargo +1.95.0 rustc -p family_b_bin --bin family_b_bin --features rmp --manifest-path research/work-items/RE-002-node115-serde-family-b/harness/Cargo.toml --release --offline --locked --target-dir {} -- -Csave-temps -Clinker=true
+l1map-json-readers-main	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-001-node115-l1map-json-readers main {}
+l1map-json-readers-enum8	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-001-node115-l1map-json-readers enum8 {}
+vote-action-clone-two-units	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-005-node115-vote-action-clone-two-units two {}
+vote-msgpack-serializers-units	*/*/release/deps	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-005-node115-vote-msgpack-serializers-units vote_msgpack-u3 {}
+vote-msgpack-serializers-all	*/objects	bash research/work-items/RE-005-node115-vote-msgpack-serializers/build.sh {}
+foundation-p07-json-state-readers-u2	x86_64-unknown-linux-gnu/release/deps	SWEEP_UNITS=2 RUSTC_WRAPPER=$PWD/research/work-items/RE-001-node115-unit-sweep/units.sh RUSTFLAGS="-Clinker=true" CARGO_TARGET_DIR={} cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-foundation-p07-json-state-readers/harness/Cargo.toml
+foundation-p07-json-state-readers-u4	x86_64-unknown-linux-gnu/release/deps	SWEEP_UNITS=4 RUSTC_WRAPPER=$PWD/research/work-items/RE-001-node115-unit-sweep/units.sh RUSTFLAGS="-Clinker=true" CARGO_TARGET_DIR={} cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-foundation-p07-json-state-readers/harness/Cargo.toml
+foundation-p07-json-state-readers-u32	x86_64-unknown-linux-gnu/release/deps	SWEEP_UNITS=32 RUSTC_WRAPPER=$PWD/research/work-items/RE-001-node115-unit-sweep/units.sh RUSTFLAGS="-Clinker=true" CARGO_TARGET_DIR={} cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-foundation-p07-json-state-readers/harness/Cargo.toml

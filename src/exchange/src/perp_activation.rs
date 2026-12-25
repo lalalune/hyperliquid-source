@@ -159,7 +159,13 @@ impl Exchange {
         let closed = removal.describe(meta, asset, context.now)?;
         let reject = |error: OrderError, removals, statuses| {
             let mut rejection = closed.clone();
-            rejection.status = rejection_status(error)?;
+            // 0x58f3664 reads the status from a table of its own (0x93867f).
+            // It differs from the placement's (0x93869a) for lack of margin
+            // (reasons 3 and 4), where it has the codes of a cancel.
+            rejection.status = match rejection_status(error)? {
+                status @ 19..=20 => status - 14,
+                status => status,
+            };
             Ok(PerpActivation::Rejected {
                 error,
                 closed: closed.clone(),

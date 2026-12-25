@@ -44,6 +44,7 @@ use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::global_votes::{DisabledNodes, Freeze};
 use crate::l1_validators::L1Validators;
+use crate::l1_votes::L1Votes;
 use crate::perp_ledger::PerpLedger;
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
@@ -147,6 +148,8 @@ pub(crate) struct Ledgers {
     /// The validators and node IPs that a vote disabled.
     pub disabled_nodes: DisabledNodes,
     pub deployment: Option<crate::perp_deploy::Deployment>,
+    /// `validator_l1_vote_tracker`. `None` until a state gives it.
+    pub l1_votes: Option<L1Votes>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -470,6 +473,7 @@ impl Ledgers {
             freeze: Freeze::default(),
             disabled_nodes: DisabledNodes::default(),
             deployment: None,
+            l1_votes: None,
         }
     }
 
@@ -611,6 +615,7 @@ impl Ledgers {
             self.freeze.encode(),
             crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
             self.disabled_nodes.encode(),
+            L1Votes::encode(self.l1_votes.as_ref()),
         ];
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
         // No file at all is the state before the first block, which counts every move.
@@ -834,6 +839,9 @@ impl Ledgers {
             out.disabled_nodes = DisabledNodes::decode(input)?;
         }
         if !input.is_empty() {
+            out.l1_votes = L1Votes::decode(input)?;
+        }
+        if !input.is_empty() {
             out.coverage = Coverage::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
@@ -988,6 +996,7 @@ mod tests {
         l.coverage.unpriced = [[98; 20]].into();
         l.disabled_nodes.validators = [[93; 20]].into();
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
+        l.l1_votes = Some(L1Votes::sample());
         l
     }
 
@@ -1119,9 +1128,14 @@ mod tests {
         Ledgers { coverage: Coverage::default(), ..full() }
     }
 
+    /// The state before votes of the L1 were stored.
+    fn without_l1_votes() -> Ledgers {
+        Ledgers { l1_votes: None, ..without_coverage() }
+    }
+
     /// The state before disabled nodes were stored.
     fn without_disabled_nodes() -> Ledgers {
-        Ledgers { disabled_nodes: DisabledNodes::default(), ..without_coverage() }
+        Ledgers { disabled_nodes: DisabledNodes::default(), ..without_l1_votes() }
     }
 
     /// The state before votes on the freeze height were stored.
@@ -1381,6 +1395,7 @@ mod tests {
             without_bridge_statistics(),
             without_freeze(),
             without_disabled_nodes(),
+            without_l1_votes(),
             without_coverage(),
         ]
         .map(|ledgers| ledgers.encode());

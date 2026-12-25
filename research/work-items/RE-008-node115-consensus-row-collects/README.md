@@ -2,7 +2,7 @@
 
 - Component: consensus; dependencies: none. Issues: #3926.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `9ee75fd537`.
+- Base: `origin/main` `757c4dea01`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -22,7 +22,7 @@ Builds: `main-u8` is `harness/Cargo.toml`, 8 units.
 * 0x234c640 (660 bytes, called from 0x2e1b6b0 in node/src/consensus/state.rs): consumes an ordered set of 20-byte addresses and collects rows of 32 bytes: the address and at +0x18 a word read through a captured reference, once per row.
 * 0x5acc6d0 (483 bytes, called from 0x4fae2f0): `zip` of a slice of 32-byte values (copied) with an owned vector of `Arc`; rows of 40 bytes.
 * 0x5acbdf0 (930 bytes, called from 0x595cb30 in node/src/consensus/validator_set.rs): walks (address, u64) rows, keeps those whose address is in a `BTreeSet` and collects (3 * value, address). The multiplication saturates at u64::MAX. It is a `filter_map`: with `filter` and `map` the frame is 32 bytes larger.
-* 0x5a72360 (536 bytes, called from 0x2e098e0): reads the word at +0x48, the 20-byte sender at +0x50 and the u32 at +0x78 of a message; looks the word up in the ordered map at +0x108 of the state (rows of 48 bytes); if the row's u32 at +0x2c equals that of the message, it enters the sender with the current UTC time into the row's own map, unless the sender is there already. The unused borrow of the new row still checks the ring index (panic at base/src/l1_map/entry.rs:64:17).
+* 0x5a72360 (536 bytes, called from 0x2e098e0): reads the word at +0x48, the 20-byte sender at +0x50 and the u32 at +0x78 of a message; looks the word up in the ordered map at +0x108 of the state (ring rows of 56 bytes: u64 key and a 48-byte value); if the u32 at +0x2c of the value equals that of the message, it enters the sender with the current UTC time into the map at the start of that value, unless the sender is there already. The unused borrow of the new row still checks the ring index (panic at base/src/l1_map/entry.rs:64:17).
 
 ### Inferred
 

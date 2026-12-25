@@ -26,6 +26,7 @@ pub mod info_request;
 pub mod global_votes;
 pub mod home_node;
 pub mod l1_validators;
+pub mod l1_votes;
 mod withdraw3;
 mod withdrawal_votes;
 mod validator_set_votes;
