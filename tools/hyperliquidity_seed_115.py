@@ -121,7 +121,7 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         mand, bad_prefix = _mandatory_prefix(insn, data)
-        if two in (0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76) and bad_prefix:
+        if two in (0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
             raise cpu.ToolError("lock/address-size prefix on SSE form at %#x" % here)
         if two in (0x59, 0x5c, 0x5d, 0x5f) and mand == 0xf2:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
@@ -212,6 +212,18 @@ class Machine(cpu.Machine):
                 lanes = struct.unpack("<4I", dest), struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", *(0xFFFFFFFF if a == b else 0
                                                      for a, b in zip(*lanes)))
+            return
+        if two == 0x60 and mand != 0x66:
+            raise cpu.ToolError("punpcklbw without mandatory 66h prefix at %#x" % here)
+        if two == 0x60:
+            # 66 0F 60 /r PUNPCKLBW xmm1, xmm2/m128: interleave the low
+            # eight bytes of the destination and source, destination
+            # byte first; the high halves do not participate.  An
+            # unaligned m128 source faults in x128() before the
+            # destination moves; EFLAGS are untouched.
+            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            self.xmm[reg] = None if dest is None or src is None else bytes(
+                b for i in range(8) for b in (dest[i], src[i]))
             return
         super().two_byte(insn, key, bits, rexr, here)
 
