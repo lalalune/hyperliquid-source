@@ -65,16 +65,19 @@ DIVISOR = 1e6
 
 
 def _mandatory_prefix(data, insn):
-    """Last of 66/F2/F3 before the opcode (the mandatory SSE prefix).
-
-    The shared decoder keeps only wide16/rep booleans, which lose
-    order: 66 f2 0f 57 is #UD (F2 last), not xorpd, and f2 66 0f 2a
-    is not cvtsi2sd.  Re-read the prefix bytes up to the ModRM.
+    """Mandatory SSE prefix, maintainer semantics (lalalune, #115):
+    F2/F3 wins over 66 in either order (f2 66 0f 58 is addsd,
+    f3 66 0f 28 is #UD); only between F2 and F3 does the last
+    one win.  So 66 f2 / f2 66 0f 57 are both #UD, not xorpd,
+    and f2 66 0f 2a is cvtsi2sd.  The shared decoder keeps only
+    wide16/rep, so re-read the prefix bytes up to the ModRM.
     """
     mand = 0
     if insn.modrm is not None:
         for byte in data[insn.off:insn.modrm]:
-            if byte in (0x66, 0xF2, 0xF3):
+            if byte in (0xF2, 0xF3):
+                mand = byte
+            elif byte == 0x66 and not mand:
                 mand = byte
     return mand
 

@@ -174,29 +174,28 @@ for rex, value, want in ((0, 3.9, 3), (0, -3.9, (-3) & 0xFFFFFFFF),
             setup=lambda m, v=value: m.xmm.__setitem__(2, struct.pack("<d", v) + bytes(8)))
     assert m.regs[0] == want, (rex, value, m.regs[0])
 
-# prefix order: the last of 66/F2/F3 is the mandatory prefix
+# prefix order, maintainer semantics: F2/F3 beats 66 in either
+# order; only F2-vs-F3 is last-wins.
 for two in (0x57, 0xEF):
-    assert raises(lambda two=two: run(token.Machine, two, 0xCA, prefixes=(0x66, 0xF2)))  # 66 F2: #UD
-    m = run(token.Machine, two, 0xC9, prefixes=(0xF2, 0x66),
-            setup=lambda m: m.xmm.__setitem__(1, bytes(range(16))))
-    assert m.xmm[1] == bytes(16), two  # F2 66: still xorpd/pxor
+    for prefixes in ((0x66, 0xF2), (0xF2, 0x66), (0x66, 0xF3), (0xF3, 0x66)):
+        assert raises(lambda two=two, p=prefixes: run(token.Machine, two, 0xCA, prefixes=p)), prefixes
     def unaligned(m):
         m.xmm[1] = bytes(16); m.regs[0] = 0x1001
         for i in range(16):
             m.mem[0x1001 + i] = 0
     assert raises(lambda two=two: run(token.Machine, two, 0x08, wide16=True, setup=unaligned))
-assert raises(lambda: run(spot.Machine, 0x76, 0xCA, prefixes=(0x66, 0xF2), setup=pcm_setup))
-m = run(spot.Machine, 0x76, 0xCA, prefixes=(0xF2, 0x66), setup=pcm_setup)
-assert m.xmm[1] == struct.pack("<4I", 0xFFFFFFFF, 0, 0xFFFFFFFF, 0)
+for prefixes in ((0x66, 0xF2), (0xF2, 0x66)):
+    assert raises(lambda p=prefixes: run(spot.Machine, 0x76, 0xCA, prefixes=p, setup=pcm_setup))
 def pcm_unaligned(m):
     pcm_setup(m); m.regs[0] = 0x2001
     for i in range(16):
         m.mem[0x2001 + i] = 0
 assert raises(lambda: run(spot.Machine, 0x76, 0x08, wide16=True, setup=pcm_unaligned))
-assert raises(lambda: run(spot.Machine, 0x2A, 0xC8, prefixes=(0xF2, 0x66), setup=cvt_setup(1)))
-m = run(spot.Machine, 0x2A, 0xC8, prefixes=(0x66, 0xF2), setup=cvt_setup(0xFFFFFFFF))
-assert m.xmm[1] == struct.pack("<d", -1.0) + upper  # 66 F2: still cvtsi2sd
-assert raises(lambda: run(token.Machine, 0x50, 0xC2, prefixes=(0x66, 0xF3),
-                          setup=lambda m: m.xmm.__setitem__(2, src)))
+for prefixes in ((0x66, 0xF2), (0xF2, 0x66)):
+    m = run(spot.Machine, 0x2A, 0xC8, prefixes=prefixes, setup=cvt_setup(0xFFFFFFFF))
+    assert m.xmm[1] == struct.pack("<d", -1.0) + upper, prefixes  # F2 beats 66: cvtsi2sd
+for prefixes in ((0x66, 0xF3), (0xF3, 0x66), (0xF2, 0xF3)):
+    assert raises(lambda p=prefixes: run(token.Machine, 0x50, 0xC2, prefixes=p,
+                                         setup=lambda m: m.xmm.__setitem__(2, src))), prefixes
 
 print("packed two-byte forms ok")
