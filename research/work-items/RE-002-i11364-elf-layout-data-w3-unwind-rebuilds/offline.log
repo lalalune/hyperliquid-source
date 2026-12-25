@@ -1,16 +1,17 @@
-# 2026-12-25T07:23:01Z base 5572121ea97, Linux x86-64, python 3.12.3
-# input: extract.py output of 75 harness builds (rustc 1.95.0, cargo --offline --locked)
+# 2026-12-25T08:41:09Z base e8eb0250c15, Linux x86-64, python 3.12.3
+# input: extract.py output of 403 harness builds (rustc 1.95.0, cargo --offline --locked)
 $ W3_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py  # import run 1, over the committed records
 6fa266c9b66dde2a8093ef3268746e703458e9a2dc1cc0ef8fa036b3a536407e  research/data-windows/elf-layout-data-w3-eh-frame-hdr.json
 ccc55aef35acdbb2e12977837f6e4d70af6d263415ae8754968c1de330bf3803  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w2.json
 fc7a8d6df3ad318c7383de4a8b16eb632c5df20ce0241b617de09271c0d4c924  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w3.json
 9399febf04a6bd8b527bfa6cd622963d3ea5c4a8acc8dbd1a21ff52ec146e634  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w4.json
-f31dd49052cbe83297ab56f3c499e059111fa509f9f4377be62c52b2ef55c8e9  research/data-windows/elf-layout-data-w3-eh-frame.json
-c14b7221b557ce0186d827ed24e1d971db3db65b43dd4cfd4aa914b6903ac618  research/data-windows/elf-layout-data-w3-gcc-except-table.json
-97504ec80bc9c71685fe96201109a3da31e0c231095d40c1fbb190efa4cc7f26  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/fde.bin
-503fadc810117840a94e6f92a56086802ac6b44af363d513264f87a3868972ef  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/lsda.bin
-a4b7f53bb47cfe5b5b73e62f971ae824aebb8630aa6d8e1e0449f8a7a25ebb53  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv
-a92fb57683532db45a9dfab7636c854d3b8e28985918ac3ced4be18a7e3dc97d  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/summary.json
+93f3ddb4e563dd4bcae4b7254d1dc1e48788978910ec1cf1104a0afe36ea7213  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w5.json
+faf495b7136501ff2c319021c5ce135a4af5f8d1dcaf7b96ab6f03bcb19c8c56  research/data-windows/elf-layout-data-w3-eh-frame.json
+c1db7907e5d6247ef2a2bf756069826cd26be3b0a30e7c9374f75ea06bb9fbb7  research/data-windows/elf-layout-data-w3-gcc-except-table.json
+006a119eced6f69295b03d7f1f3a45c5d9211c9c0f811e276df6b24e2442b381  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/fde.bin
+ae82e4ce128236daff40633e37afc798fb81aa7bfddff617a804ea2e0433edde  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/lsda.bin
+623cde1060488b34aec93a26bf4391a83977aed4bb6a0b900f955d746179df89  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv
+b96123a771bbad2b15d1202237f2822cec98dff2d8644be1560bf28cdfd1c156  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/summary.json
 d6c70aaa713db02e94bd001ddf4e99ef41a111f87482e541c5d8c108f98d13ca  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/entries.tsv
 31bd7655742465f04d86bfa43e52dab121c3cca3062b0a3a9510d0bfd2733c97  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/hdr.bin
 88303d71c577c64a7a1ada69fb0c41e0697e136454c7d45c1b6bcc9136f63798  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/summary.json
@@ -23,17 +24,21 @@ eee74c90fbf1299d21a560a049978889fc72c7fcaa7fd1e08bc6131bfd3a0a55  research/work-
 24abb471313b8c6087634643ae7a46812737b98cf4be5409ed0742dbe2fd537d  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w4/entries.tsv
 daa77aacdfce067b58e60b12567a62fe525b3179f5f9315b8d8161d0fb93a194  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w4/hdr.bin
 ae73861bf225777e2dd17ea60093433ceb0aab489795e900001d9521db9fafd9  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w4/summary.json
+82466e446108f2ec0681c758929964945476f8aa50ab8b9c1bfd4528ad155626  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w5/entries.tsv
+9824735c1e6a4e0e710ca4892b7a7ee2073ceae2164fe833d0eb0ef1a7497558  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w5/hdr.bin
+084e01dc26528a165b66f52e54a7d5160a4c6ef13a6a9107ecf6d5fde5079be4  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w5/summary.json
 $ W3_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py && python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py  # import run 2, from the same committed records
 6fa266c9b66dde2a8093ef3268746e703458e9a2dc1cc0ef8fa036b3a536407e  research/data-windows/elf-layout-data-w3-eh-frame-hdr.json
 ccc55aef35acdbb2e12977837f6e4d70af6d263415ae8754968c1de330bf3803  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w2.json
 fc7a8d6df3ad318c7383de4a8b16eb632c5df20ce0241b617de09271c0d4c924  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w3.json
 9399febf04a6bd8b527bfa6cd622963d3ea5c4a8acc8dbd1a21ff52ec146e634  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w4.json
-f31dd49052cbe83297ab56f3c499e059111fa509f9f4377be62c52b2ef55c8e9  research/data-windows/elf-layout-data-w3-eh-frame.json
-c14b7221b557ce0186d827ed24e1d971db3db65b43dd4cfd4aa914b6903ac618  research/data-windows/elf-layout-data-w3-gcc-except-table.json
-97504ec80bc9c71685fe96201109a3da31e0c231095d40c1fbb190efa4cc7f26  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/fde.bin
-503fadc810117840a94e6f92a56086802ac6b44af363d513264f87a3868972ef  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/lsda.bin
-a4b7f53bb47cfe5b5b73e62f971ae824aebb8630aa6d8e1e0449f8a7a25ebb53  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv
-a92fb57683532db45a9dfab7636c854d3b8e28985918ac3ced4be18a7e3dc97d  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/summary.json
+93f3ddb4e563dd4bcae4b7254d1dc1e48788978910ec1cf1104a0afe36ea7213  research/data-windows/elf-layout-data-w3-eh-frame-hdr-w5.json
+faf495b7136501ff2c319021c5ce135a4af5f8d1dcaf7b96ab6f03bcb19c8c56  research/data-windows/elf-layout-data-w3-eh-frame.json
+c1db7907e5d6247ef2a2bf756069826cd26be3b0a30e7c9374f75ea06bb9fbb7  research/data-windows/elf-layout-data-w3-gcc-except-table.json
+006a119eced6f69295b03d7f1f3a45c5d9211c9c0f811e276df6b24e2442b381  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/fde.bin
+ae82e4ce128236daff40633e37afc798fb81aa7bfddff617a804ea2e0433edde  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/lsda.bin
+623cde1060488b34aec93a26bf4391a83977aed4bb6a0b900f955d746179df89  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv
+b96123a771bbad2b15d1202237f2822cec98dff2d8644be1560bf28cdfd1c156  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/summary.json
 d6c70aaa713db02e94bd001ddf4e99ef41a111f87482e541c5d8c108f98d13ca  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/entries.tsv
 31bd7655742465f04d86bfa43e52dab121c3cca3062b0a3a9510d0bfd2733c97  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/hdr.bin
 88303d71c577c64a7a1ada69fb0c41e0697e136454c7d45c1b6bcc9136f63798  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr/summary.json
@@ -46,8 +51,11 @@ eee74c90fbf1299d21a560a049978889fc72c7fcaa7fd1e08bc6131bfd3a0a55  research/work-
 24abb471313b8c6087634643ae7a46812737b98cf4be5409ed0742dbe2fd537d  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w4/entries.tsv
 daa77aacdfce067b58e60b12567a62fe525b3179f5f9315b8d8161d0fb93a194  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w4/hdr.bin
 ae73861bf225777e2dd17ea60093433ceb0aab489795e900001d9521db9fafd9  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w4/summary.json
+82466e446108f2ec0681c758929964945476f8aa50ab8b9c1bfd4528ad155626  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w5/entries.tsv
+9824735c1e6a4e0e710ca4892b7a7ee2073ceae2164fe833d0eb0ef1a7497558  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w5/hdr.bin
+084e01dc26528a165b66f52e54a7d5160a4c6ef13a6a9107ecf6d5fde5079be4  research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr-w5/summary.json
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py --check
-14839 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
+15202 committed records recomputed against the node (0 stale owners); files, shards and pins reproduce
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/hdr.py --check
 wave 1:
 6483 committed entries verified against the node; files, shard and pins reproduce
@@ -59,6 +67,8 @@ wave 3:
 464 committed entries verified against the node; files, shard and pins reproduce
 wave 4:
 310 committed entries verified against the node; files, shard and pins reproduce
+wave 5:
+225 committed entries verified against the node; files, shard and pins reproduce
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/register.py --self-test
 rejected: flipped CFA program byte: FDE differs after filling
 rejected: flipped exception table byte: table differs after filling
@@ -104,9 +114,18 @@ rejected: FDE size one byte longer: window bytes are not this FDE
 rejected: function .text window gone: initial location is not a registered .text window start
 rejected: entry placed in the next slot: entry differs from the node
 self-test passed: 7 corruptions rejected, uncorrupted control accepted
+wave 5:
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
 $ python3 tools/byte_window_overlaps.py
 exit 0
 $ python3 -m unittest tests.test_elf_layout_data_w3_unwind_rebuilds tests.test_elf_layout_data_w2_eh_frame_hdr
-Ran 6 tests in 257.272s
+Ran 6 tests in 185.084s
 
 OK

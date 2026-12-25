@@ -220,9 +220,9 @@ class Machine(base.Machine):
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), max(size, 4))
+                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op in ('inc', 'dec'):
                 a = self.get(ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
