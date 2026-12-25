@@ -194,15 +194,48 @@ def test_unknown_name_errors_like_the_binary():
     assert not applied
 
 
-def test_wal_compression_takes_integers_only():
-    # Type 13 parses through the runtime-built .bss registry 0x6507120,
-    # whose names are not recoverable from the static file.
+def test_wal_compression_takes_registry_names_only():
+    # Type 13 is the name lookup 0x60be400 in registry 0x6507120
+    # (names: RE-001-enum-registries-115/registries.tsv).
+    for text, value in (
+            ("kNoCompression", 0), ("kSnappyCompression", 1),
+            ("kZlibCompression", 2), ("kBZip2Compression", 3),
+            ("kLZ4Compression", 4), ("kLZ4HCCompression", 5),
+            ("kXpressCompression", 6), ("kZSTD", 7),
+            ("kZSTDNotFinalCompression", 64),
+            ("kDisableCompressionOption", 255)):
+        opts = _fresh()
+        assert m.apply(opts, "wal_compression", text)[:2] == ("OK", True)
+        assert opts["dboptions"] == {0x196: value}
+        assert m.serialize(opts, "wal_compression") == text
+
+
+def test_wal_compression_miss_stores_nothing():
+    # 0x60be400 never converts digits: a miss returns 0 and the
+    # field keeps its previous byte.
+    for text in ("2", "0", "0x7", "255", "", "kzstd", " kZSTD", "kZSTD ",
+                 "kZST", "kNope"):
+        opts = _fresh()
+        opts["dboptions"][0x196] = 7
+        status, applied, _ = m.apply(opts, "wal_compression", text)
+        assert status == f"Error parsing: wal_compression={text}"
+        assert not applied
+        assert opts == {"mutable": {}, "dboptions": {0x196: 7}}
+
+
+def test_wal_compression_serializes_the_stored_byte():
+    # 0x60bb1c7 is movzbl: bits above the byte are never compared,
+    # and a byte outside the registry has no serialized value.
     opts = _fresh()
-    assert m.apply(opts, "wal_compression", "2")[1]
-    assert opts["dboptions"][0x196] == 2
-    status, applied, note = m.apply(
-        opts, "wal_compression", "kSnappyCompression")
-    assert not applied and "registry" in note
+    for value, text in ((0x101, "kSnappyCompression"),
+                        (-1, "kDisableCompressionOption"),
+                        (256, "kNoCompression"), (8, None), (254, None)):
+        opts["dboptions"][0x196] = value
+        assert m.serialize(opts, "wal_compression") == text
+    for bad in (True, 2.0, "kZSTD"):
+        opts["dboptions"][0x196] = bad
+        with pytest.raises(ValueError):
+            m.serialize(opts, "wal_compression")
 
 
 def test_type_widths_match_the_field_offsets():

@@ -201,11 +201,18 @@ def main():
                icb.inner_counter_callback(counter, lambda: fired2.append(True)) is True
                and fired2 == [True])
     ic2 = TlsObject(0x08)  # state 0, not 1
+    # 0x26a0575/0x26a057b: always sets state=2 and returns cleanly without reading counter.
+    ic2_counter = [1]
+    n += check("inner-counter with old state != 1 marks dropped and returns False",
+               ic2.inner_counter_callback(ic2_counter, lambda: None) is False
+               and ic2.state == 2 and ic2_counter == [1])
+    ic3 = TlsObject(0x08)
+    ic3.state = 1
     try:
-        ic2.inner_counter_callback([1], lambda: None)
-        n += check("inner-counter with old state != 1 panics", False)
+        ic3.inner_counter_callback([0], lambda: None)
+        n += check("inner-counter underflow at 0 panics", False)
     except RegistrationPanic:
-        n += check("inner-counter with old state != 1 panics", True)
+        n += check("inner-counter underflow at 0 panics", ic3.state == 2)
 
     # --- census constants match the evidence packet.
     here = os.path.dirname(__file__)

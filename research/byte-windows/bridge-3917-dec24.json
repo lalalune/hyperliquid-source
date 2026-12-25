@@ -2,6 +2,33 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3917-bridge-ready-rounds-36879a0",
+   "component": "bridge",
+   "target": "node115",
+   "start": 57178528,
+   "end": 57181471,
+   "target_body_sha256": "d718aea2ee09c70a0e02b6b3396d4ef52a683e8fa6a2e99a11c77358e03d0aa9",
+   "label": "Search for vote rounds that became ready (0x36879a0)",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-ready-rounds/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2943,
+    "body_sha256": "3064761cea19c041698b987789af00decb02c53a3be6f56fbb0b799bee2a9bd0"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 32 relocation fields checked by type, addend, symbol and exact destination; exception table equal",
+   "evidence": "research/work-items/RE-011-i3917-bridge-ready-rounds/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-ready-rounds/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-i3917-bridge-file-name-set-155ca60",
    "component": "bridge",
    "target": "node115",

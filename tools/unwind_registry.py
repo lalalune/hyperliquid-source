@@ -49,6 +49,15 @@ COMPONENT_TSV_LEDGERS = (
     ("research/work-items/RE-009-node115-storage-unwind-closure-dec24/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv", "start", "result", "record"),
 )
+UNWIND_DATA_WINDOW_LEDGERS = (
+    "research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv",
+    "research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv",
+    "research/work-items/RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv",
+    "research/work-items/RE-002-i11364-sweep-unwind-data-windows/records.tsv",
+    "research/work-items/RE-007-i3920-dex-registry-unwind-data-windows/records.tsv",
+    "research/work-items/RE-011-i3918-evm-unwind-data-windows/records.tsv",
+    "research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv",
+)
 
 
 def require(ok, message):
@@ -279,6 +288,32 @@ def import_ledgers(target, root=ROOT, exclude=()):
                     continue
                 rec = frame_digest(fr)
             put(va, {"result": res, "record": rec, "fde_bytes": fde_b, "lsda_bytes": lsda_b, "evidence": rel})
+
+    # 10. Verified unwind data-window rebuild packets (each .eh_frame row is gated on
+    #     full FDE+CIE+personality+LSDA equality via unwind.cause == 'equal' and
+    #     compare.digest(target.frame(start)) in its extract.py)
+    for rel in UNWIND_DATA_WINDOW_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        lines = p.read_text().splitlines()
+        if len(lines) < 2:
+            continue
+        hdr = lines[0].split("\t")
+        i_sec, i_bytes, i_fn = hdr.index("section"), hdr.index("bytes"), hdr.index("function")
+        for line in lines[1:]:
+            parts = line.split("\t")
+            if len(parts) <= max(i_sec, i_bytes, i_fn) or parts[i_sec] != ".eh_frame":
+                continue
+            va = int(parts[i_fn], 16)
+            if va not in target.fdes:
+                continue
+            fr = target.frame(va)
+            fde_b, lsda_b = frame_sizes(fr)
+            if int(parts[i_bytes]) != fde_b:
+                continue
+            put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
+                     "lsda_bytes": lsda_b, "evidence": rel})
 
     return merged
 
