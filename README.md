@@ -77,8 +77,8 @@ masking linked addresses. Another 3.0 MB is not yet assigned to a module or a ma
 | [Network transport](docs/COMPONENTS.md#transport) | **100%** | 245 of 245 | 150 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 370 of 371 | 416 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **97%** | 434 of 439 | 485 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,648 of 4,671 | 5,002 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **97%** | 435 of 439 | 485 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,649 of 4,672 | 5,003 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,544 of 6,631 | 5,119 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **92%** | 1,013 of 1,036 | 1,134 KB |
@@ -90,9 +90,9 @@ masking linked addresses. Another 3.0 MB is not yet assigned to a module or a ma
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **85%** | 997 of 1,044 | 1,005 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **84%** | 188 of 193 | 299 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,665 of 1,745 | 2,600 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **79%** | 622 of 687 | 969 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **79%** | 623 of 688 | 970 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 627 of 679 | 443 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **65%** | 1,190 of 1,384 | 3,450 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **65%** | 1,190 of 1,383 | 3,449 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **57%** | 769 of 813 | 662 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **48%** | 834 of 944 | 1,266 KB |
 
