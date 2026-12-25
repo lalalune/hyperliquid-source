@@ -73,7 +73,8 @@ class Machine(cpu.Machine):
         if bits != 64 or value is None or count is None or not 1 <= count <= 63:
             raise cpu.ToolError("ror outside the modelled 64-bit immediate domain")
         result = ((value >> count) | (value << (64 - count))) & U64
-        self.flags = [bool(result >> 63), self.flags[1], self.flags[2], None]
+        of = (bool(result >> 63) != bool((result >> 62) & 1)) if count == 1 else None
+        self.flags = [bool(result >> 63), self.flags[1], self.flags[2], of]
         return result
 
     def two_byte(self, insn, key, bits, rexr, here):
