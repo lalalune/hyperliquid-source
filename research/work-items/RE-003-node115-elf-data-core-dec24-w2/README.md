@@ -11,56 +11,41 @@
 
 ## Result
 
-5,424 FDEs in 4,440 windows, 390,996 bytes; 135,244 bytes belong to first-party functions.
-3,022 of the functions have an exception table.
+3,014 FDEs in 2,531 windows, 217,128 bytes; 96,540 bytes belong to first-party functions.
+1,687 of the functions have an exception table.
 
-**55,480 of these bytes are computed link fields, not compiled content**; 335,516 are compiled. The windows have
+**30,860 of these bytes are computed link fields, not compiled content**; 186,268 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
 |---|---:|---:|
-| `RE-002-node115-deps-wave-deployments` (0) | 186 | 11,284 |
-| `RE-002-node115-elf-json-struct-readers` (1) | 4 | 136 |
-| `RE-001-node115-foundation-small-map-json-wave4` (2) | 40 | 2,272 |
-| `RE-010-alt-action-serializers/harness` (3) | 171 | 12,808 |
-| `RE-010-i3919-exchange-state-readers/harness` (4) | 679 | 49,232 |
-| `RE-008-alt-token-info-decoders/harness` (5) | 391 | 28,928 |
-| `RE-001-node115-foundation-l1-map-serde-visitors/harness` (6) | 465 | 35,672 |
-| `RE-002-node115-rayon-bridge-jobs` (7) | 199 | 17,672 |
-| `RE-002-node115-vendored-p16-json-readers` (8) | 42 | 3,508 |
-| `RE-005-node115-vote-msgpack-serializers/third` (10) | 194 | 15,936 |
-| `RE-008-alt-state-type-decoders/harness/evm` (11) | 125 | 7,320 |
-| `RE-002-node115-alloc-p03-unit-splits` (12) | 146 | 10,560 |
-| `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 53 | 3,580 |
-| `RE-001-node115-alt-vote-clones` (14) | 10 | 840 |
-| `RE-008-alt-state-type-decoders/harness/artifacts` (15) | 38 | 2,260 |
-| `RE-002-node115-deps-wave-join-owners` (16) | 73 | 5,332 |
-| `RE-008-alt-state-type-decoders/harness/state` (17) | 120 | 9,112 |
-| `RE-002-node115-btree-owned-values` (18) | 101 | 8,092 |
-| `RE-001-node115-p06-l1map-readers/harness` (19) | 89 | 6,852 |
-| `RE-001-node115-state-rmp-readers/harness` (20) | 54 | 4,008 |
-| `RE-008-node115-vendored-p02-decoders/harness` (21) | 222 | 15,144 |
-| `RE-010-alt-action-deserializers/harness` (22) | 107 | 7,588 |
-| `RE-001-node115-state-json-readers/harness` (23) | 65 | 4,880 |
+| `RE-010-alt-action-serializers/harness` (3) | 17 | 1,296 |
+| `RE-010-i3919-exchange-state-readers/harness` (4) | 537 | 40,392 |
+| `RE-008-alt-token-info-decoders/harness` (5) | 344 | 25,900 |
+| `RE-001-node115-foundation-l1-map-serde-visitors/harness` (6) | 383 | 30,032 |
+| `RE-008-alt-state-type-decoders/harness/evm` (11) | 110 | 6,312 |
+| `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 32 | 2,284 |
+| `RE-008-alt-state-type-decoders/harness/artifacts` (15) | 10 | 764 |
+| `RE-008-alt-state-type-decoders/harness/state` (17) | 101 | 7,708 |
+| `RE-001-node115-p06-l1map-readers/harness` (19) | 80 | 6,328 |
+| `RE-001-node115-state-rmp-readers/harness` (20) | 49 | 3,620 |
+| `RE-008-node115-vendored-p02-decoders/harness` (21) | 111 | 7,976 |
+| `RE-010-alt-action-deserializers/harness` (22) | 1 | 320 |
+| `RE-001-node115-state-json-readers/harness` (23) | 40 | 2,976 |
 | `RE-008-alt-userdata-reader-p02/harness` (25) | 6 | 444 |
-| `RE-008-alt-pair-contexts/harness` (26) | 70 | 5,144 |
+| `RE-008-alt-pair-contexts/harness` (26) | 65 | 4,668 |
 | `RE-008-node115-p02-px-level-pairs/harness` (27) | 20 | 1,352 |
 | `RE-008-node115-container-instances/harness` (28) | 10 | 736 |
 | `RE-001-node115-l1map-hinted-rows/harness` (29) | 37 | 3,108 |
 | `RE-002-node115-contract-address-overlay-reader/harness` (30) | 5 | 300 |
 | `RE-001-i3928-heartbeat-jailing-config-decode/harness` (31) | 3 | 172 |
-| `RE-007-node115-serde-field-visitors-2/harness` (32) | 22 | 440 |
-| `RE-002-node115-deps-wave-tasks` (33) | 36 | 2,020 |
+| `RE-007-node115-serde-field-visitors-2/harness` (32) | 17 | 340 |
 | `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` (34) | 15 | 1,260 |
-| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 69 | 5,040 |
-| `RE-010-node115-signature-tracker-json/harness` (36) | 14 | 920 |
-| `RE-001-node115-vendored-p05-json-access/harness` (37) | 95 | 6,696 |
-| `RE-005-i3912-indexmap-clones/harness` (39) | 91 | 7,408 |
-| `RE-001-node115-alloc-l1map-set-clone-subtree/probe` (40) | 38 | 2,716 |
-| `RE-002-node115-vendored-p05-content-rows` (41) | 33 | 2,328 |
-| `RE-002-node115-trading-state-encoders/harness` (42) | 1,170 | 78,796 |
-| `RE-002-node115-vendored-p20-rmp-containers` (43) | 47 | 4,124 |
-| `RE-001-node115-state-type-drop-glue/harness` (44) | 57 | 4,316 |
+| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 66 | 4,860 |
+| `RE-001-node115-vendored-p05-json-access/harness` (37) | 60 | 4,524 |
+| `RE-005-i3912-indexmap-clones/harness` (39) | 6 | 432 |
+| `RE-002-node115-trading-state-encoders/harness` (42) | 824 | 54,200 |
+| `RE-001-node115-state-type-drop-glue/harness` (44) | 53 | 4,164 |
 | `RE-015-node115-info-api-identity-batch-11/harness` (45) | 12 | 660 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
