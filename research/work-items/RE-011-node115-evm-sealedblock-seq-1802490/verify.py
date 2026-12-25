@@ -6,11 +6,13 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import shutil
 import struct
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -20,6 +22,11 @@ spec = importlib.util.spec_from_file_location('evm_reader_elf', HERE.parent / 'R
 elf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(elf)
 START, END = 0x1802490, 0x1802571
+# The compared objects are Linux x86-64 ELF. On that host the commands are the recorded ones; any other host has to name the
+# target, and has no linker for it. Only compiler objects are read, never the linked file.
+TARGET = 'x86_64-unknown-linux-gnu'
+NATIVE = (sys.platform, platform.machine()) == ('linux', 'x86_64')
+CROSS_FLAGS = [] if NATIVE else ['--target', TARGET]
 SHA = elf.SHA
 ROLES = {
     0x641d020: (2, None), 0x641ce90: (2, None),
@@ -67,14 +74,15 @@ def compile_source(variant='baseline', tests=False):
              '--remap-path-prefix=' + str(registry) + '=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core',
              '--remap-path-prefix=' + str(harness) + '=/reconstruction/evm-sealedblock']
     env = dict(os.environ, RUSTFLAGS=' '.join(flags), CARGO_TARGET_DIR=str(WORK / 'target'))
+    build_env = dict(env, RUSTFLAGS=' '.join(flags + ([] if NATIVE else ['-Clinker=true'])))
     command = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked',
-               '--manifest-path', str(harness / 'Cargo.toml'), '--features', 'wire-only']
+               '--manifest-path', str(harness / 'Cargo.toml'), '--features', 'wire-only', *CROSS_FLAGS]
     # Drop the binary's saved objects before each link, so stale CGUs cannot qualify.
-    deps = WORK / 'target/release/deps'
+    deps = WORK / 'target' / ('.' if NATIVE else TARGET) / 'release/deps'
     if deps.exists():
         for p in deps.glob('alt_evm_decode_bin-*.rcgu.o.rcgu.o'):
             p.unlink()
-    run(command, env=env)
+    run(command, env=build_env)
     if tests:
         run(['cargo', '+1.95.0', 'test', '--offline', '--locked', '--manifest-path',
              str(harness / 'l/Cargo.toml'), '--features', 'wire-only', '--lib'], env=env)
