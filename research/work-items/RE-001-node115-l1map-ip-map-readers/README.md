@@ -18,6 +18,9 @@
 | `0x5977f50` | 964 | `visit_map` | rmp-serde `MapAccess` | the same |
 | `0x59bff80` | 751 | `visit_seq` | serde `SeqDeserializer` over bytes | `Spot`, `Option<Range>` (40 bytes) |
 
+`0x59bff80` is registered by [RE-001-node115-l1map-seq-user-range](../RE-001-node115-l1map-seq-user-range/README.md), which reached main first with
+the same compiled bytes. This packet registers the other six.
+
 ## Observations
 
 - Each function takes room for the hinted number of rows, at most 1 MiB (0x10000 rows of 16 bytes, 0x6666 rows of 40 bytes), reads row by row, grows the vector through a slot, and gives the vector to `from_unique_rows` (`0x4dacc40`, `0x4daca80`, `0x4db2f80`). Its `None` becomes the error "duplicate key".
