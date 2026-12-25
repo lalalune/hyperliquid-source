@@ -308,6 +308,45 @@ def test_handler_decimal_fraction_results_refused():
     assert run(node(1, 7)) == (1, 7)
 
 
+def test_refusals_do_not_format_the_rejected_value():
+    # The refusal messages formatted the rejected value with
+    # %r: a raising __repr__ replaced the ValueError with its
+    # own exception, and a lone-surrogate slot spelling made
+    # the refusal text unencodable as UTF-8.
+    class Evil:
+        def __repr__(self):
+            raise RuntimeError("repr ran on the refusal path")
+
+    class EvilFloat(float):
+        def __repr__(self):
+            raise RuntimeError("repr ran on the refusal path")
+
+    out = ["untouched"]
+    try:
+        run_getter(outer(node(Evil(), 1)), 0x70, out)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("evil slot_id accepted")
+    assert out == ["untouched"]
+    try:
+        run_getter(outer(node(1, EvilFloat(1))), 0x70, out)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("evil handler result accepted")
+    assert out == ["untouched"]
+    try:
+        run_getter(outer(node("\ud800", 1)), 0x70, out)
+    except ValueError as exc:
+        str(exc).encode("utf-8")
+    else:
+        raise AssertionError("surrogate slot_id accepted")
+    assert out == ["untouched"]
+    # Exact values are unchanged.
+    assert run(node(1, 7)) == (1, 7)
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
