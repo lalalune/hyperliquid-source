@@ -5,49 +5,48 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-24 23:29 UTC on [`6448cbbc52`](https://github.com/lalalune/hyperliquid-source/commit/6448cbbc52513227c2759146bbcfac1058fc67b6). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 00:13 UTC on [`2ae082b77f`](https://github.com/lalalune/hyperliquid-source/commit/2ae082b77fefb23560547ae75ef8bfa2b74b9a25). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 71/92 (77.17%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 73,199,002/83,719,936 bytes raw-equal (87.433%)**, +1,084 bytes since the previous update. Compared bytes: 76,537,190 (91.421%).
-- Unwind starts with a comparison window: 133,027/135,313 (98.31%). Commits on `main` in the last hour: 51.
+- **Acceptance gates: 71/92 (77.17%).** 2/23 components are complete.
+- **Byte identity of #115 `.text`: 73,277,819/83,719,936 bytes raw-equal (87.527%)**, +78,817 bytes since the previous update. Compared bytes: 76,621,159 (91.521%).
+- Unwind starts with a comparison window: 133,124/135,313 (98.38%). Commits on `main` in the last hour: 480.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,758,564 | 4,470,488 | 93.95% | 259/6,455 |
+| foundation | 3/4 | 75% | 4,766,977 | 4,478,504 | 93.95% | 259/6,463 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
-| storage | 3/4 | 75% | 113,325 | 105,068 | 92.71% | 41/141 |
-| transport | 3/4 | 75% | 160,396 | 150,684 | 93.94% | 86/250 |
-| consensus | 3/4 | 75% | 347,307 | 319,220 | 91.91% | 180/741 |
-| node-runtime | 3/4 | 75% | 548,394 | 509,682 | 92.94% | 198/799 |
-| abci | 3/4 | 75% | 1,050,210 | 992,582 | 94.51% | 532/2,372 |
-| action-wire | 3/4 | 75% | 4,709,473 | 4,354,482 | 92.46% | 999/4,612 |
-| action-dispatch | 3/4 | 75% | 708,704 | 688,629 | 97.17% | 37/711 |
-| exchange | 3/4 | 75% | 2,214,088 | 2,104,452 | 95.05% | 282/1,157 |
-| orderbook | 3/4 | 75% | 2,048,351 | 1,974,476 | 96.39% | 715/1,629 |
-| risk | 3/4 | 75% | 736,424 | 691,274 | 93.87% | 350/952 |
+| storage | 3/4 | 75% | 113,501 | 105,253 | 92.73% | 42/141 |
+| transport | 3/4 | 75% | 156,875 | 147,493 | 94.02% | 86/247 |
+| consensus | 3/4 | 75% | 348,102 | 319,900 | 91.90% | 180/744 |
+| node-runtime | 3/4 | 75% | 548,115 | 509,395 | 92.94% | 197/799 |
+| abci | 3/4 | 75% | 1,056,801 | 998,716 | 94.50% | 533/2,378 |
+| action-wire | 3/4 | 75% | 4,716,028 | 4,360,724 | 92.47% | 999/4,615 |
+| action-dispatch | 3/4 | 75% | 707,312 | 687,136 | 97.15% | 37/713 |
+| exchange | 3/4 | 75% | 2,214,786 | 2,105,059 | 95.05% | 282/1,157 |
+| orderbook | 3/4 | 75% | 2,050,495 | 1,976,569 | 96.39% | 715/1,631 |
+| risk | 3/4 | 75% | 743,282 | 697,300 | 93.81% | 350/956 |
 | assets | 3/4 | 75% | 1,018,388 | 952,200 | 93.50% | 132/985 |
 | fees | 3/4 | 75% | 445,256 | 415,937 | 93.42% | 77/419 |
 | vaults | 3/4 | 75% | 347,287 | 341,967 | 98.47% | 187/230 |
-| bridge | 3/4 | 75% | 402,904 | 383,498 | 95.18% | 135/369 |
-| evm | 3/4 | 75% | 1,029,867 | 970,319 | 94.22% | 166/608 |
-| staking | 3/4 | 75% | 971,721 | 929,612 | 95.67% | 252/702 |
-| dex-registry | 3/4 | 75% | 673,524 | 634,329 | 94.18% | 145/576 |
-| l1-shared | 3/4 | 75% | 856,825 | 811,876 | 94.75% | 51/586 |
-| info-api | 3/4 | 75% | 326,606 | 307,483 | 94.14% | 113/619 |
-| evm-rpc | 3/4 | 75% | 219,126 | 200,978 | 91.72% | 13/178 |
+| bridge | 3/4 | 75% | 400,873 | 381,572 | 95.19% | 135/369 |
+| evm | 3/4 | 75% | 1,032,955 | 973,345 | 94.23% | 167/613 |
+| staking | 3/4 | 75% | 976,719 | 934,578 | 95.69% | 257/709 |
+| dex-registry | 3/4 | 75% | 674,745 | 635,587 | 94.20% | 145/581 |
+| l1-shared | 3/4 | 75% | 858,701 | 813,728 | 94.76% | 51/586 |
+| info-api | 3/4 | 75% | 327,272 | 308,079 | 94.14% | 113/621 |
+| evm-rpc | 3/4 | 75% | 223,509 | 205,021 | 91.73% | 13/180 |
 | constants | 4/4 | 100% | 38,732 | 38,326 | 98.95% | 38/48 |
 
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-24 12:28 UTC)
+### Hourly progress audit · 2026-12-25 00:13 UTC
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`4e39d6fde`](https://github.com/lalalune/hyperliquid-source/commit/4e39d6fdecc9d927798e7ec61c312220615cbca6) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-24/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-24/history.tsv)
-- **Overall completion:** **64/102 (62.75%, ≈63%)** honest reviewed milestones (23 build + 18 mapping + 18 behavior + 2 identity + 3/9 delivery (RR-05, RR-06, RR-07; +RR-11 conditional) independently verified; **2/23 complete** (`serialization`, `constants`); 0/1 whole-ELF) · **71/92 (77.17%)** gate registry (2/23 identity; 2/23 complete components).
-- **Target `.text` & whole-ELF coverage:** **75,879,908/83,719,936 B (90.63541%, +45,677,442 B)** `.text` compared · **72,582,359 B (86.69663%, +42,845,726 B)** `.text` raw-equal · **83.37%** whole-ELF (`.text` + 12,403,373 B data) · **23,237,918 B (27.75673%, +21,380,309 B)** first-party (5,180/25,085 raw-equal windows; 98 extent mismatches) · **132,683/135,313 (98.05636%)** unwind starts.
-- **Velocity & fleet:** **639** commits on `main` in the last hour (32,421 since baseline `c3d6659cd`) · **55** open issues · **156** open PRs (29 merged in last hour) · Dec 24 launch: 16/16 32GB Boat boxes LIVE & health=ok (32/32 Boat tmux claude workers LIVE: fleet-core, fleet-trading, fleet-delivery, fleet-chain all 8/8 LIVE; Claude max_20x synced across 16/16); [WALLET_DEPLETED] Boat team wallet hit $-0.29 at 12:24Z (16/16 still LIVE in grace window, TTLs +24h, boat-infra polling every 10m).
+**64/102 full-scope milestones (62.75%)** have complete evidence. The component register records **71/92 gates (77.17%)** across 23 modules. These measures use different scopes.
+
+On [`2ae082b77fef`](https://github.com/lalalune/hyperliquid-source/commit/2ae082b77fefb23560547ae75ef8bfa2b74b9a25), 10,442,117 bytes of #115 `.text` still lack a raw match. That includes 7,098,777 uncompared bytes and 3,343,340 differing bytes. [Module evidence](research/work-items/RE-001-node115-integration-20261217/hourly/20261225-0013/modules.tsv) · [Measurement inputs and remaining gaps](research/work-items/RE-001-node115-integration-20261217/hourly/20261225-0013/snapshot.json) · [Data sections](research/work-items/RE-001-node115-integration-20261217/hourly/20261225-0013/data-sections.tsv)
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
