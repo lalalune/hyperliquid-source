@@ -400,8 +400,8 @@ def decode(img, va):
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = 'xstore', rm, reg
-        elif 0xc8 <= op2 <= 0xcf and not W:
-            ins.op, ins.a = 'bswap', ('r', (op2 - 0xc8) | B << 3)
+        elif 0xc8 <= op2 <= 0xcf:
+            ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
             ins.op = 'ud2'
         elif op2 == 0x1f:
@@ -681,6 +681,9 @@ class Machine:
                     self.flags['o'] = int(bool(r >> (w - 1) & 1) != cf)
             # A zero count preserves flags and still writes at operand width.
             self.put(ins.a, w, r if n else v, nxt)
+        elif op == 'bswap':
+            v = self.get(ins.a, w, nxt)
+            self.put(ins.a, w, int.from_bytes(v.to_bytes(w // 8, 'little'), 'big'), nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
