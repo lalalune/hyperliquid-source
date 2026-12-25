@@ -1,0 +1,52 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Close-out of a user's spot balances, two copies",
+  "issues": "#3908",
+  "notes": "**What the function does** (offsets from the code; 0x54ef2c0 works on the shorter state layout, 0x54ef7b0 on the longer one). `fn(state, user)`, the 20-byte user address is\npassed by reference to the caller's copy.\n\n1. `balances.remove(user)` in the ring-or-tree map at state +0x5d0 (0x4ddf7e0). Nothing there: return.\n2. A lazily computed text is evaluated once (the `Once` cell in `.data`, `once.rs:219:20`) and its value is not used.\n3. For every `(token, amount)` row of the removed map, in order:\n   * the token's price from the books at +0x3ad8 (long layout +0x4648), 0x3bf61d0;\n   * a balance record for the user (0x3bfa910) with that price;\n   * the row's value: token 0 counts `amount / 100`; other tokens need a price (else 0) and are converted by 0x434f790 (else 0); all but token 1 and the token\n     named `HYPE` are capped at 10,000,000,000,000,000. The token row is unwrapped at `l1/src/spot_meta.rs:119:33`;\n   * `value / 10,000` is added to the user's total, field +0x10 of the row in the index map at +0x968 (long layout +0x14d8), which is created if it is missing. An overflow is reported (0x4524e40, `l1/src/qtys/impl_ntl.rs:683:1`) and clamped.\n\nThe copy for the short layout has five call sites, in 0x54e1a00, 0x54e3f00, 0x54ee070 (a deposit credit) and 0x54f1270 (two).\n\n**Observed**: offsets, constants, the name `HYPE`, panic and report locations, call targets, order of steps. **Inferred**: all names, and that the function closes a user's spot balances.\n\n**What closed the open difference.** [RE-004-i3908-p02v-assets-near-miss-extents](../RE-004-i3908-p02v-assets-near-miss-extents/README.md) had both functions at full length with 12 differing\nbytes, where the removed map becomes an iterator: the node selects the tree's length before it sets the flag of the tree's first edge (`cmove rsi, rcx; setne al`).\nThat order needs two things in the source of the conversion: it takes its argument over into a local variable (`let map = map; match map { .. }`), and LLVM, not rustc, inlines it, so that it has been\noptimized as a function of its own. 27 functions of the node contain this\nexact sequence: 0x4205f50 (matched in RE-007-risk-holdings-115), these two, and 24 that were open on 2026-12-25, for example 0x2c52480, 0x55c2510 and 0x55c2db0.\n\n**Build devices**: a size test in the conversion that vanishes once the types are known keeps rustc's MIR inliner away from it; the model is a library crate with four codegen units; token\nlookup and quantity sum have modules of their own; `#[inline(never)]` on the compared functions and on the callees that the node calls out of line, whose bodies are stand-ins; `totals.rs` holds\nfurther users of the map functions. One state type holds the fields of both layouts. The harness is a shortened, self-contained version of the earlier packet's harness (MIT, this repository)."
+ },
+ "bindings": {
+  "^_RNvMCs[0-9A-Za-z]+_4baseINtB2_5L1MapNtNtCs[0-9A-Za-z]+_2l16ledger4UserIBm_jyEE6removeBB_(\\.llvm\\.\\d+)?$": "0x4ddf7e0",
+  "^_RNvCs[0-9A-Za-z]+_4base9ARGUMENTS(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjyE10dying_nextCs[0-9A-Za-z]+_2l1(\\.llvm\\.\\d+)?$": "0x51db960",
+  "^_RNvNtCs[0-9A-Za-z]+_2l16ledger8token_px(\\.llvm\\.\\d+)?$": "0x3bf61d0",
+  "^_RNvNtCs[0-9A-Za-z]+_2l16ledger6record(\\.llvm\\.\\d+)?$": "0x3bfa910",
+  "^_RNvNtCs[0-9A-Za-z]+_2l16ledger10amount_ntl(\\.llvm\\.\\d+)?$": "0x434f790",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtNtCs[0-9A-Za-z]+_2l16ledger4UserNtNtBS_6totals3RowE4hashBO_EBS_(\\.llvm\\.\\d+)?$": "0x4ef4560",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentNtNtCs[0-9A-Za-z]+_2l16ledger4UserNtNtB1R_6totals3RowB1N_E0EB1R_(\\.llvm\\.\\d+)?$": "0x4eff000",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryNtNtCs[0-9A-Za-z]+_2l16ledger4UserNtNtB12_6totals3RowE10or_defaultB12_(\\.llvm\\.\\d+)?$": "0x582c250",
+  "^_RNvNtCs[0-9A-Za-z]+_2l14qtys14quantity_alert(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_4base5L1MapjyEECs[0-9A-Za-z]+_2l1(\\.llvm\\.\\d+)?$": "0x5643fa0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_2l17removal8IntoIterjyEEBL_(\\.llvm\\.\\d+)?$": "0x56211d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x54ef2c0",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_2l17removal11close_short(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "l1::removal::close_short [probe names]"
+  },
+  {
+   "address": "0x54ef7b0",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_2l17removal10close_long(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "l1::removal::close_long [probe names]"
+  }
+ ]
+}
