@@ -224,7 +224,7 @@ def decode(code, va):
 
     if 0x50 <= op <= 0x5f:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-    elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
+    elif op in (0xc3, 0x90, 0x0f0b, 0xcc, 0x9c, 0x9d):  # ret/nop/ud2/int3/pushf/popf
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
@@ -592,6 +592,21 @@ class Machine:
                 b = self.reg(8, size, f)
                 self.set_reg(0, size, b, f)
                 self.set_reg(8, size, a, f)
+        elif op == 0x9c:  # pushf: 66 pushes FLAGS (2 bytes), else RFLAGS (8)
+            flags = (0x02 | (0x01 if self.cf else 0) | (0x04 if self.pf else 0)
+                     | (0x40 if self.zf else 0) | (0x80 if self.sf else 0)
+                     | (0x800 if getattr(self, "of", None) else 0))
+            if size == 16:
+                self.push(flags & 0xFFFF, 2)
+            else:
+                self.push(flags)
+        elif op == 0x9d:  # popf: restore the tracked status flags
+            flags = self.pop(2) if size == 16 else self.pop()
+            self.cf = bool(flags & 0x01)
+            self.pf = bool(flags & 0x04)
+            self.zf = bool(flags & 0x40)
+            self.sf = bool(flags & 0x80)
+            self.of = bool(flags & 0x800)
         elif op == 0x0f1f or (op == 0x0f1e and f["rep"]):
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
