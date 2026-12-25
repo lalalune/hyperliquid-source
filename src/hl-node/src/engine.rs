@@ -25,6 +25,7 @@ use clearinghouse::margin_user_state::MarginStateError;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
 };
+use evm::system_transactions::AlignedToken;
 use evm::system::{
     CoreWriterFrame, CoreWriterFrameError, EvmBlockKind, parse_core_writer_frame,
 };
@@ -107,7 +108,7 @@ use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
-use crate::staking_rewards;
+use crate::{staking_rewards, usd, usdc_check};
 
 #[cfg(test)]
 mod deployment_tests;
@@ -2488,6 +2489,11 @@ impl NodeEngine {
         if let Some(state) = &self.ledgers.l1_to_evm {
             system.native.extend_from_slice(&state.native);
             system.erc20.extend_from_slice(&state.erc20);
+            for (&token, row) in &state.aligned {
+                let evm_contract = state.contracts.get(&(token as usize)).map(|contract| contract.address);
+                let row = AlignedToken { reserve: row.reserve, erc20: row.erc20, evm_contract };
+                system.aligned.entry(token).or_insert(row);
+            }
         }
         let (output, ran) = evm::build_evm_block_from_pools(
             &mut self.ledgers.evm,
@@ -2521,13 +2527,6 @@ impl NodeEngine {
             if !state.is_due(kind == EvmBlockKind::Big, time_ms) {
                 continue;
             }
-            // `0x2c70160` compares the USDC of both sides after each block. The check fails at once
-            // if the contract has other decimals, which stops USDC.
-            match state.contracts.get(&0).map(|contract| contract.extra_decimals) {
-                None => {}
-                Some(-2) => return Err(refused("the check of USDC after a block of the EVM is not implemented".into())),
-                Some(_) => state.usdc_stopped = true,
-            }
             let cfg = evm::ExecutorConfig { chain_id: 996 + self.chain as u64, ..Default::default() };
             self.build_evm_block_from_pools(
                 kind,
@@ -2539,9 +2538,38 @@ impl NodeEngine {
                 &|_, _| false,
                 &mut Vec::new(),
             )
-            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?;
+            .and_then(|(output, _)| self.settle_evm_block(output.l1_effects))
+            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?
+            .map_err(refused)?;
         }
         Ok(())
+    }
+
+    /// `0x2c71250`: compare the USDC of both sides after a block of the EVM, and take what the block
+    /// sends to the L1.
+    fn settle_evm_block(&mut self, effects: Vec<evm::L1Effect>) -> Result<Result<(), String>, evm::ExecError> {
+        let Ledgers { l1_to_evm: Some(state), spot, evm, .. } = &mut self.ledgers else {
+            return Ok(Ok(()));
+        };
+        let native = block_actions::native_token(spot) == Some(0);
+        let system = if native { usd::NATIVE_SYSTEM } else { usd::prefixed(0x20, 0) };
+        let held = spot.user_states.get(&system).and_then(|user| user.get(&0)).map_or(0, |balance| balance.total);
+        let mut actions = false;
+        let mut sends = Vec::new();
+        for effect in effects {
+            match effect {
+                evm::L1Effect::Deposit { record, .. } => sends.push(record),
+                evm::L1Effect::CoreWriterAction { .. } => actions = true,
+            }
+        }
+        // hl-node has no `action_delayer`, whose sends #115 takes off as well.
+        let comparison = state.compare_usdc(evm, self.chain as u8, held, usdc_check::sent_usdc(&sends), 0)?;
+        state.settle_usdc(comparison, &mut sends);
+        // Only transactions from the pools can do this, and hl-node has none.
+        if actions || !sends.is_empty() {
+            return Ok(Err("what a block of the EVM does on the L1 is not implemented".into()));
+        }
+        Ok(Ok(()))
     }
 
     #[allow(clippy::too_many_arguments)]
