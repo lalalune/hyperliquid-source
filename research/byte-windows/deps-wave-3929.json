@@ -88681,7 +88681,7 @@
     },
     {
       "id": "node115-deps-wave-content-208da10",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x208da10)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -88689,15 +88689,15 @@
       "end": 34137797,
       "target_body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 35582,
+        "offset": 0,
         "length": 3253,
-        "body_sha256": "d9f16786de4c557df076467c2fe63503982f94187be861d797f000cf482215ab"
+        "body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-208da10",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
@@ -88708,31 +88708,51 @@
         "end": 34137797,
         "target_body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 312891,
+          "offset": 35582,
           "length": 3253,
-          "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+          "body_sha256": "d9f16786de4c557df076467c2fe63503982f94187be861d797f000cf482215ab"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-208da10",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 34134544,
+          "end": 34137797,
+          "target_body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 312891,
+            "length": 3253,
+            "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              130,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
           "pointer": [
             "records",
-            130,
+            11,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
       }
     },
     {
@@ -90201,7 +90221,7 @@
     },
     {
       "id": "node115-deps-wave-content-20d0090",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x20d0090)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -90209,15 +90229,15 @@
       "end": 34410625,
       "target_body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 44975,
+        "offset": 3253,
         "length": 4081,
-        "body_sha256": "e0c1ad8afa83ab3a5988debb7ade953aabdc3bc4c2660ac79135ceca5ec9458e"
+        "body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-20d0090",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -90228,31 +90248,51 @@
         "end": 34410625,
         "target_body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 419527,
+          "offset": 44975,
           "length": 4081,
-          "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          "body_sha256": "e0c1ad8afa83ab3a5988debb7ade953aabdc3bc4c2660ac79135ceca5ec9458e"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-20d0090",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 34406544,
+          "end": 34410625,
+          "target_body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 419527,
+            "length": 4081,
+            "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              160,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
           "pointer": [
             "records",
-            160,
+            13,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          13,
-          "relocations"
-        ]
       }
     },
     {
@@ -107550,7 +107590,7 @@
     },
     {
       "id": "node115-deps-wave-content-3a346d0",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x3a346d0)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -107558,15 +107598,15 @@
       "end": 61035397,
       "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 85173,
+        "offset": 7334,
         "length": 3253,
-        "body_sha256": "4648620d143cf8bd9e6fb0a2e0bd1d24d1d38cd8f840b7491899323c113c71ab"
+        "body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a346d0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
@@ -107577,23 +107617,15 @@
         "end": 61035397,
         "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 2433264,
+          "offset": 85173,
           "length": 3253,
-          "body_sha256": "d1e4df4fe08e2c17bfe8946a95b3bc567aa9a79b740c1cd2bb5f9a23a93b7f4a"
+          "body_sha256": "4648620d143cf8bd9e6fb0a2e0bd1d24d1d38cd8f840b7491899323c113c71ab"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1882,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-deps-wave-content-3a346d0",
           "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
@@ -107604,32 +107636,60 @@
           "end": 61035397,
           "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
             "encoding": "binary",
-            "offset": 312891,
+            "offset": 2433264,
             "length": 3253,
-            "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+            "body_sha256": "d1e4df4fe08e2c17bfe8946a95b3bc567aa9a79b740c1cd2bb5f9a23a93b7f4a"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
             "pointer": [
               "records",
-              507,
+              1882,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-deps-wave-content-3a346d0",
+            "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61032144,
+            "end": 61035397,
+            "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+              "encoding": "binary",
+              "offset": 312891,
+              "length": 3253,
+              "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+              "pointer": [
+                "records",
+                507,
+                "relocations"
+              ]
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          23,
-          "relocations"
-        ]
       }
     },
     {
@@ -110864,7 +110924,7 @@
     },
     {
       "id": "node115-deps-wave-content-3a8a1f0",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x3a8a1f0)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -110872,15 +110932,15 @@
       "end": 61387233,
       "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 92845,
+        "offset": 10587,
         "length": 4081,
-        "body_sha256": "f1c7962095a103a4aa89e55222cb7d3c45d64e4145d1d9caad40e2293d5bcade"
+        "body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a8a1f0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -110891,23 +110951,15 @@
         "end": 61387233,
         "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 2635757,
+          "offset": 92845,
           "length": 4081,
-          "body_sha256": "dd787c50cc42e881611d4e9b3e20804a02241c1dc311e7ef024d3e8716a666b1"
+          "body_sha256": "f1c7962095a103a4aa89e55222cb7d3c45d64e4145d1d9caad40e2293d5bcade"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1932,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-deps-wave-content-3a8a1f0",
           "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -110918,32 +110970,60 @@
           "end": 61387233,
           "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
             "encoding": "binary",
-            "offset": 419527,
+            "offset": 2635757,
             "length": 4081,
-            "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+            "body_sha256": "dd787c50cc42e881611d4e9b3e20804a02241c1dc311e7ef024d3e8716a666b1"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
             "pointer": [
               "records",
-              552,
+              1932,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-deps-wave-content-3a8a1f0",
+            "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61383152,
+            "end": 61387233,
+            "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+              "encoding": "binary",
+              "offset": 419527,
+              "length": 4081,
+              "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+              "pointer": [
+                "records",
+                552,
+                "relocations"
+              ]
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+          "pointer": [
+            "records",
+            25,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          25,
-          "relocations"
-        ]
       }
     },
     {
@@ -123844,7 +123924,7 @@
     },
     {
       "id": "node115-deps-wave-content-571d250",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x571d250)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -123852,15 +123932,15 @@
       "end": 91349569,
       "target_body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 133495,
+        "offset": 15142,
         "length": 4081,
-        "body_sha256": "b5372eec55435c3f9190112a23795a36992c9798f8a4c0a3fcf0290ac30c7891"
+        "body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-571d250",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -123871,31 +123951,51 @@
         "end": 91349569,
         "target_body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 419527,
+          "offset": 133495,
           "length": 4081,
-          "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          "body_sha256": "b5372eec55435c3f9190112a23795a36992c9798f8a4c0a3fcf0290ac30c7891"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-571d250",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 91345488,
+          "end": 91349569,
+          "target_body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 419527,
+            "length": 4081,
+            "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              793,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
           "pointer": [
             "records",
-            793,
+            40,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          40,
-          "relocations"
-        ]
       }
     },
     {

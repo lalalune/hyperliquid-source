@@ -5703,15 +5703,15 @@
       "end": 32304122,
       "target_body_sha256": "658b3bfa746f6f9cf9c6403ddd37e04b7a33b9dec39caa03a2caa873a34c54ca",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-json-release/placed.bin",
         "encoding": "binary",
-        "offset": 27635,
+        "offset": 21727,
         "length": 3546,
         "body_sha256": "658b3bfa746f6f9cf9c6403ddd37e04b7a33b9dec39caa03a2caa873a34c54ca"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "rustc 1.95.0 build of an independently written harness with the published serde_json 1.0.152; relocation fields filled with the destinations of #115",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-011-i3917-bridge-json-release/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-1ecde20",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::he79710cf7f45cc8a (0x1ecde20)",
@@ -5722,22 +5722,42 @@
         "end": 32304122,
         "target_body_sha256": "658b3bfa746f6f9cf9c6403ddd37e04b7a33b9dec39caa03a2caa873a34c54ca",
         "source": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 156651,
+          "offset": 27635,
           "length": 3546,
-          "body_sha256": "e533c082006c47eee5b0546005e92a7306aa0ea8742dad00b08ce762eaac9bb2"
+          "body_sha256": "658b3bfa746f6f9cf9c6403ddd37e04b7a33b9dec39caa03a2caa873a34c54ca"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-          "pointer": [
-            "windows",
-            162,
-            "relocations"
-          ]
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "alt-trading-json-1ecde20",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::he79710cf7f45cc8a (0x1ecde20)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 32300576,
+          "end": 32304122,
+          "target_body_sha256": "658b3bfa746f6f9cf9c6403ddd37e04b7a33b9dec39caa03a2caa873a34c54ca",
+          "source": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 156651,
+            "length": 3546,
+            "body_sha256": "e533c082006c47eee5b0546005e92a7306aa0ea8742dad00b08ce762eaac9bb2"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "pointer": [
+              "windows",
+              162,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -31075,15 +31095,15 @@
       "end": 68162146,
       "target_body_sha256": "d132d1c46733fda458d6b5cfbb1b1ace7c161d47f4c35b8b62e50ff0ff8a2510",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-json-release/placed.bin",
         "encoding": "binary",
-        "offset": 103768,
+        "offset": 70463,
         "length": 3474,
         "body_sha256": "d132d1c46733fda458d6b5cfbb1b1ace7c161d47f4c35b8b62e50ff0ff8a2510"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "rustc 1.95.0 build of an independently written harness with the published serde_json 1.0.152; relocation fields filled with the destinations of #115",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-011-i3917-bridge-json-release/comparison.json",
       "prior_candidate": {
         "id": "alt-trading-json-41004d0",
         "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h769c9b0b31cba4bd (0x41004d0)",
@@ -31094,22 +31114,42 @@
         "end": 68162146,
         "target_body_sha256": "d132d1c46733fda458d6b5cfbb1b1ace7c161d47f4c35b8b62e50ff0ff8a2510",
         "source": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 617630,
+          "offset": 103768,
           "length": 3474,
-          "body_sha256": "bc625baae8a0f6030a91a3823b46cc8377c5cf39e1d3fef0a1041c0c07d80691"
+          "body_sha256": "d132d1c46733fda458d6b5cfbb1b1ace7c161d47f4c35b8b62e50ff0ff8a2510"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-          "pointer": [
-            "windows",
-            785,
-            "relocations"
-          ]
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "alt-trading-json-41004d0",
+          "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h769c9b0b31cba4bd (0x41004d0)",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 68158672,
+          "end": 68162146,
+          "target_body_sha256": "d132d1c46733fda458d6b5cfbb1b1ace7c161d47f4c35b8b62e50ff0ff8a2510",
+          "source": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+            "encoding": "binary",
+            "offset": 617630,
+            "length": 3474,
+            "body_sha256": "bc625baae8a0f6030a91a3823b46cc8377c5cf39e1d3fef0a1041c0c07d80691"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+            "pointer": [
+              "windows",
+              785,
+              "relocations"
+            ]
+          }
         }
       }
     },
