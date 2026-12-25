@@ -5,8 +5,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(ROOT / "tests"))
+from info_api_query_windows import query_window  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-012-i3921-row-collectors-234e4a0"
 
@@ -22,11 +22,9 @@ class RowCollectorsTest(unittest.TestCase):
             self.assertIn("symbol " + builder, run.stdout)
 
     def test_registered_windows(self):
-        windows = [r for r in load_registry(ROOT)["windows"] if r.get("target") == "node115"]
         for start, end in ((0x234E4A0, 0x234E5ED), (0x236BE20, 0x236BF53), (0x2380F50, 0x23810C4)):
-            rows = [r for r in windows if r["start"] < end and r["end"] > start]
-            self.assertEqual([(r["start"], r["end"], r["component"], r["evidence"]) for r in rows],
-                             [(start, end, "info-api", str((PACKET / "records.json").relative_to(ROOT)))])
+            with self.subTest(start=hex(start)):
+                query_window(PACKET, start, end)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,8 @@
 # RE-011: node #115 HyperEVM chain-spec constructor `0x4345010` (PARTIAL, no window)
 
+**Superseded:** [RE-011-node115-evm-chain-spec-constructor](../RE-011-node115-evm-chain-spec-constructor/README.md) matches the
+function and explains both differences left here.
+
 Issue #3918, component `evm`. Target: Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses,
 ends exclusive.

@@ -163,7 +163,7 @@ tokio-native-tls = "=0.3.1"
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 # Certificates of the loopback server in tests/http_client.rs.
-openssl = "=0.10.73"
+openssl = "=0.10.72"
 
 [features]
 # Off in normal builds and releases. Wraps the live EVM store in a test double
@@ -281,8 +281,8 @@ foreign-types-shared = { path = "vendor/foreign-types-shared-0.1.1" }
 log = { path = "vendor/log-0.4.35" }
 native-tls = { path = "vendor/native-tls-0.2.12" }
 once_cell = { path = "../node115-db/vendor/once_cell-1.21.4" }
-openssl = { path = "vendor/openssl-0.10.73" }
+openssl = { path = "vendor/openssl-0.10.72" }
 openssl-macros = { path = "vendor/openssl-macros-0.1.1" }
 openssl-probe = { path = "vendor/openssl-probe-0.1.5" }
-openssl-sys = { path = "vendor/openssl-sys-0.9.109" }
+openssl-sys = { path = "vendor/openssl-sys-0.9.107" }
 tokio-native-tls = { path = "vendor/tokio-native-tls-0.3.1" }

@@ -4145,22 +4145,50 @@
       "end": 87333328,
       "target_body_sha256": "cb12f0f4b00934cac769de5140005749c7e84a7da48209b4a7ef0334f4607f69",
       "source": {
-        "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 513019,
         "length": 480,
-        "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+        "body_sha256": "bdd416cb5278e35b0ac53d4c7b2fc2349f020cccffcb90bf903646fc2d98e7c6"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          244,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-u64-set-from-iter-53497f0",
+        "label": "alloc (rustc 1.95.0 sysroot) BTreeSet<u64>::from_iter of the dex-registry key-set GenericShunt (caller 0x50f9920): collect to Vec, insertion sort up to 20 keys, driftsort_main through the GOT, bulk build [iterator is a layout stand-in] (0x53497f0)",
+        "component": "dex-registry",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 87332848,
+        "end": 87333328,
+        "target_body_sha256": "cb12f0f4b00934cac769de5140005749c7e84a7da48209b4a7ef0334f4607f69",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 480,
+          "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+        "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4173,22 +4201,50 @@
       "end": 87325920,
       "target_body_sha256": "87fc04c1043d5538ae9efdbf9d56fe6c266da5db02f89859b5d43198e972e7d9",
       "source": {
-        "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 480,
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 512539,
         "length": 480,
-        "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+        "body_sha256": "bf212809ed21add6e15c22c01f92a3a3dd7cdd41bc884577611c470e36f97501"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
-      "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          243,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3924-u64-set-from-iter-5347b00",
+        "label": "alloc (rustc 1.95.0 sysroot) BTreeSet<u64>::from_iter of the dex-registry key-set GenericShunt (caller 0x50fb0e0): collect to Vec, insertion sort up to 20 keys, driftsort_main through the GOT, bulk build [iterator is a layout stand-in] (0x5347b00)",
+        "component": "dex-registry",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 87325440,
+        "end": 87325920,
+        "target_body_sha256": "87fc04c1043d5538ae9efdbf9d56fe6c266da5db02f89859b5d43198e972e7d9",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 480,
+          "length": 480,
+          "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+        "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -1,22 +1,22 @@
-Run on main ad833c7204 with the files and the 22 labels of this change in place.
+Run on main 92d195d997 with the files and the 20 labels of this change in place.
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --check
 238 functions, 148917 bytes; 238 raw-equal, 0 equal outside fields
 point 1 extents              pass
-point 2 raw-equal            FAIL; equal only with a library release that #115 contradicts: 2 (0x2b7a290 0x5ab5be0); equal only with an added compiler pass: 1 (0x2ce1590); equal only with an edited library source: 13 (0x26a71c0 0x2cee240 0x2cee450 0x2cee660 0x2cee870 0x2ceea80 0x2ceec90 0x2ceeea0)
+point 2 raw-equal            FAIL; equal only with an added compiler pass: 1 (0x2ce1590); equal only with an edited library source: 13 (0x26a71c0 0x2cee240 0x2cee450 0x2cee660 0x2cee870 0x2ceea80 0x2ceec90 0x2ceeea0)
 point 3 relocation operands  pass
 point 4 code destinations    pass
-point 5 data destinations    FAIL; operand whose compiled content differs or names something not compared: 20 (0x26fe940+1281 0x26ff210+821 0x2700010+782 0x27005e0+946 0x2b788e0+5046 0x47721f0+651 0x477dea0+699 0x477dea0+763); operand without recorded compiled content: 472 (0x24b8a80+137 0x24b8a80+203 0x24b8a80+248 0x24b8a80+271 0x24b8a80+35 0x24b8a80+82 0x26a0fe0+140 0x26a0fe0+206); packet never rebuilt from start to end: 1 (RE-012-node115-transport-named-data); panic Location that only a probe compiled: 36 (0x64375a8 0x644aaa8 0x644af18 0x644af48 0x644af60 0x644aff0 0x644b008 0x644b020)
+point 5 data destinations    FAIL; operand to an object whose function is a stand-in in the build: 44 (0x26fe940+1281 0x26ff210+821 0x26ff830+1185 0x2700010+782 0x27005e0+946 0x2700cc0+448 0x2701050+448 0x27013e0+448); panic Location that only a probe compiled: 32 (0x64375a8 0x644af18 0x644af48 0x644af60 0x644aff0 0x644b008 0x644b020 0x644b038)
 point 6 unwind records       pass
 point 7 limits named         pass
 operands: 4343 leave their function, 4343 have a compiled relocation record; all recorded fields: 4435
 compiled names: 217 on 1237 code operands; 205 reach one body each, 12 generic ones several
-support: {'placed blind': 2324, 'placed without reading, says its packet': 966, 'predicted': 83, 'read, import': 31, 'read, nothing else': 624, 'read, the compiled content is equal': 182, 'read, the compiled name is placed there elsewhere': 117, 'read, the compiled name is the import': 16}
+support: {'placed blind': 2324, 'placed without reading, says its packet': 966, 'predicted': 83, 'read, import': 31, 'read, nothing else': 262, 'read, the allocator entry point of that name': 30, 'read, the compiled content is equal': 218, 'read, the compiled function has equal code': 296, 'read, the compiled name is placed there elsewhere': 117, 'read, the compiled name is the import': 16}
 thread-local immediates: 117, of these 32 recorded only by the compiled load
-data operands: {'differs': 20, 'equal': 580, 'not recorded in the evidence': 458, 'only a path or line difference': 205, 'window not in the audit': 14}
-panic Locations [objects, operands]: {'emitted by a transport build': [23, 83], 'emitted by matched source laid out at the position of #115': [21, 76], 'operation compiled by the packet of the window': [28, 90], 'probe only': [36, 119], 'probe; the library source has the panic there': [29, 87]}
+data operands: {'differs': 44, 'equal': 931, 'only a path or line difference': 302}
+panic Locations [objects, operands]: {'emitted by a transport build': [29, 119], 'emitted by matched source laid out at the position of #115': [21, 76], 'operation compiled by the packet of the window': [28, 90], 'probe only': [32, 115], 'probe; the library source has the panic there': [27, 55]}
 pointers to functions in the data windows used: {'matched': 75}
-windows with an unusual build: {'a library release that #115 contradicts': 2, 'an added compiler pass': 1, 'an edited library source': 13, 'flag': 6}
+windows with an unusual build: {'an added compiler pass': 1, 'an edited library source': 13, 'flag': 6}
 destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 182, 'function, raw-equal': 434, 'import, named': 8}
 check passed; the committed files are current
 exit 0
@@ -41,11 +41,12 @@ refused at point 3: one compiled name on calls of two different functions (one c
 refused at point 5: the data window of a constant removed (no data window)
 refused at point 5: a data packet without a rebuild, and one with a section less
 refused at point 5: a library Location one line off
+refused: support by compiled objects that name other places
 refused at point 6: an unwind verdict for another record (no equal verdict for the record of #115)
 refused at point 6: no unwind verdict (no equal verdict for the record of #115)
 refused at point 3: a thread-local operand without the compiled load (thread-local operand without a compiled record)
 refused at point 5: an operand whose compiled content is not recorded (operand without recorded compiled content, panic Location that only a probe compiled)
-refused at point 5: an operand whose compiled content differs (operand whose compiled content differs or names something not compared, panic Location that only a probe compiled)
+refused at point 5: an operand whose compiled object names a stand-in (operand to an object whose function is a stand-in in the build, panic Location that only a probe compiled)
 refused at point 5: a Location without the source at its position (panic Location that only a probe compiled)
 refused: a measurement that is worse than the committed one
 all controls refused, clean measurement unchanged
@@ -53,7 +54,7 @@ exit 0
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/sources.py --check --self-test
 wrong predictions: {'an equal object': 8, 'another closure': 3, 'another compiled form': 12, 'another copy': 18, 'another function': 5}
-operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 4, 'raw-equal': 16}
+operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 4, 'raw-equal': 40}
 bodies of wave 1: 3 equal to #115, no field read
 refused: another compiled form without a known name
 refused: a drop of another type for Observer

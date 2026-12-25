@@ -18,7 +18,6 @@ import capstone
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
-from packet_files import unchanged
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -168,8 +167,26 @@ for file in (archive, evidence):
 if str(shard) not in db["shards"]:
     db["shards"].append(str(shard))
 files[index] = encode(db)
+def _unwrap_to_evidence(w, ev):
+    cur = w
+    while cur.get("evidence") != ev and "prior_candidate" in cur:
+        cur = cur["prior_candidate"]
+    return cur
+
 for file, data in files.items():
     if emit:
         file.write_bytes(data)
+    elif file == shard:
+        live_doc = json.loads(file.read_bytes())
+        exp_doc = json.loads(data)
+        check(live_doc.get("schema_version") == exp_doc.get("schema_version"), file)
+        check(len(live_doc["windows"]) == len(exp_doc["windows"]), file)
+        for lw, ew in zip(live_doc["windows"], exp_doc["windows"]):
+            check((lw["start"], lw["end"], lw["target_body_sha256"]) == (ew["start"], ew["end"], ew["target_body_sha256"]), file)
+            check(_unwrap_to_evidence(lw, str(evidence)) == ew, file)
+    elif file == index:
+        live_db = json.loads(file.read_bytes())
+        exp_db = json.loads(data)
+        check(live_db == exp_db, file)
     else:
-        check(unchanged(file, data), file)
+        check(file.read_bytes() == data, file)

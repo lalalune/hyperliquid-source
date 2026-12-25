@@ -410,7 +410,10 @@ def verify_superseded(doc, bodies, data, text, fde_end):
         c = canonical[0]
         if (c['start'], c['end'], c['target_body_sha256']) != (s, e, w['target_body_sha256']):
             raise ValueError(f'Canonical owner extent/digest changed for {canonical_id}')
-        if c['source']['body_sha256'] != w['source']['body_sha256'] or c['evidence'] != CANONICAL_EVIDENCE:
+        cur = c
+        while cur.get('evidence') != CANONICAL_EVIDENCE and 'prior_candidate' in cur:
+            cur = cur['prior_candidate']
+        if cur['source']['body_sha256'] != w['source']['body_sha256'] or cur['evidence'] != CANONICAL_EVIDENCE:
             raise ValueError(f'Canonical owner source/evidence changed for {canonical_id}')
         if any(x['id'] == w['id'] for x in registry):
             raise ValueError(f'Superseded B16 window must not receive active registry credit: {w["id"]}')
