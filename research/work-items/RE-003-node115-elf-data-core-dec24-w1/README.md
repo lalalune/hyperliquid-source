@@ -11,14 +11,14 @@
 
 ## Result
 
-8,723 records in 8,546 windows, 509,912 bytes; 240,086 bytes belong to first-party functions.
+9,406 records in 9,226 windows, 567,246 bytes; 279,357 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 4,251 | 278,644 | as compiled |
-| Jump tables (`.rodata`) | 540 | 157,508 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 355 | 5,351 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,577 | 68,409 | as compiled; 6,608 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 4,511 | 312,179 | as compiled |
+| Jump tables (`.rodata`) | 577 | 173,832 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 361 | 5,451 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,957 | 75,784 | as compiled; 7,000 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -223,12 +223,123 @@
 | `RE-004-i3908-p02n-history-window/harness` | - | 305 | 2,115 | 3 | 117 |
 | `RE-001-i3925-vaults-deposit-core-narrow/harness` | - | 225 | 2,089 | 12 | 157 |
 | `RE-001-node115-first-party-ws-thinlto-wave1-census/harness` | - | 246 | 29,220 | 23 | 229 |
+| `RE-002-node115-state-tree-writers-c/harness` | case:c7 | 259 | 8,606 | 62 | 2,944 |
+| `RE-008-node115-cstaking-map-readers-first/harness` | case:main | 242 | 37,064 | 80 | 6,040 |
+| `RE-002-node115-reserve-reader/harness` | case:two | 38 | 24,609 | 12 | 5,982 |
+| `RE-010-node115-exchange-map-readers/harness` | case:second | 65 | 51,324 | 18 | 2,207 |
+| `RE-010-node115-exchange-ring-clones/harness` | case:template | 217 | 6,727 | 0 | 0 |
+| `RE-002-node115-spot-user-state-readers/harness` | case:eight | 44 | 26,043 | 5 | 4,383 |
+| `RE-002-node115-p07-mempool-address-txs/harness` | case:RE-002-node115-p07-consthex-collectors/u9 | 259 | 8,449 | 5 | 114 |
+| `RE-010-node115-locus-json-readers/harness` | case:second | 307 | 32,674 | 41 | 4,103 |
+| `RE-008-node115-cstaking-map-readers/harness` | case:main | 242 | 37,016 | 57 | 3,625 |
+| `RE-004-node115-direct-spot-flows/harness` | case:main | 234 | 2,727 | 4 | 2,138 |
+| `RE-002-node115-abci-row-jobs/harness` | case:main-u5-u2 | 278 | 2,878 | 0 | 0 |
+| `RE-006-node115-book-json-readers/state` | case:first | 136 | 45,683 | 9 | 1,893 |
+| `RE-010-node115-exchange-map-readers/harness` | case:first | 65 | 51,914 | 2 | 2,338 |
+| `RE-008-node115-artifact-map-readers/harness` | case:u9a | 243 | 24,010 | 56 | 1,479 |
+| `RE-007-node115-clearinghouse-json-second/harness` | case:main | 258 | 7,578 | 34 | 1,902 |
+| `RE-002-node115-chain-joins-shared-unit/harness` | case:main | 280 | 2,937 | 7 | 879 |
+| `RE-001-node115-l1map-insert-rows/harness` | case:main | 348 | 3,696 | 9 | 485 |
+| `RE-010-node115-settled-history-json-first/harness` | case:main-u6 | 68 | 2,864 | 15 | 879 |
+| `RE-010-node115-exchange-map-readers/harness` | case:first_json | 65 | 51,906 | 1 | 1,533 |
+| `RE-002-node115-abci-prune-helpers/harness` | case:main-u6 | 283 | 3,021 | 14 | 498 |
+| `RE-006-i3915-book-json-second-band/state` | case:main | 60 | 11,080 | 12 | 1,158 |
+| `RE-007-node115-clearinghouse-json-first/harness` | case:main | 261 | 7,466 | 20 | 1,344 |
+| `RE-002-node115-p07-book-user-states/harness` | case:u6 | 257 | 8,281 | 2 | 116 |
+| `RE-001-node115-alt-l1map-rows` | case:RE-001-node115-alt-l1map-rows-units/l1map-rows-probe-u4 | 212 | 5,647 | 1 | 14 |
+| `RE-007-node115-spot-clearinghouse-json-first/harness` | case:main | 262 | 10,177 | 13 | 1,099 |
+| `RE-005-node115-vote-msgpack-serializers/json` | case:RE-005-node115-vote-msgpack-serializers-units/vote_msgpack-u3 | 263 | 5,036 | 5 | 165 |
+| `RE-005-node115-register-asset-content-json/harness` | case:main | 298 | 2,637 | 5 | 581 |
+| `RE-010-node115-outcome-tracker-json-first/harness` | case:main | 66 | 4,900 | 16 | 845 |
+| `RE-002-node115-rayon-deque-chain/harness` | case:main-u2 | 277 | 2,886 | 4 | 420 |
+| `RE-002-node115-rayon-user-rows/harness` | case:joins | 241 | 3,145 | 5 | 549 |
+| `RE-010-node115-exchange-readers/harness` | case:second | 311 | 37,763 | 3 | 777 |
+| `RE-002-node115-p07-mempool-address-txs/harness` | case:RE-002-node115-p07-consthex-collectors/u5 | 255 | 6,854 | 6 | 152 |
+| `RE-005-node115-outcome-eq-units/harness` | case:names | 36 | 1,548 | 5 | 260 |
+| `RE-009-node115-abci-pending-steps/harness` | case:main-u8 | 250 | 2,539 | 0 | 0 |
+| `RE-002-node115-json-state-records/harness` | case:two | 286 | 2,382 | 17 | 254 |
+| `RE-010-node115-exchange-ring-clones/harness` | case:cloid | 219 | 6,900 | 0 | 0 |
+| `RE-002-node115-vote-tracker-clone-subtree/harness` | case:harness-u2 | 216 | 6,404 | 5 | 371 |
+| `RE-002-node115-struct-readers-value-unit/harness` | case:meta | 40 | 26,503 | 5 | 484 |
+| `RE-001-node115-consuming-tree-pads/harness` | case:oracle | 213 | 2,380 | 1 | 45 |
+| `RE-008-node115-artifact-map-readers/harness` | case:u10 | 244 | 24,050 | 16 | 414 |
+| `RE-008-node115-artifact-map-readers/harness` | case:u6 | 240 | 23,660 | 9 | 306 |
+| `RE-001-i3912-outcome-deploy-clone/probe` | case:RE-001-i3912-outcome-deploy-clone-units/vote_clones_probe-u2 | 212 | 3,787 | 2 | 362 |
+| `RE-004-node115-spot-token-class-check/harness` | case:main-u2 | 218 | 2,001 | 5 | 266 |
+| `RE-006-node115-book-links-relink/harness` | case:book | 228 | 2,093 | 4 | 182 |
+| `RE-001-node115-l1map-json-readers/harness` | case:main | 272 | 3,859 | 3 | 287 |
+| `RE-008-node115-mempool-reclassify/harness` | case:collect | 226 | 2,214 | 3 | 67 |
+| `RE-007-node115-margin-table-ids-action/harness` | case:main | 230 | 2,453 | 3 | 243 |
+| `RE-002-node115-abci-row-jobs/harness` | case:main-u4 | 280 | 2,873 | 0 | 0 |
+| `RE-012-node115-state-value-reads/harness` | case:main | 254 | 2,082 | 1 | 28 |
+| `RE-002-node115-json-record-writers/harness` | case:mixed-u16 | 304 | 2,539 | 12 | 63 |
+| `RE-007-node115-spot-uncovered-orders/harness` | case:main | 231 | 2,081 | 0 | 0 |
+| `RE-001-node115-exchange-row-collectors/harness` | case:main | 222 | 2,076 | 4 | 130 |
+| `RE-005-node115-vote-action-clone-two-units/harness` | case:two | 211 | 3,767 | 1 | 97 |
+| `RE-002-node115-pair-readers-value-unit/harness` | case:five | 41 | 26,332 | 2 | 64 |
+| `RE-002-node115-rayon-user-rows/harness` | case:fold | 249 | 3,317 | 3 | 127 |
+| `RE-001-node115-exchange-batch-collectors/harness` | case:main | 221 | 1,990 | 4 | 132 |
+| `RE-001-node115-consuming-tree-pads/harness` | case:checked | 214 | 2,275 | 0 | 0 |
+| `RE-002-i11389-rayon-for-each-helpers/harness` | case:passes | 235 | 2,688 | 1 | 9 |
+| `RE-002-node115-btree-bulk-layouts/harness` | case:main-u8 | 223 | 4,639 | 2 | 218 |
+| `RE-002-node115-rayon-collect-joins/harness` | case:helpers | 237 | 3,044 | 3 | 111 |
+| `RE-010-node115-abstraction-perp-order/harness` | case:main-u16 | 235 | 2,195 | 1 | 93 |
+| `RE-002-node115-ring-row-collectors/harness` | case:one-u64_vu64-u4 | 213 | 2,118 | 2 | 162 |
+| `RE-001-node115-alt-l1map-rows` | case:RE-001-node115-alt-l1map-rows-units/l1map-rows-probe-u8 | 216 | 5,512 | 0 | 0 |
+| `RE-005-node115-seqmap-oid-visitors/harness` | case:main | 260 | 47,074 | 2 | 138 |
+| `RE-001-node115-second-band-removal-set/harness` | case:main | 254 | 4,153 | 1 | 137 |
+| `RE-005-node115-set-bole-pretty-json/harness` | case:main | 324 | 3,117 | 0 | 0 |
+| `RE-001-node115-fixed-bytes-readers/harness` | case:RE-001-node115-fixed-bytes-readers-units/stream-u2 | 97 | 2,247 | 0 | 0 |
+| `RE-010-node115-exchange-state-clones/harness` | case:maps | 215 | 2,181 | 0 | 0 |
+| `RE-007-node115-question-duplicate-check/harness` | case:main-u7 | 225 | 2,275 | 2 | 34 |
+| `RE-002-node115-p07-mempool-address-txs/harness` | case:u6 | 256 | 8,309 | 1 | 95 |
+| `RE-008-node115-consensus-shared-lock-arcs/harness` | case:arc | 231 | 2,080 | 1 | 77 |
+| `RE-012-node115-counted-write-map-collect/harness` | case:main | 247 | 2,224 | 1 | 89 |
+| `RE-011-node115-evm-query-pair/harness` | case:main | 225 | 2,055 | 5 | 96 |
+| `RE-012-node115-node-state-reads/harness` | case:main | 262 | 2,070 | 0 | 0 |
+| `RE-008-node115-withdrawal-queue-split-off/harness` | case:main | 228 | 2,084 | 3 | 168 |
+| `RE-010-node115-exchange-state-clones/harness` | case:main-u4 | 217 | 6,178 | 0 | 0 |
+| `RE-002-node115-deque-collect-rows/harness` | case:main | 219 | 2,216 | 2 | 78 |
+| `RE-006-i3915-spot-side-record/harness` | case:main | 26 | 1,423 | 0 | 0 |
+| `RE-007-node115-hip3-order-check-wire-id/probe` | case:main | 32 | 1,181 | 0 | 0 |
+| `RE-010-i3919-outcome-deployer-serialize/probe` | case:RE-010-i3919-outcome-deployer-serialize-units/deployer_ser-u12 | 286 | 2,329 | 3 | 8 |
+| `RE-002-node115-json-entry-rows/harness` | case:pretty-u4 | 273 | 2,313 | 0 | 0 |
+| `RE-008-node115-consensus-row-collects/harness` | case:main-u8 | 243 | 2,443 | 0 | 0 |
+| `RE-002-node115-timeout-verify-folders/harness` | case:main-u7 | 283 | 2,821 | 3 | 44 |
+| `RE-004-node115-spot-deployer-check-2/harness` | case:box | 218 | 1,978 | 3 | 135 |
+| `RE-002-node115-outcome-template-json/harness` | case:table | 42 | 1,677 | 2 | 24 |
+| `RE-004-node115-spot-deployer-check/harness` | case:main-u2 | 218 | 1,979 | 1 | 38 |
+| `RE-010-node115-abstraction-perp-counted/harness` | case:main-u7 | 231 | 2,323 | 1 | 93 |
+| `RE-008-node115-consensus-timeout-rows/harness` | case:main-u16 | 231 | 2,312 | 0 | 0 |
+| `RE-001-node115-l1map-rate-payload/harness` | case:main | 254 | 2,698 | 1 | 21 |
+| `RE-012-node115-user-query-reads/harness` | case:main | 258 | 2,408 | 1 | 85 |
+| `RE-012-node115-agy-infoapi-batch3/harness` | case:main | 252 | 2,092 | 0 | 0 |
+| `RE-002-node115-token-text-pair-content/harness` | case:main | 59 | 1,713 | 0 | 0 |
+| `RE-008-i3916-indexed-node-metadata` | case:RE-008-i3916-indexed-node-metadata-units/indexed_node_metadata-u6 | 58 | 3,013 | 2 | 40 |
+| `RE-006-node115-book-links-relink/harness` | case:main | 239 | 2,134 | 0 | 0 |
+| `RE-007-node115-account-mode-wrappers/harness` | case:main-u16 | 228 | 2,001 | 0 | 0 |
+| `RE-009-i3923-signer-remap-collectors-115/harness` | case:second | 24 | 1,391 | 1 | 77 |
+| `RE-002-node115-ring-owned-row-collectors/harness` | case:map-u32_vu64-rows-keys-u2 | 211 | 1,995 | 0 | 0 |
+| `RE-002-node115-timeout-verify-jobs/harness` | case:main-u4 | 280 | 2,797 | 0 | 0 |
+| `RE-002-node115-rayon-user-rows/harness` | case:helpers | 242 | 2,946 | 0 | 0 |
+| `RE-009-node115-spot-user-state-json-copy/harness` | case:main | 313 | 2,488 | 1 | 73 |
+| `RE-002-node115-outcome-template-json/harness` | case:sides | 40 | 1,462 | 0 | 0 |
+| `RE-005-node115-delayed-action-rmp-writers/harness` | case:main | 295 | 2,397 | 0 | 0 |
+| `RE-001-i3924-kind-lists-l1map-extend/harness` | case:main | 26 | 1,168 | 0 | 0 |
+| `RE-010-node115-exchange-ring-clones/harness` | case:book | 222 | 7,083 | 0 | 0 |
+| `RE-007-node115-collateral-move/harness` | case:main | 228 | 2,004 | 3 | 125 |
+| `RE-010-node115-exchange-median-and-any/harness` | case:main | 233 | 2,029 | 0 | 0 |
+| `RE-010-node115-gov-propose-handlers/harness` | case:main-u2 | 220 | 2,147 | 1 | 27 |
+| `RE-004-node115-address-link/harness` | case:main | 238 | 2,205 | 0 | 0 |
+| `RE-009-i3923-signer-remap-collectors-115/harness` | case:first | 24 | 1,426 | 1 | 77 |
+| `RE-002-node115-ring-row-collectors/harness` | case:one-a20_bt-caps-rows-u3 | 212 | 2,087 | 2 | 74 |
+| `RE-004-node115-perp-running-twap-record/harness` | case:main-u3 | 216 | 1,972 | 2 | 64 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 157,508 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 173,832 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
@@ -242,13 +353,17 @@ Harnesses are added in waves with `register.py --add`; `--all` takes the results
 
 [harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository, and single `.rs` files of its packets that
 need only the standard library. No build uses the registry. Some of the committed `Cargo.lock` files name it: such a harness is
-built in a scratch copy of its work item, where every registry crate is patched to the copy of the same version vendored below
-`src/`, and the lock file is made again offline. That file must name no source and no version that the committed one lacks.
+built in a scratch copy of its work item, where every registry crate is patched to the vendored copy of the same version (below
+`src/`, else in a work item), and the lock file is made again offline. That file must name no source and no version that the
+committed one lacks, with two exceptions: cc 1.14.0 stands in for 1.15.0 and libc 0.2.191 for 0.2.192. They are the vendored
+releases just before, so such a build is not the one of the committed lock file. Every record is compared with the node all the same.
 The committed files are not changed. That a vendored copy equals the published crate is not checked here. A single file is compiled by `rustc` alone with
 `opt-level=3`, `overflow-checks` and the listed codegen units: with ThinLTO if it has a `main`, else as a library object.
 These flags are the same for every file and need not be those of its packet.
 Its last column is the build: `UNITS[@FEATURE,...]`, where `-` keeps the units of the profile and `no-default` turns the default
 features off; `PACKAGE=N` sets the units of one package. These are builds that the packet of the harness names, or its documented features at other unit counts.
+`case:NAME` is a build that the `cases.json` of the work item describes (`case:ITEM/NAME`: of another work item), with its
+features, unit counts and compiler flags; only the final crate keeps its objects.
 [rebuild.py](rebuild.py) builds each one twice, each time with a new empty `CARGO_HOME` and target directory, and requires
 the same object digests ([builds.tsv](builds.tsv)). All builds go through the link `/tmp/node115-elf-data-core`, because
 cargo hashes the checkout path into crate names and rustc orders codegen units by name.
