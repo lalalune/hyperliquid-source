@@ -90,7 +90,7 @@ masking linked addresses. Another 3.2 MB is not yet assigned to a module or a ma
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **83%** | 991 of 1,040 | 941 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,658 of 1,740 | 2,593 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **79%** | 185 of 192 | 297 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **77%** | 604 of 678 | 956 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **77%** | 611 of 685 | 967 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 628 of 680 | 445 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **65%** | 1,177 of 1,375 | 3,438 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **56%** | 763 of 808 | 655 KB |
