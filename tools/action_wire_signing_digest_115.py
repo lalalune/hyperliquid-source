@@ -1237,6 +1237,10 @@ class Machine:
                     break
             if nan_bits is not None and op not in ("minss", "maxss"):
                 result_bits = nan_bits
+            elif op in ("minss", "maxss"):
+                # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
+                left, right = f32(left_bits), f32(src)
+                result_bits = left_bits if (left < right if op == "minss" else left > right) else src
             else:
                 left, right = f32(left_bits), f32(src)
                 if op == "addss":
@@ -1247,10 +1251,6 @@ class Machine:
                     result = left * right
                 elif op == "divss":
                     result = left / right if right else float("nan") if left == 0 or left != left else float("-inf") if (left_bits ^ src) & 0x80000000 else float("inf")
-                elif op == "minss":
-                    result = left if left < right else right
-                else:
-                    result = left if left > right else right
                 if result != result:
                     result_bits = 0xFFC00000
                 else:
