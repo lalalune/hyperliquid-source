@@ -452,6 +452,20 @@ class Emu:
                 v = self.getr(rm[1], size, rex) if rm[0] == 'r' else self.rd(self.ea(rm, end), size)
                 self.setr(reg, size, rex, v)
             return
+        if op in (0x86, 0x87):
+            size = 1 if op == 0x86 else w
+            n, mod, reg, rm = self.modrm(p, rex, None)
+            end = p + n
+            self.ip = end
+            addr = None if rm[0] == 'r' else self.ea(rm, end)
+            cur = self.getr(rm[1], size, rex) if rm[0] == 'r' else self.rd(addr, size)
+            regv = self.getr(reg, size, rex)
+            if rm[0] == 'r':
+                self.setr(rm[1], size, rex, regv)
+            else:
+                self.wr(addr, size, regv)
+            self.setr(reg, size, rex, cur)
+            return
         if op == 0x90:
             if rex & 1:
                 a, b_val = self.getr(0, w, rex), self.getr(8, w, rex)
