@@ -759,7 +759,7 @@ pub const MIN_SIGNED_ACTION_BUNDLE_BYTES: usize = 135;
 /// Decoded `#115` `SignedActionBundle` (`0x36abb10` / `0x38d8420` / `0x38d96c0`)
 /// recovered from a `Client.attachments` entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DecodedClientBundle<'a> {
+pub struct DecodedClientBundle {
     pub broadcaster: [u8; 20],
     pub broadcaster_nonce: u64,
     /// Each action in the named MessagePack form that is signed, and its record.
@@ -917,10 +917,8 @@ pub fn decode_signed_action_bundle<'a>(
 ) -> Option<DecodedClientBundle<'a>> {
     let bundle = SignedActionBundle::decode(bytes, curve, |form, body| {
         // 0x38d8634 passes 1: a MultiSig is permitted here.
-        let named = match SignedBody::decode_form(form, body, true).ok()? {
-            SignedBody::MessagePack(action) => action,
-            compact => Cow::Owned(compact.named()?.into_owned()),
-        };
+        // A node writes most MessagePack bodies as arrays (0x36c5720). Signers hash the map.
+        let named = Cow::Owned(SignedBody::decode_form(form, body, true).ok()?.named()?);
         NamedAction::parse(&named)?;
         Some(named)
     })?;
