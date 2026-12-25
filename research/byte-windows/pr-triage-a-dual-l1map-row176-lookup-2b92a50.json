@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-dual-l1map-row176-lookup-2b92a50",
+      "label": "lookup of a 176-byte row by u64 in an L1Map, then in the fallback L1Map behind +0x20 (0x2b92a50)",
+      "component": "assets",
+      "target": "node115",
+      "start": 45689424,
+      "end": 45689830,
+      "target_body_sha256": "aedebadcafec4da400cf5d4d264dae1b3987f75683f5bb6316f58f4ec3109ad5",
+      "source": {
+        "path": "research/work-items/RE-004-node115-dual-l1map-row176-lookup-2b92a50/body.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 406,
+        "body_sha256": "4ad57d5a71baab7aa209090a616f8948e844b9288e923ec72996e7671af058ac"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE 37515 equals the complete Rust 1.95.0 ThinLTO function outside its three call fields; no exception table on either side",
+      "evidence": "research/work-items/RE-004-node115-dual-l1map-row176-lookup-2b92a50/evidence.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-dual-l1map-row176-lookup-2b92a50/evidence.json",
+        "pointer": [
+          "compiled",
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
