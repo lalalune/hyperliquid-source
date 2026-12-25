@@ -62,7 +62,7 @@ def run(mod, hexcode, regs=None, flags=None):
     machine.regs.update(regs or {})
     machine.xmm = {n: 0 for n in range(16)}
     machine.mem = {}
-    machine.zf = machine.cf = machine.sf = machine.of = False
+    machine.zf = machine.cf = machine.sf = machine.of = machine.pf = False
     for name, value in (flags or {}).items():
         setattr(machine, name, value)
     machine.calls = []
@@ -156,7 +156,7 @@ class PushPop(unittest.TestCase):
             machine.regs = {n: 0 for n in range(16)}
             machine.xmm = {n: 0 for n in range(16)}
             machine.mem = {}
-            machine.zf = machine.cf = machine.sf = machine.of = False
+            machine.zf = machine.cf = machine.sf = machine.of = machine.pf = False
             machine.calls = []
             machine.trace = []
             machine.stack_top = mod.RETURN_SENTINEL + 8
@@ -206,14 +206,14 @@ class VoteShiftZeroAndCc(unittest.TestCase):
         machine = run(vote, "0f4dc1", {0: 1, 1: 7}, {"sf": True, "of": False})
         self.assertEqual(machine.regs[0], 1)
 
-    def test_setcc_o_l_and_parity_refused(self):
+    def test_setcc_o_l_and_parity(self):
         machine = run(vote, "0f90c0", {0: 0x100}, {"of": True})  # seto al
         self.assertEqual(machine.regs[0], 0x101)
         machine = run(vote, "0f9cc0", {0: 0}, {"sf": False, "of": True})
         self.assertEqual(machine.regs[0], 1)  # setl al
-        for code in ("0f4ac1", "0f4bc1", "0f9ac0", "0f9bc0"):
-            with self.assertRaises(vote.Reject, msg=code):
-                decode(vote, code)
+        for code, want in (("0f4ac1", 7), ("0f4bc1", 1), ("0f9ac0", 1), ("0f9bc0", 0)):
+            machine = run(vote, code, {0: 1, 1: 7}, {"pf": True})  # cmovp / cmovnp / setp / setnp
+            self.assertEqual(machine.regs[0], want, code)
 
 
 if __name__ == "__main__":

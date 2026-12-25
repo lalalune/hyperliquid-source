@@ -44,7 +44,7 @@ VA = 0x1000
 def machine(mod):
     m = mod.Machine.__new__(mod.Machine)
     m.xmm, m.seen, m.pc = {}, set(), VA
-    m.flags = [False, True, False, None]
+    m.flags = [False, True, False, None, False]
     return m
 
 
@@ -59,7 +59,7 @@ class ShldZeroTests(unittest.TestCase):
         for mod in (gate, lookups):
             for count in (0, 32):  # 32 masks to 0 at 32 bits
                 m = machine(mod)
-                m.flags = [True, False, True, False]
+                m.flags = [True, False, True, False, False]
                 m.image = types.SimpleNamespace(data=bytes([0xC1, count]))
                 m.operand = lambda i: ("r", 1)
                 m.read = lambda op, bits: 0xAABBCCDD
@@ -68,26 +68,26 @@ class ShldZeroTests(unittest.TestCase):
                 m.write = lambda *a: out.append(a)
                 m.two_byte(insn(), (0x0F, 0xA4), 32, 0, VA)
                 self.assertEqual(out, [(("r", 1), 32, 0xAABBCCDD)])
-                self.assertEqual(m.flags, [True, False, True, False])
+                self.assertEqual(m.flags[:4], [True, False, True, False])
 
 
 class RotateSalTests(unittest.TestCase):
     def test_rol_ror_count_one(self):
         m = machine(gate)
         self.assertEqual(m.shift(0, 0x80000001, 1, 32), 0x00000003)
-        self.assertEqual(m.flags, [True, True, False, True])  # ZF/SF preserved
+        self.assertEqual(m.flags[:4], [True, True, False, True])  # ZF/SF preserved
         m = machine(gate)
         self.assertEqual(m.shift(1, 0x00000003, 1, 32), 0x80000001)
-        self.assertEqual(m.flags, [True, True, False, True])
+        self.assertEqual(m.flags[:4], [True, True, False, True])
 
     def test_rcl_rcr_through_carry(self):
         m = machine(gate)  # CF in = False
         self.assertEqual(m.shift(2, 0x80000000, 1, 32), 0)
-        self.assertEqual(m.flags, [True, True, False, True])
+        self.assertEqual(m.flags[:4], [True, True, False, True])
         m = machine(gate)
         m.flags[0] = True
         self.assertEqual(m.shift(3, 0x00000001, 1, 32), 0x80000000)
-        self.assertEqual(m.flags, [True, True, False, True])
+        self.assertEqual(m.flags[:4], [True, True, False, True])
 
     def test_rcl_unknown_carry_is_unknown(self):
         m = machine(gate)
@@ -97,12 +97,12 @@ class RotateSalTests(unittest.TestCase):
     def test_rol_byte_full_turns_set_carry_from_lsb(self):
         m = machine(gate)
         self.assertEqual(m.shift(0, 0xA5, 16, 8), 0xA5)
-        self.assertEqual(m.flags, [True, True, False, None])
+        self.assertEqual(m.flags[:4], [True, True, False, None])
 
     def test_sal_is_shl_alias_with_masked_count(self):
         m = machine(gate)
         self.assertEqual(m.shift(6, 0x40000000, 33, 32), 0x80000000)
-        self.assertEqual(m.flags, [False, False, True, True])
+        self.assertEqual(m.flags[:4], [False, False, True, True])
 
 
 class SseTests(unittest.TestCase):
