@@ -607,6 +607,7 @@ def decode(read, va):
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
                   (0x67, True): "packuswb", (0x61, True): "punpcklwd",
+                  (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
@@ -1640,6 +1641,11 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op in ("punpckhbw", "punpckhwd", "punpckhdq"):
+            size = {"punpckhbw": 1, "punpckhwd": 2, "punpckhdq": 4}[op]
+            left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
+            lanes = b"".join(left[at:at + size] + right[at:at + size] for at in range(8, 16, size))
+            self.xmm[row.a[1]] = int.from_bytes(lanes, "little")
         elif op == "punpckhqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] >> 64) | ((self.vector(row.b) >> 64) << 64)
         elif op in ("pcmpgtb", "pcmpgtw", "pcmpgtd"):
