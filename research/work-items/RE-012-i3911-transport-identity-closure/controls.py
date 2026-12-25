@@ -67,6 +67,9 @@ def main():
     # 2 and 7: builds
     world.builds[start] = {'kind': 'an edited library source', 'flags': '-inline-threshold=1'}
     expect('a body that needs an edited library', 2, 'edited library')
+    world.builds[start] = {'kind': 'a library release that #115 contradicts', 'flags': ''}
+    expect('a body that needs another library release', 2, 'contradicts')
+    world.builds[start] = {'kind': 'an edited library source', 'flags': '-inline-threshold=1'}
     expect('a flag that the row does not name', 7, 'build not named')
     del world.builds[start]
 
@@ -110,15 +113,12 @@ def main():
     expect('the data window of a constant removed', 5, 'no data window')
     world.data, world.data_at = all_data
 
-    logs, world.logs = world.logs, {p: '' for p in world.logs}
-    packets = dict(closure.REBUILT)
-    closure.REBUILT.clear()
-    base = closure.measure(world, support)[2]['points']['5']['open']
-    closure.REBUILT.update(packets)
-    if 'packet never rebuilt from start to end' in base or \
-            'packet never rebuilt from start to end' not in closure.measure(world, support)[2]['points']['5']['open']:
-        raise SystemExit('control accepted: a data packet without a full rebuild')
-    print('refused at point 5: a data packet without a full rebuild')
+    logs, open_packet = world.logs, 'packet never rebuilt from start to end'
+    for world.logs, want in (({}, False), ({p: '' for p in logs}, True), ({p: '%d recorded sections rebuilt equal\n' % (n - 1) for p, n in world.sections.items()}, True),
+                             ({p: '%d recorded sections rebuilt equal\n' % n for p, n in world.sections.items()}, False)):
+        if (open_packet in closure.measure(world, support)[2]['points']['5']['open']) != want:
+            raise SystemExit('control accepted: a data packet without a full rebuild')
+    print('refused at point 5: a data packet without a rebuild, and one with a section less')
     world.logs = logs
     if closure.site('/x/z_vendor/tokio/src/runtime/park.rs', 258, 14) != 'unwrap();' or closure.site('/x/z_vendor/tokio/src/runtime/park.rs', 257, 14):
         raise SystemExit('control accepted: a library Location one line off')
@@ -144,7 +144,18 @@ def main():
     known = next(k for k, v in audit.items() if k[0] == tls[0] and v == 'equal')
     del world.audit[known]
     expect('an operand whose compiled content is not recorded', 5, 'without recorded compiled content')
+    world.audit = {**audit, known: 'differs'}
+    expect('an operand whose compiled content differs', 5, 'content differs')
     world.audit = audit
+
+    # 5: a Location whose position no laid out source has
+    user = next(r for r in start_list if r[0] == 0x5ab2680)
+    world.counted, laid_out = [user], world.laid_out
+    plain_result = closure.measure(world, support)[2]
+    before = {p: {k: set(v) for k, v in r['open'].items()} for p, r in plain_result['points'].items()}
+    world.laid_out = set()
+    expect('a Location without the source at its position', 5, 'only a probe compiled')
+    world.laid_out = laid_out
     world.counted = [(start, end, why)]
 
     # The comparison with the committed files reports a point that gets worse.

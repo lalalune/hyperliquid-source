@@ -8,33 +8,33 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,908,133 | 6,578 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,805,174 | 6,547 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 115,773 | 145 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 149,919 | 246 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 380,131 | 772 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 620,888 | 836 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,152,271 | 2,412 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 5,421,193 | 4,860 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 148,917 | 238 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 356,214 | 756 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 620,813 | 833 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,105,992 | 2,402 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,016,351 | 5,913 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 728,941 | 729 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,315,164 | 1,228 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,125,218 | 1,681 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 983,083 | 1,018 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,096,496 | 1,023 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 469,679 | 434 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,269,215 | 1,189 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,163,628 | 1,669 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 986,449 | 947 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,091,182 | 1,002 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 722,660 | 484 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 362,055 | 236 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 403,816 | 370 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,039,150 | 614 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,142,076 | 736 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 781,853 | 629 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 919,386 | 585 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 481,470 | 386 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,034,587 | 602 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,135,385 | 725 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 779,288 | 613 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 894,802 | 577 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 343,035 | 631 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 253,808 | 190 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 47,317 | 58 |
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16864 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16866 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 78,221,926/83,719,936 | 93.43285% |
-| Target .text bytes raw-equal | 75,792,245/83,719,936 | 90.53070% |
-| Target .text bytes relocation-qualified | 78,172,615/83,719,936 | 93.37395% |
+| Target .text bytes compared | 78,223,764/83,719,936 | 93.43505% |
+| Target .text bytes raw-equal | 75,793,949/83,719,936 | 90.53274% |
+| Target .text bytes relocation-qualified | 78,174,453/83,719,936 | 93.37615% |
 | Non-.text file-backed bytes compared | 19,478,049/22,176,096 | 87.83353% |
 | Non-.text file-backed bytes raw-equal | 19,478,049/22,176,096 | 87.83353% |
-| Whole-ELF bytes compared | 97,699,975/105,896,032 | 92.26028% |
-| Whole-ELF bytes raw-equal | 95,270,294/105,896,032 | 89.96588% |
-| First-party .text bytes compared | 25,860,814/83,719,936 | 30.88967% |
-| Indexed unwind starts with a comparison window at the same address | 134,025/135,313 | 99.04813% |
+| Whole-ELF bytes compared | 97,701,813/105,896,032 | 92.26202% |
+| Whole-ELF bytes raw-equal | 95,271,998/105,896,032 | 89.96749% |
+| First-party .text bytes compared | 29,564,485/83,719,936 | 35.31355% |
+| Indexed unwind starts with a comparison window at the same address | 134,026/135,313 | 99.04887% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,759/16,864 | 99.38% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,761/16,866 | 99.38% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,747,542/7,937,779 (97.60%) | 10,712/21,265 (50.37%) | 21,264/21,265 (100.00%) |
 | node115 | rust-std | 515,117/534,419 (96.39%) | 573/1,260 (45.48%) | 1,260/1,260 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 28,200,898/29,288,830 (96.29%) | 37,789/61,856 (61.09%) | 61,846/61,856 (99.98%) |
+| node115 | vendored-crates | 24,510,307/25,586,997 (95.79%) | 36,994/60,996 (60.65%) | 60,986/60,996 (99.98%) |
 
 ### Unmatched candidates with different extents
 
@@ -136,11 +136,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,221,926/83,719,936 bytes (93.43285%). Raw-equal positions: 75,792,245/83,719,936 (90.53070%). Whole ELF reproduced: no.
+Compared .text: 78,223,764/83,719,936 bytes (93.43505%). Raw-equal positions: 75,793,949/83,719,936 (90.53274%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 19,478,049/22,176,096 bytes (87.83353%). Raw-equal positions: 19,478,049/22,176,096 (87.83353%).
 
-Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,026 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -92018,7 +92018,7 @@ Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a com
 | [same compiled body as node115-risk-oracle-dispatch-1b2a7f0 (0x1b2a7f0), but 17 of 186 callee/data referents differ: +0x2d4 0x19bc3a0->0x4950c80, +0x3ef 0x1a38190->0x4c05040, +0x4c0 0x1b258c0->0x4c0e870, +0x637 0x1bd8050->0x4b561b0, +0x70c 0x1a389b0->0x48b2f20, +0x823 0x1c39fd0->0x49b2670, +0x8cd 0x1a389b0->0x48b2f20, +0x968 0x1b43630->0x4a9e410 and 9 more. Owner from this copy's own own-type. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4a88230..0x4a8b64a` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 12,883/13,338 (96.59%) |
 | [same compiled body as node115-alt-action-serialize-28ebdf0 (0x28ebdf0), but 74 of 481 callee/data referents differ: +0x5a 0x26170f0->0x2622710, +0x8f 0x26205f0->0x2613840, +0xc4 0x261cb60->0x2625210, +0x171 0x2621e80->0x2618a90, +0x1d6 0x2612010->0x26125a0, +0x2bb 0x2612010->0x26125a0, +0x3be 0x2618870->0x261fef0, +0x3f9 0x2612010->0x26125a0 and 66 more. Owner from this copy's own callers. Concrete type not established](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x28eef60..0x28f20c1` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 12,641/12,641 (100.00%) |
 | [same compiled body as node115-alt-action-serialize-28f3eb0 (0x28f3eb0), but 77 of 485 callee/data referents differ: +0x54 0x26255b0->0x261a340, +0x90 0x261dfa0->0x2616e60, +0xcc 0x26216d0->0x26250e0, +0x19b 0x2629360->0x26224d0, +0x1d9 0x2610cb0->0x2610a50, +0x210 0x2612340->0x2611df0, +0x2cd 0x2612340->0x2611df0, +0x3b1 0x2628780->0x261e850 and 69 more. Concrete type not established](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x28f6cb0..0x28f9ab0` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 11,776/11,776 (100.00%) |
-| [same compiled body as node115-alt-action-deserialize-19e7110 (0x19e7110), but 16 of 165 callee/data referents differ: +0x261 0x24257d0->0x422f900, +0x3f1 0x17ba810->0x2f3ebe0, +0x4ef 0x17ba810->0x2f3ebe0, +0x5cc 0x22a79f0->0x4515ea0, +0x877 0x189f500->0x30273d0, +0xa57 0x1a03ff0->0x32e36c0, +0xe32 0x17ba810->0x2f3ebe0, +0x14ae 0x17ba810->0x2f3ebe0 and 8 more. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x305e730..0x3060f63` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 9,812/10,291 (95.35%) |
+| [same compiled body as node115-alt-action-deserialize-19e7110 (0x19e7110), but 16 of 165 callee/data referents differ: +0x261 0x24257d0->0x422f900, +0x3f1 0x17ba810->0x2f3ebe0, +0x4ef 0x17ba810->0x2f3ebe0, +0x5cc 0x22a79f0->0x4515ea0, +0x877 0x189f500->0x30273d0, +0xa57 0x1a03ff0->0x32e36c0, +0xe32 0x17ba810->0x2f3ebe0, +0x14ae 0x17ba810->0x2f3ebe0 and 8 more. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x305e730..0x3060f63` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 9,812/10,291 (95.35%) |
 | [same compiled body as node115-staking-epoch-default-1989970 (0x1989970), but 14 of 163 callee/data referents differ: +0x1ed 0x19292c0->0x33bc7b0, +0x372 0x19292c0->0x33bc7b0, +0x481 0x1a44d90->0x3056840, +0x60a 0x1a2f780->0x32e00c0, +0xa22 0x189f500->0x30273d0, +0x15c0 0x189f500->0x30273d0, +0x15e4 0x1a44d90->0x3056840, +0x1d61 0x1a2f780->0x32e00c0 and 6 more. Owner from this copy's own own-type. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x31cf310..0x31d1a1f` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 9,559/9,999 (95.60%) |
 | [same compiled body as node115-staking-epoch-default-1989970 (0x1989970), but 6 of 163 callee/data referents differ: +0x1ed 0x19292c0->0x4b16b30, +0x372 0x19292c0->0x4b16b30, +0x481 0x1a44d90->0x49f6b90, +0x60a 0x1a2f780->0x48ce6a0, +0x15e4 0x1a44d90->0x49f6b90, +0x1d61 0x1a2f780->0x48ce6a0. Owner from this copy's own own-type. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4963c70..0x496637f` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 9,576/9,999 (95.77%) |
 | [same compiled body as node115-risk-reference-oracle-messagepack-1b258c0 (0x1b258c0), but 9 of 144 callee/data referents differ: +0x2bc 0x1bf2220->0x49899b0, +0xa04 0x19b9fe0->0x49c1390, +0xaa0 0x1c0c170->0x4b7e420, +0xb5b 0x1b43630->0x4a9e410, +0xc6b 0x1bf2220->0x49899b0, +0x101a 0x1868330->0x483cdf0, +0x1083 0x19b9fe0->0x49c1390, +0x1437 0x1c0c170->0x4b7e420 and 1 more. Owner from this copy's own own-type. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4c0e870..0x4c10f0d` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 9,503/9,885 (96.14%) |
@@ -92416,10 +92416,10 @@ Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a com
 | [same compiled body as node115-i3917-bridge-vote-key-state-ser-3682ea0 (0x3682ea0), but 9 of 13 callee/data referents differ: +0x34 0x3d4f6d0->0x57ce100, +0x66 0x3d50270->0x57ceba0, +0x8c 0x41c6110->0x57cf860, +0xb0 0x41c6110->0x57cf860, +0xe3 0x3d4f6d0->0x57ce100, +0x105 0x41c6110->0x57cf860, +0x120 0x44d39a0->0x5afe850, +0x16b 0x41c6110->0x57cf860 and 1 more. Concrete type not established](../research/work-items/RE-011-i3917-bridge-relocations-final/comparison.json) | `0x536a470..0x536a736` | compiled body of the source window, reused for a copy whose callees or data differ | 710/710 (100.00%) |
 | [same compiled body as node115-dated-signed-pair-530ffc0 (0x530ffc0), but 3 of 18 callee/data referents differ: +0xd9 0x5acd160->0x22b38a0, +0x195 0x5acd160->0x22b38a0, +0x1bd 0x5b64380->0x2336410. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x2286e50..0x2287115` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 677/709 (95.49%) |
 | [same compiled body as node115-dated-signed-pair-530ffc0 (0x530ffc0), but 5 of 18 callee/data referents differ: +0x7c 0x5321780->0x41cf9b0, +0xd9 0x5acd160->0x41f8060, +0x195 0x5acd160->0x41f8060, +0x1bd 0x5b64380->0x44f1bd0, +0x1de 0x5325140->0x41d4150. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x41b9500..0x41b97c5` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 674/709 (95.06%) |
-| [same compiled body as node115-i3917-bridge-deposit-json-44d3d10 (0x44d3d10), but 2 of 18 callee/data referents differ: +0xde 0x7d16c8->0x5f71fa, +0xee 0x4648c20->0x2597070. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x2771420..0x27716e3` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 656/707 (92.79%) |
+| [same compiled body as node115-i3917-bridge-deposit-json-44d3d10 (0x44d3d10), but 2 of 18 callee/data referents differ: +0xde 0x7d16c8->0x5f71fa, +0xee 0x4648c20->0x2597070. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x2771420..0x27716e3` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 656/707 (92.79%) |
 | [UserNonce pretty JSON shared by bridge and vote trackers (0x2921010)](../research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/comparison.json) | `0x2921010..0x29212d3` | fresh Rust object section before placement, complete compiler RELA fields | 707/707 (100.00%) |
-| [same compiled body as node115-i3917-bridge-deposit-json-44d3d10 (0x44d3d10), but 2 of 18 callee/data referents differ: +0xde 0x7d16c8->0x79db84, +0xee 0x4648c20->0x46505b0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x36cbdb0..0x36cc073` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 692/707 (97.88%) |
-| [same compiled body as node115-i3917-bridge-deposit-json-44d3d10 (0x44d3d10), but 2 of 18 callee/data referents differ: +0xde 0x7d16c8->0x937d89, +0xee 0x4648c20->0x507d0f0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x593f610..0x593f8d3` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 663/707 (93.78%) |
+| [same compiled body as node115-i3917-bridge-deposit-json-44d3d10 (0x44d3d10), but 2 of 18 callee/data referents differ: +0xde 0x7d16c8->0x79db84, +0xee 0x4648c20->0x46505b0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x36cbdb0..0x36cc073` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 692/707 (97.88%) |
+| [same compiled body as node115-i3917-bridge-deposit-json-44d3d10 (0x44d3d10), but 2 of 18 callee/data referents differ: +0xde 0x7d16c8->0x937d89, +0xee 0x4648c20->0x507d0f0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x593f610..0x593f8d3` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 663/707 (93.78%) |
 | [same compiled body as node115-i3920-pdi-refresh-2a88380 (0x2a88380), but 6 of 9 callee/data referents differ: +0x3d 0x2a83ef0->0x55806e0, +0xb1 0x2aae850->0x5630000, +0x162 0x2a8bc40->0x5609df0, +0x1d6 0x2aae850->0x5630000, +0x23a 0x2a8bc40->0x5609df0, +0x2ae 0x2aae850->0x5630000. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x55883a0..0x5588661` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 686/705 (97.30%) |
 | [same compiled body as node115-i3920-pdi-refresh-2a88380 (0x2a88380), but 6 of 9 callee/data referents differ: +0x3d 0x2a83ef0->0x5580d10, +0xb1 0x2aae850->0x5630000, +0x162 0x2a8bc40->0x5609fb0, +0x1d6 0x2aae850->0x5630000, +0x23a 0x2a8bc40->0x5609fb0, +0x2ae 0x2aae850->0x5630000. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x5588670..0x5588931` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 686/705 (97.30%) |
 | [same compiled body as node115-residual-funding-guard-2d4ede0 (0x2d4ede0), but 8 of 14 callee/data referents differ: +0x33 0x25e7670->0x57ce100, +0x62 0x25e7940->0x57ceba0, +0x87 0x25e8750->0x57cf860, +0x9a 0x25e85a0->0x4e380c0, +0xbb 0x25e8750->0x57cf860, +0xec 0x227e960->0x5307510, +0x168 0x25e8750->0x57cf860, +0x197 0x227e960->0x5307510. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4d9ca80..0x4d9cd40` | compiled body of the source window, reused for a copy whose callees or data differ | 659/704 (93.61%) |
@@ -122985,7 +122985,7 @@ Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a com
 | [IP config read failure (0x50dd4f0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd4f0..0x50dd563` | first-party rebuild | 115/115 (100.00%) |
 | [IP config JSON failure (0x50dd610)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd610..0x50dd6d6` | first-party rebuild | 198/198 (100.00%) |
 | [TCP automatic write policy (0x5ab6ce0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x5ab6ce0..0x5ab6deb` | first-party rebuild | 267/267 (100.00%) |
-| [TCP write body poll (0x5ab5be0)](../research/work-items/RE-012-node115-tcp-write-polls/records.json) | `0x5ab5be0..0x5ab6cdc` | first-party clean-room rebuild (relocations placed) | 4,348/4,348 (100.00%) |
+| [TCP write body poll (0x5ab5be0) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]](../research/work-items/RE-012-node115-tcp-write-polls/records.json) | `0x5ab5be0..0x5ab6cdc` | first-party clean-room rebuild (relocations placed) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7] | 4,348/4,348 (100.00%) |
 | [RPC frame length diagnostic (0x582a1a0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x582a1a0..0x582a218` | first-party rebuild | 120/120 (100.00%) |
 | [Listener frame length diagnostic (0x2600090)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x2600090..0x2600108` | first-party rebuild | 120/120 (100.00%) |
 | [TCP greeting read poll (0x2b79e30)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b79e30..0x2b7a0a3` | first-party rebuild | 627/627 (100.00%) |
@@ -122994,7 +122994,7 @@ Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a com
 | [TCP greeting limited decode wrapper (0x2700010)](../research/work-items/RE-012-node115-transport-limited-decode/records.json) | `0x2700010..0x27005d1` | first-party rebuild | 1,473/1,473 (100.00%) |
 | [TCP greeting Decode instance (0x2ce1590) [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>]](../research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/results.json) | `0x2ce1590..0x2ce172e` | first-party rebuild [needs an added compiler pass; rustc with -Cno-prepopulate-passes and a pass list of its own; flags -Cpasses=function(sroa,memcpyopt),default<O3>] | 414/414 (100.00%) |
 | [TCP ABCI greeting send poll (0x2b7a140)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a140..0x2b7a28e` | first-party rebuild | 334/334 (100.00%) |
-| [TCP timed write poll with inlined body (0x2b7a290)](../research/work-items/RE-012-node115-tcp-write-polls/records.json) | `0x2b7a290..0x2b7b523` | first-party clean-room rebuild (relocations placed) | 4,755/4,755 (100.00%) |
+| [TCP timed write poll with inlined body (0x2b7a290) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7]](../research/work-items/RE-012-node115-tcp-write-polls/records.json) | `0x2b7a290..0x2b7b523` | first-party clean-room rebuild (relocations placed) [needs a library release that #115 contradicts; lz4_flex 0.14.0; the panic Locations of #115 fit 0.11.4 to 0.11.7] | 4,755/4,755 (100.00%) |
 | [TCP shared greeting encode wrapper (0x2700cc0)](../research/work-items/RE-012-node115-transport-shared-encode/records.json) | `0x2700cc0..0x2701045` | first-party rebuild | 901/901 (100.00%) |
 | [TCP rejection encode wrapper (0x58619b0)](../research/work-items/RE-012-node115-transport-rejection-placement/records.json) | `0x58619b0..0x5861b2f` | first-party rebuild | 383/383 (100.00%) |
 | [TCP shared ABCI greeting two-pass encoding (0x232b860)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x232b860..0x232b9a9` | first-party rebuild | 329/329 (100.00%) |
@@ -128965,6 +128965,7 @@ Of 135,313 node #115 unwind-index entries, 134,025 start at the address of a com
 | [Triggers and price limits of all perpetual TWAPs (0x2d331a0)](../research/work-items/RE-001-i3906-foundation-dec24-wave26/records.json) | `0x2d331a0..0x2d33e4c` | first-party clean-room rebuild | 3,115/3,244 (96.02%) |
 | [Cancels every order in status 10, open or waiting (0x23fd480)](../research/work-items/RE-001-i3906-foundation-dec24-wave27/records.json) | `0x23fd480..0x23fdb51` | first-party clean-room rebuild | 1,682/1,745 (96.39%) |
 | [base build mode text: initializer of the LazyLock 0x64f01c0, base/src/build_mode.rs (0x1568de0)](../research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/records.json) | `0x1568de0..0x156971c` | first-party clean-room rebuild | 2,364/2,364 (100.00%) |
+| [Places a waiting trigger order: limits, id, insert, two events (0x23fcd50)](../research/work-items/RE-001-i3906-foundation-dec24-wave28/records.json) | `0x23fcd50..0x23fd47e` | first-party clean-room rebuild | 1,704/1,838 (92.71%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 426/472 (90.25%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 483/517 (93.42%) |
