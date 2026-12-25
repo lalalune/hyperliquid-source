@@ -278,7 +278,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = False
+        self.zf = self.sf = self.cf = self.pf = False
         self.of = None
         self.regions = []
         self.stubs = {}
@@ -365,6 +365,7 @@ class Machine:
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_add(self, a, b, size):
@@ -374,6 +375,7 @@ class Machine:
         hb = size - 1
         self.of = (a >> hb) == (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_adc(self, a, b, size):
@@ -381,6 +383,7 @@ class Machine:
         self.cf, self.of = res >> size != 0, None
         res &= (1 << size) - 1
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_sbb(self, a, b, size):
@@ -388,6 +391,7 @@ class Machine:
         self.cf, self.of = a < b + cin, None
         res = (a - b - cin) & ((1 << size) - 1)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_sub(self, a, b, size):
@@ -396,6 +400,7 @@ class Machine:
         hb = size - 1
         self.of = (a >> hb) != (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def cond(self, code, va):
@@ -403,6 +408,10 @@ class Machine:
             if self.of is None:
                 fail(f"overflow flag read without a defining instruction at {va:#x}")
             return self.of if code == 0 else not self.of
+        if code in (10, 11):
+            if getattr(self, "pf", None) is None:
+                fail(f"parity flag read without a defining instruction at {va:#x}")
+            return self.pf if code == 10 else not self.pf
         table = {2: lambda: self.cf, 3: lambda: not self.cf, 4: lambda: self.zf, 5: lambda: not self.zf,
                  6: lambda: self.cf or self.zf, 7: lambda: not (self.cf or self.zf), 8: lambda: self.sf,
                  9: lambda: not self.sf}
