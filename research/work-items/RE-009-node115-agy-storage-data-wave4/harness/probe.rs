@@ -161,7 +161,7 @@ pub fn emit_field_chunks(s: &[u8], which: usize) -> (u32, &'static [u8]) {
     let lit: &'static [u8] = match which {
         0 => b"receipts",
         1 => b"block",
-        2 => b"rm",
+        2 => b"rmp",
         3 => b"b",
         4 => b"c",
         5 => b"%Y-%m-%dT%H:%M:%S%.3fZ",
