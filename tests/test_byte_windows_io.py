@@ -1,5 +1,6 @@
 """replace_windows must not partially rewrite the registry on a missing id."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -208,6 +209,21 @@ class RegistryContractTests(unittest.TestCase):
             shard.unlink()
             shard.symlink_to(outside)
             self._refused(root, [outside, index])
+
+    def test_hardlinked_duplicate_shard_is_refused(self):
+        # A hardlinked second name for the shard resolves to a
+        # different path on the same inode, so the resolved-path
+        # check listed one shard twice and its windows would
+        # materialize twice. Identity is (device, inode).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._write(
+                root,
+                {"shards": ["research/shard.json",
+                            "research/hard.json"],
+                 "windows": []})
+            os.link(shard, root / "research" / "hard.json")
+            self._refused(root, [shard, index])
 
     def test_registry_path_outside_repository_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
