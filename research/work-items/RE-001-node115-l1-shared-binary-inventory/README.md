@@ -1,108 +1,121 @@
-# RE-001-node115-l1-shared-binary-inventory: which functions of node #115 are l1-shared, decided from the binary
+# RE-001 #3914: function list of l1-shared, decided from the binary
 
-- Component: `l1-shared` (issue #3914). Target: Linux x86-64 node #115, SHA-256
-  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never run.
-- Claim status: ownership inference, with one written reason per function. The extents, the references and the counts are recomputed from the binary.
-- It registers, moves and withdraws no window and changes no gate. The registry columns are a snapshot of commit `f96cf1e4d1`.
-
-## Question
-
-The registry cannot show what is missing from it. Which functions does the binary itself tie to l1-shared, and what does the identity gate still
-lack for them: windows, unwind records, data objects, call targets?
+- Component: `l1-shared` (part of #3914). No gate changes. Nothing is matched here.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
+  The binary is read as data and never run.
+- Question: which functions make up l1-shared if registration counts for nothing, and what does the identity bar of
+  [RE-015 constants](../RE-015-node115-constants-denominator/README.md) still miss for them?
+- Second version of 2026-12-25. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7) and an independent review.
 
 ## Result
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| **owned** | **815** | **1,461,050** |
-| of these, registered under l1-shared (untagged) | 539 | 827,253 |
-| registered under another owner or with a dependency tag | 264 | 571,058 |
-| **without a window** | **12** | **62,739** |
-| compared: raw-equal / equal outside relocation fields / different | 58 / 745 / 0 | 4,514 / 1,393,797 / 0 |
-| registered under l1-shared, but the binary gives it to bridge | 12 | 27,387 |
-| registered under l1-shared, undecided | 23 | 27,237 |
-| undecided in all | 59 | 121,236 |
+| **Owned**, each by strong or probable evidence of its own | **923** | **1,575,754** |
+| of these, strong | 421 | 782,740 |
+| probable | 502 | 793,014 |
+| **On hold**: registered under l1-shared, no evidence for any owner ([on-hold.tsv](on-hold.tsv)) | 55 | 47,837 |
+| Undecided, not registered here ([undecided.tsv](undecided.tsv)) | 63 | 220,327 |
 
-The owned total has three layers of different strength. A reviewer can subtract the last two.
+The first version owned 815 functions, 112 of them only because main registers them so. That reason is gone: 73 of the 112 now have evidence of their own, 39 do not.
 
-| Layer | Rules | Functions | Bytes |
-| --- | --- | ---: | ---: |
-| names an l1-shared type, file or set of keys, or is decided by hand | `derive-text`, `keys`, `location`, `type-name`, `by-hand` | 377 | 784,121 |
-| names only a type that occurs nowhere but inside an l1-shared type | the `-held` rules: UniqueKeyState, ValueState, Range, Point | 326 | 584,317 |
-| no rule finds it; it keeps the owner it has on main | `owner-on-main`, with the evidence of the earlier packets in its row | 112 | 92,612 |
+| Rule | Functions | Bytes | Evidence |
+| --- | ---: | ---: | --- |
+| R1 | 817 | 1,338,862 | derive text, type name, or the whole field or variant set of a type |
+| R4 | 50 | 89,006 | the receiver: layout of `RawSignatureTracker`, `ValueState` or `AgentTracker` |
+| R5a | 36 | 105,843 | panic Location in a file of l1-shared |
+| R2b | 15 | 29,202 | library loop with a closure of l1-shared inlined |
+| P | 5 | 12,841 | published ruling (four BOLE functions, `0x367e9f0`) |
 
-The type table gives UniqueKeyState to foundation and calls ValueState split. RE-008-node115-consensus-owner-corrections and the owner rulings of
-2026-12-25 give their writers to l1-shared. Until the type table is changed, the second layer is a proposal.
+Of the 923, 118 are raw-equal, 787 are equal outside relocation fields, and **18 (90,650 B) have no window**: [open.tsv](open.tsv). No owned window differs in
+length or is labelled unmatched. [inventory.tsv](inventory.tsv) has decision, rule, strength and evidence of all 10,243 functions examined.
 
-### Owned functions without a window
+## The quorum tests
 
-| Function | Bytes | Evidence |
+`0x3686d90` and `0x36872c0` were on hold, because only the add methods of the tracker call them. Their bodies decide it. Each walks two maps of its first argument, at
++0 and +0x20, with rows of 104 and 72 bytes (`0x3686d90`) and of 32 and 0 bytes (`0x36872c0`). The writers `0x36799d0` and `0x367b220`, which store the keys
+`vks` and `hvs`, walk maps at the same offsets with the same row sizes. So the receiver is a `ValueState`: l1-shared, R4, strong. The same test settles `0x36874e0`, `0x3687710`,
+`0x3686fc0`, `0x28a9b70`, `0x5373ab0`, `0x28a9db0` and `0x5373810`. `0x28aa050` has the layout, but no writer has its row sizes (96 and 96): probable. `0x3686d90` and
+`0x36872c0` are registered under bridge, which another session works on, so they are proposed and not moved.
+
+## What the review found, and the cause of each miss
+
+| Miss in the first version | Cause | Now |
+| --- | --- | --- |
+| Field readers of owned types left out, or kept only because they are registered | only keys that stand whole in one operand were found | [bodykeys.py](bodykeys.py) joins keys that are stored or compared in parts, and reads byte-by-byte compares. It also finds 21 more readers of `UniqueKeyState`, `ValueState` and `RawSignatureTracker` |
+| Writers with keys of one letter (`v a`, `n v a`, `q i`, `o p`) without proof | no names of one letter; operands of instructions with a 0x66 prefix were lost | [scan.py](scan.py), as corrected in the vaults inventory; check `letters` |
+| Methods of `RawSignatureTracker` and `AgentTracker` without a window not listed | the walk went only down from owned functions | every function without a window that uses an owned one or stands within three places of one has a row |
+| One method set under four owners | the caller or the place decided | [shapes.py](shapes.py) reads the maps and offsets of the receiver (R4) |
+| `QuorumStatus` not mentioned | the type table gives it to abci | T3 of the rules: held by `UniqueKeyState` only. 63 readers and writers of its names `Q` and `N`, probable |
+| 112 functions owned because registered | rule `owner-on-main` | removed; on-hold.tsv |
+
+[differences.tsv](differences.tsv) lists the 165 functions that are owned here and not by a strong or probable row of `effects.tsv`, with the evidence. The reverse does not occur.
+
+## On hold and undecided
+
+A gate can not be judged before these have an owner. The binary shows none so far.
+
+- 16 functions of one shape, probably `abi_decode` (`0x38d3310..0x38d7ba0`, 19,332 B): they stand between two functions of l1/src/utils.rs, and only the caller names `utils::abi_decode`. Place and callers are leads.
+- Decimal helpers `0x421e9d0`, `0x43099f0`, `0x46aa250`, `0x274b760`, `0x57c70c0`; address predicates `0x421a3c0`, `0x421a520`, `0x421a680`; transaction hash `0x421dc00`.
+- Initialisers of the address sets that chain_ext.rs reads: `0x46e7ec0`, `0x46e7ff0`, `0x46e83c0`, `0x46e87c0`, `0x46e8b90`.
+- Steps that only owned functions call: `0x14cf1d0`, `0x430a340`, `0x5429c60`, `0x5436860`, `0x38bcaa0`, `0x38bcb80`, `0x38bddf0`, `0x5a0b300`, `0x5a0b6e0`, `0x527b340`, `0x5290fd0`, `0x52ccbf0`.
+- The others are named with their lead in on-hold.tsv.
+- Not registered here: 12 BOLE lending steps and 5 more lending steps, functions that use an owned one, and neighbours.
+
+## Owner moves
+
+[moves.tsv](moves.tsv) lists every change that strong or probable evidence asks for. `now` (356) may be moved from here. `peer` (37) touches action-wire, bridge, fees or
+transport and waits for a yes of the session that works on them. `agreed` (9) has that yes, and that session moves the rows itself ([peer-yes.tsv](peer-yes.tsv)).
+
+## The other parts of the identity bar
+
+[measure.py](measure.py) finds every branch and every rip-relative operand of the 923 functions again.
+
+| Part | Count | Open |
 | --- | ---: | --- |
-| `0x2bb52a0` `0x2bb7270` `0x2bb98a0` `0x548ebd0` `0x5491190` | 5,686 / 9,763 / 2,133 / 2,132 / 4,772 | Location `l1/src/bole/user_state.rs:239` |
-| `0x2c62820` `0x55defd0` `0x55e16d0` | 8,258 / 9,978 / 8,338 | the same Location, but they stand among exchange functions, so the line can be inlined |
-| `0x2bb68e0` `0x2bba100` `0x548f430` `0x5490660` | 2,435 / 3,191 / 3,191 / 2,862 | no own Location; between the functions above; decided in RE-001-node115-open-lead-rulings |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 923 | 36 without a verdict (18 of them have no window); the other 887 are equal |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 853 | 37 outside every data window |
+| `.data.rel.ro` addresses | 315 | 13 |
+| `.data` addresses | 11 | 0 |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 3,065 | 14 without a window; `0x451d1c0` is the only one without an owner |
+| Functions only taken by address | 7 | 0 |
+| Data operands ([operands.tsv](operands.tsv)) | 687 functions | 294 fields differ, 16 are placeholders, 5,493 are not recorded |
+| Calls and jumps through a register or a table | 835 | no static target; not resolved |
 
-### Proposed owner moves
+Operands come from [RE-001-node115-five-operand-audit](../RE-001-node115-five-operand-audit/README.md). It saw all but 86 of the functions with an open operand; for
+those every data operand counts as not recorded. A field counts as open until a record shows what the compiled object held.
 
-[proposed-moves.tsv](proposed-moves.tsv) has 276 rows, each with its rule and evidence. Nothing is moved here.
+## How a function is decided
 
-- 264 to l1-shared: 116 from foundation/vendored-crates, 58 foundation, 24 bridge, 23 consensus, 14 exchange, 13 abci, 6 orderbook, 2 action-wire.
-  The other 8 are l1-shared/vendored-crates rows that name an l1-shared type and only lose the tag. The tagged rows are derived readers with a type name in their own text;
-  RE-004-node115-fees-binary-inventory counts such rows too.
-- 12 to bridge: 11 functions of UserAndNonce and the writer `0x5afce10` of UserAndUsd.
+[scan.py](scan.py) and [features.py](features.py) decode all 135,313 functions once and do not read the registry. [l1_shared_inventory.py](l1_shared_inventory.py) then asks in this order:
 
-## What the identity gate still lacks for the 815 functions
+1. [decisions.tsv](decisions.tsv): decisions made by reading, with rule, strength and conditions that the script tests in the binary.
+2. Derive text that names a type of [spec.py](spec.py); the whole key set of such a type; a Location in one of its eight files; its type name.
+3. Registered under l1-shared and none of these: undecided, on hold.
+4. Reached only from owned functions: keeps the owner it has. Without a window: undecided.
+5. No window, and uses an owned function or stands within three places of one: the owner that its own type or Locations name, else undecided.
 
-| Part | State |
-| --- | --- |
-| Code | 12 functions have no window (62,739 bytes). No window of an owned function differs outside its relocation fields. |
-| Unwind records | 748 equal, 0 equal except padding, 0 different, 67 without a verdict (205,336 bytes): the 12 above and 55 with a window. 739 `.eh_frame` records and 292 of 349 exception tables are inside registered data windows. |
-| Data | 788 `.rodata` addresses, 105 not in a data window (48 functions). 294 `.data.rel.ro` addresses, 14 not in a data window (29 functions). |
-| Call targets | 2,874 distinct functions: 2,856 registered; 4 owned without a window; 12 without a window whose owner is only a lead; 2 with no owner (`0x451d1c0`, `0x53485b0`). 797 of the 815 functions reach registered functions only. |
+Conditions in decisions.tsv: `maps-of:W` two maps of argument 0 at +0 and +0x20 with the row sizes that the `ValueState` writer W walks. `map:N@X/S` a map of argument N at offset X with rows of S
+bytes. `at:N:X,..` offsets read from argument N. `hands-on:N+X` the address X in argument N goes to a callee. `gives:F:K=N` argument N becomes argument K of F.
+`result-of:F` every caller passes the result of F. `called-by:F,G` at least one of these calls it. `only-through:F` every way up passes F. `letters` exactly these keys of one letter. `code` an instruction. The rest names types, texts, callers and callees.
 
-The lists are in [owned.tsv](owned.tsv) (one row per function), [data-objects.tsv](data-objects.tsv) and [call-targets.tsv](call-targets.tsv).
-RE-001-node115-l1shared-low-expiry-unwind found a difference in the exception table of `0x3be8660`, but for an earlier body that did not match.
-The matched body has no verdict, so it is counted as such.
+## Observed, inferred, open
 
-## Rules
-
-[spec.py](spec.py) lists the files, types and keys with a reason for each. The rules run in this order; the first that applies decides.
-
-1. `by-hand`: [decisions.tsv](decisions.tsv), 105 functions with a reason. 130 conditions in it (callers, callees, Locations, keys, names) are tested
-   in the binary. Rows without a condition say so.
-2. `derive-text`: text such as "struct AgentTracker with 14 elements" names a type of the component.
-3. `keys`: the function holds every field name of one type, as text, as a MessagePack string or as a stored three-byte value.
-4. `location`: a panic Location in one of the eight l1-shared files. They are the files of `l1/*` in research/components.json that no narrower pattern takes.
-5. `type-name`: the function passes the bare type name, and not more names of other types.
-6. `owner-on-main`: registered under l1-shared, untagged, and nothing in the binary says otherwise.
-7. `reached-only`: every path up the call graph ends in an owned function, but the function names nothing itself. These 8,571 container and library bodies
-   are not counted. They keep their owner on main; the nine without a window are undecided.
-
-Conventions of RE-001-node115-function-owners apply: derived code belongs to the owner of the type, L1Map code to foundation, drop glue and unnamed
-library generics to the library. BOLE reserve types stay with exchange.
-
-## Limits
-
-- An owned function that has no type name, key, Location or registered owner, and no caller chain that ends only in owned functions, is not found. A function
-  of another component that only inlined an l1-shared Location is counted, unless decisions.tsv says otherwise.
-- The owner-on-main rows depend on the registry. They are the part a registry count cannot check.
-- Undecided: eleven sequence writers of tracker votes (library or l1-shared), twelve BOLE lending steps and five related functions (exchange or l1-shared), and single
-  functions listed in decisions.tsv, each with what would decide it.
-- "Equal" for unwind repeats the verdict of the committed comparisons or data windows; no object was rebuilt here. Registered unwind windows have
-  computed link fields.
-- A data address counts as compared if a data window contains that one address. The length that the code reads is not known here. Data reached
-  through a pointer in another object is not followed.
-- 368 functions make 763 indirect calls or jumps. Their targets are not resolved. 236 calls through GOT slots go to imports or to slots without a function in this file.
+- Observed: extents (equal to the window length for all 905 owned functions with a window), call edges, texts, Locations, keys, offsets, and the verdicts of the committed comparisons.
+- Inferred: ownership. The types of `spec.HELD` belong here because #115 holds them only inside types of l1-shared (one sign, so probable).
+- Not searched: clone, comparison and other derived code of these types that holds no text, key or Location; code reached only through a register.
+- Owner, compare state and data windows are those of main on 2026-12-25.
 
 ## Reproduce
 
-Python 3 with capstone 5.0.7 and the target at `artifacts/node/115/hl-node`. The first run decodes the binary (about one minute) into the ignored `work/` folder.
+Python 3.12 with capstone. The first run decodes the binary (about three minutes) into `work/l1-shared-binary-inventory/`. `--write` makes the list again from the registry as it is; `--live` names what changed since.
 
-```sh
-python3 -B research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_inventory.py --check   # offline.log
-python3 -B research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_inventory.py --live    # what the registry changed since
-python3 -B tools/run_tests.py --only tests/test_l1_shared_binary_inventory_115.py
+```
+D=research/work-items/RE-001-node115-l1-shared-binary-inventory
+python3 $D/l1_shared_inventory.py --write && python3 $D/measure.py --write
+python3 $D/l1_shared_inventory.py --check && python3 $D/measure.py --check
+python3 tools/run_tests.py --only tests/test_l1_shared_binary_inventory_115.py
 ```
 
-`--check` decides every candidate again, reads `.eh_frame` with a second reader, recomputes the references and the counts, and runs five corruption controls.
-It does not recompute the registry columns; `--write` does. scan.py and features.py are adapted from RE-004-node115-fees-binary-inventory.
+[offline.log](offline.log) is the output of the two checks. They compare the extents with a second reader and the operands with a second decode, decide every function again and run the corruption controls.
