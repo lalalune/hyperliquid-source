@@ -53,6 +53,7 @@ LATER_PACKET_RELS = (
     "research/work-items/RE-001-i3925-sub-account-lookup-relocations/",
     "research/work-items/RE-001-i3925-vaults-debug-literals/",
     "research/work-items/RE-001-node115-operand-content-audit/",
+    "research/work-items/RE-001-node115-five-expecting-texts/",
 )
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
 # FieldVisitor/VariantVisitor windows (which share the same structs as serde-thinlto/wave2/wave3).

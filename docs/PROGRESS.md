@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,808,806 | 6,549 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,809,228 | 6,550 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 115,773 | 145 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 148,917 | 238 |
@@ -20,21 +20,21 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,269,215 | 1,189 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,173,253 | 1,678 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 986,449 | 947 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,091,772 | 1,003 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 722,660 | 484 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,093,271 | 1,005 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 723,548 | 485 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 362,055 | 236 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 481,470 | 386 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,034,587 | 602 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,135,385 | 725 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 779,288 | 613 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 894,802 | 577 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 343,035 | 631 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 382,073 | 651 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 253,808 | 190 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 47,317 | 58 |
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16889 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16904 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 78,261,571/83,719,936 | 93.48021% |
-| Target .text bytes raw-equal | 75,829,964/83,719,936 | 90.57575% |
-| Target .text bytes relocation-qualified | 78,213,388/83,719,936 | 93.42266% |
-| Non-.text file-backed bytes compared | 19,606,868/22,176,096 | 88.41443% |
-| Non-.text file-backed bytes raw-equal | 19,606,868/22,176,096 | 88.41443% |
-| Whole-ELF bytes compared | 97,868,439/105,896,032 | 92.41936% |
-| Whole-ELF bytes raw-equal | 95,436,832/105,896,032 | 90.12314% |
-| First-party .text bytes compared | 29,582,159/83,719,936 | 35.33467% |
-| Indexed unwind starts with a comparison window at the same address | 134,047/135,313 | 99.06439% |
+| Target .text bytes compared | 78,303,418/83,719,936 | 93.53019% |
+| Target .text bytes raw-equal | 75,868,359/83,719,936 | 90.62162% |
+| Target .text bytes relocation-qualified | 78,255,235/83,719,936 | 93.47264% |
+| Non-.text file-backed bytes compared | 19,806,320/22,176,096 | 89.31383% |
+| Non-.text file-backed bytes raw-equal | 19,806,320/22,176,096 | 89.31383% |
+| Whole-ELF bytes compared | 98,109,738/105,896,032 | 92.64723% |
+| Whole-ELF bytes raw-equal | 95,674,679/105,896,032 | 90.34775% |
+| First-party .text bytes compared | 29,624,006/83,719,936 | 35.38465% |
+| Indexed unwind starts with a comparison window at the same address | 134,071/135,313 | 99.08213% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,784/16,889 | 99.38% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,802/16,904 | 99.40% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -95,8 +95,6 @@ Both complete source and target extents are authenticated. These candidates have
 | --- | --- | ---: | ---: | --- |
 | node115: unmatched extent-mismatch candidate: quote fee payer choice (status-0 quote tokens, units via 0x4217e60, hold check 0x3bf4fa0, perp clearinghouse fallback, error 0x105 with the token name) on the first state layout (0x54e46c0) | assets | 2,541 | 2,566 | Unmatched; no aligned-byte comparison |
 | node115: unmatched extent-mismatch candidate: quote fee payer choice, twin of 0x54e46c0 on the second state layout (clearinghouses at +0x1330) (0x54e50b0) | assets | 2,541 | 2,566 | Unmatched; no aligned-byte comparison |
-| node115: unmatched extent-mismatch candidate: spot fill summary (aggregate fills, SpotMeta pair tokens, px decimals = quote +0x49 - base +0x48 szDecimals; l1/src/spot_meta.rs:590/119/1055), spot twin of 0x5a22c10 (0x5a22910) | assets | 763 | 780 | Unmatched; no aligned-byte comparison |
-| node115: unmatched extent-mismatch candidate: perp fill summary (aggregate fills, PerpMeta asset szDecimals, Ok{coin,sz,px,x}/Fail{coin,x}; l1/src/perp_meta.rs:163/287) (0x5a22c10) | assets | 736 | 749 | Unmatched; no aligned-byte comparison |
 | node115: Compact consensus error encoder called by block registration | consensus | 10,646 | 10,330 | Unmatched; no aligned-byte comparison |
 | node115: vec::IntoIter<Order>::fold, clearinghouse batch collect (0x2703230), unmatched extent-mismatch candidate | dex-registry | 1,969 | 1,974 | Unmatched; no aligned-byte comparison |
 | node115: Nested release loop, stride 648, differing guards | rust-alloc | 361 | 296 | Unmatched; no aligned-byte comparison |
@@ -135,11 +133,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,261,571/83,719,936 bytes (93.48021%). Raw-equal positions: 75,829,964/83,719,936 (90.57575%). Whole ELF reproduced: no.
+Compared .text: 78,303,418/83,719,936 bytes (93.53019%). Raw-equal positions: 75,868,359/83,719,936 (90.62162%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 19,606,868/22,176,096 bytes (88.41443%). Raw-equal positions: 19,606,868/22,176,096 (88.41443%).
+Compared non-.text file-backed data: 19,806,320/22,176,096 bytes (89.31383%). Raw-equal positions: 19,806,320/22,176,096 (89.31383%).
 
-Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,071 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2865,6 +2863,8 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [orderbook trading state: Serialize for WaitingTwap (serde, compiled from the p02g harness) (0x5a0dc90)](../research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json) | `0x5a0dc90..0x5a0df20` | independent Rust rebuild | 585/656 (89.18%) |
 | [orderbook trading state: TrailingStopOrder<M>::serialize, serde_json PrettyFormatter (keys a b c r); M = PerpMarket or SpotMarket (one compiled body serves both) (0x5a1f310)](../research/work-items/RE-004-i3908-p02g-order-core-pretty/windows.json) | `0x5a1f310..0x5a1f664` | independent Rust rebuild | 757/852 (88.85%) |
 | [orderbook trading state: TrailingStopOrder<M>::serialize, serde_json PrettyFormatter (keys a b c r); M = PerpMarket or SpotMarket (one compiled body serves both) (0x5a1fda0)](../research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json) | `0x5a1fda0..0x5a200f4` | independent Rust rebuild | 772/852 (90.61%) |
+| [spot order status from the fills of one order: filled (total size, average price, oid, cloid) or resting (oid, cloid); SpotMeta pair tokens, price decimals = quote wei - base size decimals (0x5a22910)](../research/work-items/RE-004-node115-fill-status/records.json) | `0x5a22910..0x5a22c0b` | first-party clean-room rebuild | 715/763 (93.71%) |
+| [perp order status from the fills of one order: filled (total size, average price, oid, cloid) or resting (oid, cloid); PerpMeta size decimals, price decimals = 6 - size decimals (0x5a22c10)](../research/work-items/RE-004-node115-fill-status/records.json) | `0x5a22c10..0x5a22ef0` | first-party clean-room rebuild | 694/736 (94.29%) |
 | [orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both) (0x5a23e00)](../research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json) | `0x5a23e00..0x5a240ec` | independent Rust rebuild | 687/748 (91.84%) |
 | [orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both) (0x5a24b40)](../research/work-items/RE-004-i3908-p02g-order-core-pretty/windows.json) | `0x5a24b40..0x5a24e2c` | independent Rust rebuild | 676/748 (90.37%) |
 | [vendored-crates generic, type arguments not established (<rmp_serde::encode::Compound<W,C> as serde_core::ser::SerializeStruct>::serialize_field) (0x5ab0c70)](../research/work-items/RE-004-i3908-p02g-order-core-pretty/windows.json) | `0x5ab0c70..0x5ab0dab` | independent Rust rebuild | 299/315 (94.92%) |
@@ -109576,44 +109576,44 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [assets struct serialize SpotMetaCompact (0x3c43ae0)](../research/work-items/RE-004-i3908-assets-relocations-wave2/comparison.json) | `0x3c43ae0..0x3c43de3` | first-party clean-room rebuild | 678/771 (87.94%) |
 | [assets struct serialize SpotQuoteTrackerRmp (0x4d7a560)](../research/work-items/RE-004-i3908-assets-relocations-wave2/comparison.json) | `0x4d7a560..0x4d7a759` | first-party clean-room rebuild | 464/505 (91.88%) |
 | [assets struct serialize SpotQuoteTracker (0x4d7a760)](../research/work-items/RE-004-i3908-assets-relocations-wave2/comparison.json) | `0x4d7a760..0x4d7a9fe` | first-party clean-room rebuild | 605/670 (90.30%) |
-| [assets Visitor::expecting(tuple struct AssetWire) (0x2420800)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x2420800..0x2420819` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Perp) (0x2420840)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x2420840..0x2420859` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct PerpCoin) (0x25eb4f0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x25eb4f0..0x25eb509` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct TokenName) (0x25eb570)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x25eb570..0x25eb589` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Token) (0x25eb760)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x25eb760..0x25eb779` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct TokenGenesis) (0x27734f0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x27734f0..0x2773509` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Boms) (0x2773c30)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x2773c30..0x2773c49` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct TokenId) (0x292d550)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x292d550..0x292d569` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(enum QuoteTokenStatus) (0x292dab0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x292dab0..0x292dac9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct RegisterAssetRequest) (0x292db70)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x292db70..0x292db89` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct RegisterAssetRequest2) (0x292de30)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x292de30..0x292de49` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Spot) (0x2d4a2c0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x2d4a2c0..0x2d4a2d9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Perp) (0x38db940)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x38db940..0x38db959` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct TokenGenesis) (0x3c4d250)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x3c4d250..0x3c4d269` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct TokenId) (0x3c4d610)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x3c4d610..0x3c4d629` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(enum QuoteTokenStatus) (0x3c4d650)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x3c4d650..0x3c4d669` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct PerpCoin) (0x4229260)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4229260..0x4229279` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct TokenName) (0x4229330)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4229330..0x4229349` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Token) (0x42297d0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x42297d0..0x42297e9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Spot) (0x452a180)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x452a180..0x452a199` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct RegisterAssetRequest) (0x468d130)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x468d130..0x468d149` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct AssetWire) (0x46ddef0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x46ddef0..0x46ddf09` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct RegisterAssetRequest2) (0x46de170)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x46de170..0x46de189` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Boms) (0x46de1f0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x46de1f0..0x46de209` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct AssetWire) (0x2420800)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2420800..0x2420819` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Perp) (0x2420840)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2420840..0x2420859` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct PerpCoin) (0x25eb4f0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x25eb4f0..0x25eb509` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct TokenName) (0x25eb570)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x25eb570..0x25eb589` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Token) (0x25eb760)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x25eb760..0x25eb779` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct TokenGenesis) (0x27734f0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x27734f0..0x2773509` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Boms) (0x2773c30)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2773c30..0x2773c49` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct TokenId) (0x292d550)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292d550..0x292d569` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(enum QuoteTokenStatus) (0x292dab0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292dab0..0x292dac9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct RegisterAssetRequest) (0x292db70)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292db70..0x292db89` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct RegisterAssetRequest2) (0x292de30)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292de30..0x292de49` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Spot) (0x2d4a2c0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2d4a2c0..0x2d4a2d9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Perp) (0x38db940)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x38db940..0x38db959` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct TokenGenesis) (0x3c4d250)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d250..0x3c4d269` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct TokenId) (0x3c4d610)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d610..0x3c4d629` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(enum QuoteTokenStatus) (0x3c4d650)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d650..0x3c4d669` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct PerpCoin) (0x4229260)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4229260..0x4229279` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct TokenName) (0x4229330)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4229330..0x4229349` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Token) (0x42297d0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x42297d0..0x42297e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Spot) (0x452a180)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x452a180..0x452a199` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct RegisterAssetRequest) (0x468d130)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x468d130..0x468d149` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct AssetWire) (0x46ddef0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x46ddef0..0x46ddf09` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct RegisterAssetRequest2) (0x46de170)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x46de170..0x46de189` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Boms) (0x46de1f0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x46de1f0..0x46de209` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [assets <&Spot as Debug>::fmt (0x4d9b0a0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9b0a0..0x4d9b1c8` | first-party clean-room rebuild | 266/296 (89.86%) |
-| [assets Visitor::expecting(tuple struct Spot) (0x4d9c150)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4d9c150..0x4d9c169` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct TokenGenesis) (0x4d9c2b0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4d9c2b0..0x4d9c2c9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct TokenName) (0x4d9c430)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4d9c430..0x4d9c449` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Token) (0x4d9c490)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4d9c490..0x4d9c4a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct PerpCoin) (0x4d9c7e0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x4d9c7e0..0x4d9c7f9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct AssetWire) (0x50d9040)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x50d9040..0x50d9059` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Perp) (0x53d59d0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x53d59d0..0x53d59e9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct RegisterAssetRequest2) (0x53d6190)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x53d6190..0x53d61a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(struct RegisterAssetRequest) (0x53d66f0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x53d66f0..0x53d6709` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct Boms) (0x5616cf0)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x5616cf0..0x5616d09` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Spot) (0x4d9c150)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c150..0x4d9c169` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct TokenGenesis) (0x4d9c2b0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c2b0..0x4d9c2c9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct TokenName) (0x4d9c430)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c430..0x4d9c449` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Token) (0x4d9c490)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c490..0x4d9c4a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct PerpCoin) (0x4d9c7e0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c7e0..0x4d9c7f9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct AssetWire) (0x50d9040)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x50d9040..0x50d9059` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Perp) (0x53d59d0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x53d59d0..0x53d59e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct RegisterAssetRequest2) (0x53d6190)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x53d6190..0x53d61a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(struct RegisterAssetRequest) (0x53d66f0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x53d66f0..0x53d6709` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct Boms) (0x5616cf0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x5616cf0..0x5616d09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [assets Spot::fmt (0x564b330)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x564b330..0x564b455` | first-party clean-room rebuild | 281/293 (95.90%) |
-| [assets Visitor::expecting(enum QuoteTokenStatus) (0x5a2f030)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x5a2f030..0x5a2f049` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [assets Visitor::expecting(tuple struct TokenId) (0x5a2f470)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x5a2f470..0x5a2f489` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(enum QuoteTokenStatus) (0x5a2f030)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x5a2f030..0x5a2f049` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [assets Visitor::expecting(tuple struct TokenId) (0x5a2f470)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x5a2f470..0x5a2f489` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [WeiField::visit_bytes (JSON, wei) (.text._ZN19fp_debug_w2_harness4m_2010bytes_json17h0a0ab7a8ed1a0dc4E)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x299d750..0x299d7e6` | first-party rebuild | 142/150 (94.67%) |
 | [WeiField::visit_bytes (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E)](../research/work-items/RE-004-i3908-assets-relocations/comparison.json) | `0x299d7f0..0x299d8a0` | first-party rebuild | 172/176 (97.73%) |
 | [WeiField::visit_str (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E)](../research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json) | `0x299d8d0..0x299d90c` | first-party rebuild | 60/60 (100.00%) |
@@ -119033,25 +119033,25 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [l1-shared struct serialize HyperliquidityState (0x38bd8a0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x38bd8a0..0x38bdb45` | first-party clean-room rebuild | 642/677 (94.83%) |
 | [l1-shared struct serialize HyperliquidityState (0x5188a60)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x5188a60..0x5188d05` | first-party clean-room rebuild | 640/677 (94.53%) |
 | [exchange ReserveAccumulator serialize, serde_json struct map: spot, order_ntl, max_px, ema (0x58de770)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x58de770..0x58de94b` | first-party clean-room rebuild | 430/475 (90.53%) |
-| [l1-shared Visitor::expecting(struct MultiSigTracker) (0x27738f0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x27738f0..0x2773909` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct Context) (0x2773990)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2773990..0x27739a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct MultiSigSigners) (0x2773df0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2773df0..0x2773e09` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(tuple struct SystemNonce) (0x2773f90)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2773f90..0x2773fa9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct UserAndNonce) (0x292ce10)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x292ce10..0x292ce29` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct AgentTracker) (0x292d510)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x292d510..0x292d529` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct ExtraAgent) (0x292dcd0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x292dcd0..0x292dce9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct MainAgent) (0x292de90)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x292de90..0x292dea9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(tuple struct Nonce) (0x2c7d210)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2c7d210..0x2c7d229` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(tuple struct Decibps) (0x2c7d290)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2c7d290..0x2c7d2a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct MultiSigTracker) (0x3c4cf90)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x3c4cf90..0x3c4cfa9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct MultiSigSigners) (0x3c4cfb0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x3c4cfb0..0x3c4cfc9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct MultiSigVecData) (0x3c4d070)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x3c4d070..0x3c4d089` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct ExtraAgent) (0x3c4d090)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x3c4d090..0x3c4d0a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct AgentTracker) (0x3c4d270)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x3c4d270..0x3c4d289` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct MainAgent) (0x3c4d730)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x3c4d730..0x3c4d749` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(tuple struct Decibps) (0x4228ed0)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x4228ed0..0x4228ee9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(tuple struct SystemNonce) (0x4228f30)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x4228f30..0x4228f49` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [l1-shared Visitor::expecting(struct Context) (0x4229910)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x4229910..0x4229929` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MultiSigTracker) (0x27738f0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x27738f0..0x2773909` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct Context) (0x2773990)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2773990..0x27739a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MultiSigSigners) (0x2773df0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2773df0..0x2773e09` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(tuple struct SystemNonce) (0x2773f90)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2773f90..0x2773fa9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct UserAndNonce) (0x292ce10)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292ce10..0x292ce29` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct AgentTracker) (0x292d510)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292d510..0x292d529` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct ExtraAgent) (0x292dcd0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292dcd0..0x292dce9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MainAgent) (0x292de90)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292de90..0x292dea9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(tuple struct Nonce) (0x2c7d210)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2c7d210..0x2c7d229` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(tuple struct Decibps) (0x2c7d290)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2c7d290..0x2c7d2a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MultiSigTracker) (0x3c4cf90)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4cf90..0x3c4cfa9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MultiSigSigners) (0x3c4cfb0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4cfb0..0x3c4cfc9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MultiSigVecData) (0x3c4d070)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d070..0x3c4d089` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct ExtraAgent) (0x3c4d090)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d090..0x3c4d0a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct AgentTracker) (0x3c4d270)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d270..0x3c4d289` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct MainAgent) (0x3c4d730)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x3c4d730..0x3c4d749` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(tuple struct Decibps) (0x4228ed0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4228ed0..0x4228ee9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(tuple struct SystemNonce) (0x4228f30)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4228f30..0x4228f49` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [l1-shared Visitor::expecting(struct Context) (0x4229910)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4229910..0x4229929` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [l1-shared Visitor::expecting(tuple struct Nonce) (0x44dcb30)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x44dcb30..0x44dcb49` | Independent Rust 1.95.0 ThinLTO object | 21/25 (84.00%) |
 | [l1-shared Visitor::expecting(struct UserAndNonce) (0x44dcc90)](../research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json) | `0x44dcc90..0x44dcca9` | Independent Rust 1.95.0 ThinLTO object | 25/25 (100.00%) |
 | [l1-shared Visitor::expecting(struct MainAgent) (0x4d9bee0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4d9bee0..0x4d9bef9` | Independent Rust 1.95.0 ThinLTO object | 21/25 (84.00%) |
@@ -119633,7 +119633,7 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [Gossip EVM page key-value writer (0x2cd7fb0)](../research/work-items/RE-012-i3927-node-runtime-bound-relocations/comparison.json) | `0x2cd7fb0..0x2cd80ee` | first-party clean-room rebuild | 318/318 (100.00%) |
 | [net_utils channel send, two-pointer item (0x2ced920)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2ced920..0x2ceda34` | first-party clean-room rebuild | 276/276 (100.00%) |
 | [net_utils channel send, one-pointer item (0x2cee110)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2cee110..0x2cee23e` | first-party clean-room rebuild | 302/302 (100.00%) |
-| [ErrDurGuard Visitor::expecting (copy 1)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x2d4a160..0x2d4a179` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [ErrDurGuard Visitor::expecting (copy 1)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x2d4a160..0x2d4a179` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [net_utils channel sender drop, one-pointer item (0x2dd8a20)](../research/work-items/RE-012-i3911-transport-relocations-final/comparison.json) | `0x2dd8a20..0x2dd8b2e` | first-party clean-room rebuild | 270/270 (100.00%) |
 | [Delayed channel worker future drop, two-pointer item (0x2ddfd00)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2ddfd00..0x2ddfe1a` | first-party clean-room rebuild | 224/282 (79.43%) |
 | [Delayed channel worker future drop, one-pointer item (0x2de04b0)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2de04b0..0x2de05d7` | first-party clean-room rebuild | 233/295 (78.98%) |
@@ -119641,7 +119641,7 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [Delayed channel worker, one-pointer item, node/src/channel.rs (0x2e075f0)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2e075f0..0x2e079f6` | first-party clean-room rebuild | 870/1,030 (84.47%) |
 | [GossipPriorityParams::visit_seq (.text._ZN199_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..StartFeeTrialAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17heb0f61df1056015bE)](../research/work-items/RE-012-i3927-node-runtime-peer-relocations/comparison.json) | `0x2fbd640..0x2fbd6bc` | first-party rebuild | 108/124 (87.10%) |
 | [serde Visitor::expecting (struct ValidatorL1StreamAction) (0x366a020)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x366a020..0x366a039` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [ErrDurGuard Visitor::expecting (copy 2)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x38dbb20..0x38dbb39` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [ErrDurGuard Visitor::expecting (copy 2)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x38dbb20..0x38dbb39` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [node-runtime struct serialize ErrTimeWindow (0x38dc5a0)](../research/work-items/RE-012-i3927-node-runtime-serialize-relocations/comparison.json) | `0x38dc5a0..0x38dc7c8` | first-party clean-room rebuild | 516/552 (93.48%) |
 | [node-runtime enum visit_bytes [Evm, Broadcaster] (0x3bd36e0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x3bd36e0..0x3bd37ea` | first-party clean-room rebuild | 266/266 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x3bd37f0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x3bd37f0..0x3bd385d` | first-party clean-room rebuild | 109/109 (100.00%) |
@@ -119658,7 +119658,7 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [node-runtime Visitor::expecting(struct NewPriorityRateDelayParams) (0x46de3b0)](../research/work-items/RE-012-i3927-node-runtime-peer-relocations/comparison.json) | `0x46de3b0..0x46de3c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [GossipPriorityParams::visit_seq (.text._ZN199_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..StartFeeTrialAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17heb0f61df1056015bE)](../research/work-items/RE-012-i3927-node-runtime-peer-relocations/comparison.json) | `0x480fac0..0x480fb3c` | first-party rebuild | 108/124 (87.10%) |
 | [serde Visitor::expecting (struct ValidatorL1StreamTracker) (0x4d9c190)](../research/work-items/RE-012-i3927-node-runtime-peer-relocations/comparison.json) | `0x4d9c190..0x4d9c1a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [ErrDurGuard Visitor::expecting (copy 3)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x4d9c550..0x4d9c569` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [ErrDurGuard Visitor::expecting (copy 3)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c550..0x4d9c569` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [node::firewall_ips::FirewallEntry Visitor::expecting (copy 2)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x4d9c5d0..0x4d9c5e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [Hardfork Visitor::expecting (copy 3)](../research/work-items/RE-012-i3927-node-runtime-peer-relocations/comparison.json) | `0x4d9c900..0x4d9c919` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [<(Option<T>, Option<T>) as Debug>::fmt (0x4e00690)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave13/records.json) | `0x4e00690..0x4e00853` | clean-room-rust-1.95.0 | 403/451 (89.36%) |
@@ -123123,7 +123123,7 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [action-wire struct visit_bytes [subAccountUser, isDeposit, usd] (0x23c7ef0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x23c7ef0..0x23c8088` | first-party clean-room rebuild | 408/408 (100.00%) |
 | [serde Visitor::expecting (struct SubAccountTransferAction) (0x24209e0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x24209e0..0x24209f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Relationships) (0x25eb8a0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x25eb8a0..0x25eb8b9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(tuple struct Share) (0x26a1b50)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x26a1b50..0x26a1b69` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(tuple struct Share) (0x26a1b50)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x26a1b50..0x26a1b69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire struct visit_bytes [childVaultAddresses, assets] (0x2747b50)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x2747b50..0x2747cae` | first-party clean-room rebuild | 350/350 (100.00%) |
 | [action-wire struct visit_bytes [childVaultAddresses, assets] (0x2747cb0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x2747cb0..0x2747e20` | first-party clean-room rebuild | 368/368 (100.00%) |
 | [vaults <SubAccount as Serialize>::serialize JSON pretty CGU-1 (RE-007 i3925-b8; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x274bc70..0x274bfb4` | first-party clean-room rebuild | 836/836 (100.00%) |
@@ -123165,8 +123165,8 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [serde Visitor::expecting (enum VaultSpotMode) (0x292cfd0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292cfd0..0x292cfe9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VaultModifyAction) (0x292d090)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d090..0x292d0a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct SubAccountModifyAction) (0x292d150)](../research/work-items/RE-001-node115-operand-content-audit/comparison.json) | `0x292d150..0x292d169` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct Ownership) (0x292d370)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d370..0x292d389` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x292d690)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d690..0x292d6a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(struct Ownership) (0x292d370)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292d370..0x292d389` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x292d690)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x292d690..0x292d6a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VaultTransferAction) (0x292d910)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d910..0x292d929` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct CreateSubAccountAction) (0x292db90)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292db90..0x292dba9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VaultDistributeAction) (0x292dd90)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292dd90..0x292dda9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -123200,7 +123200,7 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [serde Visitor::expecting (struct ParentVaultState) (0x36cced0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x36cced0..0x36ccee9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct SubAccountTracker) (0x36ccf50)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x36ccf50..0x36ccf69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct SubAccount) (0x36cd310)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x36cd310..0x36cd329` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(tuple struct Share) (0x36cd390)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x36cd390..0x36cd3a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(tuple struct Share) (0x36cd390)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x36cd390..0x36cd3a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [foundation core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x3d09140](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x3d09140..0x3d092af` | first-party clean-room rebuild | 367/367 (100.00%) |
 | [foundation core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x3f37f80](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x3f37f80..0x3f380ef` | first-party clean-room rebuild | 367/367 (100.00%) |
 | [vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x443ddc0)](../research/work-items/RE-008-i3925-alt-vaults-field-placement/records.json) | `0x443ddc0..0x443e3ff` | first-party clean-room rebuild | 1,599/1,599 (100.00%) |
@@ -123229,10 +123229,10 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [VaultUserState::serialize CGU2 (0x44a7470)](../research/work-items/RE-010-i3925-vaults-borrowed-records/records.json) | `0x44a7470..0x44a7733` | first-party clean-room rebuild | 707/707 (100.00%) |
 | [vaults vault_user_state_ref2_fmt_44dbab0 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-i3925-vaults-debug-literals/comparison.json) | `0x44dbab0..0x44dbb55` | first-party clean-room rebuild | 165/165 (100.00%) |
 | [serde Visitor::expecting (struct Vault) (0x44dc830)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dc830..0x44dc849` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct Ownership) (0x44dca30)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dca30..0x44dca49` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(struct Ownership) (0x44dca30)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x44dca30..0x44dca49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Relationships) (0x44dca90)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dca90..0x44dcaa9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum VaultSpotMode) (0x44dcb70)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dcb70..0x44dcb89` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x44dcc10)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dcc10..0x44dcc29` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x44dcc10)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x44dcc10..0x44dcc29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct VoteGlobalVaultModification) (0x44dccf0)](../research/work-items/RE-001-node115-operand-content-audit/comparison.json) | `0x44dccf0..0x44dcd09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [foundation core::ptr::drop_in_place::<Vault> (name, description, followers L1Map, relationship child set), 367 B copy 0x44e0b60](../research/work-items/RE-001-i3925-vaults-vault-drop-glue/records.json) | `0x44e0b60..0x44e0ccf` | first-party clean-room rebuild | 367/367 (100.00%) |
 | [foundation core::ptr::drop_in_place::<DepositOutput> (0xb0-byte value returned by the vault deposit core and dropped by Vault::new; 25 variants, String/Vec<(String, u64)> payloads), 363 B](../research/work-items/RE-001-i3925-vaults-deposit-output-drop/records.json) | `0x44e1250..0x44e13bb` | first-party clean-room rebuild | 363/363 (100.00%) |
@@ -123279,8 +123279,8 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-3 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x4d7f170..0x4d7f3ad` | first-party clean-room rebuild | 573/573 (100.00%) |
 | [VaultUserState::serialize CGU3 (0x4d7f3b0)](../research/work-items/RE-010-i3925-vaults-borrowed-records/records.json) | `0x4d7f3b0..0x4d7f657` | first-party clean-room rebuild | 679/679 (100.00%) |
 | [serde Visitor::expecting (struct SubAccount) (0x4d9bf60)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9bf60..0x4d9bf79` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x4d9c170)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c170..0x4d9c189` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct Ownership) (0x4d9c3d0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c3d0..0x4d9c3e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x4d9c170)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c170..0x4d9c189` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(struct Ownership) (0x4d9c3d0)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4d9c3d0..0x4d9c3e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum VaultSpotMode) (0x4d9c4f0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c4f0..0x4d9c509` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct SubAccountTracker) (0x4d9c590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c590..0x4d9c5a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Vault) (0x4d9c670)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c670..0x4d9c689` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -123294,7 +123294,7 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [Vault::user_states::serialize_field CGU3 (0x4e0de30)](../research/work-items/RE-010-i3925-vaults-borrowed-fields/records.json) | `0x4e0de30..0x4e0df51` | first-party clean-room rebuild | 289/289 (100.00%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x4e0e390](../research/work-items/RE-010-i3925-vaults-vec-placement/records.json) | `0x4e0e390..0x4e0e584` | first-party clean-room rebuild | 500/500 (100.00%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x4e0e590](../research/work-items/RE-010-i3925-vaults-relationship/records.json) | `0x4e0e590..0x4e0ecea` | first-party clean-room rebuild | 1,882/1,882 (100.00%) |
-| [vaults Visitor::expecting(tuple struct Share) (0x4e39840)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4e39840..0x4e39859` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults Visitor::expecting(tuple struct Share) (0x4e39840)](../research/work-items/RE-001-node115-five-expecting-texts/comparison.json) | `0x4e39840..0x4e39859` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Relationships) (0x51adb90)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x51adb90..0x51adba9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire CreateVaultAction struct visit_bytes [name, description, initialUsd, ... (5 total)] (0x5358cc0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x5358cc0..0x5358f03` | first-party clean-room rebuild | 579/579 (100.00%) |
 | [action-wire CreateVaultAction fields (5f) RMP visit_str (0x5358f10)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x5358f10..0x5358ff2` | first-party clean-room rebuild | 226/226 (100.00%) |
@@ -128986,6 +128986,28 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 | [Changes a set of token indices by a map of flags (0x44da4f0)](../research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json) | `0x44da4f0..0x44da73e` | Independent Rust 1.95.0 probe | 562/590 (95.25%) |
 | [Builds the gas auctions of the gossip priority slots (0x420fe10)](../research/work-items/RE-010-node115-vote-global-slots-and-index-flags/records.json) | `0x420fe10..0x42100b9` | Independent Rust 1.95.0 probe | 673/681 (98.83%) |
 | [Drops expired entries: linked slab list, then queue and ordered map (0x23fea20)](../research/work-items/RE-001-i3906-foundation-dec24-wave29/records.json) | `0x23fea20..0x23ff508` | first-party clean-room rebuild | 2,676/2,792 (95.85%) |
+| [profiled read closure: rate limit of a user, with the volume in hundredths (0x2a3bf20)](../research/work-items/RE-015-i3921-profiled-reads-r2a-115/records.json) | `0x2a3bf20..0x2a3c5f8` | Independent Rust 1.95.0 probe | 1,554/1,752 (88.70%) |
+| [profiled read closure: list of 0x110-byte sub-account rows of a user (0x2a35de0)](../research/work-items/RE-015-i3921-profiled-reads-r2a-115/records.json) | `0x2a35de0..0x2a366a0` | Independent Rust 1.95.0 probe | 2,036/2,240 (90.89%) |
+| [profiled read closure: 0x50-byte summary of a user and one 0x38-byte row for every book (0x2a391b0)](../research/work-items/RE-015-i3921-profiled-reads-r2a-115/records.json) | `0x2a391b0..0x2a39b76` | Independent Rust 1.95.0 probe | 2,300/2,502 (91.93%) |
+| [profiled read closure: name of an outcome id, and whether it was given out and is closed (0x2a3ceb0)](../research/work-items/RE-015-i3921-profiled-reads-r2b-115/records.json) | `0x2a3ceb0..0x2a3d9be` | Independent Rust 1.95.0 probe | 2,606/2,830 (92.08%) |
+| [profiled read closure: frontend orders by DEX name and user (0x2a3d9c0)](../research/work-items/RE-015-i3921-profiled-reads-r2b-115/records.json) | `0x2a3d9c0..0x2a3e421` | Independent Rust 1.95.0 probe | 2,439/2,657 (91.80%) |
+| [profiled read closure: annotation of a listed spot token (0x2a40320)](../research/work-items/RE-015-i3921-profiled-reads-r2b-115/records.json) | `0x2a40320..0x2a40cc0` | Independent Rust 1.95.0 probe | 2,257/2,464 (91.60%) |
+| [profiled read closure: lending reserve state of a listed spot token (0x2a40cc0)](../research/work-items/RE-015-i3921-profiled-reads-r2b-115/records.json) | `0x2a40cc0..0x2a41773` | Independent Rust 1.95.0 probe | 2,522/2,739 (92.08%) |
+| [profiled read closure: one number of a user in a row found by address, zero when absent (0x2a43d70)](../research/work-items/RE-015-i3921-profiled-reads-r2c-115/records.json) | `0x2a43d70..0x2a44603` | Independent Rust 1.95.0 probe | 2,006/2,195 (91.39%) |
+| [profiled read closure: text or error reply to a request, built by an accessor of the chain (0x2a44f40)](../research/work-items/RE-015-i3921-profiled-reads-r2c-115/records.json) | `0x2a44f40..0x2a4594e` | Independent Rust 1.95.0 probe | 2,364/2,574 (91.84%) |
+| [profiled read closure: copy of the optional address set and number of a user (0x2a4d0e0)](../research/work-items/RE-015-i3921-profiled-reads-r2c-115/records.json) | `0x2a4d0e0..0x2a4dc17` | Independent Rust 1.95.0 probe | 2,651/2,871 (92.34%) |
+| [profiled read closure: fee summary of a user, a 0x120-byte reply with four vectors (0x2a41e60)](../research/work-items/RE-015-i3921-profiled-reads-r2d-115/records.json) | `0x2a41e60..0x2a4255f` | Independent Rust 1.95.0 probe | 1,567/1,791 (87.49%) |
+| [profiled read closure: request with a name, a destination and a flag, consumed by the read (0x2a41780)](../research/work-items/RE-015-i3921-profiled-reads-r2d-115/records.json) | `0x2a41780..0x2a41e59` | Independent Rust 1.95.0 probe | 1,565/1,753 (89.28%) |
+| [profiled read closure: staked amounts of a user in units of the native token (0x2a5a490)](../research/work-items/RE-015-i3921-profiled-reads-r2d-115/records.json) | `0x2a5a490..0x2a5ac45` | Independent Rust 1.95.0 probe | 1,734/1,973 (87.89%) |
+| [role of a user: agent, vault, sub-account, user or missing (0x2b7cdb0)](../research/work-items/RE-015-i3921-functions-r3a-115/records.json) | `0x2b7cdb0..0x2b7d096` | Independent Rust 1.95.0 probe | 706/742 (95.15%) |
+| [abstraction mode and vault, agent and class facts of one user (0x2b807f0)](../research/work-items/RE-015-i3921-functions-r3b-115/records.json) | `0x2b807f0..0x2b80e77` | Independent Rust 1.95.0 probe | 1,599/1,671 (95.69%) |
+| [clearinghouse state of one user on one venue (0x2b91f90)](../research/work-items/RE-015-i3921-functions-r3b-115/records.json) | `0x2b91f90..0x2b92582` | Independent Rust 1.95.0 probe | 1,427/1,522 (93.76%) |
+| [liquidation price of one position over the margin tiers (0x2f063f0)](../research/work-items/RE-015-i3921-functions-r3b-115/records.json) | `0x2f063f0..0x2f06b22` | Independent Rust 1.95.0 probe | 1,655/1,842 (89.85%) |
+| [address of the deployer whose venue has a name and is past the pending state (0x420db30)](../research/work-items/RE-015-i3921-functions-r3b-115/records.json) | `0x420db30..0x420de88` | Independent Rust 1.95.0 probe | 833/856 (97.31%) |
+| [Vec::dedup_by over 80-byte rows of a user address and its referrer state, the later row wins (0x23180c0)](../research/work-items/RE-015-i3921-functions-r3c-115/records.json) | `0x23180c0..0x2318514` | Independent Rust 1.95.0 probe | 1,051/1,108 (94.86%) |
+| [Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies (0x236e390)](../research/work-items/RE-015-i3921-functions-r3c-115/records.json) | `0x236e390..0x236e74c` | Independent Rust 1.95.0 probe | 891/956 (93.20%) |
+| [fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)](../research/work-items/RE-015-i3921-functions-r3d-115/records.json) | `0x2ed6590..0x2ed6908` | Independent Rust 1.95.0 probe | 832/888 (93.69%) |
+| [JSON map key read as a date (0x2c7f890)](../research/work-items/RE-002-node115-json-date-key/records.json) | `0x2c7f890..0x2c7fa36` | first-party clean-room rebuild | 391/422 (92.65%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 426/472 (90.25%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 483/517 (93.42%) |
@@ -134217,16 +134239,16 @@ Of 135,313 node #115 unwind-index entries, 134,047 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (186,597 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (190,618 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
 | `.rodata` | 38,786 | 7,601,129/7,601,129 (100.00%) | 0 |
-| `.eh_frame` | 45,901 | 7,226,736/7,226,736 (100.00%) | 0 |
-| `.gcc_except_table` | 26,256 | 2,299,594/2,299,594 (100.00%) | 0 |
-| `.eh_frame_hdr` | 46,332 | 1,025,972/1,025,972 (100.00%) | 0 |
+| `.eh_frame` | 46,647 | 7,290,408/7,290,408 (100.00%) | 0 |
+| `.gcc_except_table` | 26,791 | 2,341,998/2,341,998 (100.00%) | 0 |
+| `.eh_frame_hdr` | 47,079 | 1,032,900/1,032,900 (100.00%) | 0 |
 | `.data.rel.ro` | 24,850 | 878,248/878,248 (100.00%) | 365,616 |
-| `.rela.dyn` | 3,809 | 473,592/473,592 (100.00%) | 0 |
+| `.rela.dyn` | 5,802 | 560,040/560,040 (100.00%) | 0 |
 | `.data` | 645 | 62,147/62,147 (100.00%) | 5,224 |
 | `.dynstr` | 1 | 12,533/12,533 (100.00%) | 0 |
 | `.dynsym` | 1 | 12,240/12,240 (100.00%) | 0 |
