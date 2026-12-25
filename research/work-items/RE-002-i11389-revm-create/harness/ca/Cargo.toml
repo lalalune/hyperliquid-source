@@ -1,0 +1,23 @@
+[package]
+name = "opcode_ca"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+tab0 = []
+tab1 = []
+mark0 = []
+mark1 = []
+commit0 = []
+commit1 = []
+plain0 = []
+plain1 = []
+inspect0 = []
+inspect1 = []
+
+[dependencies]
+opcode_base = { path = "../base" }
+opcode_hosts = { path = "../hosts" }
+opcode_ops = { path = "../ops" }
+opcode_cd = { path = "../cd" }
+revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde", "optional_block_gas_limit", "optional_eip3607", "optional_no_base_fee"] }
