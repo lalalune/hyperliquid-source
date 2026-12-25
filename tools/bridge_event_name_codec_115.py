@@ -230,6 +230,8 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x63 and not w:
             raise Reject('movsxd without REX.W at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            raise Reject('lea register operand (mod=3, #UD) at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -324,9 +326,10 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        # 66h without REX.W is push r16: a 2-byte slot, not 8.
+        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3), size=2 if opsize16 and not w else 8)
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3), size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -504,11 +507,17 @@ class Machine:
             elif op == 'jmpind':
                 nxt = self.get(ins.rm, 8)
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                value = self.regs[ins.reg]  # push sp: pre-decrement value
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                self.regs[4] += size
+                if size == 2:
+                    # Upper 48 bits preserved (for pop sp, of incremented rsp).
+                    self.regs[ins.reg] = (self.regs[ins.reg] & ~0xffff) | value
+                else:
+                    self.regs[ins.reg] = value
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
                 if key not in self.stubs:
