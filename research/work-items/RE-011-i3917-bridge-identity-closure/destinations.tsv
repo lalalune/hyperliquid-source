@@ -216,7 +216,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x44f07a	.rodata	1	0x47daad0	1	node115-i11363-dobj-w1-44f07a	30	foundation	vendored-crates	equal
 0x450170	.rodata	5	0x2922b10	5	node115-i11363-dobj-w1-450170	16	foundation	vendored-crates	equal
 0x4504f0	.rodata	5	0x28621f0	5	node115-i11363-dobj-w1-4504f0	16	bridge		equal
-0x450630	.rodata	3	0x292d8d0	3	none				none
+0x450630	.rodata	3	0x292d8d0	3	node115-bridge-text-450630	16	bridge		equal
 0x4508f0	.rodata	5	0x28621f0	10	node115-i11363-dobj-w1-4508f0	16	bridge		equal
 0x450900	.rodata	5	0x28621f0	5	node115-i11363-dobj-w1-450900	16	bridge		equal
 0x450910	.rodata	5	0x28621f0	5	node115-i11363-dobj-w1-450910	16	bridge		equal
@@ -772,7 +772,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x93eb00	.rodata	2	0x5afe160	2	elf-data-core-dec24-w1-section-93eb00	2	bridge		equal
 0x93eb02	.rodata	2	0x5afe160	2	elf-data-core-dec24-w1-section-93eb02	2	bridge		equal
 0x93eb04	.rodata	2	0x5afe160	2	elf-data-core-dec24-w1-section-93eb04	2	bridge		equal
-0x93eb06	.rodata	2	0x5afe850	2	none				none
+0x93eb06	.rodata	2	0x5afe850	2	node115-bridge-text-93eb06	11	bridge		equal
 0x141ca00	function	7	0x28641d0	7	node115-thinlto-141ca00	565	foundation	rust-alloc	raw-equal
 0x141e251	function	9	0x4302cd0	10	node115-reserve-failure-141e251	19	foundation	rust-alloc	raw-equal
 0x141e264	function	11	0x155ca60	25	node115-std-141e264	21	foundation	rust-alloc	raw-equal
@@ -851,11 +851,11 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x17c0c10	function	1	0x25d5db0	1	node115-w20-rmp-serde-a-17c0c10	718	foundation	vendored-crates	equal outside fields
 0x17cd340	function	2	0x193fa10	5	node115-alt-decode2-17cd340	2511	foundation	vendored-crates	equal outside fields
 0x17ce890	function	2	0x19af540	2	node115-alt-decode2-17ce890	2548	foundation	vendored-crates	equal outside fields
-0x17d0dc0	function	1	0x19c7de0	1	node115-alt-decode3-17d0dc0	7379	l1-shared		equal outside fields
-0x17d9650	function	1	0x19c7de0	1	node115-alt-decode3-17d9650	7387	l1-shared		equal outside fields
-0x17dbc30	function	1	0x19c7de0	2	node115-alt-decode7-17dbc30	7035	l1-shared		equal outside fields
-0x17e1440	function	1	0x19c7de0	1	node115-alt-decode3-17e1440	7387	l1-shared		equal outside fields
-0x17f1820	function	1	0x19c7de0	1	node115-alt-decode3-17f1820	7379	l1-shared		equal outside fields
+0x17d0dc0	function	1	0x19c7de0	1	node115-alt-decode3-17d0dc0	7379	l1-shared		raw-equal
+0x17d9650	function	1	0x19c7de0	1	node115-alt-decode3-17d9650	7387	l1-shared		raw-equal
+0x17dbc30	function	1	0x19c7de0	2	node115-alt-decode7-17dbc30	7035	l1-shared		raw-equal
+0x17e1440	function	1	0x19c7de0	1	node115-alt-decode3-17e1440	7387	l1-shared		raw-equal
+0x17f1820	function	1	0x19c7de0	1	node115-alt-decode3-17f1820	7379	l1-shared		raw-equal
 0x17fbb40	function	16	0x1800330	45	node115-rmp-json-w13-17fbb40	93	foundation	vendored-crates	raw-equal
 0x17fbba0	function	2	0x28641d0	2	node115-rmp-json-w13-17fbba0	132	foundation	vendored-crates	equal outside fields
 0x1800330	function	1	0x19c7de0	1	node115-alt-decode6-1800330	3942	bridge		raw-equal
@@ -945,11 +945,11 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x1e3e180	function	5	0x1ea8d00	10	node115-fde-twin-1e3e180	291	foundation	vendored-crates	equal outside fields
 0x1e3e5e0	function	1	0x1e75780	1	node115-zforks-w2-vendored-crates-1e3e5e0	473	foundation	vendored-crates	equal outside fields
 0x1e3e7c0	function	2	0x291f360	7	node115-serde-mono3-vendored-crates-1e3e7c0	298	foundation	vendored-crates	equal outside fields
-0x1e8ebd0	function	1	0x1e75780	1	alt-trading-json-1e8ebd0	4095	l1-shared		equal outside fields
-0x1e9b5c0	function	1	0x1e75780	2	alt-trading-json-1e9b5c0	4220	l1-shared		equal outside fields
-0x1f08a90	function	1	0x1e75780	1	alt-trading-json-1f08a90	4080	l1-shared		equal outside fields
-0x1f65f60	function	1	0x1e75780	1	alt-trading-json-1f65f60	4095	l1-shared		equal outside fields
-0x1f78e60	function	1	0x1e75780	1	alt-trading-json-1f78e60	4080	l1-shared		equal outside fields
+0x1e8ebd0	function	1	0x1e75780	1	alt-trading-json-1e8ebd0	4095	l1-shared		raw-equal
+0x1e9b5c0	function	1	0x1e75780	2	alt-trading-json-1e9b5c0	4220	l1-shared		raw-equal
+0x1f08a90	function	1	0x1e75780	1	alt-trading-json-1f08a90	4080	l1-shared		raw-equal
+0x1f65f60	function	1	0x1e75780	1	alt-trading-json-1f65f60	4095	l1-shared		raw-equal
+0x1f78e60	function	1	0x1e75780	1	alt-trading-json-1f78e60	4080	l1-shared		raw-equal
 0x1fabc40	function	1	0x2860e70	1	node115-serde-mono3-vendored-crates-1fabc40	760	foundation	vendored-crates	equal outside fields
 0x1fae860	function	1	0x2860c30	1	node115-serde-mono3-vendored-crates-1fae860	610	foundation	vendored-crates	equal outside fields
 0x1fe9080	function	1	0x20d0090	2	node115-deps-wave-deployments-1fe9080	1045	foundation	vendored-crates	equal outside fields
@@ -1021,7 +1021,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x25b0940	function	2	0x291ea40	2	node115-i3920-hip3-serde5-25b0940	254	dex-registry	vendored-crates	equal outside fields
 0x25bf330	function	3	0x291ee60	3	node115-conc-w17-25bf330	552	foundation	vendored-crates	raw-equal
 0x25d5dd0	function	1	0x208da10	1	node115-p11-newtype-shim-25d5dd0	17	bridge		raw-equal
-0x25e0210	function	2	0x1e0da40	5	node115-xcopy-25e0210	1544	assets		equal outside fields
+0x25e0210	function	2	0x1e0da40	5	node115-xcopy-25e0210	1544	assets		raw-equal
 0x25e0820	function	1	0x1868010	2	node115-serde-core-vis-25e0820	114	foundation	vendored-crates	raw-equal
 0x25e7540	function	1	0x29220d0	1	node115-w20-rmp-serde-a-25e7540	291	foundation	vendored-crates	raw-equal
 0x25e7670	function	8	0x291e600	9	node115-w20-rmp-serde-a-25e7670	713	foundation	vendored-crates	raw-equal
@@ -1110,12 +1110,12 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x2862490	function	1	0x19c7de0	1	node115-fp-w4-2862490	670	bridge		raw-equal
 0x28657c0	function	2	0x1ecde20	3	node115-fp-w4-28657c0	251	bridge		raw-equal
 0x28658c0	function	2	0x1b18ec0	3	node115-fp-w4-28658c0	251	bridge		raw-equal
-0x28a6990	function	1	0x293e600	1	node115-fp-i3923-abci-struct-prim-w3-28a6990	600	l1-shared		equal outside fields
-0x28a7090	function	1	0x291ea40	1	node115-fp-ser3-consensus-28a7090	678	l1-shared		equal outside fields
-0x28a7a80	function	1	0x2940ff0	1	node115-fp-i3923-abci-struct-prim-w3-28a7a80	585	l1-shared		equal outside fields
-0x28a81d0	function	1	0x293d430	1	node115-fp-i3923-abci-struct-prim-w3-28a81d0	600	l1-shared		equal outside fields
-0x28a8ea0	function	1	0x293e660	1	node115-fp-i3923-abci-struct-prim-w3-28a8ea0	585	l1-shared		equal outside fields
-0x28a9370	function	1	0x291e600	1	node115-fp-i3923-abci-struct-w4-28a9370	645	l1-shared		equal outside fields
+0x28a6990	function	1	0x293e600	1	node115-fp-i3923-abci-struct-prim-w3-28a6990	600	l1-shared		raw-equal
+0x28a7090	function	1	0x291ea40	1	node115-fp-ser3-consensus-28a7090	678	l1-shared		raw-equal
+0x28a7a80	function	1	0x2940ff0	1	node115-fp-i3923-abci-struct-prim-w3-28a7a80	585	l1-shared		raw-equal
+0x28a81d0	function	1	0x293d430	1	node115-fp-i3923-abci-struct-prim-w3-28a81d0	600	l1-shared		raw-equal
+0x28a8ea0	function	1	0x293e660	1	node115-fp-i3923-abci-struct-prim-w3-28a8ea0	585	l1-shared		raw-equal
+0x28a9370	function	1	0x291e600	1	node115-fp-i3923-abci-struct-w4-28a9370	645	l1-shared		raw-equal
 0x291ee60	function	1	0x291f650	1	node115-fp-ser-bridge-291ee60	561	bridge		raw-equal
 0x291f2e0	function	1	0x1802900	1	node115-serde-core-vis-291f2e0	114	foundation	vendored-crates	raw-equal
 0x291f360	function	1	0x1ecde20	2	node115-i3917-bridge-event-json-291f360	749	bridge		raw-equal
@@ -1141,8 +1141,8 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x2940ff0	function	1	0x291e600	1	node115-i3917-bridge-tracker-field-2940ff0	92	bridge	vendored-crates	raw-equal
 0x2941050	function	1	0x291e600	1	node115-rmp-json-w13-2941050	133	foundation	vendored-crates	raw-equal
 0x29464b0	function	1	0x2920830	1	node115-w20-serde-json-b-29464b0	631	foundation	vendored-crates	raw-equal
-0x2a8a8e0	function	1	0x2c3edb0	1	node115-fp-i3908-b6-assets-2a8a8e0	393	assets		equal outside fields
-0x2a8cbc0	function	1	0x2c3edb0	1	node115-i3923-assets-im-entry-or-default-2a8cbc0	164	assets		equal outside fields
+0x2a8a8e0	function	1	0x2c3edb0	1	node115-fp-i3908-b6-assets-2a8a8e0	393	assets		raw-equal
+0x2a8cbc0	function	1	0x2c3edb0	1	node115-i3923-assets-im-entry-or-default-2a8cbc0	164	assets		raw-equal
 0x2b6e390	function	1	0x2c3edb0	1	node115-w20-vendored-deps-2b6e390	213	foundation	vendored-crates	raw-equal
 0x2b6e540	function	1	0x2922b10	1	node115-w20-unattributed-a-2b6e540	363	foundation	vendored-crates	raw-equal
 0x2bad4a0	function	1	0x1a62250	1	elf-rmp-action-readers-2bad4a0	17	foundation		equal outside fields
@@ -1165,12 +1165,12 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x2f3e1b0	function	1	0x31e8440	2	node115-p14-enum-readers-2f3e1b0	602	foundation	vendored-crates	equal outside fields
 0x2f3fc00	function	2	0x30f5f90	3	node115-alt-decode3-2f3fc00	297	foundation	vendored-crates	equal outside fields
 0x2f4f140	function	1	0x4469d40	1	node115-w20-rmp-serde-a-2f4f140	718	foundation	vendored-crates	equal outside fields
-0x2f51000	function	1	0x30f5f90	1	node115-alt-decode3-2f51000	7387	l1-shared		equal outside fields
+0x2f51000	function	1	0x30f5f90	1	node115-alt-decode3-2f51000	7387	l1-shared		raw-equal
 0x2f59a60	function	2	0x30f5f90	5	node115-alt-decode2-2f59a60	2511	foundation	vendored-crates	equal outside fields
-0x2f5a430	function	1	0x30f5f90	2	node115-alt-decode7-2f5a430	7035	l1-shared		equal outside fields
-0x2f5c2b0	function	1	0x30f5f90	1	node115-alt-decode3-2f5c2b0	7379	l1-shared		equal outside fields
-0x2f5df90	function	1	0x30f5f90	1	node115-alt-decode3-2f5df90	7379	l1-shared		equal outside fields
-0x2f633a0	function	1	0x30f5f90	1	node115-alt-decode3-2f633a0	7387	l1-shared		equal outside fields
+0x2f5a430	function	1	0x30f5f90	2	node115-alt-decode7-2f5a430	7035	l1-shared		raw-equal
+0x2f5c2b0	function	1	0x30f5f90	1	node115-alt-decode3-2f5c2b0	7379	l1-shared		raw-equal
+0x2f5df90	function	1	0x30f5f90	1	node115-alt-decode3-2f5df90	7379	l1-shared		raw-equal
+0x2f633a0	function	1	0x30f5f90	1	node115-alt-decode3-2f633a0	7387	l1-shared		raw-equal
 0x2f6fa30	function	2	0x335a1d0	2	node115-alt-decode2-2f6fa30	2548	foundation	vendored-crates	equal outside fields
 0x2f7fe90	function	16	0x2f84690	45	node115-rmp-json-w13-2f7fe90	93	foundation	vendored-crates	raw-equal
 0x2f7fef0	function	4	0x4445a30	4	node115-rmp-json-w13-2f7fef0	132	foundation	vendored-crates	equal outside fields
@@ -1249,21 +1249,21 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x364cc80	function	2	0x44d69f0	2	node115-i3917-bridge-b24-364cc80	614	bridge		raw-equal
 0x3675e90	function	2	0x3676390	2	node115-agy-bridge-b1-validator-set-update-3675e90	1273	bridge		raw-equal
 0x3676390	function	1	0x4526230	1	node115-i3917-bridge-adapter-3676390	151	bridge		raw-equal
-0x3683980	function	1	0x44fb690	1	node115-i3917-bridge-vote-tracker-ser-3683980	585	l1-shared		equal outside fields
-0x3683bd0	function	1	0x44f7b50	1	node115-i3917-bridge-vote-tracker-ser-3683bd0	585	l1-shared		equal outside fields
-0x36842c0	function	1	0x44f78f0	1	node115-i3917-bridge-vote-tracker-ser-36842c0	600	l1-shared		equal outside fields
-0x3684bd0	function	1	0x44d27a0	1	node115-fp-ser3-consensus-3684bd0	678	l1-shared		equal outside fields
-0x3685970	function	1	0x44d2370	1	node115-i3917-bridge-vote-tracker-ser-3685970	645	l1-shared		equal outside fields
-0x3685e30	function	1	0x44f85b0	1	node115-i3917-bridge-vote-tracker-ser-3685e30	600	l1-shared		equal outside fields
-0x3689150	function	1	0x44d83f0	1	node115-i3917-tracker-start-3689150	562	l1-shared		equal outside fields
+0x3683980	function	1	0x44fb690	1	node115-i3917-bridge-vote-tracker-ser-3683980	585	l1-shared		raw-equal
+0x3683bd0	function	1	0x44f7b50	1	node115-i3917-bridge-vote-tracker-ser-3683bd0	585	l1-shared		raw-equal
+0x36842c0	function	1	0x44f78f0	1	node115-i3917-bridge-vote-tracker-ser-36842c0	600	l1-shared		raw-equal
+0x3684bd0	function	1	0x44d27a0	1	node115-fp-ser3-consensus-3684bd0	678	l1-shared		raw-equal
+0x3685970	function	1	0x44d2370	1	node115-i3917-bridge-vote-tracker-ser-3685970	645	l1-shared		raw-equal
+0x3685e30	function	1	0x44f85b0	1	node115-i3917-bridge-vote-tracker-ser-3685e30	600	l1-shared		raw-equal
+0x3689150	function	1	0x44d83f0	1	node115-i3917-tracker-start-3689150	562	l1-shared		raw-equal
 0x36898b0	function	1	0x44d7b10	1	node115-i3917-bridge-remove-votes-36898b0	1813	bridge		raw-equal
 0x3689fd0	function	1	0x44d7b10	1	node115-i3917-bridge-remove-signatures-3689fd0	1440	bridge		raw-equal
 0x368a570	function	1	0x44d7f10	1	node115-i3917-bridge-prune-epoch-votes-368a570	1884	bridge		raw-equal
-0x368acd0	function	1	0x44d7210	1	node115-i3917-signature-trackers-368acd0	3316	l1-shared		equal outside fields
-0x368b9d0	function	1	0x3f0e920	1	node115-i3917-signature-trackers-368b9d0	3035	l1-shared		equal outside fields
-0x368c5b0	function	1	0x3f0eb10	1	node115-i3917-bridge-withdrawal-final-votes-368c5b0	3529	l1-shared		equal outside fields
-0x368d380	function	1	0x3f0e670	1	node115-deposit-vote-add-368d380	3933	l1-shared		equal outside fields
-0x368e2e0	function	1	0x44d69f0	1	node115-i3917-signature-trackers-368e2e0	3020	l1-shared		equal outside fields
+0x368acd0	function	1	0x44d7210	1	node115-i3917-signature-trackers-368acd0	3316	l1-shared		raw-equal
+0x368b9d0	function	1	0x3f0e920	1	node115-i3917-signature-trackers-368b9d0	3035	l1-shared		raw-equal
+0x368c5b0	function	1	0x3f0eb10	1	node115-i3917-bridge-withdrawal-final-votes-368c5b0	3529	l1-shared		raw-equal
+0x368d380	function	1	0x3f0e670	1	node115-deposit-vote-add-368d380	3933	l1-shared		raw-equal
+0x368e2e0	function	1	0x44d69f0	1	node115-i3917-signature-trackers-368e2e0	3020	l1-shared		raw-equal
 0x36c7b30	function	2	0x44d69f0	2	node115-staking-epoch-profiles-36c7b30	1085	staking		raw-equal
 0x36c7f70	function	3	0x3686d90	3	node115-staking-has-quorum-36c7f70	1204	staking		raw-equal
 0x36ca5b0	function	4	0x44d69f0	4	node115-staking-signer-key-36ca5b0	907	staking		raw-equal
@@ -1437,9 +1437,9 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x3f4cb30	function	8	0x3f8fb30	25	node115-rmp-json-w13-3f4cb30	303	foundation	vendored-crates	raw-equal
 0x3f7bcc0	function	1	0x44d4250	1	node115-serde-mono2-vendored-crates-3f7bcc0	413	foundation	vendored-crates	raw-equal
 0x3f7bff0	function	1	0x44d2d90	1	node115-serde-mono3-vendored-crates-3f7bff0	385	foundation	vendored-crates	raw-equal
-0x3f80c30	function	1	0x40b5b20	2	node115-re010-signature-tracker-json-3f80c30	4352	l1-shared		equal outside fields
-0x3f83c50	function	1	0x40b5b20	1	node115-re010-signature-tracker-json-3f83c50	4192	l1-shared		equal outside fields
-0x3f84de0	function	1	0x40b5b20	1	node115-re010-signature-tracker-json-3f84de0	4207	l1-shared		equal outside fields
+0x3f80c30	function	1	0x40b5b20	2	node115-re010-signature-tracker-json-3f80c30	4352	l1-shared		raw-equal
+0x3f83c50	function	1	0x40b5b20	1	node115-re010-signature-tracker-json-3f83c50	4192	l1-shared		raw-equal
+0x3f84de0	function	1	0x40b5b20	1	node115-re010-signature-tracker-json-3f84de0	4207	l1-shared		raw-equal
 0x3f8fb30	function	1	0x44d4250	1	node115-fp-elf-json-struct-reader-3f8fb30	2191	bridge		raw-equal
 0x3fb8c80	function	1	0x44d4250	1	node115-serde-mono2-vendored-crates-3fb8c80	295	foundation	vendored-crates	equal outside fields
 0x3fb9fa0	function	1	0x44d2d90	1	node115-serde-mono3-vendored-crates-3fb9fa0	291	foundation	vendored-crates	equal outside fields
@@ -1449,8 +1449,8 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x3fd2100	function	1	0x3ff0460	2	node115-rust-vendor-w7-vendored-crates-3fd2100	316	foundation	vendored-crates	equal outside fields
 0x3fd2570	function	1	0x40b5b20	1	node115-zforks-w2-vendored-crates-3fd2570	473	foundation	vendored-crates	equal outside fields
 0x3fd2750	function	2	0x44d2d90	7	node115-serde-mono3-vendored-crates-3fd2750	298	foundation	vendored-crates	equal outside fields
-0x3fe4f20	function	1	0x40b5b20	1	node115-p07-json2b-3fe4f20	4210	l1-shared		equal outside fields
-0x40f88e0	function	1	0x40b5b20	1	node115-p07-json2-40f88e0	4195	l1-shared		equal outside fields
+0x3fe4f20	function	1	0x40b5b20	1	node115-p07-json2b-3fe4f20	4210	l1-shared		raw-equal
+0x40f88e0	function	1	0x40b5b20	1	node115-p07-json2-40f88e0	4195	l1-shared		raw-equal
 0x41359c0	function	1	0x367f100	1	node115-harness-rematch-map-writers-41359c0	1363	foundation	vendored-crates	equal outside fields
 0x41394c0	function	1	0x367db10	1	node115-w20-rmp-serde-b-41394c0	831	foundation	vendored-crates	equal outside fields
 0x413b390	function	1	0x44f7d10	1	node115-state-sequence-writers-413b390	1445	bridge		raw-equal
@@ -1495,8 +1495,8 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x4302190	function	2	0x2c3edb0	2	node115-tagged-copy-or-release-4302190	74	foundation	rust-core	equal outside fields
 0x4302cd0	function	1	0x4526e40	1	node115-i3917-bridge-pair-4302cd0	369	bridge	vendored-crates	raw-equal
 0x4303490	function	2	0x44d69f0	2	node115-w2-thinlto-4303490	94	foundation	vendored-crates	equal outside fields
-0x43099f0	function	2	0x2c3edb0	2	node115-fp-l1-parse-decimal-43099f0	502	l1-shared		equal outside fields
-0x430a340	function	1	0x3688520	1	node115-i3917-bridge-stake-quorum-430a340	663	l1-shared		equal outside fields
+0x43099f0	function	2	0x2c3edb0	2	node115-fp-l1-parse-decimal-43099f0	502	l1-shared		raw-equal
+0x430a340	function	1	0x3688520	1	node115-i3917-bridge-stake-quorum-430a340	663	l1-shared		raw-equal
 0x4376e80	function	2	0x451d640	2	node115-coll-w12-4376e80	257	foundation	rust-core	raw-equal
 0x43bbb80	function	1	0x3688520	1	node115-coll-w12-43bbb80	100	foundation	rust-alloc	raw-equal
 0x43bbcd0	function	1	0x368a570	1	node115-coll-w12-43bbcd0	100	foundation	rust-alloc	raw-equal
@@ -1563,9 +1563,9 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x4469be0	function	1	0x311a850	1	elf-rmp-action-readers-4469be0	17	foundation		equal outside fields
 0x4469c20	function	1	0x2f87c90	1	node115-serde-core-vis-4469c20	114	foundation	vendored-crates	raw-equal
 0x4469d20	function	1	0x3a346d0	1	node115-p11-newtype-shim-4469d20	17	bridge		raw-equal
-0x446b2f0	function	2	0x2c3edb0	4	node115-fp-w5-dex-registry-446b2f0	113	dex-registry		equal outside fields
-0x446b3f0	function	2	0x2c3edb0	2	node115-fp-w5-dex-registry-446b3f0	113	dex-registry		equal outside fields
-0x4482830	function	2	0x2c3edb0	2	node115-w20-fp-l1-assets-4482830	276	assets		equal outside fields
+0x446b2f0	function	2	0x2c3edb0	4	node115-fp-w5-dex-registry-446b2f0	113	dex-registry		raw-equal
+0x446b3f0	function	2	0x2c3edb0	2	node115-fp-w5-dex-registry-446b3f0	113	dex-registry		raw-equal
+0x4482830	function	2	0x2c3edb0	2	node115-w20-fp-l1-assets-4482830	276	assets		raw-equal
 0x44d2b50	function	1	0x44d3100	1	node115-fp-ser-bridge-44d2b50	561	bridge		raw-equal
 0x44d2d90	function	1	0x41004d0	2	node115-dcopy-44d2d90	749	bridge		raw-equal
 0x44d3080	function	1	0x2f86dd0	1	node115-serde-core-vis-44d3080	114	foundation	vendored-crates	raw-equal
@@ -1660,8 +1660,8 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x46708b0	function	2	0x44d2b50	2	node115-conc-w17-46708b0	552	foundation	vendored-crates	raw-equal
 0x4671240	function	8	0x3f8fb30	8	node115-rmp-json-w13-4671240	85	foundation	vendored-crates	raw-equal
 0x46a8810	function	1	0x2fef900	2	node115-serde-core-vis-46a8810	114	foundation	vendored-crates	raw-equal
-0x46a8910	function	2	0x3f8fb30	5	node115-xcopy-46a8910	1550	assets		equal outside fields
-0x46aa250	function	2	0x2c3edb0	2	node115-i3914-l1-shared-decimal-scaler-w1-46aa250	136	l1-shared		equal outside fields
+0x46a8910	function	2	0x3f8fb30	5	node115-xcopy-46a8910	1550	assets		raw-equal
+0x46aa250	function	2	0x2c3edb0	2	node115-i3914-l1-shared-decimal-scaler-w1-46aa250	136	l1-shared		raw-equal
 0x46dd7f0	function	20	0x30f5f90	113	node115-action-wire-entry-46dd7f0	19	action-wire	rust-core	raw-equal
 0x46dd810	function	1	0x46ef6d0	1	node115-fp-i3907-ser-fwd-ref-46dd810	9	serialization	rust-core	raw-equal
 0x46e1cb0	function	2	0x44d69f0	2	node115-fp-action-wire-entry-46e1cb0	1380	action-wire		raw-equal
@@ -1674,19 +1674,19 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x47912b0	function	1	0x4c1a1e0	1	node115-alt-action-deserialize-47912b0	513	foundation	vendored-crates	equal outside fields
 0x4791b50	function	2	0x497d630	3	node115-alt-decode3-4791b50	297	foundation	vendored-crates	equal outside fields
 0x4799e70	function	2	0x497d630	2	node115-alt-decode2-4799e70	2548	foundation	vendored-crates	equal outside fields
-0x479d3c0	function	1	0x4c1a1e0	1	node115-alt-decode3-479d3c0	7379	l1-shared		equal outside fields
+0x479d3c0	function	1	0x4c1a1e0	1	node115-alt-decode3-479d3c0	7379	l1-shared		raw-equal
 0x47a1da0	function	1	0x535eb60	1	node115-w20-rmp-serde-a-47a1da0	718	foundation	vendored-crates	equal outside fields
-0x47aace0	function	1	0x4c1a1e0	1	node115-alt-decode3-47aace0	7387	l1-shared		equal outside fields
+0x47aace0	function	1	0x4c1a1e0	1	node115-alt-decode3-47aace0	7387	l1-shared		raw-equal
 0x47acc80	function	2	0x4b1a720	5	node115-alt-decode2-47acc80	2511	foundation	vendored-crates	equal outside fields
-0x47b06b0	function	1	0x4c1a1e0	1	node115-alt-decode3-47b06b0	7387	l1-shared		equal outside fields
-0x47b54b0	function	1	0x4c1a1e0	1	node115-alt-decode3-47b54b0	7379	l1-shared		equal outside fields
-0x47c72d0	function	1	0x4c1a1e0	2	node115-alt-decode7-47c72d0	7035	l1-shared		equal outside fields
+0x47b06b0	function	1	0x4c1a1e0	1	node115-alt-decode3-47b06b0	7387	l1-shared		raw-equal
+0x47b54b0	function	1	0x4c1a1e0	1	node115-alt-decode3-47b54b0	7379	l1-shared		raw-equal
+0x47c72d0	function	1	0x4c1a1e0	2	node115-alt-decode7-47c72d0	7035	l1-shared		raw-equal
 0x47d2d20	function	16	0x47d7580	45	node115-rmp-json-w13-47d2d20	93	foundation	vendored-crates	equal outside fields
 0x47d2d80	function	4	0x5ae4080	4	node115-rmp-json-w13-47d2d80	132	foundation	vendored-crates	equal outside fields
 0x47d7580	function	1	0x4c1a1e0	1	node115-alt-decode6-47d7580	3942	bridge		raw-equal
 0x47d9c10	function	1	0x48fc5f0	1	node115-i3917-bridge-eth-event-id-visit-seq-47d9c10	945	bridge		raw-equal
 0x47d9fd0	function	1	0x497ec40	1	node115-fp-wst-w1-bridge-47d9fd0	359	bridge		raw-equal
-0x47daad0	function	1	0x4b5b4b0	1	node115-harness-rematch-03-47daad0	474	bridge		equal outside fields
+0x47daad0	function	1	0x4b5b4b0	1	node115-harness-rematch-03-47daad0	474	bridge		raw-equal
 0x47dfbe0	function	1	0x48fc5f0	2	elf-rmp-message-readers-47dfbe0	540	bridge		raw-equal
 0x47dfe00	function	1	0x4b14c60	1	node115-fp-elf-rmp-struct-reader-47dfe00	504	bridge		raw-equal
 0x47e0960	function	1	0x497d630	1	node115-fp-elf-rmp-struct-reader-47e0960	425	bridge		raw-equal
@@ -1727,7 +1727,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x4d38b00	function	1	0x53758a0	2	node115-fp-i3917-bridge-btree-search-linear-4d38b00	272	bridge	rust-alloc	equal outside fields
 0x4d3abf0	function	1	0x513cba0	1	node115-w4-thinlto-rust-alloc-4d3abf0	202	foundation	rust-alloc	raw-equal
 0x4d3acc0	function	1	0x5135b30	1	node115-w20-sysroot-mono-4d3acc0	162	foundation	rust-alloc	raw-equal
-0x4d6dbd0	function	1	0x4b5b4b0	1	node115-re008-newtype-deserialize-nonce-4d6dbd0	17	consensus		equal outside fields
+0x4d6dbd0	function	1	0x4b5b4b0	1	node115-re008-newtype-deserialize-nonce-4d6dbd0	17	consensus		raw-equal
 0x4da4470	function	2	0x5afedf0	2	node115-w20-fp-base-node-forks-foundation-4da4470	289	foundation		equal outside fields
 0x4da96b0	function	1	0x5afb950	1	node115-dcopy-4da96b0	219	foundation		raw-equal
 0x4dc7930	function	2	0x5afedf0	2	node115-fp-foundation-map-lookup-4dc7930	1103	foundation		equal outside fields
@@ -1748,7 +1748,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x4e1ff60	function	1	0x47d9c10	1	node115-ser-w14-4e1ff60	108	foundation	vendored-crates	equal outside fields
 0x4e36a50	function	1	0x47dfe00	1	node115-serde-core-vis-4e36a50	114	foundation	vendored-crates	raw-equal
 0x4e36ad0	function	1	0x4b14c60	1	node115-fp-elf-rmp-struct-reader-4e36ad0	17	foundation		equal outside fields
-0x4e37170	function	1	0x559e320	1	node115-i3923-assets-im-entry-or-default-4e37170	164	assets		equal outside fields
+0x4e37170	function	1	0x559e320	1	node115-i3923-assets-im-entry-or-default-4e37170	164	assets		raw-equal
 0x4e380c0	function	1	0x5afb950	1	node115-w5-thinlto-vendored-crates-4e380c0	417	foundation	vendored-crates	raw-equal
 0x4e398a0	function	1	0x51fd0d0	1	node115-fp-abci-latency-record-4e398a0	477	foundation		equal outside fields
 0x4e39c60	function	1	0x51fd0d0	1	node115-fp-abci-latency-record-4e39c60	477	foundation		equal outside fields
@@ -1775,7 +1775,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x510d230	function	4	0x5afb5a0	6	node115-w5-thinlto-vendored-crates-510d230	520	foundation	vendored-crates	raw-equal
 0x514e940	function	1	0x4de2a50	1	node115-fp-i3917-bridge-extract-if-next-514e940	760	bridge		raw-equal
 0x514ec40	function	1	0x4de15e0	1	node115-fp-i3917-bridge-extract-if-next-514ec40	760	bridge		raw-equal
-0x517fdd0	function	1	0x53067a0	1	node115-fp-wst-w1-risk-517fdd0	222	risk		equal outside fields
+0x517fdd0	function	1	0x53067a0	1	node115-fp-wst-w1-risk-517fdd0	222	risk		raw-equal
 0x517feb0	function	1	0x53067a0	1	node115-dcopy-517feb0	328	bridge		raw-equal
 0x51aee30	function	1	0x51fd0d0	1	node115-vec-three-buffer-51aee30	167	foundation	rust-alloc	equal outside fields
 0x51b2a20	function	1	0x51fd0d0	1	node115-vecdrop-variant-51b2a20	194	foundation	rust-core	equal outside fields
@@ -1819,20 +1819,20 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x5324f50	function	2	0x5305ca0	2	node115-w4-thinlto-vendored-crates-5324f50	489	foundation	vendored-crates	equal outside fields
 0x5325140	function	2	0x5305ca0	2	node115-w4-thinlto-vendored-crates-5325140	324	foundation	vendored-crates	equal outside fields
 0x5345700	function	1	0x53758a0	2	node115-i3917-bridge-w4-5345700	415	bridge	rust-alloc	raw-equal
-0x5370490	function	1	0x5b6b190	1	node115-fp-i3923-abci-struct-prim-w3-5370490	585	l1-shared		equal outside fields
-0x5370950	function	1	0x5b68d80	1	node115-fp-i3923-abci-struct-prim-w3-5370950	585	l1-shared		equal outside fields
-0x5371b90	function	1	0x5b69340	1	node115-fp-i3923-abci-struct-prim-w3-5371b90	600	l1-shared		equal outside fields
-0x5372020	function	1	0x5afb5a0	1	node115-fp-ser3-consensus-5372020	678	l1-shared		equal outside fields
-0x53730f0	function	1	0x5afb950	1	node115-fp-i3923-abci-struct-w4-53730f0	645	l1-shared		equal outside fields
-0x53735b0	function	1	0x5b68ec0	1	node115-fp-i3923-abci-struct-prim-w3-53735b0	600	l1-shared		equal outside fields
+0x5370490	function	1	0x5b6b190	1	node115-fp-i3923-abci-struct-prim-w3-5370490	585	l1-shared		raw-equal
+0x5370950	function	1	0x5b68d80	1	node115-fp-i3923-abci-struct-prim-w3-5370950	585	l1-shared		raw-equal
+0x5371b90	function	1	0x5b69340	1	node115-fp-i3923-abci-struct-prim-w3-5371b90	600	l1-shared		raw-equal
+0x5372020	function	1	0x5afb5a0	1	node115-fp-ser3-consensus-5372020	678	l1-shared		raw-equal
+0x53730f0	function	1	0x5afb950	1	node115-fp-i3923-abci-struct-w4-53730f0	645	l1-shared		raw-equal
+0x53735b0	function	1	0x5b68ec0	1	node115-fp-i3923-abci-struct-prim-w3-53735b0	600	l1-shared		raw-equal
 0x53758a0	function	2	0x5afedf0	2	node115-bridge-vote-finish-53758a0	1788	bridge		raw-equal
 0x537f800	function	4	0x47d9fd0	4	node115-serde-core-vis-537f800	114	foundation	vendored-crates	raw-equal
 0x53d9300	function	1	0x53758a0	2	node115-i3917-bridge-w2-53d9300	115	bridge		raw-equal
 0x5495080	function	1	0x5afb5a0	1	node115-dep-i3922-evm-rpc-serde-json-f64-5495080	230	evm-rpc	vendored-crates	raw-equal
-0x54e5c20	function	1	0x559e320	1	node115-re004-ntltot-assets-54e5c20	369	assets		equal outside fields
+0x54e5c20	function	1	0x559e320	1	node115-re004-ntltot-assets-54e5c20	369	assets		raw-equal
 0x5616320	function	10	0x48fc5f0	60	node115-abci-display-str-5616320	19	abci	rust-core	raw-equal
 0x5630000	function	1	0x559e320	1	node115-xcopy-5630000	842	foundation	rust-core	equal outside fields
-0x5656770	function	1	0x4c1a1e0	2	node115-fp-i3927-w6-deser-duration-entry-5656770	326	node-runtime		equal outside fields
+0x5656770	function	1	0x4c1a1e0	2	node115-fp-i3927-w6-deser-duration-entry-5656770	326	node-runtime		raw-equal
 0x56835d0	function	1	0x5ae16e0	1	node115-serde-mono3-vendored-crates-56835d0	760	foundation	vendored-crates	equal outside fields
 0x5694860	function	1	0x571d250	2	node115-deps-wave-deployments-5694860	1045	foundation	vendored-crates	equal outside fields
 0x56955e0	function	1	0x57206a0	1	node115-deps-wave-content-56955e0	503	foundation	vendored-crates	equal outside fields
@@ -1937,7 +1937,7 @@ address	kind	users	first_user	fields	window	bytes	owner	tag	compare
 0x5b1d0f0	function	1	0x51fd0d0	2	node115-aw-action-drop-units2-5b1d0f0	4460	action-wire		raw-equal
 0x5b1e430	function	2	0x51b4620	2	node115-runtime-high-writer-cleanup-5b1e430	297	node-runtime		raw-equal
 0x5b1eb10	function	1	0x51fd0d0	2	node115-p03drop-5b1eb10	1458	foundation	rust-core	equal outside fields
-0x5b1f0d0	function	2	0x51b4620	2	node115-runtime-high-writer-cleanup-5b1f0d0	60	node-runtime		equal outside fields
+0x5b1f0d0	function	2	0x51b4620	2	node115-runtime-high-writer-cleanup-5b1f0d0	60	node-runtime		raw-equal
 0x5b56530	function	6	0x5afb5a0	8	node115-w20-serde-json-b-5b56530	298	foundation	vendored-crates	raw-equal
 0x5b66130	function	1	0x5afb5a0	1	node115-w20-serde-json-b-5b66130	55	foundation	vendored-crates	raw-equal
 0x5b665b0	function	1	0x5afc930	1	node115-w20-serde-json-b-5b665b0	55	foundation	vendored-crates	raw-equal

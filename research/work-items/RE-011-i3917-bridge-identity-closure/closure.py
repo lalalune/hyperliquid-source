@@ -26,7 +26,8 @@ sys.path[:0] = [str(ITEMS / 'RE-001-node115-relocation-engine'), str(ROOT / 'too
 import engine  # noqa: E402
 
 LIST = ITEMS / 'RE-011-i3917-bridge-binary-inventory/inventory.tsv'
-FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-settle-expired-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
+FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-plain-writers-relocations-final',
+          'RE-011-i3917-bridge-settle-expired-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
           *('RE-010-i3912-action-wire-%s-relocations-final' % x for x in ('b', 'c', 'd', 'e', 'f', 'h', 'named-copies')))
 OBJECTS = ITEMS / 'RE-011-i3917-bridge-relocation-destinations/destinations.tsv'
 CONTENT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
