@@ -18,7 +18,8 @@ import re
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 UNITS = ('RE-002-node115-cargo-metadata-oracle/node-units.tsv', 'RE-002-i11389-typeid-lockfile-graph/units.tsv',
-         'RE-002-i11387-typeid-version-rows/units.tsv')
+         'RE-002-i11387-typeid-version-rows/units.tsv', 'RE-002-i11389-typeid-http-stack/units.tsv',
+         'RE-002-i11387-typeid-version-rows/units-w2.tsv')
 
 # cfg() facts of the build host and target of #115 (x86_64-unknown-linux-gnu). A name that is missing is unknown.
 CFG_TRUE = {'unix', 'target_os="linux"', 'target_arch="x86_64"', 'target_env="gnu"', 'target_family="unix"',
@@ -174,15 +175,24 @@ def declared(man):
     return set(man['features']) | {d[0] for d in man['deps'] if d[5] and d[0] not in explicit}
 
 
+def forms(man, name, versions):
+    """[(version, manifest)]: a release without a cached manifest stands twice, with those of its two neighbours."""
+    return [(v, m) for v in versions for m in man.get(f'{name}-{v}~', [man.get(f'{name}-{v}')])]
+
+
 def load():
     doc = json.loads((HERE / 'manifests.json').read_text())
     man = {k: doc['manifests'][v] if isinstance(v, str) else v for k, v in doc['manifests'].items()}
+    for k, near in doc['neighbours'].items():
+        # The lowest release that a dependency asks for moves with every release, its compatible range hardly ever does.
+        man[k + '~'] = [{**man[n], 'deps': [[*d[:2], '.'.join(map(str, single_range(d[2]))), *d[3:]]
+                                            for d in man[n]['deps'] if single_range(d[2])]} for n in near]
     table = json.loads((ITEMS / 'RE-002-i11387-crate-version-table/table.json').read_text())
     proven = {}
     for p in UNITS:
         for line in (ITEMS / p).read_text().splitlines():
             f = line.split('\t')
-            if not line.startswith('#') and len(f) > 5 and f[4] == 'rel':
+            if not line.startswith('#') and len(f) > 5 and f[4] == 'rel' and '@' not in f[2]:
                 proven[f[1], compat(f[2])] = (f[2], {x for x in f[3].split(',') if x})
     nodes = {}
     for r in table['rows']:
@@ -191,7 +201,11 @@ def load():
             continue
         nodes[k] = {'name': r['directory'], 'versions': r['versions'], 'proven': None,
                     'seen': set(r['features']['evidenced']), 'witness_off': {}}
-    for w in json.loads((HERE / 'witnesses.json').read_text()):
+    gated = json.loads((ITEMS / 'RE-002-i11387-cfg-gate-features/witnesses.json').read_text())['witnesses']
+    for w in json.loads((HERE / 'witnesses.json').read_text()) + [
+            {**w, 'range': compat(w['read'][-1]), 'packet': 'RE-002-i11387-cfg-gate-features'} for w in gated]:
+        if (w['crate'], tuple(w['range'])) not in nodes:
+            continue  # the row spans several compatible ranges
         n = nodes[w['crate'], tuple(w['range'])]
         if w['state'] == 'on':
             n['seen'].add(w['feature'])
@@ -215,21 +229,22 @@ def bounds(man, nodes, use_proven=True, hide=()):
     out = {k: {} for k in nodes}
     why = {k: {} for k in nodes}
     problems, dropped = set(), {}
-    versions = {k: list(n['versions']) for k, n in nodes.items()}
+    both = {k: forms(man, k[0], n['versions']) for k, n in nodes.items()}
+    versions = {k: [v for v, _ in f] for k, f in both.items()}
     present = {k for k, n in nodes.items() if n['present']}
-    mans = {k: [man.get(f'{k[0]}-{v}') for v in versions[k]] for k in nodes}
+    mans = {k: [m for _, m in f] for k, f in both.items()}
 
     def edge(package, req):
         c = single_range(req)
         return (package, c) if c is not None and (package, c) in nodes else None
 
-    def keep(t, fit, reason):
-        if len(fit) == len(versions[t]):
+    def keep(t, at, reason):
+        if len(at) == len(versions[t]):
             return False
-        if nodes[t]['present']:
-            dropped[t] = [v for v in nodes[t]['versions'] if v not in fit], reason
-        versions[t] = fit
-        mans[t] = [man.get(f'{t[0]}-{v}') for v in fit]
+        versions[t], mans[t] = [versions[t][i] for i in at], [mans[t][i] for i in at]
+        gone = [v for v in nodes[t]['versions'] if v not in versions[t]]
+        if nodes[t]['present'] and gone:
+            dropped[t] = gone, reason
         return True
 
     def close(k, feats):
@@ -277,14 +292,14 @@ def bounds(man, nodes, use_proven=True, hide=()):
                     changed = True
                 if len(reqs[t]) == 1:  # every candidate release of the parent has the same requirement
                     req, = reqs[t]
-                    fit = [v for v in versions[t] if satisfies(v, req)]
+                    fit = [i for i, v in enumerate(versions[t]) if satisfies(v, req)]
                     if not fit:
                         problems.add(f'{n["name"]} needs {t[0]} {req}, candidates are {",".join(versions[t])}')
                     elif keep(t, fit, f'{n["name"]} needs {req}'):
                         changed = True
                 feats = set.intersection(*lists)
                 # cargo only picks a release that declares every feature it is asked for
-                fit = [v for v, m in zip(versions[t], mans[t]) if not m or feats - {'default'} <= declared(m)]
+                fit = [i for i, m in enumerate(mans[t]) if not m or feats - {'default'} <= declared(m)]
                 if not fit:
                     problems.add(f'{n["name"]} asks {t[0]} for {",".join(sorted(feats))}, which no candidate declares')
                 elif keep(t, fit, f'{n["name"]} asks for {",".join(sorted(feats))}'):
@@ -330,6 +345,7 @@ def bounds(man, nodes, use_proven=True, hide=()):
     for k, n in nodes.items():
         if low[k] & set(out[k]):
             problems.add(f'{n["name"]}: both required and excluded: {",".join(sorted(low[k] & set(out[k])))}')
+    versions = {k: list(dict.fromkeys(v)) for k, v in versions.items()}
     return low, out, why, sorted(problems), present, versions, dropped
 
 
@@ -339,13 +355,13 @@ def rows(man, nodes, **kw):
     for k, n in sorted(nodes.items()):
         if k not in present:
             continue
-        ms = [man.get(f'{k[0]}-{v}') for v in versions[k]]
+        ms = [m for _, m in forms(man, k[0], versions[k])]
         every = set().union(*[declared(m) for m in ms if m])
         openf = every - low[k] - set(out[k])
         state = ('typeid' if n['proven'] is not None else 'no_manifest' if not all(ms) else
                  'closed' if not openf else 'bounded')
         res.append({'node': n['name'], 'crate': k[0], 'versions': versions[k], 'state': state,
-                    'intermediate': not n['present'], 'on': sorted(low[k]),
+                    'intermediate': not n['present'], 'from_neighbours': any(f'{k[0]}-{v}~' in man for v in versions[k]), 'on': sorted(low[k]),
                     'on_because': {f: why[k][f] for f in sorted(why[k])},
                     'off': {f: out[k][f] for f in sorted(out[k])}, 'open': sorted(openf)})
     return res, problems, {nodes[k]['name']: v for k, v in dropped.items()}

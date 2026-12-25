@@ -382,10 +382,10 @@ class Machine:
 
     def ea(self, rm, form, va):
         _, base, index, scale, disp = rm
+        if form["fs"]:  # FS.base is added to every memory operand, RIP-relative ones included
+            fail(f"fs-relative operand at {va:#x}")
         if base == "rip":
             return (va + form["len"] + disp) & M64
-        if form["fs"]:
-            fail(f"fs-relative operand at {va:#x}")
         at = disp
         if base is not None:
             at += self.regs[base]

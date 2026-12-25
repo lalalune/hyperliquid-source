@@ -1,0 +1,16 @@
+Best result per node function for other source and unit choices of crate rows. diff = differing disassembled lines, then our size.
+When a function is inlined in a build, its figures only show the nearest other function.
+-- packet source
+units unset: 0x4e00f10: diff 370 size 862; 0x50fc160: diff 225 size 419; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; 
+units 2: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 163 size 551; 0x4fea6a0: diff 309 size 696; 
+units 8: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 335 size 941; 
+units 12: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 275 size 834; 
+units 14: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; 
+units 16: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; 
+units 32: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; 
+-- max_leverage: u8
+units 16: 0x4e00f10: diff 6 size 848; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; 
+-- Position repr(C)
+units 16: 0x4e00f10: diff 202 size 831; 0x50fc160: diff 0 size 511; 0x5b431e0: diff 64 size 532; 0x4fea6a0: diff 0 size 862; 
+-- State compared field by field with &&
+units 16: 0x4e00f10: diff 0 size 847; 0x50fc160: diff 8 size 511; 0x5b431e0: diff 0 size 551; 0x4fea6a0: diff 0 size 862; 

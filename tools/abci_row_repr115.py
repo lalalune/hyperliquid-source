@@ -547,7 +547,7 @@ def mapping(sections, va, size, executable=False):
     require(type(va) is int and type(size) is int and type(executable) is bool
             and va >= 0 and size > 0,
             'invalid address or length')
-    matches = [s for s in sections if s['type'] != 8 and s['flags'] & 2 and s['size'] and
+    matches = [s for s in sections if s['type'] != 8 and s.get('flags', 2) & 2 and s['size'] and
                (not executable or s['flags'] & 4) and s['address'] <= va and
                va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'address is not uniquely file-backed')

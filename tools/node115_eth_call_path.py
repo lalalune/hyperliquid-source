@@ -349,7 +349,7 @@ def file_offset(sec, va, size, executable=False):
     # (size=True reads one byte) the caller never named as ints.
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('Invalid address or size')
-    matches = [s for s in sec if s['type'] != 8 and s['size'] > 0
+    matches = [s for s in sec if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] > 0
                and (not executable or s['flags'] & 4)
                and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:

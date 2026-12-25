@@ -76,7 +76,7 @@ class Image:
             raise ValueError('image requires an exact bytes blob')
         self.parts = []
         for s in sections(data):
-            if s['type'] != 8 and s['flags'] & 2 and s['size']:
+            if s['type'] != 8 and s.get('flags', 2) & 2 and s['size']:
                 self.parts.append((s['address'], data[s['offset']:s['offset'] + s['size']]))
         self.patches = {}
 

@@ -168,12 +168,22 @@ def decode(code, base, va):
         w = 1 if (opcode & 1) == 0 else width
         if w == 1:
             byte_reg_check(rm)
+            # The ModRM reg field is a byte register too: without a
+            # REX prefix reg 4..7 spells AH/CH/DH/BH (bits 15:8),
+            # not the low byte of RSP/RBP/RSI/RDI the evaluator
+            # would read for ("r", 4..7) -- e.g. 00 e0 is add al, ah.
+            byte_reg_check(("r", reg))
         if opcode & 2:
             return done(op, a=("r", reg), b=rm, width=w)
         return done(op, a=rm, b=("r", reg), width=w)
-    if opcode < 0x40 and (opcode & 7) == 5:
-        value = imm(2 if width == 2 else 4)
-        return done(ALU[opcode >> 3], a=("r", 0), b=("i", value & MASK[width] if width < 8 else value), width=width)
+    if opcode < 0x40 and (opcode & 7) in (4, 5):
+        # Accumulator immediate: &7 == 4 is the AL, imm8 form
+        # (04/0c/14/1c/24/2c/34/3c) and &7 == 5 the AX/EAX/RAX
+        # form with an imm16/imm32. Only the latter was decoded,
+        # so e.g. 3c 01 (cmp al, 1) was refused as out of subset.
+        w = 1 if (opcode & 7) == 4 else width
+        value = imm(1 if w == 1 else 2 if w == 2 else 4)
+        return done(ALU[opcode >> 3], a=("r", 0), b=("i", value & MASK[w] if w < 8 else value), width=w)
     if opcode in (0x80, 0x81, 0x83):
         reg, rm = modrm()
         w = 1 if opcode == 0x80 else width
@@ -182,12 +192,21 @@ def decode(code, base, va):
     if opcode in (0x84, 0x85):
         reg, rm = modrm()
         w = 1 if opcode == 0x84 else width
+        if w == 1:
+            byte_reg_check(rm)
+            byte_reg_check(("r", reg))
         return done("test", a=rm, b=("r", reg), width=w)
+    if opcode in (0xA8, 0xA9):
+        # TEST AL, imm8 / TEST AX/EAX/RAX, imm16/imm32.
+        w = 1 if opcode == 0xA8 else width
+        value = imm(1 if w == 1 else 2 if w == 2 else 4)
+        return done("test", a=("r", 0), b=("i", value & MASK[w] if w < 8 else value), width=w)
     if opcode in (0x88, 0x89, 0x8A, 0x8B):
         reg, rm = modrm()
         w = 1 if opcode in (0x88, 0x8A) else width
         if w == 1:
             byte_reg_check(rm)
+            byte_reg_check(("r", reg))
         return done("mov", a=rm, b=("r", reg), width=w) if opcode in (0x88, 0x89) else done("mov", a=("r", reg), b=rm, width=w)
     if opcode == 0x8D:
         reg, rm = modrm()
@@ -200,8 +219,14 @@ def decode(code, base, va):
         value = int.from_bytes(window[pos:pos + width], "little")
         pos += width
         return done("mov", a=("r", (opcode & 7) | ((rex & 1) << 3)), b=("i", value), width=width)
-    if opcode == 0xB0 or opcode == 0xB1:
-        return done("mov", a=("r", (opcode & 7) | ((rex & 1) << 3)), b=("i", imm(1) & 0xFF), width=1)
+    if 0xB0 <= opcode <= 0xB7:
+        # MOV r8, imm8 for every byte register, not only AL/CL:
+        # B2/B3 are DL/BL. Without a REX prefix B4..B7 spell
+        # AH/CH/DH/BH, which byte_reg_check refuses; with any REX
+        # they are SPL/BPL/SIL/DIL (or R12B..R15B with REX.B).
+        reg = (opcode & 7) | ((rex & 1) << 3)
+        byte_reg_check(("r", reg))
+        return done("mov", a=("r", reg), b=("i", imm(1) & 0xFF), width=1)
     if opcode == 0xC1:
         reg, rm = modrm()
         return done({4: "shl", 5: "shr"}[reg & 7], a=rm, b=("i", imm(1) & 0xFF), width=width)

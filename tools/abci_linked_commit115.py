@@ -400,7 +400,7 @@ def file_mapping(sec_rows, address, size, executable=False):
     if type(address) is not int or type(size) is not int or type(executable) is not bool \
             or address < 0 or size <= 0:
         raise ValueError('invalid address or size')
-    matches = [s for s in sec_rows if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in sec_rows if s['type'] != 8 and s.get('flags', 2) & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= address and address + size <= s['address'] + s['size']]
     if len(matches) != 1:

@@ -1,9 +1,10 @@
-"""Check records.json against node #115 (read as data, never executed). No compiler is needed.
+"""Check records.json and added.json against node #115 (read as data, never executed). No compiler is needed.
 
   verify.py                      check every record, write nothing
   verify.py --self-test          also run the corruption controls
   verify.py --table              rewrite differences.tsv
   verify.py --record NAME=FOLDER ...   compare compiled objects (every *.o below FOLDER) and replace the records of NAME
+                                 NAME:0xADDR,...=FOLDER takes only these windows, when several have the same code
 """
 import copy
 import collections
@@ -16,6 +17,8 @@ import refs  # noqa: E402
 from refs import HERE, ROOT, SAME, require  # noqa: E402
 
 RECORDS, TABLE = HERE / 'records.json', HERE / 'differences.tsv'
+# The byte-window registry pins records.json, so windows added after it are recorded here.
+ADDED = HERE / 'added.json'
 # Records of later harnesses stay in their packets; a window takes the record with the most equal fields.
 LATER = [HERE / 'later.json', HERE.parent / 'RE-009-i3910-storage-checkpoint-group/records.json']
 ERROR, BODY = 0x16940b0, HERE / 'error-display.bin'
@@ -38,9 +41,20 @@ def check(target, record):
         require(have == f['class'], f"{start:#x}+{f['offset']:#x}: {f['class']} recorded, {have} found")
 
 
+def recorded():
+    return json.loads(RECORDS.read_text()) + json.loads(ADDED.read_text())
+
+
+def write(rows):
+    pinned = {r['start'] for r in json.loads(RECORDS.read_text())}
+    for path, part in ((RECORDS, [r for r in rows if r['start'] in pinned]),
+                       (ADDED, [r for r in rows if r['start'] not in pinned])):
+        path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in part) + '\n]\n')
+
+
 def current():
-    """One record per window of records.json: from there or from a later harness."""
-    rows = json.loads(RECORDS.read_text())
+    """One record per window of records.json and added.json: from there or from a later harness."""
+    rows = recorded()
     require(len({r['start'] for r in rows}) == len(rows), 'window recorded twice')
     wanted = {r['start'] for r in rows}
     return refs.best(rows + [r for path in LATER for r in json.loads(path.read_text()) if r['start'] in wanted])
@@ -132,17 +146,19 @@ def main(args):
     target = refs.Target()
     if args[:1] == ['--record']:
         wanted = storage()
-        rows, library = json.loads(RECORDS.read_text()) if RECORDS.exists() else [], refs.placer.library()
+        rows, library = recorded(), refs.placer.library()
         for spec in args[1:]:
             name, folder = spec.split('=', 1)
-            new = [dict(r, harness=name) for r in refs.windows(folder, target, wanted, library)]
+            name, _, only = name.partition(':')
+            starts = [int(a, 16) for a in only.split(',')] if only else wanted
+            new = [dict(r, harness=name) for r in refs.windows(folder, target, starts, library)]
             print(name, sorted({r['start'] for r in new}))
             rows = [r for r in rows if r['harness'] != name] + new
         for row in rows:
             body = row.pop('body', None)
             if body and int(row['start'], 16) == ERROR and all(f['class'] in SAME for f in row['fields']):
                 BODY.write_bytes(bytes.fromhex(body))
-        RECORDS.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in refs.best(rows)) + '\n]\n')
+        write(refs.best(rows))
     records = current()
     for record in records:
         check(target, record)

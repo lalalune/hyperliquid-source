@@ -414,7 +414,7 @@ def file_offset(data, sec_rows, va, size, executable=False):
         raise ValueError('invalid file-backed range')
     found = []
     for sec in sec_rows:
-        if sec['type'] == 8 or not sec['size'] or (executable and not sec['flags'] & 4):
+        if sec['type'] == 8 or not (sec.get('flags', 2) & 2) or not sec['size'] or (executable and not sec['flags'] & 4):
             continue
         if sec['address'] <= va and va + size <= sec['address'] + sec['size']:
             off = sec['offset'] + va - sec['address']

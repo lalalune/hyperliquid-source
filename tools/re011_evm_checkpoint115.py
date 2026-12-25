@@ -561,7 +561,7 @@ class Image:
                 raise ValueError('missing or duplicate required section')
         self.named = {s['name']: s for s in self.secs}
         self.file_backed = [s for s in self.secs
-                            if s['type'] != 8 and s['flags'] & 2 and s['size']]
+                            if s['type'] != 8 and s.get('flags', 2) & 2 and s['size']]
         for s in self.file_backed:
             if s['offset'] + s['size'] > len(data):
                 raise ValueError('file-backed section outside file')

@@ -252,7 +252,7 @@ def require(condition, message):
 
 def read(data, va, n):
     for s in sections(data):
-        if (s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va
+        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                 and va + n <= s['address'] + s['size']):
             return data[s['offset'] + va - s['address']:
                         s['offset'] + va - s['address'] + n]
@@ -638,7 +638,7 @@ def data_census(data, rel):
             'a relocation addend names one of the cells')
     raw_hits = []
     for s in sections(data):
-        if s['type'] == 8 or not (s['flags'] & 0x2):
+        if s['type'] == 8 or not (s.get('flags', 2) & 2):
             continue
         if s['name'] == '.text' or s['name'].startswith('.rela'):
             continue

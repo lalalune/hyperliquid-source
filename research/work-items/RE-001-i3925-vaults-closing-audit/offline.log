@@ -1,0 +1,88 @@
+$ python3 -B research/work-items/RE-001-i3925-vaults-closing-audit/audit.py
+{
+ "functions": {
+  "count": 235,
+  "bytes": 355038,
+  "states": {
+   "raw-equal": 187,
+   "relocation-only": 48
+  }
+ },
+ "fields": {
+  "count": 1594,
+  "functions": 48,
+  "classes": {
+   ".data": 44,
+   ".data.rel.ro": 260,
+   ".rodata": 280,
+   "function": 566,
+   "got-function": 367,
+   "got-import": 44,
+   "plt": 33
+  },
+  "types": {
+   "2": 632,
+   "4": 551,
+   "9": 411
+  }
+ },
+ "references": {
+  ".data": {
+   "distinct": 6,
+   "compared": 6
+  },
+  ".data.rel.ro": {
+   "distinct": 169,
+   "compared": 169
+  },
+  ".rodata": {
+   "distinct": 429,
+   "compared": 429
+  },
+  "function": {
+   "distinct": 798,
+   "compared": 794
+  },
+  "got-function": {
+   "distinct": 78,
+   "compared": 77
+  },
+  "got-import": {
+   "distinct": 3,
+   "compared": 0
+  },
+  "plt": {
+   "distinct": 1,
+   "compared": 0
+  }
+ },
+ "records": {
+  "location": 82,
+  "str-record": 44,
+  "vtable": 43
+ },
+ "vtables": {
+  "count": 43,
+  "slots": 50,
+  "compared": 50
+ },
+ "unwind": {
+  "verdicts": {
+   "equal": 235
+  },
+  "lsda_functions": 75,
+  "lsda_bytes": 8071
+ }
+}
+CONTROL a mask moved by one byte: rejected
+CONTROL a mask removed: rejected
+CONTROL a PC32 or PLT32 field relabelled GOTPCREL: rejected
+CONTROL an extent one byte short: rejected
+CONTROL a function dropped from the table: rejected
+CONTROL a call or data destination changed: rejected
+CONTROL a vtable size changed: rejected
+CONTROL a field destination changed: rejected
+CONTROL an unwind verdict lost: rejected
+CONTROL all data windows lost: rejected
+AUDIT PASS
+rc=0

@@ -54,7 +54,7 @@ class Image:
 
     def __init__(self, data):
         self.data = data
-        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['flags'] & 2]
+        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s.get('flags', 2) & 2]
         self.rel = {}
         rela = [s for s in self.secs if s['name'] == '.rela.dyn'][0]
         for o in range(rela['offset'], rela['offset'] + rela['size'], 24):

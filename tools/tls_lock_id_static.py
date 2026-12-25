@@ -37,7 +37,7 @@ DIRECT = MappingProxyType({0x14c2b1d:0x154c2c0,0x14c2c18:0x154c4e0,
 def read(data,va,n):
     if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
         raise ValueError('read requires exact image bytes and exact non-negative va/n')
-    rows=[s for s in sections(data) if s['type']!=8 and (s['flags'] & 2) and s['address']<=va and va+n<=s['address']+s['size']]
+    rows=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
     s=rows[0];o=s['offset']+va-s['address']

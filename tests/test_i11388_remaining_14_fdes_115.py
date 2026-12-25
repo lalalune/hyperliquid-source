@@ -1,4 +1,4 @@
-"""RE-002 #11388: verify binary-backed written-reason ledger for the 9 remaining uncompared z_forks FDEs."""
+"""RE-002 #11388: verify binary-backed written-reason ledger for the 6 remaining uncompared z_forks FDEs."""
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -42,8 +42,8 @@ class TestI11388Remaining14Fdes115(unittest.TestCase):
         verifier.assert_invariants(snap, REPO_ROOT)
         verifier.assert_invariants(live, REPO_ROOT)
         self.assertEqual(live, snap)
-        self.assertEqual(live["summary"]["uncompared_location_fdes_total"], 9)
-        self.assertEqual(live["summary"]["uncompared_bytes_total"], 96623)
+        self.assertEqual(live["summary"]["uncompared_location_fdes_total"], 6)
+        self.assertEqual(live["summary"]["uncompared_bytes_total"], 71711)
         self.assertTrue(live["summary"]["all_have_written_reason"])
         self.assertFalse(live["summary"]["claims_byte_match_or_gate_change"])
 

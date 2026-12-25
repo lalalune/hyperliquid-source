@@ -102,7 +102,7 @@ def read(data, va, n):
     if n <= 0:
         raise ValueError('read requires positive n')
     for sec in sections(data):
-        if sec['type'] != 8 and (sec['flags'] & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
+        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
     raise ValueError(f'unmapped read {va:#x}+{n}')
 

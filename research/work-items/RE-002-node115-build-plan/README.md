@@ -135,8 +135,8 @@ the visor capture or to any other release.
 ## Results and limitations
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
-marked `exact` carries the key that `verify.py` re-derives. The plan has 36 rows:
-17 `exact`, 15 `inferred` and 4 `unresolved`.
+marked `exact` carries the key that `verify.py` re-derives. The plan has 40 rows:
+17 `exact`, 19 `inferred` and 4 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -339,7 +339,10 @@ optimizer knobs across two identical 11-variant build sets of the requests probe
 `-C no-vectorize-slp` loses 37/229 records and 504 FDEs (0 gained) and
 `-C no-vectorize-loops` loses 8 FDEs (0 gained, inferring default loop/SLP vectorization);
 `-C symbol-mangling-version=v0` reproduces the same 229/250 records and 28,993 vs 28,990
-whole-image FDEs, leaving `profile.symbol_mangling_version` unknowable in stripped `#115`.
+whole-image FDEs, so the set of functions does not tell the two apart. Their order does: the
+[compiler flag pairs](../RE-002-i11391-rustflags-pairs/README.md) misplace 1 of 395 function pairs with
+legacy names and 114 with `v0`, which infers `profile.symbol_mangling_version = legacy`. The same
+pairs speak against `--cfg tokio_unstable`, `link-dead-code`, `no-redzone` and `force-unwind-tables=no`.
 
 The [ICF-safe and section-alignment packet](../RE-002-i11391-icf-safe-and-align-provenance/README.md)
 (extending [RE-002-node115-i11391-b](../RE-002-node115-i11391-b/README.md)) shows that

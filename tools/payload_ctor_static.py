@@ -185,7 +185,7 @@ def read(data, va, n):
     if type(n) is not int or n < 0:
         raise ValueError(f'n is not a non-negative length: {n!r}')
     for s in sections(data):
-        if s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va < s['address'] + s['size']:
+        if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
             if off + n > s['offset'] + s['size']:
                 break

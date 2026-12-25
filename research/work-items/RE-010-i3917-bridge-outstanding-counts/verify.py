@@ -158,6 +158,17 @@ def examine(data, node, bounds):
     return bytes(bodies), dict(target_sha256=v.SHA, functions=report, iterator_gaps=steps)
 
 
+def stable(content):
+    """Records without the addresses inside the linked probe, which move with the C runtime files of the host."""
+    if not content.startswith(b'{'):
+        return content
+    def walk(x):
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items() if k not in ('probe', 'probe_start', 'probe_va')}
+        return [walk(v) for v in x] if isinstance(x, list) else x
+    return walk(json.loads(content))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
@@ -175,7 +186,7 @@ def main():
     for name, content in [('bodies.bin', bodies), ('records.json', (json.dumps(report, indent=2)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(content)
-        require((HERE/name).read_bytes() == content, 'drift in '+name)
+        require(stable((HERE/name).read_bytes()) == stable(content), 'drift in '+name)
     if not args.write:
         reg = load_registry(ROOT)
         for name in ['bodies.bin', 'records.json']:

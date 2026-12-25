@@ -276,6 +276,12 @@ impl ProposerProvider for ProposerScheduleHistory {
     fn proposer_for_round(&self, round: u64) -> Option<Address> {
         self.select_for_rounds(round, round).ok()
     }
+
+    /// `0x2e1999a`, `0x2e199c3` and `0x2e19e79` pass state `+0x760` as the round of the
+    /// histories (`rcx`) and the asked round apart from it (`rdx`).
+    fn proposer_from_histories(&self, round: u64, history_round: u64) -> Option<Address> {
+        self.select_for_rounds(round, history_round).ok()
+    }
 }
 
 impl BlockProposerProvider for ProposerScheduleHistory {
@@ -343,6 +349,31 @@ mod tests {
             assert_eq!(fallback.len(), 30);
             assert_eq!(fallback[..3], [positive, zero, positive]);
             assert_eq!(fallback[3..], [positive; 27]);
+        }
+    }
+
+    #[test]
+    fn advance_round_reads_the_histories_at_the_history_round() {
+        use crate::round_progression::{RoundState, advance_round};
+
+        let history = ProposerScheduleHistory {
+            jailed_snapshots: vec![(0, vec![])],
+            stake_snapshots: vec![
+                (0, vec![(addr(1), 1), (addr(2), 1)]),
+                (1800, vec![(addr(3), 1)]),
+            ],
+            ..Default::default()
+        };
+        // Round 2002 follows in both cases. Read at 1999 the histories give snapshot 0, whose
+        // slot 2002 is address 1. Read at 2000, or at the asked round 2002, they give address 3.
+        for (history_round, leader) in [(1999, 1), (2000, 3)] {
+            for local in 1..=3 {
+                let mut state = RoundState::<u32>::new(addr(local), 2001);
+                state.history_round = history_round;
+                let out = advance_round(&mut state, 2001, None, &history);
+                assert_eq!((out.advanced, state.round), (true, 2002));
+                assert_eq!(state.leader_timer_enabled, local == leader, "{history_round}/{local}");
+            }
         }
     }
 

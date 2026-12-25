@@ -89,8 +89,8 @@ CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/h
 - `hl-node` refuses the block when a perpetual DEX might pay the charge, when the price of HYPE is needed but not known, and
   when the contract of USDC sends to a new account (`0x2bfaffb` makes that account for free and marks it unpaid).
 - No reader of a #115 state file fills `L1ToEvm` yet; `NodeEngine::set_l1_to_evm` does.
-- `ul` is set by the comparison of `0x2c70160` after an EVM block, which is not reconstructed ([cadence packet](../RE-011-i3918-evm-block-cadence/README.md)).
+- `ul` is set by the comparison of `0x2c70160` after an EVM block, which [RE-011-i3918-usdc-check](../RE-011-i3918-usdc-check/README.md) reconstructs.
 - States, tokens and contracts are made up. Only HYPE is in a spot pair, and its price comes from Python.
 - Maps are leaves, and the event of the transfer (`0x2bfced0`) is not compared.
 
-Next question: which balances does `0x2c70160` compare before it sets `ul`?
+Next question, answered in `RE-011-i3918-usdc-check`: which balances does `0x2c70160` compare before it sets `ul`?

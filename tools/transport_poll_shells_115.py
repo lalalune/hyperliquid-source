@@ -170,6 +170,14 @@ def decode(code, va):
     def done(*args, **kw):
         return Insn(va, bytes(code[:p]), *args, **kw)
 
+    def byte_check(operand):
+        # Without a REX prefix byte register 4..7 spells
+        # AH/CH/DH/BH (bits 15:8), not the low byte of
+        # RSP/RBP/RSI/RDI the interpreter reads for ('r', 4..7):
+        # 88 e0 is mov al, ah and 0f b6 c4 is movzx eax, ah.
+        if not rex and operand[0] == 'r' and 4 <= operand[1] < 8:
+            raise ValueError('legacy high byte register is outside the subset')
+
     if 0x50 <= op <= 0x57:
         return done('push', 8, ('r', (op - 0x50) | (b << 3)))
     if 0x58 <= op <= 0x5f:
@@ -180,6 +188,9 @@ def decode(code, va):
                  0x85: 'test', 0x89: 'mov', 0x8b: 'mov', 0x20: 'and', 0x88: 'mov',
                  0x63: 'movslq', 0x8d: 'lea'}
         size = 1 if op in (0x20, 0x88) else osz
+        if size == 1:
+            byte_check(rm)
+            byte_check(('r', reg))
         if op in (0x03, 0x8b, 0x63, 0x8d):
             dst, src = ('r', reg), rm
         else:
@@ -207,12 +218,22 @@ def decode(code, va):
         name = {0: 'add', 7: 'cmp'}[reg & 7]
         return done(name, osz, rm, ('i', v), lock)
     if op == 0x3d:
-        v = imm(4)
-        return done('cmp', osz, ('r', 0), ('i', sx(v, 32) & ((1 << (8 * osz)) - 1)))
+        # CMP AX, imm16 with 66; CMP EAX/RAX, imm32 otherwise
+        # (the imm32 is sign-extended for RAX).
+        v = imm(2 if osz == 2 else 4)
+        return done('cmp', osz, ('r', 0), ('i', sx(v, 8 * (2 if osz == 2 else 4)) & ((1 << (8 * osz)) - 1)))
     if op == 0xa8:
         return done('test', 1, ('r', 0), ('i', imm(1)))
+    if op == 0xa9:
+        # TEST AX, imm16 with 66; TEST EAX/RAX, imm32 otherwise.
+        v = imm(2 if osz == 2 else 4)
+        return done('test', osz, ('r', 0), ('i', sx(v, 8 * (2 if osz == 2 else 4)) & ((1 << (8 * osz)) - 1)))
     if 0xb8 <= op <= 0xbf:
-        return done('mov', 4, ('r', (op - 0xb8) | (b << 3)), ('i', imm(4)))
+        # MOV r16, imm16 with 66; MOV r32, imm32 plain;
+        # MOV r64, imm64 with REX.W. Reading an imm32 for every
+        # form swallowed the next two bytes of the 16-bit form
+        # and truncated the 64-bit form at four bytes.
+        return done('mov', osz, ('r', (op - 0xb8) | (b << 3)), ('i', imm(osz)))
     if op == 0xe8:
         d = sx(imm(4), 32)
         return done('call', 8, ('i', (va + p + d) & M64))
@@ -243,9 +264,11 @@ def decode(code, va):
             return done('nop')
         if op2 == 0xb6:
             rm, reg = modrm()
+            byte_check(rm)
             return done('movzx8', osz, ('r', reg), rm)
         if op2 in (0x92, 0x93):
             rm, reg = modrm()
+            byte_check(rm)
             return done('setb' if op2 == 0x92 else 'setae', 1, rm)
         if op2 in (0x10, 0x11):
             rm, reg = modrm()

@@ -1,0 +1,21 @@
+$ python3 -B research/work-items/RE-001-i3925-vaults-reference-data/data.py --probe work/uc/probe
+BUILD PASS: 2 objects compiled again
+CHECK PASS: 2 objects, 34 bytes; [count, bytes] by kind {"constant": [1, 18], "record": [1, 16]}
+CONTROL a stored byte flipped: rejected
+CONTROL an object moved by one byte: rejected
+CONTROL a slot addend changed: rejected
+CONTROL a slot removed: rejected
+CONTROL another consumer named: rejected
+CONTROL one object dropped: rejected
+CONTROLS PASS
+rc=0
+$ python3 -B research/work-items/RE-001-i3925-vaults-reference-data/data.py
+CHECK PASS: 2 objects, 34 bytes; [count, bytes] by kind {"constant": [1, 18], "record": [1, 16]}
+CONTROL a stored byte flipped: rejected
+CONTROL an object moved by one byte: rejected
+CONTROL a slot addend changed: rejected
+CONTROL a slot removed: rejected
+CONTROL another consumer named: rejected
+CONTROL one object dropped: rejected
+CONTROLS PASS
+rc=0

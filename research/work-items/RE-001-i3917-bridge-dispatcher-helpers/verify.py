@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -60,7 +61,8 @@ def build(directory):
         for offset, info, addend in struct.iter_unpack("<QQq", chunk(data, names[".rela.text.map_56"])):
             name, = struct.unpack_from("<I", symbols, (info >> 32) * 24)
             rows.append(dict(offset=offset, width=4, kind=info & 0xffffffff,
-                             addend=addend, symbol=cstring(strings, name)))
+                             addend=addend, # the hash of a legacy symbol depends on the path of the clone
+                             symbol=re.sub(r"17h[0-9a-f]{16}E$", "", cstring(strings, name))))
         hits.append((body, rows))
     require(len(hits) == 1, "map_56 object symbol count")
     return hits[0][0], hits[0][1], log.read_bytes(), command
@@ -108,7 +110,7 @@ def main():
                                                        non_relocation_byte_flip_rejected=True,
                                                        start_extent_corruption_rejected=True,
                                                        end_extent_corruption_rejected=True)),
-                  build=dict(command=COMMAND[:8] + ["--target-dir", "<temporary-target-dir>"] + COMMAND[8:],
+                  build=dict(command=COMMAND[:7] + [str((HERE / "probe/Cargo.toml").relative_to(ROOT))] + ["--target-dir", "<temporary-target-dir>"] + COMMAND[8:],
                              offline=True, locked=True, execution="compile only; neither ELF executed",
                              rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()))
     outputs = {"bodies.bin": body,

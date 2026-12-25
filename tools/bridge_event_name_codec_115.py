@@ -224,7 +224,9 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op == 0x88:
             kw['size'] = 1
-            if not rex and (reg & 7) >= 4:
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and rm[1] >= 4)):
+                # Without REX, rm 4-7 is AH/CH/DH/BH, not SPL/BPL/SIL/DIL;
+                # this subset refuses high-byte registers on either side.
                 raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x63 and not w:
             raise Reject('movsxd without REX.W at 0x%x' % va)
@@ -236,6 +238,8 @@ def decode(image, va):
             raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
             kw['size'] = 1
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             v = imm(1)
         elif op == 0x83:
             v = sx(imm(1), 8)
@@ -260,15 +264,21 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            # REX.W wins over 66h: mov r64, imm32 sign-extended still
+            # carries a four-byte immediate (66h alone is imm16).
+            n = 2 if opsize16 and not w else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op in (0x0fb6, 0x0fb7):
         reg, rm, _ = modrm()
+        if op == 0x0fb6 and not rex and rm[0] == 'reg' and rm[1] >= 4:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()

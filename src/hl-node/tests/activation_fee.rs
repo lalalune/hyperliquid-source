@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
+use std::sync::{Arc, RwLock};
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -11,6 +12,7 @@ use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use hl_node::l1_validators::{Profile, ValidatorStore};
 use hl_node::perp_ledger::PerpMarket;
 use hl_node::trades::{TradeTerms, Trading};
@@ -238,4 +240,36 @@ fn refused_withdrawals_change_nothing() {
     let bridge = net.engine.bridge2_state();
     assert_eq!((bridge.bal, bridge.pending_withdrawals.len()), (3_500_000, 0));
     assert_eq!(net.fee_value(), 0);
+}
+
+/// `RE-012-i11361-user-table-role`: a row of the table of users makes a `user`. A send leaves one for both.
+#[test]
+fn a_send_makes_users_of_both_accounts() {
+    let mut net = Net::new("roles");
+    net.stake(&[(A, 1), (B, 2)]);
+    // Less than a cent arrives, which leaves a row too.
+    let (user, result) = net.run(&send(&NEW, "1.000001"), false);
+    assert_eq!(result, Ok(ActionResult::Applied));
+    assert_eq!(net.others(user)[&NEW], 1);
+    let ask = |engine: NodeEngine| {
+        let engine = Arc::new(RwLock::new(engine));
+        let bind_addr = ([127, 0, 0, 1], 0).into();
+        let config = HttpServerConfig { bind_addr, serve_info: true, serve_evm_rpc: false };
+        let server = LocalHttpServer::start(Arc::clone(&engine), config).unwrap();
+        let roles = [user, NEW, OTHER, A, [0xcc; 20], [0xdd; 20], [0x22; 20]].map(|user| {
+            let body = format!(r#"{{"type":"userRole","user":"{}"}}"#, format_hex_20(&user));
+            let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+            (reply.status_code, if reply.status_code == 200 { reply.body } else { String::new() })
+        });
+        server.stop();
+        roles
+    };
+    let role = |name| (200, format!(r#"{{"role":"{name}"}}"#));
+    // A validator, its owner, its delegator and the native system address may have a row that is not known here.
+    let open = || (500, String::new());
+    let want = [role("user"), role("user"), role("missing"), open(), open(), open(), open()];
+    let Net { engine, dir } = net;
+    engine.persist_checkpoint().unwrap();
+    assert_eq!(ask(engine), want);
+    assert_eq!(ask(NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap()), want);
 }

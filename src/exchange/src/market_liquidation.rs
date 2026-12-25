@@ -123,19 +123,20 @@ impl MarketState<'_> {
     }
 }
 
-/// The rest of the exchange, as far as the step uses it.
+/// The rest of the exchange, as far as the step uses it. Its callees see the step's state as it is then.
 pub trait MarketHost {
     fn mode(&self, user: &Address) -> AccountMode;
     /// `0x2c38bc0`. `with_borrow_lend` is its argument in `ecx`.
     fn check(
         &mut self,
         ch: &mut PerpClearinghouseState,
+        state: &mut MarketState<'_>,
         user: &Address,
         with_borrow_lend: bool,
     ) -> AccountCheck;
     /// `0x23e3f40`, and if it makes no error `0x276d4d0`; then the events are drained. Whether
     /// anything is filled makes no difference here.
-    fn place(&mut self, ch: &mut PerpClearinghouseState, order: LiquidationOrder);
+    fn place(&mut self, ch: &mut PerpClearinghouseState, state: &mut MarketState<'_>, order: LiquidationOrder);
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -195,7 +196,7 @@ pub fn market_liquidations(
         };
         if checked {
             let with_borrow_lend = mode == AccountMode::Four && input.quote_reserve;
-            let found = host.check(ch, &user, with_borrow_lend);
+            let found = host.check(ch, state, &user, with_borrow_lend);
             record_check(input, state, &user, found, diags);
             // What the check says does not matter for the orders. The margin does.
             if !below_maintenance(ch, &user, diags)? {
@@ -272,7 +273,7 @@ fn below_maintenance(
 fn close(
     ch: &mut PerpClearinghouseState,
     input: &MarketInput<'_>,
-    state: &MarketState<'_>,
+    state: &mut MarketState<'_>,
     host: &mut impl MarketHost,
     partly: &mut BTreeSet<Address>,
     (user, asset, szi): (Address, u64, i64),
@@ -302,6 +303,7 @@ fn close(
     }
     host.place(
         ch,
+        state,
         LiquidationOrder {
             user,
             asset,

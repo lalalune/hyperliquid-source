@@ -197,8 +197,10 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op in (0x88, 0x84):
             kw['size'] = 1
-            if not rex and (reg & 7) >= 4:
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and rm[1] >= 4)):
                 raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            raise Reject('lea with register operand at 0x%x' % va)
         if op == 0x63 and not w:
             raise Reject('movsxd without REX.W at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
@@ -209,11 +211,14 @@ def decode(image, va):
             raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
             kw['size'] = 1
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             v = imm(1)
         elif op == 0x83:
             v = sx(imm(1), 8)
         else:
-            v = sx(imm(2), 16) if opsize16 else sx(imm(4), 32)
+            # REX.W wins over 66h: the immediate stays imm32 sign-extended.
+            v = sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and op in (0xc0, 0xc1):
         reg, rm, sub = modrm()
@@ -222,17 +227,25 @@ def decode(image, va):
             raise Reject('unsupported shift form at 0x%x' % va)
         if op == 0xc0:
             kw['size'] = 1
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op=names[sub], rm=rm, imm=imm(1), ext='imm')
     elif two and 0x0fc8 <= op <= 0x0fcf:
         kw.update(op='bswap', reg=(op - 0x0fc8) | (rex_b << 3))
     elif two and 0x0f40 <= op <= 0x0f4f:
+        if (op & 15) in (10, 11):
+            raise Reject('parity condition not modelled at 0x%x' % va)
         reg, rm, _ = modrm()
         kw.update(op='cmov', reg=reg, rm=rm, imm=op & 15)
     elif two and 0x0f90 <= op <= 0x0f9f:
+        if (op & 15) in (10, 11):
+            raise Reject('parity condition not modelled at 0x%x' % va)
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and rm[1] >= 4:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setcc', rm=rm, imm=op & 15, size=1)
     elif not two and op in (0x05, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
-        v = sx(imm(2), 16) if opsize16 else sx(imm(4), 32)
+        v = sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32)
         names = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
@@ -249,15 +262,19 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 2 if opsize16 and not w else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op in (0x0fb6, 0x0fb7):
         reg, rm, _ = modrm()
+        if op == 0x0fb6 and not rex and rm[0] == 'reg' and rm[1] >= 4:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
@@ -303,9 +320,11 @@ def decode(image, va):
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
-        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3))
+        kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
+                  size=2 if opsize16 and not w else 8)
     elif not two and 0x58 <= op <= 0x5f:
-        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3))
+        kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
+                  size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
@@ -393,8 +412,10 @@ class Machine:
 
     def cc(self, code):
         le = self.zf or (self.sf != self.of)
-        return {2: self.cf, 3: not self.cf, 4: self.zf, 5: not self.zf, 6: self.cf or self.zf,
-                7: not (self.cf or self.zf), 8: self.sf, 9: not self.sf, 14: le, 15: not le}[code]
+        return {0: self.of, 1: not self.of, 2: self.cf, 3: not self.cf, 4: self.zf,
+                5: not self.zf, 6: self.cf or self.zf, 7: not (self.cf or self.zf),
+                8: self.sf, 9: not self.sf, 12: self.sf != self.of,
+                13: self.sf == self.of, 14: le, 15: not le}[code]
 
     def run(self, entry, limit=900):
         self.regs[4] = self.stack_top - 8
@@ -491,7 +512,7 @@ class Machine:
                     self.setflags(r, size, cf, of)
                 else:
                     r = a
-                self.put(ins.rm, r, size)
+                self.put(ins.rm, r, size)  # also for count 0: a 32-bit register's upper half clears
             elif op == 'bswap':
                 self.put(('reg', ins.reg), int.from_bytes((self.regs[ins.reg] & m).to_bytes(size, 'little'), 'big'), size)
             elif op == 'cmov':
@@ -518,11 +539,20 @@ class Machine:
             elif op == 'jmpind':
                 nxt = self.get(ins.rm, 8)
             elif op == 'push':
-                self.regs[4] -= 8
-                self.store(self.regs[4], self.regs[ins.reg], 8)
+                # PUSH rSP pushes the value from before the decrement;
+                # 66h (without REX.W) pushes a two-byte slot.
+                value = self.regs[ins.reg]
+                self.regs[4] -= size
+                self.store(self.regs[4], value, size)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                value = self.load(self.regs[4], size)
+                if ins.reg == 4:
+                    # POP rSP: the popped value replaces rsp, discarding
+                    # the increment (low 16 bits only for POP SP).
+                    self.regs[4] = value if size == 8 else (self.regs[4] & ~0xffff) | value
+                else:
+                    self.put(('reg', ins.reg), value, size)
+                    self.regs[4] += size
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
                 if key not in self.stubs:

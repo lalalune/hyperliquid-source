@@ -314,7 +314,7 @@ def vectors():
 
 
 def offset(secs, va, size):
-    candidates = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    candidates = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
                   and s['address'] <= va and va + size <= s['address'] + s['size']]
     require(len(candidates) == 1, 'Non-unique allocated ELF mapping')
     return candidates[0]['offset'] + va - candidates[0]['address']

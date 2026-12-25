@@ -654,6 +654,8 @@ impl Ledgers {
             L1ToEvm::encode(self.l1_to_evm.as_ref()),
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
+            // Whether rows are recorded has two bytes, so that a file cut by one is refused.
+            u16::from(self.coverage.rows).to_le_bytes().into(),
         ];
         if !sections.iter().chain(&last).all(zeros) {
             sections.push(self.coverage.encode());
@@ -909,6 +911,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.started = Started::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.coverage.rows = take::<u16>(input)? == 1;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1219,6 +1224,13 @@ mod tests {
         Ledgers { l1_to_evm: None, ..without_prices() }
     }
 
+    /// The state before moves of 0 cents were recorded.
+    fn without_rows() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.coverage.rows = false;
+        ledgers
+    }
+
     /// The state before votes of the L1 were stored.
     fn without_l1_votes() -> Ledgers {
         Ledgers { l1_votes: None, ..without_withdrawal_votes() }
@@ -1226,7 +1238,7 @@ mod tests {
 
     /// The state before the times of prices were stored.
     fn without_prices() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_rows();
         ledgers.perps.prices = PriceLedger::default();
         ledgers
     }
@@ -1519,6 +1531,7 @@ mod tests {
             without_rewards(),
             without_l1_to_evm(),
             without_prices(),
+            without_rows(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

@@ -421,7 +421,7 @@ def file_offset(rows, va, size):
     # (size=True reads one byte) the caller never named as ints.
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid virtual interval')
-    matches = [row for row in rows if row['type'] != 8 and row['flags'] & 2
+    matches = [row for row in rows if row['type'] != 8 and row.get('flags', 2) & 2
                and row['address'] <= va and va + size <= row['address'] + row['size']]
     if len(matches) != 1:
         raise ValueError('virtual interval is not uniquely file-backed')

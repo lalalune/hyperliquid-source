@@ -2,7 +2,7 @@
 
 - Component ID: `RE-002` (public dependency lock, issue #11387, delivery area 3 of #3929).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Claim status: `Location` positions, binary byte witnesses, archive SHA-256 / VCS revisions, per-release token fits, and `#[cfg(feature = "...")]`-gated module paths are observations. Version sets and Linux x86-64 indistinguishability classifications are bounded inferences from them. The resolved Cargo features are known for the 31 rows whose build a `TypeId` constant fixes (`RE-002-i11387-typeid-version-rows`) and stay `unrecovered` on the other 100.
+- Claim status: `Location` positions, binary byte witnesses, archive SHA-256 / VCS revisions, per-release token fits, and `#[cfg(feature = "...")]`-gated module paths are observations. Version sets and Linux x86-64 indistinguishability classifications are bounded inferences from them. The resolved Cargo features are known for the 58 rows whose build a `TypeId` constant fixes (`RE-002-i11387-typeid-version-rows`) and stay `unrecovered` on the other 100.
 - Scope included: all 131 `z_vendor/<directory>` names carried by #115's panic `Location` descriptors (2,741 distinct positions, 5,101 descriptors), scored exhaustively against **all 7,269 published crates.io releases** across all 124 unique crates (`published.json` schema v2), plus offline-verified binary code/data witnesses, sparse-index dependency constraints, explicit `z_vendor/hyper` vs `z_forks/hyper-fork` separation, and binary-evidenced Rust features.
 - Scope excluded: private forks (`z_forks/*`, tracked under #11388), system shared libraries (tracked separately under RR-03), unrecovered non-Location features, and whole-ELF identity.
 
@@ -23,12 +23,12 @@
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **101** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **29** | — |
-| Range — open code diff | **1** | — |
+| Exact across all published releases | **111** | 101 (included cache-only false exacts) |
+| Range — proven indistinguishable on Linux x86-64 | **20** | — |
+| Range — open code diff | **0** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **18** | 0 |
-| Directories with version and features fixed by a `TypeId` | **31** | 0 |
+| Directories with version and features fixed by a `TypeId` | **58** | 0 |
 
 ### Why exhaustive crates.io scoring changed the exact count honestly
 
@@ -46,7 +46,7 @@ Scoring all 7,269 published releases removed local-cache blind spots. Previously
 
 ### Binary-evidenced features (18 crates)
 
-Derived conservatively from `#115` `Location` records inside `#[cfg(feature = "...")]`-gated modules (this list is a lower bound; see `resolved` for the 31 `typeid_proven` rows):
+Derived conservatively from `#115` `Location` records inside `#[cfg(feature = "...")]`-gated modules (this list is a lower bound; see `resolved` for the 58 `typeid_proven` rows):
 
 - `tokio`: `fs`, `io-util`, `net`, `process`, `rt`, `rt-multi-thread`, `signal`, `sync`, `time`
 - `log4rs`: `ansi_writer`, `compound_policy`, `fixed_window_roller`, `pattern_encoder`, `rolling_file_appender`
@@ -131,6 +131,12 @@ All 10 are now exhaustively verified across every published crates.io release:
 
 - **Binary witness #39 — `alloy-primitives` pinned to exact `1.6.1` (excluding `1.7.0..1.7.3`)**: `alloy-primitives 1.7.0` replaced `#[derive(Ord)]` on `FixedBytes<N>` (which lowers to `memcmp`) with `cmp_bytes_unrolled` (`bswap` big-endian `u64` chunks, zero `memcmp` calls for `N <= 32`, including `B256 = FixedBytes<32>`). In `#115`, `alloy_trie::root::storage_root_unhashed` (`0x144b500..0x144bc38`, 1,848 B, SHA-256 `a4117a0c…48bf1099`, sorting `Vec<(B256, U256)>` by key) calls `ipnsort` (`0x144c230..0x144c3b8`, 392 B, SHA-256 `9dea49ca…eae0f44c7`) via GOT slot `0x64dfb68` at `0x144bba7`; both `ipnsort` (`0x144c253`) and `quicksort` (`0x144c50a` inside `0x144c3c0..0x144ca99`, 1,753 B, SHA-256 `56bc25df…ff90aa3`) invoke `memcmp@GOT` (`0x64dfb50`) with `edx = 0x20` (`32` bytes), proving `alloy-primitives 1.6.1` exact (matching `alloy-sol-types 1.6.1`).
 
+### Additional refinements (v2.11)
+
+- **More `TypeId` builds**: 41 constants now fix 58 rows. The new ones come from `RE-002-i11389-typeid-http-stack` (#11389) and from the second step of `RE-002-i11387-typeid-version-rows`. No build contradicts another rule of this table.
+- 10 range rows become exact: `crossbeam-epoch 0.9.20`, `futures-util 0.3.31`, `httpdate 1.0.3`, `jsonrpsee-types 0.26.0`, `memchr 2.7.4`, `serde_json 1.0.151`, `serde_path_to_error 0.1.16`, `want 0.3.1`, `zmij 1.0.23`, and `jsonrpsee-core 0.26.0`, whose other releases need another `jsonrpsee-types`.
+- For `memchr` and `serde_json` this corrects the working assumption 2.8.2 and 1.0.152 of earlier packets. Their machine code in #115 is the same in these releases, as v2.5 and v2.8 say, so matched windows are not affected; `-C metadata` and `TypeId` values are.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -143,9 +149,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 39 binary witnesses directly on `#115`, runs 54 fail-closed corruption controls (including 18 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 39 binary witnesses directly on `#115`, runs 56 fail-closed corruption controls (including 18 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- Only **1** range row (`futures-util 0.3.27..0.3.31`) still has an open code diff between its candidate releases (**`130/131 = 99.2%`** exact or proven indistinguishable on Linux x86-64: `101` exact, `29` proven indistinguishable, `0` unknown).
-- `check_lock.py src/hl-node/Cargo.lock` reports 31 match, 10 conflict and 90 missing (`lock-check-hl-node.log`). In v2.8 it was 35 and 6; the four new conflicts are `mio`, `openssl`, `openssl-sys` and `socket2`, whose rows became exact in v2.9. The other six are `const-hex` and five further releases of crates that the lock holds once (`secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `socket2-0.4.10`, `socket2-0.5.7`). `RE-002-i11387-lock-feature-join` sorts them.
+- No range row has an open code difference any more: `111` rows are exact and `20` are proven indistinguishable on Linux x86-64, which is a stated reason for each.
+- `check_lock.py src/hl-node/Cargo.lock` reports 29 match, 12 conflict and 90 missing (`lock-check-hl-node.log`). `memchr` and `serde_json` are new conflicts, because their rows became exact in v2.11. The others are `const-hex`, `mio`, `openssl`, `openssl-sys`, `socket2`, and five further releases of crates that the lock holds once.

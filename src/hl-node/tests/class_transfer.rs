@@ -436,9 +436,13 @@ fn a_spot_send_to_the_evm_arrives_with_the_next_block() {
 /// they run what the block itself has queued.
 #[test]
 fn the_end_of_a_block_builds_the_due_evm_blocks() {
+    use evm::u256::U256;
     use hl_node::l1_to_evm::{EvmContract, L1ToEvm};
     use node115_base::bucket_guard::BucketGuard;
     const NATIVE: Address = [0x22; 20];
+    let bytes = |hex: &str| -> Vec<u8> {
+        (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect()
+    };
     let dir = Dir::new("evm-cadence");
     let mut engine = dir.start();
     engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 2, wei_decimals: 8 });
@@ -472,20 +476,44 @@ fn the_end_of_a_block_builds_the_due_evm_blocks() {
 
     // Both lanes are due. The small block comes first and takes both rows.
     let rows = engine.l1_to_evm().unwrap().native.clone();
-    let contracts = [(0, EvmContract { address: [0xc0; 20], extra_decimals: -2 })];
-    let both = L1ToEvm { big_guard: guard(60_000, 1), native: rows, contracts: contracts.into(), ..state };
-    engine.set_l1_to_evm(Some(both.clone()));
-    let root = engine.abci_state_root();
-    let error = run(&mut engine, &bodies[2], NOW + 2).unwrap_err().to_string();
-    assert_eq!(error, "block refused: the check of USDC after a block of the EVM is not implemented");
-    assert_eq!((engine.abci_state_root(), engine.l1_to_evm()), (root, Some(&both)));
-    let contracts = [(0, EvmContract { address: [0xc0; 20], extra_decimals: 0 })];
-    engine.set_l1_to_evm(Some(L1ToEvm { contracts: contracts.into(), ..both }));
+    // RE-011-i3918-usdc-check: 100 units of the L1 for each that the wallet holds of the token, and the L1 owes 999,999,500.
+    let wallet: Address = bytes("0b80659a4076e9e93c7dbe0f10675a16a3e5c206").try_into().unwrap();
+    let token: Address = bytes("2b3370ee501b4a559b57d449569354196457d8ab").try_into().unwrap();
+    // `token()`, and `balanceOf(address)` from the mapping in slot 9.
+    let names_token = ["7f000000000000000000000000", "2b3370ee501b4a559b57d449569354196457d8ab", "5f5260205ff3"].concat();
+    let mut key = [0; 64];
+    key[12..32].copy_from_slice(&wallet);
+    key[63] = 9;
+    let mut balance = [0; 32];
+    balance[24..].copy_from_slice(&10_000_000u64.to_be_bytes());
+    let mut evm = engine.evm_state_mut();
+    for (address, code) in [(wallet, bytes(&names_token)), (token, bytes("6004355f52600960205260405f20545f5260205ff3"))] {
+        evm.set_contract(address, evm::keccak256(&code), code);
+    }
+    evm.sstore(token, evm::keccak256(&key), balance);
+    evm.end_transaction();
+    drop(evm);
+    let contracts = [(0, EvmContract { address: wallet, extra_decimals: -2 })].into();
+    engine.set_l1_to_evm(Some(L1ToEvm { big_guard: guard(60_000, 1), native: rows, contracts, usdc_limit: 999_999_500, ..state }));
     assert_eq!(run(&mut engine, &bodies[2], NOW + 2).unwrap(), APPLIED);
     assert_eq!(engine.evm_head(), head + 3);
     let count = |n| engine.evm_block_at(head + n).unwrap().system_transactions.len();
     assert_eq!([count(2), count(3)], [2, 0]);
-    assert!(engine.l1_to_evm().unwrap().usdc_stopped);
+    let after = engine.l1_to_evm().cloned().unwrap();
+    assert_eq!((after.usdc_stopped, after.highest_rest), (false, U256::from_u64(500)));
+
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!((engine.abci_state_root(), engine.l1_to_evm()), (root, Some(&after)));
+    // One unit short: this stops USDC and leaves the highest rest.
+    engine.set_l1_to_evm(Some(L1ToEvm { small_guard: guard(1_000, 1), usdc_limit: 1_000_000_001, ..after }));
+    let body = encode(UserAction::SpotSend { destination: &format_hex_20(&NATIVE), token: &hype, amount: "1", time: NOW + 3 });
+    engine.credit_spot_user_balance(signer(&signed(&body, NOW + 3)), 1, 500_000_000).unwrap();
+    assert_eq!(run(&mut engine, &body, NOW + 3).unwrap(), APPLIED);
+    let after = engine.l1_to_evm().unwrap();
+    assert_eq!((engine.evm_head(), after.usdc_stopped, after.highest_rest), (head + 4, true, U256::from_u64(500)));
 }
 
 /// `webData2` and `webData3` report what each user moved in and out, also after a restart:

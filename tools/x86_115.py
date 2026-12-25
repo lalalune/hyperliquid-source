@@ -207,6 +207,9 @@ def decode(read, va):
         pos += 1
     wide = bool(rex & 8)
     width = 8 if wide else (2 if opsize else 4)
+    # PUSH/POP stack width: 64-bit by default, 16-bit with 66, and
+    # REX.W wins over 66. No 32-bit stack form exists in 64-bit mode.
+    stack = 2 if opsize and not wide else 8
     byte = window[pos]
     pos += 1
     imm = None
@@ -272,9 +275,9 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -286,9 +289,9 @@ def decode(read, va):
         w = 1 if byte & 7 == 4 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish(GROUP1[byte >> 3], ("r", RAX), ("i", value), w)
-    if byte == 0x63 and wide:
+    if byte == 0x63:
         reg, rm = modrm()
-        return finish("movsxd", ("r", reg), rm, 8)
+        return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
@@ -317,10 +320,10 @@ def decode(read, va):
         return finish("xchg", ("r", (byte & 7) | ((rex & 1) << 3)), ("r", RAX), width)
     if byte == 0x6A:
         value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+        return finish("pushi", ("i", value), w=stack)
     if byte == 0x68:
-        value = immediate(2 if opsize else 4)
-        return finish("pushi", ("i", value), w=2 if opsize else 8)
+        value = immediate(2 if stack == 2 else 4)
+        return finish("pushi", ("i", value), w=stack)
     if byte == 0xC2:
         return finish("ret", target=immediate(2) & 0xFFFF)
     if byte == 0xC9:
@@ -338,7 +341,7 @@ def decode(read, va):
         reg, rm = modrm()
         if reg & 7:
             raise EvidenceError("unsupported group 1a opcode at %#x" % va)
-        return finish("popm", rm, w=8)
+        return finish("popm", rm, w=stack)
     if byte in (0x9C, 0x9D):
         # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
         # there is no 32-bit form and REX.W is redundant.
@@ -429,7 +432,7 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         if byte == 0xFF and kind == 6:
-            return finish("pushm", rm, w=8)
+            return finish("pushm", rm, w=stack)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte in (0x86, 0x87):
         reg, rm = modrm()
@@ -493,18 +496,24 @@ def decode(read, va):
             reg, rm = modrm(True)
             if reg & 7 not in (2, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psllw" if reg & 7 == 6 else "psrlw", rm, ("i", value), 16)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq" if reg & 7 == 2 else "pslldq", rm, ("i", value), 16)
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -571,6 +580,8 @@ def decode(read, va):
             return finish(fence)
         if two == 0x13:
             reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movlps register operand at %#x" % va)
             return finish("movq", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
@@ -883,13 +894,13 @@ class Machine:
         self.sf = bool(result & SIGN[width])
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
-    def pop(self):
-        value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+    def pop(self, width=8):
+        value = self.memory.read(self.regs[RSP], width)
+        self.regs[RSP] += width
         return value
 
     def stub(self, hook):
@@ -957,9 +968,13 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            # PUSH RSP pushes the pre-decrement value; the argument is
+            # read before push() moves RSP.
+            self.push(self.regs[row.a[1]], width)
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            # POP SP/RSP: the popped value wins over the increment,
+            # and a 16-bit pop preserves the upper bits of RSP.
+            self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             if op in ("adc", "sbb"):
                 self.require_flags(("cf",))
@@ -1010,21 +1025,21 @@ class Machine:
                 return self.pop()
             return target
         elif op == "pushm":
-            self.push(self.get(row.a, 8))
+            # The source (which may address through RSP) is read
+            # before RSP is decremented.
+            self.push(self.get(row.a, width), width)
         elif op == "pushi":
-            if width == 2:
-                self.regs[RSP] -= 2
-                self.memory.write(self.regs[RSP], 2, row.a[1])
-            else:
-                self.push(row.a[1] & MASK[8])
+            # The immediate was sign-extended at decode; the write
+            # masks it to the stack width.
+            self.push(row.a[1], width)
         elif op == "leave":
             self.regs[RSP] = self.regs[RBP]
             self.regs[RBP] = self.pop()
         elif op == "popm":
             # The destination address is computed after RSP is incremented,
             # so pop [rsp] writes above the popped slot, not into it.
-            value = self.pop()
-            self.put(row.a, 8, value)
+            value = self.pop(width)
+            self.put(row.a, width, value)
         elif op == "enter":
             if row.b[1]:
                 raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
@@ -1455,8 +1470,13 @@ class Machine:
                 self.put(("r", RDX), width, remainder)
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
         elif op == "movsxd":
-            value = self.get(row.b, 4)
-            self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            # Source is a dword at 64-bit width, else the operand width
+            # itself (word/dword); a 32-bit destination zero-extends via
+            # put, a 16-bit one preserves the upper bits.
+            source = 4 if width == 8 else width
+            value = self.get(row.b, source)
+            self.put(row.a, width,
+                     value - (1 << (8 * source)) if value & SIGN[source] else value)
         else:
             self.step_vector(row, op)
         return row.next
