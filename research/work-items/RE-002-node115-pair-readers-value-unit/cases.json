@@ -1,0 +1,75 @@
+{
+ "builds": {
+  "five": {
+   "manifest": "harness/Cargo.toml",
+   "package": "rdb",
+   "target": "rdb",
+   "cargo": [
+    "--config",
+    "profile.release.package.rd.codegen-units=5",
+    "--features",
+    "rd/p1,rd/p2,rd/p3,rd/p4,rd/p5,rd/p6,rd/w_root,rd/w_exch,rd/w_votes"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389: five pair readers over a byte sequence, third copy, equal node #115",
+  "issues": "#11389",
+  "notes": "\n## What the functions are\n\n`TupleVisitor<K, V>::visit_seq` of serde_core 1.0.229 for a two-element tuple, instantiated for `SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error>`.\nrmp-serde reaches it when a pair of a map is stored as a MessagePack `bin` value. No element of these pairs can be read from one byte, so every path\nends in `invalid type` or `invalid length`. The node has three copies of each reader; these five belong to the copy at `0x47d....`-`0x484....`.\n\n| Node | Bytes | Pair (text the node names) | Element reader that is inlined |\n|---|---|---|---|\n| `0x47fe1e0` | 387 | `tuple struct Token`, `tuple struct Time` | the key's |\n| `0x47f03b0` | 445 | `tuple struct BoleToken`, `struct Reserve` | the key's |\n| `0x47fc260` | 401 | `tuple struct BoleToken`, `tuple struct LegMap` | the key's |\n| `0x47f2be0` | 411 | `enum ReferenceOracleScalar`, `struct UnvalidatedReferenceOracleConfigChange` | the key's |\n| `0x47f7940` | 465 | `tuple struct User`, `struct Vote` | the value's |\n\n## What decides the difference from the other two copies\n\nIn the first two copies both one-element readers (`T::deserialize` from a `U8Deserializer`, 114 or 125 bytes) stay calls. In the third copy one of them is\ninlined. Shown with rustc's list of codegen units and LLVM's inliner remarks for the harness (analysis runs only):\n\n- `T::deserialize::<U8Deserializer>` ends in the cold function `de::Error::invalid_type`, so LLVM treats the whole reader as cold and inlines it only below\n  a cost of 45. Before `invalid_type` is inlined into it the cost is 30 to 35, afterwards it is above the limit.\n- `invalid_type` is compiled in the unit of `rmp_serde::decode`. The caller of the reader is `SeqDeserializer::next_element_seed`, in the unit of\n  `serde_core::de::value`. The reader itself is in the unit of the module that defines `T`.\n- So the reader is inlined exactly when `T`'s module shares a unit with `serde_core::de::value` and that unit is not the one of `rmp_serde::decode`.\n\nIt follows that in the node's crate of the third copy the modules of `Token`, `BoleToken`, `ReferenceOracleScalar` and `Vote` are in one codegen unit with\n`serde_core::de::value`, and those of `Time`, `User`, `Reserve`, `LegMap` and `UnvalidatedReferenceOracleConfigChange` are not.\n\n## Build devices\n\n- Unit count 5 for the library crate `rd` (cargo profile override). It has nothing to do with the node's count of 16.\n- Filler functions in three modules (`weight.rs`, features `w_root`, `w_exch`, `w_votes`): rustc joins the smallest units until the count is reached, so these\n  modules and `rmp_serde::decode` keep units of their own and everything else, `key.rs` and `serde_core::de::value` included, is joined to the fifth.\n- The four small types stand in a module of their own (`key.rs`).\n- `roots.rs` selects the readers with cargo features; the remaining features and modules of the harness are not used by this build.\n\n## Observed and inferred\n\nObserved: bytes, sizes, call targets, the texts above. Inferred: field names and the types inside the records. The type arguments are examples that compile to\nthe same bytes; the unit partition of the node is a conclusion from which readers are inlined.\n"
+ },
+ "bindings": {
+  "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x47d2d20",
+  "^_ZN65_\\$LT\\$serde_core\\.\\.de\\.\\.Unexpected\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c4f380",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57a6f70",
+  "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4892290",
+  "^_ZN2rd4exch1_75_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.exch\\.\\.Reserve\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a0a300",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_ZN2rd5votes1_107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.votes\\.\\.UnvalidatedReferenceOracleConfigChange\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x53aaf30",
+  "^_ZN2rd1_66_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.User\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x537f800",
+  "^_ZN2rd4exch1_83_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.exch\\.\\.LegMap\\$LT\\$T\\$GT\\$\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a09430",
+  "^_ZN2rd1_66_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$rd\\.\\.Time\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e36a50"
+ },
+ "cases": [
+  {
+   "address": "0x47f03b0",
+   "build": "five",
+   "symbol": "^_ZN181_\\$LT\\$serde_core\\.\\.de\\.\\.impls\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$\\$LP\\$T0\\$C\\$T1\\$RP\\$\\$GT\\$\\.\\.deserialize\\.\\.TupleVisitor\\$LT\\$T0\\$C\\$T1\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for (T0,T1)>::deserialize::TupleVisitor<T0,T1> as serde_core::de::Visitor>::visit_seq [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x47f2be0",
+   "build": "five",
+   "symbol": "^_ZN181_\\$LT\\$serde_core\\.\\.de\\.\\.impls\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$\\$LP\\$T0\\$C\\$T1\\$RP\\$\\$GT\\$\\.\\.deserialize\\.\\.TupleVisitor\\$LT\\$T0\\$C\\$T1\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for (T0,T1)>::deserialize::TupleVisitor<T0,T1> as serde_core::de::Visitor>::visit_seq [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x47f7940",
+   "build": "five",
+   "symbol": "^_ZN181_\\$LT\\$serde_core\\.\\.de\\.\\.impls\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$\\$LP\\$T0\\$C\\$T1\\$RP\\$\\$GT\\$\\.\\.deserialize\\.\\.TupleVisitor\\$LT\\$T0\\$C\\$T1\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for (T0,T1)>::deserialize::TupleVisitor<T0,T1> as serde_core::de::Visitor>::visit_seq [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x47fc260",
+   "build": "five",
+   "symbol": "^_ZN181_\\$LT\\$serde_core\\.\\.de\\.\\.impls\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$\\$LP\\$T0\\$C\\$T1\\$RP\\$\\$GT\\$\\.\\.deserialize\\.\\.TupleVisitor\\$LT\\$T0\\$C\\$T1\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for (T0,T1)>::deserialize::TupleVisitor<T0,T1> as serde_core::de::Visitor>::visit_seq [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x47fe1e0",
+   "build": "five",
+   "symbol": "^_ZN181_\\$LT\\$serde_core\\.\\.de\\.\\.impls\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$\\$LP\\$T0\\$C\\$T1\\$RP\\$\\$GT\\$\\.\\.deserialize\\.\\.TupleVisitor\\$LT\\$T0\\$C\\$T1\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for (T0,T1)>::deserialize::TupleVisitor<T0,T1> as serde_core::de::Visitor>::visit_seq [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
