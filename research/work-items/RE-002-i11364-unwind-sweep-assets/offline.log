@@ -630,3 +630,67 @@ control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
+
+== 2026-12-24 build.sh batch with --out-arg (assets-lead). $W = copy of the ledger after the previous section
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --open | tail -n +2 > research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24c.txt
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/ingest_replays.py build.sh research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24c.txt --out-arg
+== RE-002-node115-state-sequence-writers build.sh exit 1 0s new ['work/ua3'] objects 0
+== RE-001-node115-foundation-map-price build.sh exit 0 27s new ['work/ua5'] objects 91
+ingest: research/work-items/RE-001-node115-foundation-map-price/build.sh: 91 objects, fn=2819 bound=12 +win=3 +eq=3
+== RE-002-i3929-elf-price-readers build.sh exit 0 16s new ['work/ua9'] objects 87
+ingest: research/work-items/RE-002-i3929-elf-price-readers/build.sh: 87 objects, fn=1313 bound=14 +win=3 +eq=0
+== RE-004-node115-spot-json-readers build.sh exit 0 330s new ['work/ua13'] objects 486
+ingest: research/work-items/RE-004-node115-spot-json-readers/build.sh: 268 objects, fn=25066 bound=60 +win=2 +eq=2
+== RE-010-i3919-exchange-perp-meta-clone build.sh exit 0 39s new ['work/ua16'] objects 249
+ingest: research/work-items/RE-010-i3919-exchange-perp-meta-clone/build.sh: 244 objects, fn=6199 bound=41 +win=4 +eq=4
+== RE-001-node115-spot-info-dual build.sh exit 0 49s new ['work/ua22'] objects 448
+ingest: research/work-items/RE-001-node115-spot-info-dual/build.sh: 448 objects, fn=3710 bound=17 +win=6 +eq=6
+== RE-004-spot-quote-scales build.sh exit 1 0s new ['work/ua25'] objects 0
+== RE-001-node115-harness-units build.sh exit 101 0s new ['work/ua26'] objects 0
+== RE-001-node115-bytes-visit-seq-perpmeta build.sh exit 1 0s new ['work/ua31'] objects 0
+== RE-001-node115-perp-meta-local build.sh exit 1 0s new [] objects 0
+== RE-001-node115-token-info-pretty build.sh exit 0 77s new ['work/ua57'] objects 293
+ingest: research/work-items/RE-001-node115-token-info-pretty/build.sh: 293 objects, fn=3203 bound=9 +win=2 +eq=2
+== RE-004-node115-token-info-shared-fields build.sh exit 0 43s new ['work/ua62'] objects 291
+ingest: research/work-items/RE-004-node115-token-info-shared-fields/build.sh: 291 objects, fn=3280 bound=13 +win=1 +eq=1
+== RE-001-node115-token-info-pretty-2926800 build.sh exit 0 71s new ['work/ua68'] objects 293
+ingest: research/work-items/RE-001-node115-token-info-pretty-2926800/build.sh: 293 objects, fn=3206 bound=8 +win=1 +eq=1
+== RE-001-node115-p06-flatmap-drops build.sh exit 0 6s new ['work/ua72'] objects 32
+ingest: research/work-items/RE-001-node115-p06-flatmap-drops/build.sh: 32 objects, fn=475 bound=9 +win=3 +eq=3
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 258,
+  "fde_bytes": 18392,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+302 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 258,
+  "fde_bytes": 18392,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

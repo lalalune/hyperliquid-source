@@ -22,9 +22,9 @@ the window they copy (label `copy of node115-... (0x...)`).
 
 | Group and verdict | Windows | FDE bytes | LSDA bytes |
 | --- | ---: | ---: | ---: |
-| open.equal (record equal) | 245 | 17,432 | 8,730 |
-| open.padding (equal apart from end-of-object DW_CFA_nop) | 41 | 3,076 | 1,063 |
-| total rows | 286 | 20,508 | 9,793 |
+| open.equal (record equal) | 258 | 18,392 | 9,585 |
+| open.padding (equal apart from end-of-object DW_CFA_nop) | 44 | 3,268 | 1,318 |
+| total rows | 302 | 21,660 | 10,903 |
 
 Rerun of 2026-12-24 (last section of offline.log): Cargo harnesses of packets that landed or changed since the
 previous run were built (478 harnesses attempted, 178 with functions). Rows went from 184 to 194, and equal from 164 to 175.
@@ -47,7 +47,10 @@ ingest_replays.py (2026-12-24) runs the replay.sh of every packet in open-2026-1
 ingests the objects each one leaves under work/ or TMPDIR. 47 packets have a replay.sh; their objects added 56 rows,
 38 equal and 18 padding, spread over 44 packets with one to three windows each. That gives 282 rows with
 241 equal and 41 padding, still with no row that differs apart from padding. The same run with check.sh over open-2026-12-24b.txt
-(5 packets) added 4 equal rows (spot-twap-placement 2, spot-slot-collection 1, spot-iterator-compiled 1): 286 rows, 245 equal.
+(5 packets) added 4 equal rows (spot-twap-placement 2, spot-slot-collection 1, spot-iterator-compiled 1): 286 rows, 245 equal. With build.sh and --out-arg (each script gets a new path work/uaN) over
+open-2026-12-24c.txt, 14 packets ran and 16 rows were added, 13 equal and 3 padding (the three elf-price-readers rows):
+302 rows, 258 equal, 44 padding. Scripts that need more than one argument (state-sequence-writers) or other inputs
+exited without objects.
 
 The first --report run in offline.log listed 3 of the 136 equal rows as improved over a worse verdict in another
 ledger. Once this packet results.tsv exists, tools/unwind_registry.py merges the best verdict per window, so the
@@ -83,7 +86,9 @@ perp-quantity-fmt 3, core-debug-partials 2). Its harness rows carry the suffix `
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl work/q115al-ntl
     (the other --ingest-objects builds and paths are listed command by command in offline.log)
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/ingest_replays.py replay.sh $P/open-2026-12-24.txt
+    UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/ingest_replays.py check.sh $P/open-2026-12-24b.txt
+    UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/ingest_replays.py build.sh $P/open-2026-12-24c.txt --out-arg
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
     python3 tools/run_tests.py --only tests/test_unwind_sweep_assets_3908_115.py
 
-`verify.py` without options rechecks the 286 rows and 6 negative controls (all rejected) against #115.
+`verify.py` without options rechecks the 302 rows and 6 negative controls (all rejected) against #115.
