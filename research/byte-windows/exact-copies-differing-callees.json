@@ -17145,22 +17145,41 @@
       "end": 47507241,
       "target_body_sha256": "389f48267f08a0c971f3996c0087d5b654045625508b8edc4f9fa242f65c9108",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 795367,
+        "offset": 20904,
         "length": 521,
-        "body_sha256": "7c3ec3e5f09a0c71f5bf837e0ea08c10a56e23f6267abf22fe99da71c894cc37"
+        "body_sha256": "389f48267f08a0c971f3996c0087d5b654045625508b8edc4f9fa242f65c9108"
       },
       "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-        "pointer": [
-          "records",
-          626,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-dcopy-2d4e520",
+        "label": "same compiled body as node115-fp-report-lines-476f710 (0x476f710), but 2 of 11 callee/data referents differ: +0xef 0x4770570->0x2df6940, +0x166 0x4774800->0x25ec850. Concrete type not established",
+        "component": "transport",
+        "target": "node115",
+        "start": 47506720,
+        "end": 47507241,
+        "target_body_sha256": "389f48267f08a0c971f3996c0087d5b654045625508b8edc4f9fa242f65c9108",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+          "encoding": "binary",
+          "offset": 795367,
+          "length": 521,
+          "body_sha256": "7c3ec3e5f09a0c71f5bf837e0ea08c10a56e23f6267abf22fe99da71c894cc37"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            626,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32192,23 +32211,15 @@
       "end": 40517824,
       "target_body_sha256": "4938d6d7fd3cb198673e470d015c60374df8ba6d31d6ffd39191635e226af780",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 163,
+        "offset": 3334,
         "length": 160,
-        "body_sha256": "3a17089061b45ba59f2496bcf5c51fc33b1481f891e446536780ae44152f003b"
+        "body_sha256": "4938d6d7fd3cb198673e470d015c60374df8ba6d31d6ffd39191635e226af780"
       },
       "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          1,
-          "surviving_relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-dcopy-26a4020",
         "label": "same compiled body as node115-fp-ip-config-reader-50dd570 (0x50dd570), but 1 of 10 callee/data referents differ: +0x39 0x5101070->0x26e2a40. Concrete type not established",
@@ -32218,22 +32229,49 @@
         "end": 40517824,
         "target_body_sha256": "4938d6d7fd3cb198673e470d015c60374df8ba6d31d6ffd39191635e226af780",
         "source": {
-          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 934015,
+          "offset": 163,
           "length": 160,
-          "body_sha256": "e77d98fd780852b9ac2212011f028dcc7096918bc1c39c1a052b96f61e9fac9f"
+          "body_sha256": "3a17089061b45ba59f2496bcf5c51fc33b1481f891e446536780ae44152f003b"
         },
         "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
         "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            1174,
-            "relocations"
+            1,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dcopy-26a4020",
+          "label": "same compiled body as node115-fp-ip-config-reader-50dd570 (0x50dd570), but 1 of 10 callee/data referents differ: +0x39 0x5101070->0x26e2a40. Concrete type not established",
+          "component": "transport",
+          "target": "node115",
+          "start": 40517664,
+          "end": 40517824,
+          "target_body_sha256": "4938d6d7fd3cb198673e470d015c60374df8ba6d31d6ffd39191635e226af780",
+          "source": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+            "encoding": "binary",
+            "offset": 934015,
+            "length": 160,
+            "body_sha256": "e77d98fd780852b9ac2212011f028dcc7096918bc1c39c1a052b96f61e9fac9f"
+          },
+          "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+            "pointer": [
+              "records",
+              1174,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -34014,22 +34052,41 @@
       "end": 40517939,
       "target_body_sha256": "e8c9170800f46bd8de7c8072dd28e5973fe4f09703525a19bc0a0fe434e4448c",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 941621,
+        "offset": 3494,
         "length": 115,
-        "body_sha256": "454fdd1ac6ec2a38477ca6373af1cfe4366df2356c6da1a7b3617678a2eef4d1"
+        "body_sha256": "e8c9170800f46bd8de7c8072dd28e5973fe4f09703525a19bc0a0fe434e4448c"
       },
       "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-        "pointer": [
-          "records",
-          1240,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-dcopy-26a40c0",
+        "label": "same compiled body as node115-fp-rateconfig-50dd4f0 (0x50dd4f0), but 2 of 8 callee/data referents differ: +0x34 0x43aa89->0x43dbe3, +0x3e 0x5101070->0x26e2a40. Concrete type not established",
+        "component": "transport",
+        "target": "node115",
+        "start": 40517824,
+        "end": 40517939,
+        "target_body_sha256": "e8c9170800f46bd8de7c8072dd28e5973fe4f09703525a19bc0a0fe434e4448c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+          "encoding": "binary",
+          "offset": 941621,
+          "length": 115,
+          "body_sha256": "454fdd1ac6ec2a38477ca6373af1cfe4366df2356c6da1a7b3617678a2eef4d1"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            1240,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -34041,22 +34098,41 @@
       "end": 40518067,
       "target_body_sha256": "67dbe60221694325d82ba36c4509495fd42a54e1f220e7c5ec94181ed69484ba",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 941736,
+        "offset": 3609,
         "length": 115,
-        "body_sha256": "61551e226af181fc5666cfe92ef28b7d9ed239a5b7ef11b52dff90cc1dc4a063"
+        "body_sha256": "67dbe60221694325d82ba36c4509495fd42a54e1f220e7c5ec94181ed69484ba"
       },
       "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-        "pointer": [
-          "records",
-          1241,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-dcopy-26a4140",
+        "label": "same compiled body as node115-fp-rateconfig-50dd4f0 (0x50dd4f0), but 1 of 8 callee/data referents differ: +0x3e 0x5101070->0x26e2a40. Concrete type not established",
+        "component": "transport",
+        "target": "node115",
+        "start": 40517952,
+        "end": 40518067,
+        "target_body_sha256": "67dbe60221694325d82ba36c4509495fd42a54e1f220e7c5ec94181ed69484ba",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+          "encoding": "binary",
+          "offset": 941736,
+          "length": 115,
+          "body_sha256": "61551e226af181fc5666cfe92ef28b7d9ed239a5b7ef11b52dff90cc1dc4a063"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            1241,
+            "relocations"
+          ]
+        }
       }
     },
     {
