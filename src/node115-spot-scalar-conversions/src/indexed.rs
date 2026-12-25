@@ -466,3 +466,50 @@ impl SideTwoLedger {
         Ok(Some(start.sequence))
     }
 }
+
+/// Journal payload on the converted branch of 0x2d301b0. The status is
+/// an owned string here. Its native descriptor occupies +128..+152.
+#[derive(Debug, PartialEq)]
+pub struct ConvertedEntry {
+    pub view: super::TerminalEntry,
+    pub status: String,
+}
+
+impl ConvertedEntry {
+    /// Leave both string descriptors, padding and inactive bytes untouched.
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        let descriptor = u64::from_le_bytes(dst[128..136].try_into().unwrap());
+        self.view.write_with_signal(dst, descriptor);
+    }
+}
+
+impl super::SideTwoAccounts {
+    /// Converted events only (0x2d30465). Supply the successful formatting
+    /// result of the tag-200 or general branch. A missing quantity skips
+    /// the append. Conversion stops precede both append and removal.
+    pub fn journal_conversion(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        status: String,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        journal: &mut Vec<ConvertedEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        let pair = u64::from_le_bytes(value[..8].try_into().unwrap());
+        let asset = indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+        let view =
+            super::TerminalEntry::from_value(value, asset, pairs, decimals, key, clock, account)?;
+        journal.push(ConvertedEntry { view, status });
+        // 0x2d305ab removes first-store keys in preference to the source
+        // of the view. Even an error only drops the result at 0x2d30629.
+        let _ = super::remove_spot_quantity(first, self, account, key);
+        Ok(())
+    }
+}
