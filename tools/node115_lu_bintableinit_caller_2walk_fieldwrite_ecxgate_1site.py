@@ -664,6 +664,24 @@ def sections(node):
     return _elf_sections(node)[1]
 
 
+def _priors_fingerprint(root, cand):
+    """Content fingerprint for the HL_PRIORS_CACHE validation.
+
+    Hashing the bytes (not just path+size+mtime) means a same-size
+    edit to a prior records.json -- even one preserving mtime --
+    invalidates the cache instead of silently reusing stale priors.
+    """
+    fp = []
+    for d in cand:
+        try:
+            with open(d, "rb") as f:
+                raw = f.read()
+            fp.append([d, hashlib.sha256(raw).hexdigest()])
+        except Exception:
+            pass
+    return fp
+
+
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
         print("usage: python3 tools/node115_lu_" + NAME + ".py", file=sys.stderr)
@@ -1059,13 +1077,7 @@ def main(argv=()):
     cand = [os.path.normpath(d) for d in cand
             if SLUG not in os.path.normpath(d)
             and os.path.normpath(PACKET) not in os.path.normpath(d)]
-    fp = []
-    for d in cand:
-        try:
-            st = os.stat(d)
-            fp.append([d, st.st_size, st.st_mtime_ns])
-        except Exception:
-            pass
+    fp = _priors_fingerprint(ROOT, cand)
     cache_path = os.environ.get("HL_PRIORS_CACHE")
     used_cache = False
     if cache_path:
