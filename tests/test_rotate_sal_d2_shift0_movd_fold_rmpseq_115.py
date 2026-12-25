@@ -85,13 +85,13 @@ class RotateSalD2Shift0MovdFoldRmpSeqTest(unittest.TestCase):
         for machine in run_both([0xD3, 0xE0], {0: 0x41, 1: 2}):  # shl eax, cl
             self.assertEqual(machine.regs[0], 0x104)
 
-    def test_shift_count_zero_writes_nothing(self):
+    def test_shift_count_zero_clears_upper_half(self):
         for code, regs in (([0xD3, 0xE0], {0: 0x1122334455667788, 1: 32}),
                            ([0xC1, 0xE0, 0x20], {0: 0x1122334455667788}),
                            ([0xD3, 0xC0], {0: 0x1122334455667788, 1: 32})):
             for machine in run_both(code, regs, cf=True, zf=True):
                 self.assertEqual((machine.regs[0], machine.cf, machine.zf),
-                                 (0x1122334455667788, True, True))
+                                 (0x55667788, True, True))
 
     def test_movd_in_and_out_oi_fold(self):
         machine, row = run_oi([0x66, 0x0F, 0x6E, 0xC8], {0: 0x1122334455667788})  # movd xmm1, eax

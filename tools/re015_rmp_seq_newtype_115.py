@@ -695,8 +695,7 @@ class Machine:
                          else bool(a >> (size - 1)) if kind == 5 else False)
                         if count == 1 else None  # undefined above count 1
                     )
-            if count:  # a zero count writes nothing back (upper bits survive)
-                self.put(f["rm"], size, res, f, va)
+            self.put(f["rm"], size, res, f, va)  # also for count 0: a 32-bit register's upper half clears
         elif op == 0xf7:
             kind = f["reg"] & 7
             a = self.get(f["rm"], size, f, va)
