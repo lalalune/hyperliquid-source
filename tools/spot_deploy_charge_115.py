@@ -131,6 +131,39 @@ class Machine(cpu.Machine):
             return
         super().two_byte(insn, key, bits, rexr, here)
 
+
+    def step(self):
+        # XLAT (D7): AL = byte [RBX + AL], or [EBX + AL] with the 67h
+        # address-size prefix.  The shared decoder has no D7 arm, so a
+        # table lookup through XLAT raised "unknown opcode 0xd7" even
+        # though the sibling byte loads (MOVZX 0F B6, MOV r8, m8) are
+        # modelled.  Only AL changes; flags and the rest of RAX are
+        # preserved, and an unknown base/index/memory byte leaves AL
+        # unknown.  F0/F2/F3-prefixed forms fall through to the shared
+        # decoder, which refuses them.
+        image = self.image
+        if image.text_va <= self.pc < image.text_va + image.text_size:
+            data = image.data
+            off = image.file_offset(self.pc)
+            p = off
+            addr32 = False
+            while data[p] in (0x66, 0x67, 0x2e, 0x36, 0x3e, 0x26, 0x64, 0x65):
+                addr32 = addr32 or data[p] == 0x67
+                p += 1
+            if 0x40 <= data[p] <= 0x4f:  # REX: no effect on XLAT
+                p += 1
+            if data[p] == 0xd7:
+                self.seen.add(self.pc)
+                self.pc += p - off + 1
+                base = self.get(cpu.RBX, 32 if addr32 else 64)
+                index = self.get(cpu.RAX, 8)
+                value = None
+                if base is not None and index is not None:
+                    value = self.load((base + index) & cpu.U64, 1)
+                self.put(cpu.RAX, 8, value)
+                return
+        super().step()
+
     def call(self, target, where):
         raise cpu.ToolError("call without a stub at %#x" % where)
 
