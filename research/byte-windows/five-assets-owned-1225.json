@@ -257,6 +257,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3908-restart-rows-3d72dd0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: one row for each restarted gas auction (0x3d72dd0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 64433616,
+      "end": 64434989,
+      "target_body_sha256": "153ed8e80a3a7c47c7417ad1f9a9c8516cb209492d3cd67bb19d1842d70f39e8",
+      "evidence": "research/work-items/RE-004-node115-gas-restart-rows/census.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-gas-restart-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1373,
+        "body_sha256": "ff6043f2085f65ae55e2391f855e540901c743c56fca724da42e16afbaec8f8b"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-gas-restart-rows/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

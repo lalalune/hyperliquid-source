@@ -1,0 +1,19 @@
+[package]
+name = "node115_orderbook_cancel_twap"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+l1 = { path = "l1" }
+exchange = { path = "exchange" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]
+members = ["l1", "exchange"]

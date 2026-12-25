@@ -48,7 +48,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 R_X86_64_RELATIVE = 8
 POINTER_TABLES = (0x6408C50, 0x6479DF0, 0x648C7D0, 0x64B1038)
 POINT_UNWIND_DEP_VA = 0x2A978D0
-# Counted when the identity ledger was made; since moved to their owners (RE-009-i3910-disputed-owners).
+# Counted before 2026-12-25; since moved to their owners (RE-009-i3910-disputed-owners).
 MOVED = {va: ("foundation", None) for va in (0x15024A0, 0x15028F0, 0x1505A50, 0x1535FD0)}
 MOVED |= {va: ("abci", None) for va in (0x14CEAA0, 0x14CEAC0, 0x3EF3790, 0x3EF37B0, 0x430A290, 0x430A2B0, 0x4671620, 0x4671640)}
 MOVED |= {va: ("foundation", "vendored-crates") for va in (0x25EABA0, 0x3D525A0, 0x57D0EC0)}
@@ -199,7 +199,7 @@ def load_pinned_inventory(root: Path) -> list:
     # Cross-check against RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv
     led_lines = (root / "research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv").read_text(encoding="utf-8").splitlines()
     led_vas = sorted(int(line.split("\t")[0], 0) for line in led_lines[1:] if line.strip())
-    check(led_vas == sorted(counted + list(MOVED)), "inventory.tsv and the moved functions differ from identity-ledger/ledger.tsv")
+    check(led_vas == counted, "inventory.tsv differs from identity-ledger/ledger.tsv")
     return counted
 
 
@@ -338,7 +338,7 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     check(len(edges["got_slots_unaccounted"]) == 0, f"unaccounted GOT slots: {edges['got_slots_unaccounted']}")
     check(len(edges["data_refs_uncovered"]) == 0, f"uncovered data refs: {edges['data_refs_uncovered']}")
 
-    # Cross-check identity-ledger totals (423 total data refs, 414 in data-windows + 4 all-pointer tables)
+    # Cross-check identity-ledger totals (386 total data refs, 377 in data-windows; the other 9 go to the 4 all-pointer tables)
     led_lines = (root / "research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv").read_text(encoding="utf-8").splitlines()
     hdr = led_lines[0].split("\t")
     dc, rc = hdr.index("data"), hdr.index("registered")

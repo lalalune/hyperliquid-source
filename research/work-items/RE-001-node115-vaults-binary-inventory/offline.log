@@ -13,8 +13,8 @@ ok    every hand decision is in the table
 ok    25 functions without a window that use an owned one are decided
 ok    a function that leaves vaults and is reached from vaults alone is library or base code
 ok    35 functions hold the variant names D and U; every path up from them first meets vaults or VoteGlobalVaultModification
-ok    differences.tsv lists all 58 functions on which effects.tsv and this table differ
-ok    3 copies of the visit_enum 0x2861470 reach the names D and U, 21 reach the names of another enum
+ok    differences.tsv lists all 4 functions on which effects.tsv and this table differ
+ok    3 copies of the visit_enum 0x2861470 reach the names D and U and are owned; 21 reach the names of another enum and are not
 ok    the 8 readers of a UserState with 4 elements are reached from vaults alone
 ok    control: without derive texts 57 readers and writers of vault types are no longer found
 ok    control: without Locations 0x44a97b0 (Vault::distribute) is not found

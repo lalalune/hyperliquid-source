@@ -160,7 +160,7 @@ The dependency set covers 457 functions, 38,396 instructions and
 copies](../RE-009-i3910-twin35/) were checked. The [destination table](functions.tsv)
 covers 462 distinct call or text-address destinations of the first-party
 functions. All 462 destination bodies now agree byte for byte. Among 498
-destinations of the dependencies, 495 agree and three retain nine
+destinations of the dependencies, 496 agree and two retain four
 four-byte fields. The sets overlap. A destination with equal text can
 still refer to another function whose internal operands are unresolved. Four first-party and five dependency data references
 are represented by pointer tables checked slot by slot. Only those slots

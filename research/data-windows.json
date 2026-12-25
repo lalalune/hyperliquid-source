@@ -700,7 +700,24 @@
     "research/work-items/RE-003-i11363-elf-data-dec25-w2/records.tsv": "3cef9a559ec29e98000d5090774e6d772c26f963415e221a6c019349c0b3a615",
     "research/work-items/RE-003-i11363-elf-data-dec25-w2/lsda.bin": "e5e3cfc8ca52c7fa59f52894af654376b62e242070ca907a59b9717817ed30d1",
     "research/work-items/RE-003-i11363-elf-data-dec25-w1/predictions.tsv": "e4ad0c80c5b7a964a657001b8eed666c50e5942be5d6c5125916df40491c434b",
-    "research/work-items/RE-003-i11363-elf-data-dec25-w1/rela.bin": "f18741c0cabae8fc0a5b7094f0fbd5500fe524242741f6e9adeceac67c27d420"
+    "research/work-items/RE-003-i11363-elf-data-dec25-w1/rela.bin": "f18741c0cabae8fc0a5b7094f0fbd5500fe524242741f6e9adeceac67c27d420",
+    "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/objects.bin": "f356922f1bb8a27e11ae2d10531834c247bb24db591b1abdc7b102844dae8924",
+    "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/records.json": "cefb10653997fe0ebcdfbec3537277da2d8c867c39a05ef1b1acc7546656ba57",
+    "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/records.tsv": "176c1927332f8e53db6d265e444f2ed2d606c89a4221f4d5666f9db63df4fe36",
+    "research/work-items/RE-002-i11364-unwind-sweep-bridge-rest/texts.bin": "5a2a89cc7598f7c610ffb9acca16505f5985e734cd62ce7d1c96cef83e0837b0",
+    "research/work-items/RE-002-i11364-unwind-sweep-bridge-rest/texts.json": "3b50b4bae09449ba658a55dd1ac951a6fdc1eaa8c909dc9329ddbb2ebdbaa0d0",
+    "research/data-windows/five-assets-1225-data.json": "af3a7848f6ce1158e6b27ba58df541bd93a6f764fcfe0a5e411a31f188f398f2",
+    "research/work-items/RE-004-node115-assets-data-objects/placed.bin": "4c355a709387202916391ea43228de61066814ce2b53d0a101881ca0c6c84fbb",
+    "research/work-items/RE-004-node115-assets-data-objects/records.json": "c2ee5c1c4fc49c4b0bf783a0e5c17bc1c836c6d380e619174bc4ea8f58d4714c",
+    "research/work-items/RE-011-i3917-bridge-own-locations/texts.bin": "6276156ca9a9f443c42fc8a69de08076a4a717978b660383166a4ef8371ef298",
+    "research/work-items/RE-011-i3917-bridge-own-locations/locations.json": "cfa952c83dc3c5124b0f82a5c924c93920aac0e74ed326db28939d445b237a05",
+    "research/work-items/RE-002-i11364-elf-layout-data-w20-cfi-catchup/records.tsv": "183fa5d84511f86c98f68b86d012953046c4ca3118ec877a0567caebd5937f3e",
+    "research/work-items/RE-002-i11364-elf-layout-data-w20-cfi-catchup/eh_frame.bin": "db9eeb8ea0d3a4e6bf1085595bf39355203e1f969d4baa856f6bf8a04fd610de",
+    "research/work-items/RE-002-i11364-elf-layout-data-w20-cfi-catchup/hdr.bin": "cbc59008372d9934886952c46c4b396d8732a5d2b77a0840636984fbd87e5077",
+    "research/work-items/RE-002-i11364-elf-layout-data-w19-eh-frame-hdr-catchup/entries.tsv": "60e858fad78b85e28b53355199c0e33790ed2abe3e1033d4b8d77aa4e13fd758",
+    "research/work-items/RE-002-i11364-elf-layout-data-w19-eh-frame-hdr-catchup/hdr.bin": "217ca145987687183c74353194fabeb7430af6fd9730cf6db706c6cb4f5ba063",
+    "research/work-items/RE-002-i11364-elf-layout-data-w21-lsda-copies/records.tsv": "ecbf248539770c0e882a550b29e0ce10eeffddade458a94db292a143799b197b",
+    "research/work-items/RE-002-i11364-elf-layout-data-w21-lsda-copies/tables.bin": "33df1f61a00c287fa6a0c06e06357c0f587437111cb9d370fb38079a8ac51460"
   },
   "data_windows": [
     {
@@ -1266,7 +1283,7 @@
         "body_sha256": "964785ffa23583929a861ec0918cfd8e454d88a2465e17812ced144c94424a17"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null
     },
@@ -1308,7 +1325,7 @@
         "body_sha256": "55be593d8781ee520961ad88073cf94d3d61aafd01d5472894f816b3f35596cd"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null
     },
@@ -1329,7 +1346,7 @@
         "body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null,
       "dependency": "rust-core"
@@ -2374,6 +2391,14 @@
     "research/data-windows/fp-l1-shared-l1-shared-list-data.json",
     "research/data-windows/l1-shared-list-unwind-eh-frame.json",
     "research/data-windows/elf-data-11363-dec25-w1.json",
-    "research/data-windows/elf-data-11363-dec25-w2.json"
+    "research/data-windows/elf-data-11363-dec25-w2.json",
+    "research/data-windows/elf-layout-data-w18-relro-dup-objects.json",
+    "research/data-windows/bridge-rest-texts.json",
+    "research/data-windows/five-assets-1225-data.json",
+    "research/data-windows/bridge-own-location-texts.json",
+    "research/data-windows/elf-layout-data-w20-eh-frame.json",
+    "research/data-windows/elf-layout-data-w20-eh-frame-hdr.json",
+    "research/data-windows/elf-layout-data-w19-eh-frame-hdr.json",
+    "research/data-windows/elf-layout-data-w21-lsda-copies.json"
   ]
 }

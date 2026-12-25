@@ -10,23 +10,16 @@
       "end": 45801927,
       "target_body_sha256": "11c387b8c739d02dd424fda64d03413904924276e03004b2008830a036d3b16d",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 140640,
+        "offset": 417136,
         "length": 631,
-        "body_sha256": "d1200ac31a842fc0a85d42098fcf3de320514d41de1acc8f8576d693de329497"
+        "body_sha256": "11c387b8c739d02dd424fda64d03413904924276e03004b2008830a036d3b16d"
       },
-      "source_kind": "independent Rust rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          73,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-outcome-spec-pretty-2badf50",
         "label": "orderbook trading state: Serialize for PriorityRateDelayParams, serde_json PrettyFormatter (no skip_serializing_if; Duration serde(transparent)) (0x2badf50)",
@@ -36,20 +29,47 @@
         "end": 45801927,
         "target_body_sha256": "11c387b8c739d02dd424fda64d03413904924276e03004b2008830a036d3b16d",
         "source": {
-          "path": "research/work-items/RE-002-node115-outcome-spec-pretty/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "2ef20c906f13cda5c81c1730cadb9aff7baba33804d05ca41232af84f708ec56"
+          "offset": 140640,
+          "length": 631,
+          "body_sha256": "d1200ac31a842fc0a85d42098fcf3de320514d41de1acc8f8576d693de329497"
         },
         "source_kind": "independent Rust rebuild",
         "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
-        "evidence": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
-            "relocations",
-            0
+            "records",
+            73,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-outcome-spec-pretty-2badf50",
+          "label": "orderbook trading state: Serialize for PriorityRateDelayParams, serde_json PrettyFormatter (no skip_serializing_if; Duration serde(transparent)) (0x2badf50)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 45801296,
+          "end": 45801927,
+          "target_body_sha256": "11c387b8c739d02dd424fda64d03413904924276e03004b2008830a036d3b16d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-outcome-spec-pretty/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "2ef20c906f13cda5c81c1730cadb9aff7baba33804d05ca41232af84f708ec56"
+          },
+          "source_kind": "independent Rust rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+          "evidence": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+            "pointer": [
+              "relocations",
+              0
+            ]
+          }
         }
       }
     },

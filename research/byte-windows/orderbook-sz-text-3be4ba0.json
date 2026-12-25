@@ -10,23 +10,16 @@
       "end": 62804011,
       "target_body_sha256": "4ba03c8d6a7ee8008d5d4c2b0a2ee0ae9a48122b53d58e2051d0ff449ad11089",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 271862,
+        "offset": 636057,
         "length": 1163,
-        "body_sha256": "0ef3261202d4a13bb12f485641f81d0c655a35ff8292556f4b7d07a27ef8aeea"
+        "body_sha256": "4ba03c8d6a7ee8008d5d4c2b0a2ee0ae9a48122b53d58e2051d0ff449ad11089"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO FUNC (rust_decimal 1.36.0) with consistent 1-to-1 operand bindings",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          139,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-orderbook-sz-text-3be4ba0",
         "label": "Size text to u64 with 8 decimals: rust_decimal from_str_exact and f64 parse must both succeed, the f64 wire text (0x1506710) must equal the normalized decimal text, then the 0x421e9d0 scaler (mode 0, 8 digits) must give less than i64::MAX; local failures are L1Error 0xac (0x3be4ba0)",
@@ -36,22 +29,49 @@
         "end": 62804011,
         "target_body_sha256": "4ba03c8d6a7ee8008d5d4c2b0a2ee0ae9a48122b53d58e2051d0ff449ad11089",
         "source": {
-          "path": "research/work-items/RE-006-node115-orderbook-sz-text-3be4ba0/body.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 271862,
           "length": 1163,
-          "body_sha256": "6565d6a2027598367656be1ab8730f1350e18e748a9a6df3eee886305272b544"
+          "body_sha256": "0ef3261202d4a13bb12f485641f81d0c655a35ff8292556f4b7d07a27ef8aeea"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO FUNC (rust_decimal 1.36.0) with consistent 1-to-1 operand bindings",
-        "evidence": "research/work-items/RE-006-node115-orderbook-sz-text-3be4ba0/records.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-006-node115-orderbook-sz-text-3be4ba0/records.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            0,
+            139,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-orderbook-sz-text-3be4ba0",
+          "label": "Size text to u64 with 8 decimals: rust_decimal from_str_exact and f64 parse must both succeed, the f64 wire text (0x1506710) must equal the normalized decimal text, then the 0x421e9d0 scaler (mode 0, 8 digits) must give less than i64::MAX; local failures are L1Error 0xac (0x3be4ba0)",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 62802848,
+          "end": 62804011,
+          "target_body_sha256": "4ba03c8d6a7ee8008d5d4c2b0a2ee0ae9a48122b53d58e2051d0ff449ad11089",
+          "source": {
+            "path": "research/work-items/RE-006-node115-orderbook-sz-text-3be4ba0/body.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1163,
+            "body_sha256": "6565d6a2027598367656be1ab8730f1350e18e748a9a6df3eee886305272b544"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO FUNC (rust_decimal 1.36.0) with consistent 1-to-1 operand bindings",
+          "evidence": "research/work-items/RE-006-node115-orderbook-sz-text-3be4ba0/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-006-node115-orderbook-sz-text-3be4ba0/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

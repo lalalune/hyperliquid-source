@@ -1,0 +1,79 @@
+"""Tests for RE-006 node #115 orderbook audited relocation-field placement (967 windows)."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PKT = ROOT / "research/work-items/RE-006-node115-agy-orderbook-relocation-fields"
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
+
+class TestAgyOrderbookRelocationFields115(unittest.TestCase):
+    def test_manifest_and_verify_self_test(self) -> None:
+        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+            h, fn = line.split("  ", 1)
+            self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
+        r = subprocess.run(
+            [sys.executable, "-B", str(PKT / "verify.py"), "--self-test"],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("SELF-TEST PASS: 967 windows (1159783/1159783 B raw-equal", r.stdout)
+
+    def test_registry_subset_raw_equal_and_zero_overlaps(self) -> None:
+        doc = json.loads((PKT / "records.json").read_text())
+        promoted_ids = {rec["id"]: rec for rec in doc["records"]}
+        self.assertEqual(len(promoted_ids), 967)
+
+        reg = byte_progress.load_registry(ROOT)
+        by_id = {w["id"]: w for w in reg["windows"]}
+        for wid, rec in promoted_ids.items():
+            self.assertIn(wid, by_id, f"missing promoted window {wid}")
+            w = by_id[wid]
+            self.assertEqual(w.get("component"), "orderbook")
+            self.assertNotIn("dependency", w)
+            while w["evidence"].endswith("/RE-004-i3913-fees-more-names-relocations-final/comparison.json"):
+                self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])  # filled again with a body compiled for the right type
+                w = w["prior_candidate"]["prior_candidate"]
+            self.assertIsNone(w.get("relocations"))
+            self.assertIn("prior_candidate", w)
+            self.assertEqual(w["source"]["path"], "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin")
+            self.assertEqual(w["source"]["body_sha256"], rec["placed_body_sha256"])
+
+        all_ranges = []
+        for w in reg["windows"]:
+            st = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
+            en = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
+            all_ranges.append((st, en, w["id"]))
+        all_ranges.sort()
+        for (a0, a1, id0), (b0, b1, id1) in zip(all_ranges, all_ranges[1:]):
+            if id0 in promoted_ids or id1 in promoted_ids:
+                self.assertLessEqual(a1, b0, f"overlap {id0} [{a0:#x},{a1:#x}) vs {id1} [{b0:#x},{b1:#x})")
+
+        raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+        text_sec = next(s for s in byte_progress.sections(raw) if s["name"] == ".text")
+        placed_blob = (PKT / "placed.bin").read_bytes()
+        for wid, rec in promoted_ids.items():
+            sb = placed_blob[rec["placed_offset"]:rec["placed_offset"] + rec["size"]]
+            fo = text_sec["offset"] + rec["start"] - text_sec["address"]
+            tb = raw[fo:fo + rec["size"]]
+            res = byte_progress.compare(sb, tb, [])
+            self.assertTrue(res["raw_equal"], f"{wid} not raw_equal")
+            self.assertEqual(res["bytes"], rec["size"])
+
+    def test_registry_compact_single_line_and_pinned(self) -> None:
+        raw = (ROOT / "research/byte-windows.json").read_text()
+        self.assertEqual(len(raw.splitlines()), 1, "research/byte-windows.json must stay compact single-line")
+        reg = json.loads(raw)
+        ev = reg["evidence_sha256"]
+        for fn in ("placed.bin", "records.json"):
+            rel = f"research/work-items/RE-006-node115-agy-orderbook-relocation-fields/{fn}"
+            self.assertEqual(ev.get(rel), hashlib.sha256((PKT / fn).read_bytes()).hexdigest())
+
+
+if __name__ == "__main__":
+    unittest.main()

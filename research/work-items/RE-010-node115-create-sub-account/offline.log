@@ -1,0 +1,12 @@
+$ python3 -B research/work-items/RE-010-node115-create-sub-account/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+create_sub_account 0x5342e30..0x53436f6 raw 2159/2246, 23 operands placed
+1 FDEs 2246 bytes
+$ python3 -B research/work-items/RE-010-node115-create-sub-account/verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+create_sub_account 0x5342e30..0x53436f6 raw 2159/2246, 23 operands placed
+1 FDEs 2246 bytes
+$ python3 -B -m unittest tests.test_action_dispatch_create_sub_account_115
+Ran 5 tests in 2.472s
+
+OK

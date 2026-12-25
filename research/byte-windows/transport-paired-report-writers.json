@@ -10,85 +10,24 @@
       "label": "JSON line for registering a request (0x25ec850)",
       "target_body_sha256": "b34ea11038ce84ec31d71d5fbe052c52f7305abc75967b0e896aa7821fd0d90f",
       "source": {
-        "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 444396,
         "length": 947,
-        "body_sha256": "4551d471756852c06c5c4105e41337f14d8f1ecedbf254488662b61dc9fe41d2"
+        "body_sha256": "b34ea11038ce84ec31d71d5fbe052c52f7305abc75967b0e896aa7821fd0d90f"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-re012-paired-report-25ed7f0",
-      "target": "node115",
-      "component": "foundation",
-      "start": 39770096,
-      "end": 39771043,
-      "label": "JSON line for an already connected gossip peer (0x25ed7f0)",
-      "target_body_sha256": "44c1d3f0522fb4ee673838e17d55eb0b2b478c33db6133109ccf43edb846fff5",
-      "source": {
-        "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
-        "encoding": "binary",
-        "offset": 947,
-        "length": 947,
-        "body_sha256": "252893d6ddac004756386c83640f32eeb2e8ebe5ba6bef44b0fc2c76de6309da"
-      },
-      "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
-      "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-re012-paired-report-50e3dc0",
-      "target": "node115",
-      "component": "foundation",
-      "start": 84819392,
-      "end": 84820339,
-      "label": "JSON line for an RPC requester query (0x50e3dc0)",
-      "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1258934,
-        "length": 947,
-        "body_sha256": "2069c5946d0bf55f81b6067e397d38f5c23ca31b7fb019130390494bca40a3f1"
-      },
-      "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
-      "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2066,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-re012-paired-report-50e3dc0",
+        "id": "node115-re012-paired-report-25ec850",
         "target": "node115",
         "component": "foundation",
-        "start": 84819392,
-        "end": 84820339,
-        "label": "JSON line for an RPC requester query (0x50e3dc0)",
-        "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
+        "start": 39766096,
+        "end": 39767043,
+        "label": "JSON line for registering a request (0x25ec850)",
+        "target_body_sha256": "b34ea11038ce84ec31d71d5fbe052c52f7305abc75967b0e896aa7821fd0d90f",
         "source": {
           "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
           "encoding": "binary",
@@ -103,46 +42,39 @@
           "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
           "pointer": [
             "records",
-            2,
+            0,
             "relocations"
           ]
         }
       }
     },
     {
-      "id": "node115-re012-paired-report-50e9340",
+      "id": "node115-re012-paired-report-25ed7f0",
       "target": "node115",
       "component": "foundation",
-      "start": 84841280,
-      "end": 84842227,
-      "label": "JSON line for marking a node IP verified (0x50e9340)",
-      "target_body_sha256": "66fc0bf716a2ef40bc2f9ca42c80c58fb25fdcf200a5c7517dd694f2c0e31b8d",
+      "start": 39770096,
+      "end": 39771043,
+      "label": "JSON line for an already connected gossip peer (0x25ed7f0)",
+      "target_body_sha256": "44c1d3f0522fb4ee673838e17d55eb0b2b478c33db6133109ccf43edb846fff5",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4545626,
+        "offset": 446792,
         "length": 947,
-        "body_sha256": "2f63d0a86493107e31982348ab7ec94d2465c481c00a72b0492e521cc0b9826d"
+        "body_sha256": "44c1d3f0522fb4ee673838e17d55eb0b2b478c33db6133109ccf43edb846fff5"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          3639,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-re012-paired-report-50e9340",
+        "id": "node115-re012-paired-report-25ed7f0",
         "target": "node115",
         "component": "foundation",
-        "start": 84841280,
-        "end": 84842227,
-        "label": "JSON line for marking a node IP verified (0x50e9340)",
-        "target_body_sha256": "66fc0bf716a2ef40bc2f9ca42c80c58fb25fdcf200a5c7517dd694f2c0e31b8d",
+        "start": 39770096,
+        "end": 39771043,
+        "label": "JSON line for an already connected gossip peer (0x25ed7f0)",
+        "target_body_sha256": "44c1d3f0522fb4ee673838e17d55eb0b2b478c33db6133109ccf43edb846fff5",
         "source": {
           "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
           "encoding": "binary",
@@ -157,9 +89,157 @@
           "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
           "pointer": [
             "records",
-            3,
+            1,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-re012-paired-report-50e3dc0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 84819392,
+      "end": 84820339,
+      "label": "JSON line for an RPC requester query (0x50e3dc0)",
+      "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4242704,
+        "length": 947,
+        "body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-paired-report-50e3dc0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84819392,
+        "end": 84820339,
+        "label": "JSON line for an RPC requester query (0x50e3dc0)",
+        "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1258934,
+          "length": 947,
+          "body_sha256": "2069c5946d0bf55f81b6067e397d38f5c23ca31b7fb019130390494bca40a3f1"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+        "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            2066,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-re012-paired-report-50e3dc0",
+          "target": "node115",
+          "component": "foundation",
+          "start": 84819392,
+          "end": 84820339,
+          "label": "JSON line for an RPC requester query (0x50e3dc0)",
+          "target_body_sha256": "6ff1e216820d5a8919971af1eb3860ecd30ca20e579fb21cfe787670700daada",
+          "source": {
+            "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 947,
+            "body_sha256": "4551d471756852c06c5c4105e41337f14d8f1ecedbf254488662b61dc9fe41d2"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+          "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+          "evidence": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-re012-paired-report-50e9340",
+      "target": "node115",
+      "component": "foundation",
+      "start": 84841280,
+      "end": 84842227,
+      "label": "JSON line for marking a node IP verified (0x50e9340)",
+      "target_body_sha256": "66fc0bf716a2ef40bc2f9ca42c80c58fb25fdcf200a5c7517dd694f2c0e31b8d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4262939,
+        "length": 947,
+        "body_sha256": "66fc0bf716a2ef40bc2f9ca42c80c58fb25fdcf200a5c7517dd694f2c0e31b8d"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-paired-report-50e9340",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84841280,
+        "end": 84842227,
+        "label": "JSON line for marking a node IP verified (0x50e9340)",
+        "target_body_sha256": "66fc0bf716a2ef40bc2f9ca42c80c58fb25fdcf200a5c7517dd694f2c0e31b8d",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 4545626,
+          "length": 947,
+          "body_sha256": "2f63d0a86493107e31982348ab7ec94d2465c481c00a72b0492e521cc0b9826d"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+        "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            3639,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-re012-paired-report-50e9340",
+          "target": "node115",
+          "component": "foundation",
+          "start": 84841280,
+          "end": 84842227,
+          "label": "JSON line for marking a node IP verified (0x50e9340)",
+          "target_body_sha256": "66fc0bf716a2ef40bc2f9ca42c80c58fb25fdcf200a5c7517dd694f2c0e31b8d",
+          "source": {
+            "path": "research/work-items/RE-012-i3911-paired-report-writers/bodies.bin",
+            "encoding": "binary",
+            "offset": 947,
+            "length": 947,
+            "body_sha256": "252893d6ddac004756386c83640f32eeb2e8ebe5ba6bef44b0fc2c76de6309da"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO object from two tested pair writers, independently placed per caller region",
+          "boundary_basis": "Full #115 .text FDE, observed producer, clocked caller and typed payload, whole STT_FUNC, frame and linked test replay",
+          "evidence": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-i3911-paired-report-writers/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     }

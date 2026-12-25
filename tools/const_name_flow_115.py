@@ -290,6 +290,9 @@ def decode(read, va):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0x99:
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
+    if byte in (0x9E, 0x9F):
+        # SAHF/LAHF always move AH, with or without REX or 66.
+        return finish("sahf" if byte == 0x9E else "lahf", w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -351,6 +354,8 @@ def decode(read, va):
             raise EvidenceError("66h jmp rel8 at %#x" % va)
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD7:
+        return finish("xlat", w=1)
     if byte in (0xF6, 0xF7):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
@@ -482,6 +487,15 @@ def decode(read, va):
         if (two, last == 0x66) in vector and last not in (0xF2, 0xF3):
             reg, rm = modrm(True)
             return finish(vector[(two, last == 0x66)], ("x", reg), rm, 16)
+        if two == 0x5A:
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvtss2sd", ("x", reg), rm, 4)
+            if repne:
+                return finish("cvtsd2ss", ("x", reg), rm, 8)
+            if opsize:
+                return finish("cvtpd2ps", ("x", reg), rm, 16)
+            return finish("cvtps2pd", ("x", reg), rm, 8)
         if two == 0xC2 and last == 0xF2:
             reg, rm = modrm(True)
             value = immediate(1)
@@ -547,6 +561,12 @@ def decode(read, va):
         if two in (0xA5, 0xAD):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd", rm, ("r", reg), width)
+        if two == 0xBC and not rep:
+            reg, rm = modrm()
+            return finish("bsf", ("r", reg), rm, width)
+        if two in (0xB0, 0xB1):
+            reg, rm = modrm()
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -977,6 +997,9 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "xlat":
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
@@ -1030,6 +1053,34 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
+        elif op == "bsf":
+            # BSF defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, mirroring BSR in these tools.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "cmpxchg":
+            current = self.get(row.a, width)
+            wanted = self.regs[RAX] & MASK[width]
+            self.add_sub(wanted, current, 0, width, True)
+            if wanted == current:
+                self.put(row.a, width, self.get(row.b, width))
+            else:
+                self.put(("r", RAX), width, current)
+        elif op == "lahf":
+            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
+            # copy and reads as 0, like the other unmodelled flag bits.
+            ah = (int(self.sf) << 7 | int(self.zf) << 6
+                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
+        elif op == "sahf":
+            # SF/ZF/PF/CF load from AH; OF is not affected.
+            ah = self.regs[RAX] >> 8 & 0xFF
+            self.sf = bool(ah & 0x80)
+            self.zf = bool(ah & 0x40)
+            self.pf = bool(ah & 0x04)
+            self.cf = bool(ah & 0x01)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1112,6 +1163,33 @@ class Machine:
                 self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
+        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
+            # Precision conversions: scalar forms change only the low
+            # lane and preserve the rest of the destination; cvtpd2ps
+            # zeroes bits 127:64. NaN payloads are carried across and
+            # signalling NaNs quieted, per Intel SDM.
+            def widen(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return ((bits >> 31) << 63) | (0x7FF << 52) | ((bits & ((1 << 23) - 1)) << 29) | (1 << 51)
+                return to_bits(struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0])
+            def narrow(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", to_float(bits)))[0]
+                except OverflowError:
+                    return 0xFF800000 if bits >> 63 else 0x7F800000
+            if op == "cvtss2sd":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.set_low(row.a[1], widen(src))
+            elif op == "cvtsd2ss":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | narrow(self.low(row.b))
+            elif op == "cvtpd2ps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
+            else:
+                src = self.low(row.b)
+                self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)

@@ -1274,22 +1274,42 @@
       "end": 39778396,
       "target_body_sha256": "ea134916d5f112289d00c42333aa9d12882b2c9cd13ce19da22370fb782dedc1",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-status-line-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 452887,
         "length": 572,
-        "body_sha256": "c6a66b948a89eb16025f41559dd5b484269660d789b72205e902e2cf55acae21"
+        "body_sha256": "ea134916d5f112289d00c42333aa9d12882b2c9cd13ce19da22370fb782dedc1"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp03-status-line-writer-25ef620",
+        "label": "JSON line writer of (time, status) (0x25ef620)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 39777824,
+        "end": 39778396,
+        "target_body_sha256": "ea134916d5f112289d00c42333aa9d12882b2c9cd13ce19da22370fb782dedc1",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-status-line-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 572,
+          "body_sha256": "c6a66b948a89eb16025f41559dd5b484269660d789b72205e902e2cf55acae21"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+        "evidence": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1299,24 +1319,44 @@
       "start": 40509296,
       "end": 40509864,
       "label": "base sleep_retry, Ipv4Addr attempt (0x26a1f70)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "ef0113128abb3f2a48fec058a75e1690f5f49380dbd141e4ac553b9f737ff56e",
       "boundary_basis": "Complete node #115 .text FDE body (568 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/records.json",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 491759,
         "length": 568,
-        "body_sha256": "5e6f2a552b3303d3d1352fc8ac8f095da423ecdb85179152835313ab73f62413"
+        "body_sha256": "ef0113128abb3f2a48fec058a75e1690f5f49380dbd141e4ac553b9f737ff56e"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-base-sleep-retry-26a1f70",
+        "component": "foundation",
+        "target": "node115",
+        "start": 40509296,
+        "end": 40509864,
+        "label": "base sleep_retry, Ipv4Addr attempt (0x26a1f70)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "ef0113128abb3f2a48fec058a75e1690f5f49380dbd141e4ac553b9f737ff56e",
+        "boundary_basis": "Complete node #115 .text FDE body (568 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 568,
+          "body_sha256": "5e6f2a552b3303d3d1352fc8ac8f095da423ecdb85179152835313ab73f62413"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1326,24 +1366,44 @@
       "start": 40515088,
       "end": 40515884,
       "label": "base file reader read_from_file<AbciStateDe>, hl-node unit (0x26a3610)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "fb10cf60498ed5d81b01168857e48e80c9b58f3f11a4b4d191d8d6670740293e",
       "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 494860,
         "length": 796,
-        "body_sha256": "4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097"
+        "body_sha256": "fb10cf60498ed5d81b01168857e48e80c9b58f3f11a4b4d191d8d6670740293e"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-base-file-reader-26a3610",
+        "component": "foundation",
+        "target": "node115",
+        "start": 40515088,
+        "end": 40515884,
+        "label": "base file reader read_from_file<AbciStateDe>, hl-node unit (0x26a3610)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "fb10cf60498ed5d81b01168857e48e80c9b58f3f11a4b4d191d8d6670740293e",
+        "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 796,
+          "body_sha256": "4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3313,25 +3373,18 @@
       "start": 69395472,
       "end": 69396268,
       "label": "base file reader read_from_file<AbciStateDe>, second copy (0x422e410)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "target_body_sha256": "8d5d3fa9d05f4102167f125bbe52cc369ca7f467894e67efc348c1ea597f3faf",
       "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3169308,
+        "offset": 3448227,
         "length": 796,
-        "body_sha256": "d13fd1f177ba5e6da72c25a807daa0291e62009ebfcf1ecdf9693a9106e4f8c5"
+        "body_sha256": "8d5d3fa9d05f4102167f125bbe52cc369ca7f467894e67efc348c1ea597f3faf"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          2460,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fp-base-file-reader-422e410",
         "component": "foundation",
@@ -3342,21 +3395,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "8d5d3fa9d05f4102167f125bbe52cc369ca7f467894e67efc348c1ea597f3faf",
         "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
-        "evidence": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 3169308,
           "length": 796,
-          "body_sha256": "4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097"
+          "body_sha256": "d13fd1f177ba5e6da72c25a807daa0291e62009ebfcf1ecdf9693a9106e4f8c5"
         },
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
             "records",
-            1,
+            2460,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-base-file-reader-422e410",
+          "component": "foundation",
+          "target": "node115",
+          "start": 69395472,
+          "end": 69396268,
+          "label": "base file reader read_from_file<AbciStateDe>, second copy (0x422e410)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "8d5d3fa9d05f4102167f125bbe52cc369ca7f467894e67efc348c1ea597f3faf",
+          "boundary_basis": "Complete node #115 .text FDE body (796 B before int3 padding) and whole rustc 1.95.0 function section",
+          "evidence": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 796,
+            "body_sha256": "4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-boxed-file-reader/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -6637,23 +6717,16 @@
       "end": 84830620,
       "target_body_sha256": "806394bf91b7048e77728cfff8c9d2cc2c7584c85f52ff3b45a76601166e99ab",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1259881,
+        "offset": 4251877,
         "length": 572,
-        "body_sha256": "8838c63fbec09fedaff70ef077d19b96a1b68cc243f050306f3fa40a69574c7c"
+        "body_sha256": "806394bf91b7048e77728cfff8c9d2cc2c7584c85f52ff3b45a76601166e99ab"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2067,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-fp03-status-line-writer-50e6760",
         "label": "JSON line writer of (time, signed actions) (0x50e6760)",
@@ -6663,22 +6736,49 @@
         "end": 84830620,
         "target_body_sha256": "806394bf91b7048e77728cfff8c9d2cc2c7584c85f52ff3b45a76601166e99ab",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-status-line-writers/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 572,
+          "offset": 1259881,
           "length": 572,
-          "body_sha256": "c6a66b948a89eb16025f41559dd5b484269660d789b72205e902e2cf55acae21"
+          "body_sha256": "8838c63fbec09fedaff70ef077d19b96a1b68cc243f050306f3fa40a69574c7c"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
-        "evidence": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            1,
+            2067,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp03-status-line-writer-50e6760",
+          "label": "JSON line writer of (time, signed actions) (0x50e6760)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 84830048,
+          "end": 84830620,
+          "target_body_sha256": "806394bf91b7048e77728cfff8c9d2cc2c7584c85f52ff3b45a76601166e99ab",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-status-line-writers/bodies.bin",
+            "encoding": "binary",
+            "offset": 572,
+            "length": 572,
+            "body_sha256": "c6a66b948a89eb16025f41559dd5b484269660d789b72205e902e2cf55acae21"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE equal to one compiled function outside its relocation fields",
+          "evidence": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-status-line-writers/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -7867,22 +7967,42 @@
       "end": 40497159,
       "target_body_sha256": "b841a5996ab5c60d9c05b21d8ba084dc7cecf0d1adabed8c262a6bcc6261e9f9",
       "source": {
-        "path": "research/work-items/RE-001-i3906-time-key-json/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 491086,
         "length": 455,
-        "body_sha256": "a486aaa2092ddfe7e86e7137b5d2b2eb4ad6731c86333529537c2ca36018d458"
+        "body_sha256": "b841a5996ab5c60d9c05b21d8ba084dc7cecf0d1adabed8c262a6bcc6261e9f9"
       },
-      "source_kind": "Rust 1.95.0 cargo ThinLTO build: first-party serde derive of Time over chrono 0.4.38 and serde_json 1.0.152 (vendored sources)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE equal to one linked function outside its 8 checked .rela.text fields",
-      "evidence": "research/work-items/RE-001-i3906-time-key-json/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-time-key-json/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-time-key-json-269ee40",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Deserialize for Time (newtype of chrono 0.4.38 NaiveDateTime, FromStr inlined) from a serde_json 1.0.152 StrRead object key (0x269ee40)",
+        "start": 40496704,
+        "end": 40497159,
+        "target_body_sha256": "b841a5996ab5c60d9c05b21d8ba084dc7cecf0d1adabed8c262a6bcc6261e9f9",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-time-key-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 455,
+          "body_sha256": "a486aaa2092ddfe7e86e7137b5d2b2eb4ad6731c86333529537c2ca36018d458"
+        },
+        "source_kind": "Rust 1.95.0 cargo ThinLTO build: first-party serde derive of Time over chrono 0.4.38 and serde_json 1.0.152 (vendored sources)",
+        "boundary_basis": "Complete #115 FDE equal to one linked function outside its 8 checked .rela.text fields",
+        "evidence": "research/work-items/RE-001-i3906-time-key-json/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-time-key-json/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

@@ -1,0 +1,94 @@
+{
+ "work_item": "RE-004-i3908-bole-settle-leg-2c62590",
+ "issue": "#3908",
+ "component": "assets",
+ "toolchain": "rustc 1.95.0",
+ "target": {
+  "artifact": "node115",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x2c62590",
+  "end": "0x2c6281a",
+  "bytes": 650,
+  "body_sha256": "fc17db535dc2531e7a0f6148da56ad4eede1fe361159a35e29358d2ed6390bad",
+  "lsda": "0x26fd4c"
+ },
+ "compiled": {
+  "body_path": "body.bin",
+  "bytes": 650,
+  "body_sha256": "6cce9a635ef064573effdeabdc3828cdb23be7035f5a37ec9082456816e83ed3",
+  "relocations": [
+   {
+    "offset": 196,
+    "kind": 4,
+    "width": 4,
+    "addend": -4,
+    "symbol": "hl_bole_l1::settle::quote",
+    "node_reaches": "0x2762570",
+    "via": "direct"
+   },
+   {
+    "offset": 234,
+    "kind": 9,
+    "width": 4,
+    "addend": -4,
+    "symbol": "memcpy",
+    "node_reaches": "0x64df508",
+    "via": "got"
+   },
+   {
+    "offset": 294,
+    "kind": 9,
+    "width": 4,
+    "addend": -4,
+    "symbol": "memcpy",
+    "node_reaches": "0x64df508",
+    "via": "got"
+   },
+   {
+    "offset": 344,
+    "kind": 9,
+    "width": 4,
+    "addend": -4,
+    "symbol": "_rjem_sdallocx",
+    "node_reaches": "0x64df4a0",
+    "via": "got"
+   },
+   {
+    "offset": 487,
+    "kind": 4,
+    "width": 4,
+    "addend": -4,
+    "symbol": "IntoIter::dying_next",
+    "node_reaches": "0x2444fa0",
+    "via": "direct"
+   },
+   {
+    "offset": 569,
+    "kind": 4,
+    "width": 4,
+    "addend": -4,
+    "symbol": "base::l1_map::L1Map::insert",
+    "node_reaches": "0x2dc3900",
+    "via": "direct"
+   },
+   {
+    "offset": 646,
+    "kind": 4,
+    "width": 4,
+    "addend": -4,
+    "symbol": "_Unwind_Resume",
+    "node_reaches": "0x63f0a50",
+    "via": "plt"
+   }
+  ],
+  "exception_table_hex": "ffff011100e0030000e0030bd30400eb039f010000000000"
+ },
+ "result": {
+  "bytes_outside_relocations": 622,
+  "equal_outside_relocations": 622,
+  "relocation_field_bytes": 28,
+  "raw_equal_bytes": 623,
+  "exception_table_bytes": 24
+ },
+ "not_reconstructed": "0x2762570 (774 B) is an opaque stand-in; only its call and the size of its result are used"
+}

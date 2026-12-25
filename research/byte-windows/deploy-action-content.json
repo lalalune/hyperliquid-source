@@ -150,58 +150,24 @@
       "end": 45764130,
       "target_body_sha256": "8794a01ba43a9b9242da4ae6fc8dd217a1f9e880d8ac7045cd9a853c94f183b1",
       "source": {
-        "path": "research/work-items/RE-008-node115-deploy-action-content/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2314,
+        "offset": 1449620,
         "length": 2802,
-        "body_sha256": "1d8e2eb0e92fba7b64947b5ee5cc6211094252dbd1c540833c85cf8545070e98"
+        "body_sha256": "8794a01ba43a9b9242da4ae6fc8dd217a1f9e880d8ac7045cd9a853c94f183b1"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-008-node115-deploy-action-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-deploy-action-content/census.json",
-        "pointer": [
-          "windows",
-          5,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-deploy-action-content-444e060",
-      "label": "<<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serde_json::error::Error> (0x444e060)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 71622752,
-      "end": 71625554,
-      "target_body_sha256": "b46c4576cec4206ed6d30a062463af4b6b7a2e09941905b2421ad112cd7b2b96",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
-        "encoding": "binary",
-        "offset": 3204785,
-        "length": 2802,
-        "body_sha256": "7aab8fa5c42491c7e1a8c50eda32921bb56d639fda9b87f2991372ad19ba9ffe"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          2486,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-deploy-action-content-444e060",
-        "label": "<<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serde_json::error::Error> (0x444e060)",
+        "id": "node115-deploy-action-content-2ba4330",
+        "label": "<<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serde_json::error::Error> (0x2ba4330)",
         "component": "foundation",
         "target": "node115",
-        "start": 71622752,
-        "end": 71625554,
-        "target_body_sha256": "b46c4576cec4206ed6d30a062463af4b6b7a2e09941905b2421ad112cd7b2b96",
+        "start": 45761328,
+        "end": 45764130,
+        "target_body_sha256": "8794a01ba43a9b9242da4ae6fc8dd217a1f9e880d8ac7045cd9a853c94f183b1",
         "source": {
           "path": "research/work-items/RE-008-node115-deploy-action-content/bodies.bin",
           "encoding": "binary",
@@ -216,9 +182,83 @@
           "path": "research/work-items/RE-008-node115-deploy-action-content/census.json",
           "pointer": [
             "windows",
-            6,
+            5,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-deploy-action-content-444e060",
+      "label": "<<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serde_json::error::Error> (0x444e060)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 71622752,
+      "end": 71625554,
+      "target_body_sha256": "b46c4576cec4206ed6d30a062463af4b6b7a2e09941905b2421ad112cd7b2b96",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3454250,
+        "length": 2802,
+        "body_sha256": "b46c4576cec4206ed6d30a062463af4b6b7a2e09941905b2421ad112cd7b2b96"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deploy-action-content-444e060",
+        "label": "<<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serde_json::error::Error> (0x444e060)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 71622752,
+        "end": 71625554,
+        "target_body_sha256": "b46c4576cec4206ed6d30a062463af4b6b7a2e09941905b2421ad112cd7b2b96",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "encoding": "binary",
+          "offset": 3204785,
+          "length": 2802,
+          "body_sha256": "7aab8fa5c42491c7e1a8c50eda32921bb56d639fda9b87f2991372ad19ba9ffe"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
+          "pointer": [
+            "records",
+            2486,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-deploy-action-content-444e060",
+          "label": "<<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serde_json::error::Error> (0x444e060)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 71622752,
+          "end": 71625554,
+          "target_body_sha256": "b46c4576cec4206ed6d30a062463af4b6b7a2e09941905b2421ad112cd7b2b96",
+          "source": {
+            "path": "research/work-items/RE-008-node115-deploy-action-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 2314,
+            "length": 2802,
+            "body_sha256": "1d8e2eb0e92fba7b64947b5ee5cc6211094252dbd1c540833c85cf8545070e98"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-008-node115-deploy-action-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-deploy-action-content/census.json",
+            "pointer": [
+              "windows",
+              6,
+              "relocations"
+            ]
+          }
         }
       }
     },

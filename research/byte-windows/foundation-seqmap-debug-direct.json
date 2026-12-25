@@ -10,58 +10,24 @@
       "end": 45381284,
       "target_body_sha256": "3fde9c243b102b66320d08ed6d00b621aed7bdf957474f10c5fb92701906acb3",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1353771,
         "length": 132,
-        "body_sha256": "5a7533abaad46c87593f61e02a086d603d1d3e555ed90da17751f5a46a509c44"
+        "body_sha256": "3fde9c243b102b66320d08ed6d00b621aed7bdf957474f10c5fb92701906acb3"
       },
-      "source_kind": "first-party Rust rebuild with layout-representative entry types, rustc 1.95.0 ThinLTO executable",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-foundation-seqmap-debug-direct-4ecf2c0",
-      "label": "<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; second copy, vtable slot 0x649ce88) (0x4ecf2c0)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 82637504,
-      "end": 82637636,
-      "target_body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
-        "encoding": "binary",
-        "offset": 2101198,
-        "length": 132,
-        "body_sha256": "da8a9a69b451331719b0c1bd4ada3d1a7e074db10af2e850bfd2b9c307a8149e"
-      },
-      "source_kind": "first-party Rust rebuild with layout-representative entry types, rustc 1.95.0 ThinLTO executable",
-      "boundary_basis": "Complete node #115 .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          5619,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-foundation-seqmap-debug-direct-4ecf2c0",
-        "label": "<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; second copy, vtable slot 0x649ce88) (0x4ecf2c0)",
+        "id": "node115-foundation-seqmap-debug-direct-2b47620",
+        "label": "<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; vtable slot 0x643b660) (0x2b47620)",
         "component": "foundation",
         "target": "node115",
-        "start": 82637504,
-        "end": 82637636,
-        "target_body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360",
+        "start": 45381152,
+        "end": 45381284,
+        "target_body_sha256": "3fde9c243b102b66320d08ed6d00b621aed7bdf957474f10c5fb92701906acb3",
         "source": {
           "path": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/bodies.bin",
           "encoding": "binary",
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/records.json",
           "pointer": [
             "records",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-foundation-seqmap-debug-direct-4ecf2c0",
+      "label": "<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; second copy, vtable slot 0x649ce88) (0x4ecf2c0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 82637504,
+      "end": 82637636,
+      "target_body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4021620,
+        "length": 132,
+        "body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-seqmap-debug-direct-4ecf2c0",
+        "label": "<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; second copy, vtable slot 0x649ce88) (0x4ecf2c0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 82637504,
+        "end": 82637636,
+        "target_body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+          "encoding": "binary",
+          "offset": 2101198,
+          "length": 132,
+          "body_sha256": "da8a9a69b451331719b0c1bd4ada3d1a7e074db10af2e850bfd2b9c307a8149e"
+        },
+        "source_kind": "first-party Rust rebuild with layout-representative entry types, rustc 1.95.0 ThinLTO executable",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+          "pointer": [
+            "records",
+            5619,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-foundation-seqmap-debug-direct-4ecf2c0",
+          "label": "<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; second copy, vtable slot 0x649ce88) (0x4ecf2c0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 82637504,
+          "end": 82637636,
+          "target_body_sha256": "65abd95cb5a7e6d690eb11141762cdc34f35850cfa53e5aa8dc2e95760ae7360",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 132,
+            "body_sha256": "5a7533abaad46c87593f61e02a086d603d1d3e555ed90da17751f5a46a509c44"
+          },
+          "source_kind": "first-party Rust rebuild with layout-representative entry types, rustc 1.95.0 ThinLTO executable",
+          "boundary_basis": "Complete node #115 .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-seqmap-debug-direct/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

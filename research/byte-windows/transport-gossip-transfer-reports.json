@@ -10,22 +10,42 @@
       "label": "JSON line for closing a gossip stream before quorum (0x25ec3d0)",
       "target_body_sha256": "cc17487b0966b94583e6eb1b3f492b5aaa26e12bb147f36217c6aa39ce91df81",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3993,
+        "offset": 443247,
         "length": 1149,
-        "body_sha256": "c762a915ab89775edd8678222e2ec9f2b2e538ebda17450fb7b781bd04aa1b68"
+        "body_sha256": "cc17487b0966b94583e6eb1b3f492b5aaa26e12bb147f36217c6aa39ce91df81"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-        "pointer": [
-          "records",
-          7,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-gossip-reports-25ec3d0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39764944,
+        "end": 39766093,
+        "label": "JSON line for closing a gossip stream before quorum (0x25ec3d0)",
+        "target_body_sha256": "cc17487b0966b94583e6eb1b3f492b5aaa26e12bb147f36217c6aa39ce91df81",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 3993,
+          "length": 1149,
+          "body_sha256": "c762a915ab89775edd8678222e2ec9f2b2e538ebda17450fb7b781bd04aa1b68"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+        "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "JSON line with an owned gossip rejection reason (0x25f4d70)",
       "target_body_sha256": "ec3279646a6d3986bb4b0f16b7bda1214579bd384cd043233a59e636b652682a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5142,
+        "offset": 475082,
         "length": 1149,
-        "body_sha256": "93a2267a6e16adf8883a56c3dfbb699d310b29bef760b3c3da3bcabb39aceffb"
+        "body_sha256": "ec3279646a6d3986bb4b0f16b7bda1214579bd384cd043233a59e636b652682a"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-gossip-reports-25f4d70",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39800176,
+        "end": 39801325,
+        "label": "JSON line with an owned gossip rejection reason (0x25f4d70)",
+        "target_body_sha256": "ec3279646a6d3986bb4b0f16b7bda1214579bd384cd043233a59e636b652682a",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 5142,
+          "length": 1149,
+          "body_sha256": "93a2267a6e16adf8883a56c3dfbb699d310b29bef760b3c3da3bcabb39aceffb"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+        "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "label": "JSON line for a completed EVM key-value transfer (0x25f65e0)",
       "target_body_sha256": "d00db171f06bc246106e6f8a0326eccf70c2687a4d1f196ceea529f3ce95ae67",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 6291,
+        "offset": 481333,
         "length": 1037,
-        "body_sha256": "8b4f848bdcdd4038974d4a9cfd9aedb6836ef6b95423db1f08c58df62b71634c"
+        "body_sha256": "d00db171f06bc246106e6f8a0326eccf70c2687a4d1f196ceea529f3ce95ae67"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-gossip-reports-25f65e0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39806432,
+        "end": 39807469,
+        "label": "JSON line for a completed EVM key-value transfer (0x25f65e0)",
+        "target_body_sha256": "d00db171f06bc246106e6f8a0326eccf70c2687a4d1f196ceea529f3ce95ae67",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 6291,
+          "length": 1037,
+          "body_sha256": "8b4f848bdcdd4038974d4a9cfd9aedb6836ef6b95423db1f08c58df62b71634c"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+        "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -91,22 +151,42 @@
       "label": "JSON line for an unsuccessful EVM key-value transfer (0x25f0600)",
       "target_body_sha256": "04982359e5cbb7bdead574642e3438d2c08776b7788aaf77a29dcec2887929e4",
       "source": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 7328,
+        "offset": 456911,
         "length": 1247,
-        "body_sha256": "3ac962bc5202c3dc09ccb9f71a0888826f492085c75976323b64c72ce16543fd"
+        "body_sha256": "04982359e5cbb7bdead574642e3438d2c08776b7788aaf77a29dcec2887929e4"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
-        "pointer": [
-          "records",
-          10,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-gossip-reports-25f0600",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39781888,
+        "end": 39783135,
+        "label": "JSON line for an unsuccessful EVM key-value transfer (0x25f0600)",
+        "target_body_sha256": "04982359e5cbb7bdead574642e3438d2c08776b7788aaf77a29dcec2887929e4",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 7328,
+          "length": 1247,
+          "body_sha256": "3ac962bc5202c3dc09ccb9f71a0888826f492085c75976323b64c72ce16543fd"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested typed gossip writers",
+        "boundary_basis": "Full #115 .text FDE, listener, argument transfers, clocked caller and typed fields, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-gossip-transfer-reports/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     }
   ]

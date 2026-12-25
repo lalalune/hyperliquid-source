@@ -404,9 +404,39 @@ HARNESSES: list[tuple[str, str, str | None]] = [
 ]
 
 
+def _harness_digest(kind: str, pkt: str, rflags: str | None) -> str:
+    """Content key for one harness build: kind, flags and every input file.
+
+    --cache-dir is persistent, and the save-temps branches below collect
+    objects by globbing the build directory. Keying that directory by
+    packet name alone kept the previous build's *.rcgu.o beside the new
+    ones after a harness source edit (rustc/cargo name save-temps objects
+    by a hash that changes with the source and never delete the old set),
+    so a rebuild matched windows against stale objects from code that no
+    longer exists. A content-addressed directory reuses the cache only
+    for identical inputs.
+    """
+    h = hashlib.sha256()
+    h.update(kind.encode())
+    h.update(b"\0")
+    h.update((rflags or "").encode())
+    inputs = [WI / pkt]
+    if pkt == "RE-001-node115-first-party-byte-census":
+        inputs.append(ROOT / "src/node115-first-party-byte-census/src/lib.rs")
+    for base in inputs:
+        files = sorted(base.rglob("*")) if base.is_dir() else [base]
+        for f in files:
+            if f.is_file():
+                h.update(str(f.relative_to(ROOT)).encode())
+                h.update(b"\0")
+                h.update(f.read_bytes())
+                h.update(b"\0")
+    return h.hexdigest()[:16]
+
+
 def compile_harness(kind: str, pkt: str, rflags: str | None, work_root: Path) -> list[Path]:
     pdir = WI / pkt
-    tdir = work_root / pkt
+    tdir = work_root / f"{pkt}-{_harness_digest(kind, pkt, rflags)}"
     tdir.mkdir(parents=True, exist_ok=True)
     if kind == "rustc":
         if pkt == "RE-001-node115-first-party-byte-census":

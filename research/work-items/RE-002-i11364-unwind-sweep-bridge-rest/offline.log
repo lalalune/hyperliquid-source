@@ -1,0 +1,32 @@
+Builds of 2026-12-25: rustc 1.95.0, offline, on macOS with a linker stand-in that only keeps the objects (nothing is linked or run).
+outstanding and oracle end with exit 1 after the compiler is done: their scripts then read a linked program or call nm, which this set-up does not have.
+Listed: the functions of steps.tsv that the step gave, compared with #115 (code outside relocation fields equal), unwind differences, verdict, object.
+## routing exit 0 9s,       22 linked objects
+  HIT 0x292d8d0 25 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h92419947c51efc97E unwind [] equal fa56d68db7c4
+## dash exit 0 6s,       63 linked objects
+  HIT 0x3b2c7e0 686 _ZN83_$LT$ext..Triple$u20$as$u20$core..convert..TryFrom$LT$alloc..string..String$GT$$GT$8try_from17h05c62c9031 unwind [] equal c2befbf4c34f
+## finalized exit 0 9s,       76 linked objects
+  HIT 0x4351f60 1134 _ZN4base6SatSum7sat_sum17h144c940c732efef9E unwind [] equal c9006254ea27
+## outstanding exit 1 17s,       55 linked objects
+  HIT 0x43523d0 1150 _ZN4base6SatSum7sat_sum17h38822216c56f060fE unwind [] equal c5b69ec79327
+  HIT 0x4352bd0 1342 _ZN4base6SatSum7sat_sum17hc9e4e39b586d5694E unwind [] equal c5b69ec79327
+## two exit 0 1s,        0 linked objects
+  HIT 0x44e5f40 148 _ZN76_$LT$stream_f_w3_small..BridgeEventVariant$u20$as$u20$core..fmt..Display$GT$3fmt17h3f38b7fd809c4ed2E unwind [] equal 3e3d73e02f2d
+  HIT 0x457cf20 50 _ZN68_$LT$stream_f_w2_small..BridgeRole$u20$as$u20$core..fmt..Display$GT$3fmt17h1f6d7cfeb804ca17E unwind [] equal a61e52d8e22c
+## oracle exit 1 20s,      249 linked objects
+  HIT 0x517feb0 328 _ZN3opt1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$opt..OracleSnapshot$GT$9serialize17h06bedf990b unwind [] equal ba5bc290df31
+## finish exit 0 13s,       29 linked objects
+  HIT 0x53758a0 1788 _ZN15hl_bridge_votes12finish_event17h5b2178df44d80f4eE unwind [] equal 94e4b63a4e36
+## usd exit 0 9s,       80 linked objects
+  HIT 0x5afce10 335 _ZN21consensus_rmp_batch311_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..Vote unwind [] equal 53b4a9a7ab85
+## wun exit 0 4s,        0 linked objects
+  HIT 0x5afd850 332 write_row unwind [] equal 06a02d595fb1
+## votepay exit 0 9s,       89 linked objects
+  HIT 0x5afe850 335 _ZN21consensus_rmp_batch311_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..Vote unwind [] equal b11f79eacff1
+  HIT 0x5afe9a0 548 _ZN21consensus_rmp_batch311_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..Vote unwind [] equal b11f79eacff1
+## lists exit 0 52s,      142 linked objects
+  HIT 0x5afebd0 402 _ZN6fields1_72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$fields..UsdMove$GT$9serialize17h6237ceaa5a3 unwind [] equal adbf94e66029
+$ python3 -B verify.py --check
+check: 13 unwind records compared (13 equal), 2 texts equal
+$ python3 -B verify.py --self-test
+self-test: 45 corrupted inputs refused

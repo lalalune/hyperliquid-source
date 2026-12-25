@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w24-1565460",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Start or restart of a process entry, base/src/ren.rs (0x1565460)",
-   "start": 22434912,
-   "end": 22437445,
-   "target_body_sha256": "45ebb38102b0ab5982fc813de9fddc14cf86d2b55a146b4a5060bceb5cd0547f",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave24/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2533,
-    "body_sha256": "941fb013e65d0f171015214a1eacdbc9b7958a9aa8bf437f407cb99dcebf409f"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave24/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave24/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w24-1565460",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Start or restart of a process entry, base/src/ren.rs (0x1565460)",
+      "start": 22434912,
+      "end": 22437445,
+      "target_body_sha256": "45ebb38102b0ab5982fc813de9fddc14cf86d2b55a146b4a5060bceb5cd0547f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 129529,
+        "length": 2533,
+        "body_sha256": "45ebb38102b0ab5982fc813de9fddc14cf86d2b55a146b4a5060bceb5cd0547f"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w24-1565460",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Start or restart of a process entry, base/src/ren.rs (0x1565460)",
+        "start": 22434912,
+        "end": 22437445,
+        "target_body_sha256": "45ebb38102b0ab5982fc813de9fddc14cf86d2b55a146b4a5060bceb5cd0547f",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave24/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2533,
+          "body_sha256": "941fb013e65d0f171015214a1eacdbc9b7958a9aa8bf437f407cb99dcebf409f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave24/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave24/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

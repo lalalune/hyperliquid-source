@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of 16-byte items filtered out of 0x510-byte records (0x2354670)",
+  "issues": "#3919",
+  "notes": ""
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_31node115_exchange_filter_collect(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2354670",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_31node115_exchange_filter_collect4wide4ItemEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtNtB2E_5slice4iter4IterNtB13_6RecordENCNvB13_7produce0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "<alloc::vec::Vec<node115_exchange_filter_collect::wide::Item> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_exchange_filter_collect::wide::Item, core::iter::adapters::filter_map::FilterMap<core::slice::iter::Iter<node115_exchange_filter_collect::wide::Record>, _>>>::from_iter [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

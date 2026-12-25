@@ -31,6 +31,7 @@ class ComparisonEntry(unittest.TestCase):
         index = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         self.assertEqual(index["shards"].count(proof.SHARD), 1)
         w, = json.loads((ROOT / proof.SHARD).read_bytes())["windows"]
+        w = w.get("prior_candidate") or w
         self.assertEqual((w["id"], w["start"], w["end"], w["component"]),
                          (proof.ID, proof.START, proof.END, "foundation"))
         self.assertEqual(w["source"]["body_sha256"], proof.digest(self.body))

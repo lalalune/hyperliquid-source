@@ -388,9 +388,23 @@ class Machine:
         p = 0
         rex = 0
         b = self.fetch(rip, 1)[0]
+        opsize16 = False
         if b == 0x66:
-            raise Unsupported('operand-size prefix')
-        if 0x40 <= b <= 0x4f:
+            # Operand-size prefix is modelled only for xchg rAX, reg
+            # below (66 91 swaps the low 16 bits, preserving bits 63:16);
+            # every other 66 form stays Unsupported.
+            opsize16 = True
+            p = 1
+            b = self.fetch(rip + 1, 1)[0]
+            if 0x40 <= b <= 0x4f:
+                rex = b
+                b = self.fetch(rip + 2, 1)[0]
+                p = 3
+            else:
+                p = 2
+            if not 0x90 <= b <= 0x97:
+                raise Unsupported('operand-size prefix')
+        elif 0x40 <= b <= 0x4f:
             rex = b
             p = 1
             b = self.fetch(rip + 1, 1)[0]
@@ -398,6 +412,20 @@ class Machine:
         else:
             p = 1
         w = 8 if rex & 8 else 4
+        # xchg rAX, reg (90-97); 90 without REX.B is nop and leaves rax
+        # untouched, flags unchanged, 32-bit form zero-extends both sides,
+        # 66 form swaps only the low 16 bits (REX.W overrides 66)
+        if 0x90 <= b <= 0x97:
+            r = (b - 0x90) | ((rex & 1) << 3)
+            if r:
+                if opsize16 and not rex & 8:
+                    a, c = self.regs[0], self.regs[r]
+                    self.regs[0] = (a & ~0xffff) | (c & 0xffff)
+                    self.regs[r] = (c & ~0xffff) | (a & 0xffff)
+                else:
+                    m = (1 << (8 * w)) - 1
+                    self.regs[0], self.regs[r] = self.regs[r] & m, self.regs[0] & m
+            return rip + p
         # push / pop
         if 0x50 <= b <= 0x57:
             self.push(self.regs[(b - 0x50) | ((rex & 1) << 3)])

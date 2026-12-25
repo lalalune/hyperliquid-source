@@ -150,22 +150,42 @@
       "label": "Raw book diff with new, update and remove variants (0x51cb5c0)",
       "target_body_sha256": "2104f8f8fd8edc4a1d38573bd722e94fed90da88b22a33e242b39ae7f03d61d6",
       "source": {
-        "path": "research/work-items/RE-012-i3927-block-event-lines/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 12291,
+        "offset": 919939,
         "length": 1277,
-        "body_sha256": "a91e8a7b05c024d15ccab0de49d1aafbe3dc6183847194245f6788e5eec347ed"
+        "body_sha256": "2104f8f8fd8edc4a1d38573bd722e94fed90da88b22a33e242b39ae7f03d61d6"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO section from tested compact JSON projections",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole STT_FUNC and #115 .text FDE, both links, matched unwind, 34 operands",
-      "evidence": "research/work-items/RE-012-i3927-block-event-lines/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-block-event-lines/records.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3927-block-events-51cb5c0",
+        "target": "node115",
+        "component": "orderbook",
+        "start": 85767616,
+        "end": 85768893,
+        "label": "Raw book diff with new, update and remove variants (0x51cb5c0)",
+        "target_body_sha256": "2104f8f8fd8edc4a1d38573bd722e94fed90da88b22a33e242b39ae7f03d61d6",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-block-event-lines/bodies.bin",
+          "encoding": "binary",
+          "offset": 12291,
+          "length": 1277,
+          "body_sha256": "a91e8a7b05c024d15ccab0de49d1aafbe3dc6183847194245f6788e5eec347ed"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO section from tested compact JSON projections",
+        "boundary_basis": "Whole STT_FUNC and #115 .text FDE, both links, matched unwind, 34 operands",
+        "evidence": "research/work-items/RE-012-i3927-block-event-lines/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-block-event-lines/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -177,22 +197,42 @@
       "label": "Six TWAP status variants (0x5a0f610)",
       "target_body_sha256": "c81acce0af1738dddf67995c9c4899fc7a19678606ba008040f0d17a9f66ac53",
       "source": {
-        "path": "research/work-items/RE-012-i3927-block-event-lines/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 18460,
+        "offset": 1112108,
         "length": 967,
-        "body_sha256": "c57a29e7c6ecfa85d914691a62c8df08f49d3dbadcc40a2570d4a88ffcb0e250"
+        "body_sha256": "c81acce0af1738dddf67995c9c4899fc7a19678606ba008040f0d17a9f66ac53"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO section from tested compact JSON projections",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole STT_FUNC and #115 .text FDE, both links, matched unwind, 23 operands",
-      "evidence": "research/work-items/RE-012-i3927-block-event-lines/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-block-event-lines/records.json",
-        "pointer": [
-          "records",
-          6,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3927-block-events-5a0f610",
+        "target": "node115",
+        "component": "orderbook",
+        "start": 94434832,
+        "end": 94435799,
+        "label": "Six TWAP status variants (0x5a0f610)",
+        "target_body_sha256": "c81acce0af1738dddf67995c9c4899fc7a19678606ba008040f0d17a9f66ac53",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-block-event-lines/bodies.bin",
+          "encoding": "binary",
+          "offset": 18460,
+          "length": 967,
+          "body_sha256": "c57a29e7c6ecfa85d914691a62c8df08f49d3dbadcc40a2570d4a88ffcb0e250"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO section from tested compact JSON projections",
+        "boundary_basis": "Whole STT_FUNC and #115 .text FDE, both links, matched unwind, 23 operands",
+        "evidence": "research/work-items/RE-012-i3927-block-event-lines/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-block-event-lines/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     }
   ]

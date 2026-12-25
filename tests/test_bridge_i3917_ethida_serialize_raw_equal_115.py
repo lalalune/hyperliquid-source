@@ -8,10 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-ethida-serialize-raw-equal"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 
 from byte_progress import load_registry
 from elf_index import sections
+from replaced_rows import ReplacedRows
 from verify_packets import parse_manifest, resolved
 
 
@@ -42,7 +43,8 @@ class TestBridgeI3917EthIdASerializeRawEqual115(unittest.TestCase):
         placed = (PACKET / "placed.bin").read_bytes()
         target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         text = [s for s in sections(target) if s["name"] == ".text"][0]
-        registry = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        loaded = load_registry(ROOT)
+        chain, registry = ReplacedRows(ROOT, loaded), {w["id"]: w for w in loaded["windows"]}
         for rec, p in zip(doc["records"], prev, strict=True):
             s, sz = rec["start"], rec["size"]
             o = text["offset"] + s - text["address"]
@@ -54,7 +56,8 @@ class TestBridgeI3917EthIdASerializeRawEqual115(unittest.TestCase):
             for f in rec["fields"]:
                 struct.pack_into("<i", patched, f["offset"], f["destination"] + f["addend"] - (s + f["offset"]))
             self.assertEqual(bytes(patched), body, rec["id"])
-            self.assertIsNone(registry[rec["id"]]["relocations"], rec["id"])
+            row = chain.pinned(registry[rec["id"]], lambda w: w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/"))
+            self.assertIsNone(row["relocations"], rec["id"])
 
 
 if __name__ == "__main__":

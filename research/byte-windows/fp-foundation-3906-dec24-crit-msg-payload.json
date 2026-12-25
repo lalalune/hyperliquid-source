@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-foundation-3906-dec24-15444d0",
-   "label": "crit_msg_state configuration payload: lock, create on first use, label, moved fields, assertion, role tag (0x15444d0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22299856,
-   "end": 22301067,
-   "target_body_sha256": "5929d210e678aafc0dbbe6aaba64944cfe7ce37992913ee7797d0b09b815f97e",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-dec24-crit-msg-payload/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1211,
-    "body_sha256": "fd888de1726a552022fe1dab34c2318d4ba8a5483ea9a2aea5195102e61bec6d"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-001-i3906-dec24-crit-msg-payload/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-dec24-crit-msg-payload/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-3906-dec24-15444d0",
+      "label": "crit_msg_state configuration payload: lock, create on first use, label, moved fields, assertion, role tag (0x15444d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22299856,
+      "end": 22301067,
+      "target_body_sha256": "5929d210e678aafc0dbbe6aaba64944cfe7ce37992913ee7797d0b09b815f97e",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 77531,
+        "length": 1211,
+        "body_sha256": "5929d210e678aafc0dbbe6aaba64944cfe7ce37992913ee7797d0b09b815f97e"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-3906-dec24-15444d0",
+        "label": "crit_msg_state configuration payload: lock, create on first use, label, moved fields, assertion, role tag (0x15444d0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22299856,
+        "end": 22301067,
+        "target_body_sha256": "5929d210e678aafc0dbbe6aaba64944cfe7ce37992913ee7797d0b09b815f97e",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-dec24-crit-msg-payload/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1211,
+          "body_sha256": "fd888de1726a552022fe1dab34c2318d4ba8a5483ea9a2aea5195102e61bec6d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-001-i3906-dec24-crit-msg-payload/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-dec24-crit-msg-payload/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

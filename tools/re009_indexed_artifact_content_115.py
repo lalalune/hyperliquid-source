@@ -79,7 +79,7 @@ class Reject(Exception):
 
 _OPS = frozenset(('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'shl', 'mov', 'movimm',
                   'lea', 'setb', 'imul', 'cmovs', 'movsxd', 'movzx8', 'movzx16',
-                  'movups_load', 'movups_store', 'movd', 'pcmpeqb', 'pand', 'pmovmskb',
+                  'movups_load', 'movups_store', 'movaps_load', 'movaps_store', 'movd', 'pcmpeqb', 'pand', 'pmovmskb',
                   'neg', 'bt', 'inc', 'dec', 'je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle',
                   'jg', 'jmp', 'jmpind', 'push', 'pop', 'call', 'callslot', 'ret'))
 _SIZES = (1, 2, 4, 8, 16)
@@ -656,9 +656,9 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11, 0x0f28, 0x0f29) and not opsize16:
-        # movups / movaps: alignment is not modelled (the captures only move 16 bytes)
+        # movups / movaps: movaps (0f 28/29) faults on unaligned m128, movups does not
         reg, rm, _ = modrm()
-        kw.update(op='movups_load' if op in (0x0f10, 0x0f28) else 'movups_store', reg=reg, rm=rm, size=16)
+        kw.update(op={0x0f10: 'movups_load', 0x0f28: 'movaps_load', 0x0f11: 'movups_store', 0x0f29: 'movaps_store'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0f48:
         reg, rm, _ = modrm()
         kw.update(op='cmovs', reg=reg, rm=rm)
@@ -690,6 +690,11 @@ def decode(image, va):
         kw['target'] = va + i + rel
     elif not two and op == 0xff:
         reg, rm, sub = modrm()
+        if sub in (2, 4) and opsize16 and not w:
+            # 66h FF /2 and /4 are CALL/JMP r/m16: the target is the
+            # zero-extended word operand (and CALL pushes a 2-byte
+            # return address), not the r/m64 form modelled here.
+            raise Reject('66h indirect call/jmp form not modelled at 0x%x' % va)
         if sub == 4:
             kw.update(op='jmpind', rm=rm, size=8)
         elif sub == 2:
@@ -707,6 +712,10 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', size=2 if (opsize16 and not w) else 8, reg=(op - 0x58) | (rex_b << 3))
     elif not two and op == 0xc3:
+        if opsize16 and not w:
+            # 66h C3 is RETW: it pops a 2-byte return address, not
+            # the 8-byte slot the ret semantics below consume.
+            raise Reject('66h ret form not modelled at 0x%x' % va)
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
@@ -928,9 +937,13 @@ class Machine:
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
-            elif op == 'movups_load':
+            elif op in ('movups_load', 'movaps_load'):
+                if op == 'movaps_load' and ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('misaligned movaps load at 0x%x' % self.ea(ins.rm))
                 self.xmm[ins.reg] = self.xget(ins.rm)
-            elif op == 'movups_store':
+            elif op in ('movups_store', 'movaps_store'):
+                if op == 'movaps_store' and ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('misaligned movaps store at 0x%x' % self.ea(ins.rm))
                 if ins.rm[0] == 'reg':
                     self.xmm[ins.rm[1]] = self.xmm[ins.reg]
                 else:

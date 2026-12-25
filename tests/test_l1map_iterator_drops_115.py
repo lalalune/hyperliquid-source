@@ -69,7 +69,7 @@ class IteratorDrops(unittest.TestCase):
     def test_registered_windows_come_from_the_records(self):
         want = {w['start']: w for w in packet.windows(self.image, self.stored)}
         shard = json.loads(packet.SHARD.read_text())['windows']
-        mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
+        mine = [w.get('prior_candidate') or w for w in shard if (w.get('prior_candidate') or w)['source']['path'].startswith(packet.REL + '/')]
         self.assertTrue(mine)
         placed = {}
         for window in mine:

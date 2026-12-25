@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-bridge-own-location-text-43e33a",
+      "target": "node115",
+      "component": "bridge",
+      "label": "text \"l1/src/bridge2.rs\", the path of panic Locations (0x43e33a)",
+      "section": ".rodata",
+      "address": 4449082,
+      "size": 17,
+      "target_body_sha256": "d52825bf77a4dc7c1d2dc8dbc17ffbf8a706a1800f977b79181b7df7597981b6",
+      "source": {
+        "path": "research/work-items/RE-011-i3917-bridge-own-locations/texts.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 17,
+        "body_sha256": "d52825bf77a4dc7c1d2dc8dbc17ffbf8a706a1800f977b79181b7df7597981b6"
+      },
+      "source_kind": "rustc 1.95.0 path constant that the compiled Locations point to",
+      "boundary_basis": "Address and length in the Location objects of #115",
+      "evidence": "research/work-items/RE-011-i3917-bridge-own-locations/locations.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-bridge-own-location-text-43e34c",
+      "target": "node115",
+      "component": "bridge",
+      "label": "text \"l1/src/bridge_request.rs\", the path of panic Locations (0x43e34c)",
+      "section": ".rodata",
+      "address": 4449100,
+      "size": 24,
+      "target_body_sha256": "d4187cb97937379331c55fde4ba525eee63bd5155cdf53b8669efbdcfa6f3e83",
+      "source": {
+        "path": "research/work-items/RE-011-i3917-bridge-own-locations/texts.bin",
+        "encoding": "binary",
+        "offset": 17,
+        "length": 24,
+        "body_sha256": "d4187cb97937379331c55fde4ba525eee63bd5155cdf53b8669efbdcfa6f3e83"
+      },
+      "source_kind": "rustc 1.95.0 path constant that the compiled Locations point to",
+      "boundary_basis": "Address and length in the Location objects of #115",
+      "evidence": "research/work-items/RE-011-i3917-bridge-own-locations/locations.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-bridge-own-location-text-44d4c1",
+      "target": "node115",
+      "component": "foundation",
+      "label": "text \"base/src/cid.rs\", the path of panic Locations (0x44d4c1)",
+      "section": ".rodata",
+      "address": 4510913,
+      "size": 15,
+      "target_body_sha256": "74411063729a8ca4688b3077f32c2a1f43ced2166fafd43dc139beba7d17a8c2",
+      "source": {
+        "path": "research/work-items/RE-011-i3917-bridge-own-locations/texts.bin",
+        "encoding": "binary",
+        "offset": 41,
+        "length": 15,
+        "body_sha256": "74411063729a8ca4688b3077f32c2a1f43ced2166fafd43dc139beba7d17a8c2"
+      },
+      "source_kind": "rustc 1.95.0 path constant that the compiled Locations point to",
+      "boundary_basis": "Address and length in the Location objects of #115",
+      "evidence": "research/work-items/RE-011-i3917-bridge-own-locations/locations.json",
+      "relocations": null
+    }
+  ]
+}
