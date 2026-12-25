@@ -1046,7 +1046,9 @@ impl EvmRpcServer {
                 })
             }
             "eth_getBlockByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                // Same B256 reader as the other by-hash methods: the 32-byte
+                // array form is accepted, not only the hex string.
+                let hash = parse_single_hash_param(params.first())?;
                 let full_txs = match params.get(1) {
                     None => false,
                     Some(v) => v
