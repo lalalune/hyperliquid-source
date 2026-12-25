@@ -278,7 +278,9 @@ def is_instance_of(cls, candidate):
     (0x5fd6240): "CompositeEnv" returns 1, anything else tail-jumps
     to the canonical. An empty candidate returns 0 before either
     name is read (0x5d2e774 cmpq $0x0,0x8(%rsi) / je), so "" names
-    never match.
+    never match. Any other candidate calls slot 0x70 first (0x5d2e792);
+    on SystemClockWrapper that slot is __cxa_pure_virtual (relocation
+    at 0x64cddf8), which does not return, so this raises.
     """
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x80 for %s" % cls)
@@ -288,7 +290,9 @@ def is_instance_of(cls, candidate):
     if candidate == "":
         return 0
     n = name(cls)
-    if n is not None and len(candidate) == len(n) and candidate == n:
+    if n is None:
+        raise ValueError("slot 0x70 is pure virtual for %s" % cls)
+    if len(candidate) == len(n) and candidate == n:
         return 1
     nick = nickname(cls)
     if len(candidate) == len(nick) and candidate == nick:
@@ -331,7 +335,10 @@ def wrapped_object(cls, fields):
     # never read fields at all.
     for key in fields:
         if type(key) is int and key == off:
-            return fields[key]
+            # The three readers are 64-bit loads (0x5fcc3f4,
+            # 0x5fd4e74, 0x606fa34): 1 << 64 is a null pointer.
+            value = fields[key]
+            return value & MASK64 if type(value) is int else value
     return 0
 
 
