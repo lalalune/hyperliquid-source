@@ -208,17 +208,20 @@ def placed(im, r, body):
 def fill(group, rows, im, kept):
     """Point each record whose body placed() changes at its filled body in PLACED[group]; recount its bytes.
 
-    A record whose window another packet refreshed in place (kept) or freezes (FROZEN) keeps the compiled body.
+    A record whose window another packet refreshed in place (kept) stays as it was, because the row that packet archived
+    names its body and relocations. One that another packet freezes (FROZEN) keeps the compiled body.
     PLACED[group] only grows, so an archived row finds its body at the offset it recorded."""
     so, path = Sources(), HERE / PLACED[group]
     blob = bytearray(path.read_bytes() if path.exists() else b'')
     rel = f'{REL}/{PLACED[group]}'
     for r in live(rows):
+        if r['start'] in kept:
+            continue
         compiled = r.pop('compiled_source', None) or r['source']
         r.pop('filled_fields', None)
         n = r['end'] - r['start']
         body, filled = placed(im, r, so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}))
-        if r['start'] in kept or r['start'] in FROZEN:
+        if r['start'] in FROZEN:
             body, filled = so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}), []
         target = im.read(r['start'], n)
         assert all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
@@ -638,7 +641,8 @@ def check(group):
         # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
         compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])})
         again, filled = placed(im, r, compiled)
-        if s in kept or s in FROZEN:
+        # A window refreshed in place before its record was filled leaves the record with the compiled body.
+        if s in FROZEN or s in kept and 'filled_fields' not in r:
             again, filled = compiled, []
         assert again == body and filled == r.get('filled_fields', []), at
         assert ('compiled_source' in r) == bool(filled), at
