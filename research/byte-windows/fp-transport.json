@@ -6811,30 +6811,22 @@
     },
     {
       "id": "node115-i3911-ip-config-reader-4773ef0",
-      "label": "transport ip-config-reader helper twin (0x4773ef0)",
+      "label": "JSON error closure \" savep path: err\" of the IP alert configuration writer (0x4773ef0)",
       "component": "transport",
       "target": "node115",
       "start": 74923760,
       "end": 74923958,
       "target_body_sha256": "85c66b15c62dc881cb74557e47a72781ec05d85db36fb6ab0a4f86140bf84abb",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-006-node115-transport-4of4-dec24-raw-equal-wave9/placed.bin",
         "encoding": "binary",
-        "offset": 19970,
+        "offset": 1222,
         "length": 198,
-        "body_sha256": "2043db42da9c0b4331e0c015f57c81fa5e427a2dcc41f3020ad7d0e23a14faf9"
+        "body_sha256": "85c66b15c62dc881cb74557e47a72781ec05d85db36fb6ab0a4f86140bf84abb"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE (198 B) and Rust 1.95.0 ThinLTO clean-room twin (ip_config_reader_198); 12 relocation fields bound one-to-one, 150/150 unmasked bytes equal",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          25,
-          "surviving_relocations"
-        ]
-      },
+      "source_kind": "first-party clean-room rebuild, plain rustc 1.95.0 ThinLTO",
+      "boundary_basis": "Complete .eh_frame .text FDE; compiled body and field destinations of RE-006-node115-transport-4of4-dec24-raw-equal-wave9",
+      "evidence": "research/work-items/RE-012-i3911-transport-last-six-rows/rows.json",
       "prior_candidate": {
         "id": "node115-i3911-ip-config-reader-4773ef0",
         "label": "transport ip-config-reader helper twin (0x4773ef0)",
@@ -6844,51 +6836,70 @@
         "end": 74923958,
         "target_body_sha256": "85c66b15c62dc881cb74557e47a72781ec05d85db36fb6ab0a4f86140bf84abb",
         "source": {
-          "path": "research/work-items/RE-012-node115-ip-config-reader/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 1783,
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "encoding": "binary",
+          "offset": 19970,
           "length": 198,
-          "body_sha256": "c87a71461f8a0861aa70458fcd1dba902d436d0a0f851f406b2127eeb94206e6"
+          "body_sha256": "2043db42da9c0b4331e0c015f57c81fa5e427a2dcc41f3020ad7d0e23a14faf9"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE (198 B) and Rust 1.95.0 ThinLTO clean-room twin (ip_config_reader_198); 12 relocation fields bound one-to-one, 150/150 unmasked bytes equal",
-        "evidence": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            16,
-            "relocations"
+            25,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3911-ip-config-reader-4773ef0",
+          "label": "transport ip-config-reader helper twin (0x4773ef0)",
+          "component": "transport",
+          "target": "node115",
+          "start": 74923760,
+          "end": 74923958,
+          "target_body_sha256": "85c66b15c62dc881cb74557e47a72781ec05d85db36fb6ab0a4f86140bf84abb",
+          "source": {
+            "path": "research/work-items/RE-012-node115-ip-config-reader/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 1783,
+            "length": 198,
+            "body_sha256": "c87a71461f8a0861aa70458fcd1dba902d436d0a0f851f406b2127eeb94206e6"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE (198 B) and Rust 1.95.0 ThinLTO clean-room twin (ip_config_reader_198); 12 relocation fields bound one-to-one, 150/150 unmasked bytes equal",
+          "evidence": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+            "pointer": [
+              "records",
+              16,
+              "relocations"
+            ]
+          }
         }
       }
     },
     {
       "id": "node115-i3911-rateconfig-50df4c0",
-      "label": "transport rateconfig file helper twin (0x50df4c0)",
+      "label": "JSON error closure \" savep path: err\" of the state writer (0x50df4c0)",
       "component": "transport",
       "target": "node115",
       "start": 84800704,
       "end": 84800902,
       "target_body_sha256": "e4c33a2f2840abf75917d47a0d5be9a4e087984baf7dd580307a9ac267eb4d29",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-006-node115-transport-4of4-dec24-raw-equal-wave7/placed.bin",
         "encoding": "binary",
-        "offset": 28503,
+        "offset": 2700,
         "length": 198,
-        "body_sha256": "2aab0983a5151e3b091884ffd3645c14a5ae2ec14a4dedf69c893b98a2e3b19b"
+        "body_sha256": "e4c33a2f2840abf75917d47a0d5be9a4e087984baf7dd580307a9ac267eb4d29"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE (198 B) and Rust 1.95.0 ThinLTO clean-room twin (rateconfig_198); 12 relocation fields bound one-to-one, 150/150 unmasked bytes equal",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          29,
-          "surviving_relocations"
-        ]
-      },
+      "source_kind": "first-party clean-room rebuild, plain rustc 1.95.0 ThinLTO",
+      "boundary_basis": "Complete .eh_frame .text FDE; compiled body and field destinations of RE-006-node115-transport-4of4-dec24-raw-equal-wave7",
+      "evidence": "research/work-items/RE-012-i3911-transport-last-six-rows/rows.json",
       "prior_candidate": {
         "id": "node115-i3911-rateconfig-50df4c0",
         "label": "transport rateconfig file helper twin (0x50df4c0)",
@@ -6898,22 +6909,49 @@
         "end": 84800902,
         "target_body_sha256": "e4c33a2f2840abf75917d47a0d5be9a4e087984baf7dd580307a9ac267eb4d29",
         "source": {
-          "path": "research/work-items/RE-012-node115-ip-config-file/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 115,
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+          "encoding": "binary",
+          "offset": 28503,
           "length": 198,
-          "body_sha256": "e5746092cf9c7e6907253a47c20b3b02b3cfd815d68506c8f1a1916f66341465"
+          "body_sha256": "2aab0983a5151e3b091884ffd3645c14a5ae2ec14a4dedf69c893b98a2e3b19b"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE (198 B) and Rust 1.95.0 ThinLTO clean-room twin (rateconfig_198); 12 relocation fields bound one-to-one, 150/150 unmasked bytes equal",
-        "evidence": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            17,
-            "relocations"
+            29,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3911-rateconfig-50df4c0",
+          "label": "transport rateconfig file helper twin (0x50df4c0)",
+          "component": "transport",
+          "target": "node115",
+          "start": 84800704,
+          "end": 84800902,
+          "target_body_sha256": "e4c33a2f2840abf75917d47a0d5be9a4e087984baf7dd580307a9ac267eb4d29",
+          "source": {
+            "path": "research/work-items/RE-012-node115-ip-config-file/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 115,
+            "length": 198,
+            "body_sha256": "e5746092cf9c7e6907253a47c20b3b02b3cfd815d68506c8f1a1916f66341465"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE (198 B) and Rust 1.95.0 ThinLTO clean-room twin (rateconfig_198); 12 relocation fields bound one-to-one, 150/150 unmasked bytes equal",
+          "evidence": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json",
+            "pointer": [
+              "records",
+              17,
+              "relocations"
+            ]
+          }
         }
       }
     },
