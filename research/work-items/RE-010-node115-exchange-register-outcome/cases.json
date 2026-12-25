@@ -1,0 +1,80 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 node #115: register an outcome for an existing question (three copies)",
+  "issues": "#3919, #3929",
+  "notes": "## What the function does\n\n`0x2c607e0`, `0x55dcf10` and `0x55dd690` are one function of 1,919 bytes in three copies; only call targets differ. Arguments: result pointer (112-byte result, tag 0x1a2 = ok), exchange state, user (20 bytes), question id, action record (names at `+0`, sides at `+0x30`, token at `+0x60`). It adds a new outcome to an existing question. Steps, in the order of the code:\n\n1. The question id must be a key of the index map at state `+0x1b0`, else error 0xfd with the id. A map with one row is compared directly; larger maps go through the hash (`0x47172c0`) and the index lookup.\n2. The token must be below the length of the table at state `+0xb8`, else error 0xfa with the token.\n3. Limits with one outcome and no question: count at `+0x238` (\"outcome limit exceeded\"), \"active outcome limit exceeded\", \"question limit exceeded\", and fewer than 99,998 rows in both spot tables (\"limit exceeded\").\n4. Unless the user is the zero address: outcomes of this user are counted with a parallel iterator (`0x3ddbac0`) against the maximum at `+0x278` (\"too many active outcomes for deployer\").\n5. The question row (`0x3c0a5b0`); its id at `+0x30` names the fallback outcome. The optional deployer of that outcome (row `+0x78`, stride 0xa0) must equal the user, where the zero address counts as no deployer (\"incorrect question deployer\"). A missing outcome is error 0x193 / 8.\n6. The price of the fallback outcome (`0x3c07530`), the deploy rate limit (`0x3c0a180`), a checked clone of name and description (`0x2b931d0`, `0x3675dd0`), a check against the names of the question (`0x3c0a360`).\n7. The outcome is placed with a clone of its two sides (`0x2c5d4b0` / `0x55d8810` / `0x55d7010`) and the new id is added to the question (`0x2c21ec0` / `0x5554e80` / `0x5554660`).\n\nOffsets, sizes, constants, strings and call order are observed. The names and the reading of the counters are inferred.\n\n## What decided the match\n\n* The deployer lookup returns `Result<Option<User>, Code>` through two functions of different codegen units, each with its own `?`. One level stores the first byte of the 20-byte address before the other 19; the node stores it after them.\n* The check of the question id returns a `Result` with a small error without data that the caller maps to error 0xfd. With the large error type the two constants of the limit texts change registers.\n* The test for the zero address reads its constant from memory: the test sits in a function of another unit.\n\n## Build devices (no claim about the node)\n\n* Module `owners` for the two lookups, 11 codegen units for the library crate (9 to 14 give the same bytes).\n* Assertions that always hold in `check_limits` and `question_known`: they stop rustc from inlining these functions before LLVM does.\n* `#[inline(never)]` stand-ins for the callees with their observed signature only (`place`, `add_to_question`, `open_question`, `px`, `check_rate`, `check_name`, `checked`), extra users of the maps and clones (`users`, `insert`, `others`, `keep`), and a constant parameter `KIND` that separates the three copies.\n\nNot claimed: the bodies of the stand-ins."
+ },
+ "bindings": {
+  "^_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$4hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x47172c0",
+  "^anon\\.[0-9a-f]+\\.7(\\.llvm\\.\\d+)?$": "0x7bb1e5",
+  "^_ZN117_\\$LT\\$rayon\\.\\.iter\\.\\.plumbing\\.\\.bridge\\.\\.Callback\\$LT\\$C\\$GT\\$\\$u20\\$as\\$u20\\$rayon\\.\\.iter\\.\\.plumbing\\.\\.ProducerCallback\\$LT\\$I\\$GT\\$\\$GT\\$8callback17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ddbac0",
+  "^_ZN2l18outcomes8Outcomes13open_question17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c0a5b0",
+  "^_ZN2l18outcomes8Outcomes2px17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c07530",
+  "^_ZN2l18outcomes8Outcomes10check_rate17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c0a180",
+  "^_ZN2l15names5Names7checked17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3675dd0",
+  "^_ZN2l18outcomes8Outcomes10check_name17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c0a360",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c607e0",
+   "build": "main",
+   "symbol": "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$16register_outcome17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "l1::exchange::Exchange<_>::register_outcome [probe names]",
+   "bindings": {
+    "^_ZN8indexmap3map4core25IndexMapCore\\$LT\\$K\\$C\\$V\\$GT\\$12get_index_of17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3ed2280",
+     "0x3ed2b10"
+    ],
+    "^_ZN55_\\$LT\\$l1\\.\\.names\\.\\.Names\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2b931d0",
+    "^_ZN4core5array25try_from_trusted_iterator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cac4d0",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c5d4b0",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$15add_to_question17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c21ec0",
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.names\\.\\.Names\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c820c0"
+   }
+  },
+  {
+   "address": "0x55dcf10",
+   "build": "main",
+   "symbol": "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$16register_outcome17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::exchange::Exchange<_>::register_outcome [probe names]",
+   "bindings": {
+    "^_ZN8indexmap3map4core25IndexMapCore\\$LT\\$K\\$C\\$V\\$GT\\$12get_index_of17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3ed2280",
+     "0x3ed2b10"
+    ],
+    "^_ZN55_\\$LT\\$l1\\.\\.names\\.\\.Names\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5468e80",
+    "^_ZN4core5array25try_from_trusted_iterator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5644610",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55d8810",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$15add_to_question17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5554e80",
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.names\\.\\.Names\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5620ac0"
+   }
+  },
+  {
+   "address": "0x55dd690",
+   "build": "main",
+   "symbol": "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$16register_outcome17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::exchange::Exchange<_>::register_outcome [probe names]",
+   "bindings": {
+    "^_ZN8indexmap3map4core25IndexMapCore\\$LT\\$K\\$C\\$V\\$GT\\$12get_index_of17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x3ed2280",
+     "0x3ed2b10"
+    ],
+    "^_ZN55_\\$LT\\$l1\\.\\.names\\.\\.Names\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5468e80",
+    "^_ZN4core5array25try_from_trusted_iterator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5644610",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$5place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55d7010",
+    "^_ZN2l18exchange17Exchange\\$LT\\$_\\$GT\\$15add_to_question17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5554660",
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$l1\\.\\.names\\.\\.Names\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5620ac0"
+   }
+  }
+ ]
+}
