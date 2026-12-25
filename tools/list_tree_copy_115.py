@@ -206,6 +206,19 @@ def copy_list(head, nodes, link, alloc):
             if head_copy != 0:
                 _destroy(copies, head_copy, outer)
             raise CopyFailed(outer)
+        except BaseException as exc:
+            # An allocator (or child chain) raising
+            # KeyboardInterrupt/SystemExit is not an allocation
+            # failure to convert into CopyFailed: the copies
+            # built so far are destroyed by the same pad, then
+            # the original unwind resumes by identity. Ordinary
+            # exceptions keep their existing paths above/below.
+            if isinstance(exc, Exception):
+                raise
+            outer = []
+            if head_copy != 0:
+                _destroy(copies, head_copy, outer)
+            raise
 
     head_copy = chain(head, link)
     return head_copy, copies
