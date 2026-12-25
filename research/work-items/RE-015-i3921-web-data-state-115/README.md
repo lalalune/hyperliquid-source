@@ -7,8 +7,9 @@
   names are inferred from the reply keys.
 - Scope included: the user-state reader `0x2b807f0`, the webData3 closure `0x2a391b0`, the webData2
   reader `0x2b7d0a0`, and the service arm that hands its result to the reply writer.
-- Scope excluded: users with positions, orders, TWAPs, spot balances or vault deposits, and the
-  merge of child vaults into a parent vault. The states here have none of these rows.
+- Scope excluded: users with TWAPs, spot escrows, account class 3 with holdings, vaults with positions
+  or loans, and the merge of child vaults into a parent vault. The collector of open orders `0x2c6f300`
+  is replaced, so its own order and its reading of the books are not shown here.
 
 The reply writers are in
 [RE-015-i3921-info-reply-bytes-115](../RE-015-i3921-info-reply-bytes-115/README.md). This packet covers
@@ -18,9 +19,12 @@ what comes before them.
 
     python3 -B research/work-items/RE-015-i3921-web-data-state-115/verify.py
     python3 -B research/work-items/RE-015-i3921-web-data-state-115/web_data2.py
+    python3 -B research/work-items/RE-015-i3921-web-data-state-115/holdings.py
+    python3 -B research/work-items/RE-015-i3921-web-data-state-115/vaults.py
     cargo test --offline --locked --manifest-path src/info-api/Cargo.toml --test web_data_state_115
+    cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib web_data
 
-Both scripts need capstone and the pinned ELF and never run the target natively.
+The scripts need capstone and the pinned ELF and never run the target natively.
 
 ## User fields (`0x2b807f0`)
 
@@ -63,21 +67,58 @@ the lookup `0x4716be0` returns the account, and `0x2b91f90` (called at `0x2b7e25
   that `0x421a520` compares, and for the all-ones user.
 - `clearinghouseState.time` equals `serverTime` in every run.
 
+## Positions and spot balances (`holdings.py`)
+
+`holdings.jsonl` has 62 states with 133 positions and 87 spot balances, and the whole `webData2` body of
+#115 for each: 14 written by hand and 48 drawn with a fixed seed.
+
+- `0x2b91f90` makes `clearinghouseState`. It is the function of the request of that name. It calls
+  `0x3beb980` three times (with and without isolated positions, and for maintenance), `0x446bdd0` for
+  `withdrawable`, `0x2c7fd80` for the rows and `0x2f063f0` for `liquidationPx`. A row of size 0 is
+  skipped.
+- An account is a ring of 0x48-byte positions at `+0`, with the cash at `+0x48`. A position holds the
+  asset, the isolated flag and leverage, the isolated balance, the size, three funding sums, the entry
+  value and the margin table.
+- `0x296a390` (`0x2b7e760`, mode 1) makes `spotState` from the map at exchange `+0x3f0`. The key is left
+  out when there is no balance.
+- `0x2b7daf3` calls `0x2c6f300`, the collector of `openOrders` and `frontendOpenOrders`, without a limit.
+  It sorts the latest order first, and `0x231d880` then keeps the first N. For the all-ones user it
+  stops at 100 orders before it sorts them (`0x2c6f37e`), so their choice depends on the books.
+- The function reads the first DEX only. All 62 replies are the same with two more DEX rows that are
+  filled with `0xe7` bytes.
+
+## Vaults (`vaults.py`)
+
+`0x2b80e80` makes `leadingVaults` and `totalVaultEquity` for both replies. `vaults.jsonl` has 41 states
+with 125 vaults, and both bodies of #115 for each. The two lookups by address `0x4716be0` and
+`0x4716cc0` are replaced; their table and key are checked.
+
+- `leadingVaults` has the vaults of this leader that are not closed, by address.
+- `totalVaultEquity` adds, over all vaults and also the closed ones, the value that `0x44ab020` gives
+  the user, as `userVaultEquities` does. Each value is multiplied by the price of the collateral token
+  (`+0x4e0` of the first DEX), truncated to millionths of a USD, cut to `i64::MAX / 100`, and 0 if
+  negative. The sum saturates.
+- A value above `u64::MAX / 100` is added without the price and without the cut (`0x2b81281`).
+- Only the first DEX has vaults. The second row of `webData3` has `"totalVaultEquity":"0.0"`.
+
 ## Rust result
 
 `src/info-api/src/response/web_data.rs`: `WebUserTables::user_state`, `WebData2Reply::new` and
 `web_data2_open_order_limit`. `src/info-api/tests/web_data_state_115.rs` compares 64 and 19 bodies and
-the 19 order limits.
+the 19 order limits. The tests in `src/hl-node/src/http_server/web_data.rs` build the ledgers of `hl-node`
+from `holdings.jsonl` and `vaults.jsonl` and compare its replies. A state with other margin tables than the
+built-in ones is compared without `meta`, which `hl-node` does not serve for them.
 
 ## What hl-node answers
 
 `hl-node` counts `cumLedger` since [RE-015-i3921-cum-ledger-writers-115](../RE-015-i3921-cum-ledger-writers-115/README.md),
-which lists its writers, and `src/hl-node/src/http_server/web_data.rs` makes both replies. A user outside the
-scope of this packet still gets 500, and so does `webData2` without a user.
+which lists its writers, and `src/hl-node/src/http_server/web_data.rs` makes both replies. These still get
+500: `webData2` while there is a TWAP, the all-ones user with more than 100 orders, a
+depositor of a vault with positions, child vaults or loans, and `webData2` without a user.
 
 ## Controls
 
-`verify.py` rejects four changed instructions and `web_data2.py` three. The harness reused from
+`verify.py` rejects four changed instructions, `web_data2.py` three, `holdings.py` five and `vaults.py` four. The harness reused from
 `RE-015-i3921-dex-refusal-115` stubs the meta builder `0x2f18a60`, the clearinghouse reader
-`0x2b91f90` and `0x4716880`; both scripts remove these stubs, and `web_data2.py` requires that the first
+`0x2b91f90` and `0x4716880`; the scripts remove these stubs, and `web_data2.py` requires that the first
 two were reached.
