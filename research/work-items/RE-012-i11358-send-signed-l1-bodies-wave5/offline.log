@@ -1,0 +1,55 @@
+# RE-012-i11358-send-signed-l1-bodies-wave5 offline run, 2026-12-25T22:29:16Z
+# base origin/main 6f544898a6; rustc 1.95.0; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (read only, not run)
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave5/check.py
+2 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED = 64 = 62 + 2; 4 changed table bytes are each reported once
+exit 0
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave4/check.py
+10 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED (64) includes 52 + 10; 20 changed table bytes are each reported once
+exit 0
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave3/check.py
+15 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED (64) includes 37 + 15; 30 changed table bytes are each reported once
+exit 0
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave2/check.py
+19 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED (64) includes 18 + 19; 38 changed table bytes are each reported once
+exit 0
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies/check.py
+18 covered indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 for each; 36 changed table bytes are each reported once
+exit 0
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- l1_action_body send_signed
+running 19 tests
+test l1_action_body::tests::a_nonzero_leverage_keeps_the_target_layout ... ok
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test l1_action_body::tests::user_json_takes_the_target_field_order_and_forms ... ok
+test l1_action_body::tests::each_zero_hex_field_of_a_covered_row_is_its_own_field ... ok
+test l1_action_body::tests::filled_wave4_collections_keep_their_contents ... ok
+test l1_action_body::tests::uncovered_payloads_stay_unsigned ... ok
+test l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms ... ok
+test l1_action_body::tests::each_bool_of_a_covered_row_is_its_own_field ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.12s
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_signed_action
+running 4 tests
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+test covered_l1_payloads_are_signed_and_not_sent ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+$ bash research/work-items/RE-012-i11358-send-signed-l1-bodies-wave5/mutants.sh
+M1-evm-data-dropped: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.07s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.07s ]
+M2-register-spot-swapped: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.06s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.06s ]
+M3-genesis-flag-forced: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.05s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.05s ]
+M4-hyperliquidity-px-sz: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.07s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.07s ]
+M5-annotation-category-description: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.05s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.05s ]
+M6-enable-quote-as-disable: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.06s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.06s ]
+M7-spot-unconverted: test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.02s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.02s ]
+M8-full-name-dropped: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.05s failed=[l1_action_body::tests::filled_wave5_spot_deploys_keep_the_writer_forms result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.05s ]
