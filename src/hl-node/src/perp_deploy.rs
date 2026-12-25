@@ -15,6 +15,9 @@ use action_dispatch::schedule_cancel::Volumes;
 use action_dispatch::selection::{DispatchError, HandlerContext};
 use action_wire::Address;
 use action_wire::user::nested::{NestedAction, perp::*};
+use clearinghouse::margin_table_registration::{
+    RawMarginTable, RawMarginTier, RegistrationError as TableError,
+};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::disabled_state_codec::DisabledState;
 use dex_registry::registry::{
@@ -23,13 +26,15 @@ use dex_registry::registry::{
     RegistrationError, RegistrationFee, RegistryError,
     admission::{self, Admission, RegistrationFailure},
     asset::{AssetMetadata, AssetRecord},
+    deployer_fees::{DeployerFeeChange, DeployerFeeError, fee_change_interval_secs},
     funding::{FundingSetting, FundingValueError, FundingValues},
-    margin_table_ids::MarginTableIdError,
+    margin_table_ids::{InsertTableError, MarginTableIdError},
     oracle::{AppendError, Clearinghouse},
     tables::{IndexedMetadata, MarginTables},
 };
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3StarState, Hip3State, WireMode};
 use dex_registry::sub_deployers::{Hip3DeployAction, SubDeployerChange};
+use exchange::annotation::{self, Annotation};
 use exchange::clock::ExchangeTime;
 use exchange::orchestrator::PerpDexClearinghouse;
 use exchange::halt::{TAG_COIN_TOO_LONG, TAG_RECENT_SETTLEMENT, TAG_UNKNOWN_COIN, TAG_UNKNOWN_DEX};
@@ -54,6 +59,7 @@ use crate::sub_accounts::{SubAccounts, moment};
 use crate::user_vaults::Vaults;
 
 mod checkpoint;
+pub mod margin_tables;
 mod validator_votes;
 
 /// Exchange inputs not carried by the signed action or the existing ledgers.
@@ -73,6 +79,7 @@ pub struct DeployInputs {
     pub active_outcome_deployers: BTreeSet<Address>,
     /// Additional name sets searched by the creation constructor.
     pub names_68: BTreeSet<String>,
+    /// Deployer labels of which only the text is known. The others: `TokenRecords::deployer_labels`.
     pub names_38: BTreeSet<String>,
 }
 
@@ -86,7 +93,7 @@ pub struct Auction {
     pub floor: u64,
 }
 
-type House = Clearinghouse<IndexedMetadata<()>>;
+type House = Clearinghouse<IndexedMetadata<margin_tables::Table>>;
 
 /// State paired with a registered PerpDex. The halted keys are global IDs.
 #[derive(Debug)]
@@ -96,6 +103,8 @@ pub struct Market {
     pub halted: BTreeSet<u64>,
     /// Values set by the deployer. The funding of these markets does not run here.
     pub funding: FundingValues,
+    /// By global asset ID (map +0x1e0 of the 0x200-byte row).
+    pub annotations: BTreeMap<u64, Annotation>,
 }
 
 /// The Main slot is only an index of names used by Star admission. Its
@@ -137,6 +146,7 @@ impl Deployment {
                     house,
                     halted: BTreeSet::new(),
                     funding: FundingValues::default(),
+                    annotations: BTreeMap::new(),
                 },
             )
             .expect("empty registry");
@@ -184,6 +194,21 @@ pub(crate) struct Block<'a> {
     /// Accounts and vaults as the earlier actions of the block left them.
     pub main: &'a PerpDexClearinghouse,
     pub vaults: &'a Vaults,
+}
+
+/// A new HIP-3 clearinghouse. Its tables take the collateral index as their
+/// last word (`0x447f01b`, row +0x58).
+fn new_house(input: CreationInputs<'_>) -> House {
+    let made = Clearinghouse::for_creation(input);
+    Clearinghouse {
+        metadata: IndexedMetadata {
+            assets: made.metadata.assets,
+            tables: margin_tables::seed(input.collateral),
+        },
+        oracle: made.oracle,
+        tracked: made.tracked,
+        overrides: made.overrides,
+    }
 }
 
 fn index_main(main: &mut House, perps: &PerpLedger) {
@@ -318,7 +343,17 @@ pub(crate) enum Request {
     OpenInterestCaps(BTreeMap<String, Option<u64>>),
     MarginModes(BTreeMap<String, u8>),
     MarginTableIds(BTreeMap<String, u32>),
+    InsertTable(String, RawMarginTable),
     Funding(FundingSetting, BTreeMap<String, String>),
+    /// Scale text and growth mode.
+    DeployerFees(BTreeMap<String, (String, bool)>),
+    Annotate {
+        coin: String,
+        category: String,
+        description: String,
+        display_name: Option<String>,
+        keywords: Vec<String>,
+    },
 }
 
 #[derive(Debug)]
@@ -418,11 +453,38 @@ impl Request {
                 Self::MarginModes(unique(bytes.collect())?)
             }
             PerpDeploy::SetMarginTableIds(entries) => Self::MarginTableIds(unique(entries)?),
+            PerpDeploy::InsertMarginTable(r) => {
+                let tiers = r.margin_table.margin_tiers.into_iter().map(|tier| {
+                    Some(RawMarginTier {
+                        lower_bound: tier.lower_bound,
+                        // The target's field is nonzero, so 0 does not decode.
+                        max_leverage: tier.max_leverage.try_into().ok()?,
+                    })
+                });
+                let table = RawMarginTable {
+                    description: r.margin_table.description.into(),
+                    margin_tiers: tiers.collect::<Option<_>>()?,
+                };
+                Self::InsertTable(r.dex.into(), table)
+            }
             PerpDeploy::SetFundingMultipliers(e) => Self::funding(FundingSetting::Multiplier, e)?,
             PerpDeploy::SetFundingInterestRates(e) => {
                 Self::funding(FundingSetting::InterestRate, e)?
             }
             PerpDeploy::SetFundingClamps(e) => Self::funding(FundingSetting::Clamp, e)?,
+            PerpDeploy::SetDeployerFees(fees) => {
+                let fees = fees
+                    .into_iter()
+                    .map(|(coin, fee)| (coin, (fee.scale.to_owned(), fee.growth_mode)));
+                Self::DeployerFees(unique(fees.collect())?)
+            }
+            PerpDeploy::SetPerpAnnotation(a) => Self::Annotate {
+                coin: a.coin.into(),
+                category: a.category.into(),
+                description: a.description.into(),
+                display_name: a.display_name.map(Into::into),
+                keywords: a.keywords.into_iter().map(Into::into).collect(),
+            },
             PerpDeploy::SetSubDeployers(d) => {
                 let mut changes = Vec::with_capacity(d.sub_deployers.len());
                 for change in d.sub_deployers {
@@ -508,6 +570,15 @@ impl From<MarginTableIdError> for Failure {
     }
 }
 
+impl From<InsertTableError<TableError>> for Failure {
+    fn from(error: InsertTableError<TableError>) -> Self {
+        match error {
+            InsertTableError::Registry(error) => error.into(),
+            InsertTableError::Table(error) => Self::Tag(error.tag()),
+        }
+    }
+}
+
 impl From<FundingValueError> for Failure {
     fn from(error: FundingValueError) -> Self {
         use FundingValueError::*;
@@ -518,6 +589,16 @@ impl From<FundingValueError> for Failure {
             BadNumber(tag) => tag,
             OutOfRange(_) => 0xf0,
         })
+    }
+}
+
+impl From<DeployerFeeError> for Failure {
+    fn from(error: DeployerFeeError) -> Self {
+        match (error.tag(), error) {
+            (Some(tag), _) => Self::Tag(tag),
+            (None, DeployerFeeError::Registry(error)) => error.into(),
+            (None, error) => Self::Refuse(format!("DEX fees: {error:?}")),
+        }
     }
 }
 
@@ -562,6 +643,15 @@ fn decimal(text: &str) -> Option<[u8; 16]> {
     Some((flags | (value.mantissa >> 64) << 32 | value.mantissa << 64).to_le_bytes())
 }
 
+// 0x43099f0 and 0x5c44b40. The reader has no other status, but its error
+// type is wider.
+fn number(text: &str) -> Result<f64, u16> {
+    decimal_f64(text).map_err(|error| match error {
+        DispatchError::Rejected(tag) => tag,
+        _ => 0xb0,
+    })
+}
+
 fn stamp(time: ExchangeTime) -> [u8; 12] {
     let mut bytes = [0; 12];
     for (out, word) in bytes.chunks_exact_mut(4).zip(time.words()) {
@@ -598,9 +688,10 @@ impl Deployment {
         Ok((pdi, index.ok_or(TAG_UNKNOWN_COIN)?))
     }
 
-    // 0x2c66fe0 (caps), 0x2c672c0 (margin modes), 0x2c66730 (funding) and
-    // 0x2c66a20 (table IDs) call 0x2c66560 on each map key before the class check. A missing coin fails
-    // even if the caller lacks permission.
+    // 0x2c66fe0 (caps), 0x2c672c0 (margin modes), 0x2c66730 (funding),
+    // 0x2c66a20 (table IDs) and 0x2c66d00 (deployer fees) call 0x2c66560 on
+    // each map key before the class check. A missing coin fails even if the
+    // caller lacks permission.
     fn keyed_pdi<V>(&self, map: &BTreeMap<String, V>, block: &Block<'_>) -> Result<Pdi, u16> {
         if map.len() > 10_000 {
             return Err(0x158);
@@ -642,12 +733,14 @@ impl Deployment {
                 Err(TAG_UNKNOWN_DEX) => schema.as_ref().ok_or(TAG_UNKNOWN_DEX)?.star,
                 other => flag(other?),
             },
-            Request::Halt { coin, .. } => flag(self.coin(coin, block)?.0),
+            Request::Halt { coin, .. } | Request::Annotate { coin, .. } => flag(self.coin(coin, block)?.0),
             Request::OpenInterestCaps(caps) => flag(self.keyed_pdi(caps, block)?),
             Request::MarginModes(modes) => flag(self.keyed_pdi(modes, block)?),
             Request::MarginTableIds(ids) => flag(self.keyed_pdi(ids, block)?),
             Request::Funding(_, texts) => flag(self.keyed_pdi(texts, block)?),
+            Request::DeployerFees(fees) => flag(self.keyed_pdi(fees, block)?),
             Request::Disable(name)
+            | Request::InsertTable(name, _)
             | Request::FeeRecipient(name, _)
             | Request::Delegate(name, _) => flag(existing(name)?),
         };
@@ -685,6 +778,12 @@ impl Deployment {
         block: &Block<'_>,
         accounts: spot_token_actions::Accounts<'_>,
     ) -> Result<Result<Option<Cancels>, u16>, String> {
+        let (registry, inputs) = (&self.registry, &self.inputs);
+        let used = |name: &str| {
+            registry.pdi_by_name(name).is_some() || inputs.names_68.contains(name) || inputs.names_38.contains(name)
+        };
+        let unowned_labels = !inputs.names_38.is_empty();
+        let accounts = (accounts, spot_token_actions::Names { used: &used, unowned_labels });
         let (market, tokens) = (self.spot_market.as_mut(), self.spot_tokens.as_mut());
         spot_token_actions::apply(action, signer, block, accounts, market, tokens, self.inputs.class(signer))
     }
@@ -757,7 +856,31 @@ impl Deployment {
             Request::OpenInterestCaps(caps) => self.set_caps(signer, block, &caps),
             Request::MarginModes(modes) => self.set_margin_modes(signer, block, &modes),
             Request::MarginTableIds(ids) => self.set_margin_table_ids(signer, block, &ids),
+            Request::InsertTable(name, table) => self
+                .registry
+                .insert_margin_table(&signer, &name, |market| {
+                    let word = market.collateral;
+                    margin_tables::insert(&mut market.house.metadata.tables, table, word)
+                })
+                .map_err(Failure::from),
             Request::Funding(setting, texts) => self.set_funding(signer, block, setting, &texts),
+            Request::DeployerFees(fees) => self.set_deployer_fees(signer, block, &fees),
+            Request::Annotate {
+                coin,
+                category,
+                description,
+                display_name,
+                keywords,
+            } => {
+                let action = PerpAnnotation {
+                    coin: &coin,
+                    category: &category,
+                    description: &description,
+                    display_name: display_name.as_deref(),
+                    keywords: keywords.iter().map(String::as_str).collect(),
+                };
+                self.annotate(signer, block, &action)
+            }
             Request::Delegate(name, changes) => self
                 .registry
                 .set_sub_deployers(&signer, &name, &changes)
@@ -903,7 +1026,9 @@ impl Deployment {
             Vec::new()
         };
         let names_68: Vec<_> = self.inputs.names_68.iter().map(String::as_str).collect();
-        let names_38: Vec<_> = self.inputs.names_38.iter().map(String::as_str).collect();
+        let labels = self.spot_market.iter().filter_map(|market| market.records.as_ref());
+        let labels = labels.flat_map(|records| records.deployer_labels.values());
+        let names_38: Vec<_> = self.inputs.names_38.iter().chain(labels).map(String::as_str).collect();
         let creation = schema.map(|s| CreationInputs {
             perp_count: count,
             full_name: &s.full_name,
@@ -931,7 +1056,7 @@ impl Deployment {
         }
         let construct = |pdi, collateral, _: &dex_registry::schema::Hip3Schema| {
             let input = creation.expect("route requires a schema");
-            let house = Clearinghouse::for_creation(input);
+            let house = new_house(input);
             let state = Hip3State {
                 last_settlement_time: exchange_time(0).expect("epoch").into(),
                 deploy_time: block.now.into(),
@@ -952,6 +1077,7 @@ impl Deployment {
                         house,
                         halted: BTreeSet::new(),
                         funding: FundingValues::default(),
+                        annotations: BTreeMap::new(),
                     },
                     limits,
                     state,
@@ -971,7 +1097,7 @@ impl Deployment {
             value: price,
             stamp: stamp(block.now),
         };
-        let mut step = Step(asset.indexed_step::<()>(decimal, |_| None));
+        let mut step = Step(asset.indexed_step(decimal, |_| None));
         let pdi = self.registry.register_after_stake(
             &registration,
             name,
@@ -1136,17 +1262,57 @@ impl Deployment {
             &signer,
             setting,
             &texts,
-            // The reader has no other status, but its error type is wider.
-            |text| {
-                decimal_f64(text).map_err(|error| match error {
-                    DispatchError::Rejected(tag) => tag,
-                    _ => 0xb0,
-                })
-            },
+            number,
             |market| &mut market.house.metadata.assets,
             |market| &mut market.funding,
         )?;
         Ok(())
+    }
+
+    fn set_deployer_fees(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        fees: &BTreeMap<String, (String, bool)>,
+    ) -> Result<(), Failure> {
+        // Main coins must resolve, so that they reach the refusal of Main.
+        let main = &mut self.registry.get_mut(Pdi::MAIN)?.clearinghouse.house;
+        index_main(main, block.perps);
+        let changes: Vec<_> = fees
+            .iter()
+            .map(|(coin, (scale, growth_mode))| DeployerFeeChange {
+                coin,
+                scale,
+                growth_mode: *growth_mode,
+            })
+            .collect();
+        let mainnet = block.chain == ChainName::Mainnet;
+        let wait = Duration::from_secs(fee_change_interval_secs(mainnet));
+        self.registry.set_deployer_fees(
+            &signer,
+            &changes,
+            block.now.into(),
+            |last| block.now < ExchangeTime::from(last).deadline(wait),
+            number,
+            |market| &mut market.house.metadata.assets,
+        )?;
+        Ok(())
+    }
+
+    fn annotate(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        action: &PerpAnnotation<'_>,
+    ) -> Result<(), Failure> {
+        let (pdi, index) = self.coin(action.coin, block).map_err(Failure::Tag)?;
+        self.registry
+            .authorize_hip3_action(pdi, Hip3DeployAction::SetPerpAnnotation, &signer)?;
+        let new = Annotation::new(action, block.now).map_err(Failure::Tag)?;
+        let row = self.registry.get_mut(pdi)?;
+        let asset = row.asset_entries[index].word_110;
+        annotation::replace(&mut row.clearinghouse.annotations, asset, new)
+            .map_err(|_| Failure::Tag(0xf0))
     }
 
     fn halt(

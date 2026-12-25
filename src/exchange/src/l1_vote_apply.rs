@@ -1,6 +1,7 @@
 //! Node #115 `ValidatorL1VoteAction` once its vote decides: the apply step
 //! 0x2913750 (timed copy 0x50d3f40, recording copy 0x50d3530) for D, Q, C, P,
-//! G and E (0x2c51ab0). O (0x2c59960) is not reconstructed. Evidence:
+//! G and E (0x2c51ab0). O (0x2c59960) is
+//! `action_dispatch::outcome::State::apply_vote`. Evidence:
 //! research/work-items/RE-010-node115-l1-vote-apply.
 use crate::{
     aqav2::{NONZERO_TOKEN, UNKNOWN_TOKEN},
