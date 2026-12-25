@@ -20,7 +20,9 @@ second state layout. The same source matches both with one constant changed: eve
 ([RE-008-abci-box-layouts-115](../RE-008-abci-box-layouts-115/README.md)).
 
 Three callees differ from the timed copy: the bridge credit `0x54ee690`, the vote collection `0x5b8b5a0` and the apply
-function `0x50d3530`. The last two had no byte window on 2026-12-25 and are identified by their place in the code only.
+function `0x50d3530`. The vote collection is matched from the same probe in
+[RE-009-i3923-abci-dec25-vote-collector](../RE-009-i3923-abci-dec25-vote-collector/README.md). The apply function had no byte
+window on 2026-12-25 and is identified by its place in the code only.
 
 ## Limits
 

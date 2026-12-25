@@ -28,6 +28,7 @@ need, sha, ROOT = base.need, base.sha, base.ROOT
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/fp-abci-3923-dec24-vote-step.json"
 START, SIZE = 0x54CAE80, 1990
+NAME = r"^vote_step$"  # RE-009-i3923-abci-dec25-vote-collector checks other functions of the same probe
 PROBE, FEATURES = HERE / "probe", []  # RE-009-i3923-abci-dec25-vote-step-recording sets its own
 VALIDATORS = b"\xb8\x0d\x00\x00"  # offset of the validators in the state
 WINDOW_ID = "node115-abci-3923-dec24-vote-step-%x"
@@ -76,7 +77,7 @@ def extract(paths):
             functions = {(s["st_shndx"], s["st_value"]): s.name for s in symbols.iter_symbols()
                          if s["st_info"]["type"] == "STT_FUNC"}
             for s in symbols.iter_symbols():
-                if s["st_info"]["type"] != "STT_FUNC" or not isinstance(s["st_shndx"], int) or s.name != "vote_step":
+                if s["st_info"]["type"] != "STT_FUNC" or not isinstance(s["st_shndx"], int) or not re.search(NAME, s.name):
                     continue
                 need(result is None, "duplicate body")
                 section, begin, size = elf.get_section(s["st_shndx"]), s["st_value"], s["st_size"]
@@ -91,10 +92,10 @@ def extract(paths):
                         rows.append({"offset": r["r_offset"] - begin, "width": 4, "kind": r["r_info_type"],
                                      "addend": r["r_addend"], "symbol": re.sub(r"\.llvm\.\d+$", "", name)})
                 table = elf.get_section_by_name(".gcc_except_table." + s.name)
-                need(table is not None, "exception table")
                 jumps = elf.get_section_by_name(".rodata." + s.name)
-                cells = list(elf.get_section_by_name(".rela.rodata." + s.name).iter_relocations())
-                need(4 * len(cells) == jumps["sh_size"], "jump table cells")
+                need((jumps is not None) == bool(TABLES), "jump table section")
+                cells = list(elf.get_section_by_name(".rela.rodata." + s.name).iter_relocations()) if jumps else []
+                need(not jumps or 4 * len(cells) == jumps["sh_size"], "jump table cells")
                 arms, first = [], 0
                 for _, count in TABLES:
                     for i, r in enumerate(cells[first:first + count]):
@@ -105,7 +106,7 @@ def extract(paths):
                         arms.append(y["st_value"] + r["r_addend"] - 4 * i - begin)
                     first += count
                 need(first == len(cells), "jump table extent")
-                result = {"code": section.data()[begin:begin + size], "relocations": rows, "lsda": table.data(), "arms": arms}
+                result = {"code": section.data()[begin:begin + size], "relocations": rows, "lsda": table.data() if table else b"", "arms": arms}
     need(result is not None, "missing body")
     return result
 
@@ -118,7 +119,7 @@ def arms_of(node):
 
 def destination(node, windows, row, value, seen):
     symbol, out, reached = row["symbol"], {}, value
-    if symbol == ".rodata.vote_step":
+    if symbol.startswith(".rodata."):
         need(row["kind"] == 2 and value == TABLES[seen][0], "jump table address")
         return {"table": value}
     if symbol == "memcpy":
@@ -161,7 +162,8 @@ def compare(node, windows, body, start=None):
         need(body["code"][at:at + 4] == bytes(4), "nonzero RELA field")
         value = start + at + 4 + struct.unpack("<i", target[at:at + 4])[0]
         links.append({"offset": at, **destination(node, windows, row, value, sum("table" in k for k in links))})
-    need(node.read(lsda, len(body["lsda"])) == body["lsda"], "exception table")
+    need(bool(lsda) == bool(body["lsda"]), "exception table presence")
+    need(not lsda or node.read(lsda, len(body["lsda"])) == body["lsda"], "exception table")
     need(body["arms"] == arms_of(node), "jump table target")
     return target, relocations, result, links
 
