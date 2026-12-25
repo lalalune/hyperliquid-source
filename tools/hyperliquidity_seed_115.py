@@ -141,7 +141,7 @@ class Machine(cpu.Machine):
         if two == 0x2e and insn.wide16:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
             unordered = left != left or right != right
-            self.flags = [unordered or left < right, unordered or left == right, False, False]
+            self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             self.pf = unordered
             return
         if two == 0x2c and insn.rep == 0xf2 and insn.rex & 8:
@@ -215,7 +215,7 @@ class Recorder(Machine):
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
         self.xmm = [None] * 16
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         if rax is not None:
             self.set_reg(cpu.RAX, rax)
         if rdx is not None:
@@ -257,7 +257,7 @@ class Recorder(Machine):
             self.xmm[0] = struct.pack("<d", c["libm"]) + bytes(8)
             for reg in cpu.CALLER_SAVED:
                 self.put(reg, 64, None)
-            self.flags = [None, None, None, None]
+            self.flags = [None, None, None, None, None]
         elif site in ("balance1", "balance2"):
             t.append((site, g(cpu.RDI) - ST, g(cpu.RSI), g(cpu.RDX)))
             self.clobber(c["bal_rax"], c["bal_rdx"])
