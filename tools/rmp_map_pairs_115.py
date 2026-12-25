@@ -219,8 +219,8 @@ def decode(code, va):
     elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
-                0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
-                0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
+                0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd0, 0xd1, 0xd2, 0xd3, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
+                0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
@@ -255,10 +255,9 @@ def decode(code, va):
         p += 1
     elif op == 0xf6:
         p = modrm(p)
-        if form["reg"] & 7 != 0:
-            fail(f"unsupported f6 form at {va:#x}")
-        form["imm"] = code[p]
-        p += 1
+        if form["reg"] & 7 in (0, 1):  # test r/m8, imm8; /2-/7 have no immediate
+            form["imm"] = code[p]
+            p += 1
     elif 0xb0 <= op <= 0xb7:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         form["imm"] = code[p]
@@ -644,8 +643,45 @@ class Machine:
             if f["reg"] & 7:
                 fail("unsupported c6 form")
             self.put(f["rm"], 8, f["imm"], f, va)
-        elif op == 0xf6:
-            self.flags_logic(self.get(f["rm"], 8, f, va) & f["imm"], 8)
+        elif op == 0xf6:  # group 3 byte: test/not/neg/mul/imul/div/idiv
+            kind, a = f["reg"] & 7, self.get(f["rm"], 8, f, va)
+            if kind in (0, 1):
+                self.flags_logic(a & f["imm"], 8)
+            elif kind == 2:
+                self.put(f["rm"], 8, ~a, f, va)
+            elif kind == 3:
+                res = self.flags_sub(0, a, 8)
+                self.cf = a != 0
+                self.put(f["rm"], 8, res, f, va)
+            elif kind in (4, 5):  # mul/imul r/m8: AL * r/m8 -> AX (upper RAX kept)
+                if kind == 4:
+                    prod = (self.regs[0] & 0xff) * a
+                    self.cf = self.of = prod > 0xff
+                else:
+                    al = self.regs[0] & 0xff
+                    prod = (al - 256 if al >> 7 else al) * (a - 256 if a >> 7 else a)
+                    low = prod & 0xff
+                    self.cf = self.of = prod != (low - 256 if low >> 7 else low)
+                self.regs[0] = (self.regs[0] & ~0xffff) | (prod & 0xffff)
+            else:  # div/idiv r/m8: AX / r/m8 -> AL quotient, AH remainder
+                if a == 0:
+                    fail(f"divide by zero at {va:#x}")
+                if kind == 6:
+                    q, r = divmod(self.regs[0] & 0xffff, a)
+                    if q > 0xff:
+                        fail(f"divide overflow at {va:#x}")
+                else:
+                    ax = self.regs[0] & 0xffff
+                    num = ax - 65536 if ax >> 15 else ax
+                    den = a - 256 if a >> 7 else a
+                    q = abs(num) // abs(den)
+                    if (num < 0) != (den < 0):
+                        q = -q
+                    r = num - q * den
+                    if not -128 <= q <= 127:
+                        fail(f"divide overflow at {va:#x}")
+                self.regs[0] = (self.regs[0] & ~0xffff) | ((r & 0xff) << 8) | (q & 0xff)
+                self.cf = self.of = None
         elif 0xb0 <= op <= 0xb7:
             self.set_reg(f["r"], 8, f["imm"], f)
         elif op == 0xa8:
@@ -656,36 +692,52 @@ class Machine:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
             self.put(f["rm"], size, f["imm"] & ((1 << size) - 1), f, va)
-        elif op in (0xc1, 0xd1, 0xc0):
-            if op == 0xc0:
+        elif op in (0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3):  # group 2 shifts/rotates
+            if op in (0xc0, 0xd0, 0xd2):
                 size = 8
-            count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
+            raw = f["imm"] if op in (0xc0, 0xc1) else 1 if op in (0xd0, 0xd1) else self.regs[1] & 0xff
+            count = raw & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:  # rol: rotate modulo the width; only CF and OF change
-                rot = count % size
-                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
-                if count:
-                    self.cf = bool(res & 1)
-                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
-            elif kind in (4, 5, 7):
-                if kind == 7:
-                    res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                else:
-                    res = (a << count) & mask if kind == 4 else a >> count
-                if count:  # a zero count leaves every flag unchanged
-                    self.flags_logic(res, size)
-                    if kind == 4:
-                        self.cf = bool(a >> (size - count) & 1) if count <= size else False
+            if count:  # a masked count of 0 writes nothing and leaves every flag
+                if kind in (0, 1):  # rol/ror: rotate modulo the width, CF/OF only
+                    rot = count % size
+                    if kind == 0:
+                        res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                        self.cf = bool(res & 1)
+                        self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
                     else:
-                        self.cf = bool((a - (1 << size) if kind == 7 and a >> (size - 1) else a) >> (count - 1) & 1)
-                    self.of = (
-                        (bool(res >> (size - 1)) != self.cf if kind == 4
-                         else bool(a >> (size - 1)) if kind == 5 else False)
-                        if count == 1 else None  # undefined above count 1
-                    )
-            else:
-                fail(f"unsupported shift form at {va:#x}")
-            self.put(f["rm"], size, res, f, va)
+                        res = ((a >> rot) | (a << (size - rot))) & mask if rot else a
+                        self.cf = bool(res >> (size - 1))
+                        self.of = bool(res >> (size - 1)) != bool((res >> (size - 2)) & 1) if count == 1 else None
+                elif kind in (2, 3):  # rcl/rcr rotate through CF (period size+1)
+                    res, carry = a, bool(self.cf)
+                    for _ in range(count % (size + 1)):
+                        if kind == 2:
+                            res, carry = ((res << 1) | carry) & mask, bool(res >> (size - 1))
+                        else:
+                            res, carry = (res >> 1) | (carry << (size - 1)), bool(res & 1)
+                    self.cf = carry
+                    if kind == 2:
+                        self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+                    else:
+                        self.of = bool(res >> (size - 1)) != bool((res >> (size - 2)) & 1) if count == 1 else None
+                else:  # shl/sal (4/6), shr (5), sar (7)
+                    signed = a - (1 << size) if a >> (size - 1) else a
+                    if kind in (4, 6):
+                        res = (a << count) & mask
+                        carry = bool(a >> (size - count) & 1) if count <= size else False
+                    elif kind == 5:
+                        res = a >> count
+                        carry = bool(a >> (count - 1) & 1)
+                    else:
+                        res = (signed >> count) & mask
+                        carry = bool(signed >> (count - 1) & 1)
+                    self.flags_logic(res, size)
+                    self.cf = carry
+                    self.of = ((bool(res >> (size - 1)) != self.cf if kind in (4, 6)
+                                else bool(a >> (size - 1)) if kind == 5 else False)
+                               if count == 1 else None)  # OF undefined above count 1
+                self.put(f["rm"], size, res, f, va)
         elif op == 0xf7:
             kind = f["reg"] & 7
             a = self.get(f["rm"], size, f, va)
@@ -697,23 +749,40 @@ class Machine:
                 res = self.flags_sub(0, a, size)
                 self.cf = a != 0
                 self.put(f["rm"], size, res, f, va)
-            elif kind == 4:
-                if size != 64:
-                    fail("unsupported mul width")
-                prod = self.regs[0] * a
-                self.regs[0], self.regs[2] = prod & M64, prod >> 64
-                self.cf = self.regs[2] != 0
-                self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
-            elif kind == 6:  # unsigned div of rdx:rax (or edx:eax) by r/m
+            elif kind in (4, 5):  # mul/imul r/m: accumulator * r/m -> double width
+                mask = (1 << size) - 1
+                acc = self.regs[0] & mask
+                if kind == 4:
+                    prod = acc * a
+                    self.cf = self.of = prod >> size != 0
+                else:
+                    sa = a - (1 << size) if a >> (size - 1) else a
+                    sacc = acc - (1 << size) if acc >> (size - 1) else acc
+                    prod = sacc * sa
+                    low = prod & mask
+                    self.cf = self.of = prod != (low - (1 << size) if low >> (size - 1) else low)
+                self.set_reg(0, size, prod & mask, f)
+                self.set_reg(2, size, (prod >> size) & mask, f)
+            elif kind in (6, 7):  # div/idiv: double-width accumulator / r/m
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
                 mask = (1 << size) - 1
                 num = (self.regs[2] & mask) << size | (self.regs[0] & mask)
-                q, r = divmod(num, a)
-                if q > mask:
-                    fail(f"divide overflow at {va:#x}")
-                self.set_reg(0, size, q, f)
-                self.set_reg(2, size, r, f)
+                if kind == 6:
+                    q, r = divmod(num, a)
+                    if q > mask:
+                        fail(f"divide overflow at {va:#x}")
+                else:
+                    snum = num - (1 << (2 * size)) if num >> (2 * size - 1) else num
+                    den = a - (1 << size) if a >> (size - 1) else a
+                    q = abs(snum) // abs(den)
+                    if (snum < 0) != (den < 0):
+                        q = -q
+                    r = snum - q * den
+                    if not -(1 << (size - 1)) <= q < (1 << (size - 1)):
+                        fail(f"divide overflow at {va:#x}")
+                self.set_reg(0, size, q & mask, f)
+                self.set_reg(2, size, r & mask, f)
                 self.cf = self.of = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
@@ -864,31 +933,6 @@ class Machine:
         elif op == 0x28:
             a, b = self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f)
             self.put(f["rm"], 8, self.flags_sub(a, b, 8), f, va)
-        elif op == 0xd3:
-            count = self.regs[1] & (63 if size == 64 else 31)
-            a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 4:
-                res = (a << count) & mask
-            elif kind == 5:
-                res = a >> count
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-            else:
-                fail(f"unsupported d3 form at {va:#x}")
-            if count:
-                self.flags_logic(res, size)
-                if kind == 4:
-                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
-                elif kind == 5:
-                    self.cf = bool(a >> (count - 1) & 1) if count <= size else False
-                else:
-                    self.cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
-                self.of = (
-                    (bool(res >> (size - 1)) != self.cf if kind == 4
-                     else bool(a >> (size - 1)) if kind == 5 else False)
-                    if count == 1 else None
-                )
-            self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
         elif op == 0x0fbc:
