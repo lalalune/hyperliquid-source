@@ -3,7 +3,7 @@
 
 Intel SDM: 0F 54/55/56/57 are ANDPS/ANDNPS/ORPS/XORPS and 66 0F
 54/55/56/57 the PD forms; 0F 28/29 are MOVAPS and 66 0F 28/29
-MOVAPD.  F2/F3 as the mandatory prefix (closest to the opcode) is
+MOVAPD.  F2/F3, before or after a 66, is
 #UD for all of them, and the m128 forms fault on a misaligned
 operand.  66 0F 6C is PUNPCKLQDQ xmm and 66 0F EF is PXOR xmm; the
 plain encodings are the 64-bit MMX forms.  Both tools previously
@@ -71,29 +71,29 @@ class PrefixGuardTest(unittest.TestCase):
     def test_xorps_movaps_f2_f3_refused_both(self):
         for module in (arith, stack):
             for code in ("f30f57c1", "f20f57c1", "66f30f57c1",
-                         "f30f28c1", "f20f29c1", "66f20f28c1"):
+                         "f30f28c1", "f20f29c1", "66f20f28c1",
+                         "f3660f57c1", "f3660f28c1"):
                 with self.assertRaises(module.ToolError, msg=code):
                     module.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
-            # F3 before 66: 66 is closest, so xorpd/movapd decode.
-            for code in ("f3660f57c1", "f3660f28c1", "0f57c1", "660f57c1"):
+            for code in ("0f57c1", "660f28c1", "660f57c1"):
                 form = module.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
                 self.assertIn(form["op"], (0x0f57, 0x0f28))
 
     def test_pxor_without_66_refused_both(self):
         for module in (arith, stack):
-            for code in ("0fefc1", "f30fefc1", "66f30fefc1"):
+            for code in ("0fefc1", "f30fefc1", "66f30fefc1", "f3660fefc1"):
                 with self.assertRaises(module.ToolError, msg=code):
                     module.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
-            form = module.decode(bytes.fromhex("f3660fefc1") + b"\x90" * 8, 0x1000)
+            form = module.decode(bytes.fromhex("660fefc1") + b"\x90" * 8, 0x1000)
             self.assertEqual(form["op"], 0x0fef)
 
     def test_arith_andps_family_and_punpcklqdq_prefixes(self):
         for code in ("f30f54c1", "f20f55c1", "66f30f56c1",
-                     "0f6cc1", "f30f6cc1", "66f20f6cc1"):
+                     "0f6cc1", "f30f6cc1", "66f20f6cc1", "f3660f6cc1"):
             with self.assertRaises(arith.ToolError, msg=code):
                 arith.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
         for code, op in (("0f54c1", 0x0f54), ("660f56c1", 0x0f56),
-                         ("f3660f6cc1", 0x0f6c)):
+                         ("660f6cc1", 0x0f6c)):
             form = arith.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
             self.assertEqual(form["op"], op)
 
@@ -145,10 +145,10 @@ class AlignAndControlTest(unittest.TestCase):
     def test_arith_andps_punpcklqdq_controls(self):
         m = arith_run(bytes.fromhex("0f54c1"), xmm0=0x0ff0, xmm1=0x0f0f)
         self.assertEqual(m.xmm[0], 0x0f00)
-        # 66 0f 6c c1 punpcklqdq xmm0, xmm1: high qwords interleave.
+        # 66 0f 6c c1 punpcklqdq xmm0, xmm1: the low qwords join.
         m = arith_run(bytes.fromhex("660f6cc1"),
                       xmm0=(0xaaaa << 64) | 1, xmm1=(0xbbbb << 64) | 2)
-        self.assertEqual(m.xmm[0], (0xbbbb << 64) | 0xaaaa)
+        self.assertEqual(m.xmm[0], (2 << 64) | 1)
 
 
 if __name__ == "__main__":

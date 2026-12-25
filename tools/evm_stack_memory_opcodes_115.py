@@ -91,12 +91,12 @@ def decode(code, va):
     if 0x40 <= code[p] <= 0x4f:
         p += 1
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in (0x0f57, 0x0f28, 0x0f29, 0x0fef):
-        # The mandatory prefix is the one closest to the opcode:
+        # F2 or F3 is the mandatory prefix even with a 66 after it:
         # xorps/movaps (none) and xorpd/movapd (66) reject F2/F3,
         # and pxor is only the 128-bit SSE2 form with 66 (plain
         # 0F EF is the 64-bit MMX form, not modelled here).  The
         # base decoder accepts all of these silently.
-        mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+        mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
         if (0x0f00 | code[p + 1]) == 0x0fef and mandatory != 0x66:
             fail(f"pxor without 66 mandatory prefix at {va:#x}")
         if (0x0f00 | code[p + 1]) != 0x0fef and mandatory in (0xf2, 0xf3):
@@ -104,11 +104,11 @@ def decode(code, va):
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
         if real in (0x0f50, 0x0feb):
-            # The mandatory prefix is the one closest to the opcode:
+            # F2 or F3 is the mandatory prefix even with a 66 after it:
             # movmskps (none) / movmskpd (66) reject F2/F3, and por
             # is only the 128-bit SSE2 form with 66 (plain 0F EB is
             # the 64-bit MMX form, not modelled here).
-            mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+            mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
             if real == 0x0f50 and mandatory in (0xf2, 0xf3):
                 fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
             if real == 0x0feb and mandatory != 0x66:

@@ -75,7 +75,7 @@ def decode(code, va):
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
     if real in (0x0f50, 0x0feb, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
                 0x0f29, 0x0f6c, 0x0fef):
-        # The mandatory prefix is the one closest to the opcode:
+        # F2 or F3 is the mandatory prefix even with a 66 after it:
         # movmskps (none) / movmskpd (66) reject F2/F3, and por is
         # only the 128-bit SSE2 form with 66 (plain 0F EB is the
         # 64-bit MMX form, which this evaluator does not model).
@@ -83,7 +83,7 @@ def decode(code, va):
         # their pd forms (66) reject F2/F3, while punpcklqdq and
         # pxor are only the 128-bit SSE2 forms with 66 (the plain
         # encodings are the 64-bit MMX forms).
-        mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+        mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)), 0x66 if 0x66 in code[:p] else None)
         if real == 0x0f50 and mandatory in (0xf2, 0xf3):
             fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
         if real == 0x0feb and mandatory != 0x66:
