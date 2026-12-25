@@ -12,9 +12,12 @@ def _exact_int(value, label):
     # Link/flag bytes and the index/count dwords are native-width
     # integers: mask genuine ints at the read site, but refuse
     # bool/non-integer inputs instead of letting True alias 1 or
-    # crashing with TypeError on float/str/None.
+    # crashing with TypeError on float/str/None. The refusal is
+    # static: formatting the rejected value would invoke its
+    # __repr__, letting a raising/lying repr replace this
+    # ValueError or run caller code on the refusal path.
     if type(value) is not int:
-        raise ValueError("%s is not an integer value: %r" % (label, value))
+        raise ValueError("%s is not an integer value" % label)
     return value
 
 

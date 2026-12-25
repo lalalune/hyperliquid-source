@@ -28,14 +28,17 @@ MASK64 = (1 << 64) - 1
 
 
 def _flag_byte(value, name):
+    # Static refusal: formatting the rejected value would invoke
+    # its __repr__, letting a raising/lying repr replace this
+    # ValueError or run caller code on the refusal path.
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        raise ValueError("%s is not an integer" % name)
     return value & 0xFF
 
 
 def _qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        raise ValueError("%s is not an integer" % name)
     return value & MASK64
 
 
@@ -65,8 +68,7 @@ def _is_null_qword(value):
     # (the exact-int test misses them), so the callback subtracted
     # on a null [inner]. Refuse them like the other qword fields.
     if isinstance(value, int) and type(value) is not int:
-        raise ValueError("pointer qword is not an exact integer: %r"
-                         % (value,))
+        raise ValueError("pointer qword is not an exact integer")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
