@@ -57,15 +57,15 @@ On [`c86df29621a3`](https://github.com/lalalune/hyperliquid-source/commit/c86df2
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 24.3 of 27.4 MB | **88%** |
-| All code matched, including libraries | 77.1 of 83.7 MB | 92% |
+| Node code matched | 24.3 of 27.5 MB | **88%** |
+| All code matched, including libraries | 77.2 of 83.7 MB | 92% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 3.4 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 3.3 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -76,24 +76,24 @@ masking linked addresses. Another 3.4 MB is not yet assigned to a module or a ma
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **99%** | 145 of 146 | 116 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **96%** | 244 of 245 | 153 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **95%** | 4,620 of 4,664 | 4,982 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 425 of 434 | 480 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 427 of 436 | 482 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **94%** | 371 of 375 | 428 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **94%** | 6,502 of 6,635 | 5,129 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **94%** | 6,504 of 6,634 | 5,127 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 998 of 1,030 | 1,127 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 233 of 240 | 387 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **89%** | 590 of 605 | 977 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **87%** | 716 of 725 | 1,257 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **86%** | 2,390 of 2,421 | 1,266 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 720 of 756 | 842 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **86%** | 2,391 of 2,422 | 1,268 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 721 of 757 | 843 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 614 of 648 | 1,233 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **83%** | 985 of 1,038 | 939 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,653 of 1,740 | 2,597 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **83%** | 986 of 1,039 | 941 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,654 of 1,741 | 2,598 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **77%** | 182 of 191 | 297 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 627 of 679 | 445 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **74%** | 581 of 672 | 949 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **64%** | 1,153 of 1,370 | 3,441 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **64%** | 1,153 of 1,369 | 3,440 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **56%** | 753 of 799 | 647 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **46%** | 817 of 947 | 1,278 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **46%** | 818 of 947 | 1,278 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
