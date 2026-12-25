@@ -242,3 +242,56 @@ fn drain_pending<F>(
     }
     bytes.is_empty()
 }
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// Submit using the recorder clock. A due sample is recorded even if
+    /// the ensuing write fails. Samples must be valid packed UTC values.
+    pub fn submit_timed<E: core::fmt::Display>(
+        &mut self,
+        now: [u8; 12],
+        line: &[u8],
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+        write: impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+    ) {
+        self.submit(now, line, open, write, |interval, last, sample| {
+            if let Some(previous) = *last
+                && flush_deadline(previous, interval) >= sample_key(sample)
+            {
+                return false;
+            }
+            *last = Some(sample);
+            true
+        });
+    }
+}
+
+fn sample_key(sample: [u8; 12]) -> (i32, u32, u32) {
+    (
+        i32::from_le_bytes(sample[..4].try_into().unwrap()),
+        u32::from_le_bytes(sample[4..8].try_into().unwrap()),
+        u32::from_le_bytes(sample[8..].try_into().unwrap()),
+    )
+}
+
+fn flush_deadline(previous: [u8; 12], interval: f64) -> (i32, u32, u32) {
+    let (date, seconds, nanos) = sample_key(previous);
+    let duration = core::time::Duration::from_secs_f64(interval);
+    let ns = duration.as_nanos().min(i64::MAX as u128) as i64;
+    let (time, carry) =
+        super::LedgerTime { seconds, nanos }.shift(ns / 1_000_000_000, (ns % 1_000_000_000) as i32);
+    // The signed nanosecond clamp limits the carry to under 293 years.
+    let mut year = date >> 13;
+    let mut ordinal = ((date >> 4) & 511) + (carry / 86400) as i32;
+    let mut flags = date & 15;
+    while ordinal > 366 - (flags >> 3) {
+        ordinal -= 366 - (flags >> 3);
+        year += 1;
+        if year > 262142 {
+            return (0x7fffd6de, 86399, 999_999_999);
+        }
+        let weekday = (flags & 7) - 1 + 2 - (flags >> 3);
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        flags = (i32::from(!leap) << 3) | (1 + weekday % 7);
+    }
+    (year << 13 | ordinal << 4 | flags, time.seconds, time.nanos)
+}
