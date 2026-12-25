@@ -32,6 +32,8 @@ pub const PRUNE_KEEP_EVM_CHECKPOINTS: usize = 100;
 
 mod archive_marker;
 pub use archive_marker::{TAR_COMPLETE_MARKER, mark_daily_evm_checkpoints};
+mod daily_archive;
+pub use daily_archive::{DailyArchiveIo, DailyArchiveWarning, archive_daily_evm_checkpoints};
 
 /// Per-checkpoint deletion sentinel checked by `0x3d5dca0` (`0x3d5dd85`, rodata `0x44c7fc`).
 pub const MARKED_FOR_DELETION_MARKER: &str = "MARKED_FOR_DELETION";
@@ -1245,9 +1247,10 @@ pub fn select_checkpoints_to_prune(mut heights: Vec<u64>, keep: usize) -> Vec<u6
 /// Build the daily EVM checkpoint tar command after the selected rows and
 /// both output paths are known (node #115: `0x38c40f0`).
 ///
-/// A regular final tar suppresses work. A `TAR_COMPLETE` below an input
-/// member is instead excluded from the output. Heights retain their supplied
-/// order and multiplicity. This builds a command but does not run it.
+/// A regular final tar suppresses work. The exclusion argument retains
+/// both literal double quotes, so GNU tar includes nested `TAR_COMPLETE`
+/// markers. Heights retain their supplied order and multiplicity.
+/// This builds a command without running it.
 pub fn build_daily_evm_tar_command(
     db_home: &Path,
     selected_heights: &[u64],
@@ -1258,7 +1261,7 @@ pub fn build_daily_evm_tar_command(
         return None;
     }
     let mut cmd = Command::new("tar");
-    cmd.arg("--exclude=**/TAR_COMPLETE")
+    cmd.arg("--exclude=\"**/TAR_COMPLETE\"")
         .arg("-C")
         .arg(db_home.join("checkpoint"))
         .arg("-cf")
