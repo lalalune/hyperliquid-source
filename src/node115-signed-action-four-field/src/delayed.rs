@@ -736,6 +736,51 @@ mod tests {
     }
 
     #[test]
+    fn profile_full_root_uses_the_last_eight_bytes_for_child_eleven() {
+        // validator-profile-full-root stores the leaves in reverse order.
+        const ROOT: usize = 12 * 640;
+        let ptr = |offset: usize| (8 + offset as u64).to_le_bytes();
+        let mut record = [0; 40];
+        record[0] = 0xb4;
+        record[8..16].copy_from_slice(&ptr(ROOT));
+        record[16] = 1;
+        record[24] = 143;
+        let mut pool = vec![0; ROOT + 640];
+        pool[ROOT + 538] = 11;
+        for i in 0..12 {
+            let leaf = (11 - i) * 640;
+            let edge = ROOT + 544 + i * 8;
+            pool[edge..edge + 8].copy_from_slice(&ptr(leaf));
+            pool[leaf + 528..leaf + 536].copy_from_slice(&ptr(ROOT));
+            pool[leaf + 536] = i as u8;
+            pool[leaf + 538] = 11;
+            for j in 0..11 {
+                pool[leaf + 48 * j] = (12 * i + j + 1) as u8;
+            }
+            if i < 11 {
+                pool[ROOT + 48 * i] = (12 * i + 12) as u8;
+            }
+        }
+        let encode =
+            |pool: &[u8]| encode_action_record(b"", ContainerMode::Array, &record, 8, pool);
+        let bytes = encode(&pool).unwrap();
+        let mut suffix = vec![0x92, 0xdc, 0, 143];
+        for n in 1..=143 {
+            let entry = format!("{n}-0x{0:040x}-0x{0:040x}", 0);
+            suffix.extend_from_slice(&[0xd9, entry.len() as u8]);
+            suffix.extend_from_slice(entry.as_bytes());
+        }
+        suffix.push(0);
+        assert!(bytes.ends_with(&suffix));
+        assert!(encode(&pool[..ROOT + 639]).is_none());
+        for offset in [ROOT + 538, ROOT + 632, 528, 536] {
+            let mut bad = pool.clone();
+            bad[offset] ^= 1;
+            assert!(encode(&bad).is_none());
+        }
+    }
+
+    #[test]
     fn profile_unsigned_decimal_groups() {
         // #115 formatter at 0x1689420 groups four digits below each quotient.
         for (number, prefix) in [
