@@ -39,7 +39,13 @@ class TrackerSignedCheck(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())
         ids = dict((w["id"], w) for w in shard["windows"])
         for row in rows:
-            self.assertEqual(ids[row["id"]], row)
+            w = ids[row["id"]]
+            orig = w
+            while isinstance(orig, dict) and orig != row and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                             (row["start"], row["end"], row["target_body_sha256"]))
+            self.assertEqual(orig, row)
 
 
 if __name__ == "__main__":

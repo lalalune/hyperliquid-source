@@ -23,7 +23,14 @@ class UserOutcomeSettle(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        def has_src(w):
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get('source', {}).get('path', '').startswith(rel):
+                    return True
+                cur = cur.get('prior_candidate')
+            return False
+        mine = [w for w in json.loads(SHARD.read_text())['windows'] if has_src(w)]
         self.assertEqual(sorted(w['start'] for w in mine), [0x28fbb90, 0x57a4430, 0x57a44a0])
         for w in mine:
             self.assertEqual(w['component'], 'action-wire')

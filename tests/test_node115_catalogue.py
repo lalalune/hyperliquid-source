@@ -59,11 +59,32 @@ class CatalogueTests(unittest.TestCase):
         code = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
         data = json.loads((ROOT / 'research/catalogue/data-coverage.json').read_text())
         self.assertNotIn('data_windows', code)
-        self.assertEqual(set(data), {'data_windows'})
-        self.assertEqual(sum(t['windows'] for t in code['data_totals'].values()), len(data['data_windows']))
+        self.assertEqual(set(data), {'schema_version', 'total_windows', 'shards'})
+        self.assertEqual(data['schema_version'], 1)
+        expected_total = sum(t['windows'] for t in code['data_totals'].values())
+        self.assertEqual(data['total_windows'], expected_total)
+        loaded_rows = 0
+        for shard in data['shards']:
+            shard_doc = json.loads((ROOT / shard).read_text())
+            self.assertEqual(set(shard_doc), {'data_windows'})
+            loaded_rows += len(shard_doc['data_windows'])
+        self.assertEqual(loaded_rows, expected_total)
         for name in ('research/catalogue/byte-coverage.json', 'research/catalogue/data-coverage.json',
-                     'docs/PROGRESS.md'):
+                     *data['shards'], 'docs/PROGRESS.md'):
             self.assertLess((ROOT / name).stat().st_size, 100 * 1024 * 1024, name)
+
+    def test_published_data_shards_splits_chunks_deterministically(self):
+        rows = [{'id': f'w{i}'} for i in range(5)]
+        files = catalogue.published_data_shards(rows, shard_rows=2)
+        index = json.loads(files[catalogue.DATA_COVERAGE_INDEX])
+        self.assertEqual(index['total_windows'], 5)
+        self.assertEqual(index['shards'], [
+            'research/catalogue/data-coverage/01.json',
+            'research/catalogue/data-coverage/02.json',
+            'research/catalogue/data-coverage/03.json',
+        ])
+        reconstructed = [w for s in index['shards'] for w in json.loads(files[s])['data_windows']]
+        self.assertEqual(reconstructed, rows)
 
     def test_all_scope_is_node115_with_no_unearned_gates(self):
         self.assertEqual(len(self.components), 23)

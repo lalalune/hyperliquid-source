@@ -37,16 +37,21 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 700 | 1,079,191 | 691 (252 raw-equal), 960,647 B |
+| A registered | 727 | 1,101,058 | 717 (257 raw-equal), 1,095,254 B |
 | B own-location | 1 | 3,409 | 0 |
-| M mapped-closure | 4 | 17,429 | 0 |
-| C private callee | 3 | 3,205 | 0 |
+| M mapped-closure | 2 | 14,018 | 0 |
+| C private callee | 0 | 0 | 0 |
 | P api | 1 | 3,480 | 0 |
-| **Counted** | **709** | **1,106,714** | **691** |
-| library, only staking callers | 2 | 3,568 | not counted |
-| open | 2 | 2,483 | not counted |
+| **Counted** | **731** | **1,121,965** | **717** |
+| library, only staking callers | 1 | 2,876 | not counted |
+| open | 0 | 0 | not counted |
 
-`total_function_windows` for staking is 709. Rerun of 2026-12-24 on main 89b2ef0d75 (`inventory.py --write`,
+`total_function_windows` for staking is 731 (257 raw-equal, 460 equal only outside relocations). Rerun of 2026-12-25 on main 0b5f178f3a: 27 A
+rows join, and the C row `0x3689390` leaves because it is registered as bridge now. Four of the 27 were counted before (two C, two M), two
+were open and one was a library row; the other 20 are new, among them ten decoders of the unit enum `accelerated/constitutional/ecosystem/electoral`. With no C row left, `verify.py` tests its C controls on
+an A row that the B seed calls and that satisfies the C rule. `owner_review.py` was not rerun, so the new rows have no owner review yet.
+
+Earlier: `total_function_windows` for staking was 709. Rerun of 2026-12-24 on main 89b2ef0d75 (`inventory.py --write`,
 `owner_review.py`, `verify.py`, log at the end of `offline.log`): 9 rows added, 1 removed, 1 moved set. Joined A because
 they are now registered as staking: the retire_signer body `0x3c36ba0` (was M; its shard was listed in the registry by
 08d93da2be), the snapshot step `0x36cab90`, the four `StakingLink` serializers `0x46a0530`, `0x46a0900`, `0x5364340`,

@@ -94709,22 +94709,50 @@
       "end": 64203051,
       "target_body_sha256": "9d39c91eb763f05d4a6a956ad1f5aab74844e8910391903aa3d58d69dea1e962",
       "source": {
-        "path": "research/work-items/RE-001-named-prune-3da7d60/bodies.bin",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1350,
+        "offset": 100036,
         "length": 459,
-        "body_sha256": "79a929b66880e6133bee0ca0bb6cf6a39c75547a0c0a907c4bc6cd3143901f85"
+        "body_sha256": "840292ab22e6df695b4ead41793c37fdb2579c20be4c4ee045063a4134050e33"
       },
       "source_kind": "Rust 1.95.0 alloc Vec into iterator fold over 20-byte addresses",
       "boundary_basis": "Full node115 FDE and linked Rust symbol and FDE, five checked .rela.text fields",
-      "evidence": "research/work-items/RE-001-named-prune-3da7d60/census.json",
+      "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-named-prune-3da7d60/census.json",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
-          "calls"
+          52,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3914-named-prune-fold-3d3a760",
+        "component": "l1-shared",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "label": "alloc IntoIter<Address>::fold extending agent removal set (0x3d3a760)",
+        "start": 64202592,
+        "end": 64203051,
+        "target_body_sha256": "9d39c91eb763f05d4a6a956ad1f5aab74844e8910391903aa3d58d69dea1e962",
+        "source": {
+          "path": "research/work-items/RE-001-named-prune-3da7d60/bodies.bin",
+          "encoding": "binary",
+          "offset": 1350,
+          "length": 459,
+          "body_sha256": "79a929b66880e6133bee0ca0bb6cf6a39c75547a0c0a907c4bc6cd3143901f85"
+        },
+        "source_kind": "Rust 1.95.0 alloc Vec into iterator fold over 20-byte addresses",
+        "boundary_basis": "Full node115 FDE and linked Rust symbol and FDE, five checked .rela.text fields",
+        "evidence": "research/work-items/RE-001-named-prune-3da7d60/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-named-prune-3da7d60/census.json",
+          "pointer": [
+            "records",
+            2,
+            "calls"
+          ]
+        }
       }
     },
     {
@@ -94737,22 +94765,50 @@
       "end": 56364820,
       "target_body_sha256": "8c21e7f8b5be8f0882a50036eb27586c010ef43142f97eef606f203f8a58d6ec",
       "source": {
-        "path": "research/work-items/RE-001-pending-tree-35c0cf0/bodies.bin",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 88235,
         "length": 548,
-        "body_sha256": "4896076ce817fb42a56b10ae5f607cb5874096631efa20fc2ff191fa33040fdc"
+        "body_sha256": "95515fa750bdfb32a3f3bbf711c62020ea931f28218bfbe636572cc73ba6371c"
       },
       "source_kind": "Rust 1.95.0 alloc BTreeSet over address and chrono deadline",
       "boundary_basis": "Complete node115 and probe FDEs and linked Rust function symbol, four .rela.text fields",
-      "evidence": "research/work-items/RE-001-pending-tree-35c0cf0/census.json",
+      "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-pending-tree-35c0cf0/census.json",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
-          "fields"
+          40,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3914-pending-tree-35c0cf0",
+        "component": "l1-shared",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "label": "alloc B-tree lower_bound for pending address/deadline traversal (0x35c0cf0)",
+        "start": 56364272,
+        "end": 56364820,
+        "target_body_sha256": "8c21e7f8b5be8f0882a50036eb27586c010ef43142f97eef606f203f8a58d6ec",
+        "source": {
+          "path": "research/work-items/RE-001-pending-tree-35c0cf0/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 548,
+          "body_sha256": "4896076ce817fb42a56b10ae5f607cb5874096631efa20fc2ff191fa33040fdc"
+        },
+        "source_kind": "Rust 1.95.0 alloc BTreeSet over address and chrono deadline",
+        "boundary_basis": "Complete node115 and probe FDEs and linked Rust function symbol, four .rela.text fields",
+        "evidence": "research/work-items/RE-001-pending-tree-35c0cf0/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-pending-tree-35c0cf0/census.json",
+          "pointer": [
+            "records",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -96871,21 +96927,42 @@
       "target_body_sha256": "1a1e571ce6e815edfd6a51e418f5c665690ac434497922692143c7613b9365cb",
       "boundary_basis": "Complete #115 FDE, batch calls, rustc symbol and unwind",
       "source_kind": "Rust 1.95.0 alloc specialization",
-      "evidence": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-010-node115-cancel-oid-conversion/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 300,
-        "body_sha256": "c1b01d618c8f5edc4a94895e49200caee69180d2eff659a49fe26912e9e8ea91"
+        "body_sha256": "1a1e571ce6e815edfd6a51e418f5c665690ac434497922692143c7613b9365cb"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-cancel-oid-conversion-231c580",
+        "label": "Vec numeric cancellation conversion",
+        "component": "action-dispatch",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 36816256,
+        "end": 36816556,
+        "target_body_sha256": "1a1e571ce6e815edfd6a51e418f5c665690ac434497922692143c7613b9365cb",
+        "boundary_basis": "Complete #115 FDE, batch calls, rustc symbol and unwind",
+        "source_kind": "Rust 1.95.0 alloc specialization",
+        "evidence": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
+        "source": {
+          "path": "research/work-items/RE-010-node115-cancel-oid-conversion/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 300,
+          "body_sha256": "c1b01d618c8f5edc4a94895e49200caee69180d2eff659a49fe26912e9e8ea91"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -96899,21 +96976,42 @@
       "target_body_sha256": "0ef811e4d417edd607c30598f0fe1adbeaff82caf69afccfa358623f5fd666ae",
       "boundary_basis": "Complete #115 FDE, batch calls, rustc symbol and unwind",
       "source_kind": "Rust 1.95.0 alloc specialization",
-      "evidence": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-010-node115-cancel-oid-conversion/bodies.bin",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 300,
+        "offset": 430970,
         "length": 319,
-        "body_sha256": "dace17cbf6b1944bdaeb70e40a5b9046697a04e9433f3aabb29dbe8871b67fac"
+        "body_sha256": "0ef811e4d417edd607c30598f0fe1adbeaff82caf69afccfa358623f5fd666ae"
       },
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-cancel-oid-conversion-5b2fa90",
+        "label": "Vec numeric cancellation conversion",
+        "component": "action-dispatch",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 95615632,
+        "end": 95615951,
+        "target_body_sha256": "0ef811e4d417edd607c30598f0fe1adbeaff82caf69afccfa358623f5fd666ae",
+        "boundary_basis": "Complete #115 FDE, batch calls, rustc symbol and unwind",
+        "source_kind": "Rust 1.95.0 alloc specialization",
+        "evidence": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
+        "source": {
+          "path": "research/work-items/RE-010-node115-cancel-oid-conversion/bodies.bin",
+          "encoding": "binary",
+          "offset": 300,
+          "length": 319,
+          "body_sha256": "dace17cbf6b1944bdaeb70e40a5b9046697a04e9433f3aabb29dbe8871b67fac"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-cancel-oid-conversion/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -104924,22 +105022,50 @@
       "end": 85801575,
       "target_body_sha256": "6359e3257687a08ba843d2502ef81c8d47a8543ba6c5752245b4aa7f8ef49679",
       "source": {
-        "path": "research/work-items/RE-001-agent-time-49b6ea0/bodies.bin",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 5352,
+        "offset": 127392,
         "length": 631,
-        "body_sha256": "a70dc9188ef3f43cdb295f12dcd2052cca74e025aa37049ceac2a0aa8d715a0a"
+        "body_sha256": "14fc88e2d4a43d22f00715761bfca513493e8ef608bf81a4becd29b4e9d6647d"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-agent-time-49b6ea0/census.json",
+      "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-agent-time-49b6ea0/census.json",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
         "pointer": [
-          "windows",
-          0,
+          "records",
+          82,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-agent-time89-51d37f0",
+        "label": "alloc BTreeMap insert for pending (Address, Time) set (0x51d37f0)",
+        "component": "l1-shared",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 85800944,
+        "end": 85801575,
+        "target_body_sha256": "6359e3257687a08ba843d2502ef81c8d47a8543ba6c5752245b4aa7f8ef49679",
+        "source": {
+          "path": "research/work-items/RE-001-agent-time-49b6ea0/bodies.bin",
+          "encoding": "binary",
+          "offset": 5352,
+          "length": 631,
+          "body_sha256": "a70dc9188ef3f43cdb295f12dcd2052cca74e025aa37049ceac2a0aa8d715a0a"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-agent-time-49b6ea0/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-agent-time-49b6ea0/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
