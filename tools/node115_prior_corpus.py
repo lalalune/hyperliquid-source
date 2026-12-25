@@ -71,8 +71,7 @@ def _reference(root):
         def stamp(path):
             if not path.exists():
                 return None
-            stat = path.stat()
-            return stat.st_size, stat.st_mtime_ns
+            return hashlib.sha256(path.read_bytes()).hexdigest()
         fingerprint = tuple((entry["path"], stamp(root / entry["path"]),
                              stamp(root / ARCHIVE / Path(entry["path"]).parent.name / "records.json"))
                             for entry in entries)
