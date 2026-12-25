@@ -494,13 +494,13 @@ class Machine:
             return self.pf if code == 10 else not self.pf
         fail(f"unsupported condition {code} at {va:#x}")
 
-    def push(self, value):
-        self.regs[4] = (self.regs[4] - 8) & M64
-        self.store(self.regs[4], 8, value)
+    def push(self, value, size=8):
+        self.regs[4] = (self.regs[4] - size) & M64
+        self.store(self.regs[4], size, value)
 
-    def pop(self):
-        value = self.load(self.regs[4], 8)
-        self.regs[4] = (self.regs[4] + 8) & M64
+    def pop(self, size=8):
+        value = self.load(self.regs[4], size)
+        self.regs[4] = (self.regs[4] + size) & M64
         return value
 
     def transfer(self, target, call, va):
@@ -530,9 +530,15 @@ class Machine:
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
         if 0x50 <= op <= 0x57:
-            self.push(self.regs[f["r"]])
+            if size == 16:
+                self.push(self.regs[f["r"]] & 0xFFFF, 2)
+            else:
+                self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
-            self.regs[f["r"]] = self.pop()
+            if size == 16:
+                self.set_reg(f["r"], 16, self.pop(2), f)
+            else:
+                self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
         elif op == 0x90 or op == 0x0f1f:
@@ -675,8 +681,11 @@ class Machine:
                 res = self.flags_add(a, 1, size) if kind == 0 else self.flags_sub(a, 1, size)
                 self.cf = cf
                 self.put(f["rm"], size, res, f, va)
-            elif kind == 6:
-                self.push(self.get(f["rm"], 64, f, va))
+            elif kind == 6:  # push r/m: 66h without REX.W is a 2-byte stack slot
+                if size == 16:
+                    self.push(self.get(f["rm"], 16, f, va), 2)
+                else:
+                    self.push(self.get(f["rm"], 64, f, va))
             elif kind in (2, 4):
                 target = self.get(f["rm"], 64, f, va)
                 nxt2 = self.transfer(target, kind == 2, nxt)
