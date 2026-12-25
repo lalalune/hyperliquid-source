@@ -4,7 +4,8 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The node is read as data and never run.
 
 **Question.** On 2026-12-25 action-wire functions named 834 `.rodata`, `.data.rel.ro` and `.data` addresses that no registered
-data window held. This packet takes the 417 addresses at or above 0x7dbb96 ([wanted.json](wanted.json)). Which of them does a
+data window held. This packet takes the 417 addresses at or above 0x7dbb96, and 0x647b7f0, which a function registered later
+that day reads ([wanted.json](wanted.json)). Which of them does a
 compiled object give, at the place where a matched function names it?
 
 ## Method
@@ -23,19 +24,21 @@ compiled object give, at the place where a matched function names it?
 
 ## Result
 
-411 of the 417 addresses are covered: 476 compiled objects from 36 builds, named by 77 matched functions
-(150,953 bytes, all equal outside relocation fields). 393 objects, 16,033 bytes, are registered in
+416 of the 418 addresses are covered: 482 compiled objects from 40 builds, named by 82 matched functions
+(154,090 bytes, all equal outside relocation fields). 399 objects, 16,217 bytes, are registered in
 [the shard](../../data-windows/action-wire-data-upper.json); the others already lie in a window of another shard.
 
 | Section | Kind | Objects | Bytes | Pointer slots |
 | --- | --- | ---: | ---: | ---: |
-| `.data` | vtable | 1 | 16 | 1 |
+| `.data` | static | 1 | 16 | 1 |
+| `.data.rel.ro` | panic Location | 1 | 24 | 1 |
 | `.data.rel.ro` | pointer table | 3 | 384 | 24 |
-| `.data.rel.ro` | vtable | 14 | 456 | 18 |
-| `.rodata` | jump table | 20 | 2,076 | 0 |
-| `.rodata` | literal | 355 | 13,101 | 0 |
+| `.data.rel.ro` | vtable | 15 | 488 | 19 |
+| `.rodata` | jump table | 22 | 2,108 | 0 |
+| `.rodata` | literal | 356 | 13,124 | 0 |
+| `.rodata` | string | 1 | 73 | 0 |
 
-19 of the 19 function pointers in vtables lead to the start of a registered code window.
+20 of the 20 function pointers in vtables lead to the start of a registered code window.
 
 15 more compiled objects are tables of pointers alone (0x6403fc0, 0x6404008, 0x6433d50, 0x644f608, 0x6479868, 0x6479890, 0x648e0c8, 0x648e0e8, 0x648e110, 0x648e180, 0x648e198, 0x6494428, 0x6494440, 0x64a3f00, 0x64ab8e8). `place.py` checks their size, zero bytes and
 every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window without a comparable byte, so they stay unregistered
@@ -48,7 +51,9 @@ every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window witho
 
 - Addresses come from the operands and pointer slots of #115 (the accepted practice of #3929). This shows equal bytes, extent and order
   of labels, not an independent link.
-- Pointer slots compare as zero with zero. Their addends are the node's own `.rela.dyn` values.
+- Pointer slots compare as zero with zero. Their addends are the node's own `.rela.dyn` values. A slot that leads to data is followed,
+  and that data must be equal too. For a slot that leads to a function only the position is compared: the compiled function there can be
+  a stand-in (for example the `Debug` of an opaque field type), so the vtable's type name is not established.
 - Recipes choose codegen units and flags that make a function match. They say nothing about the original build.
 - The builds ran on macOS with rustc 1.95.0 (59807616e) for `x86_64-unknown-linux-gnu`, offline, with wrappers that skip the final link and the
   C parts of dependencies. [build.sh](build.sh) is the same loop without those wrappers; it was not run on Linux.
@@ -58,7 +63,7 @@ every `.rela.dyn` slot, but `byte_progress.compare_data` accepts no window witho
 
 Not placed by the builds of this packet so far. Their functions belong to other recipes, which are being run.
 
-Addresses: 0x91a360, 0x91a370, 0x91c0b1, 0x6467920, 0x649b7b8, 0x64ba770.
+Addresses: 0x647b7f0, 0x64ba770.
 
 ## Reproduce
 
