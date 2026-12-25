@@ -468,6 +468,11 @@ def decode(read, va):
             value = immediate(1) & 0xFF
             return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
                           rm, ("i", value), width)
+        if two == 0x50 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
+            return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -948,6 +953,9 @@ class Machine:
                              value & ~(1 << bit) if op == "btr" else
                              value ^ 1 << bit)
                     self.put(row.a, width, value)
+        elif op == "movmskpd":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
