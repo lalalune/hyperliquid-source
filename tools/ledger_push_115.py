@@ -305,10 +305,13 @@ def decode_one(code, i, va):
         if b2 == 0x0b:
             return done('ud2', ())
         if b2 in (0x10, 0x11, 0x28, 0x29):
-            reg, rm = modrm(64 if rep else 128, True)
-            name = 'movsd' if rep == 'f2' else sse[b2 & 0xfe, p66]
+            # F3 0F 10/11 is movss (4-byte scalar single), F2 0F 10/11 movsd.
+            movss = rep == 'f3' and b2 in (0x10, 0x11)
+            bits = 32 if movss else 64 if rep else 128
+            reg, rm = modrm(bits, True)
+            name = 'movss' if movss else 'movsd' if rep == 'f2' else sse[b2 & 0xfe, p66]
             x = ('x', reg | rr << 3)
-            return done(name, (x, rm) if not b2 & 1 else (rm, x), 64 if rep else 128)
+            return done(name, (x, rm) if not b2 & 1 else (rm, x), bits)
         if b2 in (0x6f, 0x7f) and (p66 or rep == 'f3'):
             reg, rm = modrm(128, True)
             x = ('x', reg | rr << 3)
@@ -697,6 +700,14 @@ class Machine:
             else:
                 self.store(self.ea(dst), 8, v[0])
                 self.store(self.ea(dst) + 8, 8, v[1])
+        elif op == 'movss':
+            if ops[0][0] == 'x' and ops[1][0] == 'm':
+                self.xmm[ops[0][1]] = [self.load(self.ea(ops[1]), 4), 0]
+            elif ops[0][0] == 'x':
+                d = self.xmm[ops[0][1]]
+                self.xmm[ops[0][1]] = [d[0] & ~0xffffffff | self.xmm[ops[1][1]][0] & 0xffffffff, d[1]]
+            else:
+                self.store(self.ea(ops[0]), 4, self.xmm[ops[1][1]][0] & 0xffffffff)
         elif op == 'movsd':
             if ops[0][0] == 'x' and ops[1][0] == 'm':
                 self.xmm[ops[0][1]] = [self.load(self.ea(ops[1]), 8), 0]
