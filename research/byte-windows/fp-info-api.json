@@ -18024,52 +18024,72 @@
       "target": "node115",
       "start": 44270656,
       "end": 44272111,
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
       "target_body_sha256": "d61681c3aa855035678577de07912eee66a144c33840415562eb5339b683cbb2",
       "label": "eth_usingBigBlocks flag read closure under the profiled lock (0x2a38440)",
-      "source_kind": "Independent Rust profiled lock read",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 120273,
+        "offset": 164304,
         "length": 1455,
-        "body_sha256": "37b6168652648ebf8579584bbf7687684bece0f0b6ee12fa2965dfcf8e44cb38"
+        "body_sha256": "d61681c3aa855035678577de07912eee66a144c33840415562eb5339b683cbb2"
       },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          119,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-info-profiled-read-2a38440",
         "component": "evm-rpc",
         "target": "node115",
         "start": 44270656,
         "end": 44272111,
-        "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "target_body_sha256": "d61681c3aa855035678577de07912eee66a144c33840415562eb5339b683cbb2",
         "label": "eth_usingBigBlocks flag read closure under the profiled lock (0x2a38440)",
         "source_kind": "Independent Rust profiled lock read",
         "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
         "source": {
-          "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 4917,
+          "offset": 120273,
           "length": 1455,
-          "body_sha256": "8980338240482bd8142cc5ec93792a31be2d945da8cd1df4941683bae4b92883"
+          "body_sha256": "37b6168652648ebf8579584bbf7687684bece0f0b6ee12fa2965dfcf8e44cb38"
         },
         "relocations": {
-          "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            3,
-            "compiler",
-            "fields"
+            "records",
+            119,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-info-profiled-read-2a38440",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 44270656,
+          "end": 44272111,
+          "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+          "target_body_sha256": "d61681c3aa855035678577de07912eee66a144c33840415562eb5339b683cbb2",
+          "label": "eth_usingBigBlocks flag read closure under the profiled lock (0x2a38440)",
+          "source_kind": "Independent Rust profiled lock read",
+          "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+          "source": {
+            "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 4917,
+            "length": 1455,
+            "body_sha256": "8980338240482bd8142cc5ec93792a31be2d945da8cd1df4941683bae4b92883"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+            "pointer": [
+              "windows",
+              3,
+              "compiler",
+              "fields"
+            ]
+          }
         }
       }
     },
