@@ -388,36 +388,42 @@ class OptionsMap:
             self.bucket_count * self.max_load_factor
 
     def _rehash(self):
-        """0x5d38260: grow to the smallest libstdc++ prime >=
-        the element count + 1, re-link the list so same-bucket
-        nodes stay contiguous (in old-list order within a
-        bucket), and re-derive every bucket's before-begin node
-        from the new list order."""
+        """0x5d38260 (inlined in Find entry at 0x609edfc..
+        0x609ee93): grow to the smallest libstdc++ prime >= the
+        element count + 1 and re-link the old list node by node.
+        A node whose new bucket is empty goes to the list head
+        (0x609ee78..0x609ee8c: next = the old first node, the
+        bucket holds the before-begin field, and the bucket that
+        held it before now points at this node); any other node
+        goes right after its bucket's before-begin node
+        (0x609ee2e..0x609ee37). Both arms prepend, so the old
+        order is reversed, not kept."""
         target = self.element_count + 1
         new_count = next(p for p in self.PRIMES if p >= target)
-        nodes = list(self._nodes())
-        groups = {}
-        order = []
-        for node in nodes:
+        buckets = [None] * new_count
+        node = self.first
+        self.first = None
+        head_bucket = 0
+        while node is not None:
+            nxt = node.next
             bucket = node.hash % new_count
-            if bucket not in groups:
-                groups[bucket] = []
-                order.append(bucket)
-            groups[bucket].append(node)
-        new_list = []
-        for bucket in order:
-            new_list.extend(groups[bucket])
-        for i, node in enumerate(new_list):
-            node.next = new_list[i + 1] if i + 1 < len(new_list) else None
-        self.first = new_list[0] if new_list else None
+            before = buckets[bucket]
+            if before is None:
+                node.next = self.first
+                self.first = node
+                buckets[bucket] = self.SENTINEL
+                if node.next is not None:
+                    buckets[head_bucket] = node
+                head_bucket = bucket
+            elif before is self.SENTINEL:
+                node.next = self.first
+                self.first = node
+            else:
+                node.next = before.next
+                before.next = node
+            node = nxt
         self.bucket_count = new_count
-        self.buckets = [None] * new_count
-        prev = self.SENTINEL
-        for node in new_list:
-            bucket = node.hash % new_count
-            if self.buckets[bucket] is None:
-                self.buckets[bucket] = prev
-            prev = node
+        self.buckets = buckets
 
     def _predecessor(self, node):
         """The node before ``node`` in the list, or SENTINEL
@@ -841,7 +847,7 @@ def default_serializer(obj, kind, value_out):
 
 
 def matcher(node, value, name, prefix, value_out,
-            serializer=default_serializer):
+            serializer=default_serializer, default_name=DEFAULT_NAME):
     """0x60bb9a0: match one delegate-table node. ``prefix`` is
     the element's name-string pointer (None = no match);
     ``value_out`` is a one-element list holding the output
@@ -862,7 +868,8 @@ def matcher(node, value, name, prefix, value_out,
         return Status.ok()
     kind = node.kind
     if kind == 0x16:
-        return _matcher_kind_0x16(node, value, name, value_out)
+        return _matcher_kind_0x16(node, value, name, value_out,
+                                  default_name)
     if kind == 0x15:
         return _matcher_kind_0x15(node, value, name, value_out)
     # Any other kind: the serializer path.
@@ -935,7 +942,8 @@ def _flag_b1(node):
     return bool(node.flag_b1 or node.flags & 0x100)
 
 
-def _matcher_kind_0x16(node, value, name, value_out):
+def _matcher_kind_0x16(node, value, name, value_out,
+                       default_name=DEFAULT_NAME):
     """Kind 0x16: the value-out is cleared first. When
     +0xd8 & 0x800/0x400/0x200 is set, the name object is
     followed through *(%rbp) once and the body runs on the
@@ -962,7 +970,10 @@ def _matcher_kind_0x16(node, value, name, value_out):
             if not _flag_b1(node) and value.has_value:
                 value_out[0] = ""
             else:
-                value_out[0] = DEFAULT_NAME
+                # 0x60bbc99 loads 0x6508980, the same global
+                # Find entry (0x609e567) and Find normal
+                # (0x609a45e) compare the name against.
+                value_out[0] = default_name
             return Status.ok()
         current = nxt
     if node.flags & 0x8000 and value.field28 != 2:
@@ -988,7 +999,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
 
 
 def worker(delegate, value, prefix_string="", out_string=None,
-           serializer=default_serializer):
+           serializer=default_serializer, default_name=DEFAULT_NAME):
     """0x6097630: search the delegate's table. ``prefix_string``
     is the worker's 4th argument (the empty string from the
     thunk); ``out_string`` is a one-element list holding the
@@ -1021,8 +1032,12 @@ def worker(delegate, value, prefix_string="", out_string=None,
             value_out = [""]
             status = matcher(node, attempt_value,
                              prefix_string + node.name,
-                             element, value_out,
-                             serializer=serializer)
+                             # 0x6097792/0x6097cb2/0x6097f1e: the
+                             # prefix is *(element+0x20); a null one
+                             # is no match (0x60bb9cb).
+                             element.name, value_out,
+                             serializer=serializer,
+                             default_name=default_name)
             if attempt_value is not value:
                 attempt_value.destroy()
             if not status.is_ok():
@@ -1037,14 +1052,19 @@ def worker(delegate, value, prefix_string="", out_string=None,
 
 
 def thunk(delegate, value, prefix_string="",
-          serializer=default_serializer):
+          serializer=default_serializer, default_name=DEFAULT_NAME):
     """0x6098510: NUL-terminate the out-string (modelled as
     clearing it), build a fresh empty prefix string and run the
     worker. Returns (status, out_string)."""
     out_string = [""]
     status = worker(delegate, value, prefix_string, out_string,
-                    serializer=serializer)
+                    serializer=serializer, default_name=default_name)
     return status, out_string[0]
+
+
+def _c_str(text):
+    """The bytes strlen sees: a char* ends at its first NUL."""
+    return text.split("\0", 1)[0] if isinstance(text, str) else text
 
 
 def find_entry(value, delegate, name, out_string, options_map,
@@ -1076,8 +1096,10 @@ def find_entry(value, delegate, name, out_string, options_map,
             matched = bool(delegate.slot_0x80_predicate(result))
     elif result:
         # 0x609e658: an empty out-string returns before slot 0x70.
-        if result == delegate.slot_0x70_name or \
-                result == delegate.slot_0x90_name:
+        # Both slots return a char* measured by strlen (0x609e675,
+        # 0x609e6a8); the out-string keeps its full length.
+        if result == _c_str(delegate.slot_0x70_name) or \
+                result == _c_str(delegate.slot_0x90_name):
             matched = True
     if not matched:
         return Status.ok(), out_string[0]
@@ -1086,7 +1108,8 @@ def find_entry(value, delegate, name, out_string, options_map,
     copy = value.copy()
     copy.name = ";"
     status, accumulated = thunk(delegate, copy,
-                                serializer=serializer)
+                                serializer=serializer,
+                                default_name=default_name)
     copy.destroy()
     if not status.is_ok():
         # The worker failure is swallowed: its message is

@@ -710,7 +710,93 @@ def test_respelled_link_and_slot_unread():
     check("exact slot_0x48 called", (st.code, st.msg), (4, "x: y"))
 
 
+def test_rehash_relinks_by_prepending():
+    # 0x609ee13..0x609ee93: walk the old list; a node opening a new
+    # bucket goes to the list head, any other goes right after its
+    # bucket's before-begin node.
+    def build(hashes):
+        mp = m.OptionsMap()
+        prev = None
+        for i, h in enumerate(hashes):
+            node = m.MapNode("k%d" % i)
+            node.hash = h
+            if prev is None:
+                mp.first = node
+            else:
+                prev.next = node
+            prev = node
+        mp.element_count = len(hashes)
+        mp._rehash()
+        return mp
+
+    # Four nodes -> 5 buckets, all distinct: plain reversal.
+    mp = build([0, 1, 2, 3])
+    check("rehash bucket count", mp.bucket_count, 5)
+    check("rehash distinct buckets reverse the list",
+          [k for k, _v in mp.items()], ["k3", "k2", "k1", "k0"])
+    # Buckets 1,2,1,2: k0 | k1 k0 | k1 k2 k0 | k3 k1 k2 k0.
+    mp = build([1, 2, 6, 7])
+    check("rehash colliding buckets prepend in the bucket",
+          [k for k, _v in mp.items()], ["k3", "k1", "k2", "k0"])
+    check_true("rehash head bucket holds the sentinel",
+               mp.buckets[2] is mp.SENTINEL)
+    check("rehash later bucket holds its predecessor",
+          mp.buckets[1].key, "k1")
+
+
+def test_find_entry_slot_names_are_c_strings():
+    # 0x609e675 / 0x609e6a8: strlen measures the slot 0x70 / 0x90 names.
+    def run(slot70, slot90):
+        node = m.TableNode("opt", m.NodeObj(
+            name_object=m.NameObject(slot_0x60="v")), kind=0x15)
+        d = m.Delegate([m.TableEntry("e", [node])],
+                       slot_0x80_target=m.CANONICAL_DELEGATE,
+                       slot_0x70_name=slot70, slot_0x90_name=slot90)
+        mp = m.OptionsMap()
+        m.find_entry(m.Value(), d, "plain", [""], mp)
+        return mp.items()
+
+    check("slot 0x70 name stops at NUL",
+          run("plain\0tail", "other"), [("opt", "v")])
+    check("slot 0x90 name stops at NUL",
+          run("other", "plain\0tail"), [("opt", "v")])
+    check("null slot 0x90 name is no match", run("other", None), [])
+
+
+def test_worker_null_element_prefix():
+    # 0x6097792 loads *(element+0x20) as the matcher's r8; null is no
+    # match (0x60bb9cb), an empty string is still a prefix.
+    for name, want in ((None, ""), ("", "opt=v;")):
+        node = m.TableNode("opt", m.NodeObj(
+            name_object=m.NameObject(slot_0x60="v")), kind=0x15)
+        out = [""]
+        status = m.worker(m.Delegate([m.TableEntry(name, [node])]),
+                          m.Value(name=";"), "", out)
+        check("element prefix %r" % (name,),
+              (status.is_ok(), out[0]), (True, want))
+
+
+def test_chain_exhausted_uses_the_given_default_name():
+    # 0x60bbc99 assigns the global at 0x6508980, the one Find entry
+    # compares the name against (0x609e567).
+    obj = m.NameObject()
+    obj.link = None
+    node = m.TableNode("opt", m.NodeObj(name_object=obj), kind=0x16,
+                       flags=0x200)
+    d = m.Delegate([m.TableEntry("e", [node])],
+                   slot_0x80_target=m.CANONICAL_DELEGATE,
+                   slot_0x70_name="plain")
+    mp = m.OptionsMap()
+    m.find_entry(m.Value(), d, "plain", [""], mp, default_name="dflt")
+    check("null link yields the global default name",
+          mp.items(), [("opt", "dflt")])
+
+
 def main():
+    test_rehash_relinks_by_prepending()
+    test_find_entry_slot_names_are_c_strings()
+    test_worker_null_element_prefix()
+    test_chain_exhausted_uses_the_given_default_name()
     test_hash()
     test_hash_strided_view()
     test_trim()
