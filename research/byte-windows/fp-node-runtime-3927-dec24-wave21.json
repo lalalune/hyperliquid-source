@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w21-2502450",
-   "label": "profiled mutex default constructor named after its construction site, empty value (0x2502450)",
-   "component": "evm-rpc",
-   "target": "node115",
-   "start": 38806608,
-   "end": 38807360,
-   "target_body_sha256": "3a1847079026ccc9b5080808b6d9b4fba9fc603dfe307fec0c0f695a7fea64f3",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave21/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 752,
-    "body_sha256": "6326a47da2005b0554be68931108c8e0d2533c3aad2bedd99f48788cf734a1bd"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave21/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave21/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w21-2502450",
+      "label": "profiled mutex default constructor named after its construction site, empty value (0x2502450)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 38806608,
+      "end": 38807360,
+      "target_body_sha256": "3a1847079026ccc9b5080808b6d9b4fba9fc603dfe307fec0c0f695a7fea64f3",
+      "source": {
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 83774,
+        "length": 752,
+        "body_sha256": "3a1847079026ccc9b5080808b6d9b4fba9fc603dfe307fec0c0f695a7fea64f3"
+      },
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w21-2502450",
+        "label": "profiled mutex default constructor named after its construction site, empty value (0x2502450)",
+        "component": "evm-rpc",
+        "target": "node115",
+        "start": 38806608,
+        "end": 38807360,
+        "target_body_sha256": "3a1847079026ccc9b5080808b6d9b4fba9fc603dfe307fec0c0f695a7fea64f3",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave21/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 752,
+          "body_sha256": "6326a47da2005b0554be68931108c8e0d2533c3aad2bedd99f48788cf734a1bd"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave21/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave21/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }
