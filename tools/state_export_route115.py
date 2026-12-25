@@ -404,7 +404,7 @@ class StubMachine(base.Machine):
         for reg in base.CALLER_SAVED:
             self.put(reg, 64, None)
         self.set_reg(base.RAX, rax)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
 
 
 def run_copy(binary, start, path, rep, extra=EXTRA):
