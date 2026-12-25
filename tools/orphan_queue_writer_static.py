@@ -338,13 +338,48 @@ def idiom_scan(data, secs):
 
 
 def imul_scan(data, secs):
-    """imul with imm8 0x1c (the other x28 encoding)."""
+    """imul with imm8 0x1c (the other x28 encoding).
+
+    The imm8 follows the ModRM byte and any SIB/displacement
+    bytes, so its offset from the 0x6b opcode depends on the
+    ModRM mod/rm fields: register-direct (mod=3) and plain
+    [reg] forms carry it at +2, disp8/SIB forms at +3/+4, and
+    disp32 forms at +6/+7. Checking a fixed +3 missed the
+    canonical register form (48 6b c8 1c, imul rcx, rax, 28)
+    and instead matched a 0x1c byte after a different imm8.
+    """
     ts = secs['.text']
     base = ts['addr']
     blob = data[ts['offset']:ts['offset'] + ts['size']]
     hits = []
-    for i in range(len(blob) - 3):
-        if blob[i] == 0x6b and blob[i + 3] == 0x1c:
+    for i in range(len(blob) - 2):
+        if blob[i] != 0x6b:
+            continue
+        modrm = blob[i + 1]
+        mod, rm = modrm >> 6, modrm & 7
+        if mod == 3:
+            imm = i + 2
+        elif rm == 4:  # SIB byte follows the ModRM
+            if i + 2 >= len(blob):
+                continue
+            sib_base = blob[i + 2] & 7
+            if mod == 0 and sib_base == 5:
+                imm = i + 7  # SIB + disp32
+            elif mod == 1:
+                imm = i + 4  # SIB + disp8
+            elif mod == 2:
+                imm = i + 7  # SIB + disp32
+            else:
+                imm = i + 3  # SIB, no displacement
+        elif mod == 0 and rm == 5:
+            imm = i + 6  # RIP-relative disp32
+        elif mod == 1:
+            imm = i + 3  # disp8
+        elif mod == 2:
+            imm = i + 6  # disp32
+        else:
+            imm = i + 2  # [reg], no displacement
+        if imm < len(blob) and blob[imm] == 0x1c:
             hits.append(hex(base + i))
     return hits
 
