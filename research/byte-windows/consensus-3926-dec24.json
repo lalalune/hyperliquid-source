@@ -19,7 +19,9 @@
     "research/work-items/RE-008-node115-c3926-outbound-worker/records.json": "694464b2ff157e67cc5bc5e4e652b12bc5453ace46fc67ee324bc98d4ea60d4f",
     "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex": "0bd32ec3737d9f0700c5156d60e85865972450b774cc8573614063fb58912a8d",
     "research/work-items/RE-008-node115-c3926-peer-supervisor/records.json": "6bced75ed7c2273a310669bbe5898e3ba2d477d55fbc224fb4720c9ccd0cd90f",
-    "research/work-items/RE-008-node115-c3926-peer-supervisor/rebuilt.hex": "742d169c1806933d3999af3c543354fb0a6d3e9c7694223c183f897edeb1dfdb"
+    "research/work-items/RE-008-node115-c3926-peer-supervisor/rebuilt.hex": "742d169c1806933d3999af3c543354fb0a6d3e9c7694223c183f897edeb1dfdb",
+    "research/work-items/RE-008-node115-c3926-expiry-entry/records.json": "2dddff96cd8cd4d9448aa69e83036d4aff2bef5b55b630178af8dbcc4c2ea3ec",
+    "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex": "9e7063b07590135e5bc5050401d9a0034539366658551bc4a258d5841193afb4"
   },
   "schema_version": 1,
   "windows": [
@@ -335,6 +337,33 @@
       "start": 94889280,
       "target": "node115",
       "target_body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "foundation",
+      "end": 81426255,
+      "evidence": "research/work-items/RE-008-node115-c3926-expiry-entry/records.json",
+      "id": "node115-c3926-expiry-entry-4da74b0",
+      "label": "Foundation: expiry time of an inactive peer (0x4da74b0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-expiry-entry/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "db652a0932a217e32c0a9a09ba45c39a9b4be6aae0eb88c7a3f1106961a542e8",
+        "encoding": "hex",
+        "length": 671,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 81425584,
+      "target": "node115",
+      "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db"
     }
   ]
 }
