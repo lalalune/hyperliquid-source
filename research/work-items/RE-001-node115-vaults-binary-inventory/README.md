@@ -18,7 +18,9 @@
 | weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 8 | 7,675 |
 | Registered under vaults, after the moves below | 252 | 401,584 |
 
-Every owned function has a window: 180 are raw-equal and 92 are equal outside relocation fields. [open.tsv](open.tsv), the list of
+Every owned function has a window: on main 268 are raw-equal and 4 (`0x1df1b70`, `0x22a79f0`, `0x4515ea0`, `0x4d43240`) are equal outside relocation fields. Raw-equal is not proof of
+operand content: 256 of the 268 had masked relocation fields in an earlier registry row and got their field values from a later relocation packet, 88 of them on 2026-12-25 from packets of
+audited field placement (such as [this one](../RE-001-node115-agy-vaults-relocation-fields/README.md)) that fill in the values of #115. Only 12 never had a mask. [open.tsv](open.tsv), the list of
 owned functions without such a window, is empty. That is a statement about code bytes, not about the parts listed under "The other parts".
 [inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 2,314 functions examined.
 
@@ -48,8 +50,8 @@ change it. A weak row never changes an owner.
 | One list writer tagged library, its two copies vaults | each address decided alone | the three copies `0x2248b10`, `0x413fd30`, `0x52962f0` get one answer (R2b, probable) |
 | Weak rows looked like proof | no strength column | columns rule and strength; weak.tsv |
 
-[differences.tsv](differences.tsv) lists all 58 functions on which this table does not follow `effects.tsv` of the rules, with the reason. 27 are
-those of `VoteGlobalVaultModification`. 21 of the 24 functions called equal to `0x2861470` (a visit_enum of VaultSpotMode) are not of that enum. The bodies and their
+[differences.tsv](differences.tsv) lists the 4 functions on which this table does not follow `effects.tsv` of the rules (third round), with the reason. The second round
+differed on 54 more; the third agrees with this table on all of them. Among them were 21 of the 24 functions once called equal to `0x2861470` (a visit_enum of VaultSpotMode): the bodies and their
 callees are equal, but one call deeper the variant names differ. Only `0x2861470`, `0x44403d0` and `0x4d61060` reach `D` and `U`.
 
 ## Undecided
@@ -71,15 +73,15 @@ callees are equal, but one call deeper the variant names differ. Only `0x2861470
 | --- | ---: | --- |
 | Unwind records ([unwind.tsv](unwind.tsv)) | 272 | all equal |
 | `.rodata` addresses ([data.tsv](data.tsv)) | 449 | all in a registered data window |
-| `.data.rel.ro` addresses | 200 | 196 in a registered data window; not `0x64200b8`, `0x6424d70` (used by `0x1e8fbd0`), `0x647b3a8`, `0x647fda0` (used by `0x4010050`) |
+| `.data.rel.ro` addresses | 200 | all in a registered data window |
 | `.data` addresses | 6 | all in a registered data window |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 927 | 926 have an exact or relocation-qualified window; `0x4e386d0` (2,193 B, called by `0x4d7f3b0`) has none. It is a MessagePack integer writer, library code by its body |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 927 | all have a raw-equal or relocation-qualified window; the same limit on placed operand fields holds for them |
 | Functions only taken by address | 12 | all have such a window |
 | Imported functions | 4 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy` |
 | Calls and jumps through a register or a table | 211 | no static target; not resolved |
 
-**Not measured here:** the content of masked operands. The 92 windows that are equal outside relocation fields leave those fields to other
-records, and an operand that a packet filled from the target counts as open. No total for that is given.
+**Not measured here:** the content of masked or placed operands. Which of the 256 later placed windows have proof of what each operand
+names, and which were only filled from the target, was not checked here; the second kind counts as open, and so do the masked fields of the other 4. No total for that is given.
 
 ## How a function is decided
 
