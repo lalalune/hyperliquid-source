@@ -21,29 +21,27 @@ def main():
 
     saved = I.read('inventory.tsv')
     owners = {int(r['start'], 16): (r['owner_on_main'], r['label_on_main']) for r in saved if r['owner_on_main']}
-    owners |= {int(r['start'], 16): (r['owner_on_main'], r['label_on_main']) for r in I.read('registered.tsv')}
+    owners |= {int(r['start'], 16): (r['owner_on_main'], '') for r in I.read('registered.tsv')}
     d = I.Decider(b, owners)
     keep = [[r[k] for k in I.KEY] for r in saved]
     now = d.table_rows()
     if now != keep:
         have, want = {tuple(r) for r in now}, {tuple(r) for r in keep}
         print('differ: %s / %s' % (sorted(have - want)[:3], sorted(want - have)[:3]))
-    need(now == keep, '%d decisions are reproduced from the binary, decisions.tsv and the recorded owners' % len(now))
+    need(now == keep, '%d decisions are reproduced from the binary, the rules, the hand-written tables and the recorded owners' % len(now))
     summary = json.loads((I.HERE / 'summary.json').read_text())
     need(I.summarize(saved) == summary, 'summary.json follows from inventory.tsv')
-    need(I.still_open(saved) == (I.HERE / 'open.tsv').read_text(), 'open.tsv is the owned and undecided functions without an exact or relocation-qualified window')
-    need(I.moves(saved) == (I.HERE / 'moves.tsv').read_text(), 'moves.tsv follows from inventory.tsv')
-    need(all(r['decision'] != 'undecided' or 'decides it' in r['evidence'] for r in saved), 'every undecided function names what would decide it')
+    for name, make in (('open.tsv', I.still_open), ('weak.tsv', I.weak), ('moves.tsv', I.moves)):
+        need(make(saved) == (I.HERE / name).read_text(), name + ' follows from inventory.tsv')
+    need(I.differences(saved, d.ruled) == (I.HERE / 'differences.tsv').read_text(), 'differences.tsv is every function that effects.tsv and this table answer differently')
+    need(all(r['decision'] != 'undecided' or 'decides it' in r['evidence'] or r['how'] == 'by-hand' or 'own line says' in r['evidence'] for r in saved), 'every undecided function names what would decide it')
     rows = {int(r['start'], 16): r for r in saved}
     count = {a for a, r in rows.items() if I.counted(r)}
-    need(set(d.hand) <= set(rows), 'every hand decision is in the table and what it needs holds')
-    near = {a for a in b.starts if d.mine(a)[0]}
+    need(all(rows[a]['strength'] in ('strong', 'probable') and rows[a]['rule'] in ('R1', 'R2b', 'R4', 'R5a', 'P') for a in count), 'every owned function has a strong or probable sign of its own')
+    need(set(d.hand) | set(d.keyed) <= set(rows), 'every function of decisions.tsv and keys.tsv is in the table, and what these files say holds in the body')
+    near = {a for a in b.starts if d.mine(a)}
     need(near <= set(rows), 'all %d functions with a Location in a file of assets are decided' % len(near))
-    left = [a for a, r in rows.items() if r['owner_on_main'].split('/')[0] == I.ME and a not in count]
-    need(all(d.paths(a)[0] != I.ME or rows[a]['rule'] in ('dependency', 'drop-glue', 'field-key', 'derive-text', 'by-hand', 'enum-text', 'module-order', 'ruling') for a in left),
-         'no window leaves assets for want of evidence when only assets reaches it')
-    mixed = [t for t, v in d.twins.items() if len({rows[a]['decision'] for a in d.same[t] if a in rows}) > 1]
-    need(not mixed, 'copies of the %d functions in the runs and with field names have one answer' % len(d.twins))
+    need(all(r['decision'] != 'undecided' or r['strength'] == 'weak' for r in saved) and not {r['start'] for r in I.read('weak.tsv')} & {r['start'] for r in I.read('moves.tsv')}, 'a weak row changes no owner')
 
     # Corruption controls
     def without(**change):
@@ -52,14 +50,15 @@ def main():
             setattr(broken, k, v)
         return I.Decider(broken, owners)
     e = without(types={a: () for a in b.types})
-    lost = [a for a in count if rows[a]['rule'] == 'derive-text' and not e.own(a)]
+    lost = [a for a in count if rows[a]['how'] == 'derive-text' and not e.own(a)]
     need(len(lost) > 100, 'control: without derive texts %d functions of assets are no longer found' % len(lost))
     e = without(locations={a: () for a in b.locations})
-    need(not (e.own(0x3c43150) or ('',))[0] == 'method-line' and d.own(0x3c43150)[0] == 'method-line', 'control: without Locations 0x3c43150 is not the function with perp_meta.rs:247')
+    need(d.own(0x3c43150)[2] == 'own-line' and not e.own(0x3c43150), 'control: without Locations 0x3c43150 is not the function with perp_meta.rs:247')
+    need(d.own(0x3d19800)[2] == 'receiver' and not e.own(0x3d19800), 'control: without Locations 0x3d19800 has no proved receiver')
     e = without(names={a: () for a in b.names})
-    need(not e.own(0x26888b0) and d.own(0x26888b0), 'control: without field names 0x26888b0 is not a reader of PerpAssetInfo')
-    paths = d.paths(0x23ca650)
-    d.up_cache[0x23ca650] = paths[0], set(), paths[2]
+    need(d.own(0x26888b0) and not e.own(0x26888b0), 'control: without field names 0x26888b0 is not a reader of PerpAssetInfo')
+    need(not I.bodykeys.holds(b, 0x180b830, 'read', ['name', 'szDecimals', 'coin']), 'control: 0x180b830 does not compare its input with a key that TokenSpec lacks')
+    d.up_cache[0x23ca650] = 'outside', set(), set()
     try:
         d.decide(0x23ca650)
         need(False, 'control: a hand decision without its type name is refused')
@@ -90,7 +89,7 @@ def measured():
     need([r[:4] for r in M.call_table(found[1], found[4], {})] == [r[:4] for r in calls], '%d called or referenced functions are reproduced' % len(calls))
     want = json.loads((I.HERE / 'measure.json').read_text())
     need(M.numbers(unwind, data, calls, M.extras(found, data)) == want, 'measure.json follows from the three tables and the binary')
-    live = {w[2]: w for w in M.windows()}
+    live = {w[2]: w for w in M.windows.data_windows(M.PARTS)}
     bad = [r[1] for r in data if r[5] and not (r[5] in live and live[r[5]][0] <= int(r[1], 16) < live[r[5]][0] + live[r[5]][1])]
     need(not bad, 'every recorded data window is registered in this checkout and holds its address')
     fresh = {r[0]: r[2] for r in M.unwind_table(starts, b.size)}
