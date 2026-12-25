@@ -48,6 +48,7 @@ use crate::global_votes::{DisabledNodes, Freeze};
 use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
 use crate::l1_to_evm::L1ToEvm;
+use crate::global_prices::PriceLedger;
 use crate::l1_votes::{L1Votes, Outcomes};
 use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
@@ -642,12 +643,16 @@ impl Ledgers {
             self.perps.oi_caps.encode(),
         ];
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
-        let outcomes = Outcomes::encode(self.outcomes.as_ref());
         // No file at all is the state before the first block, which counts every move.
-        let rewards = staking_rewards::encode(&self.rewards);
-        let l1_to_evm = L1ToEvm::encode(self.l1_to_evm.as_ref());
-        if !sections.iter().chain([&outcomes, &rewards, &l1_to_evm]).all(zeros) {
-            sections.extend([self.coverage.encode(), outcomes, rewards, l1_to_evm]);
+        let last = [
+            Outcomes::encode(self.outcomes.as_ref()),
+            staking_rewards::encode(&self.rewards),
+            L1ToEvm::encode(self.l1_to_evm.as_ref()),
+            self.perps.prices.encode(),
+        ];
+        if !sections.iter().chain(&last).all(zeros) {
+            sections.push(self.coverage.encode());
+            sections.extend(last);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -893,6 +898,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.l1_to_evm = L1ToEvm::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.prices = PriceLedger::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1200,12 +1208,19 @@ mod tests {
 
     /// The state before the queues of the EVM were stored.
     fn without_l1_to_evm() -> Ledgers {
-        Ledgers { l1_to_evm: None, ..full() }
+        Ledgers { l1_to_evm: None, ..without_prices() }
     }
 
     /// The state before votes of the L1 were stored.
     fn without_l1_votes() -> Ledgers {
         Ledgers { l1_votes: None, ..without_withdrawal_votes() }
+    }
+
+    /// The state before the times of prices were stored.
+    fn without_prices() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.prices = PriceLedger::default();
+        ledgers
     }
 
     /// The state before markets at their open interest cap were stored.
@@ -1495,6 +1510,7 @@ mod tests {
             without_outcomes(),
             without_rewards(),
             without_l1_to_evm(),
+            without_prices(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
