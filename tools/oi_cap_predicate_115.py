@@ -548,7 +548,7 @@ def decode(read, va):
             return finish("movq", ("x", reg), rm, 8)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, width)

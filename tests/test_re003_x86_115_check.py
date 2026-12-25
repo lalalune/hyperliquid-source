@@ -590,10 +590,16 @@ class UnsupportedSemanticsTests(unittest.TestCase):
             with self.subTest(code=code), self.assertRaisesRegex(x86.Halt, "width"):
                 run_code(code, {x86.RAX: 5, x86.RDI: 2})
 
-    def test_integer_float_conversions_refuse_missing_rex_w(self):
-        for code in ([0xF2, 0x0F, 0x2C, 0xC0, 0xC3], [0xF2, 0x0F, 0x2A, 0xC7, 0xC3]):
-            with self.subTest(code=code), self.assertRaisesRegex(x86.Halt, "32-bit"):
-                run_code(code, {x86.RDI: 3})
+    def test_integer_float_conversions_honor_missing_rex_w(self):
+        # 32-bit cvtsi2sd reads a signed dword; 32-bit cvttsd2si writes eax and zero-extends.
+        self.assertEqual(
+            run_code([0xF2, 0x0F, 0x2A, 0xC7, 0x66, 0x48, 0x0F, 0x7E, 0xC0, 0xC3],
+                     {x86.RDI: 0xFFFFFFFF})[1],
+            0xBFF0000000000000)
+        self.assertEqual(
+            run_code([0x66, 0x48, 0x0F, 0x6E, 0xC7, 0xF2, 0x0F, 0x2C, 0xC0, 0xC3],
+                     {x86.RDI: 0xC00CCCCCCCCCCCCD})[1],
+            0xFFFFFFFD)
 
     def test_bsr_sets_its_defined_zero_flag(self):
         code = [0x48, 0x39, 0xFF, 0x48, 0x0F, 0xBD, 0xC7,
