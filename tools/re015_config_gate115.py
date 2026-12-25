@@ -257,9 +257,23 @@ class Image:
     def dyn_symbol(self, slot):
         entry = self.rela().get(slot)
         require(entry is not None and entry[1] == 6 and entry[2] != 0, 'missing dynamic symbol')
-        sym, strings = self.byname.get('.dynsym'), self.byname.get('.dynstr')
-        require(sym is not None and strings is not None and sym['type'] != 8 and
-                strings['type'] != 8 and sym['size'] % 24 == 0, 'invalid dynamic tables')
+        sym = self.byname.get('.dynsym')
+        require(sym is not None and sym['type'] != 8 and sym['size'] % 24 == 0, 'invalid dynamic tables')
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b'\x7fELF':
+            _ds_idx = next((_i for _i, _s in enumerate(self.secs) if _s is sym or (_s['name'] == '.dynsym' and _s['offset'] == sym['offset'])), None)
+            if _ds_idx is None:
+                raise EvidenceError('missing .dynsym section index')
+            _shoff = struct.unpack_from('<Q', self.data, 40)[0]
+            _entsize = struct.unpack_from('<H', self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise EvidenceError('invalid ELF section header table')
+            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(self.secs) or self.secs[_sh_link]['type'] != 3:
+                raise EvidenceError(f'invalid .dynsym sh_link {_sh_link}')
+            strings = self.secs[_sh_link]
+        else:
+            strings = self.byname.get('.dynstr')
+        require(strings is not None and strings['type'] != 8, 'invalid dynamic tables')
         index = entry[2]
         require(index * 24 + 24 <= sym['size'], 'dynamic symbol outside table')
         pos = sym['offset'] + index * 24
