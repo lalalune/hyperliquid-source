@@ -589,9 +589,9 @@ def decode(read, va):
         if two == 0xB1:
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), width)
-        if two == 0xC1:
+        if two in (0xC0, 0xC1):
             reg, rm = modrm()
-            return finish("xadd", rm, ("r", reg), width)
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
