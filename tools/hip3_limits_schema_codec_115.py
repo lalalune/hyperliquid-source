@@ -199,6 +199,10 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and 4 <= reg <= 7:
                 raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            # LEA r64, m has no register form: mod == 3 is #UD
+            # (48 8d c0), and ea() cannot take a register operand.
+            raise Reject('lea with register source at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -435,6 +439,12 @@ class Machine:
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':
+                # 0f 28 MOVAPS xmm, xmm/m128 (ext='aligned') faults
+                # #GP on an unaligned m128 source, exactly as the
+                # 0f 29 store below already checks; only the
+                # 0f 10 MOVUPS form may load unaligned.
+                if ins.ext == 'aligned' and ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('misaligned movaps load at 0x%x' % pc)
                 self.xmm[ins.reg] = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
             elif op == 'movups_store':
                 if ins.rm[0] != 'mem':
