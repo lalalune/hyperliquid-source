@@ -896,11 +896,12 @@ class Machine:
     def set_logic(self, result, width):
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
-        # Parity and auxiliary carry are defined by x86 but not
-        # implemented here; consumers (JP, LAHF, PUSHF) refuse them.
-        self.unsupported_flags.update(("pf", "af"))
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
+        # Auxiliary carry is defined by x86 but not implemented
+        # here; consumers (LAHF, PUSHF) refuse it.
+        self.unsupported_flags.update(("af",))
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -913,10 +914,11 @@ class Machine:
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
-        self.unsupported_flags.update(("pf", "af"))
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
+        self.unsupported_flags.update(("af",))
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return result
 
     def push(self, value, width=8):
