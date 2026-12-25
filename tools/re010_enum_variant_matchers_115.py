@@ -584,6 +584,9 @@ class Machine:
         elif op == 'movd':
             self.x[ins.a] = self.get(ins.b, 32, nxt).to_bytes(4, 'little') + bytes(12)
         elif op in ('pcmpeqb', 'pand'):
+            # Legacy SSE m128 source must be 16-byte aligned (#GP).
+            if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault(f'unaligned {op} m128 at {ins.va:#x}')
             other = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
             mine = self.x[ins.a]
             if op == 'pcmpeqb':
