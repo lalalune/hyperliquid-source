@@ -13,6 +13,7 @@ import bisect
 import datetime
 import hashlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -51,6 +52,16 @@ POISON = 0xA5A5A5A5A5A5A5A5
 STEP_LIMIT = 400000
 MUTANT_STEP_LIMIT = 120000
 BUMP = HEAP_BASE + 0x8000
+
+
+def fdiv(left, right):
+    if right == 0:
+        if left != left:
+            return left + left
+        if left == 0:  # the CPU's default NaN is negative
+            return -math.nan
+        return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
+    return left / right
 
 
 class EvidenceError(Exception):
@@ -558,9 +569,13 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two == 0x2E and last == 0x66:
+        if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("ucomisd", ("x", reg), rm, 8)
+            if opsize:
+                return finish("ucomisd" if two == 0x2E else "comisd",
+                              ("x", reg), rm, 8)
+            return finish("ucomiss" if two == 0x2E else "comiss",
+                          ("x", reg), rm, 4)
         if two == 0x6E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", ("x", reg), rm, 8)
@@ -1173,7 +1188,7 @@ class Machine:
             elif op == "mulsd":
                 result = left * right
             elif op == "divsd":
-                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
             elif op == "minsd":
                 result = left if left < right else right
             else:
@@ -1215,10 +1230,24 @@ class Machine:
                     except OverflowError:
                         result_bits = 0xFF800000 if result < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
-        elif op == "ucomisd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
+            # Scalar compares set EFLAGS like an unsigned compare
+            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
+            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
+            # The single forms read only the low 32 bits of each side.
+            if op.endswith("ss"):
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+                left = f32(self.xmm[row.a[1]])
+                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
+                            else self.memory.read(
+                                self.address(row.b), 4))
+            else:
+                left = to_float(self.low(row.a))
+                right = to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = False
+            self.of = self.sf = self.af = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
@@ -1250,7 +1279,7 @@ class Machine:
             parts = []
             for at in (0, 64):
                 x, y = to_float(left >> at & MASK[8]), to_float(right >> at & MASK[8])
-                parts.append(x + y if op == "addpd" else x * y if op == "mulpd" else x / y if op == "divpd" else (x if x > y else y))
+                parts.append(x + y if op == "addpd" else x * y if op == "mulpd" else fdiv(x, y) if op == "divpd" else (x if x > y else y))
             self.xmm[row.a[1]] = to_bits(parts[0]) | to_bits(parts[1]) << 64
         elif op == "cmplepd":
             right = self.vector(row.b)

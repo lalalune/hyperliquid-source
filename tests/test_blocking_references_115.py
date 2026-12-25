@@ -8,9 +8,10 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from bole_rate115 import load_image
 from byte_progress import compare, load_registry
+from replaced_rows import placed_rows
 
 HERE = Path("research/work-items/RE-001-node115-blocking-references")
 ORIGINAL = ROOT / HERE.parent / "RE-001-node115-foundation-blocking"
@@ -81,7 +82,8 @@ class BlockingReferences(unittest.TestCase):
         blob = (ROOT / HERE / "placed.bin").read_bytes()
         previous = json.loads((ROOT / HERE / "previous.json").read_bytes())
         db = load_registry(ROOT)
-        windows = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        rows = [w for w in db["windows"] if w["target"] == "node115" and w["start"] in self.parents]
+        windows = {w["start"]: w for w in placed_rows(ROOT, rows, "RE-002-node115-foundation-scheduler-setup")}
         archive_path = HERE.parent / "RE-002-node115-foundation-scheduler-setup/previous.json"
         earlier = json.loads((ROOT / archive_path).read_bytes())
         kinds = Counter()
