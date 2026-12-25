@@ -396,11 +396,14 @@ fn rpc(
     let timeout = node_runtime::STATUS_QUERY_TIMEOUT;
     let deadline = Instant::now() + timeout;
     let limit = request.response_limit();
-    // Only the Peers caller at 0x2adacc4 is tied to the retry path here.
-    let socket = if matches!(request, GossipRpcRequest::Peers) {
-        discovery::connect(addr, bind, deadline)
-    } else {
-        dial(addr, bind, timeout)
+    // INFERRED #115 RE-012-peer-ingress. Peers (0x2adacc4) and local
+    // Status (0x2adee64) both call 0x2ae0100. Use the same exchange for
+    // the read-only observer. Block queries have a separate transport.
+    let socket = match request {
+        GossipRpcRequest::Peers | GossipRpcRequest::Status => {
+            discovery::connect(addr, bind, deadline, &request)
+        }
+        GossipRpcRequest::ClientBlocks { .. } => dial(addr, bind, timeout),
     }
     .map_err(gossip_error)?;
     let mut stream = FramedTcpStream::new(socket, limit, limit).map_err(gossip_error)?;
@@ -477,15 +480,14 @@ fn connect(
         .transpose()
         .map_err(|err| NodeError::Config(format!("gossip bind: {err}")))?;
     let addr = SocketAddrV4::new(ip, NodePort::Gossip.port());
-    let mut reader = None;
-    NvStreamCandidates::connect_live(greeting, |left| {
-        reader = None;
+    // INFERRED #115 RE-012-peer-ingress. A clone would keep a failed
+    // connection alive across the drop at 0x5a66fb1 and the retry wait.
+    let stream = NvStreamCandidates::connect_live(greeting, |left| {
         let socket = dial(addr, bind, left).map_err(gossip_error)?;
         eprintln!("{ip} TCP connected, awaiting live greeting");
-        reader = Some(socket.try_clone().map_err(gossip_error)?);
         FramedTcpStream::new(socket, MESSAGE_LIMIT, MESSAGE_LIMIT).map_err(gossip_error)
     })?;
-    Ok((reader.ok_or(NodeError::PeerTimeout)?, callbacks))
+    Ok((stream.into_inner(), callbacks))
 }
 
 // 0x5a806f0. Use the same absolute deadline, size limits and typed reader as
