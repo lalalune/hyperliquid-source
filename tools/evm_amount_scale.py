@@ -241,7 +241,11 @@ class Machine:
           'a': lambda s: not (s.flag('cf') or s.flag('zf')), 'be': lambda s: s.flag('cf') or s.flag('zf'),
           's': lambda s: s.flag('sf'), 'ns': lambda s: not s.flag('sf'),
           'o': lambda s: s.flag('of'), 'no': lambda s: not s.flag('of'),
-          'p': lambda s: s.flag('pf'), 'np': lambda s: not s.flag('pf')}
+          'p': lambda s: s.flag('pf'), 'np': lambda s: not s.flag('pf'),
+          'l': lambda s: s.flag('sf') != s.flag('of'),
+          'ge': lambda s: s.flag('sf') == s.flag('of'),
+          'le': lambda s: s.flag('zf') or s.flag('sf') != s.flag('of'),
+          'g': lambda s: not s.flag('zf') and s.flag('sf') == s.flag('of')}
 
     def __init__(self, insns, img, slots):
         self.img = img
