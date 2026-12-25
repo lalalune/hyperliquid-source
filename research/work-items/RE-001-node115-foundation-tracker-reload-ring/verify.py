@@ -48,7 +48,16 @@ def symbol(value):
 
 CALLEES = {r"3Utc3now": 0x1629690, r"7Cadence4tick": 0x154ce40, r"13modified_time": 0x15027d0,
            r"8boundary6report": 0x150b310, r"^_rjem_sdallocx$": 0x635de30}
-v.HERE, v.__doc__, v.build = HERE, __doc__, build
+DOCUMENT = v.document
+
+
+def document(recs, blob):
+    """The shared record with the settings of this packet's cargo build (harness/app/Cargo.toml)."""
+    return dict(DOCUMENT(recs, blob), flags=["cargo build --release --target " + TRIPLE, *v.fp.FLAGS[:3], "-Csymbol-mangling-version=v0",
+                                             "-Awarnings", "-Clto=thin", "-Ccodegen-units=10"])
+
+
+v.HERE, v.__doc__, v.build, v.document = HERE, __doc__, build, document
 v.WINDOWS = [
     dict(va=0x2c7e9d0, symbol=symbol("11FirewallIps"), callees={
         **CALLEES, r"14read_from_file": 0x26a3cb0, r"IntoIter\w+10dying_next": 0x244c5a0}),
