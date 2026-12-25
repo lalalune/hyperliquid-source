@@ -323,7 +323,7 @@ def read_va(data, secs, va, size):
     _exact_section_rows(secs, ('type', 'address', 'offset', 'size'))
     end = va + size
     require(end <= 1 << 64, 'virtual-address span overflows')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                s['address'] < end and va < s['address'] + s['size']]
     require(len(matches) == 1 and matches[0]['address'] <= va and
             end <= matches[0]['address'] + matches[0]['size'],
