@@ -561,6 +561,9 @@ class Machine:
             elif op == 'movd':
                 self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
+                # Legacy SSE m128 source must be 16-byte aligned (#GP).
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned pcmpeqb m128 at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
                 for k in range(16):
@@ -568,6 +571,8 @@ class Machine:
                         r |= 0xff << (8 * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned pand m128 at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]

@@ -10,22 +10,41 @@
    "end": 84780732,
    "target_body_sha256": "99966e9a0470b425f6cedea62c5562eb6a696f18fdf5883b45f210cd55898839",
    "source": {
-    "path": "research/work-items/RE-009-i3910-storage-dec25-upload-check/bodies.bin",
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 2364,
     "length": 1500,
-    "body_sha256": "6383a053a7aeb3414571e1abf566f94ab30e8dab7b90b6b203abbdc1db16f811"
+    "body_sha256": "99966e9a0470b425f6cedea62c5562eb6a696f18fdf5883b45f210cd55898839"
    },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins); recorded #115 relocations placed",
    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-009-i3910-storage-dec25-upload-check/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-009-i3910-storage-dec25-upload-check/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/comparison.json",
+   "prior_candidate": {
+    "id": "node115-nr-dec25-upload-50da0e0",
+    "label": "node: signature and index check of an uploaded node artifact (0x50da0e0)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 84779232,
+    "end": 84780732,
+    "target_body_sha256": "99966e9a0470b425f6cedea62c5562eb6a696f18fdf5883b45f210cd55898839",
+    "source": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-upload-check/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1500,
+     "body_sha256": "6383a053a7aeb3414571e1abf566f94ab30e8dab7b90b6b203abbdc1db16f811"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-009-i3910-storage-dec25-upload-check/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-upload-check/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   }
  ]

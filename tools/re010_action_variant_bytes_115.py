@@ -262,13 +262,19 @@ def decode(img, va):
 
     op = b[p]
     p += 1
-    alu = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x31: 'xor', 0x33: 'xor',
-           0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov'}
-    grp = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+    alu = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x10: 'adc', 0x11: 'adc',
+           0x12: 'adc', 0x13: 'adc', 0x18: 'sbb', 0x19: 'sbb', 0x1a: 'sbb', 0x1b: 'sbb',
+           0x31: 'xor', 0x33: 'xor', 0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov'}
+    grp = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
     if op in alu:
         reg, rm = modrm()
         ins.op = alu[op]
-        ins.a, ins.b = (rm, ('r', reg)) if op in (0x01, 0x09, 0x31, 0x39, 0x85, 0x89) else (('r', reg), rm)
+        if op in (0x10, 0x12, 0x18, 0x1a):  # byte forms, whatever REX.W says
+            ins.w = 8
+            low8(rm)
+            if not rex and 4 <= (reg & 7) <= 7:
+                raise Fault(f'high byte register at {va:#x}')
+        ins.a, ins.b = (rm, ('r', reg)) if op in (0x01, 0x09, 0x10, 0x11, 0x18, 0x19, 0x31, 0x39, 0x85, 0x89) else (('r', reg), rm)
     elif op in (0x81, 0x83, 0x80):
         reg, rm = modrm()
         if (reg & 7) not in grp:
@@ -471,6 +477,14 @@ class Machine:
         elif kind == 'sub':
             self.flags['c'] = int(a < b)
             self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+        elif kind == 'adc':  # incoming carry still in flags['c'] here
+            carry = self.flags['c']
+            self.flags['c'] = int(a + b + carry > m)
+            self.flags['o'] = int(sx(a, w) + sx(b, w) + carry != sx(r, w))
+        elif kind == 'sbb':  # incoming borrow still in flags['c'] here
+            borrow = self.flags['c']
+            self.flags['c'] = int(a < b + borrow)
+            self.flags['o'] = int(sx(a, w) - sx(b, w) - borrow != sx(r, w))
         else:
             self.flags['c'] = int(a + b > m)
             self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
@@ -487,10 +501,16 @@ class Machine:
 
     def step(self, ins, nxt):
         op, w = ins.op, ins.w
-        if op in ('add', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
+        if op in ('add', 'adc', 'sbb', 'or', 'xor', 'and', 'sub', 'cmp', 'test'):
             a, b = self.get(ins.a, w, nxt), self.get(ins.b, w, nxt)
             if op == 'add':
                 r = self.setf(w, a + b, a, b, 'add')
+            elif op == 'adc':
+                carry = self.flags['c']
+                r = self.setf(w, a + b + carry, a, b, 'adc')
+            elif op == 'sbb':
+                borrow = self.flags['c']
+                r = self.setf(w, a - b - borrow, a, b, 'sbb')
             elif op in ('sub', 'cmp'):
                 r = self.setf(w, a - b, a, b, 'sub')
             else:
