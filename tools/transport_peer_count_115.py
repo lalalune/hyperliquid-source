@@ -268,6 +268,14 @@ def decode(code, base, va):
         reg = (opcode & 7) | ((rex & 1) << 3)
         byte_reg_check(("r", reg))
         return done("mov", a=("r", reg), b=("i", imm(1) & 0xFF), width=1)
+    if opcode in (0x69, 0x6B):
+        # IMUL r16/32/64, r/m, imm: 69 takes an imm16 with 66 and
+        # an imm32 otherwise (sign-extended for REX.W), 6B an imm8
+        # sign-extended to the operand width. Neither decoded
+        # before, so e.g. 6b c1 fb (imul eax, ecx, -5) was refused.
+        reg, rm = modrm()
+        value = imm(1 if opcode == 0x6B else 2 if width == 2 else 4)
+        return done("imul3", a=("r", reg), b=rm, width=width, cc=value)
     if opcode in (0xC0, 0xC1, 0xD0, 0xD1, 0xD2, 0xD3):
         # Group 2 shifts/rotates: rol/ror/rcl/rcr/shl/shr/sal/sar
         # by imm8, by 1, or by CL, byte and wider forms (only
@@ -602,6 +610,17 @@ class Machine:
             if v & SIGN[4]:
                 v |= MASK[8] & ~MASK[4]
             self.put(i.a, v, w, i)
+        elif op == "imul3":
+            bits, mask = 8 * w, MASK[w]
+            v = self.get(i.b, w, i)
+            sv = v - (1 << bits) if v & SIGN[w] else v
+            full = sv * i.cc
+            r = full & mask
+            sr = r - (1 << bits) if r & SIGN[w] else r
+            self.f["c"] = self.f["o"] = int(sr != full)
+            self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
+            self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
+            self.put(i.a, r, w, i)
         elif op in ("add", "sub", "and", "or", "xor", "adc", "sbb", "cmp", "test"):
             if i.lock:
                 raise Fault("lock on alu")

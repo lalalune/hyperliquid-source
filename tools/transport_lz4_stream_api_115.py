@@ -367,9 +367,12 @@ def decode_uncached(img, va):
         if rm[0] == 'r':
             raise Fault('lea register operand')
         return done('lea', bits=wide, dst=('r', reg), src=rm)
-    if b == 0x69:
+    if b in (0x69, 0x6b):
+        # IMUL r, r/m, imm: 69 takes imm16/imm32, 6b an imm8
+        # sign-extended to the operand width (6b c1 fb is
+        # imul eax, ecx, -5); only 69 decoded before.
         _, reg, rm, p = modrm(img, p, rex)
-        n = 2 if wide == 16 else 4
+        n = 1 if b == 0x6b else 2 if wide == 16 else 4
         imm = int.from_bytes(img.window(p, n), 'little', signed=True)
         p += n
         return done('imul3', bits=wide, dst=('r', reg), src=rm, imm=imm)
