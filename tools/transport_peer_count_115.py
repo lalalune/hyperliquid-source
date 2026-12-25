@@ -509,6 +509,14 @@ class Machine:
             if n:
                 self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
                 self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
+                bits = 8 * w
+                if op == "shl":
+                    cf = bool(v >> (bits - n) & 1) if n <= bits else False
+                else:
+                    cf = bool(v >> (n - 1) & 1) if n <= bits else False
+                self.f["c"] = int(cf)
+                if n == 1:
+                    self.f["o"] = int(bool(r & SIGN[w]) != cf) if op == "shl" else int(bool(v & SIGN[w]))
             self.put(i.a, r, w, i)
         elif op == "neg":
             v = self.get(i.a, w, i)
