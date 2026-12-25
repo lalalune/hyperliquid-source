@@ -1,0 +1,14 @@
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-10/check.py
+OK   0x3d54b40 82 rust-core compiled.json (relocation record) _ZN4core3ptr119drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$checkpoint_probe..evm_chec
+OK   0x247a840 176 rust-core bindings.json (relocation record) _ZN4core3ptr85drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$exch..E104$GT$$GT$1
+OK   0x1c5cfb0 83 rust-core census.json (relocation record) _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup
+OK   0x475cb90 90 rust-core records.json (relocation record) _ZN4core3ptr312drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$cor
+OK   0x1768aa0 190 rust-core records.json (relocation record) _ZN4core3ptr135drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$evm_signed_li
+OK   0x48587f0 87 vendored-crates records.json (relocation record) _ZN4core3ptr116drop_in_place$LT$core..result..Result$LT$$LP$u64$C$alloc..vec..Vec$LT$u64$GT$$RP$$C$r
+writer census.py node115-foundation-global-vote-iterator-1c5cfb0 rust-core agree
+writer rebuild.py classify: 8 dependency records checked
+6 windows, 708 bytes, 0 failures
+exit 0
+$ overlaps.py (node115 overlapping windows; must print nothing)
+262056 windows 0 overlaps
+exit 0
