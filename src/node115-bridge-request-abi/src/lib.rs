@@ -246,3 +246,75 @@ pub fn encoder_word_capacity(layouts: &[word_layout::WordLayout]) -> Result<u32,
     }
     head.checked_add(tail).ok_or(CapacityOverflow::Total)
 }
+
+/// Length and class projection of the 40-byte records consumed by the
+/// request encoder. This is an internal descriptor tree, not a wire parser.
+pub mod normalization {
+    extern crate alloc;
+    use super::word_layout::WordLayout;
+    use alloc::vec::Vec;
+
+    /// Only tags 1, 2 and 6 read byte_len. Tags 7 through 9 instead use
+    /// the child slice length and require initialized child descriptors.
+    #[derive(Debug)]
+    pub struct Token {
+        pub tag: u8,
+        pub byte_len: u64,
+        pub children: Vec<Token>,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Error {
+        /// Outside the ten-entry dispatch table. Local guard only.
+        UnsupportedTag,
+        FixedPadding,
+        DynamicPadding,
+        LengthWord,
+    }
+
+    impl Token {
+        /// Project ELF VA 0x169dcc0 onto the input of encoder_word_capacity.
+        /// Assumes allocatable trees. The native length is narrowed *after*
+        /// rounding and *before* adding the dynamic length word.
+        pub fn layout(&self) -> Result<WordLayout, Error> {
+            use WordLayout::*;
+            match self.tag {
+                0 | 3..=5 => Ok(Static(1)),
+                1 | 2 | 6 => {
+                    let fixed = self.tag == 1;
+                    let padding = if fixed {
+                        Error::FixedPadding
+                    } else {
+                        Error::DynamicPadding
+                    };
+                    let words = (self.byte_len.checked_add(31).ok_or(padding)? >> 5) as u32;
+                    if fixed {
+                        Ok(Static(words))
+                    } else {
+                        Ok(Dynamic(words.checked_add(1).ok_or(Error::LengthWord)?))
+                    }
+                }
+                7..=9 => {
+                    let children = self
+                        .children
+                        .iter()
+                        .map(Token::layout)
+                        .collect::<Result<Vec<_>, _>>()?;
+                    // The two group predicates at 0x169da90 and 0x169db30
+                    // agree on valid tags. Reuse the converted child classes.
+                    if self.tag == 8 {
+                        Ok(Array(children))
+                    } else if children
+                        .iter()
+                        .any(|c| matches!(c, Dynamic(_) | DynamicGroup(_) | Array(_)))
+                    {
+                        Ok(DynamicGroup(children))
+                    } else {
+                        Ok(StaticGroup(children))
+                    }
+                }
+                _ => Err(Error::UnsupportedTag),
+            }
+        }
+    }
+}

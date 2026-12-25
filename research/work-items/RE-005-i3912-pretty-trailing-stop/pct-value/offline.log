@@ -1,0 +1,176 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fde': 15686868, 'cie': 13266648, 'start': 74269072, 'end': 74271739, 'lsda': None} 04816dcb5b110b69011e539ff5feafe272836f72eac25a1b334ced73a0554b50
+_ZN86_$LT$tagged_arm_rmp..TrailingStopOrderAction$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hcc9c982e8e41d915E {'fde': 105544, 'cie': 92456, 'start': 407760, 'end': 410430, 'lsda': None} 7753e5731455b10e53962c085dd0bc331ddf819cfbb5b0923ea2c7a334bdefef b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd 83 61
+aligned 1145 1280 raw equal 128 differences [1147, 1178, 1221, 1244, 1245, 1246, 1257]
+aligned 2308 2455 raw equal 127 differences [2328, 2329, 2330, 2331, 2337, 2361, 2362, 2363, 2364, 2370, 2403, 2404, 2405, 2406, 2418, 2442, 2443, 2444, 2445, 2451]
+0x46d4609 1145 0f8485040000 je 0x904
+0x46d460f 1151 498b4708 mov rax, qword ptr [r15 + 8]
+0x46d4613 1155 c6043022 mov byte ptr [rax + rsi], 0x22
+0x46d4617 1159 48ffc6 inc rsi
+0x46d461a 1162 49897710 mov qword ptr [r15 + 0x10], rsi
+0x46d461e 1166 498b07 mov rax, qword ptr [r15]
+0x46d4621 1169 4829f0 sub rax, rsi
+0x46d4624 1172 4883f801 cmp rax, 1
+0x46d4628 1176 0f8687040000 jbe 0x925
+0x46d462e 1182 498b4708 mov rax, qword ptr [r15 + 8]
+0x46d4632 1186 66c704303a20 mov word ptr [rax + rsi], 0x203a
+0x46d4638 1192 4883c602 add rsi, 2
+0x46d463c 1196 49897710 mov qword ptr [r15 + 0x10], rsi
+0x46d4640 1200 488b7310 mov rsi, qword ptr [rbx + 0x10]
+0x46d4644 1204 488b5318 mov rdx, qword ptr [rbx + 0x18]
+0x46d4648 1208 4c8b7d00 mov r15, qword ptr [rbp]
+0x46d464c 1212 498b4710 mov rax, qword ptr [r15 + 0x10]
+0x46d4650 1216 493907 cmp qword ptr [r15], rax
+0x46d4653 1219 0f847d040000 je 0x946
+0x46d4659 1225 498b4f08 mov rcx, qword ptr [r15 + 8]
+0x46d465d 1229 c6040122 mov byte ptr [rcx + rax], 0x22
+0x46d4661 1233 48ffc0 inc rax
+0x46d4664 1236 49894710 mov qword ptr [r15 + 0x10], rax
+0x46d4668 1240 4c89ff mov rdi, r15
+0x46d466b 1243 e840c2f9ff call 0xfffffffffff9c720
+0x46d4670 1248 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x46d4674 1252 493937 cmp qword ptr [r15], rsi
+0x46d4677 1255 0f8489040000 je 0x976
+0x46d467d 1261 498b4708 mov rax, qword ptr [r15 + 8]
+0x46d4681 1265 c6043022 mov byte ptr [rax + rsi], 0x22
+0x46d4685 1269 48ffc6 inc rsi
+0x46d4688 1272 49897710 mov qword ptr [r15 + 0x10], rsi
+0x46d468c 1276 c6452001 mov byte ptr [rbp + 0x20], 1
+0x46d4a94 2308 ba01000000 mov edx, 1
+0x46d4a99 2313 b901000000 mov ecx, 1
+0x46d4a9e 2318 41b801000000 mov r8d, 1
+0x46d4aa4 2324 4c89ff mov rdi, r15
+0x46d4aa7 2327 e8648eceff call 0xffffffffffce9780
+0x46d4aac 2332 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x46d4ab0 2336 e95afbffff jmp 0x47f
+0x46d4ab5 2341 ba02000000 mov edx, 2
+0x46d4aba 2346 b901000000 mov ecx, 1
+0x46d4abf 2351 41b801000000 mov r8d, 1
+0x46d4ac5 2357 4c89ff mov rdi, r15
+0x46d4ac8 2360 e8438eceff call 0xffffffffffce9780
+0x46d4acd 2365 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x46d4ad1 2369 e958fbffff jmp 0x49e
+0x46d4ad6 2374 4889d3 mov rbx, rdx
+0x46d4ad9 2377 ba01000000 mov edx, 1
+0x46d4ade 2382 b901000000 mov ecx, 1
+0x46d4ae3 2387 41b801000000 mov r8d, 1
+0x46d4ae9 2393 4c89ff mov rdi, r15
+0x46d4aec 2396 4989f6 mov r14, rsi
+0x46d4aef 2399 4889c6 mov rsi, rax
+0x46d4af2 2402 e8198eceff call 0xffffffffffce9780
+0x46d4af7 2407 4889da mov rdx, rbx
+0x46d4afa 2410 4c89f6 mov rsi, r14
+0x46d4afd 2413 498b4710 mov rax, qword ptr [r15 + 0x10]
+0x46d4b01 2417 e953fbffff jmp 0x4c9
+0x46d4b06 2422 ba01000000 mov edx, 1
+0x46d4b0b 2427 b901000000 mov ecx, 1
+0x46d4b10 2432 41b801000000 mov r8d, 1
+0x46d4b16 2438 4c89ff mov rdi, r15
+0x46d4b19 2441 e8f28dceff call 0xffffffffffce9780
+0x46d4b1e 2446 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x46d4b22 2450 e956fbffff jmp 0x4ed
+spare 0 [('grow', 17, 1), (17, b'"'), ('grow', 18, 2), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 1 [(17, b'"'), ('grow', 18, 2), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 2 [(17, b'"'), ('grow', 18, 2), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 3 [(17, b'"'), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 4 [(17, b'"'), (18, b': '), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 5 [(17, b'"'), (18, b': '), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+cases 48 instructions 66 of 66
+0x63d46 1142 0f848b040000 je 0x907
+0x63d4c 1148 498b4708 mov rax, qword ptr [r15 + 8]
+0x63d50 1152 c6043022 mov byte ptr [rax + rsi], 0x22
+0x63d54 1156 48ffc6 inc rsi
+0x63d57 1159 49897710 mov qword ptr [r15 + 0x10], rsi
+0x63d5b 1163 498b07 mov rax, qword ptr [r15]
+0x63d5e 1166 4829f0 sub rax, rsi
+0x63d61 1169 4883f801 cmp rax, 1
+0x63d65 1173 0f868d040000 jbe 0x928
+0x63d6b 1179 498b4708 mov rax, qword ptr [r15 + 8]
+0x63d6f 1183 66c704303a20 mov word ptr [rax + rsi], 0x203a
+0x63d75 1189 4883c602 add rsi, 2
+0x63d79 1193 49897710 mov qword ptr [r15 + 0x10], rsi
+0x63d7d 1197 488b7310 mov rsi, qword ptr [rbx + 0x10]
+0x63d81 1201 488b5318 mov rdx, qword ptr [rbx + 0x18]
+0x63d85 1205 4c8b7d00 mov r15, qword ptr [rbp]
+0x63d89 1209 498b4710 mov rax, qword ptr [r15 + 0x10]
+0x63d8d 1213 493907 cmp qword ptr [r15], rax
+0x63d90 1216 0f8483040000 je 0x949
+0x63d96 1222 498b4f08 mov rcx, qword ptr [r15 + 8]
+0x63d9a 1226 c6040122 mov byte ptr [rcx + rax], 0x22
+0x63d9e 1230 48ffc0 inc rax
+0x63da1 1233 49894710 mov qword ptr [r15 + 0x10], rax
+0x63da5 1237 4c89ff mov rdi, r15
+0x63da8 1240 e833f5ffff call 0xfffffffffffffa10
+0x63dad 1245 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x63db1 1249 493937 cmp qword ptr [r15], rsi
+0x63db4 1252 0f848f040000 je 0x979
+0x63dba 1258 498b4708 mov rax, qword ptr [r15 + 8]
+0x63dbe 1262 c6043022 mov byte ptr [rax + rsi], 0x22
+0x63dc2 1266 48ffc6 inc rsi
+0x63dc5 1269 49897710 mov qword ptr [r15 + 0x10], rsi
+0x63dc9 1273 c6452001 mov byte ptr [rbp + 0x20], 1
+0x641d7 2311 ba01000000 mov edx, 1
+0x641dc 2316 b901000000 mov ecx, 1
+0x641e1 2321 41b801000000 mov r8d, 1
+0x641e7 2327 4c89ff mov rdi, r15
+0x641ea 2330 e8e1110000 call 0x1b00
+0x641ef 2335 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x641f3 2339 e954fbffff jmp 0x47c
+0x641f8 2344 ba02000000 mov edx, 2
+0x641fd 2349 b901000000 mov ecx, 1
+0x64202 2354 41b801000000 mov r8d, 1
+0x64208 2360 4c89ff mov rdi, r15
+0x6420b 2363 e8c0110000 call 0x1b00
+0x64210 2368 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x64214 2372 e952fbffff jmp 0x49b
+0x64219 2377 4889d3 mov rbx, rdx
+0x6421c 2380 ba01000000 mov edx, 1
+0x64221 2385 b901000000 mov ecx, 1
+0x64226 2390 41b801000000 mov r8d, 1
+0x6422c 2396 4c89ff mov rdi, r15
+0x6422f 2399 4989f6 mov r14, rsi
+0x64232 2402 4889c6 mov rsi, rax
+0x64235 2405 e896110000 call 0x1b00
+0x6423a 2410 4889da mov rdx, rbx
+0x6423d 2413 4c89f6 mov rsi, r14
+0x64240 2416 498b4710 mov rax, qword ptr [r15 + 0x10]
+0x64244 2420 e94dfbffff jmp 0x4c6
+0x64249 2425 ba01000000 mov edx, 1
+0x6424e 2430 b901000000 mov ecx, 1
+0x64253 2435 41b801000000 mov r8d, 1
+0x64259 2441 4c89ff mov rdi, r15
+0x6425c 2444 e86f110000 call 0x1b00
+0x64261 2449 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x64265 2453 e950fbffff jmp 0x4ea
+spare 0 [('grow', 17, 1), (17, b'"'), ('grow', 18, 2), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 1 [(17, b'"'), ('grow', 18, 2), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 2 [(17, b'"'), ('grow', 18, 2), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 3 [(17, b'"'), (18, b': '), ('grow', 20, 1), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 4 [(17, b'"'), (18, b': '), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+spare 5 [(17, b'"'), (18, b': '), (20, b'"'), ('escape', 21), ('grow', 30, 1), (30, b'"'), ('done', 31)]
+cases 48 instructions 66 of 66
+_ZN86_$LT$tagged_arm_rmp..TrailingStopOrderAction$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hcc9c982e8e41d915E {'fde': 105544, 'cie': 92456, 'start': 407760, 'end': 410430, 'lsda': None} 7753e5731455b10e53962c085dd0bc331ddf819cfbb5b0923ea2c7a334bdefef b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd 83 61
+aligned 1145 1280 raw equal 128 differences [1147, 1178, 1221, 1244, 1245, 1246, 1257]
+aligned 2308 2455 raw equal 127 differences [2328, 2329, 2330, 2331, 2337, 2361, 2362, 2363, 2364, 2370, 2403, 2404, 2405, 2406, 2418, 2442, 2443, 2444, 2445, 2451]
+rejected 0x46d460a 1146
+rejected 0x46d4627 1175
+rejected 0x46d4636 1190
+rejected 0x46d4643 1203
+rejected 0x46d4647 1207
+rejected 0x46d466c 1244
+rejected 0x46d468b 1275
+rejected 0x46d4ab6 2342
+rejected 0x46d4aed 2397
+rejected 0x46d4af8 2408
+rejected 0x46d4afc 2412
+rejected 0x63d47 1143
+rejected 0x63d64 1172
+rejected 0x63d73 1187
+rejected 0x63d80 1200
+rejected 0x63d84 1204
+rejected 0x63da9 1241
+rejected 0x63dc8 1272
+rejected 0x641f9 2345
+rejected 0x64230 2400
+rejected 0x6423b 2411
+rejected 0x6423f 2415
+PASS

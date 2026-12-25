@@ -186,10 +186,16 @@ def scan(groups, predicate, virtual_chain, acc=None):
             log["predicate"].append(matched)
             if not matched:
                 continue
-            accumulate(acc, elt)
-            log["accumulate"].append(elt)
+            # The virtual oracle is checked where the scan calls
+            # it, but before accumulate moves the counters: a
+            # non-callable oracle discovered afterwards refused
+            # with the accumulator already updated, so a caller
+            # retrying the scan would double-count the element.
+            # A non-matching element still never touches it.
             if not callable(virtual_chain):
                 raise ValueError("virtual_chain must be callable")
+            accumulate(acc, elt)
+            log["accumulate"].append(elt)
             value = u64(virtual_chain())
             log["virtual"].append(value)
             if value == SENTINEL:

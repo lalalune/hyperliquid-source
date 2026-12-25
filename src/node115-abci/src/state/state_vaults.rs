@@ -33,8 +33,8 @@ use node115_checkpoint_clock_text::time_producer::DateTime;
 
 use super::state_guards::{Guard, body, decode};
 use super::state_maps::{UserMap, record};
-use super::state_records::{User, Value, refuse_byte, utf8};
-use super::state_trackers::{Float, Seconds, UsdcNtl, amount, fields};
+use super::state_records::{User, Value, read_ntl, refuse_byte, utf8};
+use super::state_trackers::{Float, Seconds, amount, fields};
 
 impl Value for bool {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
@@ -267,17 +267,29 @@ impl Value for VaultRelationship {
     }
 }
 
+/// Unsigned follower basis. The reader at 0x1c46fa0 names this newtype
+/// at +0x273 and +0x10a6. Its bin visitor rejects a byte as "tuple struct
+/// Ntl" via 0x25dec70. ParentVaultState names UsdcNtl on that path.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Ntl(pub u64);
+
+impl Value for Ntl {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        read_ntl(cursor, byte).map(Self)
+    }
+}
+
 /// Ownership at the start of a follower value (0x1c46fa0). The #115
 /// reader preserves any fraction, including negative and nonfinite values.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct VaultOwnership {
     pub fraction: Float,
-    pub basis: UsdcNtl,
+    pub basis: Ntl,
 }
 
 fields!(VaultOwnership {
     "f" fraction: Float,
-    "b" basis: UsdcNtl,
+    "b" basis: Ntl,
 } aliases ["fraction" => 0, "basis" => 1]);
 
 /// Signed ledger amount. The newtype reader at 0x17cb550 dispatches bare
@@ -394,4 +406,49 @@ pub fn read_vault_lockups(
         return Err(GuardError::Desync(bytes.len() - cursor.at));
     }
     Ok(vaults)
+}
+
+#[cfg(test)]
+mod ownership_tests {
+    use super::*;
+
+    #[test]
+    fn basis_is_ntl_in_maps_and_arrays() {
+        // Ownership.f takes the first byte as a number. Ownership.b is a newtype.
+        let expected = VaultOwnership {
+            fraction: Float(3.0f64.to_bits()),
+            basis: Ntl(u64::MAX),
+        };
+        for mut wire in [
+            vec![0x92, 3, 0xcf],
+            vec![0x82, 0xa1, b'f', 3, 0xa1, b'b', 0xcf],
+        ] {
+            wire.extend(u64::MAX.to_be_bytes());
+            let end = wire.len();
+            wire.push(0xc1);
+            assert_eq!(decode::<VaultOwnership>(&wire), Ok((expected, end)));
+        }
+    }
+
+    #[test]
+    fn ownership_bin_checks_arity_before_basis_type() {
+        for n in 0..=1 {
+            let wire = [0xc4, n, 0xff];
+            assert_eq!(
+                decode::<VaultOwnership>(&wire[..2 + n as usize]),
+                Err(ScalarError::InvalidLength(n.into()).into())
+            );
+        }
+        for basis in 0..=u8::MAX {
+            for wire in [
+                &[0xc4, 2, 0xff, basis][..],
+                &[0xc4, 3, 0xff, basis, 0xc1][..],
+            ] {
+                assert_eq!(
+                    decode::<VaultOwnership>(wire),
+                    Err(ScalarError::InvalidType(Unexpected::Unsigned(basis.into())).into())
+                );
+            }
+        }
+    }
 }

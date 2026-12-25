@@ -648,13 +648,23 @@ pub fn read_unit_magnitude(input: &str, cursor: &mut usize) -> UnitMagnitude {
     Short(value)
 }
 
-/// Failure of the initial magnitude scan, before fraction or exponent parsing.
+/// JSON number diagnostic at a byte position in the original document.
 #[derive(Debug, PartialEq, Eq)]
-pub struct MagnitudeError {
-    /// JSON error code 5 for EOF or 13 for an invalid number.
+pub struct NumberError {
+    /// JSON error code 5 for EOF, 13 for invalid syntax, or 14 for overflow.
     pub code: u8,
     pub line: usize,
     pub column: usize,
+}
+
+/// Initial magnitude failures are a subset of numeric errors.
+pub type MagnitudeError = NumberError;
+
+impl NumberError {
+    fn at(input: &str, end: usize, code: u8) -> Self {
+        let (line, column) = json_position(&input.as_bytes()[..end]);
+        Self { code, line, column }
+    }
 }
 
 /// As read_unit_magnitude, with the target's byte position on failure.
@@ -670,8 +680,7 @@ pub fn read_positioned_magnitude(
         LeadingZero => (13, *cursor + 1),
         n @ (Short(_) | Long(_)) => return Ok(n),
     };
-    let (line, column) = json_position(&input.as_bytes()[..end]);
-    Err(MagnitudeError { code, line, column })
+    Err(NumberError::at(input, end, code))
 }
 
 /// Unexpected number in the JSON unit position. Float payloads retain
@@ -756,8 +765,35 @@ fn number_suffix(
 /// Finish the numeric diagnostic, including discarded integer digits
 /// and exponent syntax. Integer and fraction lengths must fit i32.
 pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
+    let parsed = read_scaled_number(input, cursor, negative);
+    finish_exponent(input.as_bytes(), cursor, negative, parsed)
+}
+
+/// Continue from NumberStart. Ok carries an unexpected number, never a valid unit.
+/// The cursor can stop inside a UTF-8 scalar on failure.
+pub fn read_positioned_number(
+    input: &str,
+    cursor: &mut usize,
+    negative: bool,
+) -> Result<UnitNumber, NumberError> {
+    use UnitNumber::*;
+    let start = *cursor;
+    let parsed = read_scaled_number(input, cursor, negative);
+    // Before the exponent, Invalid after a valid integer means a bare
+    // decimal point. Only the position helper sees the following byte.
+    let peek = matches!(parsed, LeadingZero) || (matches!(parsed, Invalid) && *cursor - start > 1);
+    let code = match finish_exponent(input.as_bytes(), cursor, negative, parsed) {
+        Eof => 5,
+        Invalid | LeadingZero => 13,
+        OutOfRange => 14,
+        value => return Ok(value),
+    };
+    Err(NumberError::at(input, *cursor + usize::from(peek), code))
+}
+
+fn read_scaled_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
     let bytes = input.as_bytes();
-    let parsed = match read_unit_number(input, cursor, negative) {
+    match read_unit_number(input, cursor, negative) {
         UnitNumber::LongInteger(prefix) => {
             // The rejected digit still contributes one decimal place.
             let start = *cursor;
@@ -768,7 +804,15 @@ pub fn read_unit_numeric_payload(input: &str, cursor: &mut usize, negative: bool
             number_suffix(bytes, cursor, negative, prefix, places)
         }
         other => other,
-    };
+    }
+}
+
+fn finish_exponent(
+    bytes: &[u8],
+    cursor: &mut usize,
+    negative: bool,
+    parsed: UnitNumber,
+) -> UnitNumber {
     let UnitNumber::Exponent { significand, scale } = parsed else {
         return parsed;
     };

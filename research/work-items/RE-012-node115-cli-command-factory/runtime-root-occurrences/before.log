@@ -1,0 +1,102 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9e7718854ce485f4e5f37b54f393a8277be7238e15d3a618b02a94bbc60efefa  src/node-runtime/Cargo.lock
+6c792c44aebd09010bc639555ba65fa31b0752a6ef470028bbc0c235d74a1626  src/node-runtime/src/cli.rs
+48007e61e195cccd01dc01c0cb785dcc0f041a965fa795d7276e300b3e1530c4  src/node-runtime/tests/root_occurrences.rs
+     Running tests/end_options.rs (work/runtime/debug/deps/end_options-8b78b6f358b6c16a)
+
+running 2 tests
+test root_terminator_routes_the_next_token_to_the_empty_positional_table ... ok
+test terminator_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interrupted_child.rs (work/runtime/debug/deps/interrupted_child-128545e17121d2be)
+
+running 1 test
+test interrupted_child_occurrences_share_values_and_count ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/missing_root_chain.rs (work/runtime/debug/deps/missing_root_chain-013342e61f541e9b)
+
+running 2 tests
+test child_failures_escape_before_the_required_root_check ... ok
+test successful_children_still_require_the_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_long_miss.rs (work/runtime/debug/deps/root_long_miss-cb896fef011602f3)
+
+running 1 test
+test interrupted_chain_returns_to_the_root_option_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_occurrences.rs (work/runtime/debug/deps/root_occurrences-0932518727b95ea2)
+
+running 2 tests
+test pending_string_returns_unknown_long_names_to_root ... FAILED
+test root_string_occurrences_follow_scan_and_child_errors ... FAILED
+
+failures:
+
+---- pending_string_returns_unknown_long_names_to_root stdout ----
+--unknown => failed to parse hl-node args: missing value for --key
+--unknown=a => failed to parse hl-node args: missing value for --key
+--key-extra => failed to parse hl-node args: missing value for --key
+--serve-info => failed to parse hl-node args: missing value for --key
+
+thread 'pending_string_returns_unknown_long_names_to_root' (72364) panicked at tests/root_occurrences.rs:51:5:
+assertion `left == right` failed
+  left: 4
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- root_string_occurrences_follow_scan_and_child_errors stdout ----
+["--chain=Local", "--key", "--key=two", "run-validator"] => failed to parse hl-node args: missing value for --key, expected '--key' was provided more than once
+["--chain=Local", "--key", "--key=two", "--unknown", "run-validator"] => failed to parse hl-node args: missing value for --key, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key", "--key=two", "run-validator", "--unknown"] => failed to parse hl-node args: missing value for --key, expected Found argument '--unknown'
+["--chain=Local", "--key", "--key=two", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: missing value for --key, expected Matching variant
+["--chain=Local", "--key", "--key", "two", "run-validator"] => failed to parse hl-node args: missing value for --key, expected '--key' was provided more than once
+["--chain=Local", "--key", "--key", "two", "--unknown", "run-validator"] => failed to parse hl-node args: missing value for --key, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key", "--key", "two", "run-validator", "--unknown"] => failed to parse hl-node args: missing value for --key, expected Found argument '--unknown'
+["--chain=Local", "--key", "--key", "two", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: missing value for --key, expected Matching variant
+["--chain=Local", "--key", "--key=", "run-validator"] => failed to parse hl-node args: missing value for --key, expected '--key' was provided more than once
+["--chain=Local", "--key", "--key=", "--unknown", "run-validator"] => failed to parse hl-node args: missing value for --key, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key", "--key=", "run-validator", "--unknown"] => failed to parse hl-node args: missing value for --key, expected Found argument '--unknown'
+["--chain=Local", "--key", "--key=", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: missing value for --key, expected Matching variant
+["--chain=Local", "--key=one", "--key=two", "--unknown", "run-validator"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key=one", "--key=two", "run-validator", "--unknown"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Found argument '--unknown'
+["--chain=Local", "--key=one", "--key=two", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Matching variant
+["--chain=Local", "--key=one", "--key", "two", "--unknown", "run-validator"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key=one", "--key", "two", "run-validator", "--unknown"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Found argument '--unknown'
+["--chain=Local", "--key=one", "--key", "two", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Matching variant
+["--chain=Local", "--key=one", "--key=", "--unknown", "run-validator"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key=one", "--key=", "run-validator", "--unknown"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Found argument '--unknown'
+["--chain=Local", "--key=one", "--key=", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Matching variant
+["--chain=Local", "--key", "one", "--key=two", "--unknown", "run-validator"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key", "one", "--key=two", "run-validator", "--unknown"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Found argument '--unknown'
+["--chain=Local", "--key", "one", "--key=two", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Matching variant
+["--chain=Local", "--key", "one", "--key", "two", "--unknown", "run-validator"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key", "one", "--key", "two", "run-validator", "--unknown"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Found argument '--unknown'
+["--chain=Local", "--key", "one", "--key", "two", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Matching variant
+["--chain=Local", "--key", "one", "--key=", "--unknown", "run-validator"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected unexpected top-level flag: --unknown
+["--chain=Local", "--key", "one", "--key=", "run-validator", "--unknown"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Found argument '--unknown'
+["--chain=Local", "--key", "one", "--key=", "run-validator", "--replica-cmds-style=bad"] => failed to parse hl-node args: The argument '--key' was provided more than once, but cannot be used multiple times, expected Matching variant
+36 cases, 30 mismatches
+
+thread 'root_string_occurrences_follow_scan_and_child_errors' (72365) panicked at tests/root_occurrences.rs:36:5:
+assertion `left == right` failed
+  left: 30
+ right: 0
+
+
+failures:
+    pending_string_returns_unknown_long_names_to_root
+    root_string_occurrences_follow_scan_and_child_errors
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test root_occurrences`
+101
