@@ -1,5 +1,5 @@
 # RE-012-i11358-state-file-accounts offline log (static interpretation and reconstruction tests only; hl-node #115 not executed)
-## git base: 0322ece6468d8e050a4cdd7c50ffac8d6f66ef17
+## git base: 6f7935664304859d5f550a4e862edb18c960faf3
 ## python3 -B research/work-items/RE-012-i11358-state-file-accounts/verify.py
 field  3 agent_tracker                agents=281 custom=57 duplicate_field=24 eof_data=100 eof_marker=23 invalid_length=148 invalid_type=1092 invalid_value=38 length_mismatch=25 marker=63 missing_field=22 nonce invariant=7 parse=40 utf8=40
 field  6 sub_account_tracker          custom=33 duplicate_field=14 eof_data=104 eof_marker=20 invalid_length=90 invalid_type=634 invalid_value=27 length_mismatch=12 marker=35 missing_field=20 subs=153 utf8=32
@@ -17,31 +17,38 @@ rows=7921 fields=4 controls=6/6 OK
 test a_whole_state_file_yields_its_account_fields ... ok
 test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
      Running tests/state_diagnostic.rs (work/abci-target/debug/deps/state_diagnostic-57d6bd9f5dd96332)
-test fields_truncate_independently_on_utf8_boundaries ... ok
 test link_warning_uses_debug_fields_and_a_literal_message ... ok
+test fields_truncate_independently_on_utf8_boundaries ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/state_file.rs (work/abci-target/debug/deps/state_file-4132c38e5e5fdbdb)
 test absent_field_tables_match_the_115_site_counts ... ok
 test aliases_unknown_keys_and_defaulted_fields ... ok
-test chain_and_values_of_any_shape_are_framed ... ok
-test duplicates_are_rejected_including_through_an_alias ... ok
 test array_records_and_their_lengths ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
 test depth_budget_is_the_decoder_budget ... ok
-test each_absent_locus_field_is_rejected_or_defaulted ... ok
-test reader_names_match_writer_order ... ok
 test root_errors_come_from_the_root_visitor ... ok
-test each_absent_exchange_field_is_rejected_or_defaulted ... ok
-test the_first_rejected_field_in_field_order_is_reported ... ok
 test fixture_splits_into_every_child_and_ignores_aux ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test reader_names_match_writer_order ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
 test truncation_and_corruption_never_pass ... ok
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
      Running tests/state_file_excess.rs (work/abci-target/debug/deps/state_file_excess-0b16c97ecd0ece40)
 test child_errors_precede_the_outer_length_check ... ok
-test bytes_outside_an_exact_root_are_not_excess_array_elements ... ok
 test excess_reports_consumed_fields_without_reading_another_marker ... ok
+test bytes_outside_an_exact_root_are_not_excess_array_elements ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file_extended_inputs_115.rs (work/abci-target/debug/deps/state_file_extended_inputs_115-298cfc900df849d4)
+test named_rmp_nils_fail_closed_on_extended_while_absent_stays_none ... ok
+test all_none_optional_subtrees_omit_payload_child ... ok
+test corrupt_and_trailing_extended_fields_fail_closed ... ok
+test populated_all_ten_extended_fields_match_independent_preimages ... ok
+test empty_collections_emit_exact_node115_shapes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
      Running tests/state_file_forms.rs (work/abci-target/debug/deps/state_file_forms-651f5eb51ce42607)
 test bin_records_are_byte_sequences ... ok
 test mutated_rows_are_refused ... ok
@@ -50,122 +57,134 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/state_file_inputs.rs (work/abci-target/debug/deps/state_file_inputs-566370ad51978eed)
 test projection_requires_one_object_and_map_records ... ok
 test named_subtrees_match_the_independent_serialized_oracle ... ok
-test signed_zero_context_and_restored_address_order ... ok
-test unknown_is_not_nil_and_nil_is_not_zero ... ok
 test corrupt_values_stop_projection ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test unknown_is_not_nil_and_nil_is_not_zero ... ok
+test signed_zero_context_and_restored_address_order ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
      Running tests/state_gas_auctions.rs (work/abci-target/debug/deps/state_gas_auctions-2c368dba8c236102)
 test focused_cases ... ok
 test a_whole_state_file_yields_its_gas_auctions ... ok
-test every_record_matches_the_interpreted_reader ... ok
 test a_changed_record_is_caught ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
      Running tests/state_guards.rs (work/abci-target/debug/deps/state_guards-212ea8a8d1119c5e)
 test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
 test a_whole_state_file_yields_its_guards ... ok
-test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test a_changed_record_is_caught ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
      Running tests/state_locus_ust.rs (work/abci-target/debug/deps/state_locus_ust-38e4e44427ab3216)
 test every_record_matches_the_interpreted_reader ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/state_maps.rs (work/abci-target/debug/deps/state_maps-4da74056f542698b)
-test a_whole_state_file_yields_its_maps ... ok
 test earlier_fields_share_the_corrected_refusals ... ok
+test a_whole_state_file_yields_its_maps ... ok
 test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/state_misc.rs (work/abci-target/debug/deps/state_misc-42bccc378dd51372)
+test a_whole_state_file_yields_its_defaults ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
      Running tests/state_multi_sig_tracker.rs (work/abci-target/debug/deps/state_multi_sig_tracker-2e9356f863f34d33)
 test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/state_named_writer.rs (work/abci-target/debug/deps/state_named_writer-3b3c323244df5a9d)
+test values_of_the_writer_are_read_with_the_same_meaning ... ok
+test signature_trackers_of_another_packet_agree ... ok
+test the_strict_decoder_takes_none_of_the_recorded_spellings has been running for over 60 seconds
+test the_strict_decoder_takes_none_of_the_recorded_spellings ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 121.09s
      Running tests/state_records.rs (work/abci-target/debug/deps/state_records-50b36bc81a534d88)
+test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
 test a_refused_or_partly_read_value_names_its_field ... ok
 test a_whole_state_file_yields_its_records ... ok
-test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
 test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
      Running tests/state_restore_verify.rs (work/abci-target/debug/deps/state_restore_verify-f607cb89f47b8483)
-test binary_checkpoint_rejects_at_first_field_or_missing_element ... ok
-test checkpoint_body_shortage_keeps_bytes_and_uses_inline_error ... ok
-test checkpoint_marker_uses_internal_tag_and_signed_payload ... ok
-test checkpoint_prefix_preserves_backing_and_routes_read_failures ... ok
-test checkpoint_snapshot_dispatch_and_failure_boundaries ... ok
-test container_keys_fail_before_children_and_keep_the_depth_charge ... ok
 test checkpoint_borrowed_messages_respect_lengths_and_tags ... ok
-test decoder_cleanup_survives_formatter_and_nested_drop_panics ... ok
-test invalid_path_drops_both_inputs_before_decode ... ok
-test inline_io_kind_uses_high_dword_and_preserves_read_stage ... ok
-test decode_failure_releases_context_before_checkpoint_without_materializing ... ok
-test ignored_child_failure_keeps_only_open_depth_charges ... ok
-test missing_checkpoint_panics_and_drops_ctx ... ok
-test resolve_panic_drops_found_then_ctx ... ok
+test checkpoint_marker_uses_internal_tag_and_signed_payload ... ok
+test binary_checkpoint_rejects_at_first_field_or_missing_element ... ok
+test decoder_status_width_and_payload_forwarding ... ok
 test extension_uses_resolver_bytes_and_low_tag ... ok
 test fallback_decoder_borrows_full_buffer_twice_even_when_empty ... ok
+test container_keys_fail_before_children_and_keep_the_depth_charge ... ok
+test checkpoint_body_shortage_keeps_bytes_and_uses_inline_error ... ok
+test decoder_cleanup_survives_formatter_and_nested_drop_panics ... ok
+test decode_failure_releases_context_before_checkpoint_without_materializing ... ok
+test checkpoint_snapshot_dispatch_and_failure_boundaries ... ok
+test invalid_path_drops_both_inputs_before_decode ... ok
+test inline_io_kind_uses_high_dword_and_preserves_read_stage ... ok
+test checkpoint_prefix_preserves_backing_and_routes_read_failures ... ok
+test loader_err_and_height_mismatch_and_reset_panic_clean_up_state ... ok
+test load_failure_bypasses_decoder_for_both_formats ... ok
+test resolve_panic_drops_found_then_ctx ... ok
+test ignored_child_failure_keeps_only_open_depth_charges ... ok
+test missing_checkpoint_panics_and_drops_ctx ... ok
+test packed_os_error_uses_signed_code_and_bounded_c_message ... ok
+test restore_counter_boundaries ... ok
 test rmp_diagnostic_bounds_and_packed_fields ... ok
 test restore_success_applies_exact_resets_and_saturates_counter ... ok
-test restore_counter_boundaries ... ok
-test scalar_reads_keep_visitor_width_and_drain_short_fields ... ok
-test load_failure_bypasses_decoder_for_both_formats ... ok
-test signed_keys_reject_zero_and_preserve_negative_values ... ok
-test decoder_status_width_and_payload_forwarding ... ok
-test state_string_rejection_owns_only_valid_text_diagnostics ... ok
-test root_keys_preserve_the_value_and_defer_container_keys ... ok
-test unit_and_boolean_keys_stop_before_the_value ... ok
-test packed_os_error_uses_signed_code_and_bounded_c_message ... ok
-test loader_err_and_height_mismatch_and_reset_panic_clean_up_state ... ok
-test seek_exchange_preserves_dispatch_position_and_scalar_eof ... ok
 test root_depth_precedes_empty_container_errors ... ok
-test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test root_keys_preserve_the_value_and_defer_container_keys ... ok
+test scalar_reads_keep_visitor_width_and_drain_short_fields ... ok
+test seek_exchange_preserves_dispatch_position_and_scalar_eof ... ok
+test signed_keys_reject_zero_and_preserve_negative_values ... ok
+test unit_and_boolean_keys_stop_before_the_value ... ok
+test state_string_rejection_owns_only_valid_text_diagnostics ... ok
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
      Running tests/state_save_and_link.rs (work/abci-target/debug/deps/state_save_and_link-c539cad060fd936a)
-test ensure_dir_failure_panics_before_link_and_log ... ok
 test save_and_link_ignores_link_error_and_logs_exact_order ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ensure_dir_failure_panics_before_link_and_log ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/state_scalars.rs (work/abci-target/debug/deps/state_scalars-456ad72cebb43462)
-test a_whole_state_file_yields_its_scalars ... ok
 test codecs_differ_where_the_records_say ... ok
-test a_changed_record_is_caught ... ok
+test a_whole_state_file_yields_its_scalars ... ok
 test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/state_times.rs (work/abci-target/debug/deps/state_times-f1efb2ff3276fd02)
+test range_checks_happen_while_scanning ... ok
 test the_checkpoint_clock_parser_agrees_on_every_text ... ok
-test every_record_matches_the_interpreted_reader ... ok
 test a_changed_record_is_caught ... ok
 test a_whole_state_file_yields_its_times ... ok
-test range_checks_happen_while_scanning ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/state_trackers.rs (work/abci-target/debug/deps/state_trackers-30fb1f56ca6f0597)
 test a_whole_state_file_yields_its_trackers ... ok
 test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
      Running tests/state_vaults.rs (work/abci-target/debug/deps/state_vaults-275dc11cc20d199b)
 test field_matches_map_and_sequence_readers ... ok
 test writer_preserves_bits_before_reader_validation ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/state_votes.rs (work/abci-target/debug/deps/state_votes-e61822f24cbe40f7)
 test a_whole_state_file_yields_the_root_input_of_its_trackers ... ok
 test a_changed_record_is_caught ... ok
 test every_record_matches_the_interpreted_reader ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
 ## cargo +1.95.0 test --offline --locked (hl-node abci_state_file)
-     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-dacfa2b9c5b5bb30)
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-2701970ff17cfc0e)
 test chain_is_read_from_locus ... ok
-test priority_and_signature_trackers_are_read_as_115_does ... ok
-test writer_fixture_is_framed_and_then_refused ... ok
 test account_fields_are_read_as_115_does ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
 test address_keyed_maps_are_read_as_115_does ... ok
-test scalar_fields_are_read_as_115_does ... ok
+test msc_is_read_as_115_does ... ok
 test trackers_are_read_as_115_does ... ok
-test guard_fields_are_read_as_115_does ... ok
-test time_fields_are_read_as_115_does ... ok
-test locus_ust_rows_are_read_as_115_does ... ok
 test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
-test record_and_address_fields_are_read_as_115_does ... ok
-test gas_auction_fields_are_read_as_115_does ... ok
 test json_names_and_corrupt_files_fail_without_framing ... ok
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test time_fields_are_read_as_115_does ... ok
+test priority_and_signature_trackers_are_read_as_115_does ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test locus_ust_rows_are_read_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
 ## source mutations, each run against the packet's Rust test and then reverted
 caught | w[0] >= w[1] -> w[0] > w[1]
 caught | heap.into_vec() -> heap.into_sorted_vec()

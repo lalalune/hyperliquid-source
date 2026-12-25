@@ -121,4 +121,11 @@ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-pa
 sha256sum -c $p/MANIFEST.sha256
 ```
 
+Fields 53, 56 and 57 are also decoded by `named_checkpoint_typed`
+(RE-009-node115-abci-named-checkpoint), which takes only the spelling of the
+#115 writer. It takes none of the 4,184 values accepted here, which are the
+arrays, aliases, defaults and other spellings of the reader.
+`src/node115-abci/tests/state_named_writer.rs` checks that, and that this reader
+takes the two complete writer files.
+
 No registry window, normalization mask, denominator or gate change.
