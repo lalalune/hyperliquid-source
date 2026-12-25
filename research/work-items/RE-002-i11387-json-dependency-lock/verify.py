@@ -28,6 +28,13 @@ EXPECTED = {
         "licenses": ("LICENSE-APACHE", "LICENSE-MIT"),
     },
 }
+# 53fe4056ce repinned only the integrated node. Keep EXPECTED for the
+# historical comparison and the four standalone locks.
+HL_NODE_MEMCHR = {
+    **EXPECTED["memchr"],
+    "version": "2.7.4",
+    "path": "src/hl-node/vendor/memchr-2.7.4",
+}
 LOCKS = (
     "src/hl-node/Cargo.lock",
     "src/node-runtime/Cargo.lock",
@@ -46,6 +53,29 @@ def lock_packages(path):
     return tomllib.loads(path.read_text())["package"]
 
 
+def verify_lock(root, lock):
+    packages = lock_packages(root / lock)
+    manifest = (root / lock).with_name("Cargo.toml")
+    patches = tomllib.loads(manifest.read_text())["patch"]["crates-io"]
+    pins = EXPECTED
+    if lock == "src/hl-node/Cargo.lock":
+        pins = {**EXPECTED, "memchr": HL_NODE_MEMCHR}
+    for name, expected in pins.items():
+        matches = [p for p in packages if p["name"] == name]
+        require(len(matches) == 1, f"{lock}: one {name} package")
+        require(matches[0]["version"] == expected["version"], f"{lock}: {name} version")
+        require("source" not in matches[0], f"{lock}: {name} must remain offline/path-backed")
+        path = patches.get(name, {}).get("path")
+        require(path and (manifest.parent / path).resolve() == (root / expected["path"]).resolve(),
+                f"{lock}: {name} patch path")
+        manifest_path = root / expected["path"] / "Cargo.toml"
+        package = tomllib.loads(manifest_path.read_text())["package"]
+        require(package["name"] == name, f"{name} source name")
+        require(package["version"] == expected["version"], f"{name} source version")
+        for license_name in expected["licenses"]:
+            require((manifest_path.parent / license_name).is_file(), f"{name} license {license_name}")
+
+
 def total(run, prefix, field):
     return sum(row[field] for name, row in run["groups"].items() if name.startswith(prefix))
 
@@ -59,25 +89,10 @@ def verify(doc, root=ROOT):
         row = doc["packages"][name]
         require(row["version"] == expected["version"], f"{name} recorded version")
         require(row["path"] == expected["path"], f"{name} source path")
-        manifest_path = root / row["path"] / "Cargo.toml"
-        manifest = tomllib.loads(manifest_path.read_text())
-        require(manifest["package"]["name"] == name, f"{name} source name")
-        require(manifest["package"]["version"] == expected["version"], f"{name} source version")
-        for license_name in expected["licenses"]:
-            require((manifest_path.parent / license_name).is_file(), f"{name} license {license_name}")
     for lock in LOCKS:
-        packages = lock_packages(root / lock)
-        for name, expected in EXPECTED.items():
-            matches = [p for p in packages if p["name"] == name]
-            require(len(matches) == 1, f"{lock}: one {name} package")
-            require(matches[0]["version"] == expected["version"], f"{lock}: {name} version")
-            require("source" not in matches[0], f"{lock}: {name} must remain offline/path-backed")
+        verify_lock(root, lock)
     # This names the lock last reviewed here. Unrelated crates change the live file; the JSON packages in it are checked above.
     require(re.fullmatch("[0-9a-f]{64}", doc["hl_node_lock_sha256"]), "reviewed lock digest")
-    for manifest_name in ("src/hl-node/Cargo.toml", "src/node-runtime/Cargo.toml"):
-        text = (root / manifest_name).read_text()
-        for expected in EXPECTED.values():
-            require(expected["path"].removeprefix("src/") in text, f"{manifest_name}: {expected['path']}")
     before = doc["runs"]["before"]["release"]
     after = doc["runs"]["after"]["release"]
     result = {}
