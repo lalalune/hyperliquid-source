@@ -111,6 +111,65 @@ PRIOR_RANGES = [
 
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
 
+_HEADER_LINE_RE = re.compile(
+    r"^(?:Disassembly of section \S+:|[0-9a-f]+ <[^>]+>:"
+    r"|\S.*: +file format \S+)$")
+_BYTE_COLUMN_RE = re.compile(r"^(?:[0-9a-f]{2} )*[0-9a-f]{2} *$")
+_MNEMONIC_COLUMN_RE = re.compile(r"^[a-z][a-z0-9.]*(?: +\S.*)?$")
+
+
+def validated_strict_lines(lines, source="objdump exhibit"):
+    """Instruction rows of an objdump exhibit, refusing anything else.
+
+    Blank/header/label lines are allowed only before the first row.
+    After that, each line must be a whole-byte instruction row or a
+    whole-byte continuation row (validated, not counted), and rows
+    must tile address-by-address with no gap, repeat or reorder.
+    Anything unaccounted for raises ValueError naming source and
+    line, instead of being silently dropped by a bare regex filter.
+    """
+    rows = []
+    expected_addr = None
+    for lineno, line in enumerate(lines, 1):
+        where = "%s:%d" % (source, lineno)
+        if expected_addr is None and (line == ""
+                                      or _HEADER_LINE_RE.match(line)):
+            continue
+        fields = line.split("\t")
+        if len(fields) not in (2, 3) \
+                or not re.fullmatch(r" [0-9a-f]+:", fields[0]):
+            raise ValueError("%s: unaccounted exhibit line %r"
+                             % (where, line))
+        addr = int(fields[0][1:-1], 16)
+        if fields[0][1:-1] != format(addr, "x"):
+            raise ValueError("%s: non-canonical row address %r"
+                             % (where, line))
+        if not _BYTE_COLUMN_RE.match(fields[1]):
+            raise ValueError(
+                "%s: byte column is not whole hex bytes %r"
+                % (where, line))
+        if len(fields) == 3 and not _MNEMONIC_COLUMN_RE.match(fields[2]):
+            raise ValueError("%s: bad mnemonic column %r"
+                             % (where, line))
+        if expected_addr is None:
+            if len(fields) == 2:
+                raise ValueError(
+                    "%s: continuation row before any instruction %r"
+                    % (where, line))
+        elif addr != expected_addr:
+            raise ValueError(
+                "%s: row address %#x does not tile after %#x"
+                % (where, addr, expected_addr))
+        expected_addr = addr + len(fields[1].split())
+        if len(fields) == 3:
+            rows.append(line)
+    if not rows:
+        raise ValueError("%s: exhibit has no instruction rows" % source)
+    return rows
+
+def strict_count(lines, source="objdump exhibit"):
+    return len(validated_strict_lines(lines, source))
+
 
 def load_binary():
     with open(BIN_PATH, "rb") as f:
@@ -276,10 +335,15 @@ def run_checks(data):
             failures.append("objdump rows %s: %s" % (name, exc))
         if gnu_objdump and shipped != objdump_body(start, end):
             failures.append("objdump mismatch: %s" % name)
-        got_strict = sum(1 for ln in shipped if STRICT_RE.match(ln))
-        if got_strict != strict:
-            failures.append("strict count %s: %d != %d"
-                            % (name, got_strict, strict))
+        try:
+            got_strict = strict_count(shipped, name + ".objdump.txt")
+        except ValueError as exc:
+            failures.append("strict count %s: malformed objdump exhibit: %s"
+                            % (name, exc))
+        else:
+            if got_strict != strict:
+                failures.append("strict count %s: %d != %d"
+                                % (name, got_strict, strict))
     for va, hexstr in KEY_BYTES:
         if va_bytes(data, va, len(bytes.fromhex(hexstr))).hex() != hexstr:
             failures.append("key bytes mismatch at %#x" % va)
