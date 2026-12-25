@@ -12,6 +12,46 @@ pub enum ClientRestart {
     AgeError = 2,
 }
 
+/// Target of a monitor entry. At 0x1567c10 tag 0 takes the direct age
+/// call and tag 1 the `find` listing of the tree (0x1501f40).
+#[derive(Clone, Debug, PartialEq)]
+pub enum WatchedPath {
+    File(String),
+    Tree(String),
+}
+
+impl WatchedPath {
+    /// Borrow the target in the form [`crate::fod_age::age`] takes.
+    #[must_use]
+    pub fn as_target(&self) -> crate::fod_age::FileOrTree<'_> {
+        match self {
+            Self::File(path) => crate::fod_age::FileOrTree::Path(std::path::Path::new(path)),
+            Self::Tree(path) => crate::fod_age::FileOrTree::Tree(std::path::Path::new(path)),
+        }
+    }
+}
+
+/// One 40-byte monitor entry: the target (tag +0x00, path +0x08) and the
+/// base age threshold in seconds (+0x20, loaded at 0x156691f).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Watched {
+    pub path: WatchedPath,
+    pub max_age_secs: f64,
+}
+
+/// The run-client watch list built at 0x1565360 and its twin 0x1568840
+/// (vtable 0x63fe5b8 slots +0x18, +0x20 and +0x28). The list is collected
+/// in place through a map, so the emptied IntoIter is dropped (0x153e360).
+#[must_use]
+#[allow(clippy::map_identity)]
+pub fn client_watched() -> Vec<Watched> {
+    let list = vec![Watched {
+        path: WatchedPath::File("/tmp/zip_and_upload_ren".to_string()),
+        max_age_secs: 1800.0,
+    }];
+    list.into_iter().map(|w| w).collect()
+}
+
 /// Evaluate the single run-client entry from 0x1565360 once the outer
 /// monitor has selected it. Supply elapsed seconds since start and the
 /// counter at +0x78. This builder clears +0xa9, enabling threshold scaling.
