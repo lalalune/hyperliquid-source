@@ -408,6 +408,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xC6 and not opsize and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1330,6 +1334,11 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                    (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
