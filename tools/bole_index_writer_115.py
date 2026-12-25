@@ -384,6 +384,11 @@ def decode(read, va):
         if two == 0x13 and not opsize:
             reg, rm = modrm(True)
             return finish("movsd", rm, ("x", reg), 8)
+        if two in (0x10, 0x11) and rep:
+            reg, rm = modrm(True)
+            if two == 0x10:
+                return finish("movss", ("x", reg), rm, 4)
+            return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -413,6 +418,8 @@ def decode(read, va):
             return finish("cmplepd", ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
@@ -917,6 +924,15 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        if op == "movss":
+            if row.a[0] == "x":
+                if row.b[0] == "x":
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+                else:
+                    self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
+            else:
+                self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & MASK[4])
+            return
         if op == "movsd":
             if row.a[0] == "x":
                 if row.b[0] == "x":

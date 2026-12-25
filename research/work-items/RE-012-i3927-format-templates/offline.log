@@ -1,0 +1,10 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B templates.py --scan
+889 functions reach 218 templates: 36 have a data window, 16 have other users too, 166 are left
+$ python3 -B templates.py --build DIR
+166 templates compiled, 6986 B
+$ python3 -B templates.py --verify
+166 of 166 templates equal, 6986 B; 66 functions use them; 332 changed bytes noticed
+$ python3 -B templates.py --register
+registered 166 data windows 6986 B

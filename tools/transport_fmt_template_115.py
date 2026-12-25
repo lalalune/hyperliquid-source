@@ -267,7 +267,7 @@ class Decoder:
                 return done('pinsrw', [('x', reg), rm, ('i', c[pos])], pos + 1)
             if op2 in (0xb6, 0xb7):
                 pos, reg, rm, _ = self.modrm(pos, rex, 1 if op2 == 0xb6 else 2, 0)
-                return done('movzx', [('r', reg, opsz if opsz != 2 else 4), rm], pos)
+                return done('movzx', [('r', reg, opsz), rm], pos)
             if 0x40 <= op2 <= 0x4f:
                 pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
                 return done('cmov' + CCS[op2 - 0x40], [('r', reg, opsz), rm], pos)

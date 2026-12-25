@@ -243,7 +243,7 @@ def decode(code, va):
             return done('nop')
         if op2 == 0xb6:
             rm, reg = modrm()
-            return done('movzx8', 4, ('r', reg), rm)
+            return done('movzx8', osz, ('r', reg), rm)
         if op2 in (0x92, 0x93):
             rm, reg = modrm()
             return done('setb' if op2 == 0x92 else 'setae', 1, rm)
@@ -378,7 +378,7 @@ class Machine:
             elif op in ('mov', 'movzx8', 'movslq'):
                 size = ins.size
                 if op == 'movzx8':
-                    self.put(ins.a, 4, self.get(ins.b, 1, nxt), nxt)
+                    self.put(ins.a, size, self.get(ins.b, 1, nxt), nxt)
                 elif op == 'movslq':
                     self.put(ins.a, 8, sx(self.get(ins.b, 4, nxt), 32) & M64, nxt)
                 else:

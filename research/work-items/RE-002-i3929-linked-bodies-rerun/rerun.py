@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 ORIGINAL = HERE.parent / 'RE-002-node115-integrated-node-linked-bodies'
 
 
-def load_tool(original=False, constants='full', data='relocs'):
+def load_tool(original=False, constants='full', data='relocs', got='compare'):
     spec = importlib.util.spec_from_file_location('linked_bodies', ORIGINAL / 'linked_bodies.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -41,7 +41,7 @@ def load_tool(original=False, constants='full', data='relocs'):
         spec = importlib.util.spec_from_file_location('resolve', HERE / 'resolve.py')
         resolve = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(resolve)
-        resolve.install(module, constants, data)
+        resolve.install(module, constants, data, got)
         module.resolve = resolve
     return module
 
@@ -59,18 +59,24 @@ def self_lost(lb, one, other=None):
     return {a for a in one.fdes if a not in final.get(a, ())}, fields
 
 
-def referrers(lb, one, fields):
+def referrers(lb, one, fields, got=True):
     """node -> referrers whose comparison depends on it.
 
     A node is an FDE start, ('fdeless', va), ('object', va) for a .data/.data.rel.ro object or
     ('rodata', va). A referrer is an FDE start with a masked operand that names the node, or an object
-    with a relocation slot in its extent that names it.
+    with a relocation slot in its extent that names it. A .rodata constant reached through a .got slot
+    counts unless got is False.
     """
     back = collections.defaultdict(set)
     objects = []
 
     def add(who, va):
         name = one.names(va)
+        held = lb.resolve.got_target(one, va)
+        if held is not None and one.section_of(held) == '.rodata':
+            if got:
+                back['rodata', held].add(who)
+            return
         if name[0] in ('function', 'inside'):
             back[name[1]].add(who)
         elif name[0] == 'fdeless':
@@ -148,6 +154,7 @@ def controls(path):
     failures += short_constant_control(path, back, fields)
     failures += padding_control(path, back, fields)
     failures += data_controls(path, back)
+    failures += got_controls(path, back, fields)
     return failures
 
 
@@ -288,6 +295,60 @@ def constant_control(path, back, fields):
     return failures
 
 
+def got_controls(path, back, fields):
+    """Flip the first byte of a constant that code reaches through a .got slot, then make one operand that
+    names a slot name the slot's destination instead (its masked bytes stay the same).
+
+    With got='compare' the first must lose exactly the constant's dependants, those through the slot
+    included, and the second exactly the changed function and its dependants. With got='ignore' the first
+    loses only the dependants that do not go through a slot, and the second loses nothing.
+    """
+    lb = load_tool()
+    one = lb.Elf(path)
+    without = referrers(lb, one, fields, got=False)
+    users = collections.defaultdict(list)
+    for a, found in fields.items():
+        body = one.body(a)
+        for at, end in found:
+            slot = a + end + struct.unpack_from('<i', body, at)[0]
+            held = lb.resolve.got_target(one, slot)
+            if held is not None and one.section_of(held) in ('.rodata',) + lb.resolve.DATA:
+                users[held].append((a, at, end))
+    constants = [va for va in users if one.section_of(va) == '.rodata']
+    objects = [va for va in users if one.section_of(va) != '.rodata']
+    print(f'control .got: {sum(len(users[v]) for v in constants)} operands reach {len(constants)} .rodata constants '
+          f'and {sum(len(users[v]) for v in objects)} reach {len(objects)} objects through a slot')
+    if not constants or not objects:
+        print('control .got: a kind is missing in this build')
+        return 1
+    failures = 0
+
+    def report(label, mode, mutate, expect):
+        tool = load_tool(got=mode)
+        got, _ = self_lost(tool, tool.Elf(path), mutate(tool))
+        ok = got == expect and len(got) < len(one.fdes)
+        print(f'control {label}, got {mode}: {len(got)} lost, {len(expect)} expected, {"ok" if ok else "MISMATCH"}')
+        return not ok
+    held = max(constants, key=lambda v: (len(closure(back, ('rodata', v)) - closure(without, ('rodata', v))), -v))
+    for mode, graph in (('compare', back), ('ignore', without)):
+        failures += report(f'flip .rodata {held:#x} behind a slot', mode, lambda m: flipped(m, path, held),
+                           closure(graph, ('rodata', held)))
+    for kind, group in (('.rodata', constants), ('object', objects)):
+        va = max(group, key=lambda v: (len(users[v]), -v))
+        a, at, end = min(users[va])
+
+        def direct(tool):
+            mutant = tool.Elf(path)
+            addr, off, _ = mutant.text_like(a)
+            data = bytearray(mutant.data)
+            struct.pack_into('<i', data, off + a - addr + at, va - a - end)
+            mutant.data = bytes(data)
+            return mutant
+        for mode, expect in (('compare', closure(back, a) | {a}), ('ignore', set())):
+            failures += report(f'operand {a + at:#x} names {kind} {va:#x} instead of its slot', mode, direct, expect)
+    return failures
+
+
 def redirected(lb, path, where, addend):
     """A copy of the file whose dynamic relocation at `where` has another addend."""
     mutant = lb.Elf(path)
@@ -363,18 +424,21 @@ def main():
                     help='resolve.py, full constants with the short exception but without the padding one (the round-5 rule)')
     ap.add_argument('--section-data', action='store_true',
                     help='resolve.py, but compare .data/.data.rel.ro references by section only (the original rule)')
+    ap.add_argument('--ignore-got', action='store_true',
+                    help='resolve.py, but treat a .got slot as its destination and leave a constant behind one uncompared (the rule before round 7)')
     args = ap.parse_args()
     if args.controls:
         return controls(args.controls)
     constants = ('prefix' if args.prefix_constants else 'full4' if args.floor4_constants
                  else 'short' if args.no_pad_constants else 'full')
     data = 'section' if args.section_data else 'relocs'
-    lb = load_tool(args.original, constants, data)
+    got = 'ignore' if args.ignore_got else 'compare'
+    lb = load_tool(args.original, constants, data, got)
     records = HERE / 'records.json'
     if args.run:
         runs = {label: lb.measure(path) for label, path in (item.split('=', 1) for item in args.run)}
         doc = {'schema_version': 2, 'target_sha256': lb.TARGET_SHA256, 'small_below': lb.SMALL,
-               'resolution': 'original' if args.original else f'resolve.py, {constants} constants, {data} data', 'runs': runs}
+               'resolution': 'original' if args.original else f'resolve.py, {constants} constants, {data} data, {got} .got slots', 'runs': runs}
         records.write_text(json.dumps(doc, indent=1) + '\n')
     doc = json.loads(records.read_text())
     print(f'{lb.check(doc, lb.Elf(lb.TARGET))} recorded first-party body placements replayed on #115')

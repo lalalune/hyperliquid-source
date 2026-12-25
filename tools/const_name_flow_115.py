@@ -437,6 +437,11 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                # Without a REX prefix, r/m8 codes 4-7 name AH/CH/DH/BH, not
+                # SPL/BPL/SIL/DIL; like MOVSX above, refuse the high byte
+                # instead of silently reading the low byte of RSP-RDI.
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 

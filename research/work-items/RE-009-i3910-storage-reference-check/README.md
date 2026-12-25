@@ -11,20 +11,20 @@ not show that it is what our compiled code refers to. Here both sides are compar
 ## Result
 
 126 windows (104,014 B, 2,977 fields) were rebuilt and compared, 63 of the 71 among them. The reference is equal in
-2,516 fields, and in every field of 50 windows (21,322 B). Eight more windows (184 B) have no field to compare.
-[differences.tsv](differences.tsv) lists the 310 fields that differ; the other 151 name writable statics, whose content
+2,576 fields, and in every field of 50 windows (21,322 B). Eight more windows (184 B) have no field to compare.
+[differences.tsv](differences.tsv) lists the 250 fields that differ; the other 151 name writable statics, whose content
 is not comparable.
 
 | Class | Fields | Meaning |
 |---|---:|---|
-| code | 1,124 | same function size and bytes, and its callees agree as well |
+| code | 1,171 | same function size and bytes, and its callees agree as well |
 | data, table | 343 | same constant; pointer words and relative tables compared by what they lead to |
 | symbol | 930 | same import, jemalloc entry point or registered librocksdb function |
-| location | 119 | panic `Location` with the same file, line and column |
-| position | 31 | panic `Location` of a harness file; the table gives the original file and line |
+| location | 132 | panic `Location` with the same file, line and column |
+| position | 18 | panic `Location` of a harness file; the table gives the original file and line |
 | cell | 151 | writable static, only its section is compared |
-| callees | 11 | same function bytes, a callee differs |
-| other | 268 | the harness has something else than #115, mostly a stand-in for a first-party callee |
+| callees | 12 | same function bytes, a callee differs |
+| other | 220 | the harness has something else than #115, mostly a stand-in for a first-party callee |
 
 No credit is taken away here. The table is the work list for the linked `identity` claim: a window is done when its
 harness calls the reconstructed callee and no line is left.
@@ -49,9 +49,10 @@ harness calls the reconstructed callee and no line is left.
   their code is unchanged, and every reference of 0x22b6220 and of the node drops 0x230af10, 0x277fc00, 0x2ee7a10 and
   0x3d8fc80 is equal. In 0x22b6070 one is left, `do_reserve_and_handle` (142 B in #115, 117 B here).
 - **Checkpoint writer.** [RE-009-i3910-storage-checkpoint-group](../RE-009-i3910-storage-checkpoint-group/README.md)
-  builds it with the callees it had stand-ins for. 16 of the records come from there now: in 0x1505a50, 0x16961b0,
-  0x1696b10, 0x1698c00, 0x44699c0 every reference is equal, and in 0x1692ca0, 0x1692ff0, 0x1696780 and 0x5a007c0 all but
-  the writable statics.
+  builds it with the callees it had stand-ins for. 22 of the records come from there now: in 0x1505a50, 0x16961b0,
+  0x1696b10, 0x1698c00, 0x44699c0 every reference is equal, and in 0x1692ca0, 0x1692ff0, 0x1696780, 0x38b3830, 0x57c4420
+  and 0x5a007c0 all but the writable statics. The scan and restore functions 0x4468e30, 0x25d3f20, 0x59ffa30 and
+  0x44681e0 went from 57, 69, 72 and 82 equal fields to 70, 77, 80 and 104.
 - **0x422ebf0** is recorded from [RE-009-i3910-storage-reference-fixes](../RE-009-i3910-storage-reference-fixes/README.md),
   which has the text of #115 (`serde_json::from_str: {}: {}`, 0x434554). One field is left, the drop of `io::Error`.
 
@@ -80,7 +81,7 @@ python3 -B research/work-items/RE-009-i3910-storage-reference-check/verify.py --
 
 It reads every destination from #115 again, recomputes the classes and refuses 11 damaged records.
 [records.json](records.json) names the harness of each window. A record of a later harness replaces it when it has more
-equal fields: 0x422ebf0 from [later.json](later.json), 16 from the checkpoint group. `verify.py --record NAME=FOLDER`
+equal fields: 0x422ebf0 from [later.json](later.json), 22 from the checkpoint group. `verify.py --record NAME=FOLDER`
 compares the objects of
 a new build. The harnesses are those of the packets that registered the windows, built offline with rustc 1.95.0 and
 their own `build.sh`, manifest or `verify.py`; `snapshot-drops` is the harness of raw-equal-wave3. Two things differed from their recipes: several harness lock files no longer

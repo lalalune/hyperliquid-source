@@ -219,6 +219,47 @@ fn a_position_is_answered_over_http_after_a_restart() {
     server.stop();
 }
 
+/// The replies to the requests of these names are the nested values of `webData2`
+/// (RE-015-i3921-web-data-state-115).
+#[test]
+fn web_data2_has_the_position_and_the_open_order_of_a_user() {
+    let dir = Dir::new("web-data-2");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    {
+        // `meta` needs a built-in margin table.
+        let mut perps = engine.perps_mut();
+        perps.margin_tables.clear();
+        perps.markets[0].margin_table = 10;
+    }
+    let trade = [orders(vec![order(false, 10_000, 1_000)]), orders(vec![order(true, 10_000, 1_500)])];
+    let users = apply(&mut engine, NOW, &trade).unwrap();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let config = HttpServerConfig {
+        bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open())), config).unwrap();
+    let user: String = users[1].iter().map(|byte| format!("{byte:02x}")).collect();
+    let ask = |name: &str| {
+        let body = format!(r#"{{"type":"{name}","user":"0x{user}"}}"#);
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!(reply.status_code, 200, "{name}: {}", reply.body);
+        reply.body
+    };
+    let [state, open, meta] = ["clearinghouseState", "frontendOpenOrders", "meta"].map(ask);
+    assert!(state.contains(r#""coin":"ABC","szi":"10.0""#), "{state}");
+    assert!(open.contains(r#""coin":"ABC","side":"B","limitPx":"1.0","sz":"5.0""#), "{open}");
+    let expected = format!(
+        r#"{{"clearinghouseState":{state},"leadingVaults":[],"totalVaultEquity":"0.0","openOrders":{open},"agentAddress":null,"agentValidUntil":null,"cumLedger":"0.0","meta":{meta},"assetCtxs":[],"serverTime":{NOW},"isVault":false,"user":"0x{user}","twapStates":[]}}"#
+    );
+    assert_eq!(ask("webData2"), expected);
+    server.stop();
+}
+
 #[test]
 fn a_block_that_needs_missing_state_changes_nothing() {
     let dir = Dir::new("refused");
