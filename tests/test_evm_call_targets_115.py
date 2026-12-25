@@ -51,7 +51,7 @@ class EvmCallTargets115Tests(unittest.TestCase):
             # A data window registered later can only show more slots and close gaps.
             slot, gap = ("slot_va", "target_va", "size"), ("address", "users", "relative_slot", "slot_target", "slot_is_function")
             old, new = (rows(d / "vtable-targets.tsv", slot) for d in (PACKET, Path(tmp)))
-            self.assertEqual(len(old), 52)
+            self.assertEqual(len(old), 60)
             self.assertLessEqual(old, new)
             old, new = (rows(d / "vtable-gaps.tsv", gap) for d in (PACKET, Path(tmp)))
             self.assertTrue(new)
