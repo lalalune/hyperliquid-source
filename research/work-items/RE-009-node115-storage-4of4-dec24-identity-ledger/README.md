@@ -27,7 +27,8 @@
   0x3704e80, 0x51eb7f0 and 0x51ebd90 are, which count as storage. One rule for all six would give 146 or 140.
 - **Four addresses have no data window** ([unregistered.txt](unregistered.txt)): 0x6408c50, 0x6479df0, 0x648c7d0 and
   0x64b1038. Each table holds only pointers, and `compare_data` of `tools/byte_progress.py` rejects a window without
-  other bytes. They are not claimed equal here.
+  other bytes. [pointer-tables](../RE-009-node115-storage-4of4-dec24-pointer-tables/README.md) rebuilds all four: every entry
+  names what it names in #115.
 - The ledger checks where a direct branch goes, not that the function there is the right one. Indirect calls are not
   followed. "Unwind equal" is the verdict of the packet in the row, bound to #115 by its digest.
 

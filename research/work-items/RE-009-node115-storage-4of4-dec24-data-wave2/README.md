@@ -41,7 +41,8 @@ of `anyhow::Error` `vendored-crates`. The other five items carry no dependency t
 
 - The name tables of the `Debug` formatters 0x44e5d80 and 0x5aa7780 stay open: they are offsets to strings, which the
   checker does not follow.
-- 0x1696b90 also names a pointer table at 0x6408c50 that is not equal in this build.
+- 0x1696b90 also names a pointer table at 0x6408c50. The checker leaves out items that hold only pointers; the table is
+  equal, see [pointer-tables](../RE-009-node115-storage-4of4-dec24-pointer-tables/README.md).
 - Equal data does not complete any `4/4` pillar by itself.
 
 ## Reproduce
