@@ -120,7 +120,7 @@ impl super::Movement {
     /// Supply valid detached allocations as for apply_indexed_growing.
     /// index_base is the synthetic result of allocation, used only if the
     /// chosen bucket requires resize. A deleted slot consumes no growth.
-    /// In-place rehash is unsupported. None leaves detached storage intact
+    /// Sparse reserve keeps the control address. None leaves storage intact
     /// even if a row allocation callback was consumed.
     #[allow(clippy::too_many_arguments)]
     pub fn apply_resizing(
@@ -149,7 +149,16 @@ impl super::Movement {
                 if ctrl[slot] & 1 != 0 {
                     let mut staged = [0; 320];
                     staged.copy_from_slice(&ledger[..320]);
-                    let mut next = resized(&mut staged, rows, table, index_base)?;
+                    let sparse = word(ledger, 0x90) < capacity(size) / 2;
+                    let mut next = if sparse {
+                        let mut pending = Vec::new();
+                        pending.try_reserve_exact(table.len()).ok()?;
+                        pending.extend_from_slice(table);
+                        rehash_index(&mut staged, rows, &mut pending)?;
+                        pending
+                    } else {
+                        resized(&mut staged, rows, table, index_base)?
+                    };
                     let inserted = self.apply_indexed_growing(
                         &mut staged,
                         rows,
@@ -160,7 +169,11 @@ impl super::Movement {
                         overflow,
                     )?;
                     ledger[..320].copy_from_slice(&staged);
-                    *table = next;
+                    if sparse {
+                        table.copy_from_slice(&next);
+                    } else {
+                        *table = next;
+                    }
                     return Some(inserted);
                 }
             }
