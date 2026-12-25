@@ -75,6 +75,8 @@ class Elf:
                                        addend=addend, symbol=name, file_offset=off))
 
     def section(self, va, size=1):
+        if type(va) is not int or type(size) is not int or va < 0 or size < 0:
+            raise ValueError('section requires exact int va >= 0 and exact int size >= 0')
         found = [s for s in self.sections
                  if s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(found) != 1:
