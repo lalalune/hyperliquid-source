@@ -645,6 +645,18 @@ Each function loads the length error of exactly one type, and a panic Location n
   sibling decoders of `RawSignatureTracker` are untagged here, so one of the two rules has to give way; the maintainer decides which.
 - Of the 1,442 windows in `proposed-moves.tsv`, the remaining ones rest on the bases `payload`, `reviewed`, `payload-part`, `split`, `pattern` and `layer`.
 
+2026-12-25 (issue #11362): 14 decoders (55,524 B) listed in `moved-windows.tsv` no longer had the owner of their last row, although no review had changed
+them; later commits wrote back an older copy of a registry file. They have their reviewed owner again:
+
+| Windows | Undone by | Owner restored |
+| --- | --- | --- |
+| `0x19119f0`, `0x1dffc60`, `0x1e02230`, `0x1f28d90`, `0x1f469c0`, `0x1f9d710`, `0x2090cc0`, `0x3a1b0b0`, `0x4a6c710` | merge af1dc4c376, which brought an older `fp-action-wire.json` | exchange |
+| `0x1e53e00`, `0x1f14f70`, `0x1f47e20`, `0x1f7ae10` | 7f5a88f2ca, which rewrote `vendored-p05-json-access.json` for a new window | orderbook |
+| `0x1ee7330` ("struct PerpDex with 4 elements", `l1/src/dex_registry/perp_dex.rs`) | not found in the last 60 changes of `fp-exchange.json` | dex-registry |
+
+`0x1768aa0` also differs from its last row, and is right as it stands: 2f5002fa4b moved it from rust-alloc to rust-core on purpose and added no row here.
+The copy search keeps reviewed copies in place by itself (rule `recorded-move`); a commit that writes back an old registry file can still undo a move.
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
