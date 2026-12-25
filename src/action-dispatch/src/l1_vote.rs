@@ -11,6 +11,7 @@ use crate::l1_vote_recheck::expired;
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
 use node115_staking::{ActiveValidatorStake, DelegationState, ValidatorLifecycleState};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Tag word of variant 0 (`D`); 0x285c314 + 0x1a.
@@ -799,8 +800,8 @@ pub enum VoteKey {
 }
 
 impl VoteKey {
-    /// First word of the vote. `None` for O, which keeps its own.
-    pub fn word(&self) -> Option<u64> {
+    /// First word of the vote, which selects its [`quorum_fraction`].
+    pub fn word(&self) -> u64 {
         let index = match self {
             Self::D(_) => 0,
             Self::Q(..) => 1,
@@ -808,9 +809,9 @@ impl VoteKey {
             Self::P(..) => 3,
             Self::G(..) => 4,
             Self::E { .. } => 6,
-            Self::O(_) => return None,
+            Self::O(vote) => return vote.word(),
         };
-        Some(NICHE_BASE + index)
+        NICHE_BASE + index
     }
 
     /// `check_entry` for a vote that is not read from the action bytes.
@@ -829,7 +830,7 @@ impl VoteKey {
 }
 
 /// `OutcomeArgs` (0x458b180): quote token at +0x60, then the four texts.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct OutcomeArgsKey {
     pub quote_token: u64,
     pub name_and_description: (VoteText, VoteText),
@@ -837,7 +838,7 @@ pub struct OutcomeArgsKey {
 }
 
 /// `OutcomeSettlement`: outcome at vote +0x98, then six texts.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct SettlementKey {
     pub outcome: u64,
     pub settle_fraction: VoteText,
@@ -848,7 +849,7 @@ pub struct SettlementKey {
 
 /// One `SetSubDeployerInput` (0x16 bytes: allowed +0, variant +1, user +2),
 /// compared variant, user, allowed.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct SubDeployerKey {
     pub variant: u8,
     pub user: Address,
@@ -860,7 +861,7 @@ pub struct SubDeployerKey {
 pub type VoteTextMap = Vec<(VoteText, VoteText)>;
 
 /// `TemplateInstance`: id, then the keyword map (0x4505080).
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct InstanceKey {
     pub id: VoteText,
     pub keyword_to_value: VoteTextMap,
@@ -868,25 +869,62 @@ pub struct InstanceKey {
 
 /// `PricedTemplateInstance`: id (+0x10), keyword map (+0x38, 0x3d1af20), fee
 /// scale (+0x28).
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct PricedInstanceKey {
     pub id: VoteText,
     pub keyword_to_value: VoteTextMap,
     pub deployer_fee_scale: VoteText,
 }
 
-/// A `Template`, compared by 0x457d640, which is not interpreted: the bytes
-/// stand in for its fields and their order is not derived.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct TemplateKey(pub Vec<u8>);
+impl OutcomeKey {
+    /// Kind 8 has the capacity of its first text there. Zero stands for it.
+    fn word(&self) -> u64 {
+        let kind = match self {
+            Self::RegisterTokensAndStandaloneOutcome(_) => 0,
+            Self::RegisterTokensAndQuestion { .. } => 1,
+            Self::SettleOutcome(_) => 2,
+            Self::SettleQuestion2 { .. } => 3,
+            Self::ChangeOutcomeDescription { .. } => 4,
+            Self::RegisterAndAssociateNamedOutcome { .. } => 5,
+            Self::ChangeQuestionDescription { .. } => 6,
+            Self::RegisterTemplate(_) => 7,
+            Self::RegisterTemplateGroup { .. } => return 0,
+            Self::RegisterStandaloneOutcomeFromTemplate(_) => 9,
+            Self::RegisterQuestionFromTemplate { .. } => 10,
+            Self::RegisterAndAssociateNamedOutcomeFromTemplate { .. } => 11,
+            Self::SetSubDeployers(_) => 12,
+        };
+        1 << 63 | kind
+    }
+}
+
+/// Role of a template (+0x68): the names of the two sides, a niche word for a
+/// question, or another one with the id of the question's template.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum TemplateRole {
+    StandaloneOutcome([VoteText; 2]),
+    Question,
+    QuestionOutcome(VoteText),
+}
+
+/// A `Template` (0x98 bytes) in the order of its compare 0x457d640, which is
+/// interpreted (`RE-010-node115-l1-vote-outcome/order.jsonl`).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct TemplateKey {
+    pub id: VoteText,
+    pub role: TemplateRole,
+    pub name_and_description: (VoteText, VoteText),
+    /// In key order, with the hint as its number among the wire names.
+    pub keyword_to_hint: Vec<(VoteText, u8)>,
+}
 
 /// The O payload (`OutcomeDeployOperation`), kinds in declaration order
 /// 0..=12. Kind k has the word i64::MIN + k, except kind 8, which is dataful
 /// (its first word is the template id's capacity) and is ranked as 8 (`mov
-/// $0x8` / `cmovns` at 0x452b200). Kinds 3, 7, 8, 9, 10 and 11 reach compares
+/// $0x8` / `cmovns` at 0x452b200). Kinds 3, 9, 10 and 11 reach compares
 /// that are not interpreted once their leading fields are equal (see the
 /// types above); every other field order is interpreted.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum OutcomeKey {
     RegisterTokensAndStandaloneOutcome(OutcomeArgsKey),
     /// Quote token at +0x80, four texts, then the named outcomes (0x30 B each).

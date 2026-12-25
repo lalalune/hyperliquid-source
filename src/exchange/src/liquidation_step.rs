@@ -46,6 +46,8 @@ pub struct LiquidationCounts {
     pub part: Outcomes,
     /// `+0x78`.
     pub everything: Outcomes,
+    /// `+0xa0`: counted by the market liquidations of perps, not here.
+    pub perps: Outcomes,
 }
 
 impl LiquidationCounts {

@@ -263,8 +263,8 @@ def decode(image, va):
         kw.update(op='shl', rm=rm, imm=imm(1), size=1)
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(size)
+        kw.update(op='movimm', reg=r, imm=v, size=size)
     elif not two and op in (0xc6, 0xc7):
         reg, rm, sub = modrm()
         if sub != 0:

@@ -894,6 +894,11 @@ def test_stod_parser():
     assert exc.message == "stod"
     exc = _raises(OutOfRange, stod_parse, "1e999")
     assert exc.message == "stod"
+    for text in ("1e-400", "1e-320", "-1e-400"):
+        exc = _raises(OutOfRange, stod_parse, text)
+        assert exc.message == "stod"
+    assert stod_parse("0e-400") == 0.0
+    assert stod_parse("2.3e-308") == 2.3e-308
 
 
 def test_embedded_nul_truncates_parsers():

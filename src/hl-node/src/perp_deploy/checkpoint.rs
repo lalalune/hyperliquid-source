@@ -5,15 +5,67 @@
 
 use super::*;
 use crate::ledgers::{put, take};
-use dex_registry::registry::{PerpAssetEntry, oracle::OracleLane};
+use crate::spot_deploy::TokenRecords;
+use dex_registry::registry::{
+    PerpAssetEntry,
+    deployer_fees::{deployer_fees, fee_scale_allowed},
+    oracle::OracleLane,
+};
+use exchange::annotation::Annotation;
 use dex_registry::reload::decode_exact;
 
 type Price = (u64, [u8; 12]);
 type Asset = ((Vec<u8>, u32), (u8, u8, bool), Price);
 /// The bits of each funding value, in the order of the native map.
 type FundingRow = [Vec<(u64, u64)>; 3];
-type SlotRow = (Vec<u8>, u64, (Vec<Asset>, FundingRow));
+/// Description and tiers of each table after the seed, in the order of the
+/// IDs. Deductions and IDs follow from them.
+type TableRow = (String, Vec<(u64, u8)>);
+/// Asset, category, description, display name, keywords and time.
+type AnnotationText = ((String, String), (Option<String>, Vec<String>));
+type AnnotationRow = (u64, AnnotationText, [u32; 3]);
+type Settings = (FundingRow, Vec<TableRow>, Vec<AnnotationRow>);
+type SlotRow = (Vec<u8>, u64, (Vec<Asset>, Settings));
+/// First byte of the section. Older nodes wrote 1 also with rows. Those rows
+/// lack funding values, margin tables or annotations, and their forms cannot
+/// be told apart.
+const ABSENT: u8 = 0;
+const NO_ROWS: u8 = 1;
+const ROWS: u8 = 2;
 type AuctionRow = (u32, [u64; 2], [u64; 4]);
+
+type AnnotationRow = ((String, String), (Option<String>, Vec<String>), [u32; 3]);
+
+impl TokenRecords {
+    fn write(&self, out: &mut Vec<u8>) {
+        let annotations = self.annotations.iter().map(|(&token, a)| {
+            let texts = (a.category.clone(), a.description.clone());
+            (token, (texts, (a.display_name.clone(), a.keywords.clone()), a.updated_at.words()))
+        });
+        put(out, annotations.collect::<BTreeMap<usize, AnnotationRow>>());
+        put(out, &self.evm_contracts);
+        let requests = self.evm_requests.iter().map(|(&token, &(address, extra))| (token, (address, extra as u8)));
+        put(out, requests.collect::<BTreeMap<_, _>>());
+        put(out, (&self.deployer_labels, self.evm_requests_open));
+    }
+
+    fn read(input: &mut &[u8]) -> Result<Self, String> {
+        let mut out = Self::default();
+        for (token, ((category, description), (display_name, keywords), words)) in
+            take::<BTreeMap<usize, AnnotationRow>>(input)?
+        {
+            let updated_at = ExchangeTime::from_words(words).ok_or("invalid token annotation time")?;
+            let row = Annotation { category, description, display_name, keywords, updated_at };
+            out.annotations.insert(token, row);
+        }
+        out.evm_contracts = take(input)?;
+        for (token, (address, extra)) in take::<BTreeMap<usize, (Address, u8)>>(input)? {
+            out.evm_requests.insert(token, (address, extra as i8));
+        }
+        (out.deployer_labels, out.evm_requests_open) = take(input)?;
+        Ok(out)
+    }
+}
 
 impl DeployInputs {
     fn write(&self, out: &mut Vec<u8>) {
@@ -127,15 +179,32 @@ fn slot_row(slot: &PerpDexSlot<Market>) -> SlotRow {
             .map(|&(asset, value)| (asset, value.to_bits()))
             .collect()
     });
-    (metadata, market.collateral, (assets, funding))
+    let tables = margin_tables::rows(&market.house.metadata.tables);
+    let tables = tables.into_iter().skip(1).map(|(_, table)| {
+        let tiers = table.tiers().into_iter();
+        (
+            table.0.name.clone(),
+            tiers.map(|t| (t.lower_bound, t.max_leverage.get())).collect(),
+        )
+    });
+    let annotations = market.annotations.iter().map(|(&asset, a)| {
+        let text = (
+            (a.category.clone(), a.description.clone()),
+            (a.display_name.clone(), a.keywords.clone()),
+        );
+        (asset, text, a.updated_at.words())
+    });
+    let settings = (funding, tables.collect(), annotations.collect());
+    (metadata, market.collateral, (assets, settings))
 }
 
 impl Deployment {
     pub(crate) fn encode(state: Option<&Self>) -> Vec<u8> {
         let Some(state) = state else {
-            return vec![0];
+            return vec![ABSENT];
         };
-        let mut out = vec![1];
+        let created = state.registry.len() - 1;
+        let mut out = vec![if created == 0 { NO_ROWS } else { ROWS }];
         state.inputs.write(&mut out);
         put(&mut out, state.spot_market.is_some());
         if let Some(market) = &state.spot_market {
@@ -145,22 +214,25 @@ impl Deployment {
         if let Some(tokens) = &state.spot_tokens {
             out.extend(tokens.encode());
         }
-        put(&mut out, state.registry.len() - 1);
+        put(&mut out, created);
         for row in state.hip3_dexes() {
             put(&mut out, slot_row(row));
         }
         out
     }
 
-    /// The last section of the ledgers: the freeze sets of the spot tokens. Absent (0) without any,
-    /// as in checkpoints written before they were stored.
+    /// A section of the ledgers: the freeze sets and [`TokenRecords`] of the spot tokens. 0 without
+    /// either, 1 with freeze sets only, 2 with the records behind them.
     pub(crate) fn encode_tokens(state: Option<&Self>) -> Vec<u8> {
         let market = state.and_then(|state| state.spot_market.as_ref());
-        let Some(market) = market.filter(|market| !market.frozen.is_empty()) else {
+        let Some(market) = market.filter(|market| !market.frozen.is_empty() || market.records.is_some()) else {
             return vec![0];
         };
-        let mut out = vec![1];
+        let mut out = vec![1 + u8::from(market.records.is_some())];
         put(&mut out, &market.frozen);
+        if let Some(records) = &market.records {
+            records.write(&mut out);
+        }
         out
     }
 
@@ -169,12 +241,18 @@ impl Deployment {
         input: &mut &[u8],
         spot: &SpotClearinghouse,
     ) -> Result<(), String> {
-        if !take::<bool>(input)? {
+        let tag = take::<u8>(input)?;
+        if tag == 0 {
             return Ok(());
         }
         let market = state.and_then(|state| state.spot_market.as_mut());
-        let market = market.ok_or("freeze sets without a spot market")?;
+        let market = market.ok_or("token records without a spot market")?;
         market.frozen = take(input)?;
+        market.records = match tag {
+            1 => None,
+            2 => Some(TokenRecords::read(input)?),
+            _ => return Err("unknown form of the token records".into()),
+        };
         market.check_rows(spot)
     }
 
@@ -184,8 +262,12 @@ impl Deployment {
         main: &PerpLedger,
         spot: &SpotClearinghouse,
     ) -> Result<Option<Self>, String> {
-        if !take::<bool>(input)? {
+        let form = take::<u8>(input)?;
+        if form == ABSENT {
             return Ok(None);
+        }
+        if form > ROWS {
+            return Err(format!("unknown form {form} of the HIP-3 deployment section"));
         }
         let inputs = DeployInputs::read(input)?;
         let market = take::<bool>(input)?
@@ -210,6 +292,12 @@ impl Deployment {
         if count >= 2000 {
             return Err("too many HIP-3 DEXes".into());
         }
+        if form == NO_ROWS && count > 0 {
+            return Err(format!(
+                "the checkpoint has {count} HIP-3 DEXes written by an older hl-node, without all \
+                 their settings; replay the blocks from a state before the first DEX"
+            ));
+        }
         for _ in 0..count {
             let row = take::<SlotRow>(input)?;
             out.restore(row, chain, main, spot)?;
@@ -219,7 +307,7 @@ impl Deployment {
 
     fn restore(
         &mut self,
-        (bytes, collateral, (assets, funding_row)): SlotRow,
+        (bytes, collateral, (assets, (funding_row, table_rows, annotation_rows))): SlotRow,
         chain: ChainName,
         main: &PerpLedger,
         spot: &SpotClearinghouse,
@@ -258,7 +346,7 @@ impl Deployment {
             return Err("duplicate HIP-3 deployer".into());
         }
         let pdi = Pdi(self.registry.len());
-        let mut house = Clearinghouse::for_creation(CreationInputs {
+        let mut house = new_house(CreationInputs {
             perp_count: pdi.0,
             full_name: &schema.full_name,
             collateral,
@@ -267,6 +355,21 @@ impl Deployment {
             exchange_b9a: network(chain) as u8,
             supported_collateral: &[collateral],
         });
+        for (description, tiers) in table_rows {
+            let tier = |(lower_bound, leverage): (u64, u8)| {
+                Some(RawMarginTier {
+                    lower_bound,
+                    max_leverage: leverage.try_into().ok()?,
+                })
+            };
+            let margin_tiers: Option<Vec<_>> = tiers.into_iter().map(tier).collect();
+            let table = RawMarginTable {
+                description,
+                margin_tiers: margin_tiers.ok_or("HIP-3 margin table without leverage")?,
+            };
+            margin_tables::insert(&mut house.metadata.tables, table, collateral)
+                .map_err(|e| format!("HIP-3 margin table: {e}"))?;
+        }
         let mut halted = BTreeSet::new();
         let mut entries = Vec::new();
         let names = &mut self
@@ -293,7 +396,7 @@ impl Deployment {
             let words = stamp.as_chunks::<4>().0;
             if flag > 2
                 || decimals > 6
-                || key > 50
+                || (key >= 50 && !house.metadata.tables.contains(key))
                 || !(1..=0x7fff_ffff_ffff_fffe).contains(&value)
                 || records.iter().any(|r| r.name == name)
                 || ExchangeTime::from_words(std::array::from_fn(|i| u32::from_le_bytes(words[i])))
@@ -340,6 +443,17 @@ impl Deployment {
         }) {
             return Err("invalid HIP-3 open interest cap".into());
         }
+        // Only a DEX without a Star state takes fees (0x2c42a0e).
+        let fees = deployer_fees(&metadata).ok_or("undecodable HIP-3 fee states")?;
+        if (ss.is_some() && !fees.is_empty())
+            || fees.iter().any(|&(asset, fee)| {
+                asset / 10_000 != pdi.0 as u64
+                    || asset % 10_000 >= entries.len() as u64
+                    || !fee_scale_allowed(fee.fs, fee.gm)
+            })
+        {
+            return Err("invalid HIP-3 deployer fee".into());
+        }
         let mut funding = FundingValues::default();
         for (setting, row) in FundingSetting::ALL.into_iter().zip(funding_row) {
             for (asset, bits) in row {
@@ -358,6 +472,25 @@ impl Deployment {
                 funding.insert(setting, asset, value);
             }
         }
+        let mut annotations = BTreeMap::new();
+        for (asset, ((category, description), (display_name, keywords)), time) in annotation_rows {
+            let action = PerpAnnotation {
+                coin: "",
+                category: &category,
+                description: &description,
+                display_name: display_name.as_deref(),
+                keywords: keywords.iter().map(String::as_str).collect(),
+            };
+            let row = ExchangeTime::from_words(time)
+                .and_then(|time| Annotation::new(&action, time).ok())
+                .ok_or("invalid HIP-3 annotation")?;
+            if asset / 10_000 != pdi.0 as u64
+                || asset % 10_000 >= entries.len() as u64
+                || annotations.insert(asset, row).is_some()
+            {
+                return Err("invalid HIP-3 annotation".into());
+            }
+        }
         if state.disabled_state == DisabledState::UserDisabled && halted.len() != entries.len() {
             return Err("user-disabled DEX has a live asset".into());
         }
@@ -366,6 +499,7 @@ impl Deployment {
             halted,
             collateral,
             funding,
+            annotations,
         };
         self.registry
             .register_hip3(metadata, market)
