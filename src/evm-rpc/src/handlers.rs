@@ -332,6 +332,10 @@ pub struct InMemoryEvmRpcBackend {
     pub syncing: bool,
     pub priority_fee_wei: u64,
     pub state: EvmStateAdapter,
+    /// Height from the live state read shared by eth_blockNumber, eth_feeHistory and
+    /// eth_getLogs (#115 callback 0x2a3eb60). This can differ from the archive tip.
+    /// Fixtures without separate live state use their greatest archived height.
+    pub state_block_number: Option<u64>,
     pub blocks_by_number: BTreeMap<u64, RpcBlock>,
     pub hash_to_number: BTreeMap<[u8; 32], u64>,
     pub transactions: BTreeMap<[u8; 32], RpcTransaction>,
@@ -379,6 +383,7 @@ impl InMemoryEvmRpcBackend {
             syncing: false,
             priority_fee_wei: 0,
             state: EvmStateAdapter::new(),
+            state_block_number: None,
             blocks_by_number: BTreeMap::new(),
             hash_to_number: BTreeMap::new(),
             transactions: BTreeMap::new(),
@@ -512,7 +517,9 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn latest_block_number(&self) -> u64 {
-        self.blocks_by_number.keys().next_back().copied().unwrap_or(0)
+        self.state_block_number
+            .or_else(|| self.blocks_by_number.keys().next_back().copied())
+            .unwrap_or(0)
     }
 
     pub fn latest_parent_gas(&self, big_block: bool) -> Option<ParentGas> {
@@ -960,6 +967,32 @@ impl EvmRpcServer {
     }
 
     fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        // The hl-node typed visitors for the account/storage reads
+        // (`parse_single_address`, `parse_address_opt_block`,
+        // `parse_storage_params`) report an exhausted positional list as
+        // MissingParams, which replies -32602 with data "No more params"
+        // (rpc_params.rs), the same shape eth_sendRawTransaction already
+        // uses here for missing/null/[] params. A named object missing its
+        // field never reaches dispatch and stays a bare -32602, as in
+        // hl-node. For eth_getStorageAt the slot is read before the address
+        // text is validated, so ["0xzz"] is missing-params too, while a
+        // non-string address fails deserialization first and stays bare.
+        let missing_required = (matches!(
+            method,
+            "eth_usingBigBlocks"
+                | "eth_getBalance"
+                | "eth_getTransactionCount"
+                | "eth_getCode"
+                | "eth_getStorageAt"
+        ) && params.is_empty())
+            || (method == "eth_getStorageAt" && matches!(params, [JsonVal::Str(_)]));
+        if missing_required {
+            return Err(RpcError::with_data(
+                JSONRPC_INVALID_PARAMS,
+                MSG_INVALID_PARAMS,
+                r#""No more params""#,
+            ));
+        }
         match method {
             "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
             "eth_chainId" => Ok(format!(r#""{:#x}""#, evm_chain_id_for(self.backend.chain))),
@@ -1046,7 +1079,9 @@ impl EvmRpcServer {
                 })
             }
             "eth_getBlockByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                // Same B256 reader as the other by-hash methods: the 32-byte
+                // array form is accepted, not only the hex string.
+                let hash = parse_single_hash_param(params.first())?;
                 let full_txs = match params.get(1) {
                     None => false,
                     Some(v) => v
@@ -1100,9 +1135,13 @@ impl EvmRpcServer {
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
-                    None => "null".to_string(),
+                Ok(match (block, tx) {
+                    // Locator from the containing block and the requested
+                    // index, not the stored row's (possibly stale) fields.
+                    (Some(b), Some(t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
+                    _ => "null".to_string(),
                 })
             }
             "eth_getTransactionByBlockHashAndIndex" => {
@@ -1119,17 +1158,25 @@ impl EvmRpcServer {
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
-                    None => "null".to_string(),
+                Ok(match (block, tx) {
+                    (Some(b), Some(t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
+                    _ => "null".to_string(),
                 })
             }
             "eth_getTransactionReceipt" => {
                 let hash = parse_single_hash_param(params.first())?;
-                Ok(match self.backend.receipts.get(&hash) {
-                    Some(r) => self.backend.receipt_reply(r)?.unwrap_or_else(|| "null".to_string()),
-                    None => "null".to_string(),
-                })
+                // #115 0x2a2712c looks up a (height, index) pair. The archive reads that
+                // height before checking either index. This backend stores the pair on the
+                // transaction and represents the block's parallel rows by hash.
+                let Some(position) = self.backend.transactions.get(&hash) else {
+                    return Ok("null".to_string());
+                };
+                let height = position.block_number;
+                let block = self.backend.blocks_by_number.get(&height).ok_or_else(|| invalid_block_height(height))?;
+                let receipt = self.backend.receipt_at(block, height, position.tx_index)?;
+                Ok(receipt.unwrap_or_else(|| "null".to_string()))
             }
             "eth_getBlockReceipts" => {
                 let Some(blk_param) = params.first() else {
@@ -1208,18 +1255,8 @@ impl EvmRpcServer {
                 // without a stored receipt has no #115 counterpart (the lists are parallel); it
                 // is skipped and the others keep their block position (assumption).
                 let mut replies = Vec::new();
-                for (index, hash) in blk.tx_hashes.iter().enumerate() {
-                    let Some(r) = self.backend.receipts.get(hash) else {
-                        continue;
-                    };
-                    let located = RpcReceipt {
-                        tx_hash: *hash,
-                        block_hash: blk.hash,
-                        block_number: blk.number,
-                        tx_index: index as u64,
-                        ..r.clone()
-                    };
-                    replies.extend(self.backend.receipt_reply(&located)?);
+                for index in 0..blk.tx_hashes.len() {
+                    replies.extend(self.backend.receipt_at(blk, blk.number, index as u64)?);
                 }
                 let out = format!("[{}]", replies.join(","));
                 Ok(out)
@@ -1343,7 +1380,8 @@ impl EvmRpcServer {
             validate_reward_percentiles(values).map_err(fee_history_error)?;
         }
 
-        let latest = self.backend.latest_block_number();
+        // The explicit-number branch at 0x2a1fea4 skips the shared state read.
+        let latest = newest_sel.number.unwrap_or_else(|| self.backend.latest_block_number());
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
             .map_err(fee_history_error)?;
 
@@ -1406,6 +1444,18 @@ impl EvmRpcServer {
     /// 21_000 transfer.
     fn call_request_data(obj: &JsonVal) -> Result<Vec<u8>, RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // A repeated alias is invalid params, not last-wins: hl-node's typed
+        // RawCallRequest deserialization rejects duplicate fields (#115
+        // 0x1e28583), while get_field would silently drop the earlier value
+        // (estimating dropped calldata as a plain transfer, or accepting a
+        // malformed first value shadowed by a valid second one).
+        if let JsonVal::Object(fields) = obj {
+            for alias in ["data", "input"] {
+                if fields.iter().filter(|(name, _)| name == alias).count() > 1 {
+                    return Err(invalid());
+                }
+            }
+        }
         let decode = |value: Option<&JsonVal>| -> Result<Option<Vec<u8>>, RpcError> {
             match value {
                 None | Some(JsonVal::Null) => Ok(None),
@@ -1423,17 +1473,66 @@ impl EvmRpcServer {
         }
     }
 
-    /// Typed call-request fields, as hl-node `http_server/evm_call.rs`
-    /// `parse_sim_params` parses them: `from`/`to` are `parse_address20`
-    /// addresses (absent/`null` `from` is the zero caller, absent/`null`
-    /// `to` is a create), `gas` is a hex `u64`, and `value`/`gasPrice`/
-    /// `maxFeePerGas`/`maxPriorityFeePerGas` are hex `U256`s, all as
-    /// strings. A legacy `gasPrice` cannot combine with the dynamic-fee
+    /// `authorizationList` of a call request is a list of EIP-7702
+    /// authorization objects. `eth_estimateGas` charges 25_000 intrinsic
+    /// gas per entry and `eth_call` otherwise never reads the field, so a
+    /// non-array list or an entry that cannot be an authorization object
+    /// must be invalid params, not a successful call (or an estimate
+    /// charged for authorizations that do not exist). Absent/null stays
+    /// absent, like the sibling `accessList` handling.
+    fn validate_authorization_list(obj: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        match obj.get_field("authorizationList") {
+            None | Some(JsonVal::Null) => Ok(()),
+            Some(JsonVal::Array(items))
+                if items.iter().all(|item| matches!(item, JsonVal::Object(_))) =>
+            {
+                Ok(())
+            }
+            Some(_) => Err(invalid()),
+        }
+    }
+
+    /// Fields of the call request these handlers read must not repeat.
+    /// `get_field` is last-wins, so a repeated `to` silently flips
+    /// create-vs-call in the estimate, a repeated `from` replaces the
+    /// sender used for the big-block cap, and a repeated
+    /// `authorizationList` drops the earlier authorizations from the
+    /// intrinsic-gas count. The typed hl-node `RawCallRequest`
+    /// (evm_call.rs) rejects a repeated known field as a duplicate-field
+    /// error; repeated `data`/`input` and `accessList` are handled with
+    /// their own parsers.
+    fn validate_call_request_fields(obj: &JsonVal, estimate: bool) -> Result<(), RpcError> {
+        let JsonVal::Object(entries) = obj else {
+            return Ok(());
+        };
+        for field in ["to", "from", "authorizationList"] {
+            if field == "authorizationList" && !estimate {
+                continue;
+            }
+            if entries.iter().filter(|(name, _)| name == field).count() > 1 {
+                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+            }
+        }
+        Ok(())
+    }
+
+    /// Typed call-request fields. Target readers in #115, per field:
+    /// `from`/`to` are the 20-byte fixed-bytes address value (hex string,
+    /// optional `0x`, leading zero padding, or the 20-byte array form the
+    /// fixed-bytes reader 0x298e150 takes; absent/`null` `from` is the zero
+    /// caller, absent/`null` `to` is a create); `gas` is a `u64` quantity
+    /// and `value`/`gasPrice`/`maxFeePerGas`/`maxPriorityFeePerGas` are
+    /// `U256` quantities, read by the #115 Quantity reader modelled in
+    /// `validate_quantity` below (decimal text and the other radix forms
+    /// its storage-slot text decoder takes, not only strict `0x` strings;
+    /// a JSON number is the unsigned-integer form). A legacy `gasPrice`
+    /// cannot combine with the dynamic-fee
     /// caps, and the priority cap cannot exceed the fee cap. Ignoring
     /// these fields simulated a different request than the client sent:
     /// e.g. `value:"0xzz"` or a short `from` still returned `0x` /
     /// a 21_000 estimate instead of invalid params.
-    fn validate_call_request_fields(obj: &JsonVal) -> Result<(), RpcError> {
+    fn validate_call_request_typed_fields(obj: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let JsonVal::Object(fields) = obj else {
             return Err(invalid());
@@ -1457,6 +1556,9 @@ impl EvmRpcServer {
             }
         }
         let valid_address = |value: &JsonVal| -> bool {
+            if let JsonVal::Array(items) = value {
+                return items.len() == 20 && items.iter().all(|item| hash_byte(item).is_some());
+            }
             let Some(text) = value.as_str() else {
                 return false;
             };
@@ -1478,6 +1580,35 @@ impl EvmRpcServer {
                 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
             .then(|| format!("{digits:0>64}").to_ascii_lowercase())
         };
+        // Fee-cap ordering on the forms with an exact normalization here:
+        // `0x` hex, decimal text, and JSON unsigned integers. Other radix
+        // forms the Quantity reader takes are validated above and skip the
+        // ordering check rather than being rejected for their form.
+        let normalized_quantity = |value: &JsonVal| -> Option<String> {
+            if let Some(hex) = hex_quantity(value, 64) {
+                return Some(hex);
+            }
+            let digits = match value {
+                JsonVal::Str(text) if !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit()) => {
+                    text.clone()
+                }
+                JsonVal::Number(text) => json_unsigned_integer(text)?.to_string(),
+                _ => return None,
+            };
+            let mut limbs = [0u32; 8];
+            for byte in digits.bytes() {
+                let mut carry = u64::from(byte - b'0');
+                for limb in &mut limbs {
+                    let next = u64::from(*limb) * 10 + carry;
+                    *limb = next as u32;
+                    carry = next >> 32;
+                }
+                if carry != 0 {
+                    return None;
+                }
+            }
+            Some(limbs.iter().rev().map(|limb| format!("{limb:08x}")).collect())
+        };
         let mut gas_price = false;
         let mut max_fee: Option<String> = None;
         let mut max_priority: Option<String> = None;
@@ -1489,20 +1620,22 @@ impl EvmRpcServer {
                     }
                 }
                 "gas" => {
-                    hex_quantity(value, 16).ok_or_else(invalid)?;
+                    Self::validate_quantity(value, 64)?;
                 }
                 "value" => {
-                    hex_quantity(value, 64).ok_or_else(invalid)?;
+                    Self::validate_quantity(value, 256)?;
                 }
                 "gasPrice" => {
-                    hex_quantity(value, 64).ok_or_else(invalid)?;
+                    Self::validate_quantity(value, 256)?;
                     gas_price = true;
                 }
                 "maxFeePerGas" => {
-                    max_fee = Some(hex_quantity(value, 64).ok_or_else(invalid)?);
+                    Self::validate_quantity(value, 256)?;
+                    max_fee = normalized_quantity(value);
                 }
                 "maxPriorityFeePerGas" => {
-                    max_priority = Some(hex_quantity(value, 64).ok_or_else(invalid)?);
+                    Self::validate_quantity(value, 256)?;
+                    max_priority = normalized_quantity(value);
                 }
                 _ => unreachable!(),
             }
@@ -1568,7 +1701,7 @@ impl EvmRpcServer {
         valid.then_some(()).ok_or_else(invalid)
     }
 
-    fn validate_code(value: &JsonVal) -> Result<(), RpcError> {
+    fn validate_code(value: &JsonVal, apply: bool) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let code: Vec<u8> = match value {
             JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?,
@@ -1579,8 +1712,11 @@ impl EvmRpcServer {
             _ => return Err(invalid()),
         };
         // Code starting `ef01` must have 23 bytes and version 0; #115 refuses the
-        // rest with these texts (RE-012-i11361-state-overrides).
-        if code.starts_with(&[0xef, 0x01]) {
+        // rest with these texts (RE-012-i11361-state-overrides). That refusal is
+        // hl-node's apply stage (`check_code`), so it only runs for the entry
+        // that survives a repeated account; the hex/array reader above runs for
+        // every entry, replaced or not.
+        if apply && code.starts_with(&[0xef, 0x01]) {
             if code.len() != 23 {
                 return Err(RpcError::invalid_params(
                     "Invalid bytecode: Eip7702 is not 23 bytes long",
@@ -1607,7 +1743,11 @@ impl EvmRpcServer {
         Ok(())
     }
 
-    fn validate_account_override(value: &JsonVal) -> Result<(), RpcError> {
+    fn validate_account_override(
+        account: &str,
+        value: &JsonVal,
+        apply: bool,
+    ) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         // Field order of the array form, as in hl-node AccountOverride.
         let fields: [Option<&JsonVal>; 6] = match value {
@@ -1649,10 +1789,7 @@ impl EvmRpcServer {
             Self::validate_quantity(nonce, 64)?;
         }
         if let Some(code) = present(2) {
-            Self::validate_code(code)?;
-        }
-        if present(3).is_some() && present(4).is_some() {
-            return Err(invalid());
+            Self::validate_code(code, apply)?;
         }
         if let Some(state) = present(3) {
             Self::validate_slots(state)?;
@@ -1663,6 +1800,17 @@ impl EvmRpcServer {
         if let Some(moved) = present(5) {
             Self::validate_fixed(moved, 20)?;
         }
+        // #115 reads both maps, then refuses to apply them together with
+        // this text (hl-node state_overrides.rs apply); a malformed field
+        // above is refused first, as in its reader. Only the last entry of a
+        // repeated account is applied.
+        if apply && present(3).is_some() && present(4).is_some() {
+            let digits = account.strip_prefix("0x").unwrap_or(account);
+            return Err(RpcError::invalid_params(format!(
+                "account 0x{} has both 'state' and 'stateDiff'",
+                digits.to_ascii_lowercase()
+            )));
+        }
         Ok(())
     }
 
@@ -1671,9 +1819,26 @@ impl EvmRpcServer {
         match value {
             JsonVal::Null => Ok(()),
             JsonVal::Object(entries) => {
-                for (account, change) in entries {
+                // hl-node reads the map into `BTreeMap<Fixed<20>, _>`: a
+                // repeated account (in any accepted spelling) replaces the
+                // earlier entry, so apply-stage refusals only see the last
+                // entry per account. Reader-stage validation still runs for
+                // every entry, as deserialization does.
+                let account_key = |account: &str| {
+                    account
+                        .strip_prefix("0x")
+                        .unwrap_or(account)
+                        .to_ascii_lowercase()
+                };
+                let last_entry: std::collections::HashMap<String, usize> = entries
+                    .iter()
+                    .enumerate()
+                    .map(|(index, (account, _))| (account_key(account), index))
+                    .collect();
+                for (index, (account, change)) in entries.iter().enumerate() {
                     Self::validate_fixed(&JsonVal::Str(account.clone()), 20)?;
-                    Self::validate_account_override(change)?;
+                    let apply = last_entry.get(&account_key(account)) == Some(&index);
+                    Self::validate_account_override(account, change, apply)?;
                 }
                 Ok(())
             }
@@ -1767,7 +1932,9 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
-        Self::validate_call_request_fields(obj)?;
+        Self::validate_authorization_list(obj)?;
+        Self::validate_call_request_fields(obj, false)?;
+        Self::validate_call_request_typed_fields(obj)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1804,7 +1971,9 @@ impl EvmRpcServer {
             Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
-        Self::validate_call_request_fields(obj)?;
+        Self::validate_authorization_list(obj)?;
+        Self::validate_call_request_fields(obj, true)?;
+        Self::validate_call_request_typed_fields(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -1922,12 +2091,22 @@ impl EvmRpcServer {
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
-            for h in &b.tx_hashes {
+            for (index, h) in b.tx_hashes.iter().enumerate() {
                 if let Some(tx) = self.backend.transactions.get(h) {
                     if s.len() > 1 {
                         s.push(',');
                     }
-                    s.push_str(&format_tx_json(tx, Some(b.base_fee_per_gas)));
+                    // Locator from the containing block, like the
+                    // eth_getBlockReceipts mapper and system-tx projection:
+                    // a stored row's own blockHash/blockNumber/tx_index can
+                    // be stale after the block at that height is replaced.
+                    s.push_str(&format_tx_at(
+                        tx,
+                        &b.hash,
+                        b.number,
+                        index as u64,
+                        Some(b.base_fee_per_gas),
+                    ));
                 }
             }
             s.push(']');
@@ -1935,6 +2114,16 @@ impl EvmRpcServer {
         } else {
             format_hash_array(&b.tx_hashes)
         };
+        // #115 0x22dba85 writes header +0x100 even for an all-zero bloom.
+        // Older fixtures without an archived header retain the contributing logs.
+        let bloom = self.backend.header_blooms.get(&b.hash).copied().unwrap_or_else(|| {
+            accrue_bloom(
+                b.tx_hashes
+                    .iter()
+                    .filter_map(|hash| self.backend.receipts.get(hash))
+                    .flat_map(|receipt| &receipt.logs),
+            )
+        });
         // #115 0x22dbc3a omits the key only when the option tag is zero.
         let blob_gas = b
             .blob_gas_used
@@ -1946,13 +2135,14 @@ impl EvmRpcServer {
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
-            b.number,
+            r#"{{"hash":"{}","parentHash":"{}","logsBloom":"{}","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
-            b.timestamp,
+            encode_0x_bytes(&bloom),
+            b.number,
             b.gas_limit,
             b.gas_used,
+            b.timestamp,
             b.base_fee_per_gas,
             txs_json
         )
@@ -2290,6 +2480,25 @@ pub fn receipt_rpc_logs(r: &RpcReceipt, block_timestamp: u64, first_log_index: u
 }
 
 impl InMemoryEvmRpcBackend {
+    // #115 0x2a26d40 selects a transaction and receipt at the saved index, returns
+    // absence if either is missing, and reads the selected transaction's hash at
+    // 0x2a27a69. Both receipt paths get the block hash from the block record.
+    fn receipt_at(&self, block: &RpcBlock, height: u64, index: u64) -> Result<Option<String>, RpcError> {
+        let Some(&tx_hash) = usize::try_from(index).ok().and_then(|i| block.tx_hashes.get(i)) else {
+            return Ok(None);
+        };
+        let Some(row) = self.receipts.get(&tx_hash) else {
+            return Ok(None);
+        };
+        self.receipt_reply(&RpcReceipt {
+            tx_hash,
+            block_hash: block.hash,
+            block_number: height,
+            tx_index: index,
+            ..row.clone()
+        })
+    }
+
     /// One `eth_getTransactionReceipt` / `eth_getBlockReceipts` element as #115 assembles it
     /// (RE-011-i3922-receipt-logs): the block is read by the transaction's height, and a height
     /// without a readable block replies [`invalid_block_height`] (RE-011-i3922-receipt-block-read);
@@ -2346,6 +2555,10 @@ pub fn invalid_block_height(height: u64) -> RpcError {
 /// accrual `0x144f630` per log: the address, then each topic): three 11-bit indexes from the
 /// first six bytes of each keccak-256, bit `i` set in byte `255 - i / 8` (RE-011-i3922-receipt-logs).
 pub fn logs_bloom(logs: &[RpcLog]) -> [u8; 256] {
+    accrue_bloom(logs)
+}
+
+fn accrue_bloom<'a>(logs: impl IntoIterator<Item = &'a RpcLog>) -> [u8; 256] {
     let mut bloom = [0u8; 256];
     for log in logs {
         for item in std::iter::once(&log.address[..]).chain(log.topics.iter().map(|t| &t[..])) {
@@ -2652,14 +2865,36 @@ pub fn admit_log_filter(
                 );
             }
             JsonVal::Array(arr) => {
+                // The #115 filter visitor `0x26e6df0` reads `address` as
+                // `ValueOrArray<Option<Address>>`: a `null` entry is a
+                // wildcard, so an array containing one is the empty set
+                // (alloy `FilterSet` conversion). Non-null entries are
+                // still decoded, so a malformed one stays invalid params.
+                let mut wildcard = false;
                 for item in arr {
-                    let s = item
-                        .as_str()
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                    if matches!(item, JsonVal::Null) {
+                        wildcard = true;
+                        continue;
+                    }
+                    // Set entries are `Address` values, so the 20-byte
+                    // array form resolves here too, not only the hex
+                    // string (the fixed-bytes reader the state-override
+                    // fields already take).
+                    let addr = match item {
+                        JsonVal::Str(s) => parse_address_str(s),
+                        JsonVal::Array(bytes) if bytes.len() == 20 => bytes
+                            .iter()
+                            .map(hash_byte)
+                            .collect::<Option<Vec<u8>>>()
+                            .and_then(|v| v.try_into().ok()),
+                        _ => None,
+                    };
                     addrs.insert(
-                        parse_address_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                        addr.ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
+                }
+                if wildcard {
+                    addrs.clear();
                 }
             }
             JsonVal::Null => {}
@@ -2684,13 +2919,23 @@ pub fn admit_log_filter(
                     topic_filters[pos].insert(h);
                 }
                 JsonVal::Array(sub) => {
+                    // Each position is a `ValueOrArray<Option<B256>>` in
+                    // the #115 filter visitor `0x26e6df0`: a `null` entry
+                    // makes the whole position a wildcard (empty set),
+                    // while non-null entries are still decoded.
+                    let mut wildcard = false;
                     for item in sub {
-                        let s = item
-                            .as_str()
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        let h = parse_hash32_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        topic_filters[pos].insert(h);
+                        if matches!(item, JsonVal::Null) {
+                            wildcard = true;
+                            continue;
+                        }
+                        // Set entries are `B256` values read through
+                        // 0x298e150, so the 32-byte array form resolves
+                        // here too, not only the hex string.
+                        topic_filters[pos].insert(parse_single_hash_param(Some(item))?);
+                    }
+                    if wildcard {
+                        topic_filters[pos].clear();
                     }
                 }
                 _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
@@ -2769,9 +3014,12 @@ fn log_filter_bounds(filter: &JsonVal) -> Result<LogBounds, RpcError> {
         Some(_) if from.is_some() || to.is_some() => {
             Err(RpcError::invalid_params(MSG_INVALID_PARAMS))
         }
-        Some(JsonVal::Str(text)) => parse_hash32_str(text)
-            .map(LogBounds::Hash)
-            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        // The filter hash is the same B256 the single-hash and BlockId
+        // readers take through 0x298e150, so the 32-byte array form
+        // resolves here too, not only the hex string.
+        Some(value @ (JsonVal::Str(_) | JsonVal::Array(_))) => {
+            parse_single_hash_param(Some(value)).map(LogBounds::Hash)
+        }
         Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
     }
 }
@@ -2851,10 +3099,13 @@ fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
             [(name, JsonVal::Str(text))] if name == "blockNumber" => parse_number_text(text).is_ok(),
             _ => {
                 let canonical = value.get_field("requireCanonical");
-                let hash = value.get_field("blockHash").and_then(JsonVal::as_str);
+                // 0x26e3776 reads this hash through 0x298e150, the single-hash
+                // reader, so the 32-byte array form is accepted here too, not
+                // only the hex string (as in eth_getBlockReceipts above).
+                let hash = value.get_field("blockHash");
                 fields.len() == 1 + usize::from(canonical.is_some())
                     && matches!(canonical, None | Some(JsonVal::Bool(_)))
-                    && hash.and_then(parse_hash32_str).is_some()
+                    && hash.is_some_and(|hash| parse_single_hash_param(Some(hash)).is_ok())
             }
         },
         _ => false,
