@@ -354,7 +354,8 @@ def decode(code, va):
             return done('bswap', osz, ('r', (op2 & 7) | (b << 3)))
         if op2 in (0x10, 0x11):
             rm, reg = modrm()
-            width = 8 if pf2 else 16
+            # f3=movss m32, f2=movsd m64, plain/66=movups/movupd m128
+            width = 4 if pf3 else (8 if pf2 else 16)
             if op2 == 0x10:
                 return done('xload', width, ('x', reg), rm)
             return done('xstore', width, rm, ('x', reg))

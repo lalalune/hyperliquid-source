@@ -1,136 +1,105 @@
 # RE-001 #3928: function list of staking, decided from the binary
 
-- Component: `staking` (#3928). No gate changes and no window moves. Nothing is matched here.
+- Component: `staking` (part of #3928). No gate changes and no window moves. Nothing is matched here.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
 - Question: which functions make up staking, if the list is not taken from the registry, and what does the identity bar of
   [RE-015 constants](../RE-015-node115-constants-denominator/README.md) still miss for them?
+- Second version of 2026-12-25. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7, T1 to T4) and an independent review.
 
 ## Result
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| Registered under staking, dependency tags included | 789 | 1,241,439 |
-| of these, not staking by the evidence of the binary | 165 | 93,670 |
-| of these, owned | 624 | 1,147,769 |
-| Owned, but registered under another owner | 276 | 271,221 |
-| Owned, without a registered window | 4 | 13,465 |
-| **Owned** | **904** | **1,432,455** |
+| **Owned** | **834** | **1,431,247** |
+| of these, proved by a type, key set, Location or receiver (strong) | 693 | 1,253,268 |
+| probable | 120 | 163,824 |
+| weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 21 | 14,155 |
+| Registered under staking on main, without a dependency tag | 726 | 1,144,740 |
 
-Of the 904, 360 are raw-equal, 540 are equal outside relocation fields and 4 have no window. Seven of the 904 are undecided (below).
-[inventory.tsv](inventory.tsv) gives the decision and the evidence for all 11,845 functions examined. Most of them are library code or generics
-of foundation that staking calls.
+On main 742 of the 834 are raw-equal and 90 are equal outside relocation fields; 2 have no window. Raw-equal is not proof of operand content:
+many of these windows got their relocation field values from the target. [inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 11,858 functions examined.
 
 **Owned, without a window** ([open.tsv](open.tsv)):
 
 | Function | Bytes | What it is | Evidence |
 | --- | ---: | --- | --- |
-| `0x3c3d480` | 8,082 | validator lifecycle: register, change of the profile or signer, unregister, jail on unregister | RE-008-node115-staking-closure; RE-001-node115-open-lead-rulings (strong); it lies between the staking functions owner_of and lock_account |
 | `0x3691520` | 2,964 | vote of a validator in ValidatorL1VoteTracker with the weights by signer | RE-001-node115-open-lead-rulings (strong) |
-| `0x25d9810` | 1,248 | JSON writer of StakingLink (TradingUser, StakingUser) | its variant names, which only this type has |
-| `0x3c322c0` | 1,171 | MessagePack writer of Proposal (title, description, end, votes, proposer) | its keys; the only path up is the sequence of the proposals of CStaking; it lies between two other writers of Proposal |
+| `0x469fe90` | 1,114 | a staking user confirms a link: method of StakingLinkTracker | its receiver is the field `staking_link_tracker` of Exchange; it calls the insert `0x3ce1080`, whose only other caller is its sibling `0x469fa60` |
 
-No registered window of an owned function is unmatched or differs outside relocation fields.
+**Owner moves still to make** ([moves.tsv](moves.tsv)): 304, each with rule, strength and evidence. None is made by this version. 234 (`now`) may be moved: 165 in (from foundation/vendored-crates 85, abci 28, foundation 27, staking/vendored-crates 12, consensus 10, action-dispatch 2, risk 1), 69 out (to foundation 27, foundation/vendored-crates 15, exchange 13, foundation/rust-core 11, info-api 2, consensus 1). 70 (`peer`) touch action-wire or transport and wait for a yes: 40 windows of action-wire in, 30 out (to action-wire 27, transport 3). A weak row never changes an owner.
 
-**Owned, registered elsewhere** (276, with a proposal per function in [moves.tsv](moves.tsv)):
+41 more windows are registered as staking with a dependency tag and are not counted: library code, drop glue, writers of one key. `summary.json` lists them.
 
-| Owner on main | Functions | What |
-| --- | ---: | --- |
-| foundation, tagged as vendored crate | 119 | serde_json and rmp-serde generics that hold the derive text or the field names of a staking type |
-| abci | 65 | serialize_field instances with a key that only CStaking has, and writers of staking types |
-| action-wire | 43 | readers and writers of CValidatorProfile, VoteChoice, ProposalCategory and ActionTracker |
-| foundation | 27 | readers of StakingLinkTracker, RetiredSigner and the UserState of CStaking (fields `b` and `l`) |
-| bridge | 11 | readers and writers of PendingWithdrawals, TotalWithdrawal and CWithdrawal |
-| consensus | 10 | readers of VoteChoice and ProposalCategory, writers of RetiredSigner and CWithdrawal |
-| risk | 1 | expecting text of the UserState of CStaking |
+## What the review found, and the cause of each miss
 
-Twelve more owned functions have the staking owner with the tag of a vendored crate; they hold derive texts of staking types and would lose the tag.
+| Miss in the first version (904 functions, 1,432,455 B) | Cause | Now |
+| --- | --- | --- |
+| The two methods of StakingLinkTracker `0x469fe90`, `0x469fa60` were not listed | they hold no type name, and no owned function calls them or is called by them | staking by the receiver (Exchange+0x40a0, the address that the Exchange writer gives to `staking_link_tracker`), in [decisions.tsv](decisions.tsv) |
+| 12 field visitors and row writers were called library (EpochValues, EpochTracker, CValidatorProfile, StakingLink) | names compared byte by byte were read only where main already said staking; names split over two immediates were not joined; two rows of decisions.tsv went against rule 1 | [bodykeys.py](bodykeys.py) reads stored and compared keys in every candidate, [keys.tsv](keys.tsv) lists them |
+| 84 writers of one key counted, 14 others not | a key alone was taken as proof, but only for keys in a hand list | none counts: `foundation/vendored-crates` (R2). The one that main has under staking is `0x282fc30` |
+| Three copies of the TokenDelegate body, two answers | each address decided alone | `0x2c68bb0`, `0x55f3d50`, `0x55f4020` are staking (probable), by the functions of CStaking they work through |
+| `0x422a630` counted | only its callers were looked at | foundation (R3): its Location is base/src/bucket_guard.rs and nothing of staking stands in the body |
+| Weak rows looked like proof | no strength column | columns rule and strength; weak.tsv |
 
-**Registered under staking, owned by somebody else** (165):
-
-| Owner by the evidence | Functions | What |
-| --- | ---: | --- |
-| library | 64 | 39 rows that carry a dependency tag on main; without a tag there: 11 drop glue, 11 collect_seq, 3 slice helpers |
-| action-wire | 50 | payloads of CValidatorAction, CSignerAction and ValidatorL1VoteAction, and the record {profiles, epoch} |
-| foundation | 26 | L1Map iter, from_iter and split_off; writers of LatestValue; Debug of User |
-| exchange | 15 | 13 readers and writers of Aqav2Role; 2 functions that look for a user in the whole Exchange |
-| transport | 5 | writers of NodeIp |
-| info-api | 2 | writers of reply records |
-| vaults | 2 | writers of ParentVaultState |
-| consensus | 1 | writer of the field current_stakes of ConsensusStatus |
+[effects.tsv](../RE-001-node115-ownership-rules/effects.tsv) of the rules gives staking the same 834 functions; [differences.tsv](differences.tsv) is empty. Where that file calls a row weak, this
+table often has a key set for it, so its weak rows are 21 and not 144.
 
 ## Undecided
 
-- Counted, because main has them under staking: the body of the TokenDelegate request `0x2c68bb0` and `0x55f4020`; the state of a delegator
-  for the EVM RPC `0x2c68e80` and `0x3d1ea50`; admission by signer class and active validators `0x2bdb230`, `0x4d907c0`, `0x4d909b0`.
-- Not counted, without a window: `0x36cb1b0` (599 B, decimal text with bounds; it lies beside the snapshot store of staking, but only code with a
-  Location of dex_registry calls it) and `0x41f9720` (1,012 B, weighted middle of the validator votes; it lies among functions of qtys).
-
-Each row says what would decide it. `summary.json` also lists the 51 functions without a window that are not staking and use an owned function; each has a
-decision in [decisions.tsv](decisions.tsv). Where no Location or name shows the owner, the reason calls it an inference.
+- Counted and weak, because main has them under staking: the 21 rows of weak.tsv. Three of them (`0x2bdb230`, `0x4d907c0`, `0x4d909b0`) admit an action by signer class and
+  active validators and may belong to action-wire.
+- Not counted, but close to staking: `0x36cb1b0` (599 B, decimal text with bounds, beside the snapshot store) and `0x41f9720` (1,012 B, weighted middle of the
+  validator votes; main has it under abci). The first has no window. If they are staking, the count is 836.
+- `summary.json` lists all 63 undecided functions that are not counted. Most are drop glue and wrappers of actions, and each row says what would decide it.
 
 ## The other parts of the identity bar
 
-[measure.py](measure.py) finds every branch and every rip-relative operand of the 904 functions again.
+[measure.py](measure.py) finds every branch and every rip-relative operand of the 834 functions again.
 
 | Part | Count | Result |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 904 | 850 equal, 29 differ in padding only, 25 without a verdict, 0 different |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 1,369 | 1,325 in a registered data window, 44 not |
-| `.data.rel.ro` addresses | 358 | 346 in a registered data window, 12 not |
-| `.data` addresses | 8 | all in a registered data window |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 2,679 | 2,675 have an exact or relocation-qualified window; `0x21fbc60`, `0x413a030`, `0x417d5a0`, `0x52a1d50` have none (rmp-serde collect_seq) |
-| Functions only taken by address | 10 | all have such a window |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 834 | 797 equal, 26 differ in padding only, 11 without a verdict |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 1,354 | 1,307 in a registered data window, 47 not |
+| `.data.rel.ro` addresses | 364 | 364 in a registered data window, 0 not |
+| `.data` addresses | 8 | 8 in a registered data window, 0 not |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 2,620 | 1,698 raw-equal, 922 equal outside relocation fields, 0 without a window |
+| Functions only taken by address | 10 | 0 without a window |
 | Imported functions | 4 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy` |
-| Calls and jumps through a register or a table | 672 | no static target; not resolved |
+| Calls and jumps through a register or a table | 693 | no static target; not resolved |
 
-- Without an unwind verdict in the shared ledgers: `0x1ea22a0`, `0x1f31850`, `0x1f9ad20`, `0x2012290`, `0x20ac350`, `0x241d410`, `0x25d9350`,
-  `0x25d9810`, `0x275c7a0`, `0x2770770`, `0x3690580`, `0x3691520`, `0x36c8a10`, `0x36c93c0`, `0x39cf110`, `0x3a5c4e0`, `0x3c322c0`, `0x3c3c260`,
-  `0x3c3d480`, `0x408c260`, `0x40daed0`, `0x4224b30`, `0x51a9130`, `0x520cd30`, `0x56d4d90`. Some of them may be compared inside their own packets;
-  only the ledgers that `tools/unwind_registry.py` reads count here. `measure.json` lists the 29 that differ in padding.
-- The 56 data addresses without a window are the rows of data.tsv with an empty `window`: texts of field names, `struct X with n elements` strings and
-  jump tables or constants. The 12 in `.data.rel.ro` are one string slice each.
+- Without a verdict in the shared ledgers: `0x1f9ad20` `0x25d9350` `0x25d9810` `0x275c7a0` `0x2770770` `0x3690580` `0x3691520` `0x3c322c0` `0x469fe90` `0x51a9130` `0x55f3d50`.
+- Padding only means that the four bytes at the end of an object file occur on one side
+  ([why](../RE-002-node115-unwind-comparison/README.md#four-extra-padding-bytes-mark-the-end-of-an-object-file)): `0x241d7d0` `0x2c68bb0` `0x2c7a9d0` `0x3676a30` `0x36c8780` `0x36ca5b0` `0x36cab90` `0x37c0a80` `0x3be6f50` `0x3c34fd0` `0x3c374e0` `0x3c38c90` `0x3c3a3f0` `0x3c3cfc0` `0x3c3d240` `0x3c3f780` `0x3d5d540` `0x3d5dfb0` `0x3d6eee0` `0x3d70a50` `0x3dc9ec0` `0x3dd9480` `0x42242b0` `0x469b540` `0x55f4020` `0x5612500`.
+- The data addresses without a window are the rows of data.tsv with an empty `window`.
+
+**Not measured here:** the content of masked or placed operands. A window whose operand values were filled in from #115, or whose content no packet recorded, counts as open there.
 
 ## How a function is decided
 
-[features.py](features.py) and [rules.py](rules.py) are the files of the [bridge inventory](../RE-011-i3917-bridge-binary-inventory/README.md),
-unchanged. [scan.py](scan.py) is changed: it also reads short MessagePack strings that are stored as one constant (names of one letter among them) and
-the operands of instructions with a 0x66 prefix, which the other inventories leave out. [spec.py](spec.py) and [anchors.tsv](anchors.tsv) hold what is special to staking. These files decode all 135,313
-functions and do not read the registry. [inventory.py](inventory.py) examines their candidates, every function whose users are all in staking at
-any depth, every window registered under staking, and every function without a window that uses an owned one:
+[features.py](features.py) and [rules.py](rules.py) are the files of the [bridge inventory](../RE-011-i3917-bridge-binary-inventory/README.md), unchanged. [scan.py](scan.py) also reads names of
+one letter and the operands of instructions with a 0x66 prefix. [spec.py](spec.py) and [anchors.tsv](anchors.tsv) hold what is special to staking. These files decode all 135,313 functions once and
+do not read the registry. [inventory.py](inventory.py) examines their candidates, every function whose users are all in staking at any depth, every window registered under staking, and every
+function without a window that uses an owned one:
 
-1. `staking` if its derive or expecting text names only types of staking, all its first-party Locations are in l1/src/staking.rs or
-   l1/src/c_staking/, a closure packet or ruling shows what it does (anchors), it uses the field or variant names of one type together, or
-   it is a serialize_field instance with a key that only serializers of staking call. Serde code belongs to the owner of the type, also when it is an
-   instance of a serde_json or rmp-serde generic.
-2. [decisions.tsv](decisions.tsv) holds the decisions made by reading. Each states what the call graph must show, and the script refuses
-   the decision if it shows something else.
-3. `library` if main tags it as a dependency and rule 1 does not apply. This includes the default visitor methods of serde that only pass the
-   expecting text of a type. Drop glue and collect_seq instances without a name are library as well.
-4. A function registered under staking without a name of its own stays if every path up the call graph ends in staking. For 45 field visitors
-   the evidence also gives the names they compare byte by byte.
-5. Maps and rows are foundation, as every L1Map reader; payloads of actions are action-wire; signature trackers are l1-shared.
-   `undecided` otherwise, with what would decide it.
-
-Seeds and rulings used: RE-008-node115-staking-closure and the staking packets named in anchors.tsv, RE-001-node115-function-owners with its
-type-owners.tsv, RE-001-node115-open-lead-rulings, RE-001-node115-vaults-binary-inventory, and the rulings of 2026-12-25 on the claims of
-action-wire, bridge, fees and transport. Every ruling that names staking is followed. The bridge inventory gives six writers and removers of the
-jailing vote tracker (`0x28a05e0`, `0x367e9f0`, `0x3680a10`, `0x3689390`, `0x529b7a0`, `0x536a1f0`) to staking; the rulings answer no, and they are l1-shared here.
+1. `staking` (R1, R4, R5a) if its derive or expecting text names only types of staking, all its first-party Locations are in l1/src/staking.rs or l1/src/c_staking/, a closure packet or
+   ruling shows what it does (anchors), or it uses the keys or variant names of one type together (keys.tsv).
+2. decisions.tsv holds the decisions made by reading, with rule and strength. Each states what the call graph must show, and the script refuses the decision if it shows something else.
+3. `library` (R2) if main tags it as a dependency and rule 1 does not apply, for drop glue, for writers of one key, and for serde code that only hands a visitor on.
+4. A function registered under staking without a name of its own stays, as weak (R7).
+5. Maps and rows are foundation (R3), as every L1Map reader. `undecided` otherwise, with what would decide it.
 
 ## Observed, inferred, open
 
 - Observed: extents, call edges, texts, Locations, field names, references, and the verdicts of the committed comparisons.
-- Inferred: ownership. That a function reached from staking alone is staking code; that the UserState with the fields `b` and `l` is the one of
-  CStaking (only the readers of CStaking reach its readers); the owners of functions that name no type and no file.
-- Two readers that main labels `Deserialize for MarginMode` (`0x241ddb0`, `0x3c33150`) read VoteChoice: they call the variant reader with yes, no and abstain.
-- 131 of the proposed moves (119 from foundation, 12 inside staking) take a dependency tag off a row. That changes the totals of foundation and of the library code, and is for a coordinator to decide.
-- The seven undecided functions are in the count of 904. Without them it is 897 functions.
+- Inferred: ownership; that the UserState with the fields `b` and `l` is the one of CStaking (only readers of CStaking reach its readers); that the writers of one-letter names in keys.tsv are of the
+  type named there (`checks.py` shows that a reader with the derive text of that type accepts the same letters).
+- Not searched: comparison, clone and other derived code of the types of staking that holds no text, key or Location.
 - A function reached only through a register, without a name, would be missed.
-- Data: only the objects that code refers to directly are listed, not what their pointers lead to. "In a data window" means that a registered,
-  authenticated comparison covers the address, not that the whole object of the source is known.
-- The recorded owner, compare state and data windows are those of main on 2026-12-25 (commit `d2d1ec1f4d`). `--write` reads the code windows only,
-  because at that commit the pinned digest of one evidence file of the data registry was stale. `--check` needs no code registry.
+- Data: only the objects that code refers to directly are listed, not what their pointers lead to. "In a data window" means that a registered, authenticated comparison covers the address, not that
+  the whole object of the source is known.
+- Recorded owner, compare state and data windows are those of main on 2026-12-25. `--check` does not need the byte index.
 
 ## Reproduce
 
@@ -142,5 +111,4 @@ python3 research/work-items/RE-001-node115-staking-binary-inventory/measure.py -
 python3 tools/run_tests.py --only tests/test_staking_binary_inventory_115.py
 ```
 
-[offline.log](offline.log) is the output of the two checks. They compare the extents with a second reader and the operands with a second
-decode, decide every function again and run nine corruption controls.
+[offline.log](offline.log) is the output of the two checks. They compare the extents with a second reader and the operands with a second decode, decide every function again and run the corruption controls.

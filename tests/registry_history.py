@@ -6,6 +6,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import packet_files  # noqa: E402
 
 
+def _prior(row):
+    """The row `row` replaced, with the fields a partial prior omits kept.
+
+    Some packets keep only the fields that changed in prior_candidate
+    (evidence/relocations/source, say); the rest of the replaced row is
+    `row` itself, as ReplacedRows.chain reconstructs it.  Without this a
+    partial prior has no id/start/end, so packet_row and renamed_row fail
+    on every such row instead of stepping back to the packet's row.
+    """
+    prior = row["prior_candidate"]
+    kept = {key: value for key, value in row.items() if key != "prior_candidate"}
+    if prior.get("component", row.get("component")) != row.get("component"):
+        kept.pop("dependency", None)  # the tag belongs to the new owner
+    return {**kept, **prior}
+
+
 def packet_row(case, window, packet, *, history=False):
     """The row whose evidence lies in `packet`, without its own history unless asked for.
 
@@ -19,10 +35,10 @@ def packet_row(case, window, packet, *, history=False):
         case.assertNotIn("comparison_mode", row)
         case.assertIn("prior_candidate", row, f"{row['id']}: no row from {packet}")
         if row.get("relocations") is not None:
-            row = packet_files.previous(row)
+            row = packet_files.previous({**row, "prior_candidate": _prior(row)})
             continue
         case.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"], row["id"])
-        prior = row["prior_candidate"]
+        prior = _prior(row)
         for key in ("start", "end", "target_body_sha256"):
             case.assertEqual(prior[key], row[key], key)
         row = prior
@@ -40,7 +56,8 @@ def renamed_row(case, window, packet):
     while not row["evidence"].startswith(f"research/work-items/{packet}/"):
         case.assertTrue(packet_files.measure(row)["relocation_qualified"], row["id"])
         case.assertIn("prior_candidate", row, f"{row['id']}: no row from {packet}")
+        prior = _prior(row)
         for key in ("target", "start", "end", "target_body_sha256"):
-            case.assertEqual(row["prior_candidate"][key], row[key], key)
-        row = row["prior_candidate"]
+            case.assertEqual(prior[key], row[key], key)
+        row = prior
     return row

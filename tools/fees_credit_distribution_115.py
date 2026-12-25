@@ -417,7 +417,12 @@ def decode_one(code, i, va):
     if b == 0x8d:
         reg, rm = modrm(width)
         return done('lea', (gpr(reg | rr << 3, width), rm))
-    if b == 0x90 and p66:
+    if b == 0x90:
+        # 90 is NOP (66 90 is XCHG AX,AX), but REX.B makes it
+        # XCHG rAX, R8 at the operand width: 66 41 90 swaps AX/R8W
+        # (upper bits preserved) and 49 90 swaps RAX/R8; neither is a NOP.
+        if rb:
+            return done('xchg', (gpr(0, width), gpr(8, width)))
         return done('nop', ())
     if 0xb0 <= b <= 0xb7:
         v = imm(1)
@@ -823,6 +828,10 @@ class Machine:
                 self.wr(('r', 0, 32), signed(self.regs[0] & 0xffff, 16) & 0xffffffff)
             elif op == 'cdqe':
                 self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
+            elif op == 'xchg':
+                a, b = self.rd(ops[0]), self.rd(ops[1])
+                self.wr(ops[0], b)
+                self.wr(ops[1], a)
             elif op == 'ret':
                 self.regs[4] += 8
                 return

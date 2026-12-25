@@ -1,0 +1,97 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-runtime-dec25-gossip-rpc-5a60a50",
+   "label": "Gossip RPC: poll of the task that answers one request within 20 seconds (0x5a60a50)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 94767696,
+   "end": 94772792,
+   "target_body_sha256": "540390760e4360efd444c06270a6d20e97432861e5230991093cb886e5530f3f",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/placed.bin",
+    "encoding": "binary",
+    "offset": 22119,
+    "length": 5096,
+    "body_sha256": "540390760e4360efd444c06270a6d20e97432861e5230991093cb886e5530f3f"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins); recorded #115 relocations placed",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/comparison.json",
+   "prior_candidate": {
+    "id": "node115-runtime-dec25-gossip-rpc-5a60a50",
+    "label": "Gossip RPC: poll of the task that answers one request within 20 seconds (0x5a60a50)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 94767696,
+    "end": 94772792,
+    "target_body_sha256": "540390760e4360efd444c06270a6d20e97432861e5230991093cb886e5530f3f",
+    "source": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-gossip-rpc/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 5096,
+     "body_sha256": "f7041a0b68c779e1ad28f8e2ab2afb6e207251fa8cfac8312d3963e2fd64065a"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-009-i3910-storage-dec25-gossip-rpc/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-gossip-rpc/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-runtime-dec25-gossip-rpc-5a5ae00",
+   "label": "Gossip RPC: drop of the request handler future (0x5a5ae00)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 94744064,
+   "end": 94744595,
+   "target_body_sha256": "cdd1e36d435a26f05be76404c3a4a59372814409f9e2bac417d8659fda84fd07",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/placed.bin",
+    "encoding": "binary",
+    "offset": 27215,
+    "length": 531,
+    "body_sha256": "cdd1e36d435a26f05be76404c3a4a59372814409f9e2bac417d8659fda84fd07"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins); recorded #115 relocations placed",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-placement/comparison.json",
+   "prior_candidate": {
+    "id": "node115-runtime-dec25-gossip-rpc-5a5ae00",
+    "label": "Gossip RPC: drop of the request handler future (0x5a5ae00)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 94744064,
+    "end": 94744595,
+    "target_body_sha256": "cdd1e36d435a26f05be76404c3a4a59372814409f9e2bac417d8659fda84fd07",
+    "source": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-gossip-rpc/bodies.bin",
+     "encoding": "binary",
+     "offset": 5096,
+     "length": 531,
+     "body_sha256": "434267ea2b34fc5096adb5bc2ca16e56f6d094f3fa1dec2081f1c4f75a903581"
+    },
+    "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+    "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+    "evidence": "research/work-items/RE-009-i3910-storage-dec25-gossip-rpc/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-009-i3910-storage-dec25-gossip-rpc/records.json",
+     "pointer": [
+      "records",
+      1,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

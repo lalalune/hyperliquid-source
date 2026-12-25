@@ -23,9 +23,9 @@ class RuntimePlacement(unittest.TestCase):
     def test_stored_results(self):
         self.assertEqual(self.blob, (PACKET / "placed.bin").read_bytes())
         self.assertEqual(self.doc, json.loads((PACKET / "comparison.json").read_bytes()))
-        self.assertEqual(sum(r["raw_equal_before"] for r in self.rows), 16318)
-        self.assertEqual(sum(r["raw_equal_after"] for r in self.rows), 18387)
-        self.assertEqual([len(r["placements"]) for r in self.rows], [72, 38, 60, 70, 151, 151])
+        self.assertEqual(sum(r["raw_equal_before"] for r in self.rows), 28097)
+        self.assertEqual(sum(r["raw_equal_after"] for r in self.rows), 31374)
+        self.assertEqual([len(r["placements"]) for r in self.rows], [72, 38, 60, 70, 151, 151, 113, 139, 22, 72])
 
     def test_registry_keeps_original_inputs(self):
         original = p.verifier(p.PACKETS[0])
@@ -43,14 +43,21 @@ class RuntimePlacement(unittest.TestCase):
             self.assertEqual(chain.compare(old)["raw_equal_bytes"], r["raw_equal_before"])
 
     def test_two_placements_of_one_object(self):
-        first, second = self.rows[-2:]
+        first, second = self.rows[4:6]
         self.assertEqual(first["object_sha256"], second["object_sha256"])
         self.assertEqual(second["source_offset"], first["source_offset"] + first["length"])
         self.assertNotEqual(first["source_body_sha256"], second["source_body_sha256"])
 
+    def object_body(self, row):
+        raw = (PACKET.parent / row["original"] / "bodies.bin").read_bytes()
+        at = row["object_offset"]
+        body = raw[at:at + row["length"]]
+        self.assertEqual(p.verifier(row["original"]).sha(body), row["object_sha256"])
+        return body
+
     def test_each_field_matters(self):
         for r in self.rows:
-            body = (PACKET.parent / r["original"] / "bodies.bin").read_bytes()
+            body = self.object_body(r)
             fields = r["placements"]
             at = r["source_offset"]
             target = self.blob[at:at + len(body)]
@@ -62,28 +69,41 @@ class RuntimePlacement(unittest.TestCase):
                 p.place(body, r["start"], fields + fields[:1])
 
     def test_duplicate_slot_is_not_interchangeable(self):
+        aliases = {
+            0x64E6EB0: (0x5A8C0F0, 0x64E4CA8),
+            0x64E0A98: (0x1689420, 0x64DF6C8),
+            0x64DF6C8: (0x1689420, 0x64E0A98),
+        }
+        seen = []
         for r in self.rows:
-            body = (PACKET.parent / r["original"] / "bodies.bin").read_bytes()
             fields = r["placements"]
+            packet = PACKET.parent / r["original"]
+            original, = (row for row in json.loads((packet / "records.json").read_bytes())["records"]
+                         if row["id"] == r["id"])
             for i, field in enumerate(fields):
-                if field["address"] not in p.ALIASES.values():
+                if field["address"] not in aliases:
                     continue
-                addr, = (k for k, v in p.ALIASES.items() if v == field["address"])
-                other = {0x5A8C0F0: 0x64E4CA8, 0x1689420: 0x64DF6C8}[addr]
+                addr, other = aliases[field["address"]]
+                site = original["sites"][i]
+                self.assertEqual(int(site["destination"], 16), addr)
                 with self.assertRaises(ValueError):
-                    p.resolve(dict(field, width=4, addend=-4),
-                              dict(offset=field["offset"], destination=hex(addr), symbol="local"),
-                              {addr: [other]})
+                    p.resolve(original["relocations"][i], site, {addr: [other]})
                 wrong = fields.copy()
                 wrong[i] = dict(field, address=other)
+                body = self.object_body(r)
                 at = r["source_offset"]
                 self.assertNotEqual(p.place(body, r["start"], wrong), self.blob[at:at + len(body)])
+                seen.append(field["address"])
+        self.assertCountEqual(seen, [0x64E6EB0] * 3 + [0x64E0A98, 0x64DF6C8])
 
     def test_tls_rejects_other_register(self):
-        r = self.rows[3]
-        body = bytearray((PACKET.parent / r["original"] / "bodies.bin").read_bytes())
-        tls = [f for f in r["placements"] if f["kind"] == 22]
-        self.assertEqual(len(tls), 2)
-        body[tls[0]["offset"] - 1] ^= 8
-        with self.assertRaises(ValueError):
-            p.place(body, r["start"], r["placements"])
+        checked = 0
+        for r in self.rows:
+            for field in r["placements"]:
+                if field["kind"] == 22:
+                    body = bytearray(self.object_body(r))
+                    body[field["offset"] - 1] ^= 8
+                    with self.assertRaises(ValueError):
+                        p.place(body, r["start"], r["placements"])
+                    checked += 1
+        self.assertEqual(checked, 4)

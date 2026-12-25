@@ -1,0 +1,19 @@
+[package]
+name = "node"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+lu = { path = "../lu" }
+wire = { path = "../wire" }
+codec = { path = "../codec" }
+anyhow = "=1.0.86"
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+node115-base = { path = "../../../../../src/node115-base" }
+parking_lot = "=0.12.3"
+tokio = { version = "=1.53.1", features = ["full"] }

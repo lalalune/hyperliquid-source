@@ -1,0 +1,17 @@
+[package]
+name = "slice_error"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+errors = { path = "errors" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 3
+
+[workspace]

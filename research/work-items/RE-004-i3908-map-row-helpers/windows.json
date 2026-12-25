@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-map-row-helpers",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "beab7d2373afdd430940c5c0e992bcec136cf7a84527bd4df7cd5cfe66021fdd",
+ "windows": [
+  {
+   "id": "node115-i3908-overlay-row-2b92a50",
+   "label": "Row of a map laid over a base map, or error 9 (0x2b92a50)",
+   "component": "assets",
+   "target": "node115",
+   "start": 45689424,
+   "end": 45689830,
+   "target_body_sha256": "aedebadcafec4da400cf5d4d264dae1b3987f75683f5bb6316f58f4ec3109ad5",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-map-row-helpers/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 406,
+    "body_sha256": "4ad57d5a71baab7aa209090a616f8948e844b9288e923ec72996e7671af058ac"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-map-row-helpers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-map-row-helpers/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-pair-second-or-3703f00",
+   "label": "Second part of a found pair, or the default (0x3703f00)",
+   "component": "assets",
+   "target": "node115",
+   "start": 57687808,
+   "end": 57688161,
+   "target_body_sha256": "e9a0848ceb362216a7086daa9192282293e4ffbe2e600ac779f79cba861e0747",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-map-row-helpers/bodies.bin",
+    "encoding": "binary",
+    "offset": 406,
+    "length": 353,
+    "body_sha256": "af587642ced07eb0b0eba066619b72c504b01932341997d1a31a00a87067929b"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-map-row-helpers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-map-row-helpers/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 172,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN7helpers4ring6search"
+   },
+   {
+    "offset": 273,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+   },
+   {
+    "offset": 327,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN7helpers4ring6search"
+   }
+  ],
+  [
+   {
+    "offset": 115,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   },
+   {
+    "offset": 143,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 198,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 311,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next"
+   },
+   {
+    "offset": 335,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr108drop_in_place$LT$core..option..Option$LT$helpers..l1map..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$$GT$"
+   },
+   {
+    "offset": 343,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 349,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  395,
+  327
+ ]
+}

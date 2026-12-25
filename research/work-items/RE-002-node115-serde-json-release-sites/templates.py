@@ -31,13 +31,21 @@ def compile_crate(root, version):
                    cwd=directory, env=env, check=True)
     cmd = [*cargo, "build", "--locked", "--offline", "--release", "--target", TRIPLE,
            "--target-dir", root / "target", "--message-format=json"]
+    deps = root / "target" / TRIPLE / "release/deps"
+    before = {f: (f.stat().st_mtime_ns, f.stat().st_size)
+              for f in deps.glob("hl_node115_sjb_bin-*.d")} if deps.is_dir() else {}
     out = subprocess.check_output(cmd, cwd=directory, env=env)
     # The target may contain earlier versions. Capture only objects from this invocation.
     assert any(x.get("reason") == "compiler-artifact" and not x["fresh"]
                and x["target"]["name"] == "hl_node115_sjb_bin"
                for x in map(json.loads, out.splitlines()))
     deps = root / "target" / TRIPLE / "release/deps"
-    units = list(deps.glob("hl_node115_sjb_bin-*.d"))
+    # Only dep-info files this invocation created or rewrote name its
+    # unit: the shared target may hold earlier versions' .d files,
+    # and picking the newest by mtime alone captures a stale unit's
+    # objects if one was touched (or carries a future mtime).
+    units = [f for f in deps.glob("hl_node115_sjb_bin-*.d")
+             if before.get(f) != (f.stat().st_mtime_ns, f.stat().st_size)]
     stem = max(units, key=lambda f: f.stat().st_mtime_ns).stem
     archive = directory / "objects"
     archive.mkdir()

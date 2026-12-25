@@ -1,0 +1,46 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "alt_state_decode_bin",
+   "rustflags": "-Csymbol-mangling-version=v0",
+   "cargo": [
+    "--features",
+    "json,io-drop-value,text-callers"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "address": "0x1573090",
+   "build": "main",
+   "symbol": "from_trait.*SignedIndexedUpload",
+   "component": "foundation",
+   "label": "serde_json::de::from_trait of a string for the record of signed content and its two signature lists, struct reader and end of input inlined"
+  }
+ ],
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x1575390",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNvXs9_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9MapAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9MapAccess13next_key_seed12has_next_keyNtNtBa_4read7StrReadECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x158f530",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_10serde_json4readNtB5_7StrReadNtB5_4Read9parse_str(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE12ignore_valueCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x1575400",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXsh_NtB1j_5implsINtNtCs[0-9A-Za-z]+_5alloc3vec3VecpENtB1j_11Deserialize11deserialize10VecVisitorNtCs[0-9A-Za-z]+_16alt_state_decode9SignatureEEB3X_(\\.llvm\\.\\d+)?$": "0x1595d00",
+  "^_RINvXNtNtCs[0-9A-Za-z]+_10serde_json5value2deNtB5_5ValueNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtB7_2de12DeserializerNtNtB7_4read7StrReadEECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x157d160",
+  "^_RINvNvXs7_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9SeqAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x158f760",
+  "^_RNvYNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error14invalid_lengthCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x159ab60",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x15767d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_3std2io5error14repr_bitpacked4ReprECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x158a3f0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_16alt_state_decode3fam19SignedIndexedUploadEBK_(\\.llvm\\.\\d+)?$": "0x158bbf0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x158ab60",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x1576710",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB6_7Display3fmtCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x15ebba0",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x15b0e30",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE17peek_invalid_typeCs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x15763b0",
+  "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_16alt_state_decode(\\.llvm\\.\\d+)?$": "0x159ce10",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_16alt_state_decode3fam19SignedIndexedUploadNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB16_(\\.llvm\\.\\d+)?$": "0x15891e0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ }
+}

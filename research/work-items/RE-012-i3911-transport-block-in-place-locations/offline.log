@@ -1,0 +1,79 @@
+$ verify.py --check --self-test
+10 windows, 13147 bytes: equal outside 433 relocation fields
+0x64375a8 base/src/u.rs 531:9: 6 operands in 3 functions
+0x649db00 base/src/u.rs 531:9: 14 operands in 7 functions
+62 other operands name a Location that was not asked
+self-test: 8 of 8 damaged records are refused
+$ verify.py --sources
+sources: 8 positions in 8 builds hold the matched code
+$ verify.py --rebuild OUT   # second build, compared with records.json; rustc 1.95.0
+    0x26ff210+181 0x6443cf0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x26ff210+352 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 146, 22]
+    0x26ff210+855 0x63fe278: #115 ['library/std/src/sync/once.rs', 219, 20], here None
+    0x26ff210+1341 0x6444230: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x26ff210+1362 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x26ff210+1389 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 146, 22]
+    0x26ff210+1404 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x26ff210+1416 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 146, 22]
+decode-1568: 38 s, folder 42 MB; 0x26ff210 1568 bytes equal outside fields, 2 Locations equal, 8 not
+    0x26ff830+174 0x6443cf0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x26ff830+1216 0x63fe278: #115 ['library/std/src/sync/once.rs', 219, 20], here None
+    0x26ff830+1801 0x6444230: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x26ff830+1822 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x26ff830+1849 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 34, 22]
+    0x26ff830+1864 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x26ff830+1876 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 34, 22]
+    0x26ff830+1891 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 34, 22]
+decode-2012: 36 s, folder 105 MB; 0x26ff830 2012 bytes equal outside fields, 2 Locations equal, 8 not
+    0x2700010+178 0x6443cf0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x2700010+813 0x63fe278: #115 ['library/std/src/sync/once.rs', 219, 20], here None
+    0x2700010+1317 0x6444230: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x2700010+1338 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x2700010+1365 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 50, 22]
+    0x2700010+1378 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x2700010+1390 0x64377f0: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['src/main.rs', 50, 22]
+decode-1473: 58 s, folder 94 MB; 0x2700010 1473 bytes equal outside fields, 2 Locations equal, 7 not
+    0x4e47570+148 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e47570+790 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e47570+811 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e47570+838 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e483d0+151 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e483d0+791 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e483d0+812 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e483d0+839 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e49110+149 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e49110+781 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e49110+802 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e49110+829 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+lock-wave2: 22 s, folder 43 MB; 0x4e47570 897 bytes equal outside fields, 2 Locations equal, 4 not, 0x4e483d0 898 bytes equal outside fields, 2 Locations equal, 4 not, 0x4e49110 888 bytes equal outside fields, 2 Locations equal, 4 not
+    0x4e465a0+152 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e465a0+1223 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e465a0+1244 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e465a0+1271 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e465a0+1286 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e465a0+1301 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e465a0+1313 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+lock-1447: 6 s, folder 43 MB; 0x4e465a0 1447 bytes equal outside fields, 2 Locations equal, 7 not
+    0x4e48760+152 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e48760+1149 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e48760+1170 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e48760+1197 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e48760+1212 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e48760+1227 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e48760+1239 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+lock-1364: 8 s, folder 43 MB; 0x4e48760 1364 bytes equal outside fields, 2 Locations equal, 7 not
+    0x4e49490+152 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e49490+1017 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e49490+1038 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e49490+1065 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e49490+1080 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e49490+1095 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e49490+1107 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+lock-1232: 11 s, folder 43 MB; 0x4e49490 1232 bytes equal outside fields, 2 Locations equal, 7 not
+    0x4e4a1e0+149 0x649f858: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e4a1e0+1233 0x649fc78: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 28, 9], here None
+    0x4e4a1e0+1254 0x64c5bc0: #115 ['crate tokio/src/runtime/context/runtime_mt.rs', 17, 17], here None
+    0x4e4a1e0+1281 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+    0x4e4a1e0+1294 0x64c58d0: #115 ['library/std/src/thread/local.rs', 479, 25], here None
+    0x4e4a1e0+1306 0x64b0f20: #115 ['z_forks/bincode-fork/src/lib.rs', 171, 22], here ['packet research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs', 111, 22]
+lock-1368: 8 s, folder 43 MB; 0x4e4a1e0 1368 bytes equal outside fields, 2 Locations equal, 6 not
