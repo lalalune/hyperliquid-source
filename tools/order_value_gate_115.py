@@ -288,7 +288,7 @@ def const(value):
 
 COND = {0: lambda f: f[3], 1: lambda f: not f[3], 2: lambda f: f[0], 3: lambda f: not f[0],
         4: lambda f: f[1], 5: lambda f: not f[1], 6: lambda f: f[0] or f[1], 7: lambda f: not (f[0] or f[1]),
-        8: lambda f: f[2], 9: lambda f: not f[2], 12: lambda f: f[2] != f[3], 13: lambda f: f[2] == f[3],
+        8: lambda f: f[2], 9: lambda f: not f[2], 10: lambda f: f[4], 11: lambda f: not f[4], 12: lambda f: f[2] != f[3], 13: lambda f: f[2] == f[3],
         14: lambda f: f[1] or f[2] != f[3], 15: lambda f: not f[1] and f[2] == f[3]}
 
 
@@ -502,7 +502,7 @@ class Machine:
             over = bool((left ^ right) & (left ^ res) & sign)
         else:
             over = bool(~(left ^ right) & (left ^ res) & sign)
-        self.flags = [carry, res == 0, bool(res & sign), over]
+        self.flags = [carry, res == 0, bool(res & sign), over, bin(res & 0xFF).count('1') % 2 == 0]  # PF: even parity of low byte
 
     def compare(self, left, right, bits):
         """Flags of left-right, with cuts at every value that can change them."""
@@ -551,7 +551,7 @@ class Machine:
         if left.a or right.a:
             fail(f"logic on an input form at {self.pc:#x}")
         value = {"and": left.v & right.v, "or": left.v | right.v, "xor": left.v ^ right.v}[kind]
-        self.flags = [False, value == 0, bool(value >> (bits - 1)), False]
+        self.flags = [False, value == 0, bool(value >> (bits - 1)), False, bin(value & 0xFF).count('1') % 2 == 0]
         return const(value)
 
     def test(self, left, right, bits):
@@ -563,7 +563,7 @@ class Machine:
                 fail(f"test on an input form at {self.pc:#x}")
             self.cross(left, [1, 1 << (bits - 1)])
         value = left.v & right.v
-        self.flags = [False, value == 0, bool(value >> (bits - 1)), False]
+        self.flags = [False, value == 0, bool(value >> (bits - 1)), False, bin(value & 0xFF).count('1') % 2 == 0]
 
     def shift(self, value, kind, count, bits):
         if value is None:
@@ -576,7 +576,7 @@ class Machine:
             if value.a:
                 result = self.form(value.a, value.c, value.k + count)
                 self.cross(result, [1])
-                self.flags = [None, result.v == 0, False, None]
+                self.flags = [None, result.v == 0, False, None, None]  # symbolic shr: PF unknown
                 return result
             result = value.v >> count
         elif kind == 4:
@@ -595,7 +595,7 @@ class Machine:
         of = None
         if count == 1:
             of = bool(result >> (bits - 1)) != cf if kind == 4 else bool(source >> (bits - 1))
-        self.flags = [cf, result == 0, bool(result >> (bits - 1)), of]
+        self.flags = [cf, result == 0, bool(result >> (bits - 1)), of, bin(result & 0xFF).count('1') % 2 == 0]
         return const(result)
 
     def multiply(self, left, right, bits):
@@ -618,24 +618,26 @@ class Machine:
             base = (form.a * self.lo + form.c) & U64
             if base * scale > U64:
                 self.regs[RAX], self.regs[RDX] = None, None
-                self.flags = [True, None, None, True]
+                self.flags = [True, None, None, True, None]  # PF undefined after mul
                 return
             top = (base + form.a * (self.hi - self.lo)) * scale
             if top > U64:
                 raise Split(self.lo + (U64 + 1 - base * scale + form.a * scale - 1) // (form.a * scale))
             self.regs[RAX] = self.form(form.a * scale, form.c * scale)
             self.regs[RDX] = const(0)
-            self.flags = [False, None, None, False]
+            self.flags = [False, None, None, False, None]
             return
         product = one.v * two.v
         self.regs[RAX], self.regs[RDX] = const(product & U64), const(product >> 64)
-        self.flags = [product >> 64 != 0, None, None, product >> 64 != 0]
+        self.flags = [product >> 64 != 0, None, None, product >> 64 != 0, None]
 
     def condition(self, code):
         if self.flags is None:
             return None
         if code not in COND:
             fail(f"condition {code} at {self.pc:#x} is not modelled")
+        if code in (10, 11) and self.flags[4] is None:
+            return None  # PF undefined (mul / symbolic shift): jp/jnp unknown
         return COND[code](self.flags)
 
     def immediate(self, insn, size):
@@ -763,7 +765,7 @@ class Machine:
             first, second = (operand, reg) if key & 7 < 2 else (reg, operand)
             if key >> 3 == 6 and first == second:
                 self.write(first, width, const(0))
-                self.flags = [False, True, False, False]
+                self.flags = [False, True, False, False, True]  # xor r,r: result 0, PF=1
                 return
             self.group(first, width, key >> 3, self.read(second, width), here)
             return
