@@ -161,6 +161,38 @@ def test_block_pairs():
           "+0x928 points at arena+0x70")
 
 
+def test_arena_init_charges_header():
+    # 0x605df80..0x605df8d: a non-null rdx (&owner+0x80) is passed to
+    # 0x605e830 with 0x800, which adds it to header+0x08 when *(head)
+    # (0x605e837) or *(head+0x20) (0x605e83f) is nonzero.
+    for first, late, start, want in (
+            (0, 0, 5, 5),
+            (0x1000, 0, 0, 0x800),
+            (0, 0x1000, 5, 0x805),
+            (1, 1, (1 << 64) - 0x800, 0)):
+        mem = m.Memory()
+        head = mem.alloc(0x28)
+        mem.write_qword(head, first)
+        mem.write_qword(head + 0x20, late)
+        header = m.small_init(mem, mem.alloc(0x18), head)
+        mem.write_qword(header + 0x08, start)
+        arena = mem.alloc(0x9B0)
+        m.arena_init(mem, arena, 0x12340, header, 0x40, 16)
+        label = "head {%#x, %#x}" % (first, late)
+        check(mem.read_qword(header + 0x08) == want,
+              "header counter after init, " + label)
+        check(mem.read_qword(header) == head
+              and mem.read_u16(header + 0x10) == 0,
+              "only the header counter moves, " + label)
+        check(mem.read_qword(arena + 0x948) == header,
+              "header address kept, " + label)
+    # 0x605df83 je: a null rdx skips the call.
+    mem = m.Memory()
+    mem.write_qword(0, 1)
+    m.arena_subinit(mem, mem.alloc(0x9B0) + 0x60, 0x8000, 0, 0x40)
+    check(mem.read_qword(0x08) == 0, "null header is not charged")
+
+
 def test_small_init():
     mem = m.Memory()
     addr = mem.alloc(0x18)
@@ -372,6 +404,7 @@ def main():
     test_arena_init()
     test_arena_subinit_rounding()
     test_block_pairs()
+    test_arena_init_charges_header()
     test_small_init()
     test_factory_product()
     test_owner_end_to_end()
