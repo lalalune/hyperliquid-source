@@ -398,6 +398,8 @@ def decode(read, va):
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD7:
+        return finish("xlat", w=1)
     if byte in (0xF6, 0xF7):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
@@ -892,6 +894,9 @@ class Machine:
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
+        elif op == "xlat":
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
         elif op == "lea":
