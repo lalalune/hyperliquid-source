@@ -456,10 +456,26 @@ class Image:
         self.read(slot, 8)
         row = unique_record(self.relocations, slot)
         dynsym = [s for s in self.secs if s['name'] == '.dynsym' and s['type'] == 11]
-        dynstr = [s for s in self.secs if s['name'] == '.dynstr' and s['type'] == 3]
-        require(len(dynsym) == len(dynstr) == 1, 'missing or duplicate dynamic table')
-        syms = self.data[dynsym[0]['offset']:dynsym[0]['offset'] + dynsym[0]['size']]
-        names = self.data[dynstr[0]['offset']:dynstr[0]['offset'] + dynstr[0]['size']]
+        require(len(dynsym) == 1, 'missing or duplicate dynamic table')
+        _ds = dynsym[0]
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b'\x7fELF':
+            _ds_idx = next((_i for _i, _s in enumerate(self.secs) if _s is _ds or (_s['name'] == '.dynsym' and _s['offset'] == _ds['offset'])), None)
+            if _ds_idx is None:
+                raise ValueError('missing .dynsym section index')
+            _shoff = struct.unpack_from('<Q', self.data, 40)[0]
+            _entsize = struct.unpack_from('<H', self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise ValueError('invalid ELF section header table')
+            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(self.secs) or self.secs[_sh_link]['type'] != 3:
+                raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+            _dstr = self.secs[_sh_link]
+        else:
+            dynstr = [s for s in self.secs if s['name'] == '.dynstr' and s['type'] == 3]
+            require(len(dynstr) == 1, 'missing or duplicate dynamic table')
+            _dstr = dynstr[0]
+        syms = self.data[_ds['offset']:_ds['offset'] + _ds['size']]
+        names = self.data[_dstr['offset']:_dstr['offset'] + _dstr['size']]
         index, name = imported_symbol(row, syms, names)
         return raw, row, index, name
 
