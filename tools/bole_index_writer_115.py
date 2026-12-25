@@ -399,7 +399,7 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
-        if two == 0xC6 and opsize:
+        if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
