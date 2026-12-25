@@ -142,6 +142,8 @@ def read(data: bytes, va: int, size: int) -> bytes:
     va = _exact_qword(va, "va")
     size = _exact_qword(size, "size")
     for sec in sections(data):
+        if not (sec.get("flags", 2) & 2):
+            continue
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
             off = sec["offset"] + va - start
