@@ -382,6 +382,13 @@ def decode(read, va):
         if kind in (2, 3, 4, 5, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
+    if byte == 0x8F:
+        if rep or repne:
+            raise EvidenceError("rep pop at %#x" % va)
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("pop group reg field at %#x" % va)
+        return finish("popm", rm, w=2 if opsize and not wide else 8)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
         kind = reg & 7
@@ -862,6 +869,13 @@ class Machine:
             self.push(self.regs[row.a[1]])
         elif op == "pop":
             self.regs[row.a[1]] = self.pop()
+        elif op == "popm":
+            # POP r/m: the stack slot is read and RSP advanced before
+            # the destination address is computed, so pop [rsp] stores
+            # at the incremented RSP; pop rsp takes the popped value.
+            value = self.memory.read(self.regs[RSP], width)
+            self.regs[RSP] += width
+            self.put(row.a, width, value)
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
