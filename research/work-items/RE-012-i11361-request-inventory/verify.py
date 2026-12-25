@@ -36,6 +36,8 @@ EVIDENCE = {
         "perpsAtOpenInterestCap", "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
     **{name: I + "outcome-and-star-replies" for name in (
         "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "outcomeTemplates", "userStarState")},
+    **{name: I + "votes-auctions-and-outcome-meta" for name in (
+        "votes", "outcomeMeta", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
     **{name: I + "refused-writer-replies" for name in (
         "validatorL1Votes", "userDexAbstraction", "userAbstraction", "perpAnnotation", "perpCategories",
         "perpConciseAnnotations", "tokenAnnotation", "tokenConciseAnnotations")},
