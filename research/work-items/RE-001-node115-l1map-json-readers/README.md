@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: vendored-crates. Issues: #3906, #11389.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `3625d893bb`.
+- Base: `origin/main` `c40be66039`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -56,7 +56,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<l1map_jso` | `0x27f4250` | <<alt_state_decode::L1Map<K,V> as serde_core::de::Deserialize>::deserialize::Row (RE-001-node115-foundation-json-harness-neighbours) | different body: 618 bytes built, 807 in the node |
 | `<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<l1map_jso` | `0x278e1c0` | L1Map<exch::Spot, records::ReserveAccumulator> visit_map::<serde_json::de::MapAc (RE-001-node115-foundation-l1-map-serde-visitors) | different body: 545 bytes built, 546 in the node |
 | `<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<l1map_jso` | `0x27fb120` | SmallMap MapVisitor::visit_seq (ContentDeserializer/FlatMapAccess) (RE-001-node115-foundation-smallmap-content-wave5) | different body: 529 bytes built, 526 in the node |
-| `<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<core::net` | `0x596ceb0` | nothing | same length, 439 fixed bytes differ |
+| `<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<core::net` | `0x596ceb0` | L1Map<Ipv4Addr, FirewallEntry> JSON visit_map over StrRead, row growth through a (RE-001-node115-l1map-ip-entry-json) | same length, 439 fixed bytes differ |
 | `<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<core::net` | `0x59adf80` | <small_map::de::MapVisitor<K,V> as serde_core::de::Visitor>::visit_seq (RE-001-node115-harness-units) | different body: 497 bytes built, 553 in the node |
 | `<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error` | `0x1d75420` | serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c87 (RE-002-node115-json-reader-error-copies-link) | different body: 207 bytes built, 102 in the node |
 | `<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error` | `0x5259050` | serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c87 (RE-002-node115-json-reader-error-copies-link) | different body: 207 bytes built, 102 in the node |
@@ -64,7 +64,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<serde_json::de::Deserializer<serde_json::read::StrRead>>::error` | `0x525a6a0` | serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$5error17hffb90492f3ae96ceE (RE-002-node115-json-reader-error-copies-link) | different body: 207 bytes built, 71 in the node |
 | `<alloc::collections::btree::map::BTreeMap<l1map_json_readers::types::OutcomeAction, alloc:` | `0x2474250` | core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layo (RE-002-node115-sysroot-imports-link) | different body: 206 bytes built, 985 in the node |
 | `<alloc::collections::btree::map::BTreeMap<l1map_json_readers::types::Spot, l1map_json_read` | `0x2479f10` | core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layo (RE-002-node115-sysroot-imports-link) | same length, 18 fixed bytes differ |
-| `<alloc::collections::vec_deque::VecDeque<(l1map_json_readers::types::OutcomeAction, alloc:` | `0x24fffc0` | alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (RE-001-node115-alt-l1map-tree-values) | different body: 278 bytes built, 632 in the node |
+| `<alloc::collections::vec_deque::VecDeque<(l1map_json_readers::types::OutcomeAction, alloc:` | `0x24fffc0` | alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (RE-001-i3906-foundation-relocations-wave5) | different body: 278 bytes built, 632 in the node |
 | `<serde_json::read::StrRead as serde_json::read::Read>::parse_str` | `0x5c56b60` | serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _Z (RE-002-node115-serde-json-reserve-link) | same length, 26 fixed bytes differ |
 
 Panic locations in crates that the node builds from its own `z_vendor` copy (`serde_json/src/de.rs`, `serde_json/src/read.rs`) have the file, line and column of the published version used here.
