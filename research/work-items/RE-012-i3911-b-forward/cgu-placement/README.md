@@ -47,3 +47,20 @@ partition: list operations in another unit, but `block_on`, `CachedParkThread::b
 `chan::Rx::recv` in the closure's unit. That placement depends on the consensus crate's other modules,
 which are not reconstructed. Untried: moving the closure into a module sized like the consensus
 `in_msg` module, or a CGU merge simulation (`RE-012-node115-tcp-write-polls/cgusim.py`).
+
+## Inline-threshold and import-limit sweep (2026-12-24, negative)
+
+[inline-sweep.log](inline-sweep.log) relinks the same probe with `-Cllvm-args=-inline-threshold` on the probe crate
+(150, 225, 275, 350, 500) at 1, 3 and 4 codegen units, and at 3 and 4 units with threshold 275 and
+`-import-instr-limit` 150, 250, 400 and 800. None gives the #115 shape (2,760 B; receive chain inlined, list
+push and pop called):
+
+- 1 unit: the receive chain (`block_on`, `CachedParkThread::block_on`, `chan::Rx::recv`) is always inlined, as in #115, but
+  the list operations are too. Up to 225 the two sends stay out of line (3,418 and 3,396 B); at 275 they
+  are inlined with `Tx::find_block` called (3,922 B); 350 and 500 are in the log.
+- 3 and 4 units: `block_on` stays out of line at every threshold and every import limit; the import limit
+  changes nothing (686 B at 3 units, 888 B at 4 units with threshold 275).
+
+So the per-crate inline threshold that closed the metered sends
+([RE-006-i3911-transport-dec24-metered-sends](../../RE-006-i3911-transport-dec24-metered-sends/README.md)) does not explain
+this placement. The CGU-partition question above stays open.
