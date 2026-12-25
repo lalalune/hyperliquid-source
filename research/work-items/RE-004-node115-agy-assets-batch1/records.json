@@ -1,0 +1,526 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0",
+  "bodies_sha256": "bdb8915df4f4a2be62c7e0c9d47dfbd315e37035276c21e43f2521af20052ea6",
+  "records": [
+    {
+      "id": "node115-agy-assets-b1-30177a0",
+      "label": "assets: drop_in_place for nested spot/token error-or-map record (0x30177a0)",
+      "symbol": "drop_30177a0",
+      "crate": "enum_drop",
+      "start": 50427808,
+      "end": 50428091,
+      "length": 283,
+      "target_body_sha256": "c0f857cefd76d959f1600059d7679f0b5bec8c2a9cdc1bad3a970d9d83a51370",
+      "source_offset": 0,
+      "source_body_sha256": "4e4135986a61290dedb186c09a06774f4419b9444c0987ff1bdea2ae08f4a6d6",
+      "raw_equal_bytes": 266,
+      "fixed_equal_bytes": 263,
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-assets-b1-37bf240",
+      "label": "assets: Map::fold collecting fresh perp prices within 20s window (0x37bf240)",
+      "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hf0c2ed9f8642ed14E",
+      "crate": "fresh_px",
+      "start": 58454592,
+      "end": 58455352,
+      "length": 760,
+      "target_body_sha256": "6dd205bc3615b914a2deb717c30aff5040a3f66e58cbd8bfc822d9b5186a749a",
+      "source_offset": 283,
+      "source_body_sha256": "ee921bb76ef6a0ad0484b71964ea7813edf88d717d649ed1f9aea80a2895fd67",
+      "raw_equal_bytes": 709,
+      "fixed_equal_bytes": 708,
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 2,
+          "addend": 0
+        },
+        {
+          "offset": 578,
+          "width": 4,
+          "kind": 2,
+          "addend": 4
+        },
+        {
+          "offset": 585,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 707,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 716,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 722,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 740,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 756,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-assets-b1-4d7bc00",
+      "label": "assets: Serialize for 5-field asset metadata record (at/ndo/vnm/a/sd, buffered msgpack) (0x4d7bc00)",
+      "symbol": "_ZN24agy_assets_b1_rmp_record1_96_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$agy_assets_b1_rmp_record..Target4d7bc00$GT$9serialize17h3c66f2efa65c3e85E",
+      "crate": "rmp_record",
+      "start": 81247232,
+      "end": 81248145,
+      "length": 913,
+      "target_body_sha256": "3f6984ef8f1084a33f239a667589c7f6f6ab8bc8ac8f4d3156a7f6e052a4ae1a",
+      "source_offset": 1043,
+      "source_body_sha256": "64b3bb8c87b02d0aa01ef69ab651e62af166c806a1779aac56bc315a9ead8e04",
+      "raw_equal_bytes": 863,
+      "fixed_equal_bytes": 849,
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 436,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 461,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 672,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 708,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 748,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 790,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 839,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 890,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-assets-b1-5b8f0e0",
+      "label": "assets: SpecFromIterNested::from_iter filtering BTreeSet tokens by deployer (layout A, admin +0x4a78) (0x5b8f0e0)",
+      "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h879a158ab7056e2bE",
+      "crate": "deployer_filter",
+      "start": 96006368,
+      "end": 96007588,
+      "length": 1220,
+      "target_body_sha256": "80f75eec0d8aa40d588b7c77314008aaeff9cc2c3b179788d0ed5d8afb447fdc",
+      "source_offset": 1956,
+      "source_body_sha256": "c7038955a0d019c5b787e02b0c938a441bd11b7817f41335cf24d0b77297d755",
+      "raw_equal_bytes": 1156,
+      "fixed_equal_bytes": 1144,
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 967,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1022,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1028,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1037,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1061,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1111,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1191,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1216,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-assets-b1-5b96410",
+      "label": "assets: SpecFromIterNested::from_iter filtering BTreeSet tokens by deployer (layout B, admin +0x3f08) (0x5b96410)",
+      "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hd500e96630a9d04fE",
+      "crate": "deployer_filter",
+      "start": 96035856,
+      "end": 96037076,
+      "length": 1220,
+      "target_body_sha256": "25e3e5c542dc8b40b019fb76153290082b0041f94d12bbe131e8223e3e35de47",
+      "source_offset": 3176,
+      "source_body_sha256": "3e5a609a4001a5ab9dbfd4aacd1e7174d33f4b8c748c4b23fd27dd89cf0f22bf",
+      "raw_equal_bytes": 1158,
+      "fixed_equal_bytes": 1144,
+      "non_reloc_diffs": 0,
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 967,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1022,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1028,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1037,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1061,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1111,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1191,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1216,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
