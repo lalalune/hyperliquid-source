@@ -136,13 +136,24 @@ class Machine(cpu.Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data, here = insn.key, self.image.data, self.pc
-        if key == 0x98 and insn.rex & 8:                      # cdqe / cltq
+        if key == 0x98:                                          # cbw / cwde / cdqe
             self.seen.add(here)
             self.pc = here + insn.size
-            low = self.get(RAX, 32)
-            if low is None:
-                fail(f"cltq of an unknown value at {here:#x}")
-            self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            if insn.rex & 8:
+                low = self.get(RAX, 32)
+                if low is None:
+                    fail(f"cltq of an unknown value at {here:#x}")
+                self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
+            elif insn.wide16:
+                low = self.get(RAX, 8)
+                if low is None:
+                    fail(f"cbw of an unknown value at {here:#x}")
+                self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
+            else:
+                low = self.get(RAX, 16)
+                if low is None:
+                    fail(f"cwde of an unknown value at {here:#x}")
+                self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
             return
         if key == 0xff and data[insn.modrm] >> 6 == 3 and (data[insn.modrm] >> 3) & 7 == 2:
             self.seen.add(here)
