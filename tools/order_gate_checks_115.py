@@ -185,6 +185,21 @@ class Machine(cpu.Machine):
             self.set_reg(RDX, rdx & U64)
         return None
 
+    def shift(self, kind, value, count, bits):
+        res = super().shift(kind, value, count, bits)
+        if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
+            # OF is defined for a masked count of 1 (the shared evaluator
+            # leaves it unknown): shl MSB(result) xor CF, shr MSB of the
+            # original operand, sar 0. Other counts keep OF undefined and
+            # a masked count of 0 leaves every flag untouched.
+            if kind == 4:
+                self.flags[3] = bool(res >> (bits - 1)) ^ bool(self.flags[0])
+            elif kind == 5:
+                self.flags[3] = bool((value >> (bits - 1)) & 1)
+            else:
+                self.flags[3] = False
+        return res
+
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data, here = insn.key, self.image.data, self.pc
