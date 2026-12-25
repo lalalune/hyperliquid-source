@@ -562,7 +562,12 @@
     "research/work-items/RE-012-i3927-jump-tables/placed.bin": "19a51c4fecd537523f531094de6e485ff0a38536c38dc1bbc7ff5af43a483ae2",
     "research/work-items/RE-012-i3927-jump-tables/records.json": "5e3627198f597027aaac67bd77628c9a37200b5ae461ab785f687aadf056c4e8",
     "research/work-items/RE-012-i3927-text-literals/probe.bin": "2234dfda80855d04f42c9b504f52d159aeaf327d02d9d9afae641a8ce7a862e2",
-    "research/work-items/RE-012-i3927-text-literals/records.json": "a9c802e63b943a6b8564c8b74cd67c8add7120eb2215fef609ca915bc10e884c"
+    "research/work-items/RE-012-i3927-text-literals/records.json": "a9c802e63b943a6b8564c8b74cd67c8add7120eb2215fef609ca915bc10e884c",
+    "research/work-items/RE-006-i3915-orderbook-unwind-data/records.tsv": "5af8edf09902b2efdd51274564d73976d7803d7d1e685782509671f833b3eb22",
+    "research/work-items/RE-006-i3915-orderbook-unwind-data/fde.bin": "e3dae5b347fbb353db024ad1d436db2a267c4dc0c47b87633047a2db71f2e930",
+    "research/work-items/RE-006-i3915-orderbook-unwind-data/lsda.bin": "d5e8e98396353c340be74df0c97f9232d9f40cd3f47ccd44cedc606375a28fd5",
+    "research/work-items/RE-006-i3915-orderbook-unwind-data/hdr/entries.tsv": "cbcc86ef88da01b633f1a2de25ef43c3ce86874eccfcc6e2f9f30ee8eaed052f",
+    "research/work-items/RE-006-i3915-orderbook-unwind-data/hdr/hdr.bin": "327c6e521eef9f8ad4f5cfd4b6b6951a9d65b239d28ac2b909e7ea9090b70e7b"
   },
   "data_windows": [
     {
@@ -1128,7 +1133,7 @@
         "body_sha256": "964785ffa23583929a861ec0918cfd8e454d88a2465e17812ced144c94424a17"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null
     },
@@ -1170,7 +1175,7 @@
         "body_sha256": "55be593d8781ee520961ad88073cf94d3d61aafd01d5472894f816b3f35596cd"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null
     },
@@ -1191,7 +1196,7 @@
         "body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null,
       "dependency": "rust-core"
@@ -2135,6 +2140,9 @@
     "research/data-windows/fp-l1-shared-i3914-unwind-gcc-except-table.json",
     "research/data-windows/fp-node-runtime-jump-tables.json",
     "research/data-windows/fp-node-runtime-text-literals.json",
-    "research/data-windows/fp-vaults-reference-data.json"
+    "research/data-windows/fp-vaults-reference-data.json",
+    "research/data-windows/orderbook-unwind-eh-frame.json",
+    "research/data-windows/orderbook-unwind-gcc-except-table.json",
+    "research/data-windows/orderbook-unwind-eh-frame-hdr.json"
   ]
 }
