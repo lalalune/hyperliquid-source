@@ -78,7 +78,7 @@ masking linked addresses. Another 2.8 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **97%** | 434 of 437 | 482 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 370 of 371 | 416 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,857 of 4,878 | 5,634 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,859 of 4,878 | 5,634 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,572 of 6,640 | 5,129 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,020 of 1,041 | 1,178 KB |
@@ -86,10 +86,10 @@ masking linked addresses. Another 2.8 MB is not yet assigned to a module or a ma
 | [Block execution and state](docs/COMPONENTS.md#abci) | **89%** | 2,412 of 2,433 | 1,288 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **89%** | 736 of 740 | 1,285 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **87%** | 729 of 755 | 834 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 1,011 of 1,056 | 1,122 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 1,013 of 1,058 | 1,128 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 614 of 644 | 1,225 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **84%** | 190 of 195 | 303 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **81%** | 1,678 of 1,756 | 2,630 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **81%** | 1,677 of 1,755 | 2,625 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **80%** | 629 of 690 | 980 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 631 of 678 | 449 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,213 of 1,399 | 3,489 KB |
