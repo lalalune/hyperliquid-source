@@ -450,6 +450,26 @@ class Machine:
         self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
+    def flags_shift(self, a, res, size, count, kind):
+        # A shift's CF is the last bit shifted out, not the cleared CF
+        # flags_logic leaves; OF is defined only for a count of 1.
+        # Count 0 leaves every flag untouched.
+        if not count:
+            return res
+        self.flags_logic(res, size)
+        if kind == 4:  # shl
+            self.cf = bool(a >> (size - count) & 1) if count <= size else False
+            of = self.cf != bool(res >> (size - 1))
+        elif kind == 5:  # shr
+            self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+            of = bool(a >> (size - 1))
+        else:  # sar: past the width the sign bit keeps shifting out
+            self.cf = bool(a >> (count - 1) & 1) if count <= size else bool(a >> (size - 1))
+            of = False
+        if count == 1:
+            self.of = of
+        return res
+
     def flags_add(self, a, b, size):
         res = a + b
         self.cf = res >> size != 0
@@ -672,17 +692,22 @@ class Machine:
                 size = 8
             count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
+            if kind == 0:  # rol: count wraps modulo the operand width
+                turn = count % size
+                res = ((a << turn) | (a >> (size - turn))) & mask if turn else a
+                if count:
+                    self.cf = bool(res & 1)
+                    if count == 1:
+                        self.of = self.cf != bool(res >> (size - 1))
             elif kind == 7:
                 res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
+                self.flags_shift(a, res, size, count, kind)
             elif kind == 4:
                 res = (a << count) & mask
-                self.flags_logic(res, size)
+                self.flags_shift(a, res, size, count, kind)
             elif kind == 5:
                 res = a >> count
-                self.flags_logic(res, size)
+                self.flags_shift(a, res, size, count, kind)
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -863,8 +888,7 @@ class Machine:
                 res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
             else:
                 fail(f"unsupported d3 form at {va:#x}")
-            if count:
-                self.flags_logic(res, size)
+            self.flags_shift(a, res, size, count, kind)
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
@@ -927,6 +951,9 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool(a >> (64 - count) & 1)
+                if count == 1:
+                    self.of = self.cf != bool(res >> 63)
             self.put(f["rm"], 64, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
@@ -939,6 +966,14 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                if op == 0x0fa4:
+                    self.cf = bool(a >> (64 - count) & 1)
+                    of = self.cf != bool(res >> 63)
+                else:
+                    self.cf = bool(a >> (count - 1) & 1)
+                    of = bool(a >> 63)
+                if count == 1:
+                    self.of = of
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:
