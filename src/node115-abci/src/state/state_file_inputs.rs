@@ -12,7 +12,12 @@ use super::{
             AbstractionCounters, BucketCounter, ExchangeCounters, LiquidationCounters,
             UserAbstractionCounters,
         },
-        exchange::ValidatorL1StreamTracker,
+        exchange::{
+            AgentTracker, Side as TwapSide, SpotTwapTracker, SubAccountTracker, TwapSchedule,
+            ValidatorL1StreamTracker,
+        },
+        exchange_misc,
+        vote_trackers::{HashSignatureTracker, Quorum},
     },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
     state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Layout, StateFile},
@@ -33,7 +38,11 @@ use super::{
 };
 use crate::abci_hash::{
     Blake3Hasher, CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode as Node, ReductionRow,
-    blake3_hash, signature_tracker::PackedDateTime,
+    blake3_hash,
+    signature_tracker::{
+        HeightRecord, PackedDateTime, QuorumRecord, RecordState, SignatureSet,
+        SignatureTrackerRootInput, reduce_signature_tracker,
+    },
 };
 use node115_checkpoint_clock_text::time_producer::DateTime;
 use std::collections::{BTreeMap, BTreeSet};
@@ -911,6 +920,463 @@ fn project_locus_msc(m: &LocusMisc) -> Node {
     ])
 }
 
+fn project_clock_and_address<'a>(
+    pairs: impl Iterator<Item = (Option<DateTime>, [u8; 20])>,
+) -> [Option<Node>; 2] {
+    let mut times = Stream::new();
+    let mut tags = Stream::new();
+    let mut addresses = Stream::new();
+    for (time, addr) in pairs {
+        if let Some(t) = time {
+            times.time(t);
+        }
+        tags.word(u64::from(time.is_some()));
+        addresses.append(&addr);
+    }
+    [
+        tags.finish().map(|t| opt_group([times.finish(), Some(t)])),
+        addresses.finish(),
+    ]
+}
+
+// Slot 3: #115 0x3d25960 (five insertion-ordered dense tables).
+fn project_agent_tracker(t: &AgentTracker) -> Node {
+    let seq_table = |keys_iter: Vec<[u8; 20]>, values: Option<Node>| {
+        let len = keys_iter.len() as u64;
+        let mut keys = Stream::new();
+        for k in keys_iter {
+            keys.append(&k);
+        }
+        opt_group([keys.finish(), values, Some(word(len))])
+    };
+
+    let a_vals = (!t.user_to_main_agent.0.is_empty()).then(|| {
+        opt_group(project_clock_and_address(
+            t.user_to_main_agent
+                .0
+                .iter()
+                .map(|(_, ma)| (ma.valid_until, ma.address.0)),
+        ))
+    });
+    let a = seq_table(
+        t.user_to_main_agent.0.iter().map(|(u, _)| u.0).collect(),
+        a_vals,
+    );
+
+    let b_vals = (!t.user_to_extra_agents.0.is_empty()).then(|| {
+        let mut counts = Stream::new();
+        let mut names = Stream::new();
+        let mut pairs = Vec::new();
+        for (_, list) in &t.user_to_extra_agents.0 {
+            counts.word(list.len() as u64);
+            for ea in list {
+                append_str(&mut names, &ea.name);
+                pairs.push((ea.valid_until, ea.address.0));
+            }
+        }
+        let payload = names.finish().map(|ns| {
+            let [clocks, addrs] = project_clock_and_address(pairs.into_iter());
+            opt_group([Some(ns), clocks, addrs])
+        });
+        opt_group([payload, counts.finish()])
+    });
+    let b = seq_table(
+        t.user_to_extra_agents.0.iter().map(|(u, _)| u.0).collect(),
+        b_vals,
+    );
+
+    let c_vals = (!t.agent_to_user.0.is_empty()).then(|| {
+        let mut addrs = Stream::new();
+        for (_, u) in &t.agent_to_user.0 {
+            addrs.append(&u.0);
+        }
+        addrs.finish().expect("non-empty agent_to_user")
+    });
+    let c = seq_table(t.agent_to_user.0.iter().map(|(u, _)| u.0).collect(), c_vals);
+
+    let d_vals = (!t.address_to_nonce_set.0.is_empty()).then(|| {
+        let mut words = Stream::new();
+        let mut counts = Stream::new();
+        for (_, set) in &t.address_to_nonce_set.0 {
+            for &n in set {
+                words.word(n);
+            }
+            counts.word(set.len() as u64);
+        }
+        opt_group([words.finish(), counts.finish()])
+    });
+    let d = seq_table(
+        t.address_to_nonce_set.0.iter().map(|(u, _)| u.0).collect(),
+        d_vals,
+    );
+
+    let e_vals = (!t.user_to_pending_agent_removals.0.is_empty()).then(|| {
+        let mut addrs = Stream::new();
+        let mut clocks = Stream::new();
+        let mut counts = Stream::new();
+        for (_, pr) in &t.user_to_pending_agent_removals.0 {
+            for (u, tm) in &pr.0 {
+                addrs.append(&u.0);
+                clocks.time(*tm);
+            }
+            counts.word(pr.0.len() as u64);
+        }
+        let members = addrs.finish().map(|a| opt_group([Some(a), clocks.finish()]));
+        opt_group([members, counts.finish()])
+    });
+    let e = seq_table(
+        t.user_to_pending_agent_removals
+            .0
+            .iter()
+            .map(|(u, _)| u.0)
+            .collect(),
+        e_vals,
+    );
+
+    opt_group([Some(a), Some(b), Some(c), Some(d), Some(e)])
+}
+
+// Slot 6: #115 sub_accounts.rs (two insertion-ordered dense tables).
+fn project_sub_account_tracker(t: &SubAccountTracker) -> Node {
+    let mut a_keys = Stream::new();
+    let mut a_counts = Stream::new();
+    let mut a_names = Stream::new();
+    let mut a_left = Stream::new();
+    let mut a_right = Stream::new();
+    for (u, list) in &t.user_to_sub_accounts.0 {
+        a_keys.append(&u.0);
+        a_counts.word(list.len() as u64);
+        for sa in list {
+            append_str(&mut a_names, &sa.name);
+            a_left.append(&sa.sub_account.0);
+            a_right.append(&sa.master.0);
+        }
+    }
+    let a_records = a_names
+        .finish()
+        .map(|s| opt_group([Some(s), a_left.finish(), a_right.finish()]));
+    let a_vectors = a_counts.finish().map(|n| opt_group([a_records, Some(n)]));
+    let a = opt_group([
+        a_keys.finish(),
+        a_vectors,
+        Some(word(t.user_to_sub_accounts.0.len() as u64)),
+    ]);
+
+    let mut b_keys = Stream::new();
+    let mut b_vals = Stream::new();
+    for (sub, master) in &t.sub_account_to_master.0 {
+        b_keys.append(&sub.0);
+        b_vals.append(&master.0);
+    }
+    let b = opt_group([
+        b_keys.finish(),
+        b_vals.finish(),
+        Some(word(t.sub_account_to_master.0.len() as u64)),
+    ]);
+
+    opt_group([Some(a), Some(b)])
+}
+
+fn project_twap_common<'a>(schedules: impl Iterator<Item = &'a TwapSchedule<Spot>>) -> Node {
+    let mut r = Stream::new();
+    let mut upper_r = Stream::new();
+    let mut asset = Stream::new();
+    let mut side = Stream::new();
+    let mut size = Stream::new();
+    let mut duration = Stream::new();
+    let mut sp_payload = Stream::new();
+    let mut sp_tags = Stream::new();
+    for s in schedules {
+        r.append(&[u8::from(s.r)]);
+        upper_r.append(&[u8::from(s.upper_r)]);
+        asset.word(s.asset.0);
+        // #115 Side::Bid ("B") = 0, Side::Ask ("A") = 1 (RE-006-node115-orderbook-twap-writers).
+        side.word(match s.side {
+            TwapSide::B => 0,
+            TwapSide::A => 1,
+        });
+        size.word(s.size.0);
+        duration.word(s.duration.0);
+        if let Some(px) = s.sp {
+            sp_payload.word(px.0.get());
+        }
+        sp_tags.word(u64::from(s.sp.is_some()));
+    }
+    opt_group([
+        r.finish(),
+        upper_r.finish(),
+        asset.finish(),
+        Some(opt_group([side.finish()])),
+        with_unit(size.finish()),
+        duration.finish(),
+        Some(opt_group([with_unit(sp_payload.finish()), sp_tags.finish()])),
+    ])
+}
+
+// Slot 18: #115 spot_twap.rs (running heap + two nested UserMap<BTreeMap<u64, _>>).
+fn project_spot_twap_tracker(t: &SpotTwapTracker) -> Node {
+    let mut h_clocks = Stream::new();
+    let mut h_addrs = Stream::new();
+    let mut h_words = Stream::new();
+    for item in &t.running_heap.0 {
+        h_clocks.time(item.next_slice_time);
+        h_addrs.append(&item.user.0);
+        h_words.word(item.twap_id);
+    }
+    let h_vals = h_clocks
+        .finish()
+        .map(|ts| opt_group([Some(ts), h_addrs.finish(), h_words.finish()]));
+    let queue = opt_group([h_vals, Some(word(t.running_heap.0.len() as u64))]);
+
+    let first = {
+        let mut keys = Stream::new();
+        let mut ids = Stream::new();
+        let mut lengths = Stream::new();
+        let mut rows = Vec::new();
+        for (owner, inner) in &t.user_to_id_to_state {
+            keys.append(&owner.0);
+            lengths.word(inner.len() as u64);
+            for (&id, st) in inner {
+                ids.word(id);
+                rows.push(st);
+            }
+        }
+        let inner_node = (!rows.is_empty()).then(|| {
+            let mut users = Stream::new();
+            let mut ts = Stream::new();
+            let mut clocks = Stream::new();
+            let mut e_sz = Stream::new();
+            let mut upper_e = Stream::new();
+            let mut upper_s = Stream::new();
+            for st in &rows {
+                users.append(&st.user.0);
+                ts.word(st.t);
+                clocks.time(st.next_slice_time);
+                e_sz.word(st.e.0);
+                upper_e.word(st.upper_e.0);
+                upper_s.word(st.upper_s);
+            }
+            opt_group([
+                users.finish(),
+                Some(project_twap_common(rows.iter().map(|s| &s.schedule))),
+                ts.finish(),
+                clocks.finish(),
+                with_unit(e_sz.finish()),
+                with_unit(upper_e.finish()),
+                upper_s.finish(),
+            ])
+        });
+        let maps = lengths
+            .finish()
+            .map(|c| opt_group([ids.finish(), inner_node, Some(c)]));
+        opt_group([
+            keys.finish(),
+            maps,
+            Some(word(t.user_to_id_to_state.len() as u64)),
+        ])
+    };
+
+    let second = {
+        let mut keys = Stream::new();
+        let mut ids = Stream::new();
+        let mut lengths = Stream::new();
+        let mut rows = Vec::new();
+        for (owner, inner) in &t.user_to_id_to_waiting {
+            keys.append(&owner.0);
+            lengths.word(inner.len() as u64);
+            for (&id, wt) in inner {
+                ids.word(id);
+                rows.push(wt);
+            }
+        }
+        let inner_node = (!rows.is_empty()).then(|| {
+            let mut users = Stream::new();
+            let mut trig_a = Stream::new();
+            let mut trig_p = Stream::new();
+            let mut upper_t = Stream::new();
+            for wt in &rows {
+                users.append(&wt.user.0);
+                trig_a.append(&[u8::from(wt.trigger.a)]);
+                trig_p.word(wt.trigger.price.0.get());
+                upper_t.word(wt.upper_t);
+            }
+            let pair = opt_group([trig_a.finish(), with_unit(trig_p.finish())]);
+            opt_group([
+                users.finish(),
+                Some(pair),
+                Some(project_twap_common(rows.iter().map(|w| &w.schedule))),
+                upper_t.finish(),
+            ])
+        });
+        let maps = lengths
+            .finish()
+            .map(|c| opt_group([ids.finish(), inner_node, Some(c)]));
+        opt_group([
+            keys.finish(),
+            maps,
+            Some(word(t.user_to_id_to_waiting.len() as u64)),
+        ])
+    };
+
+    opt_group([Some(queue), Some(first), Some(second)])
+}
+
+// Slots 56 & 57: #115 0x5ad0690 / 0x5ad07c0 via reduce_signature_tracker.
+fn project_hash_signature_tracker(t: &HashSignatureTracker) -> Node {
+    let heights = t
+        .tracker
+        .i
+        .iter()
+        .map(|(&h, hs)| {
+            let state = match hs.qst {
+                Quorum::Resolved(d) => RecordState::Digest(d.0),
+                Quorum::Unresolved => RecordState::Unresolved,
+            };
+            let votes = hs
+                .vts
+                .iter()
+                .map(|(d, ss)| {
+                    (
+                        d.0,
+                        SignatureSet {
+                            keyed: ss.vks.iter().map(|(k, sig)| (k.0, sig.clone())).collect(),
+                            by_address: ss.hvs.iter().map(|(u, sig)| (u.0, sig.clone())).collect(),
+                        },
+                    )
+                })
+                .collect();
+            (h, HeightRecord { state, votes })
+        })
+        .collect();
+    let quorum_records = t
+        .qrs
+        .iter()
+        .map(|(height, qr)| QuorumRecord {
+            height: *height,
+            digest: qr.h.0,
+            first: qr.a.iter().map(|(u, sig)| (u.0, sig.clone())).collect(),
+            second: qr.b.iter().map(|(u, sig)| (u.0, sig.clone())).collect(),
+        })
+        .collect();
+    let height_times = t
+        .htm
+        .iter()
+        .map(|(&h, ht)| {
+            (
+                h,
+                PackedDateTime {
+                    date: ht.t.date.packed,
+                    secs: ht.t.seconds_of_day,
+                    frac: ht.t.nanoseconds,
+                },
+            )
+        })
+        .collect();
+    let input = SignatureTrackerRootInput {
+        name: t.tracker.name.as_bytes().to_vec(),
+        hsc_bits: [t.tracker.hsc.q.0, t.tracker.hsc.i.0],
+        heights,
+        quorum_records,
+        highest_quorum_height: t.highest_quorum_height,
+        height_times,
+        adu_bits: t.adu.0,
+        h_flag: u8::from(t.h.q),
+        h_digest: t.h.l.map(|d| d.0),
+    };
+    reduce_signature_tracker(&input)
+}
+
+fn packed_naive(t: exchange_misc::NaiveDateTime115) -> PackedDateTime {
+    PackedDateTime {
+        date: t.packed_date as i32,
+        secs: t.secs,
+        frac: t.nanos,
+    }
+}
+
+// Slot 58: #115 0x3d25f00 (ExchangeMisc, 12 children).
+fn project_exchange_misc(m: &exchange_misc::ExchangeMisc) -> Node {
+    let first = {
+        let mut keys = Stream::new();
+        let mut words = Stream::new();
+        let mut tags = Stream::new();
+        for (addr, &(val, kind)) in &m.uta {
+            keys.append(addr);
+            words.word(val);
+            tags.word(kind as u64);
+        }
+        let vals = words
+            .finish()
+            .map(|w| opt_group([Some(w), Some(opt_group([tags.finish()]))]));
+        opt_group([keys.finish(), vals, Some(word(m.uta.len() as u64))])
+    };
+
+    let array = {
+        let mut counts = Stream::new();
+        let mut left = Stream::new();
+        let mut right = Stream::new();
+        for bucket in &m.mou.updates {
+            counts.word(bucket.len() as u64);
+            for &(k, px) in bucket {
+                left.word(k);
+                right.word(px.raw());
+            }
+        }
+        let pairs = left
+            .finish()
+            .map(|l| opt_group([Some(l), with_unit(right.finish())]));
+        let sequence = opt_group([pairs, counts.finish()]);
+        let arr = opt_group([Some(sequence), Some(word(3))]);
+        let kind = opt_group([Some(word(m.mou.source as u64))]);
+        opt_group([Some(arr), Some(kind)])
+    };
+
+    let float = optional(m.sgd.map(|d| word(d.to_bits())));
+    let pair = group([word(m.sog.last_bucket), word(m.sog.bucket_millis.get())]);
+    let setting = optional(
+        m.i.map(|(n, f)| group([word(n), leaf(&[u8::from(f)])])),
+    );
+    let pmc = leaf(&packed_naive(m.pmc).leaf_bytes());
+    let set = restored_set(m.sre.iter().copied());
+
+    let second = {
+        let mut keys = Stream::new();
+        let mut addrs = Stream::new();
+        let mut tags = Stream::new();
+        let mut times = Stream::new();
+        for (addr, rep) in &m.vpv {
+            keys.append(addr);
+            times.append(&packed_naive(rep.time).leaf_bytes());
+            if let Some(v) = rep.version {
+                addrs.append(&v);
+                tags.word(1);
+            } else {
+                tags.word(0);
+            }
+        }
+        let vals = times.finish().map(|t| {
+            let owners = opt_group([addrs.finish(), tags.finish()]);
+            opt_group([Some(owners), Some(t)])
+        });
+        opt_group([keys.finish(), vals, Some(word(m.vpv.len() as u64))])
+    };
+
+    group([
+        first,
+        array,
+        float,
+        pair,
+        leaf(&[u8::from(m.tde)]),
+        leaf(&[u8::from(m.tce)]),
+        setting,
+        word(m.mtpt),
+        pmc,
+        set,
+        second,
+        word(m.aci.get()),
+    ])
+}
+
 impl StateFile<'_> {
     /// Project a named checkpoint into the established raw captures.
     /// A refused known value aborts the projection. Unread fields stay
@@ -1041,10 +1507,11 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 10 additional
-    /// recovered Exchange slots (19, 21, 22, 34, 35, 36, 40, 48, 49, 52 => 42/59)
-    /// and the 6 base Locus children + 6 additional Locus children
-    /// (4 `ust`, 7 `uaR`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc` => 12/16).
+    /// Extended projection covering the 32 base Exchange slots + 16 additional
+    /// recovered Exchange slots (3, 6, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49,
+    /// 52, 56, 57, 58 => 48/59) and the 6 base Locus children + 6 additional
+    /// Locus children (4 `ust`, 7 `uaR`, 10 `ctr`, 11 `uac`, 12 `vlt`,
+    /// 15 `msc` => 12/16).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -1052,6 +1519,22 @@ impl StateFile<'_> {
     pub fn root_inputs_extended(&self) -> Result<StateFileInputs, InputError> {
         use InputError::UnsupportedField as unsupported;
         let mut out = self.root_inputs()?;
+
+        if let Some(bytes) = self.exchange.fields[3] {
+            let tracker: AgentTracker =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[3]))?;
+            out.slots[3] = Some(CaptureSlot::Value(project_agent_tracker(&tracker)));
+        }
+        if let Some(bytes) = self.exchange.fields[6] {
+            let tracker: SubAccountTracker =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[6]))?;
+            out.slots[6] = Some(CaptureSlot::Value(project_sub_account_tracker(&tracker)));
+        }
+        if let Some(bytes) = self.exchange.fields[18] {
+            let tracker: SpotTwapTracker =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[18]))?;
+            out.slots[18] = Some(CaptureSlot::Value(project_spot_twap_tracker(&tracker)));
+        }
 
         let mut user_maps = UserMaps::default();
         for index in EXCHANGE_USER_MAPS {
@@ -1111,6 +1594,22 @@ impl StateFile<'_> {
             out.slots[48] = Some(CaptureSlot::Value(project_validator_l1_stream_tracker(
                 &tracker,
             )));
+        }
+        for slot in [56, 57] {
+            if let Some(bytes) = self.exchange.fields[slot] {
+                let tracker: HashSignatureTracker =
+                    decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[slot]))?;
+                out.slots[slot] =
+                    Some(CaptureSlot::Value(project_hash_signature_tracker(&tracker)));
+            }
+        }
+        if let Some(bytes) = self.exchange.fields[58] {
+            let (msc, left) = exchange_misc::decode_exchange_misc_with_depth(bytes, 32)
+                .map_err(|_| unsupported(EXCHANGE_FIELDS[58]))?;
+            if left != 0 {
+                return Err(unsupported(EXCHANGE_FIELDS[58]));
+            }
+            out.slots[58] = Some(CaptureSlot::Value(project_exchange_misc(&msc)));
         }
 
         if let Some(bytes) = self.locus.fields[LOCUS_UST] {

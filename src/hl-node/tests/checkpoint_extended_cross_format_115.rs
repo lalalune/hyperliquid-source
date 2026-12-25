@@ -16,7 +16,9 @@ use std::collections::BTreeMap;
 
 const NAMED_RMP: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
-const EXTENDED_SLOTS: [usize; 10] = [19, 21, 22, 34, 35, 36, 40, 48, 49, 52];
+const EXTENDED_SLOTS: [usize; 16] = [
+    3, 6, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 56, 57, 58,
+];
 const EXTENDED_LOCUS: [usize; 6] = [4, 7, 10, 11, 12, 15];
 const HEIGHT: u64 = 30;
 
@@ -160,8 +162,31 @@ fn write_ac_compact(buf: &mut [u8], base: usize, p: u64, m: u64, l: u64, l_upper
     }
 }
 
+fn make_set32_leaf(entries: &[[u8; 32]]) -> Vec<u8> {
+    assert!((1..=11).contains(&entries.len()));
+    let mut node = vec![0u8; 0x170];
+    for (i, k) in entries.iter().enumerate() {
+        node[32 * i..32 * (i + 1)].copy_from_slice(k);
+    }
+    // parent=0 at 0x160, edge=0 at 0x168, len at 0x16a
+    node[0x16a..0x16c].copy_from_slice(&(entries.len() as u16).to_le_bytes());
+    node
+}
+
+fn mp_hex32(b: &[u8; 32]) -> Vec<u8> {
+    let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    mp_str(&format!("0x{hex}"))
+}
+
+fn write_dense_table(image: &mut [u8], offset: usize, cap: u64, ptr: u64, len: u64) {
+    write_word(image, offset, cap);
+    write_word(image, offset + 8, ptr);
+    write_word(image, offset + 16, len);
+    write_word(image, offset + 48, len);
+}
+
 #[test]
-fn populated_named_state_file_matches_compact_exchange_visitors_across_all_sixteen_slots() {
+fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twentytwo_slots() {
     let a1 = [0x10u8; 20];
     let a2 = [0x20u8; 20];
     let s1 = [0x51u8; 20];
@@ -526,7 +551,268 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_sixte
         (mp_str("scri"), mp_bool(true)),
     ]);
 
+    let f3 = mp_map(&[
+        (
+            mp_str("user_to_main_agent"),
+            mp_array(&[
+                mp_array(&[
+                    mp_addr(&a2),
+                    mp_map(&[(mp_str("v"), mp_str(t1)), (mp_str("a"), mp_addr(&s1))]),
+                ]),
+                mp_array(&[mp_addr(&a1), mp_map(&[(mp_str("a"), mp_addr(&s2))])]),
+            ]),
+        ),
+        (
+            mp_str("user_to_extra_agents"),
+            mp_array(&[mp_array(&[
+                mp_addr(&a1),
+                mp_array(&[
+                    mp_map(&[
+                        (mp_str("n"), mp_str("bot1")),
+                        (mp_str("v"), mp_str(t2)),
+                        (mp_str("a"), mp_addr(&s1)),
+                    ]),
+                    mp_map(&[(mp_str("a"), mp_addr(&s2))]),
+                ]),
+            ])]),
+        ),
+        (
+            mp_str("agent_to_user"),
+            mp_array(&[mp_array(&[mp_addr(&s1), mp_addr(&a1)])]),
+        ),
+        (
+            mp_str("address_to_nonce_set"),
+            mp_array(&[mp_array(&[
+                mp_addr(&a1),
+                mp_array(&[mp_u64(50), mp_u64(10)]),
+            ])]),
+        ),
+        (
+            mp_str("user_to_pending_agent_removals"),
+            mp_array(&[mp_array(&[
+                mp_addr(&a2),
+                mp_array(&[mp_array(&[mp_addr(&s1), mp_str(t1)])]),
+            ])]),
+        ),
+    ]);
+    let f6 = mp_map(&[
+        (
+            mp_str("user_to_sub_accounts"),
+            mp_array(&[
+                mp_array(&[
+                    mp_addr(&a2),
+                    mp_array(&[mp_map(&[
+                        (mp_str("n"), mp_str("sub-a")),
+                        (mp_str("s"), mp_addr(&s1)),
+                        (mp_str("m"), mp_addr(&a2)),
+                    ])]),
+                ]),
+                mp_array(&[mp_addr(&a1), mp_array(&[])]),
+            ]),
+        ),
+        (
+            mp_str("sub_account_to_master"),
+            mp_array(&[mp_array(&[mp_addr(&s1), mp_addr(&a2)])]),
+        ),
+    ]);
+    let f18 = mp_map(&[
+        (
+            mp_str("running_heap"),
+            mp_array(&[mp_map(&[
+                (mp_str("next_slice_time"), mp_str(t1)),
+                (mp_str("user"), mp_addr(&a1)),
+                (mp_str("twap_id"), mp_u64(7)),
+            ])]),
+        ),
+        (
+            mp_str("user_to_id_to_state"),
+            mp_map(&[(
+                mp_addr(&a1),
+                mp_map(&[(
+                    mp_u64(7),
+                    mp_map(&[
+                        (mp_str("u"), mp_addr(&a1)),
+                        (
+                            mp_str("s"),
+                            mp_map(&[
+                                (mp_str("r"), mp_bool(true)),
+                                (mp_str("a"), mp_u64(3)),
+                                (mp_str("s"), mp_str("A")),
+                                (mp_str("z"), mp_u64(100)),
+                                (mp_str("d"), mp_f64_bits(dur)),
+                                (mp_str("sp"), mp_u64(500)),
+                            ]),
+                        ),
+                        (mp_str("t"), mp_u64(10)),
+                        (mp_str("n"), mp_str(t2)),
+                        (mp_str("e"), mp_u64(25)),
+                        (mp_str("E"), mp_u64(250)),
+                        (mp_str("S"), mp_u64(2)),
+                    ]),
+                )]),
+            )]),
+        ),
+        (
+            mp_str("user_to_id_to_waiting"),
+            mp_map(&[(
+                mp_addr(&a2),
+                mp_map(&[(
+                    mp_u64(9),
+                    mp_map(&[
+                        (mp_str("u"), mp_addr(&a2)),
+                        (
+                            mp_str("t"),
+                            mp_map(&[(mp_str("a"), mp_bool(true)), (mp_str("p"), mp_u64(777))]),
+                        ),
+                        (
+                            mp_str("s"),
+                            mp_map(&[
+                                (mp_str("R"), mp_bool(true)),
+                                (mp_str("a"), mp_u64(4)),
+                                (mp_str("s"), mp_str("B")),
+                                (mp_str("z"), mp_u64(50)),
+                                (mp_str("d"), mp_f64_bits(0u64)),
+                                (mp_str("sp"), mp_nil()),
+                            ]),
+                        ),
+                        (mp_str("T"), mp_u64(15)),
+                    ]),
+                )]),
+            )]),
+        ),
+    ]);
+    let d1 = [0xabu8; 32];
+    let d2 = [0xcdu8; 32];
+    let sig_rmp = mp_map(&[
+        (mp_str("r"), mp_str("0x1")),
+        (mp_str("s"), mp_str("0x2")),
+        (mp_str("v"), mp_u64(27)),
+    ]);
+    let mut sig_r_le = [0u8; 32];
+    sig_r_le[0] = 1;
+    let mut sig_s_le = [0u8; 32];
+    sig_s_le[0] = 2;
+    let mk_sig_tracker = |label: &str, flag: bool, digest: Option<[u8; 32]>| {
+        mp_map(&[
+            (
+                mp_str("tracker"),
+                mp_map(&[
+                    (mp_str("name"), mp_str(label)),
+                    (
+                        mp_str("hsc"),
+                        mp_map(&[
+                            (mp_str("q"), mp_f64_bits(three_quarters)),
+                            (mp_str("i"), mp_f64_bits(one_five)),
+                        ]),
+                    ),
+                    (
+                        mp_str("i"),
+                        mp_map(&[(
+                            mp_u64(100),
+                            mp_map(&[
+                                (mp_str("qst"), mp_map(&[(mp_str("Q"), mp_hex32(&d1))])),
+                                (
+                                    mp_str("vts"),
+                                    mp_map(&[(
+                                        mp_hex32(&d1),
+                                        mp_map(&[
+                                            (mp_str("vks"), mp_map(&[(mp_hex32(&d2), sig_rmp.clone())])),
+                                            (mp_str("hvs"), mp_map(&[(mp_addr(&a1), sig_rmp.clone())])),
+                                        ]),
+                                    )]),
+                                ),
+                            ]),
+                        )]),
+                    ),
+                ]),
+            ),
+            (
+                mp_str("qrs"),
+                mp_array(&[mp_array(&[
+                    mp_u64(100),
+                    mp_map(&[
+                        (mp_str("h"), mp_hex32(&d1)),
+                        (mp_str("a"), mp_map(&[(mp_addr(&a1), sig_rmp.clone())])),
+                        (mp_str("b"), mp_map(&[])),
+                    ]),
+                ])]),
+            ),
+            (mp_str("highest_quorum_height"), mp_u64(100)),
+            (
+                mp_str("htm"),
+                mp_map(&[(mp_u64(100), mp_map(&[(mp_str("t"), mp_str(t1))]))]),
+            ),
+            (mp_str("adu"), mp_f64_bits(dur)),
+            (
+                mp_str("h"),
+                mp_map(&[
+                    (mp_str("q"), mp_bool(flag)),
+                    (
+                        mp_str("l"),
+                        digest.map_or_else(mp_nil, |d| mp_hex32(&d)),
+                    ),
+                ]),
+            ),
+        ])
+    };
+    let f56 = mk_sig_tracker("lhvt", true, Some(d2));
+    let f57 = mk_sig_tracker("advt", false, None);
+    let f58 = mp_map(&[
+        (
+            mp_str("uta"),
+            mp_map(&[
+                (mp_addr(&a1), mp_array(&[mp_u64(11), mp_str("technical")])),
+                (mp_addr(&a2), mp_array(&[mp_u64(22), mp_str("treasury")])),
+            ]),
+        ),
+        (
+            mp_str("mou"),
+            mp_map(&[
+                (
+                    mp_str("u"),
+                    mp_array(&[
+                        mp_array(&[mp_array(&[mp_u64(1), mp_u64(500)])]),
+                        mp_array(&[]),
+                        mp_array(&[mp_array(&[mp_u64(2), mp_u64(600)])]),
+                    ]),
+                ),
+                (mp_str("l"), mp_str("ReferenceOracle")),
+            ]),
+        ),
+        (mp_str("sgd"), mp_f64_bits(dur)),
+        (
+            mp_str("sog"),
+            mp_map(&[
+                (mp_str("last_bucket"), mp_u64(700)),
+                (mp_str("bucket_millis"), mp_u64(4000)),
+            ]),
+        ),
+        (mp_str("tde"), mp_bool(true)),
+        (mp_str("tce"), mp_bool(false)),
+        (mp_str("i"), mp_array(&[mp_u64(99), mp_bool(true)])),
+        (mp_str("mtpt"), mp_u64(2000)),
+        (mp_str("pmc"), mp_str(t1)),
+        (mp_str("sre"), mp_array(&[mp_addr(&s2), mp_addr(&s1)])),
+        (
+            mp_str("vpv"),
+            mp_map(&[
+                (
+                    mp_addr(&a1),
+                    mp_map(&[(mp_str("version"), mp_nil()), (mp_str("time"), mp_str(t1))]),
+                ),
+                (
+                    mp_addr(&a2),
+                    mp_map(&[(mp_str("version"), mp_addr(&s1)), (mp_str("time"), mp_str(t2))]),
+                ),
+            ]),
+        ),
+        (mp_str("aci"), mp_u64(3000)),
+    ]);
+
     let mut state = read_state_file(NAMED_RMP).unwrap();
+    state.exchange.fields[3] = Some(&f3);
+    state.exchange.fields[6] = Some(&f6);
+    state.exchange.fields[18] = Some(&f18);
     state.exchange.fields[19] = Some(&f19);
     state.exchange.fields[21] = Some(&f21);
     state.exchange.fields[22] = Some(&f22);
@@ -537,6 +823,9 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_sixte
     state.exchange.fields[48] = Some(&f48);
     state.exchange.fields[49] = Some(&f49);
     state.exchange.fields[52] = Some(&f52);
+    state.exchange.fields[56] = Some(&f56);
+    state.exchange.fields[57] = Some(&f57);
+    state.exchange.fields[58] = Some(&f58);
     state.locus.fields[4] = Some(&ust_rmp);
     state.locus.fields[7] = Some(&uar_rmp);
     state.locus.fields[10] = Some(&ctr_rmp);
@@ -547,12 +836,12 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_sixte
     let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
     assert_eq!(named_report.source(), RootInputSource::NamedStateFile);
     assert_eq!(named_report.height(), HEIGHT);
-    // 42/59 Exchange slots present => 17 missing; 12/16 Locus children => 4 missing.
-    assert_eq!(named_report.missing_slots().count(), 17);
+    // 48/59 Exchange slots present => 11 missing; 12/16 Locus children => 4 missing.
+    assert_eq!(named_report.missing_slots().count(), 11);
     assert_eq!(named_report.missing_locus_children().count(), 4);
     assert!(matches!(
         named_report.compute_state_root(),
-        Err(Node115RootError::MissingSlots(m)) if m.len() == 17
+        Err(Node115RootError::MissingSlots(m)) if m.len() == 11
     ));
 
     // --- 2. Materialize the EXACT SAME 10 slots in a #115 compact 0x42c8 Exchange image ---
@@ -856,6 +1145,250 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_sixte
     image[0xa38 + 0x38] = 1;
     image[0xa38 + 0x39] = 0;
     image[0xa38 + 0x3a] = 1;
+
+    // Slot 3 `agent_tracker` @ 0x3af0..0x3c58
+    let mut t3_a = vec![0u8; 2 * 64];
+    write_time(&mut t3_a, 0, t1);
+    t3_a[12..32].copy_from_slice(&s1);
+    t3_a[40..60].copy_from_slice(&a2);
+    t3_a[64 + 12..64 + 32].copy_from_slice(&s2);
+    t3_a[64 + 40..64 + 60].copy_from_slice(&a1);
+    allocs.insert(3001, t3_a);
+    write_dense_table(&mut image, 0x3af0, 2, 3001, 2);
+
+    allocs.insert(3003, b"bot1".to_vec());
+    let mut ea_vec = vec![0u8; 2 * 56];
+    write_word(&mut ea_vec, 8, 3003);
+    write_word(&mut ea_vec, 16, 4);
+    write_time(&mut ea_vec, 24, t2);
+    ea_vec[36..56].copy_from_slice(&s1);
+    ea_vec[56 + 36..56 + 56].copy_from_slice(&s2);
+    allocs.insert(3002, ea_vec);
+    let mut t3_b = vec![0u8; 56];
+    write_word(&mut t3_b, 8, 3002);
+    write_word(&mut t3_b, 16, 2);
+    t3_b[32..52].copy_from_slice(&a1);
+    allocs.insert(3004, t3_b);
+    write_dense_table(&mut image, 0x3af0 + 72, 1, 3004, 1);
+
+    let mut t3_c = vec![0u8; 48];
+    t3_c[8..28].copy_from_slice(&s1);
+    t3_c[28..48].copy_from_slice(&a1);
+    allocs.insert(3005, t3_c);
+    write_dense_table(&mut image, 0x3af0 + 144, 1, 3005, 1);
+
+    let mut nonces = vec![0u8; 16];
+    write_word(&mut nonces, 0, 10);
+    write_word(&mut nonces, 8, 50);
+    allocs.insert(3006, nonces);
+    let mut t3_d = vec![0u8; 64];
+    write_ring_header(&mut t3_d, 0, 2, 3006, 0, 2);
+    t3_d[40..60].copy_from_slice(&a1);
+    allocs.insert(3007, t3_d);
+    write_dense_table(&mut image, 0x3af0 + 216, 1, 3007, 1);
+
+    let mut pr_entry = [0u8; 32];
+    pr_entry[..20].copy_from_slice(&s1);
+    write_time(&mut pr_entry, 20, t1);
+    allocs.insert(3008, make_set32_leaf(&[pr_entry]));
+    let mut t3_e = vec![0u8; 56];
+    write_word(&mut t3_e, 8, 3008);
+    write_word(&mut t3_e, 16, 0);
+    write_word(&mut t3_e, 24, 1);
+    t3_e[32..52].copy_from_slice(&a2);
+    allocs.insert(3009, t3_e);
+    write_dense_table(&mut image, 0x3af0 + 288, 1, 3009, 1);
+
+    // Slot 6 `sub_account_tracker` @ 0x3c58..0x3ce8
+    allocs.insert(6001, b"sub-a".to_vec());
+    let mut sa_vec = vec![0u8; 64];
+    write_word(&mut sa_vec, 8, 6001);
+    write_word(&mut sa_vec, 16, 5);
+    sa_vec[24..44].copy_from_slice(&s1);
+    sa_vec[44..64].copy_from_slice(&a2);
+    allocs.insert(6002, sa_vec);
+    let mut t6_a = vec![0u8; 2 * 56];
+    write_word(&mut t6_a, 8, 6002);
+    write_word(&mut t6_a, 16, 1);
+    t6_a[32..52].copy_from_slice(&a2);
+    t6_a[56 + 32..56 + 52].copy_from_slice(&a1);
+    allocs.insert(6003, t6_a);
+    write_dense_table(&mut image, 0x3c58, 2, 6003, 2);
+
+    let mut t6_b = vec![0u8; 48];
+    t6_b[8..28].copy_from_slice(&s1);
+    t6_b[28..48].copy_from_slice(&a2);
+    allocs.insert(6004, t6_b);
+    write_dense_table(&mut image, 0x3ca0, 1, 6004, 1);
+
+    // Slot 18 `spot_twap_tracker` @ 0x3ce8..0x3d40
+    let mut heap18 = vec![0u8; 40];
+    write_word(&mut heap18, 0, 7);
+    write_time(&mut heap18, 8, t1);
+    heap18[20..40].copy_from_slice(&a1);
+    allocs.insert(1801, heap18);
+    write_word(&mut image, 0x3ce8 + 8, 1801);
+    write_word(&mut image, 0x3ce8 + 16, 1);
+
+    let mut inner18_1 = vec![0u8; 112];
+    write_word(&mut inner18_1, 0, 7);
+    let v18_1 = 8;
+    write_word(&mut inner18_1, v18_1, 3); // asset
+    write_word(&mut inner18_1, v18_1 + 8, 100); // size
+    write_word(&mut inner18_1, v18_1 + 16, dur); // duration
+    write_word(&mut inner18_1, v18_1 + 24, 500); // sp
+    inner18_1[v18_1 + 32] = 1; // r
+    inner18_1[v18_1 + 33] = 0; // upper_r
+    inner18_1[v18_1 + 34] = 1; // Side::A = Ask = 1
+    write_word(&mut inner18_1, v18_1 + 40, 10); // t
+    write_word(&mut inner18_1, v18_1 + 48, 25); // e
+    write_word(&mut inner18_1, v18_1 + 56, 250); // upper_e
+    write_word(&mut inner18_1, v18_1 + 64, 2); // upper_s
+    write_time(&mut inner18_1, v18_1 + 72, t2);
+    inner18_1[v18_1 + 84..v18_1 + 104].copy_from_slice(&a1);
+    allocs.insert(1802, inner18_1);
+    let mut own18_1 = vec![0u8; 56];
+    own18_1[0..20].copy_from_slice(&a1);
+    write_ring_header(&mut own18_1, 24, 1, 1802, 0, 1);
+    allocs.insert(1803, own18_1);
+    write_ring_header(&mut image, 0x3ce8 + 24, 1, 1803, 0, 1);
+
+    let mut inner18_2 = vec![0u8; 96];
+    write_word(&mut inner18_2, 0, 9);
+    let v18_2 = 8;
+    write_word(&mut inner18_2, v18_2, 777); // trigger.price
+    inner18_2[v18_2 + 8] = 1; // trigger.a
+    write_word(&mut inner18_2, v18_2 + 16, 4); // asset
+    write_word(&mut inner18_2, v18_2 + 24, 50); // size
+    write_word(&mut inner18_2, v18_2 + 32, 0); // duration
+    write_word(&mut inner18_2, v18_2 + 40, 0); // sp = None
+    inner18_2[v18_2 + 48] = 0; // r
+    inner18_2[v18_2 + 49] = 1; // upper_r
+    inner18_2[v18_2 + 50] = 0; // Side::B = Bid = 0
+    write_word(&mut inner18_2, v18_2 + 56, 15); // upper_t
+    inner18_2[v18_2 + 64..v18_2 + 84].copy_from_slice(&a2);
+    allocs.insert(1804, inner18_2);
+    let mut own18_2 = vec![0u8; 56];
+    own18_2[0..20].copy_from_slice(&a2);
+    write_ring_header(&mut own18_2, 24, 1, 1804, 0, 1);
+    allocs.insert(1805, own18_2);
+    write_ring_header(&mut image, 0x3ce8 + 56, 1, 1805, 0, 1);
+
+    // Slots 56 & 57 (`lhvt`, `advt`) @ 0x3d98 & 0x3e50
+    let mut populate_sig_tracker = |base_off: usize, id_base: u64, name: &[u8], flag: u8, digest: Option<[u8; 32]>| {
+        allocs.insert(id_base, name.to_vec());
+        write_word(&mut image, base_off + 8, id_base);
+        write_word(&mut image, base_off + 16, name.len() as u64);
+        // Keyed (stride 104, key +0..+32, sig at +32)
+        let mut keyed = vec![0u8; 104];
+        keyed[0..32].copy_from_slice(&d2);
+        keyed[32..64].copy_from_slice(&sig_r_le);
+        keyed[64..96].copy_from_slice(&sig_s_le);
+        keyed[96] = 27;
+        allocs.insert(id_base + 1, keyed);
+        // Signers (stride 96, key +0..+20, sig at +24)
+        let mut signer = vec![0u8; 96];
+        signer[0..20].copy_from_slice(&a1);
+        signer[24..56].copy_from_slice(&sig_r_le);
+        signer[56..88].copy_from_slice(&sig_s_le);
+        signer[88] = 27;
+        allocs.insert(id_base + 2, signer.clone());
+        // Digests (stride 96, key +0..+32, keyed at +32, by_address at +64)
+        let mut digests = vec![0u8; 96];
+        digests[0..32].copy_from_slice(&d1);
+        write_ring_header(&mut digests, 32, 1, id_base + 1, 0, 1);
+        write_ring_header(&mut digests, 64, 1, id_base + 2, 0, 1);
+        allocs.insert(id_base + 3, digests);
+        // Heights (stride 80, key +0..+8, value at +8: votes(+0..+32), state(+32..+65))
+        let mut heights = vec![0u8; 80];
+        write_word(&mut heights, 0, 100);
+        write_ring_header(&mut heights, 8, 1, id_base + 3, 0, 1);
+        heights[8 + 0x20] = 0; // RecordState::Digest
+        heights[8 + 0x21..8 + 0x41].copy_from_slice(&d1);
+        allocs.insert(id_base + 4, heights);
+        write_ring_header(&mut image, base_off + 0x18, 1, id_base + 4, 0, 1);
+        write_word(&mut image, base_off + 0x38, three_quarters);
+        write_word(&mut image, base_off + 0x40, one_five);
+        // qrs (0x68 each: height +0, first +8, second +0x28, digest +0x48)
+        allocs.insert(id_base + 5, signer);
+        let mut qrs = vec![0u8; 0x68];
+        write_word(&mut qrs, 0, 100);
+        write_ring_header(&mut qrs, 8, 1, id_base + 5, 0, 1);
+        qrs[0x48..0x68].copy_from_slice(&d1);
+        allocs.insert(id_base + 6, qrs);
+        write_word(&mut image, base_off + 0x48 + 8, id_base + 6);
+        write_word(&mut image, base_off + 0x48 + 16, 1);
+        // htm (Times stride 24: key +0, time +8..+20)
+        let mut htm = vec![0u8; 24];
+        write_word(&mut htm, 0, 100);
+        write_time(&mut htm, 8, t1);
+        allocs.insert(id_base + 7, htm);
+        write_ring_header(&mut image, base_off + 0x60, 1, id_base + 7, 0, 1);
+        write_word(&mut image, base_off + 0x80, 100);
+        write_word(&mut image, base_off + 0x88, dur);
+        image[base_off + 0x90] = flag;
+        if let Some(d) = digest {
+            image[base_off + 0x91] = 1;
+            image[base_off + 0x92..base_off + 0xb2].copy_from_slice(&d);
+        } else {
+            image[base_off + 0x91] = 0;
+        }
+    };
+    populate_sig_tracker(0x3d98, 5600, b"lhvt", 1, Some(d2));
+    populate_sig_tracker(0x3e50, 5700, b"advt", 0, None);
+
+    // Slot 58 `msc` @ 0x3908..0x3a00
+    let b58 = 0x3908;
+    image[b58..b58 + 4].copy_from_slice(&1u32.to_le_bytes());
+    write_word(&mut image, b58 + 8, dur);
+    let mut mou0 = vec![0u8; 16];
+    write_word(&mut mou0, 0, 1);
+    write_word(&mut mou0, 8, 500);
+    allocs.insert(5801, mou0);
+    write_word(&mut image, b58 + 16 + 8, 5801);
+    write_word(&mut image, b58 + 16 + 16, 1);
+    let mut mou2 = vec![0u8; 16];
+    write_word(&mut mou2, 0, 2);
+    write_word(&mut mou2, 8, 600);
+    allocs.insert(5802, mou2);
+    write_word(&mut image, b58 + 16 + 48 + 8, 5802);
+    write_word(&mut image, b58 + 16 + 48 + 16, 1);
+    image[b58 + 16 + 72] = 1; // ReferenceOracle
+
+    let mut uta = vec![0u8; 2 * 40];
+    uta[0..20].copy_from_slice(&a1);
+    write_word(&mut uta, 24, 11);
+    uta[24 + 8] = 0;
+    uta[40..60].copy_from_slice(&a2);
+    write_word(&mut uta, 40 + 24, 22);
+    uta[40 + 24 + 8] = 1;
+    allocs.insert(5803, uta);
+    write_ring_header(&mut image, b58 + 96, 2, 5803, 0, 2);
+
+    let mut vpv = vec![0u8; 2 * 56];
+    vpv[0..20].copy_from_slice(&a1);
+    write_time(&mut vpv, 20, t1);
+    vpv[20 + 12] = 0;
+    vpv[56..76].copy_from_slice(&a2);
+    write_time(&mut vpv, 56 + 20, t2);
+    vpv[56 + 20 + 12] = 1;
+    vpv[56 + 20 + 13..56 + 20 + 33].copy_from_slice(&s1);
+    allocs.insert(5804, vpv);
+    write_ring_header(&mut image, b58 + 128, 2, 5804, 0, 2);
+
+    write_word(&mut image, b58 + 160, 99);
+    image[b58 + 168] = 1; // Some((99, true))
+    write_word(&mut image, b58 + 176, 4000); // bucket_millis
+    write_word(&mut image, b58 + 184, 700); // last_bucket
+    write_word(&mut image, b58 + 192, 3000); // aci
+    write_word(&mut image, b58 + 200, 2000); // mtpt
+    allocs.insert(5805, make_btreeset_leaf(&[s1, s2]));
+    write_word(&mut image, b58 + 208, 5805);
+    write_word(&mut image, b58 + 216, 0);
+    write_word(&mut image, b58 + 224, 2);
+    write_time(&mut image, b58 + 232, t1);
+    image[b58 + 244] = 1; // tde
+    image[b58 + 245] = 0; // tce
 
     let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
     let compact_report =

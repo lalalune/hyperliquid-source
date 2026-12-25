@@ -17,7 +17,9 @@ use node115_abci::state::{
 const FILE: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
 
-const EXTENDED_EXCHANGE_SLOTS: [usize; 10] = [19, 21, 22, 34, 35, 36, 40, 48, 49, 52];
+const EXTENDED_EXCHANGE_SLOTS: [usize; 16] = [
+    3, 6, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 56, 57, 58,
+];
 const EXTENDED_LOCUS_CHILDREN: [usize; 6] = [4, 7, 10, 11, 12, 15];
 
 fn mp_str(s: &str) -> Vec<u8> {
@@ -168,12 +170,12 @@ fn base_state_without_extended<'a>() -> StateFile<'a> {
 fn named_rmp_nils_fail_closed_on_extended_while_absent_stays_none() {
     // named.rmp deliberately puts nil (0xc0) in unexamined slots; root_inputs()
     // ignores them (32/59, 6/16), while root_inputs_extended() refuses nil on
-    // slot 19 (`user_to_display_name`).
+    // slot 3 (`agent_tracker`).
     let raw = read_state_file(FILE).unwrap();
     assert_eq!(raw.root_inputs().unwrap().slots.iter().flatten().count(), 32);
     assert_eq!(
         raw.root_inputs_extended(),
-        Err(InputError::UnsupportedField("user_to_display_name"))
+        Err(InputError::UnsupportedField("agent_tracker"))
     );
 
     // When all 9+1 extended fields are absent (None), extended matches base
@@ -223,7 +225,57 @@ fn empty_collections_emit_exact_node115_shapes() {
         (mp_str("uts"), mp_map(&[])),
         (mp_str("scri"), mp_bool(false)),
     ]);
+    let empty_agent = mp_map(&[
+        (mp_str("user_to_main_agent"), mp_array(&[])),
+        (mp_str("user_to_extra_agents"), mp_array(&[])),
+        (mp_str("agent_to_user"), mp_array(&[])),
+        (mp_str("address_to_nonce_set"), mp_array(&[])),
+        (mp_str("user_to_pending_agent_removals"), mp_array(&[])),
+    ]);
+    let empty_sub = mp_map(&[
+        (mp_str("user_to_sub_accounts"), mp_array(&[])),
+        (mp_str("sub_account_to_master"), mp_array(&[])),
+    ]);
+    let empty_twap = mp_map(&[
+        (mp_str("running_heap"), mp_array(&[])),
+        (mp_str("user_to_id_to_state"), mp_map(&[])),
+        (mp_str("user_to_id_to_waiting"), mp_map(&[])),
+    ]);
+    let empty_sig = mp_map(&[
+        (
+            mp_str("tracker"),
+            mp_map(&[
+                (mp_str("name"), mp_str("lhvt")),
+                (
+                    mp_str("hsc"),
+                    mp_map(&[(mp_str("q"), mp_f64_bits(0)), (mp_str("i"), mp_f64_bits(0))]),
+                ),
+                (mp_str("i"), mp_map(&[])),
+            ]),
+        ),
+        (mp_str("qrs"), mp_array(&[])),
+        (mp_str("highest_quorum_height"), mp_u64(0)),
+        (mp_str("htm"), mp_map(&[])),
+        (mp_str("adu"), mp_f64_bits(0)),
+        (
+            mp_str("h"),
+            mp_map(&[(mp_str("q"), mp_bool(false)), (mp_str("l"), mp_nil())]),
+        ),
+    ]);
+    let empty_emsc = mp_map(&[
+        (mp_str("uta"), mp_map(&[])),
+        (
+            mp_str("mou"),
+            mp_map(&[
+                (mp_str("u"), mp_array(&[mp_array(&[]), mp_array(&[]), mp_array(&[])])),
+                (mp_str("l"), mp_str("Oracle")),
+            ]),
+        ),
+    ]);
 
+    state.exchange.fields[3] = Some(&empty_agent);
+    state.exchange.fields[6] = Some(&empty_sub);
+    state.exchange.fields[18] = Some(&empty_twap);
     state.exchange.fields[19] = Some(&empty_map);
     state.exchange.fields[21] = Some(&empty_map);
     state.exchange.fields[22] = Some(&empty_hl);
@@ -234,6 +286,9 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.exchange.fields[48] = Some(&empty_v48);
     state.exchange.fields[49] = Some(&empty_map);
     state.exchange.fields[52] = Some(&empty_arr);
+    state.exchange.fields[56] = Some(&empty_sig);
+    state.exchange.fields[57] = Some(&empty_sig);
+    state.exchange.fields[58] = Some(&empty_emsc);
     state.locus.fields[4] = Some(&empty_arr);
     state.locus.fields[7] = Some(&empty_map);
     state.locus.fields[10] = Some(&empty_map);
@@ -242,10 +297,16 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 42);
+    assert_eq!(out.slots.iter().flatten().count(), 48);
     assert_eq!(out.locus.iter().flatten().count(), 12);
     // Slot 0 remains None because 4 Locus children (cls, scl, ftr, blp) remain unread.
     assert!(out.slots[0].is_none());
+    for slot in [3, 6, 18, 56, 57, 58] {
+        let Some(CaptureSlot::Value(node)) = &out.slots[slot] else {
+            panic!("slot {slot} missing");
+        };
+        assert!(!encode_reduction_node(node).unwrap().is_empty());
+    }
 
     let empty_map_node = branch([(2, word(0))]);
     let wrapped_empty_map = branch([(0, empty_map_node.clone())]);
@@ -870,14 +931,25 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
         );
     }
 
-    // Corrupt controls for slot 48 + Locus 7, 10, 11, 12, 15.
-    let bad_48 = mp_map(&[]);
-    let mut s48 = base_state_without_extended();
-    s48.exchange.fields[48] = Some(&bad_48);
-    assert_eq!(
-        s48.root_inputs_extended(),
-        Err(InputError::UnsupportedField("validator_l1_stream_tracker"))
-    );
+    // Corrupt controls for slots 3, 6, 18, 48, 56, 57, 58 + Locus 7, 10, 11, 12, 15.
+    let bad_empty_map = mp_map(&[]);
+    for (slot, name) in [
+        (3, "agent_tracker"),
+        (6, "sub_account_tracker"),
+        (18, "spot_twap_tracker"),
+        (48, "validator_l1_stream_tracker"),
+        (56, "lhvt"),
+        (57, "advt"),
+        (58, "msc"),
+    ] {
+        let mut s = base_state_without_extended();
+        s.exchange.fields[slot] = Some(&bad_empty_map);
+        assert_eq!(
+            s.root_inputs_extended(),
+            Err(InputError::UnsupportedField(name)),
+            "slot {slot} ({name}) must fail closed"
+        );
+    }
 
     let bad_uar = mp_map(&[(mp_addr_hex(&a1), mp_array(&[mp_str("NoSuchVariant")]))]);
     let bad_ctr = mp_map(&[(mp_str("unknown"), mp_u64(1))]);
