@@ -1,0 +1,37 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS five post-ThinLTO compiler objects and thirteen sections a83bb248c2f54f3ae3c168a8aa613fc89b190da326780984b7b97a1d543f3c94
+PASS redacted 0x0 20 functions 9105e26ffea35811c45f6e139acb2aef2d55b5a3cbda9b09d1e6824cbe60c4ec 5e1cf66d3f7c47722181f139d8fbe7fd674a9ffcf29a82f12ce00b3856694947
+PASS redacted 0xcc 20 functions 9105e26ffea35811c45f6e139acb2aef2d55b5a3cbda9b09d1e6824cbe60c4ec 5e1cf66d3f7c47722181f139d8fbe7fd674a9ffcf29a82f12ce00b3856694947
+REJECT read hidden body - outside bodies only
+REJECT read hidden operand - outside bodies only
+REJECT wrong linker delta - bad displacement
+REJECT CGU identity swap - CGU1 tx_local
+REJECT wrong error-table sibling - front agreement
+REJECT Once path replaced by message - Once location
+PASS 49bd592fdcd0d9d4d4c80d981ad292c909b182c2 7 registry shards 52 pinned packet files 40 historical compiler inputs git_checked True
+PASS 21 incoming direct calls and 4 data slots
+PASS 0x38fe850 180 bytes 10 fields 164 => 180 CFI+LSDA peer 477f04b35743e610481275caab1bb15ed618dcab012ef2d29f85ca04f654a043
+PASS 0x14cbd30 72 bytes 4 fields 69 => 72 CFI+LSDA peer 83013e25b96b8e8eb3434f4a67b25764508ce1ba8fd6458596440c8909562706
+PASS 0x1696070 167 bytes 6 fields 159 => 167 CFI+LSDA peer 12cd515cdce0a2ae34d3cbcc7f1c2ef6abe07e2d71343d74aca67c4d86e189f5
+PASS 0x23097b0 637 bytes 8 fields 633 => 637 CFI+LSDA peer d802494e87dfd903c1648e7c2f12c46f02bde1c7b26005a246ba8459ec72bfd4
+PASS 0x26ad4f0 297 bytes 8 fields 281 => 297 CFI+LSDA peer+typed 93264ae06e4ef87260d5df81cac358484e182a337b2045aa1d531f0fbc8ccc5b
+PASS 0x26b1f80 279 bytes 9 fields 269 => 279 CFI+LSDA peer+typed 027a8630b049f2d9fb49165ac73f43d17ab574658d56d44431b1ebc6d7849792
+PASS 0x26b5ba0 94 bytes 4 fields 90 => 94 CFI+LSDA peer+typed f75e651033137d821ac8332f9c4b778fc67e8fbd87b4574998774f6661ddcc02
+PASS 0x277cea0 297 bytes 8 fields 281 => 297 CFI+LSDA peer+typed f4406a76e39f1e7ed5284eb912ff7cfaa2305fe18126ec5d20ab93f577cdbe3f
+PASS 0x27839f0 94 bytes 4 fields 90 => 94 CFI+LSDA peer+typed 7ab0e6c89b0806b7825e698d6ede74a34a02e3aa4880d8a9a4631e07a88d9cb2
+PASS 0x2aaa230 297 bytes 8 fields 281 => 297 CFI+LSDA peer+typed 64d6be0ce68af3e3cb3be533193159aa700ac7a7cd3a3bdf41dbff66bc64367b
+PASS 0x2ac26c0 94 bytes 4 fields 90 => 94 CFI+LSDA peer+typed 3e49264d66285bc585d537cb219743f2a31bf5e0b3058402dd678041379a60b6
+PASS 0x3d8e650 637 bytes 8 fields 633 => 637 CFI+LSDA peer 8af4a8fc737ddca0417b42529db16f939f6c1f835f3c34ab88a810dbc28c3f7f
+PASS 0x3d916f0 279 bytes 9 fields 269 => 279 CFI+LSDA peer+typed 06e1ea71b95e0eb36e81e50bdbab3152d38ae2282f5053460587977f378c64b5
+PASS 0x3d93e60 220 bytes 6 fields 216 => 220 CFI+LSDA peer+typed 59214fc5b4379b61103512b17f3e7fc67280d26ffc1dfb308237b9044002ef16
+PASS 0x3f46c90 114 bytes 6 fields 111 => 114 CFI+LSDA peer 7ac7ac2328de6bfbdfdd0cf7f88fc2eef9c32ac75a6da93cb3b30e8bc5e9c0d1
+PASS 0x4230e90 90 bytes 4 fields 86 => 90 CFI+LSDA peer 2a68400d61e576ea4b5405a7a9de82d146a7e0ec16c07938ec57628f6f6d514c
+PASS 0x51bc630 297 bytes 8 fields 285 => 297 CFI+LSDA peer+typed d2fe07beedc3b4f5182a43342d55b9103bfc7906685893d14af3e8b6b1268096
+PASS 0x51c7b30 94 bytes 4 fields 91 => 94 CFI+LSDA peer+typed 2676f82d6d0197537b92f8d5a4e0d7edbbb01be422d811bb97af179bf68187c4
+PASS 0x57de2b0 297 bytes 8 fields 281 => 297 CFI+LSDA peer+typed e60a7d397eda401c1c3be748e1ce976644e19f8f32f7968e763f552484624734
+PASS 0x57e52c0 94 bytes 4 fields 91 => 94 CFI+LSDA peer+typed 09b66fd2a37f88ec8ca36754b40232db66850268a8463314b101b3f39d0b4729
+PASS {"assigned": 130, "byte_flips_rejected": 4630, "compared_bytes": 4630, "compiler_frames": 13, "exact_functions": 20, "field_shifts_rejected": 130, "fields": 130, "masked_bytes": 0, "old_equal_bytes": 4470, "old_mask_bytes": 172, "older_rejected": 4, "peer_frames": 20, "prior_mask_controls": 43, "raw_equal_bytes": 4630, "substitutions_rejected": 140, "windows": 20}
+PASS placed.bin 5e1cf66d3f7c47722181f139d8fbe7fd674a9ffcf29a82f12ce00b3856694947
+PASS comparison.json 812b3fa918a641d99e7b1415581cf1b50852ec6e7aa1cad102213fcf88742c9b
+PASS unchanged identifiers and owners 20 1c5bbb03aa2d2e7a9f79952e481638dc1126c7871225052be59a1b9a7675d2de
+PASS Python -O replay and identical exports and replacement sidecar

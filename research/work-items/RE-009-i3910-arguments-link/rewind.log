@@ -1,0 +1,27 @@
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS source pins 529
+PASS 25 FDEs 35521 bytes 7715 instructions 140 operands
+PASS 50 loads 51 tests 45 Once calls
+REJOIN {'direct': 39, 'bpl<=20': 6} precomputed captures 5
+UNWIND {'cleanup': 28, 'no landing': 17}
+PASS 52 direct Once sites = 45 ARGUMENTS + 7 GLOBAL_HOME. Unresolved register/base edges 64
+PASS Once receiver, String stores, trailing-slash panic, poison, waiter wake, directory release
+PASS abstraction 15 states 22 changing edges, reachable words [0, 1, 2, 3, 5]
+BODY 0x1560a40 bytes 107 raw equal 67 fields 10 fixed equal 67 LSDA rows 0
+BODY 0x5c87d50 bytes 540 raw equal 508 fields 10 fixed equal 500 LSDA rows 3
+BODY 0x155fd80 bytes 78 raw equal 66 fields 3 fixed equal 66 LSDA rows 0
+BODY 0x1568980 bytes 78 raw equal 66 fields 3 fixed equal 66 LSDA rows 0
+BODY 0x1568de0 bytes 2364 raw equal 2149 fields 54 fixed equal 2148 LSDA rows 12
+BODY 0x5c9d1a0 bytes 29 raw equal 19 fields 3 fixed equal 17 LSDA rows 0
+INTEGRATED 0x1560a40 raw equal 67 fixed equal 67
+INTEGRATED 0x5c87d50 raw equal 508 fixed equal 500
+INTEGRATED 0x155fd80 raw equal 66 fixed equal 66
+INTEGRATED 0x1568980 raw equal 67 fixed equal 66
+INTEGRATED 0x5c9d1a0 raw equal 19 fixed equal 17
+SOURCE standalone [('node115_base', 2598, 7), ('node115_checkpoint_discovery', 2598, 15), ('node115_db', 46, 3)]
+SOURCE owner [('node115_base', 2598, 7), ('node115_db', 46, 3)]
+SOURCE shared [('node115_base', 2598, 23)]
+SOURCE integrated [('node115_base', 2598, 10)]
+PASS feature-enabled directory and last Arc release, three scan calls, one base cell
+PASS rejected 226 controls {'operand': 140, 'force': 45, 'capture': 5, 'control-flow': 5, 'dynamic': 5, 'other-object': 1, 'initial': 1, 'dispatch': 1, 'transition': 20, 'exception': 1, 'model': 2}
+PASS rejected integrated fixed byte, relocation offset and call offset

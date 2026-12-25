@@ -1,0 +1,2998 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 36813872,
+      "end": 36814386,
+      "object_key": "projection",
+      "source_offset": 0,
+      "size": 514,
+      "raw_sha256": "6f2a01759a65fe2f389a908635493a31f823b5f71796b4b47664e1e37f3330f0",
+      "placed_sha256": "22d550025470d4dc33f4443b968491009b3179d28ce22f7a4b94df23b5305d2f",
+      "target_sha256": "22d550025470d4dc33f4443b968491009b3179d28ce22f7a4b94df23b5305d2f",
+      "raw_equal": 470,
+      "placed_equal": 514,
+      "unmasked_equal": 466,
+      "fields": [
+        {
+          "offset": 83,
+          "type": 9,
+          "addend": -4,
+          "role": "memmove",
+          "destination": 105772392
+        },
+        {
+          "offset": 273,
+          "type": 4,
+          "addend": -4,
+          "role": "row",
+          "destination": 41424960
+        },
+        {
+          "offset": 345,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 368,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_realloc",
+          "destination": 105772424
+        },
+        {
+          "offset": 404,
+          "type": 4,
+          "addend": -4,
+          "role": "iterator",
+          "destination": 42099360
+        },
+        {
+          "offset": 436,
+          "type": 9,
+          "addend": -4,
+          "role": "handle_alloc_error",
+          "destination": 105772176
+        },
+        {
+          "offset": 464,
+          "type": 4,
+          "addend": -4,
+          "role": "row",
+          "destination": 41424960
+        },
+        {
+          "offset": 475,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 488,
+          "type": 4,
+          "addend": -4,
+          "role": "guard",
+          "destination": 36719504
+        },
+        {
+          "offset": 496,
+          "type": 4,
+          "addend": -4,
+          "role": "iterator",
+          "destination": 42099360
+        },
+        {
+          "offset": 504,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 510,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "residual": [],
+      "neighbor_addresses": [
+        17786780,
+        17786928,
+        2158296,
+        2158384
+      ],
+      "preceding_lsdas": [
+        2158296
+      ],
+      "fde": 17786848,
+      "lsda": 2158332,
+      "indirect_call": {
+        "offset": 118,
+        "source": "memmove"
+      }
+    },
+    {
+      "start": 25840032,
+      "end": 25840728,
+      "object_key": "row",
+      "source_offset": 514,
+      "size": 696,
+      "raw_sha256": "d956fc505476cabb119ec7b70b13c66de5bc955174fccc0b638f7cededf8c7d6",
+      "placed_sha256": "d4ae2cc4c63bd389792939ded21a318b4963697e8dd28a88160d27cd0dbd4cf5",
+      "target_sha256": "d4ae2cc4c63bd389792939ded21a318b4963697e8dd28a88160d27cd0dbd4cf5",
+      "raw_equal": 611,
+      "placed_equal": 696,
+      "unmasked_equal": 600,
+      "fields": [
+        {
+          "offset": 43,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 25751632
+        },
+        {
+          "offset": 78,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 36767040
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 133,
+          "type": 4,
+          "addend": -4,
+          "role": "system",
+          "destination": 36863616
+        },
+        {
+          "offset": 164,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 335,
+          "type": 4,
+          "addend": -4,
+          "role": "tree",
+          "destination": 38277856
+        },
+        {
+          "offset": 366,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 421,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 454,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 489,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 497,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 503,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 541,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 563,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 25751632
+        },
+        {
+          "offset": 575,
+          "type": 4,
+          "addend": -4,
+          "role": "receipts",
+          "destination": 25841408
+        },
+        {
+          "offset": 583,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 605,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 36767040
+        },
+        {
+          "offset": 645,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 657,
+          "type": 4,
+          "addend": -4,
+          "role": "systems",
+          "destination": 25855696
+        },
+        {
+          "offset": 672,
+          "type": 4,
+          "addend": -4,
+          "role": "mapping",
+          "destination": 25782576
+        },
+        {
+          "offset": 680,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 686,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 692,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "residual": [],
+      "neighbor_addresses": [
+        17377772,
+        17377944,
+        1743036,
+        1743212
+      ],
+      "preceding_lsdas": [
+        1743036
+      ],
+      "fde": 17377848,
+      "lsda": 1743120,
+      "indirect_call": {
+        "offset": 32,
+        "source": "payload vtable +32, instance unknown"
+      }
+    },
+    {
+      "start": 40587728,
+      "end": 40588424,
+      "object_key": "pair",
+      "source_offset": 1210,
+      "size": 696,
+      "raw_sha256": "ff26caeec438f0e0da99d1a9ade1ca60051006a9d38371ea6ef2d1591ade4740",
+      "placed_sha256": "6a7e6842d06451ba5eb2fd994dd0e427139d22bef279c9e20e0555b12619b883",
+      "target_sha256": "6a7e6842d06451ba5eb2fd994dd0e427139d22bef279c9e20e0555b12619b883",
+      "raw_equal": 602,
+      "placed_equal": 696,
+      "unmasked_equal": 600,
+      "fields": [
+        {
+          "offset": 43,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 40551120
+        },
+        {
+          "offset": 78,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 36767040
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 133,
+          "type": 4,
+          "addend": -4,
+          "role": "system",
+          "destination": 36863616
+        },
+        {
+          "offset": 164,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 335,
+          "type": 4,
+          "addend": -4,
+          "role": "tree",
+          "destination": 38277856
+        },
+        {
+          "offset": 366,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 421,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 454,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 489,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 497,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 503,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 541,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 563,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 40551120
+        },
+        {
+          "offset": 575,
+          "type": 4,
+          "addend": -4,
+          "role": "receipts",
+          "destination": 40579600
+        },
+        {
+          "offset": 583,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 605,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 36767040
+        },
+        {
+          "offset": 645,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 657,
+          "type": 4,
+          "addend": -4,
+          "role": "systems",
+          "destination": 40590240
+        },
+        {
+          "offset": 672,
+          "type": 4,
+          "addend": -4,
+          "role": "mapping",
+          "destination": 40555760
+        },
+        {
+          "offset": 680,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 686,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 692,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "residual": [],
+      "neighbor_addresses": [
+        18018812,
+        18019012,
+        2287384,
+        2287504
+      ],
+      "preceding_lsdas": [
+        2287384
+      ],
+      "fde": 18018916,
+      "lsda": 2287412,
+      "indirect_call": {
+        "offset": 32,
+        "source": "payload vtable +32, instance unknown"
+      }
+    },
+    {
+      "start": 41424960,
+      "end": 41425656,
+      "object_key": "row",
+      "source_offset": 1906,
+      "size": 696,
+      "raw_sha256": "d956fc505476cabb119ec7b70b13c66de5bc955174fccc0b638f7cededf8c7d6",
+      "placed_sha256": "d132dd987358f02666e341e8968d15d4d2583f56a7011a934fd20796610ee8ff",
+      "target_sha256": "d132dd987358f02666e341e8968d15d4d2583f56a7011a934fd20796610ee8ff",
+      "raw_equal": 605,
+      "placed_equal": 696,
+      "unmasked_equal": 600,
+      "fields": [
+        {
+          "offset": 43,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 41398000
+        },
+        {
+          "offset": 78,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 36767040
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 133,
+          "type": 4,
+          "addend": -4,
+          "role": "system",
+          "destination": 36863616
+        },
+        {
+          "offset": 164,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 335,
+          "type": 4,
+          "addend": -4,
+          "role": "tree",
+          "destination": 38277856
+        },
+        {
+          "offset": 366,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 421,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 454,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 38467408
+        },
+        {
+          "offset": 489,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 497,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 503,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 541,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 563,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 41398000
+        },
+        {
+          "offset": 575,
+          "type": 4,
+          "addend": -4,
+          "role": "receipts",
+          "destination": 41425792
+        },
+        {
+          "offset": 583,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 605,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 36767040
+        },
+        {
+          "offset": 645,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 657,
+          "type": 4,
+          "addend": -4,
+          "role": "systems",
+          "destination": 41433584
+        },
+        {
+          "offset": 672,
+          "type": 4,
+          "addend": -4,
+          "role": "mapping",
+          "destination": 41406112
+        },
+        {
+          "offset": 680,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 686,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 692,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "residual": [],
+      "neighbor_addresses": [
+        18067284,
+        18067440,
+        2312832,
+        2312952
+      ],
+      "preceding_lsdas": [
+        2312832
+      ],
+      "fde": 18067344,
+      "lsda": 2312860,
+      "indirect_call": {
+        "offset": 32,
+        "source": "payload vtable +32, instance unknown"
+      }
+    },
+    {
+      "start": 92156288,
+      "end": 92156908,
+      "object_key": "writer",
+      "source_offset": 2602,
+      "size": 620,
+      "raw_sha256": "0fe028674813d0a698325c51dc8cdf6b794f8d029ee8b365bff67135138df77a",
+      "placed_sha256": "4e159d1403e859bcc04efc28c7e49a7a9722550754bda5b24ba20d8a411aec51",
+      "target_sha256": "4e159d1403e859bcc04efc28c7e49a7a9722550754bda5b24ba20d8a411aec51",
+      "raw_equal": 550,
+      "placed_equal": 620,
+      "unmasked_equal": 532,
+      "fields": [
+        {
+          "offset": 41,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 92124912
+        },
+        {
+          "offset": 56,
+          "type": 4,
+          "addend": -4,
+          "role": "receipt",
+          "destination": 95734000
+        },
+        {
+          "offset": 87,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 102,
+          "type": 4,
+          "addend": -4,
+          "role": "system",
+          "destination": 95739744
+        },
+        {
+          "offset": 133,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 301,
+          "type": 4,
+          "addend": -4,
+          "role": "tree",
+          "destination": 86328320
+        },
+        {
+          "offset": 332,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 92130048
+        },
+        {
+          "offset": 343,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 92130048
+        },
+        {
+          "offset": 385,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 416,
+          "type": 4,
+          "addend": -4,
+          "role": "slices",
+          "destination": 92130048
+        },
+        {
+          "offset": 451,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 459,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 465,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 499,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 535,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 557,
+          "type": 4,
+          "addend": -4,
+          "role": "block",
+          "destination": 92124912
+        },
+        {
+          "offset": 569,
+          "type": 4,
+          "addend": -4,
+          "role": "receipts",
+          "destination": 92156912
+        },
+        {
+          "offset": 581,
+          "type": 4,
+          "addend": -4,
+          "role": "systems",
+          "destination": 92164800
+        },
+        {
+          "offset": 596,
+          "type": 4,
+          "addend": -4,
+          "role": "mapping",
+          "destination": 92136112
+        },
+        {
+          "offset": 604,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 610,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 616,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "residual": [],
+      "neighbor_addresses": [
+        20425100,
+        20425244,
+        3995572,
+        3995688
+      ],
+      "preceding_lsdas": [
+        3995572
+      ],
+      "fde": 20425160,
+      "lsda": 3995608,
+      "indirect_call": {
+        "offset": 30,
+        "source": "payload vtable +32, instance unknown"
+      }
+    },
+    {
+      "start": 95739744,
+      "end": 95740175,
+      "object_key": "vector",
+      "source_offset": 3222,
+      "size": 431,
+      "raw_sha256": "22086b936de282e3498902dc8bba8c1a919e674a439404fd937e9041b0816d28",
+      "placed_sha256": "c074cedfbf1d3a4603f6005fc978b23cb07a35757dc029258332b5b8e7cfa69e",
+      "target_sha256": "c074cedfbf1d3a4603f6005fc978b23cb07a35757dc029258332b5b8e7cfa69e",
+      "raw_equal": 394,
+      "placed_equal": 431,
+      "unmasked_equal": 387,
+      "fields": [
+        {
+          "offset": 101,
+          "type": 4,
+          "addend": -4,
+          "role": "transaction",
+          "destination": 95538368
+        },
+        {
+          "offset": 202,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 253,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 293,
+          "type": 4,
+          "addend": -4,
+          "role": "optional",
+          "destination": 95569104
+        },
+        {
+          "offset": 301,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 334,
+          "type": 4,
+          "addend": -4,
+          "role": "log",
+          "destination": 95539104
+        },
+        {
+          "offset": 374,
+          "type": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 400,
+          "type": 4,
+          "addend": -4,
+          "role": "item",
+          "destination": 95555440
+        },
+        {
+          "offset": 415,
+          "type": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 421,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        },
+        {
+          "offset": 427,
+          "type": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "residual": [],
+      "neighbor_addresses": [
+        20697464,
+        20697608,
+        4154156,
+        4154296
+      ],
+      "preceding_lsdas": [
+        4154156,
+        4154192,
+        4154216
+      ],
+      "fde": 20697528,
+      "lsda": 4154248,
+      "indirect_call": {
+        "offset": 171,
+        "source": "payload vtable +32, instance unknown"
+      }
+    }
+  ],
+  "unwind_records": [
+    {
+      "section": ".eh_frame",
+      "owner": 36813872,
+      "address": 17786848,
+      "source_offset": 0,
+      "size": 80,
+      "raw_sha256": "6dbe8d3d76e2ba8e064f25d31874f7557d9df9acdd5614ff7584068903f0fcb9",
+      "placed_sha256": "7d31eaa102dcaed581b9e0f391222a87840ac60a4e2f33ce26ffeafcca952589",
+      "target_sha256": "7d31eaa102dcaed581b9e0f391222a87840ac60a4e2f33ce26ffeafcca952589",
+      "raw_equal": 69,
+      "placed_equal": 80
+    },
+    {
+      "section": ".gcc_except_table",
+      "owner": 36813872,
+      "address": 2158332,
+      "source_offset": 80,
+      "size": 52,
+      "raw_sha256": "2dd0287b15b271eab4917155cd490d2ce0fe0720f1c3c54bb8284780f3c8f2d1",
+      "placed_sha256": "2dd0287b15b271eab4917155cd490d2ce0fe0720f1c3c54bb8284780f3c8f2d1",
+      "target_sha256": "2dd0287b15b271eab4917155cd490d2ce0fe0720f1c3c54bb8284780f3c8f2d1",
+      "raw_equal": 52,
+      "placed_equal": 52,
+      "call_sites": [
+        [
+          0,
+          272,
+          0,
+          0
+        ],
+        [
+          272,
+          5,
+          442,
+          0
+        ],
+        [
+          277,
+          149,
+          0,
+          0
+        ],
+        [
+          426,
+          14,
+          479,
+          0
+        ],
+        [
+          453,
+          15,
+          473,
+          1
+        ],
+        [
+          482,
+          18,
+          508,
+          1
+        ],
+        [
+          500,
+          14,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "section": ".eh_frame",
+      "owner": 25840032,
+      "address": 17377848,
+      "source_offset": 132,
+      "size": 96,
+      "raw_sha256": "af21586e41faa221486842c41221037d4f23381b55c079f86f47f31e38c9e9ad",
+      "placed_sha256": "0afe07164ec55a4823a767472adf42b24c390fbd3877a2c774651e08a83c8e05",
+      "target_sha256": "0afe07164ec55a4823a767472adf42b24c390fbd3877a2c774651e08a83c8e05",
+      "raw_equal": 86,
+      "placed_equal": 96
+    },
+    {
+      "section": ".gcc_except_table",
+      "owner": 25840032,
+      "address": 1743120,
+      "source_offset": 228,
+      "size": 92,
+      "raw_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "placed_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "target_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "raw_equal": 92,
+      "placed_equal": 92,
+      "call_sites": [
+        [
+          32,
+          3,
+          552,
+          0
+        ],
+        [
+          42,
+          5,
+          547,
+          0
+        ],
+        [
+          77,
+          5,
+          587,
+          0
+        ],
+        [
+          129,
+          8,
+          507,
+          0
+        ],
+        [
+          137,
+          228,
+          0,
+          0
+        ],
+        [
+          365,
+          5,
+          444,
+          0
+        ],
+        [
+          370,
+          11,
+          439,
+          0
+        ],
+        [
+          447,
+          11,
+          501,
+          1
+        ],
+        [
+          458,
+          104,
+          0,
+          0
+        ],
+        [
+          562,
+          5,
+          581,
+          1
+        ],
+        [
+          574,
+          5,
+          684,
+          1
+        ],
+        [
+          597,
+          12,
+          690,
+          1
+        ],
+        [
+          656,
+          20,
+          684,
+          1
+        ],
+        [
+          676,
+          20,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "section": ".eh_frame",
+      "owner": 40587728,
+      "address": 18018916,
+      "source_offset": 320,
+      "size": 96,
+      "raw_sha256": "f80b41e9c0f651052d158be3d28869b5b4eb43d81b5ce746254d60cad133d660",
+      "placed_sha256": "1dcb417ace87588b359c745953dbe676195e3d811d917ae29ef123543fe1cc45",
+      "target_sha256": "1dcb417ace87588b359c745953dbe676195e3d811d917ae29ef123543fe1cc45",
+      "raw_equal": 85,
+      "placed_equal": 96
+    },
+    {
+      "section": ".gcc_except_table",
+      "owner": 40587728,
+      "address": 2287412,
+      "source_offset": 416,
+      "size": 92,
+      "raw_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "placed_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "target_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "raw_equal": 92,
+      "placed_equal": 92,
+      "call_sites": [
+        [
+          32,
+          3,
+          552,
+          0
+        ],
+        [
+          42,
+          5,
+          547,
+          0
+        ],
+        [
+          77,
+          5,
+          587,
+          0
+        ],
+        [
+          129,
+          8,
+          507,
+          0
+        ],
+        [
+          137,
+          228,
+          0,
+          0
+        ],
+        [
+          365,
+          5,
+          444,
+          0
+        ],
+        [
+          370,
+          11,
+          439,
+          0
+        ],
+        [
+          447,
+          11,
+          501,
+          1
+        ],
+        [
+          458,
+          104,
+          0,
+          0
+        ],
+        [
+          562,
+          5,
+          581,
+          1
+        ],
+        [
+          574,
+          5,
+          684,
+          1
+        ],
+        [
+          597,
+          12,
+          690,
+          1
+        ],
+        [
+          656,
+          20,
+          684,
+          1
+        ],
+        [
+          676,
+          20,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "section": ".eh_frame",
+      "owner": 41424960,
+      "address": 18067344,
+      "source_offset": 508,
+      "size": 96,
+      "raw_sha256": "af21586e41faa221486842c41221037d4f23381b55c079f86f47f31e38c9e9ad",
+      "placed_sha256": "ea520486bab7908aaf6d3fc5f09ef601813715b55a5462542de0e0098fc0af99",
+      "target_sha256": "ea520486bab7908aaf6d3fc5f09ef601813715b55a5462542de0e0098fc0af99",
+      "raw_equal": 85,
+      "placed_equal": 96
+    },
+    {
+      "section": ".gcc_except_table",
+      "owner": 41424960,
+      "address": 2312860,
+      "source_offset": 604,
+      "size": 92,
+      "raw_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "placed_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "target_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "raw_equal": 92,
+      "placed_equal": 92,
+      "call_sites": [
+        [
+          32,
+          3,
+          552,
+          0
+        ],
+        [
+          42,
+          5,
+          547,
+          0
+        ],
+        [
+          77,
+          5,
+          587,
+          0
+        ],
+        [
+          129,
+          8,
+          507,
+          0
+        ],
+        [
+          137,
+          228,
+          0,
+          0
+        ],
+        [
+          365,
+          5,
+          444,
+          0
+        ],
+        [
+          370,
+          11,
+          439,
+          0
+        ],
+        [
+          447,
+          11,
+          501,
+          1
+        ],
+        [
+          458,
+          104,
+          0,
+          0
+        ],
+        [
+          562,
+          5,
+          581,
+          1
+        ],
+        [
+          574,
+          5,
+          684,
+          1
+        ],
+        [
+          597,
+          12,
+          690,
+          1
+        ],
+        [
+          656,
+          20,
+          684,
+          1
+        ],
+        [
+          676,
+          20,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "section": ".eh_frame",
+      "owner": 92156288,
+      "address": 20425160,
+      "source_offset": 696,
+      "size": 84,
+      "raw_sha256": "5d4ec2473145102eb90a65a9517a4e8cfed77be802b527d1a378c3e02ffb1d0c",
+      "placed_sha256": "9f1ec2b53d0b55813063279ea6d51eb52df793507d4fd703f0a84221c00d8791",
+      "target_sha256": "9f1ec2b53d0b55813063279ea6d51eb52df793507d4fd703f0a84221c00d8791",
+      "raw_equal": 73,
+      "placed_equal": 84
+    },
+    {
+      "section": ".gcc_except_table",
+      "owner": 92156288,
+      "address": 3995608,
+      "source_offset": 780,
+      "size": 80,
+      "raw_sha256": "748ad2804cf3eec37987c0ce2c7a597a5e3e49dca744abd339778da781e90088",
+      "placed_sha256": "748ad2804cf3eec37987c0ce2c7a597a5e3e49dca744abd339778da781e90088",
+      "target_sha256": "748ad2804cf3eec37987c0ce2c7a597a5e3e49dca744abd339778da781e90088",
+      "raw_equal": 80,
+      "placed_equal": 80,
+      "call_sites": [
+        [
+          30,
+          3,
+          546,
+          0
+        ],
+        [
+          40,
+          5,
+          541,
+          0
+        ],
+        [
+          52,
+          8,
+          505,
+          0
+        ],
+        [
+          98,
+          8,
+          469,
+          0
+        ],
+        [
+          106,
+          225,
+          0,
+          0
+        ],
+        [
+          331,
+          5,
+          406,
+          0
+        ],
+        [
+          336,
+          11,
+          401,
+          0
+        ],
+        [
+          409,
+          11,
+          463,
+          1
+        ],
+        [
+          420,
+          136,
+          0,
+          0
+        ],
+        [
+          556,
+          5,
+          608,
+          1
+        ],
+        [
+          568,
+          32,
+          614,
+          1
+        ],
+        [
+          600,
+          20,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "section": ".eh_frame",
+      "owner": 95739744,
+      "address": 20697528,
+      "source_offset": 860,
+      "size": 80,
+      "raw_sha256": "0e13c5fbef90804956d674958d67fd437ccb2020ddbc45e4ff4dc5783efdde9d",
+      "placed_sha256": "f6bde8303430ef9017d91441b4382deeb69c01d1439d6045b9e718003a95111f",
+      "target_sha256": "f6bde8303430ef9017d91441b4382deeb69c01d1439d6045b9e718003a95111f",
+      "raw_equal": 69,
+      "placed_equal": 80
+    },
+    {
+      "section": ".gcc_except_table",
+      "owner": 95739744,
+      "address": 4154248,
+      "source_offset": 940,
+      "size": 48,
+      "raw_sha256": "35030f61fff1bc9dbfb48ff81e75ae1ef29b95a553356f008876473774627023",
+      "placed_sha256": "35030f61fff1bc9dbfb48ff81e75ae1ef29b95a553356f008876473774627023",
+      "target_sha256": "35030f61fff1bc9dbfb48ff81e75ae1ef29b95a553356f008876473774627023",
+      "raw_equal": 48,
+      "placed_equal": 48,
+      "call_sites": [
+        [
+          97,
+          8,
+          277,
+          0
+        ],
+        [
+          171,
+          3,
+          305,
+          0
+        ],
+        [
+          289,
+          8,
+          299,
+          1
+        ],
+        [
+          325,
+          13,
+          425,
+          1
+        ],
+        [
+          389,
+          15,
+          419,
+          1
+        ],
+        [
+          404,
+          27,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "shared_cie": {
+    "address": 17028612,
+    "size": 32,
+    "raw_sha256": "d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d",
+    "placed_sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386",
+    "target_sha256": "9e6e9615ae59244ee5831acac36746f21d8a6be07b7aa0468edb6c0bed2de386",
+    "raw_equal": 28,
+    "placed_equal": 32
+  },
+  "totals": {
+    "text": 3653,
+    "raw_equal": 3232,
+    "fields": 117,
+    "outside_fields": 3185,
+    "fde": 532,
+    "fde_raw_equal": 467,
+    "call_sites": 67,
+    "lsda": 456,
+    "lsda_raw_equal": 456
+  },
+  "controls": {
+    "projection_8cgu": {
+      "raw_equal": 350,
+      "outside_difference_offsets": [
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        337,
+        338,
+        339,
+        340,
+        341,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359,
+        360,
+        362,
+        363,
+        364,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446
+      ]
+    },
+    "wrong_family_differences": {
+      "0x18a49a0": 18,
+      "0x2781840": 17,
+      "0x26b51d0": 19,
+      "0x57e3180": 8,
+      "0x231bc30": 8
+    },
+    "wrong_item_differences": {
+      "0x18a3900": 4,
+      "0x26b1f80": 4,
+      "0x3d916f0": 4
+    }
+  },
+  "evidence": {
+    "runtime": {
+      "_rjem_sdallocx": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "offset": 84307,
+        "size": 165,
+        "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+        "destination": 104193584,
+        "slot": 105772192
+      },
+      "_rjem_realloc": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "offset": 70359,
+        "size": 7975,
+        "sha256": "6b5a96317e55871400a859fb0185014ab4bc0b6b20ebe3fc7a7c5db40f68f1c1",
+        "destination": 104179616,
+        "slot": 105772424
+      },
+      "handle_alloc_error": {
+        "path": "research/work-items/RE-001-node115-reserve-growth/linked.bin",
+        "offset": 19,
+        "size": 19,
+        "sha256": "8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9",
+        "destination": 21094993,
+        "slot": 105772176
+      },
+      "panic_in_cleanup": {
+        "path": "research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin",
+        "offset": 3181,
+        "size": 20,
+        "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7",
+        "destination": 23596203,
+        "slot": 105772224
+      },
+      "rust_eh_personality": {
+        "path": "research/work-items/RE-002-node115-std-vtable-link/linked-code.bin",
+        "offset": 4788,
+        "size": 1439,
+        "sha256": "fc2600274388c9ee5a7c1aec72fae9aebbb6dffb18ee91059e8b3679ec92d677",
+        "destination": 97179568,
+        "slot": 105839144
+      },
+      "memmove": {
+        "slot": 105772392
+      }
+    },
+    "item_edges": {
+      "0x18a3900": {
+        "transaction": 25818640,
+        "optional": 25844448,
+        "log": 36739632,
+        "transaction_size": 347
+      },
+      "0x26b1f80": {
+        "transaction": 40561440,
+        "optional": 40583312,
+        "log": 36739632,
+        "transaction_size": 637
+      },
+      "0x3d916f0": {
+        "transaction": 64546384,
+        "optional": 64568928,
+        "log": 64547024,
+        "transaction_size": 637
+      },
+      "0x5b20f70": {
+        "transaction": 95538368,
+        "optional": 95569104,
+        "log": 95539104,
+        "transaction_size": 637
+      }
+    },
+    "payload_examples": {
+      "0x6404008": [
+        23182576,
+        23182688,
+        23182656,
+        23183008,
+        23182416
+      ],
+      "0x64040e8": [
+        23184928,
+        23185760,
+        23185440,
+        23184816,
+        23184576
+      ],
+      "0x64040c0": [
+        23184848,
+        23185328,
+        23185008,
+        23184816,
+        23184368
+      ],
+      "0x64bc5a8": [
+        95626704,
+        23182880,
+        23182720,
+        95626736,
+        95626688
+      ]
+    },
+    "control_families": {
+      "0x183e710": {
+        "block": 25751632,
+        "header_vector": 25853280,
+        "mapping": 25782576,
+        "receipts": 25841408,
+        "systems": 25855696
+      },
+      "0x2a2cb70": {
+        "block": 43935696,
+        "header_vector": 43984592,
+        "mapping": 43945296,
+        "receipts": 43973824,
+        "systems": 43986368
+      },
+      "0x2a978d0": {
+        "block": 44716384,
+        "header_vector": 44829520,
+        "mapping": 44737072,
+        "receipts": 44808208,
+        "systems": 44836544
+      },
+      "0x2ded1b0": {
+        "block": 48133888,
+        "header_vector": 48237696,
+        "mapping": 48162720,
+        "receipts": 48226400,
+        "systems": 48243296
+      },
+      "0x3fbb420": {
+        "block": 66250256,
+        "header_vector": 66334800,
+        "mapping": 66269488,
+        "receipts": 66322544,
+        "systems": 66336768
+      },
+      "0x51c4ee0": {
+        "block": 85695712,
+        "header_vector": 85751904,
+        "mapping": 85706288,
+        "receipts": 85742400,
+        "systems": 85752624
+      },
+      "0x5601e50": {
+        "block": 90354448,
+        "header_vector": 90438864,
+        "mapping": 90363344,
+        "receipts": 90453344,
+        "systems": 90441696
+      }
+    },
+    "candidates": {
+      "short_block": [
+        24559072,
+        48133888,
+        66250256,
+        69409328,
+        92124912
+      ],
+      "receipt_loop": [
+        64632784,
+        95734000
+      ],
+      "writer_receipts": [
+        41403840,
+        48109008,
+        48113072,
+        48158496,
+        57476304,
+        57481904,
+        57482144,
+        57490432,
+        57503280,
+        59690464,
+        59700240,
+        59700480,
+        59706000,
+        63906032,
+        63919888,
+        63924752,
+        63938016,
+        63970192,
+        63975248,
+        64506048,
+        64515216,
+        64520416,
+        64521520,
+        64521920,
+        64524736,
+        64531472,
+        66322544,
+        81701088,
+        81710304,
+        81711920,
+        81729088,
+        83030320,
+        85667600,
+        85681504,
+        85742400,
+        90453344,
+        92119696,
+        92156912,
+        93619904,
+        93648432,
+        95480544,
+        95494080,
+        95501584
+      ],
+      "item": [
+        25835776,
+        40574848,
+        64558832,
+        95555440
+      ],
+      "optional": [
+        25844448,
+        40583312,
+        41428368,
+        64568928,
+        66169216,
+        70600048,
+        95569104
+      ],
+      "log": [
+        24224336,
+        25675936,
+        25827952,
+        36739632,
+        40562080,
+        41413232,
+        43963056,
+        64323920,
+        64547024,
+        70606608,
+        90386144,
+        93659296,
+        95539104,
+        96360768,
+        96366880
+      ],
+      "iterator": [
+        42099360
+      ],
+      "guard": [
+        36719504
+      ],
+      "guard_drop": [
+        36759264,
+        95560432
+      ],
+      "long_block": [
+        24221728,
+        95510048
+      ],
+      "block": [
+        25751632,
+        31080096,
+        40551120,
+        41398000,
+        43935696,
+        44716384,
+        46727008,
+        50425200,
+        63946576,
+        72546336,
+        75905120,
+        81720272,
+        85695712,
+        90354448,
+        94654368
+      ],
+      "receipts": [
+        21779344,
+        23725456,
+        25841408,
+        36692512,
+        36786272,
+        37924656,
+        40579600,
+        41382960,
+        41425792,
+        43973824,
+        44808208,
+        48089616,
+        48226400,
+        64030416,
+        64569152,
+        69418000,
+        72234240,
+        74714128,
+        74755168
+      ],
+      "systems": [
+        25855696,
+        36775264,
+        40590240,
+        41433584,
+        43986368,
+        44836544,
+        48243296,
+        66336768,
+        70613552,
+        85752624,
+        90441696,
+        92164800,
+        95578064
+      ],
+      "map": [
+        25782576,
+        36726608,
+        40555760,
+        41406112,
+        43945296,
+        44737072,
+        48162720,
+        66269488,
+        70604112,
+        70607152,
+        85706288,
+        90363344,
+        92136112,
+        95520224
+      ],
+      "system": [
+        36863616
+      ],
+      "receipt": [
+        23888496,
+        24227728,
+        25813072,
+        25844208,
+        36767040,
+        40559664,
+        40583072,
+        41412240,
+        43978096,
+        43979200,
+        64323280,
+        64544272,
+        64568688,
+        70611328,
+        70611680,
+        83052768,
+        90422544,
+        90425072,
+        95535040,
+        95568864,
+        96362752,
+        96366944,
+        96368448
+      ],
+      "tree": [
+        38277856,
+        60031968,
+        86328320
+      ],
+      "slices": [
+        38467408,
+        72551648,
+        92130048
+      ]
+    },
+    "unused": {
+      "block": [
+        40551120,
+        41398000
+      ],
+      "short_block": [],
+      "map": [
+        40555760,
+        41406112,
+        92136112
+      ],
+      "receipts": [
+        41425792
+      ],
+      "writer_receipts": [
+        92156912
+      ],
+      "systems": [
+        41433584,
+        92164800
+      ],
+      "item": [
+        95555440
+      ],
+      "iterator": [
+        42099360
+      ],
+      "guard": [
+        36719504
+      ]
+    },
+    "incoming": {
+      "0x14c5390": [
+        21819172
+      ],
+      "0x16a0590": [
+        23721641,
+        23724615,
+        23724656,
+        23724697
+      ],
+      "0x176bde0": [
+        24559565,
+        24563207,
+        24559547
+      ],
+      "0x188f050": [
+        25409777,
+        25411662,
+        25423258,
+        25423463,
+        25825805,
+        25834126,
+        25850765,
+        25856253,
+        25856784,
+        26025247,
+        26028098,
+        26031913,
+        26036858,
+        26037120,
+        26037557,
+        26647950,
+        26654110,
+        26654615,
+        26655871,
+        26656008,
+        26656221,
+        28330584,
+        28334561,
+        28336862,
+        28336950,
+        25825787,
+        25834108,
+        25850747
+      ],
+      "0x1896930": [
+        25423415,
+        25992546,
+        25993154,
+        25994138,
+        25994156,
+        26655675,
+        26656398
+      ],
+      "0x18a3900": [
+        29243954,
+        29247041
+      ],
+      "0x18a49a0": [
+        26653734,
+        26655598
+      ],
+      "0x18a4f00": [
+        25423445,
+        26655768,
+        26656464,
+        27513101,
+        27513245,
+        27514606
+      ],
+      "0x18a86d0": [
+        25423430,
+        26655755,
+        26656431,
+        26661997,
+        26662141,
+        26663502
+      ],
+      "0x1da3ea0": [
+        31124157,
+        31134558,
+        31148685,
+        31154477,
+        31155008,
+        32073745,
+        32077278,
+        32079497,
+        32083966,
+        32084041,
+        32084409,
+        32391785,
+        32393474,
+        32395247,
+        32395396,
+        31124139,
+        31134540,
+        31148667
+      ],
+      "0x22fe220": [
+        36451318
+      ],
+      "0x2304b90": [],
+      "0x2306750": [
+        36759794
+      ],
+      "0x2312560": [
+        36759779,
+        36890325
+      ],
+      "0x2315060": [
+        36759316,
+        36759767,
+        37007327
+      ],
+      "0x231bc30": [
+        40469700
+      ],
+      "0x242af30": [
+        37462853,
+        37462874
+      ],
+      "0x26ac2d0": [],
+      "0x26ad4f0": [],
+      "0x26b1f80": [
+        40370079,
+        40408991
+      ],
+      "0x26b3210": [
+        40337752,
+        40383317
+      ],
+      "0x26b51d0": [
+        40469752
+      ],
+      "0x26b5ba0": [
+        40370102,
+        40409012
+      ],
+      "0x2777430": [
+        41458341,
+        41659352,
+        41828010,
+        41845944,
+        41971736
+      ],
+      "0x277aef0": [],
+      "0x277c5c0": [
+        41508429,
+        41650240,
+        41850672,
+        41996050,
+        42029332
+      ],
+      "0x277cea0": [],
+      "0x2781840": [
+        42099424,
+        42099503,
+        42104448,
+        42104527
+      ],
+      "0x2781b80": [],
+      "0x27839f0": [],
+      "0x28262a0": [],
+      "0x29e67d0": [
+        43685240,
+        43685343,
+        43685421,
+        43686322,
+        43686348,
+        43686786,
+        43687161,
+        43947469,
+        43964045,
+        43970174,
+        43982733,
+        44091220,
+        44091441,
+        44229810,
+        44230516,
+        44231885,
+        44232383,
+        43947451,
+        43964027,
+        43970156,
+        43982715
+      ],
+      "0x29e8d50": [
+        43686906,
+        43686977,
+        43687321,
+        43687460,
+        44087612,
+        44089102,
+        44091628,
+        44093100,
+        44189340,
+        44204214,
+        44231851,
+        44232344,
+        44232650
+      ],
+      "0x29efcc0": [
+        43686932,
+        43687300,
+        43687437,
+        44178102,
+        44189350,
+        44189758,
+        44203847,
+        44203941,
+        44204717,
+        44232057
+      ],
+      "0x29f2dc0": [
+        43686919,
+        43687473,
+        44087599,
+        44089110,
+        44091615,
+        44093087,
+        44232637
+      ],
+      "0x2aa5160": [
+        44661039,
+        44661596,
+        44777837,
+        44778201,
+        44778808,
+        44798958,
+        44822685,
+        44837069,
+        44837600,
+        44777819,
+        44798940,
+        44822667
+      ],
+      "0x2aaa230": [
+        44661711
+      ],
+      "0x2abb810": [
+        44661608
+      ],
+      "0x2ac26c0": [
+        44661696
+      ],
+      "0x2b2be60": [
+        105157904
+      ],
+      "0x2c8ff60": [
+        46766637,
+        46767001,
+        46767608,
+        46780590,
+        46804877,
+        46818189,
+        46818720,
+        46766619,
+        46780572,
+        46804859
+      ],
+      "0x2ddca10": [
+        47835053
+      ],
+      "0x2de15d0": [
+        47835112
+      ],
+      "0x2de25b0": [
+        47873787
+      ],
+      "0x2de7700": [
+        48131533,
+        48157286,
+        48157874,
+        48207181,
+        48207545,
+        48208152,
+        48219966,
+        48235421,
+        48244141,
+        48244672,
+        48131515,
+        48207163,
+        48219948,
+        48235403
+      ],
+      "0x2ded720": [
+        47855962
+      ],
+      "0x2dee7a0": [
+        48157983
+      ],
+      "0x2dfe060": [
+        48157886
+      ],
+      "0x2e02260": [
+        48157968
+      ],
+      "0x3016d70": [
+        50074932,
+        50076848,
+        50500141,
+        50509378,
+        50526573,
+        50532218,
+        50532756,
+        51765880,
+        51769857,
+        51772158,
+        51772246,
+        54237065,
+        54239297,
+        54243150,
+        54248124,
+        54248386,
+        54248840,
+        50500123,
+        50509360,
+        50526555
+      ],
+      "0x36d04d0": [
+        57561263,
+        57563343,
+        57577503,
+        57870646,
+        57949820,
+        58115099,
+        58248161,
+        58306270
+      ],
+      "0x36d1ab0": [
+        57586231
+      ],
+      "0x36d1ba0": [
+        57642047
+      ],
+      "0x36d3c00": [
+        57606719,
+        57666943,
+        57681199
+      ],
+      "0x36d6e30": [
+        57681535,
+        57964432,
+        58004461,
+        58204898,
+        58236416,
+        58317828
+      ],
+      "0x38ecde0": [
+        59284533,
+        59284596,
+        59316143,
+        59316206
+      ],
+      "0x38ef410": [
+        59308777,
+        59308840
+      ],
+      "0x38ef500": [
+        59305081,
+        59305144
+      ],
+      "0x38f0a90": [
+        59225721,
+        59225784,
+        59257091,
+        59257154
+      ],
+      "0x3cf20f0": [
+        63696621
+      ],
+      "0x3cf5710": [
+        63696680
+      ],
+      "0x3cf6a10": [
+        63662517
+      ],
+      "0x3cf9de0": [
+        62703652
+      ],
+      "0x3cfbf50": [
+        64014061,
+        64014237,
+        64014778,
+        64024098,
+        64036461,
+        64042666,
+        64043204,
+        64014043,
+        64024080,
+        64036443
+      ],
+      "0x3d01b90": [
+        63700522
+      ],
+      "0x3d02f50": [
+        63362920
+      ],
+      "0x3d106d0": [
+        62693322
+      ],
+      "0x3d848c0": [
+        64457894,
+        64824362,
+        64824940
+      ],
+      "0x3d86c90": [
+        64827622,
+        64835220
+      ],
+      "0x3d880e0": [
+        64824375
+      ],
+      "0x3d88530": [
+        64817284
+      ],
+      "0x3d886c0": [
+        64489382,
+        64655892,
+        64683134,
+        64784006
+      ],
+      "0x3d891c0": [
+        64694333
+      ],
+      "0x3d8ac10": [
+        64847004
+      ],
+      "0x3d916f0": [
+        64638639
+      ],
+      "0x3d93f40": [
+        64650532
+      ],
+      "0x3f2e610": [
+        66305773,
+        66315058,
+        66331501,
+        66337098,
+        66337636,
+        66827336,
+        66827852,
+        67394066,
+        67397623,
+        67399672,
+        67404028,
+        67404210,
+        67404553,
+        67926089,
+        67927736,
+        67929551,
+        67929746,
+        66305755,
+        66315040,
+        66331483
+      ],
+      "0x3f33130": [
+        43686869,
+        66827891,
+        90200815,
+        90216985
+      ],
+      "0x3f40070": [
+        66827864
+      ],
+      "0x3f43800": [
+        43686882,
+        66827876,
+        90200828,
+        90216998
+      ],
+      "0x4231a30": [
+        69033920,
+        69034145,
+        69410893,
+        69410875
+      ],
+      "0x4233c10": [
+        70266348
+      ],
+      "0x4355550": [
+        70536275,
+        70569929
+      ],
+      "0x4356130": [
+        70530997,
+        70531889,
+        70533067,
+        70533138
+      ],
+      "0x4357a30": [
+        70569939
+      ],
+      "0x44e3500": [
+        71100830,
+        71104452,
+        71108176,
+        71113694,
+        71116226,
+        71119039,
+        71121853,
+        71125445,
+        71129031,
+        71131569,
+        71135487,
+        71139527,
+        71141792,
+        71145498,
+        71149779,
+        71152531,
+        71155408,
+        71464048,
+        71466637,
+        71470861,
+        71474640,
+        71476919,
+        71481107,
+        71483489,
+        71485886,
+        71529068,
+        71531743,
+        71534030,
+        71536399,
+        71540717,
+        71543948,
+        71546067,
+        71548492,
+        71552071,
+        71555783,
+        72247554,
+        72247952,
+        72248304,
+        72248672,
+        72254064,
+        72254516,
+        72258850,
+        72259552,
+        72263298,
+        72351986,
+        72355059,
+        72359854,
+        72364120,
+        72367603
+      ],
+      "0x452f820": [
+        72565453,
+        72565435
+      ],
+      "0x4740c10": [
+        74713535
+      ],
+      "0x474ac60": [
+        74757390
+      ],
+      "0x4863860": [
+        75578161,
+        75580046,
+        75978429,
+        75986750,
+        76002157,
+        76007597,
+        76008128,
+        77161032,
+        77165009,
+        77167310,
+        77167398,
+        79662703,
+        79665554,
+        79669369,
+        79674314,
+        79674576,
+        79675013,
+        75978411,
+        75986732,
+        76002139
+      ],
+      "0x4dea8e0": [
+        81496701
+      ],
+      "0x4decce0": [
+        81496760
+      ],
+      "0x4ded330": [
+        81473861
+      ],
+      "0x4def3d0": [
+        81748093,
+        81758206,
+        81768541,
+        81775405,
+        81775936,
+        81748075,
+        81758188,
+        81768523
+      ],
+      "0x4df1640": [
+        81516218
+      ],
+      "0x4f2f130": [
+        83085359
+      ],
+      "0x51b2f10": [
+        85390511,
+        85390574
+      ],
+      "0x51b6560": [
+        85290102,
+        85290165
+      ],
+      "0x51b9ce0": [
+        85741320,
+        85741836
+      ],
+      "0x51bc630": [
+        85741875
+      ],
+      "0x51c5340": [
+        85741848
+      ],
+      "0x51c7b30": [
+        85741860
+      ],
+      "0x562b310": [
+        90196233,
+        90196335,
+        90196412,
+        90200202,
+        90200228,
+        90200732,
+        90201167,
+        90212580,
+        90212690,
+        90212771,
+        90216368,
+        90216394,
+        90216902,
+        90217334,
+        90397117,
+        90397673,
+        90398183,
+        90409614,
+        90429709,
+        90442093,
+        90442624,
+        90397099,
+        90409596,
+        90429691
+      ],
+      "0x562d5d0": [
+        90200852,
+        90200925,
+        90201544,
+        90201684,
+        90217022,
+        90217095,
+        90217690,
+        90217830
+      ],
+      "0x56407e0": [
+        90200865,
+        90201697,
+        90217035,
+        90217843
+      ],
+      "0x5643560": [
+        90200878,
+        90201500,
+        90201661,
+        90217048,
+        90217646,
+        90217807
+      ],
+      "0x57da290": [
+        92585980
+      ],
+      "0x57db6f0": [
+        92124541,
+        92124523
+      ],
+      "0x57de2b0": [],
+      "0x57e3180": [
+        92442297,
+        92442472
+      ],
+      "0x57e33f0": [],
+      "0x57e52c0": [],
+      "0x59486c0": [
+        93846082,
+        94020077,
+        94050686
+      ],
+      "0x594f630": [
+        93807308,
+        93955506,
+        94156672
+      ],
+      "0x5a44fa0": [
+        94685885,
+        94686249,
+        94686856,
+        94700222,
+        94719021,
+        94729901,
+        94730432,
+        94685867,
+        94700204,
+        94719003
+      ],
+      "0x5b0eae0": [
+        95253318
+      ],
+      "0x5b11fc0": [
+        95874522,
+        96039946
+      ],
+      "0x5b13d10": [
+        96047100,
+        96047165
+      ],
+      "0x5b185e0": [
+        95560962
+      ],
+      "0x5b20f70": [],
+      "0x5b267d0": [
+        95560947
+      ],
+      "0x5b4df60": [
+        85741381,
+        85752631,
+        90441703,
+        92164807,
+        95560499,
+        95578071
+      ],
+      "0x6449510": [
+        45342322
+      ]
+    },
+    "assignments": {
+      "0x231bc30": {
+        "row": 41424960,
+        "guard": 36719504,
+        "iterator": 42099360,
+        "other": 36759264,
+        "peer": 95560432
+      },
+      "0x18a49a0": {
+        "block": 25751632,
+        "header_vector": 25853280,
+        "mapping": 25782576,
+        "receipts": 25841408,
+        "systems": 25855696,
+        "receipt": 36767040,
+        "system": 36863616,
+        "tree": 38277856,
+        "slices": 38467408
+      },
+      "0x26b51d0": {
+        "block": 40551120,
+        "header_vector": 40589264,
+        "mapping": 40555760,
+        "receipts": 40579600,
+        "systems": 40590240,
+        "receipt": 36767040,
+        "system": 36863616,
+        "tree": 38277856,
+        "slices": 38467408
+      },
+      "0x2781840": {
+        "block": 41398000,
+        "header_vector": 41433072,
+        "mapping": 41406112,
+        "receipts": 41425792,
+        "systems": 41433584,
+        "receipt": 36767040,
+        "system": 36863616,
+        "tree": 38277856,
+        "slices": 38467408
+      },
+      "0x57e3180": {
+        "block": 92124912,
+        "header_vector": 92164192,
+        "mapping": 92136112,
+        "receipts": 92156912,
+        "systems": 92164800,
+        "receipt": 95734000,
+        "system": 95739744,
+        "tree": 86328320,
+        "slices": 92130048
+      },
+      "0x5b4df60": {
+        "item": 95555440,
+        "transaction": 95538368,
+        "optional": 95569104,
+        "log": 95539104
+      }
+    },
+    "withheld": [
+      [
+        1743120,
+        1743212
+      ],
+      [
+        2158332,
+        2158384
+      ],
+      [
+        2287412,
+        2287504
+      ],
+      [
+        2312860,
+        2312952
+      ],
+      [
+        3995608,
+        3995688
+      ],
+      [
+        4154248,
+        4154296
+      ],
+      [
+        17377848,
+        17377944
+      ],
+      [
+        17786848,
+        17786928
+      ],
+      [
+        18018916,
+        18019012
+      ],
+      [
+        18067344,
+        18067440
+      ],
+      [
+        20425160,
+        20425244
+      ],
+      [
+        20697528,
+        20697608
+      ],
+      [
+        25840032,
+        25840728
+      ],
+      [
+        36813872,
+        36814386
+      ],
+      [
+        40587728,
+        40588424
+      ],
+      [
+        41424960,
+        41425656
+      ],
+      [
+        92156288,
+        92156908
+      ],
+      [
+        95739744,
+        95740175
+      ]
+    ]
+  },
+  "objects_sha256": "97ce5ba827723bf316a0a8b119088d7959dea22248209017787c3d0d4d231981"
+}

@@ -23,16 +23,21 @@ impl<'de> Deserialize<'de> for User {
 /// The nested request of `fileSnapshot`.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
-pub enum FileSnapshot {
+pub enum FileSnapshotRequest {
     ReferrerStates,
     L4Snapshots {
         include_users: bool,
         include_trigger_orders: bool,
+        #[serde(default)]
         coin: Option<String>,
         #[serde(default)]
         include_l4_details: bool,
     },
 }
+
+// Keep the public spelling while deriving the #115 Serde diagnostics
+// at 0x1fba1de and 0x1fbaa6f from the recorded Rust type name.
+pub use FileSnapshotRequest as FileSnapshot;
 
 macro_rules! requests {
     ($($name:ident $({ $($(#[$attribute:meta])* $field:ident: $type:ty),+ $(,)? })?,)+) => {

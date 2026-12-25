@@ -1,0 +1,344 @@
+--- first build, incomplete scratch staging (exit 101) ---
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling find-msvc-tools v0.1.18 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (<scratch>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.14.0 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling libc v0.2.191 (<scratch>/src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling hl_assets_nameparse_l1 v0.0.0 (<scratch>/research/work-items/RE-004-node115-asset-name-parse/harness/l1)
+   Compiling hl_assets_nameparse_bin v0.0.0 (<scratch>/research/work-items/RE-004-node115-asset-name-parse/harness/bin)
+    Finished `release` profile [optimized] target(s) in 3m 07s
+error: failed to load manifest for workspace member `<scratch>/research/work-items/RE-004-i3908-p02a-small-readers/harness/one`
+referenced by workspace at `<scratch>/research/work-items/RE-004-i3908-p02a-small-readers/harness/Cargo.toml`
+
+Caused by:
+  failed to load manifest for dependency `chrono`
+
+Caused by:
+  failed to read `<scratch>/src/node115-base/vendor/chrono-0.4.38/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
+
+--- build after staging pinned chrono dependency (exit 0) ---
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.05s
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling hashbrown v0.15.4 (<scratch>/src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4)
+   Compiling equivalent v1.0.2 (<scratch>/src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2)
+   Compiling indexmap v2.10.0 (<scratch>/src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling chrono v0.4.38 (<scratch>/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> <scratch>/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling hl_i3908_p02a_one v0.0.0 (<scratch>/research/work-items/RE-004-i3908-p02a-small-readers/harness/one)
+   Compiling hl_i3908_p02a_l1 v0.0.0 (<scratch>/research/work-items/RE-004-i3908-p02a-small-readers/harness/l1)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling hl_i3908_p02a_bin v0.0.0 (<scratch>/research/work-items/RE-004-i3908-p02a-small-readers/harness/bin)
+    Finished `release` profile [optimized] target(s) in 16.28s
+   Compiling proc-macro2 v1.0.107 (<scratch>/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (<scratch>/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (<scratch>/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (<scratch>/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 (<scratch>/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (<scratch>/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (<scratch>/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling autocfg v1.5.1 (<scratch>/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (<scratch>/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (<scratch>/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling shlex v2.0.1 (<scratch>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling cc v1.14.0 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling libc v0.2.191 (<scratch>/src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling zmij v1.0.23 (<scratch>/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling byteorder v1.5.0 (<scratch>/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (<scratch>/src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> <scratch>/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling hashbrown v0.15.2 (<scratch>/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling equivalent v1.0.3 (<scratch>/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling serde_json v1.0.154 (<scratch>/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling indexmap v2.7.1 (<scratch>/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling rmp-serde v1.3.0 (<scratch>/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling bytes v1.11.1 (<scratch>/src/node115-l1-block-number-precompile/vendor/bytes-1.11.1)
+   Compiling rustc-hash v2.1.1 (<scratch>/src/node115-base/vendor/rustc-hash-2.1.1)
+   Compiling memchr v2.8.3 (<scratch>/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling alt_u256 v0.0.0 (<scratch>/research/work-items/RE-008-alt-order-tuple-decoders/harness/u)
+   Compiling itoa v1.0.19 (<scratch>/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling alt_state_decode v0.0.0 (<scratch>/research/work-items/RE-008-alt-order-tuple-decoders/harness/l)
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+ --> <scratch>/research/work-items/RE-008-alt-order-tuple-decoders/harness/l/src/book.rs:3:12
+  |
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+  |            ^^^^^^^^^^^^^^^^^^^                ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::num::NonZeroU64`
+ --> <scratch>/research/work-items/RE-008-alt-order-tuple-decoders/harness/l/src/book.rs:5:5
+  |
+5 | use std::num::NonZeroU64;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: `alt_state_decode` (lib) generated 2 warnings (run `cargo fix --lib -p alt_state_decode` to apply 2 suggestions)
+   Compiling tikv-jemallocator v0.6.0 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling small_map v0.0.0 (<scratch>/research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map)
+   Compiling map_rows v0.0.0 (<scratch>/research/work-items/RE-001-node115-spot-orders-27f5810)
+    Finished `release` profile [optimized] target(s) in 7m 28s
+
+--- first extraction, scratch script name error (exit 1) ---
+parse 33 objects 550 defined function places
+0x2c6fa00 exact unlinked STT_FUNC candidates 1
+  +0x02e  4    74 _ZN22hl_assets_nameparse_l15parse18spot_index_46aa76017h74629e02ccc4d24cE
+  +0x053  4    70 _ZN22hl_assets_nameparse_l15parse19spot_lookup_46aa57017h6fba9798251901cfE
+  +0x1b7  4   754 _RNvXs_NtNtCsgEmfK2I1SDS_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match
+  +0x1eb  9    77 _ZN22hl_assets_nameparse_l15parse19dex_by_name_446af7017h96b882c01651cfffE
+  +0x213  9    77 _ZN22hl_assets_nameparse_l15parse18perp_asset_421a8b017hba604e212addbb9cE
+  +0x317  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x33c  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x34b  9     0 _rjem_malloc
+  +0x362  9     0 memcpy
+  +0x38a  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x39a  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x3a2  4     0 _Unwind_Resume
+  +0x3a8  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x2c6fdb0 exact unlinked STT_FUNC candidates 1
+  +0x02e  4    74 _ZN22hl_assets_nameparse_l15parse18spot_index_46aa76017h74629e02ccc4d24cE
+  +0x053  4    70 _ZN22hl_assets_nameparse_l15parse19spot_lookup_46aa57017h6fba9798251901cfE
+  +0x1b7  4   754 _RNvXs_NtNtCsgEmfK2I1SDS_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match
+  +0x1eb  9    77 _ZN22hl_assets_nameparse_l15parse19dex_by_name_446af7017h96b882c01651cfffE
+  +0x213  9    77 _ZN22hl_assets_nameparse_l15parse18perp_asset_421a8b017hba604e212addbb9cE
+  +0x317  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x33c  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x34b  9     0 _rjem_malloc
+  +0x362  9     0 memcpy
+  +0x38a  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x39a  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x3a2  4     0 _Unwind_Resume
+  +0x3a8  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+pair 50 objects 543 defined function places
+0x46aa470 exact unlinked STT_FUNC candidates 1
+  +0x01e  2     0 .Lanon.13735044ffe04a9e101f9d48a1482704.3
+  +0x02a  9   183 _RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt
+  +0x041  9     0 _rjem_malloc
+  +0x08a  2     0 .Lanon.13735044ffe04a9e101f9d48a1482704.1
+  +0x096  9   183 _RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt
+  +0x0ac  9   266 _RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt
+  +0x0b8  2     0 .Lanon.13735044ffe04a9e101f9d48a1482704.2
+  +0x0c8  9   408 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+  +0x0f2  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+map 102 objects 633 defined function places
+0x2dabca0 exact unlinked STT_FUNC candidates 1
+  +0x04f  4   327 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTNtCsdbwJZ7piwUs_8map_rows19Re
+  +0x0ae  4   557 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftTNtCsdbwJZ7pi
+  +0x0e6  9     0 bcmp
+  +0x102  4   186 _RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecTNtCsdbwJZ7piwUs_8map_rows19ReadPrecompileInputNtBI_20Re
+  +0x11d  9     0 _rjem_sdallocx
+  +0x159  4  2984 _RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapNtCsdbwJZ7piwUs_8map_rows1
+  +0x17e  9   284 _RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTNtCsdbwJZ7piwUs_8map_rows19ReadPrec
+  +0x18e  4    86 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsdbwJZ7piwUs_8map_
+  +0x196  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x1b0  9     0 _rjem_sdallocx
+  +0x1b8  4     0 _Unwind_Resume
+  +0x1c5  4   196 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecD
+  +0x1cd  4     0 _Unwind_Resume
+  +0x1d3  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+Traceback (most recent call last):
+  File "<scratch>/research/work-items/RE-009-i3910-mapped34/capture.py", line 119, in <module>
+    main(*sys.argv[1:])
+  File "<scratch>/research/work-items/RE-009-i3910-mapped34/capture.py", line 113, in main
+    results.append(capture(work, key, paths, rows, lib))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/research/work-items/RE-009-i3910-mapped34/capture.py", line 85, in capture
+    ten = placer.Build([p.read_bytes() for p in sorted((work/'maps/ten').glob('retain.*.o'))
+                                                        ^^^^
+NameError: name 'work' is not defined
+
+--- corrected extraction (exit 0) ---
+parse 33 objects 550 defined function places
+0x2c6fa00 exact unlinked STT_FUNC candidates 1
+  +0x02e  4    74 _ZN22hl_assets_nameparse_l15parse18spot_index_46aa76017h74629e02ccc4d24cE
+  +0x053  4    70 _ZN22hl_assets_nameparse_l15parse19spot_lookup_46aa57017h6fba9798251901cfE
+  +0x1b7  4   754 _RNvXs_NtNtCsgEmfK2I1SDS_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match
+  +0x1eb  9    77 _ZN22hl_assets_nameparse_l15parse19dex_by_name_446af7017h96b882c01651cfffE
+  +0x213  9    77 _ZN22hl_assets_nameparse_l15parse18perp_asset_421a8b017hba604e212addbb9cE
+  +0x317  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x33c  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x34b  9     0 _rjem_malloc
+  +0x362  9     0 memcpy
+  +0x38a  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x39a  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x3a2  4     0 _Unwind_Resume
+  +0x3a8  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x2c6fdb0 exact unlinked STT_FUNC candidates 1
+  +0x02e  4    74 _ZN22hl_assets_nameparse_l15parse18spot_index_46aa76017h74629e02ccc4d24cE
+  +0x053  4    70 _ZN22hl_assets_nameparse_l15parse19spot_lookup_46aa57017h6fba9798251901cfE
+  +0x1b7  4   754 _RNvXs_NtNtCsgEmfK2I1SDS_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match
+  +0x1eb  9    77 _ZN22hl_assets_nameparse_l15parse19dex_by_name_446af7017h96b882c01651cfffE
+  +0x213  9    77 _ZN22hl_assets_nameparse_l15parse18perp_asset_421a8b017hba604e212addbb9cE
+  +0x317  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x33c  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x34b  9     0 _rjem_malloc
+  +0x362  9     0 memcpy
+  +0x38a  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +0x39a  4  1035 _ZN4core3ptr55drop_in_place$LT$hl_assets_nameparse_l1..err..L1Err$GT$17hbfd2f3ceabc1a906E
+  +0x3a2  4     0 _Unwind_Resume
+  +0x3a8  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+pair 50 objects 543 defined function places
+0x46aa470 exact unlinked STT_FUNC candidates 1
+  +0x01e  2     0 .Lanon.13735044ffe04a9e101f9d48a1482704.3
+  +0x02a  9   183 _RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt
+  +0x041  9     0 _rjem_malloc
+  +0x08a  2     0 .Lanon.13735044ffe04a9e101f9d48a1482704.1
+  +0x096  9   183 _RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt
+  +0x0ac  9   266 _RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt
+  +0x0b8  2     0 .Lanon.13735044ffe04a9e101f9d48a1482704.2
+  +0x0c8  9   408 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+  +0x0f2  9    21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+map 102 objects 633 defined function places
+0x2dabca0 exact unlinked STT_FUNC candidates 1
+  +0x04f  4   327 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTNtCsdbwJZ7piwUs_8map_rows19Re
+  +0x0ae  4   557 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftTNtCsdbwJZ7pi
+  +0x0e6  9     0 bcmp
+  +0x102  4   186 _RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecTNtCsdbwJZ7piwUs_8map_rows19ReadPrecompileInputNtBI_20Re
+  +0x11d  9     0 _rjem_sdallocx
+  +0x159  4  2984 _RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapNtCsdbwJZ7piwUs_8map_rows1
+  +0x17e  9   284 _RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTNtCsdbwJZ7piwUs_8map_rows19ReadPrec
+  +0x18e  4    86 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTNtCsdbwJZ7piwUs_8map_
+  +0x196  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x1b0  9     0 _rjem_sdallocx
+  +0x1b8  4     0 _Unwind_Resume
+  +0x1c5  4   196 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecD
+  +0x1cd  4     0 _Unwind_Resume
+  +0x1d3  9    20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+compiler.json 1f784c3e90507cb8d718d1e8ce0d9e19fdd3c55fc0a96beb5302080467b8fd18
+

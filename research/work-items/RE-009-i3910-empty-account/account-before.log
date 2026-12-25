@@ -1,0 +1,42 @@
++ cargo test --locked --offline -j1 --manifest-path src/evm/Cargo.toml --test empty_account_115 -- --test-threads=1
+   Compiling node115-token-id-permutation-adapter v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-token-id)
+   Compiling node115-transient-rollback-branches v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-transient-rollback-branches)
+   Compiling node115-read-precompile-result v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-read-precompile-result)
+   Compiling node115-child-reserve-fold v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-child-reserve-fold)
+   Compiling node115-evm-tx-type-names v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-evm-tx-type-names)
+   Compiling node115-sstore-warm v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-sstore-warm)
+   Compiling node115-abci-blake3 v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-abci-blake3)
+   Compiling node115-evm-precompile-outcome-names v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-evm-precompile-outcome-names)
+   Compiling evm v0.1.0 (/home/user/storage-1223/evm37/complete/src/evm)
+    Finished `test` profile [unoptimized] target(s) in 2.79s
+     Running tests/empty_account_115.rs (target/debug/deps/empty_account_115-d6cc179d4531e05c)
+
+running 3 tests
+test any_nonempty_field_keeps_the_result_and_allows_slot_writes ... ok
+test empty_result_erases_only_its_prefix_and_skips_all_slot_writes ... FAILED
+test nonempty_code_resolves_the_key_before_the_emptiness_check ... FAILED
+
+failures:
+
+---- empty_result_erases_only_its_prefix_and_skips_all_slot_writes stdout ----
+
+thread 'empty_result_erases_only_its_prefix_and_skips_all_slot_writes' (4055956) panicked at tests/empty_account_115.rs:57:21:
+assertion failed: state.account(&WHO).is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- nonempty_code_resolves_the_key_before_the_emptiness_check stdout ----
+
+thread 'nonempty_code_resolves_the_key_before_the_emptiness_check' (4055958) panicked at src/db_adapter.rs:150:17:
+assertion `left == right` failed
+  left: [197, 236, 9, 103, 86, 56, 108, 231, 72, 129, 229, 41, 25, 48, 170, 111, 85, 11, 105, 125, 16, 95, 178, 9, 4, 109, 240, 62, 66, 68, 61, 125]
+ right: [81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81, 81]
+
+
+failures:
+    empty_result_erases_only_its_prefix_and_skips_all_slot_writes
+    nonempty_code_resolves_the_key_before_the_emptiness_check
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test empty_account_115`

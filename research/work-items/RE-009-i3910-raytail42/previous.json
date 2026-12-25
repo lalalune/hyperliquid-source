@@ -1,0 +1,245 @@
+[
+  {
+    "id": "node115-fp-abci-low-root-141b610",
+    "label": "ABCI state root length-prefixed byte visitor (0x141b610)",
+    "component": "abci",
+    "target": "node115",
+    "start": 21083664,
+    "end": 21083699,
+    "target_body_sha256": "b9f8cfeefc6bb24527bd5c3d6684ec7a9437086cb70abbd6d014379554fe8747",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-low-root-writers/bodies.bin",
+      "encoding": "binary",
+      "offset": 1561,
+      "length": 35,
+      "body_sha256": "26fbe1ad2a88b4ef06b0c916badb7e9bef5f8181e0308d6ccb5e207cb7774680"
+    },
+    "source_kind": "clean-room rust reconstruction",
+    "boundary_basis": "eh_frame FDE",
+    "evidence": "research/work-items/RE-009-node115-abci-low-root-writers/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-low-root-writers/records.json",
+      "pointer": [
+        "records",
+        17,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-xcopy-2600b50",
+    "label": "exact copy of node115-fp-elf-root-visit-2600ae0 (0x2600ae0); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: Root field visitor with 2 children (0x2600ae0)",
+    "component": "abci",
+    "target": "node115",
+    "start": 39848784,
+    "end": 39848885,
+    "target_body_sha256": "20526eca75272f4a996a5ead735a6097227e48b14d9025985311b690c3dcc5e8",
+    "source": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+      "encoding": "binary",
+      "offset": 621611,
+      "length": 101,
+      "body_sha256": "69176954db4dcf3ef607205ec653780219f877d1cbb6e7d4270a3a58b450433c"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+      "pointer": [
+        "records",
+        1113,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-time-list-262f520",
+    "component": "abci",
+    "target": "node115",
+    "start": 40039712,
+    "end": 40040291,
+    "target_body_sha256": "50ec63ebbd1fd9f8f944dc252b94df891dec9cf777c0c8b4b669853a7df339ef",
+    "label": "ABCI root visitor over time and a nested list (0x262f520)",
+    "boundary_basis": "Complete #115 FDE, Rust STT_FUNC and matching executable CFI program",
+    "source_kind": "Rust 1.95.0 boxed buffered leaf and unary list visitor",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-time-list/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 579,
+      "body_sha256": "96a58148e9edbd90985088577a13cf395727e591477558d8aae55797719b0a27"
+    },
+    "evidence": "research/work-items/RE-009-node115-abci-time-list/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-time-list/census.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-record-projection-282bd80",
+    "component": "abci",
+    "target": "node115",
+    "start": 42122624,
+    "end": 42122970,
+    "target_body_sha256": "c0e93320d98cbd41f3d97508211d90bd5ba73f449852e62ac57009d5cfa026ed",
+    "label": "ABCI root visitor for a projected triple and a map (0x282bd80)",
+    "boundary_basis": "Complete indexed #115 FDE and matching Rust STT_FUNC with equal unwind program",
+    "source_kind": "Rust 1.95.0 record projection visitor using the two-child root group",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-record-projection/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 346,
+      "body_sha256": "af9b889995b3e6a7bba5d4e3952941bc246fd1a8570573fd46dc6beaf681c2fb"
+    },
+    "evidence": "research/work-items/RE-009-node115-abci-record-projection/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-record-projection/census.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-field-loops-2a1ac50",
+    "component": "abci",
+    "target": "node115",
+    "start": 44149840,
+    "end": 44150897,
+    "target_body_sha256": "6db705fea99ecac62e58ef962496ea0408d9318376c248c9546646ee9ad462bf",
+    "label": "ABCI root visitor over 15 singleton fields (0x2a1ac50)",
+    "boundary_basis": "Complete #115 FDE, Rust STT_FUNC and matching executable CFI program",
+    "source_kind": "Rust 1.95.0 slot-first nested try_for_each over root fields",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-field-loops/bodies.bin",
+      "encoding": "binary",
+      "offset": 785,
+      "length": 1057,
+      "body_sha256": "f134369da9401ffebfe543477d72e95e8267611843b8ff3ee3d24554fde00f29"
+    },
+    "evidence": "research/work-items/RE-009-node115-abci-field-loops/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-field-loops/census.json",
+      "pointer": [
+        "records",
+        1,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-stream-visitor-364d040",
+    "component": "abci",
+    "target": "node115",
+    "start": 56938560,
+    "end": 56938701,
+    "target_body_sha256": "7433281e70d8a8ea19608c39ec7e512622565de5558a7625ef8bbb86992cb399",
+    "label": "ABCI root visitor for validator stream slot 48 (0x364d040)",
+    "boundary_basis": "Complete indexed #115 FDE and matching Rust STT_FUNC with equal unwind program",
+    "source_kind": "Rust 1.95.0 validator stream visitor using the three-child root group",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-stream-visitor/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 141,
+      "body_sha256": "b2a7fbceb3fa21a4bdc15b82188708e6e14e5fbee905cf509e30141073dba073"
+    },
+    "evidence": "research/work-items/RE-009-node115-abci-stream-visitor/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-stream-visitor/census.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-field-loops-37146b0",
+    "component": "abci",
+    "target": "node115",
+    "start": 57755312,
+    "end": 57756779,
+    "target_body_sha256": "77fe12e20988e9032d4c1dc06b6ae766c2996941ad261c3ce57c7eaaf9e58e8a",
+    "label": "ABCI root visitor over 22 singleton fields (0x37146b0)",
+    "boundary_basis": "Complete #115 FDE, Rust STT_FUNC and matching executable CFI program",
+    "source_kind": "Rust 1.95.0 slot-first nested try_for_each over root fields",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-field-loops/bodies.bin",
+      "encoding": "binary",
+      "offset": 1842,
+      "length": 1467,
+      "body_sha256": "0a234e05556ce5800681eea8c8a6c9980215903c63ba01b0cd6272e5f45941ae"
+    },
+    "evidence": "research/work-items/RE-009-node115-abci-field-loops/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-field-loops/census.json",
+      "pointer": [
+        "records",
+        2,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-locus-parallel-3d2a000",
+    "target": "node115",
+    "component": "abci",
+    "label": "Locus visitor over 16 captures (0x3d2a000)",
+    "start": 64135168,
+    "end": 64136482,
+    "evidence": "research/work-items/RE-009-node115-abci-locus-parallel/records.json",
+    "source_kind": "Rust 1.95.0 with Rayon 1.10.0 and typed SnapshotRoot inputs",
+    "boundary_basis": "Complete node #115 FDE, rustc STT_FUNC, CFI, descriptor and caller edges",
+    "target_body_sha256": "fba0ae91861a13f04a335b59d64b6a6fb111643f70e0b7d6f39bc2dd90279625",
+    "source": {
+      "path": "research/work-items/RE-009-node115-abci-locus-parallel/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 1314,
+      "body_sha256": "94390d337a48e03c7c148b1b5f43bf0f65171637c4a2da2083ae048f64c61960"
+    },
+    "relocations": {
+      "path": "research/work-items/RE-009-node115-abci-locus-parallel/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-abci-buffered-leaf-4305850",
+    "component": "abci",
+    "target": "node115",
+    "label": "ABCI buffered state hash leaf cached (0x4305850)",
+    "start": 70277200,
+    "end": 70277461,
+    "target_body_sha256": "7c97e3b962d1c13c3f785b8cc8e8c43c2f3436eefcf09f098452e24e5c0d422a",
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 symbol, ABCI caller or descriptor +24",
+    "evidence": "research/work-items/RE-001-node115-abci-buffered-leaves/census.json",
+    "source": {
+      "path": "research/work-items/RE-001-node115-abci-buffered-leaves/bodies.bin",
+      "encoding": "binary",
+      "offset": 1826,
+      "length": 261,
+      "body_sha256": "4ba8c1020a2829a74e0bdd219a39533a39de18605c490a1928a0bb718f7ad900"
+    },
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-abci-buffered-leaves/census.json",
+      "pointer": [
+        "records",
+        18,
+        "relocations"
+      ]
+    }
+  }
+]

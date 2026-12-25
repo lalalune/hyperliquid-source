@@ -1,0 +1,1268 @@
+{
+  "assignments": {
+    "probe09:19": 23676416,
+    "probe09:38": 23678560,
+    "probe09:44": 23679504,
+    "probe09:58": 23680928,
+    "probe09:66": 104893000,
+    "probe09:70": 104893048,
+    "rocks00:15": 23663552,
+    "rocks00:43": 23666208,
+    "rocks00:46": 23663824,
+    "rocks00:66": 4698832,
+    "rocks00:68": 104892688,
+    "rocks00:7": 23663344,
+    "rocks00:72": 4556224,
+    "rocks00:78": 104892712,
+    "rocks00:80": 104892736,
+    "rocks00:92": 4698857,
+    "rocks00:93": 104892760,
+    "rocks03:18": 23695840,
+    "rocks04:44": 23703568,
+    "rocks04:61": 23704976,
+    "rocks06:9": 23671840,
+    "rocks08:12": 23675360,
+    "rocks08:15": 23675792,
+    "rocks08:21": 23676176,
+    "rocks08:29": 23676320,
+    "rocks08:45": 23679504,
+    "rocks08:56": 23680720,
+    "rocks11:18": 23695232,
+    "rocks11:3": 23694640,
+    "rocks13:13": 23689392,
+    "rocks13:31": 23697040,
+    "rocks13:8": 23688112
+  },
+  "caller_edges": [
+    [
+      23675360,
+      185,
+      23666208
+    ],
+    [
+      23675360,
+      344,
+      23676320
+    ],
+    [
+      23675360,
+      403,
+      23676320
+    ],
+    [
+      23695840,
+      472,
+      23675792
+    ],
+    [
+      23670768,
+      309,
+      23680928
+    ]
+  ],
+  "data_candidates": {
+    "probe09:66": [
+      104815568,
+      104847448,
+      104887272,
+      104893000,
+      104904880,
+      105053096,
+      105232968,
+      105256688,
+      105311168,
+      105472968,
+      105527016,
+      105637240,
+      105647824,
+      105654920,
+      105656416,
+      105666088
+    ],
+    "probe09:70": [
+      104815592,
+      104847496,
+      104887344,
+      104893048,
+      104904904,
+      105053216,
+      105233016,
+      105256736,
+      105311288,
+      105473016,
+      105527208,
+      105637288,
+      105647848,
+      105654968,
+      105655488,
+      105666112
+    ],
+    "rocks00:66": [
+      4571066,
+      4639756,
+      4698832,
+      6084264,
+      6556145,
+      7961852,
+      8258672,
+      9515832,
+      9716678
+    ],
+    "rocks00:68": [
+      104825488,
+      104882048,
+      104892688,
+      104987248,
+      105253920,
+      105271352,
+      105472272,
+      105489512,
+      105647680
+    ],
+    "rocks00:72": [
+      4556224
+    ],
+    "rocks00:78": [
+      104825584,
+      104882144,
+      104892712,
+      104895192,
+      104926392,
+      104987368,
+      105254016,
+      105271472,
+      105472392,
+      105489632,
+      105635000,
+      105647704,
+      105665968
+    ],
+    "rocks00:80": [
+      104825608,
+      104882168,
+      104892736,
+      104895216,
+      104926152,
+      104987392,
+      105254040,
+      105271496,
+      105472416,
+      105489656,
+      105635024,
+      105647728,
+      105655440,
+      105665992
+    ],
+    "rocks00:92": [
+      4571377,
+      4639922,
+      4698857,
+      6084744,
+      6556311,
+      7962324,
+      8258983,
+      9516312,
+      9701128,
+      9716703,
+      9737666
+    ],
+    "rocks00:93": [
+      104825800,
+      104882288,
+      104892760,
+      104987608,
+      105254160,
+      105271712,
+      105472608,
+      105489872,
+      105635216,
+      105647752,
+      105657720
+    ]
+  },
+  "functions": {
+    "0x16913c0": {
+      "fields": [
+        {
+          "destination": 23697040,
+          "kind": 4,
+          "offset": 17,
+          "source": "rocks13:31"
+        },
+        {
+          "destination": 23679504,
+          "kind": 4,
+          "offset": 120,
+          "source": "rocks08:45"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 144,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23679504,
+          "kind": 4,
+          "offset": 167,
+          "source": "rocks08:45"
+        },
+        {
+          "destination": 23680720,
+          "kind": 4,
+          "offset": 254,
+          "source": "rocks08:56"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 262,
+          "source": "_Unwind_Resume"
+        },
+        {
+          "destination": 105772224,
+          "kind": 9,
+          "offset": 268,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "section": "rocks00:15"
+    },
+    "0x16914d0": {
+      "fields": [
+        {
+          "destination": 23689392,
+          "kind": 4,
+          "offset": 438,
+          "source": "rocks13:13"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 562,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 654,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 711,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 1213,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 1308,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 1356,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 105772392,
+          "kind": 9,
+          "offset": 1540,
+          "source": "memmove"
+        },
+        {
+          "destination": 105772392,
+          "kind": 9,
+          "offset": 1584,
+          "source": "memmove"
+        },
+        {
+          "destination": 105772296,
+          "kind": 9,
+          "offset": 1629,
+          "source": "memcpy"
+        },
+        {
+          "destination": 105772296,
+          "kind": 9,
+          "offset": 1685,
+          "source": "memcpy"
+        },
+        {
+          "destination": 105772392,
+          "kind": 9,
+          "offset": 1912,
+          "source": "memmove"
+        },
+        {
+          "destination": 105772296,
+          "kind": 9,
+          "offset": 1945,
+          "source": "memcpy"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 2140,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 4698832,
+          "kind": 2,
+          "offset": 2149,
+          "source": "rocks00:66"
+        },
+        {
+          "destination": 104892688,
+          "kind": 2,
+          "offset": 2156,
+          "source": "rocks00:68"
+        },
+        {
+          "destination": 105772848,
+          "kind": 9,
+          "offset": 2167,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 2183,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 4556224,
+          "kind": 2,
+          "offset": 2192,
+          "source": "rocks00:72"
+        },
+        {
+          "destination": 104892712,
+          "kind": 2,
+          "offset": 2199,
+          "source": "rocks00:78"
+        },
+        {
+          "destination": 105772848,
+          "kind": 9,
+          "offset": 2210,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        },
+        {
+          "destination": 4698857,
+          "kind": 2,
+          "offset": 2219,
+          "source": "rocks00:92"
+        },
+        {
+          "destination": 104892760,
+          "kind": 2,
+          "offset": 2226,
+          "source": "rocks00:93"
+        },
+        {
+          "destination": 105772848,
+          "kind": 9,
+          "offset": 2237,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 2253,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 104892736,
+          "kind": 2,
+          "offset": 2262,
+          "source": "rocks00:80"
+        },
+        {
+          "destination": 105773104,
+          "kind": 9,
+          "offset": 2268,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        },
+        {
+          "destination": 23663344,
+          "kind": 4,
+          "offset": 2283,
+          "source": "rocks00:7"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 2291,
+          "source": "_Unwind_Resume"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 2307,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 2345,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23663344,
+          "kind": 4,
+          "offset": 2355,
+          "source": "rocks00:7"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 2363,
+          "source": "_Unwind_Resume"
+        }
+      ],
+      "section": "rocks00:46"
+    },
+    "0x1691e20": {
+      "fields": [
+        {
+          "destination": 23688112,
+          "kind": 4,
+          "offset": 384,
+          "source": "rocks13:8"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 479,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 557,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 615,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 23697040,
+          "kind": 4,
+          "offset": 1061,
+          "source": "rocks13:31"
+        },
+        {
+          "destination": 23679504,
+          "kind": 4,
+          "offset": 1213,
+          "source": "rocks08:45"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 1240,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23679504,
+          "kind": 4,
+          "offset": 1255,
+          "source": "rocks08:45"
+        },
+        {
+          "destination": 105772392,
+          "kind": 9,
+          "offset": 1488,
+          "source": "memmove"
+        },
+        {
+          "destination": 105772392,
+          "kind": 9,
+          "offset": 1530,
+          "source": "memmove"
+        },
+        {
+          "destination": 105772296,
+          "kind": 9,
+          "offset": 1585,
+          "source": "memcpy"
+        },
+        {
+          "destination": 105772296,
+          "kind": 9,
+          "offset": 1638,
+          "source": "memcpy"
+        },
+        {
+          "destination": 105772392,
+          "kind": 9,
+          "offset": 1858,
+          "source": "memmove"
+        },
+        {
+          "destination": 105772296,
+          "kind": 9,
+          "offset": 1894,
+          "source": "memcpy"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 2047,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 4698832,
+          "kind": 2,
+          "offset": 2056,
+          "source": "rocks00:66"
+        },
+        {
+          "destination": 104892688,
+          "kind": 2,
+          "offset": 2063,
+          "source": "rocks00:68"
+        },
+        {
+          "destination": 105772848,
+          "kind": 9,
+          "offset": 2074,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 2090,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 4556224,
+          "kind": 2,
+          "offset": 2099,
+          "source": "rocks00:72"
+        },
+        {
+          "destination": 104892712,
+          "kind": 2,
+          "offset": 2106,
+          "source": "rocks00:78"
+        },
+        {
+          "destination": 105772848,
+          "kind": 9,
+          "offset": 2117,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        },
+        {
+          "destination": 4698857,
+          "kind": 2,
+          "offset": 2126,
+          "source": "rocks00:92"
+        },
+        {
+          "destination": 104892760,
+          "kind": 2,
+          "offset": 2133,
+          "source": "rocks00:93"
+        },
+        {
+          "destination": 105772848,
+          "kind": 9,
+          "offset": 2144,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 2160,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 104892736,
+          "kind": 2,
+          "offset": 2169,
+          "source": "rocks00:80"
+        },
+        {
+          "destination": 105773104,
+          "kind": 9,
+          "offset": 2175,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        },
+        {
+          "destination": 23680720,
+          "kind": 4,
+          "offset": 2197,
+          "source": "rocks08:56"
+        },
+        {
+          "destination": 105772224,
+          "kind": 9,
+          "offset": 2205,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 2226,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23680720,
+          "kind": 4,
+          "offset": 2246,
+          "source": "rocks08:56"
+        },
+        {
+          "destination": 105772224,
+          "kind": 9,
+          "offset": 2254,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "destination": 23680720,
+          "kind": 4,
+          "offset": 2270,
+          "source": "rocks08:56"
+        },
+        {
+          "destination": 23663552,
+          "kind": 4,
+          "offset": 2280,
+          "source": "rocks00:15"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 2288,
+          "source": "_Unwind_Resume"
+        },
+        {
+          "destination": 105772224,
+          "kind": 9,
+          "offset": 2294,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "section": "rocks00:43"
+    },
+    "0x1694390": {
+      "fields": [
+        {
+          "destination": 23704976,
+          "kind": 4,
+          "offset": 23,
+          "source": "rocks04:61"
+        },
+        {
+          "destination": 105772160,
+          "kind": 9,
+          "offset": 88,
+          "source": "_rjem_malloc"
+        },
+        {
+          "destination": 23663824,
+          "kind": 4,
+          "offset": 206,
+          "source": "rocks00:46"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 271,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23671840,
+          "kind": 4,
+          "offset": 310,
+          "source": "rocks06:9"
+        },
+        {
+          "destination": 105772176,
+          "kind": 9,
+          "offset": 331,
+          "source": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        },
+        {
+          "destination": 105783448,
+          "kind": 9,
+          "offset": 344,
+          "source": "rocks11:18"
+        },
+        {
+          "destination": 23676176,
+          "kind": 4,
+          "offset": 364,
+          "source": "rocks08:21"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 372,
+          "source": "_Unwind_Resume"
+        }
+      ],
+      "section": "rocks08:15"
+    },
+    "0x16945a0": {
+      "fields": [
+        {
+          "destination": 23703568,
+          "kind": 4,
+          "offset": 8,
+          "source": "rocks04:44"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 39,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 74,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 82,
+          "source": "_Unwind_Resume"
+        }
+      ],
+      "section": "rocks08:29"
+    },
+    "0x1694600": {
+      "fields": [
+        {
+          "destination": 23678560,
+          "kind": 4,
+          "offset": 31,
+          "source": "probe09:38"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 52,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23678560,
+          "kind": 4,
+          "offset": 98,
+          "source": "probe09:38"
+        },
+        {
+          "destination": 23679504,
+          "kind": 4,
+          "offset": 238,
+          "source": "probe09:44"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 1154,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 104893000,
+          "kind": 2,
+          "offset": 1161,
+          "source": "probe09:66"
+        },
+        {
+          "destination": 105773104,
+          "kind": 9,
+          "offset": 1167,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        },
+        {
+          "destination": 104893048,
+          "kind": 2,
+          "offset": 1176,
+          "source": "probe09:70"
+        },
+        {
+          "destination": 105773104,
+          "kind": 9,
+          "offset": 1182,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        }
+      ],
+      "section": "probe09:19"
+    },
+    "0x16957a0": {
+      "fields": [
+        {
+          "destination": 23678560,
+          "kind": 4,
+          "offset": 138,
+          "source": "probe09:38"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 159,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 23678560,
+          "kind": 4,
+          "offset": 201,
+          "source": "probe09:38"
+        },
+        {
+          "destination": 23679504,
+          "kind": 4,
+          "offset": 334,
+          "source": "probe09:44"
+        },
+        {
+          "destination": 105772192,
+          "kind": 9,
+          "offset": 1249,
+          "source": "_rjem_sdallocx"
+        },
+        {
+          "destination": 104893000,
+          "kind": 2,
+          "offset": 1256,
+          "source": "probe09:66"
+        },
+        {
+          "destination": 105773104,
+          "kind": 9,
+          "offset": 1262,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        },
+        {
+          "destination": 104893048,
+          "kind": 2,
+          "offset": 1271,
+          "source": "probe09:70"
+        },
+        {
+          "destination": 105773104,
+          "kind": 9,
+          "offset": 1277,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        },
+        {
+          "destination": 23676416,
+          "kind": 4,
+          "offset": 1297,
+          "source": "probe09:19"
+        },
+        {
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 1305,
+          "source": "_Unwind_Resume"
+        },
+        {
+          "destination": 105772224,
+          "kind": 9,
+          "offset": 1311,
+          "source": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "section": "probe09:58"
+    }
+  },
+  "input_sha256": "ceea8117dc752f716ff29f5e8314d6cf7839da2a58a3d30ce31f665d68e7003a",
+  "outside_reference_counts": {
+    "0x153ba90": 62,
+    "0x16912f0": 0,
+    "0x1693420": 0,
+    "0x16941e0": 1,
+    "0x1694510": 0,
+    "0x1694e60": 0,
+    "0x1695210": 6,
+    "0x16956d0": 3,
+    "0x16973b0": 0,
+    "0x16978b0": 0,
+    "0x1698d30": 1,
+    "0x1698f80": 0,
+    "0x16991e0": 1,
+    "0x1699690": 0,
+    "0x169a8a0": 1,
+    "0x169b010": 3,
+    "0x169b590": 0,
+    "0x2f099c0": 12,
+    "0x36e2570": 0,
+    "0x36e72e0": 0,
+    "0x36e7630": 0,
+    "0x36ed410": 0,
+    "0x36f21a0": 0,
+    "0x36f3160": 0,
+    "0x36fbfb0": 0,
+    "0x37008c0": 0,
+    "0x37029f0": 0,
+    "0x4585c0": 1946,
+    "0x45bfba": 6,
+    "0x45c0f1": 7,
+    "0x46cc0c": 1,
+    "0x46ccb2": 1,
+    "0x47b2d0": 0,
+    "0x47b2e9": 0,
+    "0x4f38ba0": 0,
+    "0x4f39680": 0,
+    "0x4f3c970": 0,
+    "0x4f44320": 0,
+    "0x5cd6a8": 212,
+    "0x5cd888": 193,
+    "0x63f5bd0": 1,
+    "0x63f5be8": 1,
+    "0x63f8290": 6,
+    "0x63f82f0": 24,
+    "0x63f8308": 24,
+    "0x63f83c8": 7,
+    "0x63fd858": 21,
+    "0x63fd888": 16,
+    "0x6405f80": 1,
+    "0x6405fe0": 9,
+    "0x6405ff8": 9,
+    "0x6406070": 1,
+    "0x64073e8": 7,
+    "0x6407430": 3,
+    "0x6408910": 0,
+    "0x6408928": 0,
+    "0x6408940": 0,
+    "0x6408958": 0,
+    "0x6408a48": 7,
+    "0x6408a78": 7,
+    "0x64092d8": 1,
+    "0x64092f0": 1,
+    "0x6409f1": 6,
+    "0x640a97": 6,
+    "0x640b8b0": 2,
+    "0x640b8c8": 2,
+    "0x6410bc8": 1,
+    "0x6410cb8": 1,
+    "0x641fa70": 208,
+    "0x641fae8": 362,
+    "0x641fb00": 362,
+    "0x641fbd8": 193,
+    "0x642fba8": 152,
+    "0x642fc20": 77,
+    "0x645ba48": 1,
+    "0x645ba78": 1,
+    "0x6460c20": 6,
+    "0x6460c80": 11,
+    "0x6460c98": 11,
+    "0x6460d10": 6,
+    "0x64616f0": 18,
+    "0x6461720": 12,
+    "0x6465038": 186,
+    "0x64650b0": 364,
+    "0x64650c8": 367,
+    "0x64651a0": 169,
+    "0x646ebc0": 139,
+    "0x646ec38": 69,
+    "0x6496110": 2,
+    "0x6496188": 4,
+    "0x64961a0": 4,
+    "0x6496260": 2,
+    "0x64963c8": 3,
+    "0x64963f8": 2,
+    "0x649a468": 206,
+    "0x649a4e0": 457,
+    "0x649a4f8": 460,
+    "0x649a5d0": 193,
+    "0x64a36e8": 147,
+    "0x64a37a8": 74,
+    "0x64bdcb8": 2,
+    "0x64bdcd0": 2,
+    "0x64bdd90": 1,
+    "0x64be578": 5,
+    "0x64be5a8": 3,
+    "0x64c0e40": 1,
+    "0x64c0e58": 1,
+    "0x64c0e70": 1,
+    "0x64c0e88": 1,
+    "0x64c0ed0": 1,
+    "0x64c0ee8": 1,
+    "0x64c2a88": 1,
+    "0x64c2ab8": 1,
+    "0x64c2c90": 2,
+    "0x64c2cc0": 3,
+    "0x64c3060": 3,
+    "0x64c3578": 2,
+    "0x64c55b0": 1,
+    "0x64c55c8": 2,
+    "0x64c5628": 1,
+    "0x64c5640": 1,
+    "0x797cfc": 190,
+    "0x797ed4": 169,
+    "0x7e0470": 2,
+    "0x7e05a7": 2,
+    "0x913338": 209,
+    "0x913518": 193,
+    "0x940708": 1,
+    "0x9443c6": 1,
+    "0x9443df": 1,
+    "0x9495c2": 2
+  },
+  "property_string": 4698896,
+  "sibling_location_edges": {
+    "probe09:66": [
+      [
+        23678560,
+        911
+      ],
+      [
+        23679504,
+        931
+      ]
+    ],
+    "probe09:70": [
+      [
+        23678560,
+        926
+      ],
+      [
+        23679504,
+        946
+      ]
+    ]
+  },
+  "sorter_cleanup_offset": 266,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "text_candidates": {
+    "probe09:38": [
+      22264464,
+      23678560,
+      49322432
+    ],
+    "probe09:44": [
+      23679504
+    ],
+    "rocks00:7": [
+      23663344
+    ],
+    "rocks03:18": [
+      23695840
+    ],
+    "rocks04:44": [
+      23703568
+    ],
+    "rocks04:61": [
+      23704976
+    ],
+    "rocks06:9": [
+      23671840
+    ],
+    "rocks08:12": [
+      23675360
+    ],
+    "rocks08:21": [
+      23676176,
+      23694640,
+      23701664
+    ],
+    "rocks08:45": [
+      23679504
+    ],
+    "rocks08:56": [
+      23680720
+    ],
+    "rocks11:18": [
+      23695232,
+      57550192,
+      57570016,
+      57570864,
+      57594896,
+      57614752,
+      57618784,
+      57655216,
+      57673920,
+      57682416,
+      83069856,
+      83072640,
+      83085680,
+      83116832
+    ],
+    "rocks11:3": [
+      23676176,
+      23694640,
+      23701664
+    ],
+    "rocks13:13": [
+      23689392
+    ],
+    "rocks13:31": [
+      23697040
+    ],
+    "rocks13:8": [
+      23688112
+    ]
+  },
+  "unwind": {
+    "0x16913c0": {
+      "cie": 17028612,
+      "fde": 17209360,
+      "flank": {
+        "after": [
+          1625468,
+          20
+        ],
+        "before": [
+          1625260,
+          20
+        ],
+        "duplicate": 1624984
+      },
+      "lsda": 1625280,
+      "outside_fde": 17209592,
+      "padding_delta": 0,
+      "previous_fde": 17209316
+    },
+    "0x16914d0": {
+      "cie": 17028612,
+      "fde": 17209420,
+      "flank": {
+        "after": [
+          1625468,
+          20
+        ],
+        "before": [
+          1625260,
+          20
+        ],
+        "duplicate": 1624984
+      },
+      "lsda": 1625312,
+      "outside_fde": 17209592,
+      "padding_delta": -4,
+      "previous_fde": 17209316
+    },
+    "0x1691e20": {
+      "cie": 17028612,
+      "fde": 17209504,
+      "flank": {
+        "after": [
+          1625468,
+          20
+        ],
+        "before": [
+          1625260,
+          20
+        ],
+        "duplicate": 1624984
+      },
+      "lsda": 1625376,
+      "outside_fde": 17209592,
+      "padding_delta": 4,
+      "previous_fde": 17209316
+    },
+    "0x1694390": {
+      "cie": 17028612,
+      "fde": 17210180,
+      "flank": {},
+      "lsda": 1625780,
+      "outside_fde": 17210392,
+      "padding_delta": 0,
+      "previous_fde": 17210112
+    },
+    "0x16945a0": {
+      "cie": 17028612,
+      "fde": 17210248,
+      "flank": {},
+      "lsda": 1625808,
+      "outside_fde": 17210392,
+      "padding_delta": 0,
+      "previous_fde": 17210112
+    },
+    "0x1694600": {
+      "cie": 17028612,
+      "fde": 17210308,
+      "flank": {},
+      "lsda": 1625820,
+      "outside_fde": 17210392,
+      "padding_delta": 0,
+      "previous_fde": 17210112
+    },
+    "0x16957a0": {
+      "cie": 17028612,
+      "fde": 17210632,
+      "flank": {},
+      "lsda": 1625900,
+      "outside_fde": 17210720,
+      "padding_delta": 4,
+      "previous_fde": 17210552
+    }
+  },
+  "withheld": [
+    [
+      23663552,
+      23663824
+    ],
+    [
+      17209360,
+      17209420
+    ],
+    [
+      23663824,
+      23666208
+    ],
+    [
+      17209420,
+      17209504
+    ],
+    [
+      23666208,
+      23668512
+    ],
+    [
+      17209504,
+      17209592
+    ],
+    [
+      23675792,
+      23676176
+    ],
+    [
+      17210180,
+      17210248
+    ],
+    [
+      23676320,
+      23676416
+    ],
+    [
+      17210248,
+      17210308
+    ],
+    [
+      23676416,
+      23677616
+    ],
+    [
+      17210308,
+      17210392
+    ],
+    [
+      23680928,
+      23682256
+    ],
+    [
+      17210632,
+      17210720
+    ]
+  ],
+  "witnesses_sha256": "158c61e50c9a9b88b18f9b83cfdc7ad5154ee89a79293a1c7b6e9bc682f3ecec"
+}

@@ -1,0 +1,52 @@
+
+[1/2] test_foundation_daily_hourly_115.py
+test_existing_removal_window (test_foundation_daily_hourly_115.HourlySwitch.test_existing_removal_window) ... ok
+test_mutated_unlink_threshold_and_result (test_foundation_daily_hourly_115.HourlySwitch.test_mutated_unlink_threshold_and_result) ... ok
+test_replacement_cleanup (test_foundation_daily_hourly_115.HourlySwitch.test_replacement_cleanup) ... ok
+test_replay_and_extent (test_foundation_daily_hourly_115.HourlySwitch.test_replay_and_extent) ... FAIL
+test_unlink_returns_initial_presence (test_foundation_daily_hourly_115.HourlySwitch.test_unlink_returns_initial_presence) ... ok
+test_vtable_location_and_literal_corruption (test_foundation_daily_hourly_115.HourlySwitch.test_vtable_location_and_literal_corruption) ... ok
+
+======================================================================
+FAIL: test_replay_and_extent (test_foundation_daily_hourly_115.HourlySwitch.test_replay_and_extent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_daily_hourly_115.py", line 40, in test_replay_and_extent
+    self.assertEqual(row["source"]["body_sha256"], self.doc["source_body_sha256"])
+AssertionError: '7483d92207c95dd05a7eeff7b5199b3c72f5d390ebd83900eb954006f9019059' != '65cee6e6b87fa622e66c1da6440029c6adddc26deee05a7c4f3370fd738287fc'
+- 7483d92207c95dd05a7eeff7b5199b3c72f5d390ebd83900eb954006f9019059
++ 65cee6e6b87fa622e66c1da6440029c6adddc26deee05a7c4f3370fd738287fc
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.313s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+[2/2] test_foundation_daily_open_115.py
+test_control_and_shard (test_foundation_daily_open_115.DailyOpen.test_control_and_shard) ... FAIL
+test_redirected_landing_pads (test_foundation_daily_open_115.DailyOpen.test_redirected_landing_pads) ... ok
+test_rename_rollover_and_exits (test_foundation_daily_open_115.DailyOpen.test_rename_rollover_and_exits) ... ok
+test_replay (test_foundation_daily_open_115.DailyOpen.test_replay) ... ok
+
+======================================================================
+FAIL: test_control_and_shard (test_foundation_daily_open_115.DailyOpen.test_control_and_shard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_daily_open_115.py", line 67, in test_control_and_shard
+    self.assertEqual(window["source"]["body_sha256"], self.doc["source_body_sha256"])
+AssertionError: 'ea471466000d2cfe90a277a4fc1390a5fa42071fb30e7369d94a7079e54762b3' != '4353147722bf7cfc239fe8e5b7de1aacc1bfe4d714f4f5be8464a8647522875e'
+- ea471466000d2cfe90a277a4fc1390a5fa42071fb30e7369d94a7079e54762b3
++ 4353147722bf7cfc239fe8e5b7de1aacc1bfe4d714f4f5be8464a8647522875e
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.614s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 2 files attempted; 2 failed.
+FAILED FILE: test_foundation_daily_hourly_115.py
+FAILED FILE: test_foundation_daily_open_115.py

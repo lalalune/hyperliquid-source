@@ -1,0 +1,13 @@
+PASS simultaneous redactions a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 36 hidden endpoints, 18 changed exterior fields, three missing methods and 12 marker loads
+PASS independent references 5 windows, 3370 B, 90 fields: 30 code, 45 data, 1 table, 14 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 5 windows, 3370 B
+PASS duplicate excluded by caller _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter
+PASS 225 switch cells, 37 variants, 188 invalid discriminants, 256 Rust marker fixtures
+0x153f470 dirs prior 761 placed 832/832 fields 18 sha256 fe370c59c4e92457d96992be6d84c2c8b4552e8547262a996838051af3aa79a0
+0x1540a40 files prior 760 placed 832/832 fields 18 sha256 f10b23a7c47e5c6119ec1f8728a1fb74d2b13976db4b983b6190a61875a6849b
+0x5963570 grow prior 96 placed 100/100 fields 2 sha256 1424c5092e7a6e3892da5fee2a9dc57d898beb576d81820c847d6a3123183429
+0x2304910 drop prior 120 placed 128/128 fields 2 sha256 c26e4a90545f2798c98a11711ba0c6e0476682a646ea7e1410ef5b91f598132d
+0x5c3e4f0 marker prior 1291 placed 1478/1478 fields 50 sha256 556332bbbf43a36fb06da5452f0e41b4a0d037d7d21dcd2298ebee517977ba5c
+PASS {'source_length': 3370, 'raw_equal': 3370, 'old_raw_equal': 3028, 'raw_equal_gain': 342, 'placed_relocations': 90, 'surviving_relocations': 0, 'newly_placed': 90}
+PASS metadata {'index': 40, 'fde': 380, 'lsda': 160} call sites 24 new logical projection bytes 338
+PASS {'code_bit_flips': 26960, 'metadata_low_bit_flips': 580, 'wrong_fields': 576} corrupted direct referents 108

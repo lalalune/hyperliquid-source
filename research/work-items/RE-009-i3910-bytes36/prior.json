@@ -1,0 +1,177 @@
+{
+  "windows": [
+    {
+      "id": "node115-rsc-5b3df10",
+      "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <[alloc::vec::Vec<..>] as alloc::slice::Concat<..>>::concat _RNvXs0_NtCslNYArtu3iFV_5alloc5sliceSINtNtB7_3vec3VechEINtB5_6ConcathE6concatCs8Mbr2WF0MCc_18hl_rsc2_d_misc_lib",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95674128,
+      "end": 95674534,
+      "target_body_sha256": "e818386ef90656ea08fd1f06569a5b432b4a676b332a4658fb36d7dda7e10f19",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 1341122,
+        "length": 406,
+        "body_sha256": "3bbab6c2a19668694a8de2ed9b060f445272689270226afef1760fcca9c36552"
+      },
+      "source_kind": "Rust 1.95.0 sysroot peer placement",
+      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          1865,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+        "pointer": [
+          1848
+        ]
+      }
+    },
+    {
+      "id": "node115-tokio-revm-bytecode-arc-5bde820",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "label": "alloc::sync::Arc<T,A>::drop_slow for REVM Bytecode candidate",
+      "start": 96331808,
+      "end": 96332081,
+      "target_body_sha256": "fc45a64a93e16fbd552420a10b72ef91fe4ddc69b7ef713fb86ea55605c4c589",
+      "source": {
+        "path": "research/work-items/RE-002-node115-tokio-revm-bytecode-arc/body.bin",
+        "offset": 0,
+        "length": 273,
+        "encoding": "binary",
+        "body_sha256": "f3c39caba760a09b3612e88b3c9583b6df7af6070b83cf348d8e9906219c35a6"
+      },
+      "source_kind": "Unlinked rustc 1.95.0 ThinLTO object from public REVM sources",
+      "evidence": "research/work-items/RE-002-node115-tokio-revm-bytecode-arc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-tokio-revm-bytecode-arc/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 FDE, revm-bytecode 43.0.0 compiler thunk edge, 27 incoming references from five Bytecode callers and repeated Once panic sites. Twelve unresolved fields."
+    },
+    {
+      "id": "node115-fde-twin-18a4f00",
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 25841408,
+      "end": 25841600,
+      "target_body_sha256": "10324dffdff24d1d64d00b28f757098b1f5f8f395ab3c84ba7246a1e35a83d01",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 211478,
+        "length": 192,
+        "body_sha256": "5fe63beb22497b74454385ad8f53715a99718d4d48e8127b72134e94e07a802a"
+      },
+      "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          1022,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-fde-twin-18a4f00",
+        "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XPAP$GT$$GT$17h10164c9b23aa8753E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x3d106d0; relocation destinations unverified]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 25841408,
+        "end": 25841600,
+        "target_body_sha256": "10324dffdff24d1d64d00b28f757098b1f5f8f395ab3c84ba7246a1e35a83d01",
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 15243,
+          "body_sha256": "63fa4d2052d955402c14814b5388b182c4bca58b7003d9d894f7e90490177d21"
+        },
+        "source_kind": "sysroot-crate rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            177,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3929-hse-18a86d0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 25855696,
+      "end": 25855790,
+      "label": "core::ptr::drop_in_place, type not identified: same compiled body as 0x2312560, 4 of 4 destinations equal",
+      "target_body_sha256": "885ce2d2be82e28e5f86e8ca02057df57143660db3198ba9a01ef01ba484ecba",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "encoding": "binary",
+        "offset": 4009,
+        "length": 94,
+        "body_sha256": "00bdd4be2bff1fbfc96bc155614671f2b9160457c3a479947180eecfdf1fb09e"
+      },
+      "source_kind": "Rust 1.95.0 body of another registered window, reused for a copy of the same code",
+      "boundary_basis": "Complete .eh_frame .text FDE, equal in length and in all bytes outside relocation fields",
+      "evidence": "research/work-items/RE-002-node115-partial-sibling-bodies/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-partial-sibling-bodies/census.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-18a86d0",
+        "label": "h2 unmatched same-extent candidate: _ZN4core3ptr46drop_in_place$LT$h2..hpack..decoder..Table$GT$17hd4fc34fa59b87257E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 25855696,
+        "end": 25855790,
+        "target_body_sha256": "885ce2d2be82e28e5f86e8ca02057df57143660db3198ba9a01ef01ba484ecba",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 81145,
+          "length": 94,
+          "body_sha256": "649ea231c151871e55a86374e69972aee55a8ad754e7a0c943003e08af08fdfc"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (unmatched same-extent candidate)",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "pointer": [
+            "records",
+            887,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

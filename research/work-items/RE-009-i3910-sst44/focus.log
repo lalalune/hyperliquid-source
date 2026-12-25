@@ -1,0 +1,111 @@
+   Compiling snap v1.1.1 (src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (src/node115-startup-admission)
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling twox-hash v2.1.5 (src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-storage-value-decode v0.1.0 (src/node115-storage-value-decode)
+   Compiling node115-checkpoint-plan v0.1.0 (src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-db-hub-byte-key v0.1.0 (src/node115-db-hub-byte-key)
+   Compiling node115-block-handle-codec v0.1.0 (src/node115-block-handle-codec)
+   Compiling shlex v1.3.0 (src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling node115-db v0.1.0 (src/node115-db)
+   Compiling node115-numeric-selector v0.1.0 (src/node115-numeric-selector)
+    Finished `test` profile [unoptimized] target(s) in 3.35s
+     Running tests/sst_codec_dispatch.rs (../target-f/debug/deps/sst_codec_dispatch-c05ffc45a09137c5)
+
+running 4 tests
+test codec_specific_boundaries ... ok
+test empty_plain_snappy_and_unknown_methods_keep_the_store_contract ... ok
+test expanded_lengths_are_checked_independently_of_the_hint ... ok
+test native_tables_verify_before_decode_or_allocation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_dictionary_reader.rs (../target-f/debug/deps/sst_dictionary_reader-1c20c240d14db180)
+
+running 6 tests
+test checksum_scope_and_optional_handle_boundaries ... ok
+test complete_tables_resolve_optional_dictionary_and_bound_output ... ok
+test dictionary_ids_huffman_fse_and_repeat_offsets ... ok
+test external_sequence_override_and_no_checksum ... ok
+test framing_and_metadata_errors_are_distinct_from_inner_codec_errors ... ok
+test trained_and_finalized_dictionaries_in_complete_files ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

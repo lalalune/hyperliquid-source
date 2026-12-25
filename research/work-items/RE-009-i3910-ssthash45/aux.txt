@@ -1,0 +1,95 @@
+name - 1 0 -
+name 6E756C6C707472 1 0 -
+name 726F636B7364622E4E6F6F70 1 1 rocksdb.Noop
+name 726F636B7364622E6E6F6F70 1 0 -
+name 726F636B7364622E46697865645072656669782E31 1 1 rocksdb.FixedPrefix.1
+name 726F636B7364622E4361707065645072656669782E30 1 1 rocksdb.CappedPrefix.0
+name 726F636B7364622E46697865645072656669782E3031 1 1 rocksdb.FixedPrefix.1
+name 726F636B7364622E4361707065645072656669782E31323334 1 1 rocksdb.CappedPrefix.1234
+name 726F636B7364622E4669786564507265666978 1 0 -
+name 726F636B7364622E4361707065645072656669782E 1 0 -
+name 726F636B7364622E46697865645072656669782E2D31 1 1 rocksdb.FixedPrefix.18446744073709551615
+name 66697865643A38 1 1 rocksdb.FixedPrefix.8
+name 6361707065643A323536 1 1 rocksdb.CappedPrefix.256
+name 66697865643A2D31 1 1 rocksdb.FixedPrefix.18446744073709551615
+name 66697865643A2B32 1 0 -
+name 66697865643A 1 0 -
+name 66697865643A78 1 0 -
+name 66697865642E31 1 0 -
+name 6361707065643A316B 1 0 -
+name 6361707065643A2032 1 0 -
+name 6E6F6F70 1 0 -
+name 69643D726F636B7364622E4E6F6F703B 1 1 rocksdb.Noop
+name 7B69643D726F636B7364622E4E6F6F703B7D 1 1 rocksdb.Noop
+name 6964203D2066697865643A33 1 1 rocksdb.FixedPrefix.3
+name 69643D6361707065643A313B6F746865723D32 0 1 rocksdb.CappedPrefix.1
+name 69643D66697865643A313B69643D6E756C6C7074723B 1 0 -
+name 69643D756E6B6E6F776E3B69643D6361707065643A33 1 1 rocksdb.CappedPrefix.3
+name 6361707065643A313B 1 0 -
+name 726F636B7364622E4361707065645072656669782E3138343436373434303733373039353531363135 1 1 rocksdb.CappedPrefix.18446744073709551615
+handle both0 rocksdb.hashindex.metadata 595 24
+handle both0 rocksdb.hashindex.prefixes 624 8
+handle both0 rocksdb.properties 743 855
+narrow both0 64 72057594037927935 417 -
+narrow both0 66 72057594037927935 417 -
+narrow both0 7B 72057594037927935 417 -
+handle both1 rocksdb.hashindex.metadata 595 24
+handle both1 rocksdb.hashindex.prefixes 624 8
+handle both1 rocksdb.properties 743 855
+narrow both1 64 72057594037927935 417 -
+narrow both1 66 72057594037927935 417 -
+narrow both1 7B 72057594037927935 417 -
+handle both2 rocksdb.hashindex.metadata 595 24
+handle both2 rocksdb.hashindex.prefixes 624 8
+handle both2 rocksdb.properties 743 855
+narrow both2 64 72057594037927935 417 -
+narrow both2 66 72057594037927935 417 -
+narrow both2 7B 72057594037927935 417 -
+handle both3 rocksdb.hashindex.metadata 595 24
+handle both3 rocksdb.hashindex.prefixes 624 8
+handle both3 rocksdb.properties 743 855
+narrow both3 64 72057594037927935 417 -
+narrow both3 66 72057594037927935 417 -
+narrow both3 7B 72057594037927935 417 -
+handle both4 rocksdb.hashindex.metadata 595 24
+handle both4 rocksdb.hashindex.prefixes 624 8
+handle both4 rocksdb.properties 738 855
+narrow both4 64 72057594037927935 417 -
+narrow both4 66 72057594037927935 417 -
+narrow both4 7B 72057594037927935 417 -
+handle both5 rocksdb.hashindex.metadata 595 24
+handle both5 rocksdb.hashindex.prefixes 624 8
+handle both5 rocksdb.properties 738 855
+open both5 unknown ok 0 125
+open both5 rocksdb.FixedPrefix.01 corruption - -
+open both5 rocksdb.CappedPrefix.0 corruption - -
+open both5 rocksdb.CappedPrefix.x ok 0 125
+open both5 missing-prefixes ok 1 125
+open both5 missing-stale-prefixes ok 1 125
+open both5 null-stale-prefixes ok 1 125
+open both5 stale-prefixes corruption - -
+open both5 unknown-stale-prefixes ok 0 125
+open both5 missing-metadata ok 1 125
+open both5 missing-stale-metadata ok 1 125
+open both5 null-stale-metadata ok 1 125
+open both5 stale-metadata ok 1 125
+open both5 unknown-stale-metadata ok 0 125
+narrow both5 64 72057594037927935 417 -
+narrow both5 66 72057594037927935 417 -
+narrow both5 7B 72057594037927935 417 -
+handle prefix rocksdb.hashindex.metadata 537 24
+handle prefix rocksdb.hashindex.prefixes 566 8
+handle prefix rocksdb.properties 663 854
+narrow prefix 64 72057594037927935 422 -
+narrow prefix 7B 72057594037927935 422 -
+handle packed rocksdb.hashindex.metadata 542 24
+handle packed rocksdb.hashindex.prefixes 571 8
+handle packed rocksdb.properties 603 854
+narrow packed 64 72057594037927935 0 -
+narrow packed 7B 72057594037927935 0 -
+handle split rocksdb.hashindex.metadata 698 24
+handle split rocksdb.hashindex.prefixes 727 8
+handle split rocksdb.properties 1003 855
+narrow split 64 72057594037927935 550 -
+narrow split 66 72057594037927935 550 -
+narrow split 7B 72057594037927935 598,648 -

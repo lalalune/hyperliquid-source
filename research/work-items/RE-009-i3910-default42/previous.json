@@ -1,0 +1,141 @@
+[
+  {
+    "id": "node115-revm-bytecode-default-4350040",
+    "label": "revm-bytecode Bytecode::default_ref: OnceLock initializer of the shared one-STOP bytecode _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h66ea3aa8570013c9E.llvm.14524686005064157260",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 70582336,
+    "end": 70582883,
+    "target_body_sha256": "4244d44849ccdb5f3028413781c246f6e2e3fae1e293197fda45fde5812b49a4",
+    "source": {
+      "path": "research/work-items/RE-002-node115-revm-bytecode-default/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 547,
+      "body_sha256": "4a5049628e91b6721d053f463702d46b9fa0fd8fe697c8ce0c7ab33f98517690"
+    },
+    "source_kind": "rustc 1.95.0 ThinLTO build of revm-bytecode 41.0.0, two codegen units",
+    "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+    "evidence": "research/work-items/RE-002-node115-revm-bytecode-default/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-revm-bytecode-default/census.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-w13-mono-4350673",
+    "label": "std (1.95.0) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h2a89cf9824688868E",
+    "component": "foundation",
+    "dependency": "rust-std",
+    "target": "node115",
+    "start": 70583923,
+    "end": 70583996,
+    "target_body_sha256": "f2e915b142af2da2b374675f5ada0f08f48f6c21e17ccb4721484374ba41cc6f",
+    "source": {
+      "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
+      "encoding": "binary",
+      "offset": 127893,
+      "length": 73,
+      "body_sha256": "abf2261ab92409a18b6f6934df0eda896cfeb65cf398ff6038218427e979e480"
+    },
+    "source_kind": "peer-relocation Rust sysroot placement",
+    "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+    "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
+      "pointer": [
+        "records",
+        233,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-w13-mono-4350673",
+      "label": "std (1.95.0) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h2a89cf9824688868E",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "target": "node115",
+      "start": 70583923,
+      "end": 70583996,
+      "target_body_sha256": "f2e915b142af2da2b374675f5ada0f08f48f6c21e17ccb4721484374ba41cc6f",
+      "source": {
+        "path": "research/work-items/RE-002-node115-wave13-monomorph-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1816,
+        "body_sha256": "475f6a6a3dcf0468a3834b60ee652819e3d6ca0563684f7ef7d9b0dcdf54c9d5"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO Wave-13 sysroot/vendor monomorphization with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-wave13-monomorph-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-wave13-monomorph-census/census.json",
+        "pointer": [
+          "windows",
+          125,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-dcopy-43543a0",
+    "label": "same compiled body as node115-rayon-5bbd760 (0x5bbd760), but 1 of 1 callee/data referents differ: +0xc 0x5bbd570->0x4350040. Concrete type not established",
+    "component": "foundation",
+    "dependency": "rust-core",
+    "target": "node115",
+    "start": 70599584,
+    "end": 70599602,
+    "target_body_sha256": "5394ae6fb51cdfd45d564195f970c66b4c93351881496d8ae062866a1f035f22",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rayon-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 7138,
+      "length": 18,
+      "body_sha256": "986c44b93f4531dfa40b9991ce3b2039511f66be3435f8195d20b153bf7b7e07"
+    },
+    "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "pointer": [
+        "records",
+        1616,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-xcopy-4357b90",
+    "label": "exact copy of node115-i3929-hse-2312bb0 (0x2312bb0); every callee and data referent is equivalent. Source window: Relocation-qualified drop layout (concrete type unverified) 0x2312bb0",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "start": 70613904,
+    "end": 70614079,
+    "target_body_sha256": "cc34bf021312eb1b2c2cf29056c920f78dd89fa00f2de78147a089521ac160e5",
+    "source": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+      "encoding": "binary",
+      "offset": 607423,
+      "length": 175,
+      "body_sha256": "fb07584ade832c72d67ed60e07c6d9f93194c53eb79bd9dd478c8745be03d94d"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+      "pointer": [
+        "records",
+        999,
+        "relocations"
+      ]
+    }
+  }
+]

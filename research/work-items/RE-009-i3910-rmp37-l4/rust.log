@@ -1,0 +1,150 @@
+5.05 5.02 4.71 6/722 4190361
+Filesystem        1B-blocks         Used  Available Use% Mounted on
+/dev/vda1      314676338688 295483465728 6346964992  98% /home
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+9435f8de6a8811221b2e7c2aeaf376882b13b8481eaa94b17dcd772406fafcda  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libserde-3a9207e6284fcaba.rlib
+7df34e055bc211a7b718a3a59a126f5f7cc5661fbeae4f4db2d3b996d94e894b  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libserde_json-3895157efc4047d7.rlib
+e638bdfc69298c0ac508e3700cd8cde974e2b8e5837b12b6828d727557148336  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libinfo_api-44126707f7329101.rlib
+2ac3e163c9a78dbd0ffe3537471d4cf5ec1b52dd2475321972f90e8cfdbf8759  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libnode115_nonce_key_decode-6eab4736abc485bb.rlib
+Mode before
+aa6327a89c634b8b0ed1486ca0d4dcda27b5cd2bead839b45c907f10821ff0eb  harness.rs
+896c4937341d5d8c300c1c479f4fc80f790fc7e29ddc059d9f3d5a2bd3b66383  test.rs
+901bfea425d7285761bff69dd619ad34534f5e0711bbedf27736351e3c00e308  subject.rs
+
+running 4 tests
+test snapshot_map_defaults ... {"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":null} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC"} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: true })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC","includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: true })
+ok
+test snapshot_rejected_inputs ... ok
+test snapshot_sequence_defaults ... ["l4Snapshots",true,false] => Err(Data)
+FAILED
+test snapshot_sequence_lengths ... ["l4Snapshots"] => invalid length 0, expected struct variant FileSnapshot::L4Snapshots with 4 elements
+FAILED
+
+failures:
+
+failures:
+    snapshot_sequence_defaults
+    snapshot_sequence_lengths
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mode before exit 101
+Mode diagnostic
+aa6327a89c634b8b0ed1486ca0d4dcda27b5cd2bead839b45c907f10821ff0eb  harness.rs
+896c4937341d5d8c300c1c479f4fc80f790fc7e29ddc059d9f3d5a2bd3b66383  test.rs
+5d0984a064a466230e767d39ac3d6ee3c287d919a7667fbd4b94536e6161de26  subject.rs
+
+running 4 tests
+test snapshot_map_defaults ... {"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":null} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC"} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: true })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC","includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: true })
+ok
+test snapshot_rejected_inputs ... ok
+test snapshot_sequence_defaults ... ["l4Snapshots",true,false] => Err(Data)
+FAILED
+test snapshot_sequence_lengths ... ["l4Snapshots"] => invalid length 0, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements
+["l4Snapshots",true] => invalid length 1, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements
+["l4Snapshots",true,false,null,true,false] => invalid length 5, expected 4 elements in sequence
+ok
+
+failures:
+
+failures:
+    snapshot_sequence_defaults
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mode diagnostic exit 101
+Mode default
+aa6327a89c634b8b0ed1486ca0d4dcda27b5cd2bead839b45c907f10821ff0eb  harness.rs
+896c4937341d5d8c300c1c479f4fc80f790fc7e29ddc059d9f3d5a2bd3b66383  test.rs
+be0ba2adb01b3bef5583870f2ee97c79645da801e5f4eb56ee5b6f1491bb0602  subject.rs
+
+running 4 tests
+test snapshot_map_defaults ... {"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":null} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC"} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: true })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC","includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: true })
+ok
+test snapshot_rejected_inputs ... ok
+test snapshot_sequence_defaults ... ["l4Snapshots",true,false] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+["l4Snapshots",true,false,null] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+["l4Snapshots",true,false,"BTC"] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: false })
+["l4Snapshots",true,false,null,true] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: true })
+["l4Snapshots",true,false,"BTC",true] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: true })
+ok
+test snapshot_sequence_lengths ... ["l4Snapshots"] => invalid length 0, expected struct variant FileSnapshot::L4Snapshots with 4 elements
+FAILED
+
+failures:
+
+failures:
+    snapshot_sequence_lengths
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mode default exit 101
+Mode after
+aa6327a89c634b8b0ed1486ca0d4dcda27b5cd2bead839b45c907f10821ff0eb  harness.rs
+896c4937341d5d8c300c1c479f4fc80f790fc7e29ddc059d9f3d5a2bd3b66383  test.rs
+8bc2198c40bfd5fdc89017ef4b897e7739243a9d1969889c56197d2910cbc513  subject.rs
+
+running 4 tests
+test snapshot_map_defaults ... {"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":null} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC"} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: false })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: true })
+{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":"BTC","includeL4Details":true} => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: true })
+ok
+test snapshot_rejected_inputs ... ok
+test snapshot_sequence_defaults ... ["l4Snapshots",true,false] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+["l4Snapshots",true,false,null] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+["l4Snapshots",true,false,"BTC"] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: false })
+["l4Snapshots",true,false,null,true] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: true })
+["l4Snapshots",true,false,"BTC",true] => Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: Some("BTC"), include_l4_details: true })
+ok
+test snapshot_sequence_lengths ... ["l4Snapshots"] => invalid length 0, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements
+["l4Snapshots",true] => invalid length 1, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements
+["l4Snapshots",true,false,null,true,false] => invalid length 5, expected 4 elements in sequence
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mode after exit 0
+2.6M	.
+
+thread 'snapshot_sequence_defaults' (4190405) panicked at test.rs:22:9:
+assertion `left == right` failed
+  left: Err(Data)
+ right: Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'snapshot_sequence_lengths' (4190406) panicked at test.rs:68:9:
+assertion `left == right` failed
+  left: "invalid length 0, expected struct variant FileSnapshot::L4Snapshots with 4 elements"
+ right: "invalid length 0, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements"
+
+thread 'snapshot_sequence_defaults' (4190431) panicked at test.rs:22:9:
+assertion `left == right` failed
+  left: Err(Data)
+ right: Ok(L4Snapshots { include_users: true, include_trigger_orders: false, coin: None, include_l4_details: false })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'snapshot_sequence_lengths' (4190487) panicked at test.rs:68:9:
+assertion `left == right` failed
+  left: "invalid length 0, expected struct variant FileSnapshot::L4Snapshots with 4 elements"
+ right: "invalid length 0, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

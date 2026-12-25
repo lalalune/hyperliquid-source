@@ -1,0 +1,113 @@
+3ec973d625a1aced38545d4d46000651ed099323
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+499449c89b4ed1326e47387987b3be055021db760a4934554af106ad0079712a  src/hl-node/Cargo.toml
+227678dc10e728e1b6de0ffbce6cb5d750189cc22bac5f11e1eb2d56d1104dd4  src/hl-node/Cargo.lock
+9d61a2648eed5e4f3181e7b92a1b311566fc7cd9fe8ae20bd2374a7fc55cdbc0  src/hl-node/src/cli.rs
+ab736d77a38b3ce6d6cf2a7c5627c52cb7b3bd60028b6987a8ef95bc194ed9ef  src/hl-node/src/cli/evm_checkpoint.rs
+d09bcf1cf8a26d19449e0e677fde332a08f947bfc7d917d1eddb91c6042b2924  src/hl-node/src/gossip/checkpoint.rs
+e9e4155804eb3df1c5c7ecf98f250652e8459cd1f10e14f10f3d5ac702ffb7b2  src/hl-node/tests/native_receipt.rs
+5a16f8247c3ffdaca11b78560db175cc140a596994f88626a73c6bf55fd56905  src/hl-node/tests/native_gossip_checkpoint.rs
+6c29f171b2140027c405f0ed2b858bb0bd7dd2947de34fc628e17ee54099a68e  src/node115-db/rocksdb-checkpoint/kv.rs
+84df72143f33372c8b5dc7bfa08cf48c520bf45d4b345dec13fb9abc96be6e5c  src/node115-db/archive-block/Cargo.toml
+13b3de76788aef0a368cd24947839050d7228b553f7a2f9538b0c39d6acbd412  src/node115-db/archive-block/Cargo.lock
+18435699bc18c94cbfd35fb2f96892a7803b0817bfc6f431c8cc8b3ca0788ff5  src/node115-db/archive-block/async_reader.rs
+203ee53cbf1ee3d924ed5812a1bf83593a652245160126c6dc567a3f1b80248f  src/node115-db/archive-block/tests/reader_error.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+prlimit from util-linux 2.39.3
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test native_receipt --test native_gossip_checkpoint --test checkpoint_kill --test native_rocksdb_store --test gossip_checkpoint --test nonvalidator_startup -- --test-threads=1
+     Running tests/checkpoint_kill.rs (work/receipt/target/debug/deps/checkpoint_kill-9cf1f8d48dd79783)
+test child_writer ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.21s
+     Running tests/gossip_checkpoint.rs (work/receipt/target/debug/deps/gossip_checkpoint-206d8cb372114ed0)
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/native_gossip_checkpoint.rs (work/receipt/target/debug/deps/native_gossip_checkpoint-121a00d945ed1f8d)
+test bulk_load_compact_publish_reopen_and_prune ... ok
+test failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height ... ok
+test incomplete_last_wal_fragment_does_not_install_half_a_page ... 
+test killed_before_done_recovers_wal_without_publishing ... 
+test only_receiver_paths_inside_the_private_tree_are_accepted ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-1277f8014b2afda6)
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+     Running tests/native_rocksdb_store.rs (work/receipt/target/debug/deps/native_rocksdb_store-c31d3ceae3beab93)
+test invalid_checkpoint_does_not_create_a_fresh_native_store ... ok
+test native_layout_and_exact_checkpoint_repair_are_observable ... ok
+test native_shard_open_checks_the_group_before_creating_files ... ok
+test uncheckpointed_native_writes_roll_back_on_restart ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+     Running tests/nonvalidator_startup.rs (work/receipt/target/debug/deps/nonvalidator_startup-860114f6d83d449a)
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+0bfa013ef77e333c732dae2122bac91229fe3af0ad38a61603a3c4b1973cd5de  work/receipt/layout25.log
++ cargo test --locked --offline --manifest-path src/node115-db/archive-block/Cargo.toml --features async-reader,archive-index -- --test-threads=1
+error: cannot update the lock file /home/user/storage-1223/build25/src/node115-db/archive-block/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.

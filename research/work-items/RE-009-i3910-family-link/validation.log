@@ -1,0 +1,61 @@
+Static x86-64 replay with staged support modules
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+research/work-items/RE-009-i3910-home-placement/replay.py: OK
+research/work-items/RE-009-i3910-home-placement/extract.py: OK
+research/work-items/RE-009-i3910-a-snapshot-vectors/verify.py: OK
+tools/fde_extents.py: OK
+tools/byte_progress.py: OK
+artifacts/node/115/hl-node: OK
+research/work-items/RE-001-node115-reserve-growth/linked.bin: OK
+research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin: OK
+research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin: OK
+research/work-items/RE-002-node115-rocksdb-snappy-text-tail/linked-code.bin: OK
+research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin: OK
+research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json: OK
+research/work-items/RE-002-node115-std-files-link/linked-code.bin: OK
+research/work-items/RE-002-node115-std-table-link/linked-code.bin: OK
+research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin: OK
+research/work-items/RE-002-node115-sysroot-thin-link/linked-code.bin: OK
+research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin: OK
+research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json: OK
+research/work-items/RE-002-node115-vecdeque-growth-link/linked-code.bin: OK
+research/work-items/RE-002-node115-vendor-census/bodies.bin: OK
+research/work-items/RE-002-node115-zforks-wave4-byte-matches/bodies.bin: OK
+research/work-items/RE-002-node115-zforks-wave4-byte-matches/records.json: OK
+research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json: OK
+research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin: OK
+research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex: OK
+research/work-items/RE-009-node115-open-family-cleanup/records.json: OK
+research/work-items/RE-009-node115-owned-native-open/rebuilt.hex: OK
+research/work-items/RE-009-node115-owned-native-open/records.json: OK
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+7b648a9291010d70a338b3ed754a3f90c1f907713ff330a91ee1e8e93bdbdec8  tools/reproduce.py
+42f7677a526159587eba6734339774b2879bd8a9d9407a5fee0cdf959f2e1472  research/work-items/RE-009-i3910-family-link/build.sh
+2665f719704900dd6c15f43dab3d1615f73255cecc575901563e3d5a86ba9451  research/work-items/RE-009-i3910-family-link/emit.py
+ff21e04e8302466206d6e657f0b1db531800832b2abe77351e6f935594de9561  research/work-items/RE-009-i3910-family-link/verify_family_link.py
+3358a8fb3d0b91061a02cbf7718545a74a09a6fb914cfd03def425c6a4f71046  a.json
+8e2244223d74c321eb3a8a423b7088d126eb4da0056453decfd954c8ffcba663  fresh1.json
+8e2244223d74c321eb3a8a423b7088d126eb4da0056453decfd954c8ffcba663  fresh2.json
+a18cfd3ae79d0958b68e85627af582ee1d1d4ed673150e79257e772a97932a31  mapped.json
+Two clean identical compiler exports
+codegen units 4/5 open_cf FDE bytes 88 84
+codegen units 4 trailing 4 DW_CFA_nop differ, code and LSDA are unchanged
+remap reproduces all section bytes, unwind records and field offsets, kinds, addends
+RE-009 #3910 Linux #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+compiler 8e2244223d74c321eb3a8a423b7088d126eb4da0056453decfd954c8ffcba663 capstone 5.0.7
+two simultaneous six-range erasures agree, disjoint fields 109
+0x3d53fc0..0x3d53fdf block raw 27 prior 27 placed 31/31 RELAs 1 masks 1 -> 0 FDE 20 LSDA 0
+0x3d5a400..0x3d5a4c0 descriptor raw 157 prior 172 placed 192/192 RELAs 9 masks 5 -> 0 FDE 60 LSDA 36
+0x3d5bb40..0x3d5bc1d local_vec raw 191 prior 215 placed 221/221 RELAs 8 masks 2 -> 0 FDE 104 LSDA 36
+0x3d5ed10..0x3d6032d open raw 5172 prior 5522 placed 5661/5661 RELAs 127 masks 39 -> 0 FDE 84 LSDA 316
+0x3d92f50..0x3d92f7c release raw 32 prior 40 placed 44/44 RELAs 3 masks 1 -> 0 FDE 28 LSDA 0
+0x3d95ba0..0x3d95c7d descriptors raw 189 prior 213 placed 221/221 RELAs 8 masks 2 -> 0 FDE 104 LSDA 36
+totals {'raw_equal': 5768, 'unmasked_bytes': 5746, 'prior_equal': 6189, 'placed_equal': 6370, 'size': 6370, 'fields': 156, 'prior_masked': 50, 'instructions': 1476, 'alternatives': 194, 'fde_bytes': 400, 'lsda_bytes': 424, 'distinct_cie_bytes': 56}
+supplementary data 10 records 731 bytes, 1 verified RELATIVE slot, remap and shifted addend control
+2374c48bb8a96e5cd6a4da683b379bf29321c0a647bd7010ae9c29158710a6ba placed.bin
+5e480a1d757e30097b95924ee6b4619d4632c6153a561bd5248db39aa3091bf1 data.bin
+4983f63016fcdaf1d6c51486781915c4ca57212b5461e79cde0991964f1fb552 disassembly.txt
+5b2ea7a699bbc516f9afd7ebfefb193bf36f361bcda949f78f269bcf65b183b9 comparison.json
+PASS code and unwind comparisons, disjoint native edges, field and byte controls
