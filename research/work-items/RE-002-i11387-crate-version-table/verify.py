@@ -93,12 +93,12 @@ RANGE_EXPLANATIONS = {
     'lru': ('open_code_diff', '0.16.1..0.18.2 fit the single Location'),
     'lz4_flex': ('proven_indistinguishable_on_linux_x86_64', '0.11.6 vs 0.11.7 differ only by 1 line in unsafe src/block/decompress.rs, which is not compiled under #115 evidenced safe-decode feature (src/block/decompress_safe.rs)'),
     'memchr': ('proven_indistinguishable_on_linux_x86_64', '2.7.3..2.8.2 fit all 9 Locations and reproduce the exact same 6 #115 FDEs; memmem/packedpair have 0 hits in #115, arch::all::memchr is cfg(not(target_feature = "sse2")) on x86_64, and vector.rs diff is big-endian NEON only'),
-    'mio': ('open_code_diff', 'constrained to 1.2.0..1.2.6 by tokio 1.53.x evidenced net feature (^1.2.0)'),
+    'mio': ('proven_indistinguishable_on_linux_x86_64', '1.2.0 excluded by #115 epoll_wait i32::MAX timeout clamp at 0x5ceedd0..0x5ceedfc (added in 1.2.1); 1.2.1..1.2.6 differ on Linux x86-64 only in docs, foreign-OS cfgs, and UDS (mio/tokio UDS paths and UnixListener/UnixDatagram absent from #115)'),
     'num_cpus': ('proven_indistinguishable_on_linux_x86_64', '1.13.0/1.13.1 excluded by cgroups v2 strings (0x93ee1f cpu.max, 0x94a00b cgroup.controllers) and compiled FDEs 0x5ba9c20/0x5ba9ca0; 1.14.0..1.17.0 differ only in target_os = "aix"'),
     'openssl': ('proven_indistinguishable_on_linux_x86_64', '0.10.70..0.10.73 fit all 9 Locations; all diffed OpenSSL C symbols (EVP_rc2_cbc, EVP_rc2_40_cbc, PKCS12_create, EVP_MD_fetch, EVP_CIPHER_fetch, EVP_PKEY_get_base_id/EVP_PKEY_base_id) and all 9 pkey::Id::Debug strings are absent from #115; remaining diffs are cfg(awslc)/cfg(boringssl)/docs/tests'),
     'openssl-sys': ('proven_indistinguishable_on_linux_x86_64', '0.9.105..0.9.109 (or subset allowed by openssl) differ only in build/ discovery scripts, zero src/ diff'),
     'parking_lot': ('proven_indistinguishable_on_linux_x86_64', '0.12.2 vs 0.12.3 differ only by #[cfg(feature = "arc_lock")] pub use re-export in src/lib.rs'),
-    'parking_lot_core': ('open_code_diff', '0.9.4..0.9.12 fit all 14 Locations'),
+    'parking_lot_core': ('proven_indistinguishable_on_linux_x86_64', '0.9.4..0.9.12 fit all 14 Locations; DeadlockedThread / deadlock_detection absent from #115, 0.9.4->0.9.5 timespec literal vs mem::zeroed() compiles byte-identically under rustc 1.95.0 -O, and all other diffs are non-Linux (unix.rs/Windows/SGX/Wasm), tests, docs, or unused re-export'),
     'primitive-types': ('proven_indistinguishable_on_linux_x86_64', '0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ only in cfg(feature="json-schema") (0xPrefixedHexString absent) and U256::to_f64_lossy (2^128 f64 absent from .rodata, 1277-lzcnt absent from .text)'),
     'ripemd': ('proven_indistinguishable_on_linux_x86_64', '0.1.2 vs 0.1.3 differ only by #[cfg(feature = "oid")] impl AssociatedOid'),
     'sec1': ('open_code_diff', '0.3.0-pre.4, 0.3.0, 0.7.3 fit the single Location'),
@@ -107,7 +107,7 @@ RANGE_EXPLANATIONS = {
     'serde_core': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
     'serde_json': ('open_code_diff', '1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); 1.0.150..1.0.152 differ only in RawValue::from_string_unchecked, arbitrary_precision buf!="-0", and Number::as_f32 is_finite()'),
     'serde_path_to_error': ('proven_indistinguishable_on_linux_x86_64', '0.1.12..0.1.15 excluded by #115 Path::fmt (0x5c5f3e0) + Segment::fmt (0x5c5f130) added in 0.1.16; 0.1.16..0.1.19 differ only in #![doc(html_root_url)] and #![allow(clippy::...)]'),
-    'sha2': ('open_code_diff', 'constrained to 0.10.0..0.10.9 by k256 ^0.10 (0.11.0-pre.* excluded)'),
+    'sha2': ('proven_indistinguishable_on_linux_x86_64', 'constrained to 0.10.0..0.10.9 by k256 ^0.10; sole K64X2 SHA-512 table (0x4575e0) belongs to sha2-0.9.9 (0x5c63250/0x5c63eb0), while z_vendor/sha2/src/sha512, soft_compact, and SHA-256/SHA-512 OID DER bytes are absent from #115, leaving zero x86-64 SHA-256 code diff across 0.10.0..0.10.9'),
     'smallvec': ('proven_indistinguishable_on_linux_x86_64', '1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!("index exceeds length")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated'),
     'socket2': ('open_code_diff', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7'),
     'tokio': ('proven_indistinguishable_on_linux_x86_64', '1.53.0 vs 1.53.1 differ only in cfg(tokio_unstable) src/runtime/time_alt/* (absent in #115) and Windows src/signal/windows/sys.rs'),
@@ -607,6 +607,72 @@ def verify_binary_refinements(node, found_positions):
         'meaning': 'json-schema feature absent and U256::to_f64_lossy unlinked in #115, making 0.12.1 and 0.12.2 indistinguishable',
     }
 
+    # 21. httparse 1.9.0..1.9.2 vs 1.9.4 vs 1.9.5:
+    #     1.9.4 changed avx2::match_uri_vectored / match_header_value_vectored from fn(&[u8]) -> usize to
+    #     in-place fn(&mut Bytes) (excluding 1.9.0..1.9.2), while still tail-calling sse42 for <32 B
+    #     (0x2e5725e -> 0x2e57320 and 0x2e57302 -> 0x2e574c0). 1.9.5 replaced both sse42 fallbacks with swar.
+    for va, expected_hex, label in (
+        (0x2E5724D, '48894f10', 'avx2::match_uri_vectored in-place Bytes.cursor store'),
+        (0x2E5725E, 'e9bd000000', 'avx2::match_uri_vectored tail-call to sse42 (0x2e57320)'),
+        (0x2E57302, 'e9b9010000', 'avx2::match_header_value_vectored tail-call to sse42 (0x2e574c0)'),
+        (0x2E57362, 'f20ff021660f6fe8660f3800ec', 'sse42::match_uri_vectored 16-byte lddqu+pshufb'),
+    ):
+        got = node.read(va, len(expected_hex) // 2).hex()
+        need(got == expected_hex, f'httparse 1.9.4 witness mismatch at {hex(va)} ({label}): {got}')
+    exclusions['httparse'] = {
+        v: 'binary_witness:0x2e5724d,0x2e5725e,0x2e57302:httparse_1.9.4_inplace_Bytes_and_avx2_to_sse42_fallback'
+        for v in ('1.9.0', '1.9.1', '1.9.2', '1.9.5')
+    }
+    witnesses['httparse'] = {
+        'avx2_match_uri_va': '0x2e571e0..0x2e57273',
+        'avx2_match_header_value_va': '0x2e57280..0x2e57317',
+        'sse42_fallbacks': ['0x2e5725e->0x2e57320', '0x2e57302->0x2e574c0'],
+        'meaning': 'In-place Bytes.cursor mutation excludes 1.9.0..1.9.2 and avx2->sse42 fallbacks exclude 1.9.5 (which switched to swar), proving httparse 1.9.4 exact',
+    }
+
+    # 22. mio 1.2.0 vs 1.2.1..1.2.6:
+    #     1.2.1 changed epoll Selector::select timeout from `as c_int` to `c_int::try_from(...).unwrap_or(c_int::MAX)`.
+    #     #115 0x5ceedd0..0x5ceedfc clamps to 0x7fffffff directly before calling epoll_wait@GLIBC_2.3.2 (GOT 0x64eb060).
+    #     1.2.1..1.2.6 differ on Linux x86-64 only in docs, foreign-OS cfgs, and UDS (absent from #115).
+    need(node.read(0x5CEEDD0, 27).hex() == '4881f9ffffff7fb8ffffff7f480f42c14885d2b9ffffff7f0f44c8',
+         'mio 1.2.1+ epoll_wait i32::MAX clamp mismatch at 0x5ceedd0')
+    need(node.read(0x5CEEDFC, 6).hex() == 'ff155ec27f00', 'mio call *epoll_wait@GOTPCREL mismatch at 0x5ceedfc')
+    need(node.relocations().get(0x64EB060) == (6, 'epoll_wait', 0), 'epoll_wait GOT reloc mismatch at 0x64eb060')
+    for uds_lit in (b'z_vendor/mio/src/net/uds', b'z_vendor/mio/src/sys/unix/uds', b'z_vendor/tokio/src/net/unix', b'UnixListener', b'UnixDatagram'):
+        need(uds_lit not in node.data, f'unexpected UDS literal in #115: {uds_lit!r}')
+    exclusions['mio'] = {
+        '1.2.0': 'binary_witness:0x5ceedd0..0x5ceedfc:mio_1.2.1+_epoll_wait_i32_MAX_timeout_clamp'
+    }
+    witnesses['mio'] = {
+        'epoll_clamp_va': '0x5ceedd0..0x5ceedeb',
+        'epoll_wait_call_va': '0x5ceedfc',
+        'epoll_wait_got_va': '0x64eb060',
+        'meaning': 'epoll_wait timeout i32::MAX clamp excludes 1.2.0; absence of mio/tokio UDS paths makes 1.2.1..1.2.6 indistinguishable on Linux x86-64',
+    }
+
+    # 23. parking_lot_core 0.9.4..0.9.12: deadlock_detection absent from #115; remaining Linux x86-64 diffs are codegen-identical or unused.
+    for lit in (b'DeadlockedThread', b'parking_lot_core::parking_lot::deadlock'):
+        need(lit not in node.data, f'unexpected parking_lot_core deadlock_detection literal in #115: {lit!r}')
+    witnesses['parking_lot_core'] = {
+        'absent_literals': ['DeadlockedThread', 'parking_lot_core::parking_lot::deadlock'],
+        'meaning': 'deadlock_detection feature absent (neutralizing 0.9.11->0.9.12), timespec literal vs mem::zeroed() (0.9.4->0.9.5) compiles byte-identically under rustc 1.95.0 -O, all other diffs are non-Linux/docs/tests',
+    }
+
+    # 24. sha2 0.10.0..0.10.9: sole K64X2 SHA-512 table (0x4575e0) is called only by sha2-0.9.9 (0x5c63250/0x5c63eb0);
+    #     z_vendor/sha2/src/sha512, soft_compact, and SHA-256/SHA-512 OID DER bytes are absent from #115.
+    k64x2_head = struct.pack('<4Q', 0x428A2F98D728AE22, 0x7137449123EF65CD, 0x428A2F98D728AE22, 0x7137449123EF65CD)
+    need(node.raw('.rodata').count(k64x2_head) == 1, 'unexpected K64X2 copy count in #115 .rodata')
+    need(node.read(0x4575E0, 32) == k64x2_head, 'K64X2 table mismatch at 0x4575e0')
+    need(node.read(0x5C637B5, 8).hex() == 'c5b5d40d233e7ffa', 'sha2-0.9.9 vpaddq K64X2 mismatch at 0x5c637b5')
+    for lit in (b'z_vendor/sha2/src/sha512', b'soft_compact', bytes.fromhex('608648016503040201'), bytes.fromhex('608648016503040203')):
+        need(lit not in node.data, f'unexpected sha2 0.10.x sha512/oid/compact literal in #115: {lit!r}')
+    witnesses['sha2'] = {
+        'sole_k64x2_va': '0x4575e0',
+        'sole_k64x2_owner_va': '0x5c637b5 (sha2-0.9.9)',
+        'absent_sha2_010_features': ['sha512', 'oid', 'force-soft-compact'],
+        'meaning': 'Only sha2-0.9.9 links SHA-512 K64X2; sha2 0.10.x links SHA-256 only without oid/force-soft-compact, leaving zero x86-64 code diff across 0.10.0..0.10.9',
+    }
+
     return exclusions, witnesses
 
 
@@ -953,6 +1019,8 @@ def controls(t):
         ('alloy-sol-types 1.6.0 kept despite 1.6.1 topic/error witness', lambda d: row(d, 'alloy-sol-types').update(versions=['1.6.0', '1.6.1'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('futures-core 0.3.32 kept despite 0.3.31 AtomicWaker fetch_and witness', lambda d: row(d, 'futures-core').update(versions=['0.3.31', '0.3.32'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('serde_path_to_error 0.1.15 kept despite 0.1.16+ Segment::fmt witness', lambda d: row(d, 'serde_path_to_error').update(versions=['0.1.15', '0.1.16', '0.1.17', '0.1.18', '0.1.19'], status='range')),
+        ('httparse 1.9.5 kept despite 1.9.4 avx2->sse42 witness', lambda d: row(d, 'httparse').update(versions=['1.9.4', '1.9.5'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('mio 1.2.0 kept despite 1.2.1+ epoll_wait clamp witness', lambda d: row(d, 'mio').update(versions=['1.2.0', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.2.6'], status='range')),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -1007,6 +1075,8 @@ def controls(t):
         ('alloy-sol-types 0x3897358 flipped byte in 3-topic jne check', 0x3897358, node.read(0x3897358, 1)[0] ^ 0xFF),
         ('futures-core 0x14fbd14 flipped byte in AtomicWaker::wake lock andq $-3', 0x14FBD14, node.read(0x14FBD14, 1)[0] ^ 0xFF),
         ('serde_path_to_error 0x5c5f130 flipped byte in Segment::fmt', 0x5C5F130, node.read(0x5C5F130, 1)[0] ^ 0xFF),
+        ('httparse 0x2e5725e flipped byte in avx2->sse42 tail-call', 0x2E5725E, node.read(0x2E5725E, 1)[0] ^ 0xFF),
+        ('mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp', 0x5CEEDD0, node.read(0x5CEEDD0, 1)[0] ^ 0xFF),
     ):
         try:
             verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))
