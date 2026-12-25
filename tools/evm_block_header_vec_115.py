@@ -817,19 +817,41 @@ class Machine:
                 fail("pmovmskb with a memory operand")
             v = self.xmm[f["rm"][1]]
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(16) if (v >> (8 * i + 7)) & 1), f)
-        elif op == 0x0f10 and f["rep"]:
+        elif op == 0x0f10 and (f["rep"] or f["f2"]):
+            # F3 0F10 is movss (4 bytes) and F2 0F10 is movsd (8 bytes):
+            # a register source preserves the destination bits above the
+            # scalar, a memory source zeroes them.  Neither is the
+            # 16-byte movups load the unprefixed form performs.
             rm = f["rm"]
+            n = 4 if f["rep"] else 8
             if rm[0] == "r":
-                self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
+                keep = ~((1 << (8 * n)) - 1)
+                self.xmm[f["reg"]] = (self.xmm[f["reg"]] & keep) | (self.xmm[rm[1]] & ~keep)
             else:
-                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), n)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
-            self.xmm[f["reg"]] = value
+            if rm[0] == "r":
+                self.xmm[f["reg"]] = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if op == 0x0f28 and at % 16:  # movaps/movapd load, like the 0F29 store
+                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
+                self.xmm[f["reg"]] = self.load(at, 16)
         elif op in (0x0f11, 0x0f29):
             rm = f["rm"]
             at = None if rm[0] == "r" else self.ea(rm, f, va)
+            if op == 0x0f11 and (f["rep"] or f["f2"]):
+                # F3 0F11 movss stores 4 bytes, F2 0F11 movsd stores 8;
+                # modelling either as movups clobbers the bytes after
+                # the scalar (register form preserves the upper bits).
+                n = 4 if f["rep"] else 8
+                if at is None:
+                    keep = ~((1 << (8 * n)) - 1)
+                    self.xmm[rm[1]] = (self.xmm[rm[1]] & keep) | (self.xmm[f["reg"]] & ~keep)
+                else:
+                    self.store(at, n, self.xmm[f["reg"]])
+                return nxt
             if op == 0x0f29 and at is not None and at % 16:
                 fail(f"movaps to unaligned {at:#x} at {va:#x}")
             if at is None:
