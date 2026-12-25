@@ -20,18 +20,22 @@ are registered). A census at `3ec973d625a` found 30,307 node FDEs (2,112,280 B) 
 `.text` window but whose FDE was not registered data. About 600 of them have a code twin with a registered FDE, so
 copying from twins is not the way forward. This packet rebuilds the harnesses behind those `.text` windows instead.
 
-## Result (waves 1 and 2)
+## Result (waves 1 to 3)
 
 | | Records | Windows | Bytes | Filled link-field bytes |
 |---|---:|---:|---:|---:|
-| `.eh_frame` FDEs | 9,910 | 7,835 | 686,732 | 99,608 |
-| `.gcc_except_table` tables | 3,810 | 3,733 | 198,529 | 0 |
+| `.eh_frame` FDEs | 10,374 | 8,231 | 719,336 | 104,164 |
+| `.gcc_except_table` tables | 4,007 | 3,925 | 205,772 | 0 |
 | `.eh_frame_hdr` entries, wave 1 ([hdr/](hdr/)) | 6,483 | 5,010 | 51,864 | — |
 | `.eh_frame_hdr` entries, wave 2 ([hdr-w2/](hdr-w2/)) | 3,427 | 2,928 | 27,416 | — |
+| `.eh_frame_hdr` entries, wave 3 ([hdr-w3/](hdr-w3/)) | 464 | 400 | 3,712 | — |
 
 Wave 1 came from 176 harness builds and wave 2 from 740 (all crates of the plan, default profile). Six wave 1 FDEs
 left again in wave 2 because another packet registered their bytes in the meantime. Their hdr entries stay in
-wave 1, because the FDE is still a registered raw-equal window.
+wave 1, because the FDE is still a registered raw-equal window. Wave 3 (981 builds) adds Cargo `[workspace]` roots
+to `crates()` and 25 builds of `--variants`. Most of its finds had already been registered by
+[RE-002-i11364-elf-layout-data-w4-workspace-unwinds](../RE-002-i11364-elf-layout-data-w4-workspace-unwinds/README.md),
+which built the same workspace harnesses. Wave 3 keeps the 464 FDEs and 197 tables that no shard had.
 
 [hdr.py](hdr.py) runs the w2 method
 ([RE-002-i11364-elf-layout-data-w2-eh-frame-hdr](../RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/README.md)) unchanged.
@@ -39,19 +43,19 @@ It uses this packet's records as its only input and writes one folder and shard 
 (`research/data-windows/elf-layout-data-w3-eh-frame-hdr.json`, `...-hdr-w2.json`), so published shards keep their lines.
 Each entry is computed from a registered raw-equal FDE window and a `.text` window start.
 
-Left out at registration (`summary.json`, `left_out`): 147 FDEs and 1,327 tables whose bytes another packet had
-already registered. When only the table is taken, the FDE is still registered here.
+Left out at registration (`summary.json`, `left_out`): 3,354 FDEs and 3,077 tables whose bytes another packet had
+already registered, most of them by w4. When only the table is taken, the FDE is still registered here.
 
-Catalogue on `03343081657` with waves 1 and 2 (`make catalogue`): non-`.text` raw-equal 17,010,109 of 22,176,096 B
-(76.70%); whole-ELF raw-equal 90,458,028 of 105,896,032 B (85.42%). The four w3 shards hold 964,541 B, of which
-wave 2 adds 346,536 B. Rerun `make catalogue` for the exact figure on a later main.
+Catalogue on `bb37717f3d9` with waves 1 to 3 (`make catalogue`): non-`.text` raw-equal 17,036,045 of 22,176,096 B
+(76.82%); whole-ELF raw-equal 90,618,975 of 105,896,032 B (85.57%). The w3 shards hold 1,008,100 B. Wave 3 adds
+43,559 B. Rerun `make catalogue` for the exact figure on a later main.
 
 ## Method
 
 [extract.py](extract.py) `--plan` lists the open functions: node FDEs whose function's `.text` window is
 relocation-qualified, has no non-relocation difference and has the FDE's extent, and whose FDE bytes meet no
 registered data window. It groups them by the packet that registered the `.text` window. `--run` builds every crate of
-those packets that has a `[package]` manifest and a `Cargo.lock`. It uses `compare.build` of the comparison:
+those packets that has a `Cargo.lock` and a manifest with `[package]` or `[workspace]`. It uses `compare.build` of the comparison:
 `cargo +1.95.0 build --release --offline --locked`, `-C save-temps`, never linked or run. It then reads every ELF
 object. A compiled function is taken for an open node function, from any packet, if:
 
@@ -118,8 +122,8 @@ python3 tools/byte_window_overlaps.py
 
 ## Next
 
-After wave 2, 20,076 open functions (1,403,824 FDE bytes) are left in 4,231 packets, and 932 of those packets have
-crates. `extract.py --variants` builds the profiles that the rematch packets' `sweep.tsv` files list (codegen units N
+After wave 2, 20,139 open functions (1,408,928 FDE bytes) were left in 4,265 packets. With workspace roots, 1,408 of
+those packets have crates, and w4 and wave 3 have now built them. `extract.py --variants` builds the profiles that the rematch packets' `sweep.tsv` files list (codegen units N
 as `X@N`), then every planned crate with the rematch profile (`X@16`). Each new wave re-runs register.py and hdr.py
 after adding the wave to `hdr.py`'s `WAVES`. Open functions whose packet has no crate need the harness of the packet that the `.text` window
 reused, for example the source windows of RE-001-node115-exact-copy-registration. 

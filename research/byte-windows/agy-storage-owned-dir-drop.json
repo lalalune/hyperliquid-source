@@ -10,22 +10,48 @@
       "start": 23684992,
       "end": 23685223,
       "target_body_sha256": "08332e86a6add26814a33121765997fd74ffe73bafbf28179eac017b3ecbd578",
-      "evidence": "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/records.json",
-      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; all 14 ELF relocations verified against #115 destinations",
+      "evidence": "research/work-items/RE-009-i3910-storage-owned-dir-arc-drop/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), 11/14 strict zero-peeking relocations placed (219/231 B raw-equal) + 32/32 B exact LSDA match",
       "source": {
-        "path": "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-storage-owned-dir-arc-drop/placed.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 231,
-        "body_sha256": "4bd503e1280205186f56a375d4638047f9ac5a2d4f12ef571e6e3dc23e74541d"
+        "body_sha256": "618cbe7602c9f6b040d54ed8d768efbe5c3948709cb76a11a1f728ffd4df2b76"
       },
       "relocations": {
-        "path": "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/records.json",
+        "path": "research/work-items/RE-009-i3910-storage-owned-dir-arc-drop/records.json",
         "pointer": [
-          "records",
-          0,
-          "relocations"
+          "window",
+          "surviving_relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-agy-storage-owned-dir-drop-1696780",
+        "target": "node115",
+        "component": "storage",
+        "label": "Storage drop_in_place<ArcInner<OwnedDbDir>> (0x1696780)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 23684992,
+        "end": 23685223,
+        "target_body_sha256": "08332e86a6add26814a33121765997fd74ffe73bafbf28179eac017b3ecbd578",
+        "evidence": "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/records.json",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; all 14 ELF relocations verified against #115 destinations",
+        "source": {
+          "path": "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 231,
+          "body_sha256": "4bd503e1280205186f56a375d4638047f9ac5a2d4f12ef571e6e3dc23e74541d"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

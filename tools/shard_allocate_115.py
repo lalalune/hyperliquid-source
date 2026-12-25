@@ -187,7 +187,8 @@ class ShardAllocator:
 
     arena_allocate(member_offset, size, quantum, logger) models
     0x605d7b0; refresh_shard(obj) models 0x605e170; post_direct(obj)
-    models 0x5f07200. Snapshot/member fields are plain integers.
+    models 0x5f07200 and defaults to its body, the snapshot refresh
+    (0x5f07204..0x5f07227). Snapshot/member fields are plain integers.
     """
 
     def __init__(self, field40=0, shards=None, arena_allocate=None,
@@ -202,7 +203,7 @@ class ShardAllocator:
         self.refresh_shard = refresh_shard if refresh_shard \
             is not None else (lambda obj: 0)
         self.post_direct = post_direct if post_direct \
-            is not None else (lambda obj: None)
+            is not None else ShardAllocator._refresh_snapshots
         # Member-arena fields (this + 0x930 / + 0x940 / + 0x918).
         self.member_remaining = 0
         self.member_940 = 0
@@ -319,9 +320,10 @@ class ShardAllocator:
                         0x60, size, 0, logger),
                     "allocated block")
                 self.calls.append(("arena", 0x60, size, 0, logger))
-                self.snap_remaining = snap_remaining
                 # The window never stores the gate fields; the arena
                 # callee does (+0x8a8 at 0x605d40f), so its values stay.
+                # Nor does this arm store +0x958 (0x5f11b55..0x5f11b81):
+                # only the post-direct callee writes it.
                 try:
                     self.post_direct(self)
                 except Exception as error:

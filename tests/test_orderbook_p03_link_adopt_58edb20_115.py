@@ -17,6 +17,17 @@ TARGET = {0x58EDB20: (2033, 465), 0x58EE320: (2033, 465), 0x58F87F0: (1342, 313)
 BUILT = {0x58EDB20: (2055, 398), 0x58EE320: (2055, 398), 0x58F87F0: (1329, 234), 0x58F8D30: (1329, 234)}
 
 
+def registry():
+    """Registry rows by id. The equal windows of RE-006-node115-book-links-relink replaced the rows of this packet and keep
+    them as their prior_candidate."""
+    rows = {}
+    for w in byte_progress.load_registry(REPO)["windows"]:
+        prior = w.get("prior_candidate") or {}
+        w = prior if prior.get("id") in IDS.values() else w
+        rows[w["id"]] = w
+    return rows
+
+
 class LinkAdopt115(unittest.TestCase):
     def test_partial_bodies_and_registry(self):
         node = (REPO / "artifacts/node/115/hl-node").read_bytes()
@@ -25,7 +36,7 @@ class LinkAdopt115(unittest.TestCase):
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         data = json.loads((PACKET / "compiled.json").read_text())
         blob = (PACKET / "bodies.bin").read_bytes()
-        windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
+        windows = registry()
         self.assertEqual(sorted(r["start"] for r in data["records"]), sorted(IDS))
         for rec in data["records"]:
             off = text["offset"] + rec["start"] - text["address"]
@@ -54,7 +65,7 @@ class LinkAdopt115(unittest.TestCase):
         blob = (PACKET / "adopt.bin").read_bytes()
         node = (REPO / "artifacts/node/115/hl-node").read_bytes()
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
-        rows = {w["start"]: w for w in byte_progress.load_registry(REPO)["windows"] if w["id"] in IDS.values()}
+        rows = {w["start"]: w for w in registry().values() if w["id"] in IDS.values()}
         self.assertEqual([r["start"] for r in data["records"]], [0x58EDB20, 0x58EE320])
         for rec in data["records"]:
             body = blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]

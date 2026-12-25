@@ -37,3 +37,9 @@ Two details of the source decide the last 15 of 252 instructions:
 on an FDE start or in the PLT, that referents and destinations correspond one to one, and the address of `_Unwind_Resume`
 and `lock_shared_slow`. `--rebuild` makes two offline builds, each with an empty `CARGO_HOME`, and requires the committed
 body. `--self-test` rejects one flipped bit at every byte outside the relocation fields plus six structural corruptions.
+
+## Registration
+
+The window of this packet is not registered at present. `node-runtime-peer-count-wave35` registered `0x4fabf60` first, as
+an unmatched candidate (322 bytes differ). Two windows on one function would count its bytes twice. The match here still
+holds and its window can come back when that candidate is retired.
