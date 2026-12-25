@@ -5,6 +5,16 @@ bytes; the #115 function is 10,297 bytes (0x5378220..0x537aa59). Masked instruct
 (offline.log): 2,084 against 2,080 instructions, mnemonic ratio 0.8967, ratio 0.865 with registers,
 immediates, stack offsets, RIP displacements and branch targets masked (0.7248 with registers kept).
 
+## Correction (2026-12-25)
+
+RE-001-i3914-vote-tracker-add-5378220 corrects two points; the evidence below is kept as it was.
+
+- This harness maps the result to the digest. #115 returns the whole agreed struct: 0x537a97b copies 0x130 bytes
+  (digest and both vote maps) to the result pointer.
+- The split of the signer slot at byte 20, listed below as unknown, comes out of the generic source that also gives the four
+  matched sibling instances. That source is still not a match here (10,452 against 10,297 bytes), and two of the three
+  ratios used below are slightly lower for it.
+
 ## Owner
 
 Component l1-shared. RE-001-node115-function-owners/owners.tsv.gz row: proved, own-location
