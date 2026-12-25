@@ -822,31 +822,51 @@
       }
     },
     {
-      "id": "node115-vc13-archstage-2b316b0",
-      "label": "tokio 1.53.1 runtime::task::core::Core<BlockingTask<F>, BlockingSchedule>::set_stage for the 56-byte archive range-read closure (BlockReader, start, end)",
+      "boundary_basis": "Complete STT_FUNC and Linux #115 FDE. Four methods and two vtable pointers withheld for independent placement. Raw comparison with no masks.",
       "component": "foundation",
       "dependency": "vendored-crates",
-      "target": "node115",
-      "start": 45291184,
       "end": 45291535,
-      "target_body_sha256": "870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4",
+      "evidence": "research/work-items/RE-009-i3910-taskslot42/comparison.json",
+      "id": "node115-vc13-archstage-2b316b0",
+      "label": "tokio 1.53.1 runtime::task::core::Core<BlockingTask<F>, BlockingSchedule>::set_stage for the 56-byte archive range-read closure (BlockReader, start, end)",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-taskslot42/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 780,
         "length": 351,
-        "body_sha256": "6e70d80dabe8fdba2354aaf40c657b832f64bbb8f022c795bb1393cb35e7a0b8"
+        "body_sha256": "870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 archive range model",
+      "start": 45291184,
+      "target": "node115",
+      "target_body_sha256": "870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4",
+      "prior_candidate": {
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "end": 45291535,
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.json",
+        "id": "node115-vc13-archstage-2b316b0",
+        "label": "tokio 1.53.1 runtime::task::core::Core<BlockingTask<F>, BlockingSchedule>::set_stage for the 56-byte archive range-read closure (BlockReader, start, end)",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "6e70d80dabe8fdba2354aaf40c657b832f64bbb8f022c795bb1393cb35e7a0b8",
+          "encoding": "binary",
+          "length": 351,
+          "offset": 0,
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/bodies.bin"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "start": 45291184,
+        "target": "node115",
+        "target_body_sha256": "870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4"
       }
     },
     {
@@ -860,22 +880,43 @@
       "end": 45293571,
       "target_body_sha256": "880ee8404854c0a364ec3cd3cbf709275d4dac882cc35dccb469186110fcdd6e",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tokio39/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1574,
         "length": 547,
-        "body_sha256": "2889d12f42fd6f38d6612599419a6686fc54ce731e93f9ca93928f3cce3d695f"
+        "body_sha256": "880ee8404854c0a364ec3cd3cbf709275d4dac882cc35dccb469186110fcdd6e"
       },
-      "source_kind": "published-crate rebuild",
-      "boundary_basis": "Complete node #115 .text FDE and compiled STT_FUNC of equal size",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO Tokio 1.53.1 generic task specialization",
+      "boundary_basis": "Full STT_FUNC and node #115 FDE. Four bodies hidden together for disjoint reference placement and unique adjacent FDE and LSDA comparison. No masks.",
+      "evidence": "research/work-items/RE-009-i3910-tokio39/comparison.json",
+      "prior_candidate": {
+        "id": "node115-vc13-cancel-task-2b31de0",
+        "label": "tokio (1.52.3 build) runtime::task::harness::cancel_task for the archive block point task (0x2b31de0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "dependency_identity": "vendored-crates:tokio",
+        "target": "node115",
+        "start": 45293024,
+        "end": 45293571,
+        "target_body_sha256": "880ee8404854c0a364ec3cd3cbf709275d4dac882cc35dccb469186110fcdd6e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 547,
+          "body_sha256": "2889d12f42fd6f38d6612599419a6686fc54ce731e93f9ca93928f3cce3d695f"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete node #115 .text FDE and compiled STT_FUNC of equal size",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

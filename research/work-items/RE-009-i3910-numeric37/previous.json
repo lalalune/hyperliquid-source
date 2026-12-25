@@ -1,0 +1,179 @@
+[
+  {
+    "id": "node115-fp-foundation-paths-15623e0",
+    "label": "foundation numeric paths (0x15623e0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22422496,
+    "end": 22423137,
+    "target_body_sha256": "bcb9bfc9009e0da11afda5d7bc44ad63a109da8c05b6164b7a6b1bc130b21e2a",
+    "source": {
+      "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin",
+      "encoding": "binary",
+      "offset": 175619,
+      "length": 641,
+      "body_sha256": "b6735ff418b5d957fbc5c74301de79063b4caa2ac66c32e3347decf3f05d1356"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent. 9 operands predicted before comparison, 7 open.",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json",
+      "pointer": [
+        "records",
+        106,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "path": "research/work-items/RE-001-i3906-foundation-relocations-wave2/inputs.json",
+      "pointer": [
+        "windows",
+        28
+      ]
+    }
+  },
+  {
+    "id": "node115-fde-twin-2a02000",
+    "label": "anyhow msg for timestamp errors (0x14cbdd0) [FDE twin of 0x14cbdd0; relocation destinations unverified]",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 44048384,
+    "end": 44048494,
+    "target_body_sha256": "3900cf0bbafdd0e267b20224262c2c01240b625f2b77358fc193d675c842f977",
+    "source": {
+      "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+      "encoding": "binary",
+      "offset": 684796,
+      "length": 110,
+      "body_sha256": "25cc9c153554e202b3de62bd38a69b4b17c5d9c7ce4833efe1d68fdc153bf1d7"
+    },
+    "source_kind": "published-crate rebuild (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "pointer": [
+        "records",
+        2251,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-fde-twin-2a02000",
+      "label": "anyhow msg for timestamp errors (0x14cbdd0) [FDE twin of 0x14cbdd0; relocation destinations unverified]",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44048384,
+      "end": 44048494,
+      "target_body_sha256": "3900cf0bbafdd0e267b20224262c2c01240b625f2b77358fc193d675c842f977",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-time-errors/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 120,
+        "body_sha256": "40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88"
+      },
+      "source_kind": "published-crate rebuild (reused for an FDE twin)",
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "pointer": [
+          "records",
+          700,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-foundation-listing-153dd10",
+    "label": "foundation format_err (0x153dd10)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22273296,
+    "end": 22273354,
+    "target_body_sha256": "b7925aee624f6d1c2004a9a2d64d707c18c27ede669f4cc0dce793fd75cc64bf",
+    "source": {
+      "path": "research/work-items/RE-001-node115-foundation-listing/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 330,
+      "body_sha256": "1f85b45c2c1452beac4720b2eefaccee3307db6bc9a8dcbaf4b4b64d4e2f4c2f"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+    "evidence": "research/work-items/RE-001-node115-foundation-listing/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-listing/records.json",
+      "pointer": [
+        "records",
+        4,
+        "relocations"
+      ]
+    },
+    "dependency": "vendored-crates"
+  },
+  {
+    "id": "node115-rsc-1538460",
+    "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<std::process::Command> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsjrHSEGnQ3l9_3std7process7CommandECsiOkHlCT3V2l_15hl_rsc_e_rt_lib.llvm.17823293982436993957",
+    "component": "foundation",
+    "dependency": "rust-core",
+    "target": "node115",
+    "start": 22250592,
+    "end": 22251291,
+    "target_body_sha256": "17facf13231741b34331e4472b2e1f0ae54de483a6820989bed7fabf255c1913",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 19390,
+      "length": 699,
+      "body_sha256": "fab85dd673614e60185496640c7da683fc16c0cc31a466194b3927ce5943bda9"
+    },
+    "source_kind": "Rust sysroot external bindings",
+    "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT and standard library evidence.",
+    "evidence": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+      "pointer": [
+        "records",
+        15,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "path": "research/work-items/RE-002-node115-sysroot-imports-link/previous.json",
+      "pointer": [
+        15
+      ]
+    }
+  },
+  {
+    "id": "node115-foundation-registration-retry-1501360",
+    "label": "base timestamp and random word name (0x1501360)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22025056,
+    "end": 22025968,
+    "target_body_sha256": "0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555",
+    "source": {
+      "path": "research/work-items/RE-001-node115-foundation-registration-retry/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 1476,
+      "length": 912,
+      "body_sha256": "8c58c8a157f392c4e3b07037ee481b83b27e786cca3a79146cb9960b0779a87c"
+    },
+    "source_kind": "Rust lock registration and generated names",
+    "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 edition 2021 ThinLTO FUNC extent",
+    "evidence": "research/work-items/RE-001-node115-foundation-registration-retry/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-registration-retry/records.json",
+      "pointer": [
+        "records",
+        2,
+        "relocations"
+      ]
+    }
+  }
+]

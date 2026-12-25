@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-foundation-generated-name-lsda-175b88",
+      "component": "foundation",
+      "target": "node115",
+      "section": ".gcc_except_table",
+      "address": 1530760,
+      "size": 37,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-numeric37/generator-unwind.bin",
+        "encoding": "binary",
+        "offset": 76,
+        "length": 37,
+        "body_sha256": "96534dfd8bd620440acd35e10a47c9292116c20fc9e62a4631dd525db2616226"
+      },
+      "label": "Timestamp and random word name exception table without alignment (0x175b88)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. The generator was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "96534dfd8bd620440acd35e10a47c9292116c20fc9e62a4631dd525db2616226",
+      "evidence": "research/work-items/RE-009-i3910-numeric37/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-foundation-generated-name-index-ba2194",
+      "component": "foundation",
+      "target": "node115",
+      "section": ".eh_frame_hdr",
+      "address": 12198292,
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-numeric37/generator-unwind.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 8,
+        "body_sha256": "3b3a8ee9a55c74bfcd6fd57641405715fcaf10ba741d1fc7d87ef21255d9bdca"
+      },
+      "label": "Timestamp and random word name unwind index (0xba2194)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. The generator was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "3b3a8ee9a55c74bfcd6fd57641405715fcaf10ba741d1fc7d87ef21255d9bdca",
+      "evidence": "research/work-items/RE-009-i3910-numeric37/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-foundation-generated-name-fde-104af3c",
+      "component": "foundation",
+      "target": "node115",
+      "section": ".eh_frame",
+      "address": 17084220,
+      "size": 68,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-numeric37/generator-unwind.bin",
+        "encoding": "binary",
+        "offset": 8,
+        "length": 68,
+        "body_sha256": "ef0230544ec8418181dbe2787b24d5d0a43df6a52c4e6287f3eea374bcc3a129"
+      },
+      "label": "Timestamp and random word name frame description entry (0x104af3c)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. The generator was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "ef0230544ec8418181dbe2787b24d5d0a43df6a52c4e6287f3eea374bcc3a129",
+      "evidence": "research/work-items/RE-009-i3910-numeric37/comparison.json",
+      "relocations": null
+    }
+  ]
+}

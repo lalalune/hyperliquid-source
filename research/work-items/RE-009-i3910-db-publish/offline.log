@@ -1,0 +1,160 @@
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../base/artifacts/node/115/hl-node
+Linux x86_64
+Python 3.12.3
+Capstone 5.0.7
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+$ bash "$p/build.sh" positive
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: function `is_release` is never used
+warning: `base` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3m 20s
+PASS regular-file short circuit, empty marker, binary stage, parent failure ordering
+PASS cp -al and -R, quoting, source type, parent failure, NUL rejection
+PASS source rejection, nested file copy, blocked destination
+$ python3 -B -O "$p/verify.py" --objects positive/release/deps
+Neighbor _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$17h88bd8ace22ebaf7eE.llvm.2993699173487893106 vs 0x1500b90 115/115 bytes, outside fields equal True, unwind equal
+Neighbor _ZN4base2fu19write_bytes_to_file28_$u7b$$u7b$closure$u7d$$u7d$17h2fbc0c4459803ce2E vs 0x15026e0 132/132 bytes, outside fields equal True, unwind equal
+Neighbor _ZN4base2fu2mv17h186d1553763d6966E vs 0x1502da0 482/482 bytes, outside fields equal True, unwind equal
+Neighbor _ZN4base6marker11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$17hff5f4a2fd8a689d7E vs 0x1500b90 108/115 bytes, extent mismatch, unwind range
+Neighbor _ZN4base11sleep_retry11sleep_retry17h7b56d79de0e34418E vs 0x15612a0 654/654 bytes, outside fields equal True, unwind cfa-and-table
+write_bytes_to_file 0x15024a0 raw 487/561, 19 relocations, 485 non-relocation bytes, placed 561/561, unwind equal
+copy_dir_with_options 0x15028f0 raw 562/648, 22 relocations, 560 non-relocation bytes, placed 648/648, unwind equal
+tmp_path 0x1502f90 raw 800/915, 29 relocations, 799 non-relocation bytes, placed 915/915, unwind equal
+touch 0x1505a50 raw 249/281, 8 relocations, 249 non-relocation bytes, placed 281/281, unwind equal
+copy_file 0x1505de0 raw 369/431, 16 relocations, 367 non-relocation bytes, placed 431/431, unwind equal
+foundation base-segment 83 first-party Location FDEs, 11 caller edges
+rebuilt.bin 68459817ea6c1fb356dd30976662fde1ec3899d5d1f9b4108f2cb9c6ac6343b5
+placed.bin 4075dee3716695a25340dd277ee88b4420a300d1173d6804a1b6238380bcac18
+records.json 1ae77c61252fe3d08b9b3a3e5c9fa81322c1196e07ac15722ad6fdc8ab446450
+disassembly.tsv 9322e5caf5333a6e228238f44d08bb95f22be0ea7f7a030978b2304e7927bd8c
+storage-db-publish.json 138165b73b9d7ece2beee4a7f5689f793b389b641661b0b5b83add3ab3762136
+$ bash "$p/build.sh" solve3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: function `is_release` is never used
+warning: `base` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 4m 05s
+PASS regular-file short circuit, empty marker, binary stage, parent failure ordering
+PASS cp -al and -R, quoting, source type, parent failure, NUL rejection
+PASS source rejection, nested file copy, blocked destination
+$ python3 -O "$p/verify.py" --objects solve3/release/deps
+write_bytes_to_file 0x15024a0 raw 487/561, 19 relocations, 485 non-relocation bytes, placed 561/561, unwind equal
+copy_dir_with_options 0x15028f0 raw 562/648, 22 relocations, 560 non-relocation bytes, placed 648/648, unwind equal
+tmp_path 0x1502f90 raw 800/915, 29 relocations, 799 non-relocation bytes, placed 915/915, unwind equal
+touch 0x1505a50 raw 249/281, 8 relocations, 249 non-relocation bytes, placed 281/281, unwind equal
+copy_file 0x1505de0 raw 369/431, 16 relocations, 367 non-relocation bytes, placed 431/431, unwind equal
+foundation base-segment 83 first-party Location FDEs, 11 caller edges
+rebuilt.bin 68459817ea6c1fb356dd30976662fde1ec3899d5d1f9b4108f2cb9c6ac6343b5
+placed.bin 4075dee3716695a25340dd277ee88b4420a300d1173d6804a1b6238380bcac18
+records.json 1ae77c61252fe3d08b9b3a3e5c9fa81322c1196e07ac15722ad6fdc8ab446450
+disassembly.tsv 9322e5caf5333a6e228238f44d08bb95f22be0ea7f7a030978b2304e7927bd8c
+storage-db-publish.json 138165b73b9d7ece2beee4a7f5689f793b389b641661b0b5b83add3ab3762136
+$ sha256sum on complete fu and marker ET_REL objects from both builds
+8620b9ec6c491b0493a1c45a742ceae9cd4b4c78ffd5ea46ccf644ed1a6bceb2  solve2/res/tmp_path.o
+d6a44954546afa9f94ec8c5a83a42d89f0d12dfb86ef932fe51cb9d7b0864385  solve2/res/touch.o
+8620b9ec6c491b0493a1c45a742ceae9cd4b4c78ffd5ea46ccf644ed1a6bceb2  solve3/res/tmp_path.o
+d6a44954546afa9f94ec8c5a83a42d89f0d12dfb86ef932fe51cb9d7b0864385  solve3/res/touch.o
+$ bash "$p/build.sh" contrast --control
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: function `is_release` is never used
+warning: `base` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3m 21s
+PASS regular-file short circuit, empty marker, binary stage, parent failure ordering
+PASS cp -al and -R, quoting, source type, parent failure, NUL rejection
+PASS source rejection, nested file copy, blocked destination
+$ python3 -B -O "$p/controls.py" --control-objects contrast/release/deps
+write_bytes_to_file control extent 582 vs 561, sha256 54c06f84154739e0fbbf5927b28656f2c3ebb7f5b1dae3ba4c835b7456bbe9bd
+copy_dir_with_options control extent 649 vs 648, sha256 97f35809c2eeb2cdbe12ef700c293379c05a051c578210164665becb592b9439
+tmp_path control extent 904 vs 915, sha256 c9f2763546d308eab07c47bc034f0e8ef44c3ba203260fa58a6c7a5c294dab08
+touch control extent 294 vs 281, sha256 8fc4f54c250c102bd6d00363ab6ac0456c729be44fba4b4f0a6fb5e024494e0f
+copy_file control extent 426 vs 431, sha256 e3556c2afb2b0702f525d859d2ab961b082a3b413b8cc3e9adb42dff0743c9f0
+PASS placement with all five target bodies erased, 2836 one-byte corruptions, 94 offset and 94 addend corruptions rejected
+PASS swapped Once callbacks, wrong Location path, absent literal and -al to -R rejected
+$ python3 -B "$p/verify.py"
+write_bytes_to_file 0x15024a0 raw 487/561, 19 relocations, 485 non-relocation bytes, placed 561/561, unwind equal
+copy_dir_with_options 0x15028f0 raw 562/648, 22 relocations, 560 non-relocation bytes, placed 648/648, unwind equal
+tmp_path 0x1502f90 raw 800/915, 29 relocations, 799 non-relocation bytes, placed 915/915, unwind equal
+touch 0x1505a50 raw 249/281, 8 relocations, 249 non-relocation bytes, placed 281/281, unwind equal
+copy_file 0x1505de0 raw 369/431, 16 relocations, 367 non-relocation bytes, placed 431/431, unwind equal
+foundation base-segment 83 first-party Location FDEs, 11 caller edges
+rebuilt.bin 68459817ea6c1fb356dd30976662fde1ec3899d5d1f9b4108f2cb9c6ac6343b5
+placed.bin 4075dee3716695a25340dd277ee88b4420a300d1173d6804a1b6238380bcac18
+records.json 1ae77c61252fe3d08b9b3a3e5c9fa81322c1196e07ac15722ad6fdc8ab446450
+disassembly.tsv 9322e5caf5333a6e228238f44d08bb95f22be0ea7f7a030978b2304e7927bd8c
+storage-db-publish.json 138165b73b9d7ece2beee4a7f5689f793b389b641661b0b5b83add3ab3762136

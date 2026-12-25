@@ -1,0 +1,89 @@
+vec2 0xaa41e0 314 bytes 66e361460861355f3f62f59a7508ac375898ca2f6c1958026f41c4662727ac78
+  +000 push     rbx
+  +001 mov      rbx, rdi
+  +004 mov      rax, qword ptr [rdi]
+  +007 cmp      rax, 3
+  +00b ja       0xaa4243
+  +00d lea      rcx, [rip - 0xa018d8]
+  +014 movsxd   rax, dword ptr [rcx + rax*4]
+  +018 add      rax, rcx
+  +01b jmp      rax
+  +01d mov      rax, qword ptr [rbx + 0x20]
+  +021 mov      rsi, qword ptr [rbx + 0x28]
+  +025 lea      rdi, [rbx + 0x38]
+  +029 mov      rdx, qword ptr [rbx + 0x30]
+  +02d call     qword ptr [rax + 0x20]
+  +030 mov      eax, dword ptr [rbx + 0x108]
+  +036 jmp      0xaa4252
+  +038 add      rbx, 0x10
+  +03c mov      rdi, rbx
+  +03f pop      rbx
+  +040 jmp      0xaa3f10
+  +045 lea      rdi, [rbx + 0x10]
+  +049 call     0xaa4f00
+  +04e mov      eax, dword ptr [rbx + 0x148]
+  +054 jmp      0xaa4252
+  +056 add      rbx, 0x10
+  +05a mov      rdi, rbx
+  +05d pop      rbx
+  +05e jmp      0xaa4010
+  +063 lea      rdi, [rbx + 0x10]
+  +067 call     0xaa4fc0
+  +06c mov      eax, dword ptr [rbx + 0x138]
+  +072 lea      ecx, [rax - 2]
+  +075 cmp      ecx, 2
+  +078 jb       0xaa425e
+  +07a test     eax, eax
+  +07c jne      0xaa4260
+  +07e pop      rbx
+  +07f ret      
+  +080 lea      rdi, [rip - 0xa018d7]
+  +087 lea      rdx, [rip + 0xbb5ea]
+  +08e mov      esi, 0x79
+range checks ['0x72']
+vec3 0xaa4ab0 330 bytes efc025f0f7a6573861adffad3969135988ac44830e58315f3df776367be1ece8
+  +000 push     rbx
+  +001 mov      rbx, rdi
+  +004 mov      rax, qword ptr [rdi]
+  +007 cmp      rax, 3
+  +00b ja       0xaa4b23
+  +00d lea      rcx, [rip - 0xa021a8]
+  +014 movsxd   rax, dword ptr [rcx + rax*4]
+  +018 add      rax, rcx
+  +01b jmp      rax
+  +01d mov      rax, qword ptr [rbx + 0x20]
+  +021 mov      rsi, qword ptr [rbx + 0x28]
+  +025 lea      rdi, [rbx + 0x38]
+  +029 mov      rdx, qword ptr [rbx + 0x30]
+  +02d call     qword ptr [rax + 0x20]
+  +030 mov      eax, dword ptr [rbx + 0x108]
+  +036 lea      ecx, [rax - 2]
+  +039 cmp      ecx, 2
+  +03c jb       0xaa4b3e
+  +03e jmp      0xaa4b3a
+  +040 add      rbx, 0x10
+  +044 mov      rdi, rbx
+  +047 pop      rbx
+  +048 jmp      0xaa47e0
+  +04d lea      rdi, [rbx + 0x10]
+  +051 call     0xaa57e0
+  +056 mov      eax, dword ptr [rbx + 0x148]
+  +05c lea      ecx, [rax - 2]
+  +05f cmp      ecx, 2
+  +062 jb       0xaa4b3e
+  +064 jmp      0xaa4b3a
+  +066 add      rbx, 0x10
+  +06a mov      rdi, rbx
+  +06d pop      rbx
+  +06e jmp      0xaa48e0
+  +073 lea      rdi, [rbx + 0x10]
+  +077 call     0xaa58a0
+  +07c mov      eax, dword ptr [rbx + 0x138]
+  +082 lea      ecx, [rax - 2]
+  +085 cmp      ecx, 2
+  +088 jb       0xaa4b3e
+  +08a test     eax, eax
+  +08c jne      0xaa4b40
+  +08e pop      rbx
+  +08f ret      
+range checks ['0x36', '0x5c', '0x82']

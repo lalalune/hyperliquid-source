@@ -8,6 +8,8 @@
 //! keep identical state roots), and read by `/evm` JSON-RPC handlers through
 //! `src/evm-rpc` encoders and scanners.
 
+mod archive;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use evm::interpreter::ExitKind;
@@ -690,12 +692,6 @@ impl EvmBlockStore {
             .rev()
             .find(|block| block.is_big_block == is_big_block)
             .map(StoredEvmBlock::parent_gas)
-    }
-
-    pub(crate) fn encode_single_block(b: &StoredEvmBlock) -> Vec<u8> {
-        let mut store = Self::new();
-        let _ = store.insert_block(b.clone());
-        store.encode()
     }
 
     pub(crate) fn encode(&self) -> Vec<u8> {

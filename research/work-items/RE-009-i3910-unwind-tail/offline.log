@@ -1,0 +1,15 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Scope SHA-256 5cc7290e42f7483533c7fbe9dda3aa607e46dda3e1e6dfd574f8403bc3038f55
+{"controls": {"ambiguous_without_probes": 34, "invalid_probe_offset": 310, "misaligned_interval": 310, "relaxed_deletion_extremes": 117, "relaxed_omission_ambiguous": 117, "relaxed_unique_extremes": 310, "relaxed_value_ambiguous": 117, "review_single_byte": 16380, "semantic_deletion_extremes": 123, "semantic_omission_ambiguous": 123, "semantic_unique_extremes": 310, "semantic_value_ambiguous": 123, "short_interval": 276, "tail_single_byte": 1788, "wrong_forced_byte": 276}, "node": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "totals": {"actions": 565, "baseline_bytes": 41903, "baseline_records": 1134, "cfi_advances": 6636, "cfi_nops": 1125, "cfi_ops": 15318, "complete_header_bytes": 1082516, "covered_calls": 4556, "erased_bytes": 1404176, "extended_terminal_frames": 8, "fde_bytes": 37868, "fde_records": 599, "frame_runs": 477, "fresh": 458, "header_bytes": 4792, "header_records": 599, "instructions": 63958, "landing_pads": 1571, "lsda_bytes": 17411, "lsda_records": 403, "object_fixed": 237801, "object_raw_equal": 239741, "object_records": 599, "object_text": 265480, "older": 141, "other_windows": 7, "outside_alignment": 302, "outside_semantic": 3446, "outside_tables": 126, "owners": 599, "pad_references": 1738, "prior_storage_windows": 1081, "relaxed_padding_probes": 8, "relaxed_witnesses": 117, "review_bytes": 16380, "review_records": 434, "semantic_witnesses": 123, "separate_text": 71, "sites": 2614, "table_runs": 310, "tail_bytes": 1788, "tail_fde": 15, "tail_first-party_bytes": 873, "tail_first-party_records": 16, "tail_lsda": 18, "tail_records": 33, "tail_rust-alloc_bytes": 326, "tail_rust-alloc_records": 7, "tail_rust-core_bytes": 182, "tail_rust-core_records": 3, "tail_vendored-crates_bytes": 407, "tail_vendored-crates_records": 7, "text_fields": 6913, "tls_ie_le": 9, "tpoff32": 4, "variable_owners": 84, "variable_runs": 34, "width_only_records": 67}}
+8e6e882a730541bead9b07b753f9eb7b7df8d1d6761eadd1ae9419ad60df2bb8 all.tsv
+b7a65704012503f1a97f3f505bd623ac6b651bcad7812dca64b8afa47d798902 frames.tsv
+4b8aae193437eeb61659d9e60eb4c28728c66c8c6e687ef861b92e80bb07a472 inputs.sha256
+0d53af4b4caea97c01b365d74f333a35701bac6c6f4d2cda718493d26888e7b1 intervals.tsv
+23f9cd812e045309cd6bd877c0fc7b170854f4b9247133a378ae138bb3a8ba73 layout.bin
+93353d272f829ce28f166533e146355aa08d08d5165929aa1eff786f673bfd4b outside.tsv
+bc7282193387cc6838a25e4982ffb87ef3dec4297605965fb081377e91f933aa overlaps.tsv
+58dccc0926119046803b75c6044521f48ef97d99737a07a1a7b79f28da1dd449 records.json
+b041dc6a82d712bd60849c9a5a7ba38087dc1a2870bcad0c7da24c3be6940d72 summary.json
+3443c93c1719f6fd60005e6825ae2ff5351f1546538d9bc4b03c5181e3fc612c with-alignment-controls.tsv
+2cc22b61414c2760aacc350d9a43e6e5ea86c36807101606cac5600bd5127748 witnesses.tsv
+PASS all 1,601 predictions match the authenticated reference after both simultaneous erasures

@@ -1,0 +1,32 @@
+Source 7f21f18d2f99514a8d8d5c84635931ecb883bada
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 capstone 5.0.7 pyelftools 0.33
+fe006640301939e446b056faaddbef05c4742db74b11e11bb9194345d3de3326  rebuild.sh
+Offline one-job Cargo build excerpts
+    Finished `release` profile [optimized] target(s) in 21.74s
+repro/lookup/probe/Cargo.lock: OK
+    Finished `release` profile [optimized] target(s) in 14.12s
+    Finished `release` profile [optimized] target(s) in 2m 08s
+    Finished `release` profile [optimized] target(s) in 25.48s
+    Finished `release` profile [optimized] target(s) in 2m 11s
+    Finished `release` profile [optimized] target(s) in 3m 12s
+repro/tree/research/work-items/RE-009-i3910-archive-scan/Cargo.lock: OK
+    Finished `release` profile [optimized] target(s) in 5m 00s
+Initial serde selection from rustflags only
+error: cannot find derive macro `Deserialize` in this scope
+Resumed at native rustc invocations, selecting serde by enabled features
+serde-2065a40e5af2a99a ["default", "std"]
+serde-a3b91d9c7986020f ["alloc", "default", "derive", "rc", "serde_derive", "std"]
+PASS 9 compiler objects and exception records
+PASS {'bytes': 3831, 'raw_equal': 3324, 'placed_equal': 3815} residual ['0x27', '0x3c', '0x118', '0x127']
+Compare fresh compiler extracts and replay
+PASS 9 compiler objects and exception records
+e9711e5c018500bf73f7947169ff7efca7f3909c991c38d3f27593d91f1c608c  objects.json
+271b70de3a00accda60010fb4ba7c672d5a14e7fb8f45879a6e3b9eab5e0bc64  offline.log

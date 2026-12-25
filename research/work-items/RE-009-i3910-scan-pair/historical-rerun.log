@@ -1,0 +1,27 @@
+stock 22ba22081152eb31463fa60412cc324581a97273d6aacd271133ba25115dfe9f 1 windows, 1484 B, 41 fields: 12 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+250 0e99c079bc6d0107131085d465c0be9a8e1c27d5326c7e6f881188b8d5209363 1 windows, 1484 B, 41 fields: 12 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+251 2fbc462b4fe382ecb076feab1ebac5d6cd75ff765967a37675ec0b44cb1caf58 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+lean 2fbc462b4fe382ecb076feab1ebac5d6cd75ff765967a37675ec0b44cb1caf58 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+earlier 1 windows, 1484 B, 41 fields: 12 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+prelink 250 log-vector inlined False receipt cost 115 cold limit 45
+prelink 251 log-vector inlined True receipt cost 355 cold limit 45
+stock 0x2698000 object equal 1330 linked equal 1334 of 1484 matched sites 15
+250 0x2698000 object equal 1330 linked equal 1331 of 1484 matched sites 15
+251 0x2698000 object equal 1330 linked equal 1331 of 1484 matched sites 15
+251 0x26b51d0 object equal 602 linked equal 621 of 696 matched sites 14
+251 0x3ba2b0 +0x4f9 reaches 0x3d2360 pair 1 windows, 696 B, 24 fields: 14 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lean 0x2698000 object equal 1330 linked equal 1331 of 1484 matched sites 15
+lean 0x26b51d0 object equal 602 linked equal 621 of 696 matched sites 14
+lean 0x3ba2b0 +0x4f9 reaches 0x3d2360 pair 1 windows, 696 B, 24 fields: 14 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+250 stock equal whole inspection ELF False
+251 lean equal whole inspection ELF True
+selected 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+projection 119 differences outside relocations from +0x134, pair 22/24, BlockBody 429 vs 446
+rejected 144 {'linked operand': 65, 'predicted operand': 65, 'cie': 2, 'cfa': 2, 'lsda': 2, 'object addend': 2, 'bad destination': 1, 'lost classification': 1, 'projection overclaim': 1, 'foreign link': 1, 'dropped field': 1, 'landing pad': 1}
+fresh selected row agrees
+PASS
+same inline-250.log
+same inline-251.log
+same links.json
+same records.json

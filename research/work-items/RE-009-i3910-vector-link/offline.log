@@ -1,0 +1,35 @@
+RE-009-i3910-vector-link a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Same code, frame and binding predictions with 0x55 and 0xaa in all held intervals
+0x1c546d0 vec208 raw 180 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x1c54880 vec200 raw 180 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x22fd4f0 vec208 raw 182 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x22fd800 vec200 raw 182 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x23128d0 child raw 288 fixed 280 fields 9 placed 316 / 316 bindings {'writer': '0x23378b0', 'child': '0x23128d0'}
+0x242a5b0 vec208 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x242a760 vec200 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x24ab0b0 vec208 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x24ab350 vec200 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x26a9f30 vec208 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x26aa2c0 vec200 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x26b16d0 root raw 265 fixed 264 fields 9 placed 300 / 300 bindings {'writer': '0x23378b0', 'child': '0x23128d0'}
+0x2776a70 vec208 raw 179 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x2776d40 vec200 raw 180 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x2ddb3a0 vec208 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x2ddb800 vec200 raw 178 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x230af10'}
+0x4e51090 root raw 266 fixed 264 fields 9 placed 300 / 300 bindings {'writer': '0x582c300', 'child': '0x5b269c0'}
+0x5b0d3b0 vec208 raw 184 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x5b1e430'}
+0x5b0db60 vec200 raw 186 fixed 178 fields 6 placed 202 / 202 bindings {'record': '0x5b1e430'}
+0x5b269c0 child raw 295 fixed 280 fields 9 placed 316 / 316 bindings {'writer': '0x582c300', 'child': '0x5b269c0'}
+0x23128d0 fde 0x10f56ec 104 bytes exact
+0x23128d0 lsda 0x20e770 36 bytes exact
+0x26b16d0 fde 0x112e604 104 bytes exact
+0x26b16d0 lsda 0x22e1f0 32 bytes exact
+0x4e51090 fde 0x1305358 104 bytes exact
+0x4e51090 lsda 0x37e6fc 32 bytes exact
+0x5b269c0 fde 0x13b94c8 104 bytes exact
+0x5b269c0 lsda 0x3f3c98 36 bytes exact
+Summary {"bytes": 4464, "fields": 132, "fixed_bytes": 3936, "placed_equal": 4464, "raw_equal": 3991, "residual_masks": 0, "text_windows": 20, "unwind_bytes": 552, "unwind_windows": 8}
+Controls {"changed_root_edges": 3, "changed_vector_edges": 12, "distance_tie": 1, "frame_bit_flips": 552, "mask_only_accepted": 132, "mutated_fields": 924, "overlaps": 20, "swapped_helpers": 36, "text_bit_flips": 4464, "truncations": 28}
+acd4dc4c748c8a82877a20470c3274f1f06725b5bc43884e84dddbebcabbb1ea placed.bin
+a04881c684c8521ec7a013fcadc06a2b6d03e5be739320ef64dbe56d6ce76757 frames.bin
+4baf9aa6e8e283c7db874e9a3ea73c201cbbe56c978a95b99cab106a7ce54885 comparison.json

@@ -3,9 +3,9 @@
 
 use alloy_eips::{eip2930::AccessList, eip7702::SignedAuthorization};
 use alloy_primitives::{Address, B256, Bytes, TxKind, U256};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub enum TransactionWire {
     Legacy(TxLegacyWire),
     Eip2930(TxEip2930Wire),
@@ -14,10 +14,15 @@ pub enum TransactionWire {
     Eip7702(TxEip7702Wire),
 }
 
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TxLegacyWire {
-    #[serde(default, with = "alloy_serde::quantity::opt")]
+    // 0x5b5ea8e counts six fields when chainId is absent, seven when present.
+    #[serde(
+        default,
+        with = "alloy_serde::quantity::opt",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub chain_id: Option<u64>,
     #[serde(with = "alloy_serde::quantity")]
     pub nonce: u64,
@@ -31,7 +36,7 @@ pub struct TxLegacyWire {
     pub input: Bytes,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TxEip2930Wire {
     #[serde(with = "alloy_serde::quantity")]
@@ -49,7 +54,7 @@ pub struct TxEip2930Wire {
     pub input: Bytes,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TxEip1559Wire {
     #[serde(with = "alloy_serde::quantity")]
@@ -69,7 +74,7 @@ pub struct TxEip1559Wire {
     pub input: Bytes,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TxEip4844Wire {
     #[serde(with = "alloy_serde::quantity")]
@@ -91,7 +96,7 @@ pub struct TxEip4844Wire {
     pub input: Bytes,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TxEip7702Wire {
     #[serde(with = "alloy_serde::quantity")]
@@ -107,6 +112,46 @@ pub struct TxEip7702Wire {
     pub to: Address,
     pub value: U256,
     pub access_list: AccessList,
-    pub authorization_list: Vec<SignedAuthorization>,
+    pub authorization_list: Vec<SignedAuthorizationWire>,
     pub input: Bytes,
+}
+
+/// The list writer at 0x52818e0 advances by 128 bytes. Keep its six-field
+/// record until conversion to a signed transaction. At 0x5b646fb the
+/// writer uses an integer for yParity, whereas Alloy uses a binary byte
+/// and its flattened record cannot read the six-element sequence.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SignedAuthorizationWire {
+    pub chain_id: U256,
+    pub address: Address,
+    #[serde(with = "alloy_serde::quantity")]
+    pub nonce: u64,
+    pub y_parity: u8,
+    pub r: U256,
+    pub s: U256,
+}
+
+impl From<SignedAuthorizationWire> for SignedAuthorization {
+    fn from(auth: SignedAuthorizationWire) -> Self {
+        let inner = alloy_eips::eip7702::Authorization {
+            chain_id: auth.chain_id,
+            address: auth.address,
+            nonce: auth.nonce,
+        };
+        Self::new_unchecked(inner, auth.y_parity, auth.r, auth.s)
+    }
+}
+
+impl From<&SignedAuthorization> for SignedAuthorizationWire {
+    fn from(auth: &SignedAuthorization) -> Self {
+        Self {
+            chain_id: auth.inner().chain_id,
+            address: auth.inner().address,
+            nonce: auth.inner().nonce,
+            y_parity: auth.y_parity(),
+            r: auth.r(),
+            s: auth.s(),
+        }
+    }
 }

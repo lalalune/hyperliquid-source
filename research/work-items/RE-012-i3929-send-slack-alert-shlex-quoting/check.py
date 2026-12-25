@@ -11,6 +11,7 @@ import capstone
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import x86_115  # noqa: E402
+from byte_progress import compare  # noqa: E402
 
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WINDOW_SHARD = ROOT / "research/byte-windows/dep-vendored-crates-05.json"
@@ -72,6 +73,50 @@ def check(data, at, slots) -> list[str]:
     return bad
 
 
+def covers_quoter(window, body):
+    """Bind the placed quoter to both earlier compiler comparisons."""
+    original = "published-crate rebuild"
+    placed = original + " with remaining operands placed from disjoint evidence"
+    for packet, kind, file in [
+        ("RE-009-i3910-restore-drops", placed, "placed.bin"),
+        ("RE-009-i3910-storage-relocations-wave4", original, "placed.bin"),
+        ("RE-009-node115-restore-directory-copy", original, "rebuilt.hex"),
+    ]:
+        if not window or (window["id"], window["target"], window["component"], window["dependency"]) != (
+                WINDOW_ID, "node115", "storage", "vendored-crates"):
+            return False
+        if (window["start"], window["end"]) != (0x5C67050, 0x5C67554) or \
+                window["source_kind"] != kind or "shlex 1.3.0" not in window["label"] or \
+                hashlib.sha256(body).hexdigest() != window["target_body_sha256"]:
+            return False
+        source = window["source"]
+        prefix = f"research/work-items/{packet}/"
+        encoding = "hex" if file.endswith(".hex") else "binary"
+        if source["path"] != prefix + file or source["encoding"] != encoding or \
+                source["offset"] < 0 or source.get("length", len(body)) != len(body):
+            return False
+        raw = (ROOT / source["path"]).read_bytes()
+        if encoding == "hex":
+            raw = bytes.fromhex(raw.decode("ascii"))
+        excerpt = raw[source["offset"]:][:len(body)]
+        if hashlib.sha256(excerpt).hexdigest() != source["body_sha256"]:
+            return False
+        ref = window.get("relocations")
+        if kind == placed:
+            if ref or excerpt != body:
+                return False
+        else:
+            if not ref or ref["path"] != window["evidence"] or not ref["path"].startswith(prefix):
+                return False
+            fields = json.loads((ROOT / ref["path"]).read_bytes())
+            for key in ref["pointer"]:
+                fields = fields[key]
+            if not compare(excerpt, body, fields)["relocation_qualified"]:
+                return False
+        window = window.get("prior_candidate")
+    return window is None
+
+
 def main() -> int:
     image = x86_115.load_image()
     data = image.blob
@@ -89,10 +134,13 @@ def main() -> int:
     windows = shard["windows"] if isinstance(shard, dict) else shard
     (window,) = [w for w in windows if w["id"] == WINDOW_ID]
     body = bytes(data[at(window["start"]) : at(window["end"])])
-    if (window["start"], window["end"]) != (0x5C67050, 0x5C67554) or \
-            hashlib.sha256(body).hexdigest() != window["target_body_sha256"] or \
-            window["source_kind"] != "published-crate rebuild" or "shlex 1.3.0" not in window["label"]:
+    if not covers_quoter(window, body):
         sys.exit(f"byte window {WINDOW_ID} does not cover the quoter")
+    for bad in (dict(window, source=window["prior_candidate"]["source"]),
+                dict(window, prior_candidate=window["prior_candidate"]["prior_candidate"]),
+                dict(window, component="foundation")):
+        if covers_quoter(bad, body):
+            sys.exit("a substituted quoter source, predecessor or owner survived")
     print(f"{len(CODE)} instruction anchors, {len(DATA)} data record and {len(SLOTS)} slot match; "
           f"3 exact FDEs; byte window {WINDOW_ID} covers the quoter ({len(body)} bytes)")
     # Controls: every changed byte and every moved slot must be reported exactly once.

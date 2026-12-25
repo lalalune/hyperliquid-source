@@ -1,0 +1,38 @@
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS one Once, shared strict/fallback/removal tree, 88-byte stack and heap copies, two release paths
+LINK historical e5f0da587706c6c65c1a874d95e7d4b74cd197fc36f34b327453b39624296600 direct PC32 cell fields 10 scan calls [5515, 5526, 5603]
+  file locations [instruction, line, column] {'argument': [[2235, 54, 13], [2265, 56, 26]], 'directory': [[167, 31, 9]]}
+  CONTROL 0x1568de0 source 2444 target 2364 fields 54 fixed/placed/unwind (False, False, False)
+  CONTROL 0x16961b0 source 1401 target 1401 fields 35 fixed/placed/unwind (False, False, False)
+  CONTROL 0x1696780 source 160 target 231 fields 10 fixed/placed/unwind (False, False, False)
+  CONTROL 0x1697d00 source 209 target 286 fields 11 fixed/placed/unwind (False, False, False)
+LINK behavior 389ce3bf8b4c025df9c8f20f0c12b847dfe8d183ef6ee87fe41f043bef6858eb direct PC32 cell fields 10 scan calls [5515, 5526, 5603]
+  file locations [instruction, line, column] {'argument': [[2235, 54, 13], [2265, 56, 26]], 'directory': [[167, 34, 9]]}
+  CONTROL 0x1568de0 source 2444 target 2364 fields 54 fixed/placed/unwind (False, False, False)
+  CONTROL 0x16961b0 source 1401 target 1401 fields 35 fixed/placed/unwind (True, True, True)
+  CONTROL 0x1696780 source 160 target 231 fields 10 fixed/placed/unwind (False, False, False)
+  CONTROL 0x1697d00 source 209 target 286 fields 11 fixed/placed/unwind (False, False, False)
+LINK standard dd4be42d308e8703146d8e58bdbaeb2880a9f95b9bac436cfeeff24a912fa887 direct PC32 cell fields 19 scan calls [5515, 5526, 5603]
+  file locations [instruction, line, column] {'argument': [[1288, 28, 13], [1318, 30, 26]], 'directory': [[167, 21, 9]]}
+  CONTROL 0x1568de0 source 1468 target 2364 fields 39 fixed/placed/unwind (False, False, False)
+  CONTROL 0x16961b0 source 1401 target 1401 fields 35 fixed/placed/unwind (True, True, True)
+  CONTROL 0x1696780 source 231 target 231 fields 14 fixed/placed/unwind (True, True, True)
+  CONTROL 0x1697d00 source 286 target 286 fields 16 fixed/placed/unwind (True, True, True)
+  CONTROL 0x1696730 source 79 target 79 fields 4 fixed/placed/unwind (True, True, True)
+  CONTROL 0x1697a60 source 79 target 79 fields 4 fixed/placed/unwind (True, True, True)
+LINK layout 8d1955b430b0aba7d671bc9230587088f984542c902e1a5f52f244766a569974 direct PC32 cell fields 19 scan calls [5515, 5526, 5603]
+  file locations [instruction, line, column] {'argument': [[2186, 28, 13], [2216, 30, 26]], 'directory': [[167, 21, 9]]}
+  MATCH 0x1560a40 bytes 107 raw equal 67 fields 10 fixed equal 67 placed equal 107 CFI exact, LSDA 0 bytes 0 rows
+  MATCH 0x5c87d50 bytes 540 raw equal 508 fields 10 fixed equal 500 placed equal 540 CFI exact, LSDA 21 bytes 3 rows
+  MATCH 0x155fd80 bytes 78 raw equal 66 fields 3 fixed equal 66 placed equal 78 CFI exact, LSDA 0 bytes 0 rows
+  MATCH 0x1568980 bytes 78 raw equal 66 fields 3 fixed equal 66 placed equal 78 CFI exact, LSDA 0 bytes 0 rows
+  MATCH 0x5c9d1a0 bytes 29 raw equal 19 fields 3 fixed equal 17 placed equal 29 CFI exact, LSDA 0 bytes 0 rows
+  MATCH 0x1568de0 bytes 2364 raw equal 2172 fields 54 fixed equal 2148 placed equal 2364 CFI exact, LSDA 84 bytes 12 rows
+  MATCH 0x16961b0 bytes 1401 raw equal 1299 fields 35 fixed equal 1261 placed equal 1401 CFI exact, LSDA 36 bytes 4 rows
+  MATCH 0x1696780 bytes 231 raw equal 179 fields 14 fixed equal 175 placed equal 231 CFI exact, LSDA 32 bytes 4 rows
+  MATCH 0x1697d00 bytes 286 raw equal 224 fields 16 fixed equal 222 placed equal 286 CFI exact, LSDA 36 bytes 4 rows
+  MATCH 0x1696730 bytes 79 raw equal 63 fields 4 fixed equal 63 placed equal 79 CFI exact, LSDA 12 bytes 2 rows
+  MATCH 0x1697a60 bytes 79 raw equal 64 fields 4 fixed equal 63 placed equal 79 CFI exact, LSDA 12 bytes 2 rows
+PASS layout 11 windows 58 destinations {'raw': 4727, 'fixed': 4648, 'size': 5272, 'fields': 156, 'rows': 31, 'lsda': 233}
+PASS fresh links, byte-for-byte records identical True
+PASS rejected 227 controls {'field': 156, 'fixed': 11, 'CFI': 11, 'mask': 11, 'source binding': 11, 'LSDA': 7, 'slot': 3, 'registration': 17}
