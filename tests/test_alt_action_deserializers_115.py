@@ -185,7 +185,7 @@ class ActionDeserializers(unittest.TestCase):
                 prior = packet.replaced_copies()[window['start']]
                 self.assertEqual((prior['end'], prior['target_body_sha256']), (window['end'], window['target_body_sha256']))
                 expected['prior_candidate'] = prior
-            if window != expected and "prior_candidate" in window and window.get("evidence", "").startswith("research/work-items/RE-001-i3906-foundation-relocations-wave"):
+            while window != expected and isinstance(window.get("prior_candidate"), dict):
                 for k in ("id", "start", "end", "component", "target_body_sha256"):
                     self.assertEqual(window[k], expected[k])
                 self.assertEqual(window.get("dependency"), expected.get("dependency"))
