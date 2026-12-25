@@ -269,7 +269,7 @@ class Image:
 
     def read(self, address, size):
         _require_fields(self, "data", "sections")
-        ss = [s for s in self.sections if s['type'] != 8 and s['address'] <= address
+        ss = [s for s in self.sections if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= address
               and address + size <= s['address'] + s['size']]
         require(len(ss) == 1 and size > 0, 'ambiguous or invalid VA mapping')
         s = ss[0]
