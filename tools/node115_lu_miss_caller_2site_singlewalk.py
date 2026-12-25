@@ -238,9 +238,7 @@ def sleb(data, p):
     return r, p
 
 
-ENC_SIZE = {0x01: 2, 0x02: 4, 0x03: 8, 0x04: 8, 0x05: 8, 0x06: 8,
-            0x07: 8, 0x08: 16, 0x09: 8, 0x0A: 8, 0x0B: 4, 0x0C: 4,
-            0x0D: 8, 0x0E: 8}
+ENC_SIZE = {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
 
 
 def parse_eh_frame(data):
@@ -294,7 +292,15 @@ def parse_eh_frame(data):
                     if ch == "P":
                         enc = data[qi]
                         qi += 1
-                        qi += ENC_SIZE[enc & 0x0F]
+                        fmt = enc & 0x0F
+                        if fmt == 0x01:
+                            _, qi = uleb(data, qi)
+                        elif fmt == 0x09:
+                            _, qi = sleb(data, qi)
+                        elif fmt in ENC_SIZE:
+                            qi += ENC_SIZE[fmt]
+                        else:
+                            raise ValueError(f"unsupported DW_EH_PE personality encoding: {enc:#x}")
                     elif ch == "L":
                         qi += 1
                     elif ch == "R":

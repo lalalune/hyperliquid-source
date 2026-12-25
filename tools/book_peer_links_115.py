@@ -474,7 +474,11 @@ def decode(read, va):
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
-            _, rm = modrm()
+            reg, rm = modrm()
+            if reg & 7:
+                # SETcc is 0F 90-9F /0: the ModRM reg field is reserved
+                # (REX.R does not extend it), so a non-zero field is not SETcc.
+                raise EvidenceError("setcc reg field at %#x" % va)
             return finish("set", rm, w=1, cc=two & 15)
         if two == 0xAF:
             reg, rm = modrm()

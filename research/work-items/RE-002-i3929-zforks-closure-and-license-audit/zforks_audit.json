@@ -7,7 +7,7 @@
   },
   "registry_basis": {
     "loader": "tools/byte_progress.load_registry (index inline windows + listed shards)",
-    "windows_loaded": 131429,
+    "windows_loaded": 133826,
     "match_rule": "every byte of the Location-referencing FDE [fde_start, fde_end) is covered by node115 registry windows"
   },
   "provenance_zforks": [
@@ -28,11 +28,11 @@
     "open_forks_count": 0,
     "open_forks": [],
     "location_fdes_total": 382,
-    "location_fdes_matched": 368,
+    "location_fdes_matched": 369,
     "location_fdes_raw_equal": 107,
-    "location_fdes_relocation_qualified": 261,
+    "location_fdes_relocation_qualified": 262,
     "location_fdes_bytes_total": 611166,
-    "location_fdes_bytes_matched": 459297,
+    "location_fdes_bytes_matched": 467310,
     "rr02_status": "open",
     "rr05_fork_license_compliance": "permissive_8_of_8"
   },
@@ -385,7 +385,7 @@
         "has_cargo_lock": true,
         "external_lock_sources": []
       },
-      "rr02_state": "reconstructed_fdes_open",
+      "rr02_state": "fdes_matched_by_harness",
       "distinct_source_files": [
         "src/fee_history.rs",
         "src/utils.rs"
@@ -393,27 +393,16 @@
       "location_struct_count": 4,
       "unique_file_line_col_count": 4,
       "location_fdes_total": 3,
-      "location_fdes_matched": 2,
+      "location_fdes_matched": 3,
       "location_fdes_raw_equal": 0,
-      "location_fdes_relocation_qualified": 2,
+      "location_fdes_relocation_qualified": 3,
       "location_fdes_bytes_total": 9598,
-      "location_fdes_bytes_matched": 1585,
+      "location_fdes_bytes_matched": 9598,
       "line_shift_summary": "src/utils.rs:19:13 (0 shift); src/fee_history.rs:34,68,70 (~270 lines stripped above calculate_reward_percentiles_for_block)",
       "recovered_patch_summary": "Strips async `FeeHistoryCache` (~270 lines) from `fee_history.rs`, retaining synchronous `calculate_reward_percentiles_for_block` (+5 lines delta).",
-      "location_fdes_bytes_unmatched": 8013,
-      "unmatched_location_fdes_count": 1,
-      "unmatched_location_fdes": [
-        {
-          "fde_start": "0x2a1fd20",
-          "fde_end": "0x2a21c6d",
-          "size": 8013,
-          "covered_bytes": 0,
-          "locations": [
-            "src/fee_history.rs:68:13",
-            "src/fee_history.rs:70:43"
-          ]
-        }
-      ]
+      "location_fdes_bytes_unmatched": 0,
+      "unmatched_location_fdes_count": 0,
+      "unmatched_location_fdes": []
     },
     {
       "fork": "reth-rpc-server-types",

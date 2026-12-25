@@ -1,0 +1,45 @@
+$ python3 research/work-items/RE-007-node115-i3916-market-liquidation/verify.py --twins --controls
+ok   SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   FDE 0x2bf2ed0..0x2bf8ad4 (23556 B)
+ok   FDE 0x2bf8d70..0x2bf965b (2283 B)
+ok   FDE 0x4479a20..0x4479c89 (617 B)
+ok   FDE 0x3beb980..0x3bebd62 (994 B)
+ok   FDE 0x447ebf0..0x447ede4 (500 B)
+ok   FDE 0x54d57b0..0x54db474 (23748 B)
+ok   FDE 0x54cfa90..0x54d57a4 (23828 B)
+ok   FDE 0x54dc210..0x54dca78 (2152 B)
+ok   FDE 0x54db9a0..0x54dc208 (2152 B)
+ok   480 calls equal vectors.txt: {'panic': 2, 'with orders': 399, 'without orders': 79}
+ok   0x54d57b0 gives the same 480 results
+ok   0x54cfa90 gives the same 480 results
+0x2bf58f1..0x2bf6d66: 794 of 921 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 50, 'none': 4, 'stopped': 18}, without effect ['0x2bf59a5', '0x2bf665b', '0x2bf6660', '0x2bf6797']
+0x2bf8d70: 321 of 473 instructions reached
+ok   null control: unmodified bytes, no effect
+  inverted branches: {'another result': 18, 'none': 6, 'stopped': 5}, without effect ['0x2bf9048', '0x2bf9074', '0x2bf907b', '0x2bf91ab', '0x2bf91b5', '0x2bf93c8']
+
+$ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test market_liquidation_115
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Single edits of the Rust function, and how many of the 480 calls then differ:
+unmodified: equal
+own account not skipped: 27 of 480 differ:
+allowed liquidators not skipped: 54 of 480 differ:
+candidates only if not skipped: 458 of 480 differ:
+cooldown boundary: 11 of 480 differ:
+threshold boundary: 19 of 480 differ:
+networks swapped: 30 of 480 differ:
+side from the position: 15 of 480 differ:
+empty cross positions closed: 117 of 480 differ:
+isolated closed with cross: 110 of 480 differ:
+switches swapped: 61 of 480 differ:
+borrow-lend for mode 3: 47 of 480 differ:
+check decides instead of the margin: 45 of 480 differ:
+remained not counted: 89 of 480 differ:
+time kept at once: 71 of 480 differ:
+quote token not looked up: 24 of 480 differ:
+refusal keeps borrow-lend on: 28 of 480 differ:
+counters wrap: 2 of 480 differ:

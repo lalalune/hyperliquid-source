@@ -37,16 +37,23 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 727 | 1,101,058 | 717 (257 raw-equal), 1,095,254 B |
-| B own-location | 1 | 3,409 | 0 |
-| M mapped-closure | 2 | 14,018 | 0 |
+| A registered | 733 | 1,120,180 | 733 (372 raw-equal), 1,120,180 B |
+| B own-location | 0 | 0 | 0 |
+| M mapped-closure | 1 | 8,082 | 0 |
 | C private callee | 0 | 0 | 0 |
-| P api | 1 | 3,480 | 0 |
-| **Counted** | **731** | **1,121,965** | **717** |
-| library, only staking callers | 1 | 2,876 | not counted |
+| P api | 0 | 0 | 0 |
+| **Counted** | **734** | **1,128,262** | **733** |
+| library, only staking callers | 0 | 0 | not counted |
 | open | 0 | 0 | not counted |
 
-`total_function_windows` for staking is 731 (257 raw-equal, 460 equal only outside relocations). Rerun of 2026-12-25 on main 0b5f178f3a: 27 A
+`total_function_windows` for staking is 734: 372 raw-equal, 361 equal only outside relocation
+fields, 0 differing and 1 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 731. New counted rows: `0x241d410`, `0x36c8a10`, `0x4159450`. No counted row left.
+Registered since the last run, already counted or listed before: `0x3c3c260`, `0x4159450`, `0x4224b30`, `0x422abf0`.
+The rows that `verify.py` used for its controls are registered now. Registered rows that satisfy the same rule stand in for them,
+and a new control checks that the relabelled table passes before it is perturbed.
+
+The earlier runs, newest first. The previous count was 731 (257 raw-equal, 460 equal only outside relocations). Rerun of 2026-12-25 on main 0b5f178f3a: 27 A
 rows join, and the C row `0x3689390` leaves because it is registered as bridge now. Four of the 27 were counted before (two C, two M), two
 were open and one was a library row; the other 20 are new, among them ten decoders of the unit enum `accelerated/constitutional/ecosystem/electoral`. With no C row left, `verify.py` tests its C controls on
 an A row that the B seed calls and that satisfies the C rule. `owner_review.py` was not rerun, so the new rows have no owner review yet.

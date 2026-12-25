@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-006-i3911-transport-dec24-own-window-pla
 SPEC = importlib.util.spec_from_file_location("transport_i3911_dec24_own_window_placement", PACKET / "verify.py")
 mod = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mod)
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class OwnWindowPlacement(unittest.TestCase):
@@ -34,10 +37,14 @@ class OwnWindowPlacement(unittest.TestCase):
 
     def test_registered_windows_use_the_placed_bodies(self):
         rows = json.loads((PACKET / "records.json").read_text())["records"]
+        # RE-012-i3911-transport-relocations-final filled the open fields and kept these rows as prior_candidate.
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
+        evidence = (PACKET / "records.json").relative_to(ROOT).as_posix()
         for i, row in enumerate(rows):
             name = row["packet"].removeprefix(mod.layout.PREFIX)
             shard = json.loads((ROOT / f"research/byte-windows/fp-transport-3911-dec24-{name}.json").read_text())
             window, = (w for w in shard["windows"] if w["start"] == row["start"])
+            window = chain.pinned(window, lambda old: old["evidence"] == evidence)
             self.assertEqual(window["relocations"]["pointer"], ["records", i, "surviving_relocations"])
 
 

@@ -350,6 +350,12 @@ def decode(image, va):
         _, reg, rm = read_modrm(cur, rex)
         return mk('mov' if b != 0x8d else 'lea', lambda nxt: mov_fn(b, reg, operand(rm, nxt), w))
     if b == 0x90:
+        if rexb:
+            def f(cpu, w=w):
+                mask = (1 << w) - 1
+                a, b_val = cpu.r[0] & mask, cpu.r[8] & mask
+                cpu.r[0], cpu.r[8] = b_val, a
+            return fin('xchg r8, rax' if w == 64 else 'xchg r8d, eax', f)
         return fin('nop', lambda cpu: None)
     if 0xb8 <= b <= 0xbf:
         n = (b & 7) | rexb
