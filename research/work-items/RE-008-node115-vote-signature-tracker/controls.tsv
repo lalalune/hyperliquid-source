@@ -1,0 +1,15 @@
+name	va	original	patched	mutation	first_changed_step	changed_columns
+retention	0x2e0ea03	5f	5e	the floor is the voted round minus 94	P10	floor
+second_signer	0x2e0ea56	01	00	the voter never enters the second set	Q03	rounds
+signer_round	0x2e0e9b6	43	42	signer round takes the larger of vote and state round	Q22	signer_rounds
+last_voted	0x2e0e9ca	92	96	a vote for the last voted round is dropped	Q22	effects
+propose	0x2e10252	74	eb	an advancing QC makes no proposal attempt	Q09	effects
+floor_strict	0x2cc00fc	73	77	a vote at the floor is refused	P16	effects,rounds
+prune	0x2cc01ad	74	eb	a decision prunes nothing	P12	floor
+floor_max	0x2cc0204	45	44	the floor may fall	P14	floor
+limit	0x28b27d3	97	98	one more open vote per signer	O05	rounds
+decided_once	0x28b2907	01	00	a late vote produces the QC again	Q10	effects
+decision	0x28b297e	00	01	the round stays open after its quorum	Q09	rounds
+second_map	0x28b28e9	20	00	the second signature goes to the first map	Q03	rounds
+quorum_sense	0x28b2976	84	85	a QC without a quorum	Q03	effects,rounds,qc_times
+conflict	0x28b2029	0f84d1fbffff	660f1f440000	a decided round accepts another item	Q12	rounds
