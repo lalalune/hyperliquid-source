@@ -355,7 +355,7 @@ def decode(read, va):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
-        if kind == 0:
+        if kind in (0, 1):
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
@@ -1134,9 +1134,8 @@ class Machine:
         elif op == "bsf":
             source = self.get(row.b, row.width)
             self.zf = source == 0
-            if source == 0:
-                raise Halt("bsf of zero at %#x" % row.va)
-            self.put(row.a, row.width, (source & -source).bit_length() - 1)
+            if source:
+                self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "popcnt":
             source = self.get(row.b, row.width)
             self.cf = self.of = self.sf = self.pf = self.af = False
