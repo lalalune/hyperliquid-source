@@ -448,10 +448,39 @@ def test_inline_scan_threshold_and_slot_reloads():
     assert obj3.scan_records == [(8, 1), (8, 60)]
 
 
+def test_group_slot_shape_and_base_spelling_refused():
+    # A group slot is an exact (limit, element_base) tuple: a
+    # two-key dict slot unpacks as its keys and a list slot
+    # aliases the tuple, either consulting elements under a
+    # limit/base the slot array never held. A bool/float base
+    # likewise hashes equal to the integer element base 1.
+    def refused(obj):
+        seen = []
+        try:
+            filter_pass(obj, lambda *a: seen.append(1) or False)
+        except ValueError:
+            assert seen == []
+            assert obj.scan_records == []
+            return
+        raise AssertionError("inexact group slot accepted")
+
+    for slot in ({1: None, "g": None}, [1, "g"], b"\x01g"):
+        refused(_obj(1, [slot] + [(0, "x")] * 7, [],
+                     _elements("g", [5])))
+    for base in (True, 1.0):
+        refused(_obj(1, [(1, base)] + [(0, "x")] * 7, [],
+                     _elements(1, [5])))
+    # Exact tuple slots with integer or opaque-token bases pass.
+    obj = _obj(1, [(1, 1)] + [(0, "x")] * 7, [], _elements(1, [5]))
+    filter_pass(obj, lambda *a: False)
+    assert obj.scan_records == [(0, 5)]
+
+
 if __name__ == "__main__":
     _rc = main()
     test_cursor_base_and_mutated_fields_at_qword_width()
     test_int_subclass_qwords_rejected()
     test_exact_obj_containers_and_element()
     test_inline_scan_threshold_and_slot_reloads()
+    test_group_slot_shape_and_base_spelling_refused()
     sys.exit(_rc)
