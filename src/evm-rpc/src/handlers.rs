@@ -2676,12 +2676,21 @@ pub fn admit_log_filter(
                         wildcard = true;
                         continue;
                     }
-                    let s = item
-                        .as_str()
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                    // Set entries are `Address` values, so the 20-byte
+                    // array form resolves here too, not only the hex
+                    // string (the fixed-bytes reader the state-override
+                    // fields already take).
+                    let addr = match item {
+                        JsonVal::Str(s) => parse_address_str(s),
+                        JsonVal::Array(bytes) if bytes.len() == 20 => bytes
+                            .iter()
+                            .map(hash_byte)
+                            .collect::<Option<Vec<u8>>>()
+                            .and_then(|v| v.try_into().ok()),
+                        _ => None,
+                    };
                     addrs.insert(
-                        parse_address_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                        addr.ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
                 }
                 if wildcard {
@@ -2720,12 +2729,10 @@ pub fn admit_log_filter(
                             wildcard = true;
                             continue;
                         }
-                        let s = item
-                            .as_str()
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        let h = parse_hash32_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        topic_filters[pos].insert(h);
+                        // Set entries are `B256` values read through
+                        // 0x298e150, so the 32-byte array form resolves
+                        // here too, not only the hex string.
+                        topic_filters[pos].insert(parse_single_hash_param(Some(item))?);
                     }
                     if wildcard {
                         topic_filters[pos].clear();
