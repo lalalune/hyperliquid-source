@@ -22,15 +22,20 @@ land in `.text` relative to the run start, and about 301 KB of those runs are ad
 [RE-007-i3916-risk-jump-tables](../RE-007-i3916-risk-jump-tables/README.md) register such tables one consumer at a
 time, for 34 tables. This packet uses their method on the harness builds of every packet with such consumers.
 
-## Result (wave 1)
+## Result (waves 1 and 2)
 
-| | Tables | Consumers | Bytes |
+| | Tables | Bytes | Builds read |
 |---|---:|---:|---:|
-| `.rodata` jump tables | 489 | see [summary.json](summary.json) | 20,032 |
+| wave 1 | 489 | 20,032 | 25 |
+| wave 2 (new tables) | 292 | 16,900 | 179 |
+| total | 781 | 36,932 | |
 
-Wave 1 read the objects of 25 builds: 23 harness crates in plan order and two packet recipes
-(`RE-002-node115-l1map-result-drop-glue/match.py --build` and `RE-005-i3912-spot-deploy-readers/build.sh`). Sixteen
-found tables meet a data window of another shard and are left out.
+Wave 1 read the objects of 23 harness crates in plan order and two packet recipes
+(`RE-002-node115-l1map-result-drop-glue/match.py --build` and `RE-005-i3912-spot-deploy-readers/build.sh`). Wave 2
+adds two parallel crate sweeps and `build.sh OUT [DEPS]` recipes of the planned packets (`work/w5_recipes.sh` in the
+worker checkout: run the recipe, then `extract.py --objects`). It also plans the copies of
+RE-001-node115-exact-copy-registration under the packet of their origin window. In the wave 2 import, 51 found
+tables meet a data window of another shard. 62 have a case before the consumer's start. Both groups are left out.
 
 ## Method
 

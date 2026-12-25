@@ -2192,16 +2192,32 @@ impl EvmRpcServer {
             .excess_blob_gas
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
+        // The constant header fields of the #115 block object
+        // (`block_view::BlockHeader::block_json`, the serializer the hl-node
+        // block replies use): a zero beneficiary and state root, zero
+        // difficulty, no extra data, a zero mix hash and nonce, the empty
+        // withdrawals root, a zero parent beacon root and no withdrawals.
+        // Omitting them here made `eth_getBlockByNumber`/`ByHash` through
+        // this server disagree with the hl-node reply for the same block,
+        // and strict Ethereum JSON-RPC clients reject a block object
+        // without `miner`/`stateRoot`/`difficulty`/`extraData`/`mixHash`/
+        // `nonce`. Quantities stay minimal hex; fixed data stays full width.
         format!(
-            r#"{{"hash":"{}","parentHash":"{}","logsBloom":"{}","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
+            r#"{{"hash":"{}","parentHash":"{}","miner":"{}","stateRoot":"{}","logsBloom":"{}","difficulty":"0x0","number":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","timestamp":"{:#x}","extraData":"0x","mixHash":"{}","nonce":"{}","baseFeePerGas":"{:#x}","withdrawalsRoot":"{}"{blob_gas}{excess},"parentBeaconBlockRoot":"{}","uncles":[],"transactions":{},"withdrawals":[]}}"#,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
+            encode_0x_bytes(&[0u8; 20]),
+            encode_0x_bytes(&[0u8; 32]),
             encode_0x_bytes(&bloom),
             b.number,
             b.gas_limit,
             b.gas_used,
             b.timestamp,
+            encode_0x_bytes(&[0u8; 32]),
+            encode_0x_bytes(&[0u8; 8]),
             b.base_fee_per_gas,
+            encode_0x_bytes(&crate::block_view::EMPTY_ROOT),
+            encode_0x_bytes(&[0u8; 32]),
             txs_json
         )
     }
