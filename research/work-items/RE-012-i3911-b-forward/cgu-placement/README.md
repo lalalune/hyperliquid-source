@@ -64,3 +64,23 @@ push and pop called):
 So the per-crate inline threshold that closed the metered sends
 ([RE-006-i3911-transport-dec24-metered-sends](../../RE-006-i3911-transport-dec24-metered-sends/README.md)) does not explain
 this placement. The CGU-partition question above stays open.
+
+## Diagnostic: the #115 call partition at one unit (2026-12-24, partial)
+
+[outline.sh](outline.sh) relinks the probe at one codegen unit with tokio's `list::Tx::push` and `list::Rx::pop` marked
+`inline(never)` in a scratch copy of the vendored tokio (the vendored tree is not changed). Output in
+[outline.log](outline.log); [cmp_native.py](cmp_native.py) diffs normalized instructions (immediates and targets masked).
+
+- The closure body is 2,754 B against 2,760 B. It calls `Rx::pop` twice and `Tx::push`, and inlines
+  `block_on`, `CachedParkThread::block_on` and `chan::Rx::recv`: the #115 call partition.
+- Only 209 of 566 #115 instructions line up with the probe's 555. Register assignment differs throughout
+  (r13 against rbp for the TLS base, r12/r15 swapped), and the probe copies three capture words from rdi at entry
+  where #115 keeps rdi.
+- The probe's list instances are 123/96 B (push) and 422/465 B (pop), not #115's 488/517/510 B, because the attribute
+  also stops `find_block` from being inlined into push. So the attribute is a stand-in for the partition,
+  not the node's source.
+
+Inference: with the #115 call partition the closure body is within 6 bytes of #115. What is left is register allocation
+and the capture handling, not inlining. Open: a partition that gives this without the attribute, and the capture
+layout of the 152-byte closure.
+
