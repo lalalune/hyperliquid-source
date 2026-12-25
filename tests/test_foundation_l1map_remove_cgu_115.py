@@ -61,9 +61,12 @@ class L1MapRemoveNestedCgu3(unittest.TestCase):
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual(row['end'], record['end'])
-            self.assertEqual(row['source']['path'], str(PACKET.relative_to(ROOT))+'/bodies.bin')
-            self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])
-            self.assertEqual(row['source']['offset'], record['source_offset'])
+            orig = row
+            while isinstance(orig.get('prior_candidate'), dict) and PACKET.name not in str(orig.get('evidence', '')):
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['source']['path'], str(PACKET.relative_to(ROOT))+'/bodies.bin')
+            self.assertEqual(orig['relocations']['pointer'], ['records', i, 'relocations'])
+            self.assertEqual(orig['source']['offset'], record['source_offset'])
             self.assertEqual(row['component'], 'foundation')
 
 

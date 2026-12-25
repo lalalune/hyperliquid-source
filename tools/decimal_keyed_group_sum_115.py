@@ -118,13 +118,18 @@ def keyed_group_sum(key_text, count, groups):
         # guard below already follows.
         return False, None
     total = 0
-    if groups is None:
-        raise ValueError("groups is required")
     if count is None:
         raise ValueError("count is required")
     # Read count at its native signed 32-bit width and each element
     # key at its native byte width, as the binary does.
     count = to_i32(count)
+    if count <= 0:
+        # 0x5eee370/0x5eee372: test %eax,%eax; jle 0x5eee3c5 goes
+        # straight to the formatter before 0x5eee374 loads the group
+        # array at [sub + 0xad8], so groups stays unread here.
+        return True, total
+    if groups is None:
+        raise ValueError("groups is required")
     # groups is the list of element lists at [sub + 0xad8]: a dict
     # would crash the slice, a str/bytes would be read element-wise
     # as characters/byte values. Only checked once the parse has
@@ -133,25 +138,24 @@ def keyed_group_sum(key_text, count, groups):
         raise ValueError("groups must be an exact list/tuple")
     if count > len(groups):
         raise ValueError("groups are required for count")
-    if count > 0:
-        for group in groups[:count]:
-            if type(group) not in (list, tuple):
-                raise ValueError("group must be an exact list/tuple")
-            for element in group:
-                # An element is a (key_byte, value) pair. Unpacking
-                # alone is shape-blind: a two-byte bytes element
-                # reads as its byte values and a two-key dict as
-                # its keys, silently summing a value that was
-                # never an element's +0x10 field.
-                if type(element) is not tuple or len(element) != 2:
-                    raise ValueError(
-                        "element is not an exact (key_byte, value) tuple")
-                key_byte, value = element
-                if (_exact_int(key_byte, "key_byte") & 0xFF) == key:
-                    # The +0x10 value is read only for a matching
-                    # element, so refuse a malformed one only there;
-                    # a non-matching element's value stays unread.
-                    total = (total + _exact_int(value, "value")) & U64_MAX
+    for group in groups[:count]:
+        if type(group) not in (list, tuple):
+            raise ValueError("group must be an exact list/tuple")
+        for element in group:
+            # An element is a (key_byte, value) pair. Unpacking
+            # alone is shape-blind: a two-byte bytes element
+            # reads as its byte values and a two-key dict as
+            # its keys, silently summing a value that was
+            # never an element's +0x10 field.
+            if type(element) is not tuple or len(element) != 2:
+                raise ValueError(
+                    "element is not an exact (key_byte, value) tuple")
+            key_byte, value = element
+            if (_exact_int(key_byte, "key_byte") & 0xFF) == key:
+                # The +0x10 value is read only for a matching
+                # element, so refuse a malformed one only there;
+                # a non-matching element's value stays unread.
+                total = (total + _exact_int(value, "value")) & U64_MAX
     return True, total
 
 

@@ -397,9 +397,9 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
-    if byte == 0x87:
+    if byte in (0x86, 0x87):
         reg, rm = modrm()
-        return finish("xchg", rm, ("r", reg), width)
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -526,9 +526,15 @@ def decode(read, va):
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC and rep:
+        if two == 0xBC and not repne:
             reg, rm = modrm()
-            return finish("tzcnt", ("r", reg), rm, width)
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -860,6 +866,12 @@ class Machine:
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
             self.put(row.b, width, first)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "call":
             self.push(row.next)
             if row.target in self.real:
@@ -1049,14 +1061,21 @@ class Machine:
             pass
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
-        elif op == "bsr":
+        elif op in ("bsr", "bsf"):
             source = self.get(row.b, width)
             self.zf = source == 0
             self.unsupported_flags.discard("zf")
             self.unsupported_flags.update(("cf", "of", "sf", "pf"))
             if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+                raise Halt("%s of zero at %#x" % (op, row.va))
+            index = source.bit_length() - 1 if op == "bsr" else (source & -source).bit_length() - 1
+            self.put(row.a, width, index)
+        elif op == "popcnt":
+            source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = False
+            self.zf = source == 0
+            self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
+            self.put(row.a, width, bin(source).count("1"))
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width

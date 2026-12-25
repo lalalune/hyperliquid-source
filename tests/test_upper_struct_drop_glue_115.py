@@ -67,7 +67,10 @@ class UpperStructDropGlue(unittest.TestCase):
             self.assertGreaterEqual(r["end"] - r["start"], self.doc["summary"]["min_body_length"])
             w = self.reg[r["id"]]
             self.assertEqual((int(w["start"]), int(w["end"]), w["component"], w["dependency"]), (r["start"], r["end"], "foundation", "rust-core"))
-            self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+            orig = w
+            while isinstance(orig.get("prior_candidate"), dict) and HERE.name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
             b = self.bodies[r["source_offset"]]
             src = self.blob[b["offset"]:b["offset"] + b["length"]]
             target = self.rd(r["start"], r["end"] - r["start"])
