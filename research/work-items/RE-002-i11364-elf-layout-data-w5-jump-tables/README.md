@@ -22,7 +22,7 @@ land in `.text` relative to the run start, and about 301 KB of those runs are ad
 [RE-007-i3916-risk-jump-tables](../RE-007-i3916-risk-jump-tables/README.md) register such tables one consumer at a
 time, for 34 tables. This packet uses their method on the harness builds of every packet with such consumers.
 
-## Result (waves 1 to 4)
+## Result (waves 1 to 5)
 
 | | Tables | Bytes | Builds read |
 |---|---:|---:|---:|
@@ -31,7 +31,8 @@ time, for 34 tables. This packet uses their method on the harness builds of ever
 | wave 3 (new tables) | 50 | 56,724 | 251 |
 | wave 4 (new tables) | 384 | 27,712 | 729 |
 | merge-race fix (dropped) | −41 | −2,884 | |
-| total | 1,174 | 118,484 | |
+| wave 5 (new tables) | 21 | 568 | 350 |
+| total | 1,195 | 119,052 | |
 
 Wave 1 read the objects of 23 harness crates in plan order and two packet recipes
 (`RE-002-node115-l1map-result-drop-glue/match.py --build` and `RE-005-i3912-spot-deploy-readers/build.sh`). Wave 2
@@ -52,7 +53,14 @@ packet and 10 have a case outside every matched window. All three groups are lef
 
 Wave 4 and PR #19847 (`b07754268d`, #11363 data objects from packet recipes) merged in the same window and
 registered 41 of the same tables. `register.py --drop-taken` removed them from this packet; every other committed
-record keeps its order. The log of that run is at the end of [offline.log](offline.log).
+record keeps its order.
+
+Wave 5 (2026-12-25) covers 703 consumers whose `.text` window a relocation-replacement packet registered.
+Such a packet has `placed.bin` and no crate or recipe of its own, so `packet_crates()` finds nothing.
+[chains.py](chains.py) follows the window's `prior_candidate` chain to the first packet that has crates. It builds those
+crates (386 builds, 350 kept) with the unchanged `Matcher` and `compare.build`. The builds found
+tables for 106 consumers. Most of those tables were registered in the meantime by other shards (23 found tables meet
+one and 2 have a case outside every matched window), so wave 5 adds 21 tables.
 
 ## Method
 

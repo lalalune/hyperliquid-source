@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Verifying separate clean output of sh research/work-items/RE-010-i3912-voteexec-clones/build.sh work/clone-first
+      1 warning: unexpected `cfg` condition value: `mipsel`
+      1 warning: unexpected `cfg` condition value: `powerpc64le`
+candidate 4fdbd10 length 1290 raw 1282 other 1282/1282 fields 2 unwind equal
+controls 5845e40 561b850 5b40120, source and target edges verified
+Verifying separate clean output of sh research/work-items/RE-010-i3912-voteexec-clones/build.sh work/clone-second
+      1 warning: unexpected `cfg` condition value: `mipsel`
+      1 warning: unexpected `cfg` condition value: `powerpc64le`
+candidate 4fdbd10 length 1290 raw 1282 other 1282/1282 fields 2 unwind equal
+controls 5845e40 561b850 5b40120, source and target edges verified
+35ddf59e5bf0edb29dfe34265cb0b4c31963a72291fcdaee8ba5f6363152aeb1  research/work-items/RE-010-i3912-voteexec-clones/deque.bin
+8da402d973b5484c2358a23bfb3789f254bf5263e2e85efb34fbbd28ce0832d2  research/work-items/RE-010-i3912-voteexec-clones/fold.bin
+fa93c1269ba9b14cceda1fbc88748ecf69dea80cbdfa20af4b9cc8714eeeefd2  research/work-items/RE-010-i3912-voteexec-clones/snapshot.bin
+9e438a4fb095cfdee358bd56e49d1158dc9e78ace270f7642fd7a62e6ac55090  research/work-items/RE-010-i3912-voteexec-clones/vector.bin
+test_every_target_byte_and_omitted_relocations (__main__.DequeTests.test_every_target_byte_and_omitted_relocations) ... ok
+test_panic_slot_and_location (__main__.DequeTests.test_panic_slot_and_location) ... ok
+test_whole_body_and_uncredited_controls (__main__.DequeTests.test_whole_body_and_uncredited_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.964s
+
+OK

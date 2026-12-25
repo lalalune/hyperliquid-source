@@ -1,0 +1,135 @@
+RE-005 #3912. Offline static node #115 and independently compiled Rust only.
+35d7bcf827a83969556747fdc27aea411b9ef6fb
+3ec973d625a1aced38545d4d46000651ed099323
+Linux x86_64
+Python 3.12.3
+numpy 2.3.5
+capstone 5.0.7
+pyelftools 0.32
+pytest 8.4.1
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+707c08ebd141823725961ee635500a67bfde43e7692d15fe27b922bb7fe35822  src/l1-shared/src/chain_ext.rs
+7d920824cc8c27e4028dfc2f976e7030e7013a3ca1db4619d7b3893aa4c13307  research/work-items/RE-005-i3912-helper-startup-gate/gate.rs
+fb3c35e2b5e9e72945770e787ecf2cd2901718bd9a542869c3b8aa35d4633e78  research/work-items/RE-005-i3912-helper-startup-gate/cache.rs
+Earlier trials with wrong extents. Direct array indexing produced a short initializer. The alternate iterator profile also fell short.
+00000000000174f0 000000000000051c t chain_probe::build_set
+000000000001ba70 00000000000001f6 t <alloc::collections::btree::map::Iter<[u8; 20], ()> as core::iter::traits::iterator::Iterator>::next
+Gate rebuilds in fresh build2, build3 directories.
+bash research/work-items/RE-005-i3912-helper-startup-gate/build.sh work/chain/build2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8  work/chain/build2/results.bin
+0
+objects.json 10461 4ff99fff290896412a40a258b6dc8336cb4228931fe8148068ae1e5365231721
+iterator 534 742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4 4 <alloc::collections::btree::map::Iter<[u8; 20], ()> as core::iter::traits::iterator::Iterator>::next
+startup 348 0a9a9ec31be4c65923a0dcc8b0c0c0e3579616f40db65f7a98468c04eea7b6a3 12 chain_probe::startup
+advance 5 e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449 1 chain_probe::advance
+build_set 1335 7fbbac2c24d9775d755ebed704abc832eed89d20852bda88ea500f32b47b684f 16 chain_probe::build_set
+matrix 639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8
+bash research/work-items/RE-005-i3912-helper-startup-gate/build.sh work/chain/build3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8  work/chain/build3/results.bin
+0
+objects.json 10461 4ff99fff290896412a40a258b6dc8336cb4228931fe8148068ae1e5365231721
+iterator 534 742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4 4 <alloc::collections::btree::map::Iter<[u8; 20], ()> as core::iter::traits::iterator::Iterator>::next
+startup 348 0a9a9ec31be4c65923a0dcc8b0c0c0e3579616f40db65f7a98468c04eea7b6a3 12 chain_probe::startup
+advance 5 e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449 1 chain_probe::advance
+build_set 1335 7fbbac2c24d9775d755ebed704abc832eed89d20852bda88ea500f32b47b684f 16 chain_probe::build_set
+matrix 639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8
+bash research/work-items/RE-005-i3912-helper-startup-gate/build-cache.sh work/chain/main1 controls
+bash research/work-items/RE-005-i3912-helper-startup-gate/build-cache.sh work/chain/main2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+work/chain/main1 core::ptr::drop_in_place::<vault::driver::{closure#0}> 508 16
+0x2aa9de0 444 444 []
+0x2c92630 444 444 []
+work/chain/main1 core::ptr::drop_in_place::<vault::Vault> 336 16
+0x2a9d3c0 274 272 []
+0x2c8a8e0 275 272 []
+work/chain/main1/locals core::ptr::drop_in_place::<vault::driver::{closure#0}> 488 14
+work/chain/main1/locals core::ptr::drop_in_place::<vault::Vault> 336 16
+0x2a9d3c0 274 272 []
+0x2c8a8e0 275 272 []
+work/chain/main1/default core::ptr::drop_in_place::<vault::driver::{closure#0}> 442 16
+work/chain/main1/default core::ptr::drop_in_place::<vault::Vault> 336 16
+0x2a9d3c0 274 272 []
+0x2c8a8e0 275 272 []
+work/chain/main2 core::ptr::drop_in_place::<vault::driver::{closure#0}> 508 16
+0x2aa9de0 444 444 []
+0x2c92630 444 444 []
+work/chain/main2 core::ptr::drop_in_place::<vault::Vault> 336 16
+0x2a9d3c0 274 272 []
+0x2c8a8e0 275 272 []
+0
+rustfmt +1.95.0 --edition=2021 --config skip_children=true --check gate.rs cache.rs
+python3 -B research/work-items/RE-005-i3912-helper-startup-gate/verify.py --pin --objects work/chain/main1 --write --candidate
+compiler ELF 844 7d17d5257ea1e56e3cba76ade8c7df18e9ffa6c16976589f67ef8df2335b41bd
+control locals driver 488 279a864359bad908943d63e1b934fb8ae86a922d5ebf031f4ce65875ed388c10 Vault unchanged
+control default driver 442 e05549450c46e649c283a4b8267f78dbdf40d5b1787642a2b7fe45dc41bf2974 Vault unchanged
+pollers.json 26307 672687c7bee998801cbfd3220ffa0d0d03c3bcbbc3a791a3cf84f5349fbb1229
+calls.tsv 32971 12a426975ba2aa91997874d3b0553c4f20410fd6d9d5e5b52f037edf7c30a8fb
+cleanup.json 10140 3d3502738221dbc3eb17c386e2d671ba26c6290b4493505a05fe60ea3e3672b9
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2aeaef0 22372 3833 locations 32
+0x2cb6500 22239 3815 locations 33
+guard 228 identical 109 branches 20 calls 13
+matrix 51648 639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8 decoded sites 116
+matrix 51648 639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8 decoded sites 116
+drop 0x2a9d3c0 raw 274 / 336 fixed 272 / 272 fields 16
+drop 0x2c8a8e0 raw 275 / 336 fixed 272 / 272 fields 16
+drop 0x2aa9de0 raw 444 / 508 fixed 444 / 444 fields 16
+drop 0x2c92630 raw 444 / 508 fixed 444 / 444 fields 16
+candidate-helper.json 3543 6db97ffe1a8f8fddf6a2fcdcfef5aedfcc9329508992f239e33868c8651ce63a
+python3 -B research/work-items/RE-005-i3912-helper-startup-gate/verify.py --objects work/chain/main2
+compiler ELF 844 7d17d5257ea1e56e3cba76ade8c7df18e9ffa6c16976589f67ef8df2335b41bd
+pollers.json 26307 672687c7bee998801cbfd3220ffa0d0d03c3bcbbc3a791a3cf84f5349fbb1229
+calls.tsv 32971 12a426975ba2aa91997874d3b0553c4f20410fd6d9d5e5b52f037edf7c30a8fb
+cleanup.json 10140 3d3502738221dbc3eb17c386e2d671ba26c6290b4493505a05fe60ea3e3672b9
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2aeaef0 22372 3833 locations 32
+0x2cb6500 22239 3815 locations 33
+guard 228 identical 109 branches 20 calls 13
+matrix 51648 639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8 decoded sites 116
+matrix 51648 639aaffc9e126b7ce4307d144a3661abdf75a9f329fa68c290c69e5926e916b8 decoded sites 116
+drop 0x2a9d3c0 raw 274 / 336 fixed 272 / 272 fields 16
+drop 0x2c8a8e0 raw 275 / 336 fixed 272 / 272 fields 16
+drop 0x2aa9de0 raw 444 / 508 fixed 444 / 444 fields 16
+drop 0x2c92630 raw 444 / 508 fixed 444 / 444 fields 16
+byte_progress.load_coverage with only the four candidates in a temporary root, real manifest and authenticated node.
+dict_keys(['targets', 'windows', 'components', 'totals', 'dependencies'])
+{'node115': {'bytes': 1688, 'raw_equal_bytes': 1437, 'relocation_bytes': 256, 'non_relocation_bytes': 1432, 'equal_non_relocation_bytes': 1432, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}}
+python3 -B -m pytest -q -p no:cacheprovider tests/test_action_wire_helper_startup_gate_115.py
+..........                                                               [100%]
+10 passed in 8.99s
+Offline checks passed.

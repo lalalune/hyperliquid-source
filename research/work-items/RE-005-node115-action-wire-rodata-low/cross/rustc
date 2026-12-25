@@ -1,0 +1,14 @@
+#!/bin/bash
+# rustc 1.95.0 for direct calls of the packet scripts: add the Linux target, drop -Csave-temps and -threads (absent in
+# this LLVM build), name macOS proc-macro libraries, and use a link step that only keeps the objects
+real=$CROSS_TOOLCHAIN/rustc; here=$(cd "$(dirname "$0")" && pwd)
+[ "${1#+}" != "$1" ] && shift
+t=1; a=(); p=""
+for x in "$@"; do
+  case "$x" in --target|--target=*|-vV|-V|--version|--print|--print=*) t=0;; esac
+  case "$x" in -Csave-temps|-Csave-temps=*|-Cllvm-args=-threads=*) p="$x"; continue;; save-temps) [ "$p" = -C ] && { unset 'a[${#a[@]}-1]'; continue; };; esac
+  case "$x" in *.so) k=${x%%=*}; f=${x#*=}; f=$(ls ${f%.so}.dylib 2>/dev/null | head -1); [ -n "$f" ] && x="$k=$f";; esac
+  a+=("$x"); p="$x"
+done
+[ $t = 1 ] && a+=(--target x86_64-unknown-linux-gnu)
+exec "$real" "${a[@]}" -Clinker="$here/fakeld"

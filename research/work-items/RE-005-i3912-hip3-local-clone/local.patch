@@ -1,0 +1,19 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -25,6 +25,7 @@
+     black_box(core::ptr::drop_in_place::<Vec<T>> as unsafe fn(*mut Vec<T>));
+ }
+ fn main() {
++    black_box(<std::collections::BTreeMap<u64, A::Action> as Clone>::clone as fn(&_) -> _);
+     traits::<A::bytes::U256>();
+     traits::<A::bytes::EvmBytes>();
+     traits::<A::deploy::hip3_deploy::Hip3SchemaInput>();
+@@ -34,7 +35,7 @@
+     traits::<A::deploy::hip3_deploy::Hip3StarSubDeployerVariant>();
+     traits::<A::deploy::hip3_deploy::Hip3SubDeployerActionVariant>();
+     traits::<A::deploy::hip3_deploy::SetSubDeployerInput>();
+-    traits::<A::deploy::hip3_deploy::Hip3DeployAction>();
++    traits_direct::<A::deploy::hip3_deploy::Hip3DeployAction>();
+     traits::<A::deploy::spot_deploy::TokenSpec>();
+     traits::<A::deploy::spot_deploy::SpotDeployAction>();
+     traits::<A::deploy::finalize_evm_contract::FinalizeEvmContractInput>();

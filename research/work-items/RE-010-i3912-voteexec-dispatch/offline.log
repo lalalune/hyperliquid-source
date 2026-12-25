@@ -1,0 +1,50 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8f9a3b5ee3cb7f3e78dd9aa0d16f761cf633edc1ec169bfbcc1c44f88f4d17fd  research/work-items/RE-005-node115-global-votes/records.tsv
+fafce596509dbb965c9a6edb0ec90e43554914ed0724f58e57d0dd6a0ec9fa30  release/voteexec-probe
+095012ce980404882ca648cfa4679f6121ea2998fd162712c1d994f838be1995  probe.tsv
+fafce596509dbb965c9a6edb0ec90e43554914ed0724f58e57d0dd6a0ec9fa30  release/voteexec-probe
+095012ce980404882ca648cfa4679f6121ea2998fd162712c1d994f838be1995  probe.tsv
+Two release executables byte identical. Both probe outputs match the archived TSV.
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+wire cases 572 leaves 142 projected 74 effect cases 273
+call sites 1437 LSDA ranges 582
+executor 28cd7a0 instructions 8407 normal calls 380 cleanup calls 101 dynamic 2 operand witnesses 212
+executor 538cd30 instructions 8182 normal calls 377 cleanup calls 101 dynamic 2 operand witnesses 212
+executor 5397b50 instructions 8182 normal calls 377 cleanup calls 101 dynamic 2 operand witnesses 212
+test_all_typed_cases (__main__.VoteDispatchTests.test_all_typed_cases) ... ok
+test_bad_indices_dropped_rows_and_wrong_value (__main__.VoteDispatchTests.test_bad_indices_dropped_rows_and_wrong_value) ... ok
+test_call_bytes_and_classes (__main__.VoteDispatchTests.test_call_bytes_and_classes) ... ok
+test_corrupt_switch_and_helper (__main__.VoteDispatchTests.test_corrupt_switch_and_helper) ... ok
+test_every_table_entry (__main__.VoteDispatchTests.test_every_table_entry) ... ok
+test_full_replay_and_changed_edges (__main__.VoteDispatchTests.test_full_replay_and_changed_edges) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 8.692s
+
+OK
