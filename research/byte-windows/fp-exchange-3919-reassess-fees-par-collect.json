@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-exchange-3919-reassess-fees-231f240",
+   "label": "rayon collect_extended into a Vec of 48-byte key and 152-byte record-vector rows for ReassessFees central 0x2d55bf0 (0x231f240)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 36827712,
+   "end": 36828625,
+   "target_body_sha256": "7fa90cbfe3350a6e3a14dce942d369ca03827a095df54cfb93658b7187e49d76",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-reassess-fees-par-collect/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 913,
+    "body_sha256": "a6555901a37f239db4fea8519dc3c7ddb2b9b866bb1b215adce5f26bf0ead1ac"
+   },
+   "source_kind": "vendored rayon 1.10.0 rebuilt with stand-in row types",
+   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+   "evidence": "research/work-items/RE-010-i3919-reassess-fees-par-collect/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-reassess-fees-par-collect/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

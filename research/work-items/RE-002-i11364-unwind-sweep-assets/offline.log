@@ -694,3 +694,101 @@ control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
+
+== 2026-12-24 RE-002-node115-state-sequence-writers, the 14 build.sh configurations of its README (assets-lead). $W = copy of the ledger after the previous section
+(each work/w-KIND-CGU was deleted after its ingest; the two agents builds exit 101 and leave no objects)
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-3 state 3
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-3 work/w-state-3
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-3: 66 objects, fn=3471 bound=80 +win=62 +eq=61
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-6 state 6
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-6 work/w-state-6
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-6: 69 objects, fn=3702 bound=176 +win=153 +eq=152
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-10 state 10
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-10 work/w-state-10
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-10: 73 objects, fn=4077 bound=140 +win=28 +eq=28
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-16 state 16
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-16 work/w-state-16
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-16: 79 objects, fn=4135 bound=152 +win=2 +eq=2
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-3 exchange 3
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-3 work/w-exchange-3
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-3: 66 objects, fn=3819 bound=161 +win=106 +eq=106
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-5 exchange 5
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-5 work/w-exchange-5
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-5: 68 objects, fn=4147 bound=146 +win=28 +eq=28
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-6 exchange 6
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-6 work/w-exchange-6
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-6: 69 objects, fn=4428 bound=161 +win=14 +eq=14
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-8 exchange 8
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-8 work/w-exchange-8
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-8: 71 objects, fn=4433 bound=150 +win=9 +eq=9
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-10 exchange 10
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-10 work/w-exchange-10
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-10: 73 objects, fn=4791 bound=197 +win=13 +eq=13
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-16 exchange 16
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-16 work/w-exchange-16
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-16: 79 objects, fn=4911 bound=194 +win=3 +eq=3
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-agents-10 agents 10
+exit 101
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-10 work/w-agents-10
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-10: 0 objects, fn=0 bound=0 +win=0 +eq=0
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-agents-12 agents 12
+exit 101
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-12 work/w-agents-12
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-12: 0 objects, fn=0 bound=0 +win=0 +eq=0
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-records-10 records 10
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:records-10 work/w-records-10
+ingest: skipped 101 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:records-10: 315 objects, fn=31782 bound=404 +win=32 +eq=32
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-counters-16 counters 16
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:counters-16 work/w-counters-16
+ingest: skipped 125 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:counters-16: 363 objects, fn=32056 bound=389 +win=5 +eq=5
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 263,
+  "fde_bytes": 18756,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+307 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 263,
+  "fde_bytes": 18756,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
