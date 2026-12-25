@@ -1,0 +1,9 @@
+[package]
+name = "up"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["sync", "rt", "time"] }
