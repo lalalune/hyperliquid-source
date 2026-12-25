@@ -980,7 +980,8 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & SIGN[width])
-                self.of = self.cf != bool(result >> (bits - 2) & 1)
+                if masked == 1:
+                    self.of = self.cf != bool(result >> (bits - 2) & 1)
         elif op == "rol":
             bits = 8 * width
             masked = self.get(row.b, 1) & (63 if width == 8 else 31)
@@ -990,7 +991,8 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
-                self.of = bool(result & SIGN[width]) != self.cf
+                if masked == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf
         elif op == "bt":
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
