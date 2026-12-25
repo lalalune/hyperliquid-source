@@ -468,7 +468,7 @@ def read(va, data, size=None):
         raise ValueError('size must be an exact non-negative '
                          'integer: %r' % (size,))
     for section in sections(data):
-        if section['type'] == 8 or not (section.get('flags', 2) & 2):
+        if section.get('type') == 8 or not (section.get('flags', 2) & 2):
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
