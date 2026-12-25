@@ -3,8 +3,6 @@ start_va	end_va	size	set	note
 0x14cd400	0x14cdb33	1843	-	no-relation:component:foundation
 0x14ddb10	0x14e1e42	17202	-	no-relation:crate:hyper
 0x14e5330	0x14e5928	1528	-	no-relation:component:foundation
-0x14fc040	0x14fc51f	1247	-	no-relation:crate:futures_core
-0x14fc520	0x14fc956	1078	-	no-relation:crate:futures_core
 0x1509b70	0x150acf5	4485	-	no-relation:component:foundation
 0x151d0f0	0x152251d	21549	-	no-relation:crate:h2
 0x1534ff0	0x15354ef	1279	-	no-relation:component:foundation
@@ -56,7 +54,6 @@ start_va	end_va	size	set	note
 0x173edc0	0x173f53f	1919	-	no-relation:crate:itoa
 0x17480e0	0x174bd5e	15486	-	no-relation:component:evm-rpc
 0x176d6c0	0x176ec94	5588	-	no-relation:sysroot:std
-0x1847cb0	0x1847ee4	564	-	no-relation:crate:serde_core
 0x1b1c130	0x1b2024e	16670	-	no-relation:component:exchange
 0x1d13820	0x1d14101	2273	-	no-relation:sysroot:alloc
 0x1de1620	0x1de19f1	977	-	no-relation:crate:serde_json
@@ -101,7 +98,6 @@ start_va	end_va	size	set	note
 0x2317b10	0x2317dae	670	-	no-relation:sysroot:std
 0x23180c0	0x2318514	1108	-	no-relation:component:info-api
 0x231b370	0x231b6e6	886	-	no-relation:component:foundation
-0x231d2e0	0x231d64e	878	-	no-relation:component:exchange
 0x231e120	0x231e415	757	-	no-relation:sysroot:core
 0x231e420	0x231e642	546	-	no-relation:crate:rayon
 0x231e650	0x231e872	546	-	no-relation:crate:rayon
@@ -160,7 +156,6 @@ start_va	end_va	size	set	note
 0x237b1c0	0x237b7e4	1572	-	no-relation:component:exchange
 0x237c590	0x237c6e4	340	-	no-relation:component:assets
 0x237c6f0	0x237cd15	1573	-	no-relation:component:consensus
-0x237d110	0x237d7f1	1761	-	no-relation:component:foundation
 0x237eb90	0x237f0e9	1369	-	no-relation:component:dex-registry
 0x2381930	0x2381bd7	679	-	no-relation:component:info-api
 0x2382fa0	0x2383651	1713	-	no-relation:component:dex-registry
@@ -238,7 +233,6 @@ start_va	end_va	size	set	note
 0x2933d10	0x2933eab	411	-	no-relation:component:dex-registry
 0x29467e0	0x2947ff0	6160	-	no-relation:component:action-dispatch
 0x2947ff0	0x29486f9	1801	-	no-relation:component:dex-registry
-0x2948700	0x29491c7	2759	-	read:action-dispatch
 0x294af20	0x294b127	519	-	no-relation:component:consensus
 0x294bd80	0x294c08e	782	-	no-relation:component:consensus
 0x294cfc0	0x294d432	1138	-	no-relation:sysroot:core
@@ -426,9 +420,7 @@ start_va	end_va	size	set	note
 0x2c36af0	0x2c37edb	5099	-	no-relation:component:assets
 0x2c37ee0	0x2c38bbe	3294	-	no-relation:component:exchange
 0x2c38bc0	0x2c3907a	1210	-	no-relation:component:exchange
-0x2c3a5e0	0x2c3adeb	2059	-	no-relation:component:exchange
 0x2c3adf0	0x2c3b46f	1663	-	ownership:other-file:exchange
-0x2c3b470	0x2c3bd48	2264	-	ownership:other-file:exchange
 0x2c3d6a0	0x2c3e8ae	4622	-	ownership:other-file:exchange
 0x2c3f5e0	0x2c41707	8487	-	ownership:other-file:exchange
 0x2c41710	0x2c4235d	3149	-	no-relation:component:dex-registry
@@ -472,7 +464,6 @@ start_va	end_va	size	set	note
 0x2c74e40	0x2c75417	1495	-	no-relation:component:exchange
 0x2c767d0	0x2c774c0	3312	-	no-relation:component:assets
 0x2c77bb0	0x2c78633	2691	-	no-relation:sysroot:alloc
-0x2c7e9d0	0x2c7ee87	1207	-	registered:foundation
 0x2c7f890	0x2c7fa36	422	-	no-relation:crate:serde_json
 0x2c7fd80	0x2c80666	2278	-	registered:info-api
 0x2c80a40	0x2c80fb9	1401	-	no-relation:component:info-api
@@ -571,7 +562,6 @@ start_va	end_va	size	set	note
 0x36a1330	0x36a1c1b	2283	-	ownership:other-file:foundation
 0x36abb10	0x36ac1f4	1764	-	no-relation:
 0x36aec00	0x36aef61	865	-	no-relation:component:action-wire
-0x36c93c0	0x36ca5a8	4584	-	no-relation:component:staking
 0x36cb1b0	0x36cb407	599	-	no-relation:
 0x3703f00	0x3704061	353	-	no-relation:component:assets
 0x37bf240	0x37bf538	760	-	no-relation:component:assets
@@ -589,7 +579,6 @@ start_va	end_va	size	set	note
 0x38b9f40	0x38ba5c9	1673	-	no-relation:component:assets
 0x38ba5d0	0x38bb164	2964	-	registered:risk
 0x38bb330	0x38bb86f	1343	-	no-relation:component:assets
-0x38bc000	0x38bca91	2705	-	no-relation:component:l1-shared
 0x38bf120	0x38c044c	4908	-	no-relation:component:evm
 0x38c0510	0x38c1033	2851	-	no-relation:component:evm
 0x38c56f0	0x38c6589	3737	-	ownership:caller-component:elsewhere
@@ -612,7 +601,6 @@ start_va	end_va	size	set	note
 0x38e81a0	0x38e8e36	3222	-	no-relation:component:evm
 0x38e93e0	0x38ea5b4	4564	-	no-relation:component:evm
 0x38fb430	0x38fb638	520	-	no-relation:
-0x3914040	0x3914414	980	-	no-relation:component:action-wire
 0x3914f90	0x391525a	714	-	no-relation:component:action-wire
 0x3968880	0x3968c01	897	-	no-relation:crate:serde
 0x396d0a0	0x396d4ab	1035	-	no-relation:crate:serde
@@ -634,7 +622,6 @@ start_va	end_va	size	set	note
 0x3bfb650	0x3bfbeee	2206	-	no-relation:sysroot:alloc
 0x3bfc380	0x3bfc7e0	1120	-	no-relation:
 0x3bfc7e0	0x3bfcf57	1911	-	no-relation:component:risk
-0x3bfd3c0	0x3bfdb3c	1916	-	no-relation:component:assets
 0x3c00da0	0x3c01184	996	-	no-relation:component:assets
 0x3c01190	0x3c01a32	2210	-	no-relation:component:assets
 0x3c01a40	0x3c02183	1859	-	no-relation:component:assets
@@ -643,7 +630,6 @@ start_va	end_va	size	set	note
 0x3c03ff0	0x3c04425	1077	-	no-relation:
 0x3c04430	0x3c048e5	1205	-	no-relation:sysroot:alloc
 0x3c05bf0	0x3c068ba	3274	-	read:exchange
-0x3c06ca0	0x3c07523	2179	-	no-relation:component:risk
 0x3c077a0	0x3c07b93	1011	-	no-relation:
 0x3c07de0	0x3c087a1	2497	-	no-relation:
 0x3c090e0	0x3c093c6	742	-	no-relation:component:assets
@@ -691,7 +677,6 @@ start_va	end_va	size	set	note
 0x3dcee80	0x3dcf0bf	575	-	no-relation:
 0x3dcffa0	0x3dd0179	473	-	no-relation:sysroot:core
 0x3ddbe40	0x3ddc57e	1854	-	no-relation:
-0x3ec09f0	0x3ec0cf0	768	-	no-relation:component:action-wire
 0x3ee7120	0x3ee7585	1125	-	no-relation:crate:revm_context_interface
 0x3ef3d40	0x3ef45a1	2145	-	no-relation:sysroot:std
 0x3efb050	0x3f0dfaf	77663	-	read:library
@@ -753,7 +738,6 @@ start_va	end_va	size	set	note
 0x4326080	0x4326356	726	-	no-relation:crate:revm_context_interface
 0x4326360	0x4328efc	11164	-	no-relation:
 0x432a7f0	0x432adb0	1472	-	no-relation:crate:serde_json
-0x432adb0	0x432b24a	1178	-	no-relation:
 0x432f0d0	0x432f9a0	2256	-	no-relation:
 0x433bcf0	0x433c5c9	2265	-	no-relation:component:evm
 0x433dc40	0x433e79c	2908	-	no-relation:crate:alloy_evm
@@ -765,7 +749,6 @@ start_va	end_va	size	set	note
 0x434d2c0	0x434d930	1648	-	no-relation:crate:revm_bytecode
 0x4351a50	0x4351ddd	909	-	no-relation:sysroot:core
 0x4353990	0x4353ec4	1332	-	no-relation:component:assets
-0x43cb2a0	0x43cb3a0	256	-	no-relation:
 0x4469de0	0x446a859	2681	-	no-relation:
 0x446c200	0x4472001	24065	-	no-relation:component:risk
 0x4472010	0x4472b92	2946	-	no-relation:component:risk
@@ -798,7 +781,6 @@ start_va	end_va	size	set	note
 0x448ec10	0x448ef7b	875	-	no-relation:
 0x44917e0	0x4491bdd	1021	-	no-relation:sysroot:alloc
 0x4491d50	0x4492f07	4535	-	no-relation:crate:chrono
-0x44af2f0	0x44b04b6	4550	-	no-relation:component:vaults
 0x44c0660	0x44c1cea	5770	-	no-relation:
 0x44c1cf0	0x44c212a	1082	-	no-relation:
 0x44c2130	0x44c2723	1523	-	no-relation:
@@ -830,10 +812,8 @@ start_va	end_va	size	set	note
 0x469b1d0	0x469b4ae	734	-	no-relation:crate:indexmap
 0x469bca0	0x469be20	384	-	no-relation:
 0x469be20	0x469c4f4	1748	-	no-relation:component:assets
-0x469eb80	0x469f425	2213	-	no-relation:sysroot:alloc
 0x469f430	0x469f80f	991	-	read:assets
 0x469fe90	0x46a02ea	1114	-	no-relation:
-0x46aa760	0x46aab78	1048	-	registered:foundation
 0x46af290	0x46af5b5	805	-	no-relation:crate:serde_json
 0x46b4230	0x46b45b3	899	-	no-relation:crate:serde_json
 0x46b68e0	0x46b735b	2683	-	no-relation:crate:serde_json
@@ -951,7 +931,6 @@ start_va	end_va	size	set	note
 0x51aa240	0x51aa70b	1227	-	read:assets
 0x51c01a0	0x51c0948	1960	-	no-relation:sysroot:alloc
 0x51c3c40	0x51c3e16	470	-	no-relation:
-0x51eb190	0x51eb7e9	1625	-	no-relation:crate:rocksdb
 0x523d6b0	0x523e70c	4188	-	no-relation:component:dex-registry
 0x523e710	0x523f76c	4188	-	no-relation:component:dex-registry
 0x523f7f0	0x523ff15	1829	-	no-relation:sysroot:alloc
@@ -959,14 +938,11 @@ start_va	end_va	size	set	note
 0x5253790	0x5253f48	1976	-	no-relation:sysroot:alloc
 0x52564e0	0x5256bcf	1775	-	no-relation:component:dex-registry
 0x5256bd0	0x52572bf	1775	-	no-relation:component:dex-registry
-0x527f000	0x527f57d	1405	-	no-relation:crate:rmp_serde
 0x528b320	0x528bbea	2250	-	no-relation:crate:rmp_serde
 0x52928f0	0x5292e6a	1402	-	no-relation:crate:rmp_serde
-0x5295670	0x5295c90	1568	-	no-relation:crate:rmp_serde
 0x52a1d50	0x52a240a	1722	-	no-relation:crate:rmp_serde
 0x52a7b90	0x52a7fbd	1069	-	no-relation:crate:rmp_serde
 0x52a9060	0x52aa05e	4094	-	no-relation:crate:rmp_serde
-0x52b8430	0x52b92db	3755	-	no-relation:crate:rmp_serde
 0x52d2da0	0x52d339e	1534	-	no-relation:crate:rmp_serde
 0x52e0e50	0x52e1d3d	3821	-	no-relation:crate:rmp_serde
 0x5305970	0x5305c95	805	-	no-relation:crate:rmp_serde
@@ -1134,8 +1110,6 @@ start_va	end_va	size	set	note
 0x55c9dd0	0x55cabb6	3558	-	no-relation:sysroot:std
 0x55cbcc0	0x55cc60f	2383	-	ownership:other-file:exchange
 0x55cc610	0x55ccf5f	2383	-	ownership:other-file:exchange
-0x55cf5d0	0x55cfa2b	1115	-	no-relation:component:assets
-0x55cfa30	0x55cfe8b	1115	-	no-relation:component:assets
 0x55cfe90	0x55d1ff0	8544	-	no-relation:component:exchange
 0x55d1ff0	0x55d4150	8544	-	no-relation:component:exchange
 0x55d46f0	0x55d553a	3658	-	no-relation:component:exchange
@@ -1190,7 +1164,6 @@ start_va	end_va	size	set	note
 0x57bbd90	0x57bbfcf	575	-	no-relation:sysroot:alloc
 0x57cbe30	0x57cc17a	842	-	no-relation:component:assets
 0x57d1630	0x57d1839	521	-	no-relation:
-0x57d27d0	0x57d2c87	1207	-	registered:foundation
 0x57d4af0	0x57d557c	2700	-	no-relation:sysroot:alloc
 0x57e62d0	0x57e6749	1145	-	no-relation:sysroot:core
 0x57e77f0	0x57e7af3	771	-	no-relation:component:consensus
@@ -1238,7 +1211,6 @@ start_va	end_va	size	set	note
 0x5987bc0	0x5987f06	838	-	no-relation:crate:rmp_serde
 0x5995f20	0x5996207	743	-	no-relation:component:foundation
 0x5996930	0x5996b35	517	-	no-relation:component:foundation
-0x59bff80	0x59c026f	751	-	no-relation:component:foundation
 0x59c13f0	0x59c16b1	705	-	no-relation:component:foundation
 0x59c6ff0	0x59c7233	579	-	no-relation:component:foundation
 0x59d0c90	0x59d0d82	242	-	no-relation:

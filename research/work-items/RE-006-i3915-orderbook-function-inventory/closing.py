@@ -1,7 +1,7 @@
 """Closing table of the order book in node #115: evidence done and missing per kind (issue 3915).
 
 Input is the counted set of inventory.tsv. The binary is read as data and never run.
-  bodies   research/catalogue/byte-coverage.json: raw equal, equal outside relocations, unequal, none
+  bodies   byte_progress.load_coverage, a fresh comparison of every window: raw equal, equal outside relocations, unequal, none
   calls    distinct call, jump and address targets that are functions, with a reviewed equal window or without
   data     distinct RIP-relative destinations outside .text, covered by a reviewed data window or not
   unwind   call frame record and exception table of each counted function, covered by a reviewed data window or not
@@ -17,6 +17,7 @@ sys.path[:0] = [str(PACKET), str(ROOT / "tools")]
 import elf_index  # noqa: E402
 import unwind_compare_115 as unwind  # noqa: E402
 import inventory as inv  # noqa: E402
+from byte_progress import load_coverage  # noqa: E402
 
 
 def counted():
@@ -33,7 +34,8 @@ def tally(pairs):
 
 
 def bodies(mine):
-    cover = {w["start"]: w for w in json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text())["windows"]
+    components = json.loads((ROOT / "research/components.json").read_text())["components"]
+    cover = {w["start"]: w for w in load_coverage(ROOT, "research/byte-windows.json", components)["windows"]
              if w["target"] == "node115"}
     kind = {}
     for va, (end, group) in mine.items():
