@@ -30158,26 +30158,53 @@
       "component": "action-wire",
       "target": "node115",
       "label": "action-wire Outcome template role pretty JSON writer (0x44be0a0)",
-      "evidence": "research/work-items/RE-010-dex-role/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "start": 72081568,
       "end": 72082028,
       "target_body_sha256": "ddf4c50fdc91179cd83183100050666426ffafc86279fbe23a679089b4cdd221",
       "source": {
-        "path": "research/work-items/RE-010-dex-role/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1025079,
         "length": 460,
-        "body_sha256": "a1b68e25d9c4a4b089513f74cc1f2defdc4fb4b6b13cd8b7bff9bb18ee69a9f0"
+        "body_sha256": "6144712803bb624dc68e5b44f7f8594b81b189a6e1c1dd514b12a965c7efe229"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
       "relocations": {
-        "path": "research/work-items/RE-010-dex-role/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
+          813,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-dex-template-role-44be0a0",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire Outcome template role pretty JSON writer (0x44be0a0)",
+        "evidence": "research/work-items/RE-010-dex-role/census.json",
+        "start": 72081568,
+        "end": 72082028,
+        "target_body_sha256": "ddf4c50fdc91179cd83183100050666426ffafc86279fbe23a679089b4cdd221",
+        "source": {
+          "path": "research/work-items/RE-010-dex-role/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 460,
+          "body_sha256": "a1b68e25d9c4a4b089513f74cc1f2defdc4fb4b6b13cd8b7bff9bb18ee69a9f0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-010-dex-role/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30213,27 +30240,55 @@
       "component": "action-wire",
       "target": "node115",
       "label": "action-wire RegisterQuestion owned MessagePack vector of name-description pairs (0x2272770)",
-      "evidence": "research/work-items/RE-010-dex-named-outcomes/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "start": 36120432,
       "end": 36121612,
       "target_body_sha256": "84c7cc7154280244caf5174fc74223daa6591be07c3de0e1c3ca5633007c5019",
       "source": {
-        "path": "research/work-items/RE-010-dex-named-outcomes/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 41676,
         "length": 1180,
-        "body_sha256": "f831c1d8c939c0910b95bf9606c0d5cc698828d03dc90aa4ebccb541a49dd0fb"
+        "body_sha256": "a5d6adef966391527905b72f48835fa8705de92425788d9cf957dc6121b979d1"
       },
       "dependency": "vendored-crates",
       "source_kind": "Published rmp-serde instantiated by independent Rust",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
       "relocations": {
-        "path": "research/work-items/RE-010-dex-named-outcomes/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
+          69,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-dex-named-outcomes-2272770",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterQuestion owned MessagePack vector of name-description pairs (0x2272770)",
+        "evidence": "research/work-items/RE-010-dex-named-outcomes/census.json",
+        "start": 36120432,
+        "end": 36121612,
+        "target_body_sha256": "84c7cc7154280244caf5174fc74223daa6591be07c3de0e1c3ca5633007c5019",
+        "source": {
+          "path": "research/work-items/RE-010-dex-named-outcomes/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1180,
+          "body_sha256": "f831c1d8c939c0910b95bf9606c0d5cc698828d03dc90aa4ebccb541a49dd0fb"
+        },
+        "dependency": "vendored-crates",
+        "source_kind": "Published rmp-serde instantiated by independent Rust",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-010-dex-named-outcomes/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30241,27 +30296,55 @@
       "component": "action-wire",
       "target": "node115",
       "label": "action-wire RegisterQuestion fallible MessagePack vector of name-description pairs (0x22755b0)",
-      "evidence": "research/work-items/RE-010-dex-named-outcomes/census.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "start": 36132272,
       "end": 36133424,
       "target_body_sha256": "296baf7870b8548f19a3a1e2a6d31e7e98d7f48a08216669e5b56ba4c8db3c2a",
       "source": {
-        "path": "research/work-items/RE-010-dex-named-outcomes/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1180,
+        "offset": 42856,
         "length": 1152,
-        "body_sha256": "ef897569e93c75809d4a6025cd42124601a0a3f1dfce38e47ae4435eb4f397cf"
+        "body_sha256": "b1d101f1d9e668c407338b5fe554cd2327570d81bdb40c78e1553677a52c58c0"
       },
       "dependency": "vendored-crates",
       "source_kind": "Published rmp-serde instantiated by independent Rust",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
       "relocations": {
-        "path": "research/work-items/RE-010-dex-named-outcomes/census.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          70,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-dex-named-outcomes-22755b0",
+        "component": "action-wire",
+        "target": "node115",
+        "label": "action-wire RegisterQuestion fallible MessagePack vector of name-description pairs (0x22755b0)",
+        "evidence": "research/work-items/RE-010-dex-named-outcomes/census.json",
+        "start": 36132272,
+        "end": 36133424,
+        "target_body_sha256": "296baf7870b8548f19a3a1e2a6d31e7e98d7f48a08216669e5b56ba4c8db3c2a",
+        "source": {
+          "path": "research/work-items/RE-010-dex-named-outcomes/bodies.bin",
+          "encoding": "binary",
+          "offset": 1180,
+          "length": 1152,
+          "body_sha256": "ef897569e93c75809d4a6025cd42124601a0a3f1dfce38e47ae4435eb4f397cf"
+        },
+        "dependency": "vendored-crates",
+        "source_kind": "Published rmp-serde instantiated by independent Rust",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-010-dex-named-outcomes/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

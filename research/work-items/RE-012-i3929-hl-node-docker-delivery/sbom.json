@@ -4,9 +4,9 @@
   "target": "artifacts/node/115/hl-node",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "dockerfile_sha256": "fef5232d6aded603edd721907496455c181b17d385a3ba8b715fdd6760fb58eb",
-  "cargo_toml_sha256": "499449c89b4ed1326e47387987b3be055021db760a4934554af106ad0079712a",
-  "cargo_lock_sha256": "227678dc10e728e1b6de0ffbce6cb5d750189cc22bac5f11e1eb2d56d1104dd4",
-  "total_locked_packages": 442,
+  "cargo_toml_sha256": "426bc3023c2f7bede99b3034f1b2304147c14acfef2acf6458efed51d075e209",
+  "cargo_lock_sha256": "87ee331f8b92e03dd90a2afc83f5a44bfb27c79668e739741c3cec34125f2675",
+  "total_locked_packages": 443,
   "linked_top_level_src_dirs": 333,
   "remote_source_packages": [],
   "vendored_missing_license": [],
@@ -120,8 +120,8 @@
     },
     {
       "name": "bzip2-sys",
-      "version": "0.1.13+1.0.8",
-      "manifest": "src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/Cargo.toml",
+      "version": "0.1.12+1.0.8",
+      "manifest": "src/hl-node/vendor/bzip2-sys-0.1.12+1.0.8/Cargo.toml",
       "kind": "vendored",
       "license": "MIT/Apache-2.0",
       "source": null
@@ -248,8 +248,8 @@
     },
     {
       "name": "futures-core",
-      "version": "0.3.34",
-      "manifest": "src/net-utils/vendor/futures-core-0.3.34/Cargo.toml",
+      "version": "0.3.31",
+      "manifest": "src/hl-node/vendor/futures-core-0.3.31/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -2743,6 +2743,14 @@
       "source": null
     },
     {
+      "name": "node115-token-name-gate",
+      "version": "0.1.0",
+      "manifest": "src/node115-token-id/name-gate/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "node115-transient-rollback-branches",
       "version": "0.1.0",
       "manifest": "src/node115-transient-rollback-branches/Cargo.toml",
@@ -3408,8 +3416,8 @@
     },
     {
       "name": "smallvec",
-      "version": "1.16.6",
-      "manifest": "src/net-utils/vendor/smallvec-1.16.6/Cargo.toml",
+      "version": "1.13.2",
+      "manifest": "src/hl-node/vendor/smallvec-1.13.2/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -3488,8 +3496,8 @@
     },
     {
       "name": "tracing-core",
-      "version": "0.1.36",
-      "manifest": "src/node115-db/vendor/tracing-core-0.1.36/Cargo.toml",
+      "version": "0.1.34",
+      "manifest": "src/hl-node/vendor/tracing-core-0.1.34/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
       "source": null
