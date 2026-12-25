@@ -571,9 +571,9 @@ fn delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry() {
         append("xyz:FOUR", "10", None),
         Rejected(0x18c),
     );
-    apply(&mut node, OTHER, START + 7, fourth(), Rejected(0x18f));
-    assert_eq!(rows(&node), before);
-    for user in [OWNER, OTHER] {
+    // The preflight lookup must follow the caller just like the late
+    // transfer. Give only one of the two addresses enough funds at a time.
+    let fund = |node: &mut NodeEngine, user, total, hold| {
         let balance = node
             .ledgers
             .spot
@@ -582,13 +582,20 @@ fn delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry() {
             .unwrap()
             .entry(0)
             .or_default();
-        balance.total = 380;
-        balance.hold = 80;
-    }
+        balance.total = total;
+        balance.hold = hold;
+    };
+    fund(&mut node, OWNER, 380, 80);
+    fund(&mut node, OTHER, 1, 0);
+    apply(&mut node, OTHER, START + 7, fourth(), Rejected(0x18f));
+    assert_eq!(rows(&node), before);
+    assert_eq!(node.ledgers.spot.user_states[&OWNER][&0].total, 380);
+    fund(&mut node, OWNER, 1, 0);
+    fund(&mut node, OTHER, 380, 80);
     apply(&mut node, OTHER, START + 8, fourth(), Applied);
     assert_eq!(node.ledgers.spot.user_states[&OTHER][&0].total, 80);
     assert_eq!(node.ledgers.spot.user_states[&OTHER][&0].hold, 80);
-    assert_eq!(node.ledgers.spot.user_states[&OWNER][&0].total, 380);
+    assert_eq!(node.ledgers.spot.user_states[&OWNER][&0].total, 1);
     assert_eq!(node.ledgers.spot.token_fees_collected[&0], 300);
     let mut node = home.reopen(node);
     let row = node.deployment().unwrap().dex("xyz").unwrap();

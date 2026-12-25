@@ -1,0 +1,112 @@
+$ sh research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/build.sh $TMPDIR/bc/A
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling cc v1.15.0
+   Compiling libc v0.2.192
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.12.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rj v0.0.0 (research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/harness)
+    Finished `release` profile [optimized] target(s) in 57.30s
+$TMPDIR/bc/A/t/release/deps
+$ sh research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/build.sh $TMPDIR/bc/B
+   Compiling find-msvc-tools v0.1.18
+   Compiling crossbeam-utils v0.8.23
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling libc v0.2.192
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.12.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rj v0.0.0 (research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/harness)
+    Finished `release` profile [optimized] target(s) in 40.99s
+$TMPDIR/bc/B/t/release/deps
+$ python3 research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/census.py --survey $TMPDIR/bc/A/t/release/deps
+566b610 491 bytes: qualified True, raw-equal 431, closest body length 491
+$ python3 research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/census.py --generate $TMPDIR/bc/A/t/release/deps $TMPDIR/bc/B/t/release/deps
+  566b610+39 tls _ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$c -> fs:-1160
+  566b610+136 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  566b610+220 pc _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h5f91225e4a22dd97E -> 5bc0de0 node115-thinlto-5bc0de0
+  566b610+247 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd356f1966fac7339E -> 64e0be0 (slot holds 5bc2520) node115-w2-thinlto-5bc2520
+  566b610+269 pc .rodata..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.4 -> 928cb4 
+  566b610+276 pc .data.rel.ro..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.7 -> 64a88c8 
+  566b610+287 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  566b610+296 pc .data.rel.ro..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.12 -> 64ab630 
+  566b610+302 got _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 64df830 (slot holds 1680c10) node115-std-1680c10
+  566b610+346 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  566b610+396 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd356f1966fac7339E -> 64e0be0 (slot holds 5bc2520) node115-w2-thinlto-5bc2520
+  566b610+404 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  566b610+415 got _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6af -> 64e6fb8 (slot holds 5bbf660) node115-rayon-5bbf660
+  566b610+423 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  566b610+432 got _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup -> 64dfe88 (slot holds 5bb19f0) node115-unwind-5bb19f0
+  566b610+439 got _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT -> 64dfe90 (slot holds 6500090) 
+  566b610+452 tls _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST -> fs:-1120
+  566b610+468 tls _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST -> fs:-1112
+1 records, 491 bytes, 431 raw-equal, 1 compiled bodies, 14 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 491 bytes, 431 raw-equal; already registered elsewhere: none
+$ python3 research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/census.py
+  566b610+39 tls _ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$c -> fs:-1160
+  566b610+136 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  566b610+220 pc _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h5f91225e4a22dd97E -> 5bc0de0 node115-thinlto-5bc0de0
+  566b610+247 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd356f1966fac7339E -> 64e0be0 (slot holds 5bc2520) node115-w2-thinlto-5bc2520
+  566b610+269 pc .rodata..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.4 -> 928cb4 
+  566b610+276 pc .data.rel.ro..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.7 -> 64a88c8 
+  566b610+287 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  566b610+296 pc .data.rel.ro..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.12 -> 64ab630 
+  566b610+302 got _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 64df830 (slot holds 1680c10) node115-std-1680c10
+  566b610+346 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  566b610+396 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd356f1966fac7339E -> 64e0be0 (slot holds 5bc2520) node115-w2-thinlto-5bc2520
+  566b610+404 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  566b610+415 got _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6af -> 64e6fb8 (slot holds 5bbf660) node115-rayon-5bbf660
+  566b610+423 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  566b610+432 got _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup -> 64dfe88 (slot holds 5bb19f0) node115-unwind-5bb19f0
+  566b610+439 got _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT -> 64dfe90 (slot holds 6500090) 
+  566b610+452 tls _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST -> fs:-1120
+  566b610+468 tls _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST -> fs:-1112
+1 records, 491 bytes, 431 raw-equal, 1 compiled bodies, 14 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 491 bytes, 431 raw-equal; already registered elsewhere: none
+$ sh research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/build.sh $TMPDIR/bc/C
+   Compiling crossbeam-utils v0.8.23
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling libc v0.2.192
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.12.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rj v0.0.0 (research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/harness)
+    Finished `release` profile [optimized] target(s) in 36.69s
+$TMPDIR/bc/C/t/release/deps
+$ python3 research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/census.py --rebuild $TMPDIR/bc/C/t/release/deps
+  566b610+39 tls _ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$c -> fs:-1160
+  566b610+136 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  566b610+220 pc _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h5f91225e4a22dd97E -> 5bc0de0 node115-thinlto-5bc0de0
+  566b610+247 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd356f1966fac7339E -> 64e0be0 (slot holds 5bc2520) node115-w2-thinlto-5bc2520
+  566b610+269 pc .rodata..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.4 -> 928cb4 
+  566b610+276 pc .data.rel.ro..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.7 -> 64a88c8 
+  566b610+287 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  566b610+296 pc .data.rel.ro..Lanon.64169b71f6a8b7d7f284b8ee6b55c919.12 -> 64ab630 
+  566b610+302 got _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 64df830 (slot holds 1680c10) node115-std-1680c10
+  566b610+346 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  566b610+396 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd356f1966fac7339E -> 64e0be0 (slot holds 5bc2520) node115-w2-thinlto-5bc2520
+  566b610+404 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  566b610+415 got _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6af -> 64e6fb8 (slot holds 5bbf660) node115-rayon-5bbf660
+  566b610+423 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  566b610+432 got _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup -> 64dfe88 (slot holds 5bb19f0) node115-unwind-5bb19f0
+  566b610+439 got _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT -> 64dfe90 (slot holds 6500090) 
+  566b610+452 tls _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST -> fs:-1120
+  566b610+468 tls _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST -> fs:-1112
+fresh build contains all 1 bodies
+1 records, 491 bytes, 431 raw-equal, 1 compiled bodies, 14 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 491 bytes, 431 raw-equal; already registered elsewhere: none
+$ python3 research/work-items/RE-002-i11389-p20-rayon-execute-bool-cross/data.py
+0x928cb4 .rodata 'assertion failed: injected && !worker_thread.is_null()'
+0x64a88c8 .data.rel.ro Location file '/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/registry.rs' line 546 column 17
+0x64ab630 .data.rel.ro Location file '/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs' line 119 column 46

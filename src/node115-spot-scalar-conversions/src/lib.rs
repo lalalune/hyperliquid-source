@@ -123,9 +123,33 @@ pub fn batch_scalars(
         return Ok(None);
     };
     let word = |offset: usize| u64::from_le_bytes(record[offset..offset + 8].try_into().unwrap());
+    trigger_scalars(
+        pair,
+        word(32),
+        word(8),
+        word(48),
+        record[16] & 1,
+        f64::from_bits(word(40)),
+        pairs,
+        tokens,
+    )
+    .map(Some)
+}
+
+// 0x2a80cb0 accepts a stored trigger as well as the freshly decoded batch.
+// Only the batch producer masks the side byte.
+fn trigger_scalars(
+    pair: u64,
+    quantity: u64,
+    first: u64,
+    second: u64,
+    side: u8,
+    seconds: f64,
+    pairs: &[[u64; 2]],
+    tokens: &[Decimals],
+) -> Result<BatchScalars, Stop> {
     let [base, quote] = *pairs.get(pair as usize).ok_or(Stop::PairIndex)?;
     let token = |i: u64| tokens.get(i as usize).ok_or(Stop::TokenIndex);
-    let quantity = word(32);
     let amount = if quantity == 0 {
         0.0
     } else {
@@ -137,15 +161,14 @@ pub fn batch_scalars(
         .checked_sub(token(base)?.field_48)
         .ok_or(Stop::DecimalScale)?;
     let scale = divisor(exponent);
-    let second = word(48);
-    Ok(Some(BatchScalars {
+    Ok(BatchScalars {
         amount,
-        first_price: word(8) as f64 / scale,
+        first_price: first as f64 / scale,
         second_price: second as f64 / scale,
         second_present: second != 0,
-        side: record[16] & 1,
-        interval: interval(f64::from_bits(word(40))),
-    }))
+        side,
+        interval: interval(seconds),
+    })
 }
 
 /// Empty or singleton tables at metadata +0x48, projected onto the
@@ -517,6 +540,22 @@ pub fn side_two_times(stored: [u8; 12], context: [u8; 12]) -> [[u8; 12]; 3] {
     [bytes(first), context, bytes(adjusted)]
 }
 
+fn scheduled_time(first: [u8; 12], context_time: [u8; 12], adjusted: [u8; 12]) -> [u8; 12] {
+    // 0x2d31122 compares the first word signed, then two unsigned.
+    let order = |t: [u8; 12]| {
+        (
+            i32::from_le_bytes(t[..4].try_into().unwrap()),
+            u32::from_le_bytes(t[4..8].try_into().unwrap()),
+            u32::from_le_bytes(t[8..].try_into().unwrap()),
+        )
+    };
+    if order(first) < order(context_time) {
+        adjusted
+    } else {
+        first
+    }
+}
+
 /// Decoded caller inputs. The account identifies this store. The key
 /// selects a value within it. Rows are used only for tag 418.
 pub struct SideTwoEvent<'a> {
@@ -545,19 +584,7 @@ impl SideTwoStore {
             self.event_quantities(event.key, event.tag, event.word, event.rows, pairs, tokens)?;
         let action = match effect {
             QuantityEffect::Accumulated | QuantityEffect::Bypassed => {
-                // 0x2d31122 compares the first word signed, then two unsigned.
-                let order = |t: [u8; 12]| {
-                    (
-                        i32::from_le_bytes(t[..4].try_into().unwrap()),
-                        u32::from_le_bytes(t[4..8].try_into().unwrap()),
-                        u32::from_le_bytes(t[8..].try_into().unwrap()),
-                    )
-                };
-                let time = if order(first) < order(context_time) {
-                    adjusted
-                } else {
-                    first
-                };
+                let time = scheduled_time(first, context_time, adjusted);
                 self.selected(event.key)
                     .map(|value| advance_side_two(value, event.key, time, event.account))
             }

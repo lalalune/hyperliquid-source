@@ -1,0 +1,239 @@
+RE-010 #3920 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 handler-tables replay exact
+_ZN4core3ptr89drop_in_place$LT$node115_alt_trading_action_deserialize..payloads..order..OrderAction$GT$17h6caeae9ce6077588E 0x6a750 f64ded2aa93abd1aff23180053111d63abc5d6adbd573efcf41e7e24b461a1b2 534889fb488b074885c07410488b7b08486bf03831d2ff15b4f40a00488b73184889f048f7d870137311488b7b2048c1e60531d25bff2595f40a005bc3
+RELATIVE 0x64df4a0 0x635de30 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+compiled {'offset': 24, 'width': 4, 'kind': 9, 'addend': -4, 'symbol': '_rjem_sdallocx', 'value': 520896} {'offset': 24, 'compiled': 1154080, 'target': 105772192, 'binding': '_rjem_sdallocx', 'compiled_relative': 520896, 'target_relative': 104193584}
+compiled {'offset': 55, 'width': 4, 'kind': 9, 'addend': -4, 'symbol': '_rjem_sdallocx', 'value': 520896} {'offset': 55, 'compiled': 1154080, 'target': 105772192, 'binding': '_rjem_sdallocx', 'compiled_relative': 520896, 'target_relative': 104193584}
+FDE 0x2c9a9e0 0x2c9aa1d 72c95b5a5f80552ffda0d59ed91795feb9de0db2ce909610bf4c1ab494b70d6e raw 53 of 61 diff [24, 25, 26, 27, 55, 56, 57, 58] outside fields 53/53
+0x2c9a9e0 53 push rbx
+0x2c9a9e1 4889fb mov rbx, rdi
+0x2c9a9e4 488b07 mov rax, qword ptr [rdi]
+0x2c9a9e7 4885c0 test rax, rax
+0x2c9a9ea 7410 je 0x2c9a9fc
+0x2c9a9ec 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x2c9a9f0 486bf038 imul rsi, rax, 0x38
+0x2c9a9f4 31d2 xor edx, edx
+0x2c9a9f6 ff15a44a8403 call qword ptr [rip + 0x3844aa4]
+0x2c9a9fc 488b7318 mov rsi, qword ptr [rbx + 0x18]
+0x2c9aa00 4889f0 mov rax, rsi
+0x2c9aa03 48f7d8 neg rax
+0x2c9aa06 7013 jo 0x2c9aa1b
+0x2c9aa08 7311 jae 0x2c9aa1b
+0x2c9aa0a 488b7b20 mov rdi, qword ptr [rbx + 0x20]
+0x2c9aa0e 48c1e605 shl rsi, 5
+0x2c9aa12 31d2 xor edx, edx
+0x2c9aa14 5b pop rbx
+0x2c9aa15 ff25854a8403 jmp qword ptr [rip + 0x3844a85]
+0x2c9aa1b 5b pop rbx
+0x2c9aa1c c3 ret -
+rejected 61/61 single-byte mutations including both displacements
+FDE 0x5636640 0x563667d 3950c5d2ca694a34dfc0105541711df1bddff433457196c325e572ac49124aab raw 55 of 61 diff [24, 25, 26, 55, 56, 57] outside fields 53/53
+0x5636640 53 push rbx
+0x5636641 4889fb mov rbx, rdi
+0x5636644 488b07 mov rax, qword ptr [rdi]
+0x5636647 4885c0 test rax, rax
+0x563664a 7410 je 0x563665c
+0x563664c 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x5636650 486bf038 imul rsi, rax, 0x38
+0x5636654 31d2 xor edx, edx
+0x5636656 ff15448eea00 call qword ptr [rip + 0xea8e44]
+0x563665c 488b7318 mov rsi, qword ptr [rbx + 0x18]
+0x5636660 4889f0 mov rax, rsi
+0x5636663 48f7d8 neg rax
+0x5636666 7013 jo 0x563667b
+0x5636668 7311 jae 0x563667b
+0x563666a 488b7b20 mov rdi, qword ptr [rbx + 0x20]
+0x563666e 48c1e605 shl rsi, 5
+0x5636672 31d2 xor edx, edx
+0x5636674 5b pop rbx
+0x5636675 ff25258eea00 jmp qword ptr [rip + 0xea8e25]
+0x563667b 5b pop rbx
+0x563667c c3 ret -
+rejected 61/61 single-byte mutations including both displacements
+caller 0x2c4d2f0 0x2c4e2b8
+0x2c4d4d6 31d2 xor edx, edx
+0x2c4d4d8 ff15c21f8903 call qword ptr [rip + 0x3891fc2]
+0x2c4d4de e95b070000 jmp 0x2c4dc3e
+0x2c4d7cc 488b8c2450010000 mov rcx, qword ptr [rsp + 0x150]
+0x2c4d7d4 4831cd xor rbp, rcx
+0x2c4d7d7 4885c9 test rcx, rcx
+0x2c4d7da 41bd05000000 mov r13d, 5
+0x2c4d7e0 4c0f48ed cmovs r13, rbp
+0x2c4d7e4 4d85ed test r13, r13
+0x2c4d7e7 7472 je 0x2c4d85b
+0x2c4d7e9 4983fd01 cmp r13, 1
+0x2c4d7ed 743b je 0x2c4d82a
+0x2c4d7ef 4983fd02 cmp r13, 2
+0x2c4d7f3 0f85f4000000 jne 0x2c4d8ed
+0x2c4d8ed 84c0 test al, al
+0x2c4d8ef 0f84fb000000 je 0x2c4d9f0
+0x2c4d9f0 6641c746103600 mov word ptr [r14 + 0x10], 0x36
+0x2c4d9f7 41c6060f mov byte ptr [r14], 0xf
+0x2c4d9fb 4983c5fd add r13, -3
+0x2c4d9ff 4983fd03 cmp r13, 3
+0x2c4da03 0f8735020000 ja 0x2c4dc3e
+0x2c4da09 488d052cd49bfd lea rax, [rip - 0x2642bd4]
+0x2c4da10 4a630ca8 movsxd rcx, dword ptr [rax + r13*4]
+0x2c4da14 4801c1 add rcx, rax
+0x2c4da17 ffe1 jmp rcx
+0x2c4da19 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x2c4da21 4885f6 test rsi, rsi
+0x2c4da24 0f8414020000 je 0x2c4dc3e
+0x2c4da2a 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x2c4da32 48c1e604 shl rsi, 4
+0x2c4da36 e99bfaffff jmp 0x2c4d4d6
+0x2c4df7e 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x2c4df86 4885f6 test rsi, rsi
+0x2c4df89 0f84affcffff je 0x2c4dc3e
+0x2c4df8f 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x2c4df97 e93af5ffff jmp 0x2c4d4d6
+0x2c4df9c 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x2c4dfa4 4885f6 test rsi, rsi
+0x2c4dfa7 0f8e91fcffff jle 0x2c4dc3e
+0x2c4dfad 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x2c4dfb5 48c1e602 shl rsi, 2
+0x2c4dfb9 e918f5ffff jmp 0x2c4d4d6
+0x2c4e14b 488dbc2450010000 lea rdi, [rsp + 0x150]
+0x2c4e153 e888c80400 call 0x2c9a9e0
+0x2c4e158 e9e1faffff jmp 0x2c4dc3e
+caller 0x55b8420 0x55b93e8
+0x55b8606 31d2 xor edx, edx
+0x55b8608 ff15926ef200 call qword ptr [rip + 0xf26e92]
+0x55b860e e95b070000 jmp 0x55b8d6e
+0x55b88fc 488b8c2450010000 mov rcx, qword ptr [rsp + 0x150]
+0x55b8904 4831cd xor rbp, rcx
+0x55b8907 4885c9 test rcx, rcx
+0x55b890a 41bd05000000 mov r13d, 5
+0x55b8910 4c0f48ed cmovs r13, rbp
+0x55b8914 4d85ed test r13, r13
+0x55b8917 7472 je 0x55b898b
+0x55b8919 4983fd01 cmp r13, 1
+0x55b891d 743b je 0x55b895a
+0x55b891f 4983fd02 cmp r13, 2
+0x55b8923 0f85f4000000 jne 0x55b8a1d
+0x55b8a1d 84c0 test al, al
+0x55b8a1f 0f84fb000000 je 0x55b8b20
+0x55b8b20 6641c746103600 mov word ptr [r14 + 0x10], 0x36
+0x55b8b27 41c6060f mov byte ptr [r14], 0xf
+0x55b8b2b 4983c5fd add r13, -3
+0x55b8b2f 4983fd03 cmp r13, 3
+0x55b8b33 0f8735020000 ja 0x55b8d6e
+0x55b8b39 488d05f0ed36fb lea rax, [rip - 0x4c91210]
+0x55b8b40 4a630ca8 movsxd rcx, dword ptr [rax + r13*4]
+0x55b8b44 4801c1 add rcx, rax
+0x55b8b47 ffe1 jmp rcx
+0x55b8b49 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x55b8b51 4885f6 test rsi, rsi
+0x55b8b54 0f8414020000 je 0x55b8d6e
+0x55b8b5a 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x55b8b62 48c1e604 shl rsi, 4
+0x55b8b66 e99bfaffff jmp 0x55b8606
+0x55b90ae 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x55b90b6 4885f6 test rsi, rsi
+0x55b90b9 0f84affcffff je 0x55b8d6e
+0x55b90bf 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x55b90c7 e93af5ffff jmp 0x55b8606
+0x55b90cc 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x55b90d4 4885f6 test rsi, rsi
+0x55b90d7 0f8e91fcffff jle 0x55b8d6e
+0x55b90dd 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x55b90e5 48c1e602 shl rsi, 2
+0x55b90e9 e918f5ffff jmp 0x55b8606
+0x55b927b 488dbc2450010000 lea rdi, [rsp + 0x150]
+0x55b9283 e8b8d30700 call 0x5636640
+0x55b9288 e9e1faffff jmp 0x55b8d6e
+caller 0x55b93f0 0x55ba3b8
+0x55b95d6 31d2 xor edx, edx
+0x55b95d8 ff15c25ef200 call qword ptr [rip + 0xf25ec2]
+0x55b95de e95b070000 jmp 0x55b9d3e
+0x55b98cc 488b8c2450010000 mov rcx, qword ptr [rsp + 0x150]
+0x55b98d4 4831cd xor rbp, rcx
+0x55b98d7 4885c9 test rcx, rcx
+0x55b98da 41bd05000000 mov r13d, 5
+0x55b98e0 4c0f48ed cmovs r13, rbp
+0x55b98e4 4d85ed test r13, r13
+0x55b98e7 7472 je 0x55b995b
+0x55b98e9 4983fd01 cmp r13, 1
+0x55b98ed 743b je 0x55b992a
+0x55b98ef 4983fd02 cmp r13, 2
+0x55b98f3 0f85f4000000 jne 0x55b99ed
+0x55b99ed 84c0 test al, al
+0x55b99ef 0f84fb000000 je 0x55b9af0
+0x55b9af0 6641c746103600 mov word ptr [r14 + 0x10], 0x36
+0x55b9af7 41c6060f mov byte ptr [r14], 0xf
+0x55b9afb 4983c5fd add r13, -3
+0x55b9aff 4983fd03 cmp r13, 3
+0x55b9b03 0f8735020000 ja 0x55b9d3e
+0x55b9b09 488d0550de36fb lea rax, [rip - 0x4c921b0]
+0x55b9b10 4a630ca8 movsxd rcx, dword ptr [rax + r13*4]
+0x55b9b14 4801c1 add rcx, rax
+0x55b9b17 ffe1 jmp rcx
+0x55b9b19 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x55b9b21 4885f6 test rsi, rsi
+0x55b9b24 0f8414020000 je 0x55b9d3e
+0x55b9b2a 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x55b9b32 48c1e604 shl rsi, 4
+0x55b9b36 e99bfaffff jmp 0x55b95d6
+0x55ba07e 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x55ba086 4885f6 test rsi, rsi
+0x55ba089 0f84affcffff je 0x55b9d3e
+0x55ba08f 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x55ba097 e93af5ffff jmp 0x55b95d6
+0x55ba09c 488bb42458010000 mov rsi, qword ptr [rsp + 0x158]
+0x55ba0a4 4885f6 test rsi, rsi
+0x55ba0a7 0f8e91fcffff jle 0x55b9d3e
+0x55ba0ad 488bbc2460010000 mov rdi, qword ptr [rsp + 0x160]
+0x55ba0b5 48c1e602 shl rsi, 2
+0x55ba0b9 e918f5ffff jmp 0x55b95d6
+0x55ba24b 488dbc2450010000 lea rdi, [rsp + 0x150]
+0x55ba253 e8e8c30700 call 0x5636640
+0x55ba258 e9e1faffff jmp 0x55b9d3e
+input [9223372036854775811, 0, 80, 9, 96] tags (15, 54) calls []
+input [9223372036854775811, 1, 80, 9, 96] tags (15, 54) calls [(80, 16, 0)]
+input [9223372036854775811, 7, 80, 9, 96] tags (15, 54) calls [(80, 112, 0)]
+input [9223372036854775811, 9223372036854775807, 80, 9, 96] tags (15, 54) calls [(80, 18446744073709551600, 0)]
+input [9223372036854775811, 9223372036854775808, 80, 9, 96] tags (15, 54) calls [(80, 0, 0)]
+input [9223372036854775811, 9223372036854775809, 80, 9, 96] tags (15, 54) calls [(80, 16, 0)]
+input [9223372036854775811, 18446744073709551615, 80, 9, 96] tags (15, 54) calls [(80, 18446744073709551600, 0)]
+input [9223372036854775812, 0, 80, 9, 96] tags (15, 54) calls []
+input [9223372036854775812, 1, 80, 9, 96] tags (15, 54) calls [(80, 4, 0)]
+input [9223372036854775812, 7, 80, 9, 96] tags (15, 54) calls [(80, 28, 0)]
+input [9223372036854775812, 9223372036854775807, 80, 9, 96] tags (15, 54) calls [(80, 18446744073709551612, 0)]
+input [9223372036854775812, 9223372036854775808, 80, 9, 96] tags (15, 54) calls []
+input [9223372036854775812, 9223372036854775809, 80, 9, 96] tags (15, 54) calls []
+input [9223372036854775812, 18446744073709551615, 80, 9, 96] tags (15, 54) calls []
+input [9223372036854775814, 0, 80, 9, 96] tags (15, 54) calls []
+input [9223372036854775814, 1, 80, 9, 96] tags (15, 54) calls [(80, 1, 0)]
+input [9223372036854775814, 7, 80, 9, 96] tags (15, 54) calls [(80, 7, 0)]
+input [9223372036854775814, 9223372036854775807, 80, 9, 96] tags (15, 54) calls [(80, 9223372036854775807, 0)]
+input [9223372036854775814, 9223372036854775808, 80, 9, 96] tags (15, 54) calls [(80, 9223372036854775808, 0)]
+input [9223372036854775814, 9223372036854775809, 80, 9, 96] tags (15, 54) calls [(80, 9223372036854775809, 0)]
+input [9223372036854775814, 18446744073709551615, 80, 9, 96] tags (15, 54) calls [(80, 18446744073709551615, 0)]
+input [0, 80, 0, 0, 96] tags (15, 54) calls []
+input [0, 80, 0, 1, 96] tags (15, 54) calls [(96, 32, 0)]
+input [0, 80, 0, 7, 96] tags (15, 54) calls [(96, 224, 0)]
+input [0, 80, 0, 9223372036854775807, 96] tags (15, 54) calls [(96, 18446744073709551584, 0)]
+input [0, 80, 0, 9223372036854775808, 96] tags (15, 54) calls []
+input [0, 80, 0, 9223372036854775809, 96] tags (15, 54) calls [(96, 32, 0)]
+input [0, 80, 0, 18446744073709551615, 96] tags (15, 54) calls [(96, 18446744073709551584, 0)]
+input [1, 80, 0, 0, 96] tags (15, 54) calls [(80, 56, 0)]
+input [1, 80, 0, 1, 96] tags (15, 54) calls [(80, 56, 0), (96, 32, 0)]
+input [1, 80, 0, 7, 96] tags (15, 54) calls [(80, 56, 0), (96, 224, 0)]
+input [1, 80, 0, 9223372036854775807, 96] tags (15, 54) calls [(80, 56, 0), (96, 18446744073709551584, 0)]
+input [1, 80, 0, 9223372036854775808, 96] tags (15, 54) calls [(80, 56, 0)]
+input [1, 80, 0, 9223372036854775809, 96] tags (15, 54) calls [(80, 56, 0), (96, 32, 0)]
+input [1, 80, 0, 18446744073709551615, 96] tags (15, 54) calls [(80, 56, 0), (96, 18446744073709551584, 0)]
+input [7, 80, 0, 0, 96] tags (15, 54) calls [(80, 392, 0)]
+input [7, 80, 0, 1, 96] tags (15, 54) calls [(80, 392, 0), (96, 32, 0)]
+input [7, 80, 0, 7, 96] tags (15, 54) calls [(80, 392, 0), (96, 224, 0)]
+input [7, 80, 0, 9223372036854775807, 96] tags (15, 54) calls [(80, 392, 0), (96, 18446744073709551584, 0)]
+input [7, 80, 0, 9223372036854775808, 96] tags (15, 54) calls [(80, 392, 0)]
+input [7, 80, 0, 9223372036854775809, 96] tags (15, 54) calls [(80, 392, 0), (96, 32, 0)]
+input [7, 80, 0, 18446744073709551615, 96] tags (15, 54) calls [(80, 392, 0), (96, 18446744073709551584, 0)]
+input [9223372036854775807, 80, 0, 0, 96] tags (15, 54) calls [(80, 18446744073709551560, 0)]
+input [9223372036854775807, 80, 0, 1, 96] tags (15, 54) calls [(80, 18446744073709551560, 0), (96, 32, 0)]
+input [9223372036854775807, 80, 0, 7, 96] tags (15, 54) calls [(80, 18446744073709551560, 0), (96, 224, 0)]
+input [9223372036854775807, 80, 0, 9223372036854775807, 96] tags (15, 54) calls [(80, 18446744073709551560, 0), (96, 18446744073709551584, 0)]
+input [9223372036854775807, 80, 0, 9223372036854775808, 96] tags (15, 54) calls [(80, 18446744073709551560, 0)]
+input [9223372036854775807, 80, 0, 9223372036854775809, 96] tags (15, 54) calls [(80, 18446744073709551560, 0), (96, 32, 0)]
+input [9223372036854775807, 80, 0, 18446744073709551615, 96] tags (15, 54) calls [(80, 18446744073709551560, 0), (96, 18446744073709551584, 0)]
+Rust traces passed 49

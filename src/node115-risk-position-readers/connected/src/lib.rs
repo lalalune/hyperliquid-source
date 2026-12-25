@@ -27,7 +27,22 @@ pub struct Clearinghouse {
     pub users: IndexMap<User, UserState>,
 }
 
-static EMPTY: LazyLock<UserState> = LazyLock::new(UserState::default);
+// #115 0x64fda80 points to 0x44e9f40 before first use. The reader
+// dispatches on capacity, so an empty tree would take a different path.
+#[inline(never)]
+fn empty_user_state() -> UserState {
+    // Keep the trailing words opaque. The constructor writes only the
+    // low u32 at +0x70. Zero the remaining four bytes for our u64 model.
+    let mut rest = [0; 11];
+    rest[2] = 8; // +0x30 in UserState
+    rest[9] = 0xf6401a; // +0x68
+    UserState {
+        positions: SmallMap::Small(VecDeque::new()),
+        rest,
+    }
+}
+
+static EMPTY: LazyLock<UserState> = LazyLock::new(empty_user_state);
 
 #[inline(always)]
 fn ring_search(ring: &VecDeque<(usize, Position)>, asset: &usize) -> Result<usize, usize> {
@@ -70,6 +85,21 @@ mod tests {
             f18: [0; 3],
             f30,
             f38: 0,
+        }
+    }
+
+    #[test]
+    fn missing_user_uses_unallocated_ring() {
+        let SmallMap::Small(ring) = &EMPTY.positions else {
+            panic!("missing user selected the tree path");
+        };
+        assert_eq!(ring.capacity(), 0);
+        assert_eq!(offset_of!(UserState, rest), 0x20);
+        assert_eq!(EMPTY.rest[..10], [0, 0, 8, 0, 0, 0, 0, 0, 0, 0xf6401a]);
+        assert_eq!(EMPTY.rest[10] as u32, 0);
+        for asset in [0, usize::MAX] {
+            assert_eq!(ring_search(ring, &asset), Err(0));
+            assert!(Clearinghouse::position(&EMPTY, asset).is_none());
         }
     }
 

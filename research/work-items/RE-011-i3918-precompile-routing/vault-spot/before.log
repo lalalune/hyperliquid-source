@@ -1,0 +1,15 @@
+error[E0432]: unresolved import `evm::address_reads::vault_spot`
+ --> tests/vault_spot.rs:2:62
+  |
+2 |     vault_account::AccountRows, vault_lockup::SnapshotError, vault_spot::SpotEntry,
+  |                                                              ^^^^^^^^^^ could not find `vault_spot` in `address_reads`
+
+error[E0599]: no method named `with_spot` found for struct `MarginBook<'a>` in the current scope
+  --> tests/vault_spot.rs:40:32
+   |
+40 |     let amount = |a, s| margin.with_spot(a, s, &positions, &reserves);
+   |                                ^^^^^^^^^ method not found in `MarginBook<'_>`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `evm` (test "vault_spot") due to 2 previous errors

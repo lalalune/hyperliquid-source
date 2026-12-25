@@ -1,0 +1,184 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7
+RE-011-node115-evm-block-writers dfcc63e8937e1ed53cbc63b95a9428d5cb0ee8a2923c7bb27b63f9cc396ca49a edbd3fc514afe9783d2b2982d9c57919e0e50f7ed64673ff971f0329c5f6860b
+{'start': 43566656, 'end': 43566955, 'component': 'foundation', 'dependency': 'vendored-crates', 'symbol': '<alloy_primitives::bits::fixed::FixedBytes<32: usize> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>', 'offset': 2604, 'body_sha256': '2b8c8f8deb1868e5b81127a8f1ce330e1654fea9c0ec6191597e4730c664a2f8', 'target_body_sha256': '5e3c3913b3663a2ff26f5937835788d07f0689b836e465111cb3e9d81bc695d0', 'raw_equal_bytes': 276, 'operands': {'function': 3, 'got-function': 1, 'got-other': 1, 'plt-or-data': 1}, 'relocations': [{'offset': 70, 'type': 9, 'addend': -4}, {'offset': 105, 'type': 2, 'addend': -4}, {'offset': 192, 'type': 4, 'addend': -4}, {'offset': 213, 'type': 9, 'addend': -4}, {'offset': 245, 'type': 4, 'addend': -4}, {'offset': 263, 'type': 4, 'addend': -4}]}
+source 415741564154534883ec484989d64889fb49bf0000000000000080807a0a000f84920000000f57c00f114424380f114424280f114424180f1144240866c74424063078488b0500000000488b004885c00f847a000000a9000200000f8586000000b801000000488d0d000000000f1f000fb65406ff89d783e70f0fb63c0fc1ea040fb6140a8854440640887c44070fb6140689d783e70f0fb63c0fc1ea040fb6140a8854440840887c44094883c0024883f82175bbeb42ba200000004c89f7e8000000004883f80275474983c704eb494989f4ff15000000004c89e6a9000200000f847affffff488d5424084889f7be20000000e800000000488d742406ba420000004c89f7e8000000004883f80274b948894308488953104c893b4889d84883c4485b415c415e415fc3
+FDE 0xd730b0 0x298c640 0x298c76b 299 5e3c3913b3663a2ff26f5937835788d07f0689b836e465111cb3e9d81bc695d0 proved
+node115-evm-blockw-298c640 <alloy_primitives::bits::fixed::FixedBytes<32: usize> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>> (0x298c640)
+298c640 4157 push r15
+298c642 4156 push r14
+298c644 4154 push r12
+298c646 53 push rbx
+298c647 4883ec48 sub rsp, 0x48
+298c64b 4989d6 mov r14, rdx
+298c64e 4889fb mov rbx, rdi
+298c651 49bf0000000000000080 movabs r15, 0x8000000000000000
+298c65b 807a0a00 cmp byte ptr [rdx + 0xa], 0
+298c65f 0f8492000000 je 0x298c6f7
+298c665 0f57c0 xorps xmm0, xmm0
+298c668 0f11442438 movups xmmword ptr [rsp + 0x38], xmm0
+298c66d 0f11442428 movups xmmword ptr [rsp + 0x28], xmm0
+298c672 0f11442418 movups xmmword ptr [rsp + 0x18], xmm0
+298c677 0f11442408 movups xmmword ptr [rsp + 8], xmm0
+298c67c 66c74424063078 mov word ptr [rsp + 6], 0x7830
+298c683 488b05d633b503 mov rax, qword ptr [rip + 0x3b533d6]
+298c68a 488b00 mov rax, qword ptr [rax]
+298c68d 4885c0 test rax, rax
+298c690 0f847a000000 je 0x298c710
+298c696 a900020000 test eax, 0x200
+298c69b 0f8586000000 jne 0x298c727
+298c6a1 b801000000 mov eax, 1
+298c6a6 488d0d9396acfd lea rcx, [rip - 0x253696d]
+298c6ad 0f1f00 nop dword ptr [rax]
+298c6b0 0fb65406ff movzx edx, byte ptr [rsi + rax - 1]
+298c6b5 89d7 mov edi, edx
+298c6b7 83e70f and edi, 0xf
+298c6ba 0fb63c0f movzx edi, byte ptr [rdi + rcx]
+298c6be c1ea04 shr edx, 4
+298c6c1 0fb6140a movzx edx, byte ptr [rdx + rcx]
+298c6c5 88544406 mov byte ptr [rsp + rax*2 + 6], dl
+298c6c9 40887c4407 mov byte ptr [rsp + rax*2 + 7], dil
+298c6ce 0fb61406 movzx edx, byte ptr [rsi + rax]
+298c6d2 89d7 mov edi, edx
+298c6d4 83e70f and edi, 0xf
+298c6d7 0fb63c0f movzx edi, byte ptr [rdi + rcx]
+298c6db c1ea04 shr edx, 4
+298c6de 0fb6140a movzx edx, byte ptr [rdx + rcx]
+298c6e2 88544408 mov byte ptr [rsp + rax*2 + 8], dl
+298c6e6 40887c4409 mov byte ptr [rsp + rax*2 + 9], dil
+298c6eb 4883c002 add rax, 2
+298c6ef 4883f821 cmp rax, 0x21
+298c6f3 75bb jne 0x298c6b0
+298c6f5 eb42 jmp 0x298c739
+298c6f7 ba20000000 mov edx, 0x20
+298c6fc 4c89f7 mov rdi, r14
+298c6ff e81cbbc5ff call 0x25e8220
+298c704 4883f802 cmp rax, 2
+298c708 7547 jne 0x298c751
+298c70a 4983c704 add r15, 4
+298c70e eb49 jmp 0x298c759
+298c710 4989f4 mov r12, rsi
+298c713 ff154f33b503 call qword ptr [rip + 0x3b5334f]
+298c719 4c89e6 mov rsi, r12
+298c71c a900020000 test eax, 0x200
+298c721 0f847affffff je 0x298c6a1
+298c727 488d542408 lea rdx, [rsp + 8]
+298c72c 4889f7 mov rdi, rsi
+298c72f be20000000 mov esi, 0x20
+298c734 e857500a00 call 0x2a31790
+298c739 488d742406 lea rsi, [rsp + 6]
+298c73e ba42000000 mov edx, 0x42
+298c743 4c89f7 mov rdi, r14
+298c746 e805c0c5ff call 0x25e8750
+298c74b 4883f802 cmp rax, 2
+298c74f 74b9 je 0x298c70a
+298c751 48894308 mov qword ptr [rbx + 8], rax
+298c755 48895310 mov qword ptr [rbx + 0x10], rdx
+298c759 4c893b mov qword ptr [rbx], r15
+298c75c 4889d8 mov rax, rbx
+298c75f 4883c448 add rsp, 0x48
+298c763 5b pop rbx
+298c764 415c pop r12
+298c766 415e pop r14
+298c768 415f pop r15
+298c76a c3 ret
+RELATIVE cache 64dfa60 -> 6500098, init 64dfa68 -> 5cadd50
+FDE 0xfe3804 0x5cadd50 0x5cae3da 1674 f4cc818ee02b994599bfc53910323d3edf8420d0b404c2e5060faab72524c349 proved
+node115-thinlto-5cadd50 std_detect (rustc-1.95.0-sysroot) _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize
+FDE 0xd2c3d0 0x25e8220 0x25e8334 276 35afd4b177f7050ba145e835134a72c5d9b3bb371b7018595dc47a3d8b630757 proved
+node115-w4-thinlto-vendored-crates-25e8220 rmp (0.8.15) _ZN3rmp6encode3bin9write_bin17haff33d24eaeed96aE
+FDE 0xd2c4a0 0x25e8750 0x25e8bf0 1184 f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2 proved
+node115-w20-rmp-serde-a-25e8750 rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E
+FDE 0xd79820 0x2a31790 0x2a318cf 319 62c2bdba72c10c163ce5e18777d870756387e965f925bc01786f29dac31e08cf proved
+node115-w20-unattributed-a-2a31790 const-hex (1.14.0) _ZN9const_hex4arch3x8612encode_ssse317ha3fa14929f269268E
+2a317a1 660f6f0507eca1fd movdqa xmm0, xmmword ptr [rip - 0x25e13f9]
+2a317a9 660f6f0d8f45a2fd movdqa xmm1, xmmword ptr [rip - 0x25dba71]
+2a3183b 4c8d15fe44a2fd lea r10, [rip - 0x25dbb02]
+2a318b3 488d3d8644a2fd lea rdi, [rip - 0x25dbb7a]
+0x4503b0 0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f
+0x455d40 30313233343536373839616263646566
+raw 276 placed 299 rejected 306
+0x298c708 0 0x298c751 0x8000000000000000
+0x298c708 1 0x298c751 0x8000000000000000
+0x298c708 2 0x298c759 0x8000000000000004
+0x298c74f 0 0x298c751 0x8000000000000000
+0x298c74f 1 0x298c751 0x8000000000000000
+0x298c74f 2 0x298c759 0x8000000000000004
+FDE 0x10dfbe4 0x21fde40 0x21fe287 1095 c8d115c9b93245ca0d064c8b5258fd7849eb26814e5e48da6b2bdd2604660863 lead
+node115-i3929-rmp-b256-seq-21fde40 rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq)
+21fdfd0 488b542438 mov rdx, qword ptr [rsp + 0x38]
+21fdfd5 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+21fdfdd 4c89f6 mov rsi, r14
+21fdfe0 e85be67800 call 0x298c640
+FDE 0x10dfbe4 0x21fde40 0x21fe287 1095 c8d115c9b93245ca0d064c8b5258fd7849eb26814e5e48da6b2bdd2604660863 lead
+node115-i3929-rmp-b256-seq-21fde40 rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq)
+21fe152 488d7c2450 lea rdi, [rsp + 0x50]
+21fe157 4c89ee mov rsi, r13
+21fe15a 4c89fa mov rdx, r15
+21fe15d e8dee47800 call 0x298c640
+FDE 0x10dfbe4 0x21fde40 0x21fe287 1095 c8d115c9b93245ca0d064c8b5258fd7849eb26814e5e48da6b2bdd2604660863 lead
+node115-i3929-rmp-b256-seq-21fde40 rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq)
+21fe190 4c89ef mov rdi, r13
+21fe193 4c89e6 mov rsi, r12
+21fe196 4c89fa mov rdx, r15
+21fe199 e8a2e47800 call 0x298c640
+FDE 0x10e3578 0x2232a20 0x22330d0 1712 b09f4856aa09a9953e4bacc78a14e7a87c49aa565d9761e93d2816af0f2a645b lead
+node115-evm-hashes-2232a20 MessagePack block hash pair collect_seq (0x2232a20)
+2232dbd 4c89ef mov rdi, r13
+2232dc0 4c89fe mov rsi, r15
+2232dc3 4c89f2 mov rdx, r14
+2232dc6 e875987500 call 0x298c640
+FDE 0xcf9ab4 0x22daf00 0x22db3a6 1190 ad79a97b425402d2be851b50a622632914208908b60f012aa9f4c4a13d3f1cb5 proved
+node115-deps-wave-alloy-serde-22daf00 alloy_consensus 2.1.1 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h5f95b3019cf7179eE
+22dafc5 498d7660 lea rsi, [r14 + 0x60]
+22dafc9 4889e7 mov rdi, rsp
+22dafcc 4c89fa mov rdx, r15
+22dafcf e86c166b00 call 0x298c640
+FDE 0xcf9ab4 0x22daf00 0x22db3a6 1190 ad79a97b425402d2be851b50a622632914208908b60f012aa9f4c4a13d3f1cb5 proved
+node115-deps-wave-alloy-serde-22daf00 alloy_consensus 2.1.1 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h5f95b3019cf7179eE
+22db003 498db680000000 lea rsi, [r14 + 0x80]
+22db00a 4889e7 mov rdi, rsp
+22db00d 4c89fa mov rdx, r15
+22db010 e82b166b00 call 0x298c640
+FDE 0xcf9ab4 0x22daf00 0x22db3a6 1190 ad79a97b425402d2be851b50a622632914208908b60f012aa9f4c4a13d3f1cb5 proved
+node115-deps-wave-alloy-serde-22daf00 alloy_consensus 2.1.1 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h5f95b3019cf7179eE
+22db085 498db6a0000000 lea rsi, [r14 + 0xa0]
+22db08c 4889e7 mov rdi, rsp
+22db08f 4c89fa mov rdx, r15
+22db092 e8a9156b00 call 0x298c640
+FDE 0xcf9ab4 0x22daf00 0x22db3a6 1190 ad79a97b425402d2be851b50a622632914208908b60f012aa9f4c4a13d3f1cb5 proved
+node115-deps-wave-alloy-serde-22daf00 alloy_consensus 2.1.1 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h5f95b3019cf7179eE
+22db0c6 498db6c0000000 lea rsi, [r14 + 0xc0]
+22db0cd 4889e7 mov rdi, rsp
+22db0d0 4c89fa mov rdx, r15
+22db0d3 e868156b00 call 0x298c640
+FDE 0xcfa900 0x22ec540 0x22ec62a 234 aaafe743db0e93b46b0dd373ef728d6b939b64faa2bf956cec33bd1dc2994864 lead
+node115-broadcaster-widths-22ec540 Action wire: borrowed broadcaster
+22ec5dc 4889df mov rdi, rbx
+22ec5df 4c89fe mov rsi, r15
+22ec5e2 4c89f2 mov rdx, r14
+22ec5e5 e856006a00 call 0x298c640
+FDE 0xcfac00 0x22f2a20 0x22f2c15 501 eda6906d030b9c8d2586596992fd0a6f0a2bdd9a8bdbca18fc205c8617abc78d lead
+node115-fp-i3918-evm-destination-call-write-22f2a20 CGU0 DestinationCall::serialize (ThinWriteSerializer)
+22f2ab5 498d7620 lea rsi, [r14 + 0x20]
+22f2ab9 4889e7 mov rdi, rsp
+22f2abc 4c89fa mov rdx, r15
+22f2abf e87c9b6900 call 0x298c640
+FDE 0xd00ff4 0x2333f10 0x2334200 752 d4b522a22816c2cdd8ee15e000c195a3e7092480276436288d3d6507d839b4d8 lead
+node115-evm-reth-block-2333f10 HyperEVM Reth115 MessagePack sealed block Write serializer (0x2333f10)
+233400f 498db600030000 lea rsi, [r14 + 0x300]
+2334016 4889e7 mov rdi, rsp
+2334019 4c89fa mov rdx, r15
+233401c e81f866500 call 0x298c640
+FDE 0xd01f9c 0x233b3d0 0x233b503 307 26f6acca5c3c5bc7db3676ad9e567715da4c49b60b3a0967eab330febd620b7d lead
+node115-i11389-alloy-hex14-233b3d0 rmp-serde 1.3.0 Compound<W,C>::serialize_field::<Option<alloy_primitives::FixedBytes<N>>> (key in registers; Some -> FixedBytes::serialize, None -> nil) (0x233b3d0)
+233b415 415c pop r12
+233b417 415e pop r14
+233b419 415f pop r15
+233b41b e920126500 jmp 0x298c640
+FDE 0xd0208c 0x233b840 0x233b896 86 c152da83c67becb2ad70963ce1c762294594c1b2ee677437cf4b61db64391aba lead
+node115-evm-rescue-field-233b840 rmp_serde Compound::serialize_field instance for the HyperEVM header wire, key receiptsRoot or mixHash (passed by the caller) (0x233b840)
+233b871 5b pop rbx
+233b872 415e pop r14
+233b874 415f pop r15
+233b876 e9c50d6500 jmp 0x298c640
+direct edges 11 calls 2 jumps 8 FDEs

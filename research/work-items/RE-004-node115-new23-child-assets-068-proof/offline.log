@@ -1,0 +1,14 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDEs 2216e70/2120 2296160/319 22e6790/1027 2385d50/534 25e8750/1184 25e9f10/901 2758bb0/760 2759150/1083 2d56030/233
+child 17 same-size FDEs, unique outside 44 bytes 0x2759150 twin differences [71, 72, 372, 373]
+token_to_genesis 0x454320 +0x4f0 -> 2d56030 -> 2216e70
+ring stride=96 K+0 V+8; tree K=8+8i V=96+88i
+first row length <= u32::MAX -> 2758bb0; above -> 2296160 then 2759150
++0x214 00000000 c8ec1600 0x2385d50
++0x2c4 00000000 f8ca0700 0x2293c30
++0x383 00000000 b9195400 0x2758bb0
++0x425 00000000 c7ee0700 0x2296160
++0x50c 00000000 d01d5400 0x2759150
+PASS rejected corrupt buffered rel32 +0x50c within prior mask
+unique direct E8 sites 0x22e6a13 0x2d5610b 0x221737b
+value-relative groups 0/32/64 -> ring row 8/40/72; end 96
