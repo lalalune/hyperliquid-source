@@ -697,7 +697,7 @@ impl Deployment {
         spot: &mut SpotClearinghouse,
         quotes: Option<&mut QuoteTokenState>,
         books: (&mut node115_orderbook::Books<u32>, bool),
-    ) -> Result<Result<(), u16>, String> {
+    ) -> Result<Result<Vec<usize>, u16>, String> {
         // Both further checks run over an empty selection for spotDeploy.
         spot_deployment::apply(
             action,

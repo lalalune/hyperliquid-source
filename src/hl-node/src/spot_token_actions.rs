@@ -13,7 +13,8 @@ use action_wire::user::nested::{NestedAction, SpotDeploy};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use exchange::orchestrator::Exchange;
 use node115_assets::Px;
-use node115_orderbook::Books;
+use node115_assets::qtys::NoopOverflowSink;
+use node115_orderbook::{Book, BookKind, Books};
 
 use crate::block_actions::native_token;
 use crate::perp_deploy::{Block, network};
@@ -26,6 +27,8 @@ use crate::spot_token_deployment::SpotTokenInputs;
 
 /// `r9d` at `0x2c5518d`: the reason of the cancels that `freezeUser` starts.
 const FREEZE_CANCEL_CODE: u8 = 16;
+/// `r9d` at `0x23e87e8`: the same for `disableQuoteToken`.
+const DISABLE_CANCEL_CODE: u8 = 12;
 
 /// The bytes of one of the six actions, which `decode` has read.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,8 +64,8 @@ pub(crate) struct Accounts<'a> {
     pub books: &'a mut Books<u32>,
     /// Whether an address is a vault (exchange `+0xa18`).
     pub is_vault: &'a dyn Fn(&Address) -> bool,
-    /// Whether an account has a trigger order or a TWAP. Neither names its market here.
-    pub has_hidden_orders: &'a dyn Fn(&Address) -> bool,
+    /// Whether there is any TWAP. It does not name its market here.
+    pub has_twaps: bool,
 }
 
 /// The inner error is a #115 tag. The outer one refuses the block. The caller has to [`cancel`]
@@ -78,7 +81,7 @@ pub(crate) fn apply(
 ) -> Result<Result<Option<Cancels>, u16>, String> {
     let (action, token) = read(&bytes).ok_or("not an action of a token")?;
     let market = market.ok_or("spotDeploy market inputs are not known")?;
-    let Accounts { spot, quotes, books, is_vault, has_hidden_orders } = accounts;
+    let Accounts { spot, quotes, books, is_vault, has_twaps } = accounts;
     market.check_rows(spot)?;
     let by = Registrant { sender: signer, validator: selected(block.validators)?.is_active_validator(&signer).is_ok() };
     let gate: DeployGate = market.gate(signer, class, [token, token]);
@@ -132,8 +135,9 @@ pub(crate) fn apply(
             };
             let result = gate.switch_token(&market.pairs, state, by, &action)?;
             market.frozen.extend(frozen.map(|users| (token, users)));
-            if let Ok(Some(cancels)) = &result && has_hidden_orders(&cancels.user) {
-                return Err("freezeUser cannot tell the market of a trigger order or TWAP".into());
+            // No trigger order is lost here: a spot market takes none (`0x104`).
+            if has_twaps && matches!(result, Ok(Some(_))) {
+                return Err("freezeUser cannot tell the market of a TWAP".into());
             }
             Ok(result.map_err(deploy_tag))
         }
@@ -144,18 +148,53 @@ pub(crate) fn apply(
 pub(crate) fn cancel(
     ex: &mut Exchange,
     books: &mut Books<u32>,
+    accounts: (&mut SpotClearinghouse, Option<&SpotMarketInputs>),
+    Cancels { user, pairs }: Cancels,
+    time_ms: u64,
+) -> Result<(), String> {
+    sweep(ex, books, accounts, &pairs, (Some(user), FREEZE_CANCEL_CODE), time_ms)
+}
+
+/// Cancel everyone's orders in the pairs of a quote token that was just disabled (`0x2c53754`).
+pub(crate) fn cancel_all(
+    ex: &mut Exchange,
+    books: &mut Books<u32>,
+    accounts: (&mut SpotClearinghouse, Option<&SpotMarketInputs>),
+    pairs: &[usize],
+    time_ms: u64,
+) -> Result<(), String> {
+    sweep(ex, books, accounts, pairs, (None, DISABLE_CANCEL_CODE), time_ms)?;
+    for &pair in pairs {
+        let Some(live) = books.get_mut(&(FIRST_SPOT_ASSET + pair as u32)) else { continue };
+        if live.total_open_orders() != 0 || !live.cloid_entries().is_empty() {
+            return Err("a spot book names an order that it does not have".into());
+        }
+        // 0x23e87d9 selects removal of even an empty user entry at
+        // 0x23e3ac8. A live book keeps its last price and settings.
+        let mut cleared = Book::from_open_orders(BookKind::Spot, live.last_trade_px(), [], &mut NoopOverflowSink)
+            .expect("no orders to insert");
+        cleared.set_open_interest_cap(live.open_interest_cap(), live.open_interest());
+        *live = cleared;
+    }
+    Ok(())
+}
+
+fn sweep(
+    ex: &mut Exchange,
+    books: &mut Books<u32>,
     (spot, market): (&mut SpotClearinghouse, Option<&SpotMarketInputs>),
-    Cancels { user, pairs: listed }: Cancels,
+    listed: &[usize],
+    (only, code): (Option<Address>, u8),
     time_ms: u64,
 ) -> Result<(), String> {
     let pairs = &market.ok_or("spotDeploy market inputs are not known")?.pairs.pairs;
-    for asset in listed.into_iter().map(|pair| FIRST_SPOT_ASSET + pair as u32) {
+    for asset in listed.iter().map(|&pair| FIRST_SPOT_ASSET + pair as u32) {
         let orders = books.get(&asset).map(|book| book.open_orders()).unwrap_or_default().into_iter();
-        let owned: Vec<u64> = orders.filter(|order| order.user == user).map(|order| order.oid).collect();
-        for oid in owned {
+        let owned = orders.filter(|order| only.is_none_or(|user| order.user == user));
+        for (oid, user) in owned.map(|order| (order.oid, order.user)).collect::<Vec<_>>() {
             // The cancel of a parent has already taken its children.
             if books.get(&asset).is_some_and(|book| book.get_order(oid).is_some()) {
-                spot_orders::cancel(ex, books, (&mut *spot, pairs), &user, asset, (oid, FREEZE_CANCEL_CODE), time_ms)?;
+                spot_orders::cancel(ex, books, (&mut *spot, pairs), &user, asset, (oid, code), time_ms)?;
             }
         }
     }

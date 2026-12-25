@@ -208,15 +208,15 @@ impl SpotMarketInputs {
     }
 
     /// 0x2c536f0 iterates all quoted pairs. It removes their reserves, sweeps
-    /// each book, processes spot TWAPs, then consumes deferred events. With
-    /// no orders or TWAPs this still clears the book's owner records.
+    /// each book, processes spot TWAPs, then consumes deferred events. This
+    /// returns the pairs, and `spot_token_actions::cancel_all` sweeps their books.
     pub(crate) fn disable(
         &mut self,
         token: usize,
         quotes: &mut QuoteTokenState,
-        books: &mut Books<u32>,
+        books: &Books<u32>,
         has_twaps: bool,
-    ) -> Result<Result<(), u16>, String> {
+    ) -> Result<Result<Vec<usize>, u16>, String> {
         let pair_quotes: Vec<_> = self.pairs.pairs.iter().map(|p| p.quote).collect();
         let mut next = quotes.clone();
         let affected = match next.disable(token, &pair_quotes) {
@@ -231,24 +231,13 @@ impl SpotMarketInputs {
             if has_twaps {
                 return Err("disableQuoteToken cannot resolve the pair of a stored TWAP".into());
             }
-            if book(books, index)?.is_some_and(|b| b.total_open_orders() != 0 || !b.cloid_entries().is_empty()) {
-                return Err("disableQuoteToken cancellation of resting spot orders is not implemented".into());
-            }
+            book(books, index)?;
         }
-        for index in affected {
-            self.reserves.remove(&(index as u64));
-            // 0x23e87d9 selects removal of even an empty user entry at
-            // 0x23e3ac8. A live book keeps its last price and settings.
-            if let Some(live) = books.get_mut(&(10_000 + index as u32)) {
-                let mut cleared =
-                    Book::from_open_orders(BookKind::Spot, live.last_trade_px(), [], &mut NoopOverflowSink)
-                        .expect("no orders to insert");
-                cleared.set_open_interest_cap(live.open_interest_cap(), live.open_interest());
-                *live = cleared;
-            }
+        for index in &affected {
+            self.reserves.remove(&(*index as u64));
         }
         *quotes = next;
-        Ok(Ok(()))
+        Ok(Ok(affected))
     }
 }
 
@@ -321,7 +310,8 @@ pub(crate) fn set_fee_share(
 }
 
 /// A concrete rejection preserves the target's error tag. An outer error
-/// declines the block, including any cancellation that needs more state.
+/// declines the block. An applied action returns the pairs whose orders the
+/// caller has to cancel.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn apply(
     request: Request,
@@ -335,7 +325,7 @@ pub(crate) fn apply(
     (books, has_twaps): (&mut Books<u32>, bool),
     class: (u8, bool, bool),
     stake: impl FnOnce(Option<StakeRequirement>, &[Entry]) -> Result<u16, String>,
-) -> Result<Result<(), u16>, String> {
+) -> Result<Result<Vec<usize>, u16>, String> {
     let market = market.ok_or("spotDeploy market inputs are not known")?;
     let tokens = match request {
         Request::Register(base, quote) => [base, quote],
@@ -357,7 +347,7 @@ pub(crate) fn apply(
                 (base as u64, quote as u64),
                 registration_time(now)?,
             )?;
-            return Ok(result.map(|_| ()).map_err(deploy_tag));
+            return Ok(result.map(|_| Vec::new()).map_err(deploy_tag));
         }
         Request::FeeShare(id, ref share) => {
             SpotDeploy::SetDeployerTradingFeeShare { token: id as u64, share }
@@ -375,7 +365,7 @@ pub(crate) fn apply(
         let Some(row) = market.pairs.tokens.get_mut(token) else {
             return Ok(Err(TAG_NO_TOKEN));
         };
-        return set_fee_share(chain, token, row, &text);
+        return Ok(set_fee_share(chain, token, row, &text)?.map(|()| Vec::new()));
     }
     let quotes = quote_tokens.ok_or("quote_token_to_status is not known")?;
     if matches!(request, Request::Disable(_)) {
@@ -453,7 +443,7 @@ pub(crate) fn apply(
     // not undo that write. A newly listed pair starts with an empty book.
     let result =
         market.pairs.list_native_pair(spot, quotes, native, token, &mut market.reserves, registered, |i| prices[i])?;
-    Ok(result.map(|_| ()).map_err(pair_tag))
+    Ok(result.map(|_| Vec::new()).map_err(pair_tag))
 }
 
 // Local trailing ledger section. Preserve floating-point bits and registered
@@ -683,7 +673,7 @@ mod tests {
                     StakeCheckOutcome::Ok { tag, .. } | StakeCheckOutcome::Rejected { tag, .. } => Ok(tag),
                 }
             };
-            apply(
+            let pairs = match apply(
                 action,
                 who,
                 ChainName::Mainnet,
@@ -695,7 +685,12 @@ mod tests {
                 (&mut self.books, self.twaps),
                 class,
                 check,
-            )
+            )? {
+                Ok(pairs) => pairs,
+                Err(tag) => return Ok(Err(tag)),
+            };
+            let (ex, spot) = (&mut exchange::orchestrator::Exchange::new(), (&mut self.spot, Some(&self.market)));
+            crate::spot_token_actions::cancel_all(ex, &mut self.books, spot, &pairs, now().unix_millis()).map(Ok)
         }
 
         fn new_base(&mut self) {
@@ -991,11 +986,6 @@ mod tests {
         s.twaps = true;
         assert!(s.arm(15).unwrap_err().contains("TWAP"));
         assert_eq!((&s.quotes, s.market.encode()), (&before.0, before.1.clone()));
-        s.twaps = false;
-        let live = s.books.get(&10_000).unwrap().clone();
-        *s.books.entry_or_default(10_002) = live;
-        assert!(s.arm(15).unwrap_err().contains("resting"));
-        assert_eq!((s.quotes, s.market.encode()), before);
     }
 
     #[test]

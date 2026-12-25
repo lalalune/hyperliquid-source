@@ -51,13 +51,14 @@ New here, from the loop at `0x2c55120` of `freezeUser`:
 
 ## Not established
 
-- `freezeUser` for a user with a trigger order, or while any TWAP runs, refuses the block: `hl-node` does
-  not store the market of either.
+- `freezeUser` while any TWAP runs refuses the block: `hl-node` does not store the market of a TWAP. Until
+  [RE-004-i3908-quote-token-cancels](../RE-004-i3908-quote-token-cancels/README.md) it also refused a user
+  with a trigger order. Those are all in perpetual markets, which a freeze does not touch.
 - The reason 16 reaches `Exchange::cancel_spot_order`, but `hl-node` keeps nothing that shows it. No test
   would notice another number.
 - `hl-node` does not record the tokens each user was ever credited with (exchange `+0x610`, `0x3c003c0`)
   or the ledger event of a genesis balance.
-- `disableQuoteToken` still refuses a block if a pair of the token has orders of anyone.
+- The cancels of `disableQuoteToken`: that packet.
 - `spotDeploy` arms `registerHyperliquidity`, `requestEvmContract`, `setTokenAnnotation` and
   `setDeployerLabel` are not read in blocks. `hl-node` places no spot orders, so a frozen user's order is
   refused as before, for that reason.

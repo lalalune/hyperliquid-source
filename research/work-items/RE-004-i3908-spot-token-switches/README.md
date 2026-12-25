@@ -10,7 +10,8 @@
   `disableQuoteToken`, with their functions `0x2c54190`, `0x421e240`, `0x2c58880`, `0x2c56a80`,
   `0x2c55040`, `0x3c4a580`, `0x2c579f0`, `0x2c53550` and the reserve removal `0x3ce6d20` real
 - Excluded: the order cancellation these arms start (`0x23e3680`, `0x2d34a60`, `0x241a3c0` for one user;
-  `0x23e8450`, `0x2d324a0` for all): its calls and arguments are recorded, not run. The other arms. No
+  `0x23e8450`, `0x2d324a0` for all): its calls and arguments are recorded, not run. They run in
+  [RE-004-i3908-quote-token-cancels](../RE-004-i3908-quote-token-cancels/README.md). The other arms. No
   gate change, no byte window registered.
 
 ## Method

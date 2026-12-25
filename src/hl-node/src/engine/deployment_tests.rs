@@ -2085,4 +2085,5 @@ fn checkpoint_rejects_caps_outside_the_row_or_admissible_range() {
     }
 }
 
+mod quote_token_cancels;
 mod token_actions;

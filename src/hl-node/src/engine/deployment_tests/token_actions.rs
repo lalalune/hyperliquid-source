@@ -10,6 +10,8 @@ use action_wire::user::{DataMode, UserAction, UserSignedAction};
 use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotBalance, TokenGenesis};
 use node115_assets::{Px, Side, Sz};
 use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
+use node115_orderbook::twap::ActiveTwap;
+use node115_orderbook::twap_advance::Moment;
 
 const THIRD: Address = [0x33; 20];
 const FUNDS: SpotBalance = SpotBalance { total: 10_000_000_000, hold: 0, entry_ntl: 0 };
@@ -208,7 +210,8 @@ fn freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token() {
     assert_eq!(chain.freeze(OTHER, true), Applied);
     assert_eq!((orders(&chain).len(), hold(&chain, 0), hold(&chain, 1)), (2, held[0], held[1]));
 
-    // A trigger order does not name its market here, so the block is refused.
+    // A trigger order is one of a perpetual market (`0x104`) and stays. A TWAP does not name
+    // its market here, so the block is refused.
     let trigger = TriggerCondition { is_market: false, trigger_px: Px(48_000), tpsl: Tpsl::Sl };
     chain.0.ledgers.triggers.insert(TriggerOrder {
         oid: 101,
@@ -223,15 +226,19 @@ fn freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token() {
         cloid: None,
         peer_oid: None,
     });
+    let twap =
+        ActiveTwap { twap_id: 1, user: OTHER, side: Side::Bid, reduce_only: false, randomize: false, tick: 1 };
+    chain.0.ledgers.twaps.add_twap(twap, Sz(1), 1.0, Moment::new(1, 2, 3).unwrap());
     let refused = block(&mut chain.0, OWNER, chain.1 + 1, &spot_wire(freeze.clone()));
     let before = chain.0.ledgers.encode();
     assert!(matches!(chain.0.apply_block(refused), Err(EngineError::BlockActions(_))));
     assert_eq!(chain.0.ledgers.encode(), before);
-    chain.0.ledgers.triggers.cancel_all_for_user(&OWNER);
+    chain.0.ledgers.twaps = Default::default();
 
     assert_eq!(chain.deploy(OWNER, freeze), Applied);
     let mut chain = Chain(home.reopen(chain.0), chain.1);
     assert_eq!((orders(&chain), hold(&chain, 0), hold(&chain, 1)), (vec![], 0, 0));
+    assert!(chain.0.ledgers.triggers.get(101).is_some());
     assert_eq!([0, 1].map(|token| chain.total(OWNER, token)), [FUNDS.total; 2]);
     assert_eq!(chain.frozen(), Some(vec![OTHER, OWNER]));
     // Someone frozen can be frozen again.

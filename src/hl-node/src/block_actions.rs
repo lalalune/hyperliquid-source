@@ -1351,18 +1351,26 @@ impl Planned {
                         state.staking.native_token = native_token(state.staking.spot);
                         result
                     }
-                    Step::SpotDeploy(request) => deployment.apply_spot(
-                        request, signer, &block, state.staking.spot, state.quote_tokens.as_mut(),
-                        (state.books, state.has_twaps),
-                    )?,
+                    Step::SpotDeploy(request) => {
+                        let books = (&mut *state.books, state.has_twaps);
+                        let quotes = state.quote_tokens.as_mut();
+                        match deployment.apply_spot(request, signer, &block, state.staking.spot, quotes, books)? {
+                            Ok(pairs) if !pairs.is_empty() => {
+                                let spot = (&mut *state.staking.spot, deployment.spot_market.as_ref());
+                                let ex = &mut state.venue.ex;
+                                Ok(spot_token_actions::cancel_all(ex, state.books, spot, &pairs, state.time_ms)?)
+                            }
+                            other => other.map(drop),
+                        }
+                    }
                     Step::TokenAction(request) => {
-                        let (vaults, triggers, has_twaps) = (&*state.vaults, state.triggers, state.has_twaps);
+                        let vaults = &*state.vaults;
                         let accounts = spot_token_actions::Accounts {
                             spot: state.staking.spot,
                             quotes: state.quote_tokens.as_ref(),
                             books: state.books,
                             is_vault: &|user| vaults.get(user).is_some(),
-                            has_hidden_orders: &|user| has_twaps || triggers.iter().any(|order| &order.user == user),
+                            has_twaps: state.has_twaps,
                         };
                         match deployment.apply_token(request, signer, &block, accounts)? {
                             Ok(Some(cancels)) => {

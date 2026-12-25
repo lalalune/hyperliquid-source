@@ -21,7 +21,7 @@ PY
 run "a frozen user can cancel" block_actions.rs 'pair.is_some_and(|pair| frozen(&pair.base) || frozen(&pair.quote))' 'pair.is_some_and(|_| false)'
 run "only the base token of a pair counts" block_actions.rs 'frozen(&pair.base) || frozen(&pair.quote)' 'frozen(&pair.base)'
 run "freezing leaves the orders" block_actions.rs 'Ok(spot_token_actions::cancel(&mut state.venue.ex, state.books, spot, cancels, state.time_ms)?)' '{ let _ = (spot, cancels); Ok(()) }'
-run "trigger orders are ignored" spot_token_actions.rs '&& has_hidden_orders(&cancels.user)' '&& has_hidden_orders(&cancels.user) && false'
+run "TWAPs are ignored" spot_token_actions.rs 'if has_twaps && matches' 'if false && has_twaps && matches'
 run "the live book keeps its price" spot_token_actions.rs 'books.get_mut(&(10_000 + pair as u32)).expect("read above").set_last_trade_px(Px(*px));' ''
 run "a refused genesis keeps the live price" spot_token_actions.rs '*px = registered;' 'let _ = registered;'
 run "the freeze set is not kept" spot_token_actions.rs 'market.frozen.extend(frozen.map(|users| (token, users)));' ''
