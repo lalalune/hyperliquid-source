@@ -126,3 +126,39 @@ fn numeric_error_position_and_consumption() {
         );
     }
 }
+
+#[test]
+fn number_callback_preserves_payload_and_repairs_only_line_zero() {
+    use node115_hip3_disabled_state_codec::{
+        diagnose_unit_number, NumberDiagnostic, UnexpectedNumberKind::*,
+    };
+    for (s, kind, bits) in [
+        ("-0", Float, (-0.0_f64).to_bits()),
+        ("-1", Signed, u64::MAX),
+        ("18446744073709551615", Unsigned, u64::MAX),
+    ] {
+        let mut n = 1 + usize::from(s.starts_with('-'));
+        let got = diagnose_unit_number(&format!("\n{s}\n"), &mut n, s.starts_with('-'), |k, b| {
+            assert_eq!((k, b), (kind, bits));
+            NumberDiagnostic {
+                error: String::from("unit"),
+                line: 0,
+                column: 98,
+            }
+        })
+        .unwrap();
+        assert_eq!(
+            (got.error.as_str(), got.line, got.column, n),
+            ("unit", 2, s.len(), s.len() + 1)
+        );
+    }
+    let got = diagnose_unit_number("1", &mut 0, false, |_, _| NumberDiagnostic {
+        error: (),
+        line: 7,
+        column: 0,
+    })
+    .unwrap();
+    assert_eq!((got.line, got.column), (7, 0));
+    let err = diagnose_unit_number::<()>("1.\n", &mut 0, false, |_, _| panic!()).unwrap_err();
+    assert_eq!((err.code, err.line, err.column), (13, 2, 0));
+}

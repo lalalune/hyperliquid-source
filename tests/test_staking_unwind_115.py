@@ -26,7 +26,7 @@ class StakingUnwind(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             run.check()
-        self.assertIn('check ok 697 rows', out.getvalue())
+        self.assertIn('check ok 709 rows', out.getvalue())
 
     def test_changed_compiled_record_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
