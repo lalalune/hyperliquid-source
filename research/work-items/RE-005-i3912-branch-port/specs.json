@@ -1,0 +1,661 @@
+{
+ "windows": [
+  {
+   "boundary_basis": "Whole #115 text FDE, direct caller, post-ThinLTO STT_FUNC, CIE/CFI and LSDA",
+   "branch_id": "node115-aw-run1-18138b0",
+   "component": "action-wire",
+   "end": 25246985,
+   "label": "DelayedAction byte-sequence visitor (0x18138b0)",
+   "object": {
+    "body_sha256": "a81b22e9f9a3d072f4ea187144f313a9c6317a85969d1657e506aad2f3e187d6",
+    "encoding": "binary",
+    "length": 1113,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-run1-buffered-readers/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-run1-buffered-readers/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-run1-buffered-readers/comparison.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 25245872,
+   "target_body_sha256": "797636ac2b2ccda7dc6ed36b033b2dfaee5d2531175377f17709be750e56c5b7"
+  },
+  {
+   "boundary_basis": "Complete node 115 .text FDE and complete Rust STT_FUNC",
+   "branch_id": "node115-i3912-cache-drop-2aa9de0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "end": 44736476,
+   "label": "Async cache construction drop with two boxed waits and the shared handle [rustc flag -Cllvm-args=-inline-cold-callsite-threshold=75]",
+   "object": {
+    "body_sha256": "39e48ea0b96ee88083bace576888b49033436f8eb4f591e37844287795b9e864",
+    "encoding": "hex",
+    "length": 508,
+    "offset": 336,
+    "path": "research/work-items/RE-005-i3912-helper-startup-gate/cleanup.hex"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-helper-startup-gate/cleanup.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-helper-startup-gate/cleanup.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "source_kind": "Rust 1.95.0 unplaced compiler ELF drop glue for a typed layout model; rustc flag -Cllvm-args=-inline-cold-callsite-threshold=75",
+   "start": 44735968,
+   "target_body_sha256": "0f03a2609c34b6c299a5b027a41465d90d276428f5cc22746700c79b4060c39f"
+  },
+  {
+   "boundary_basis": "Complete node 115 .text FDE and complete Rust STT_FUNC",
+   "branch_id": "node115-i3912-cache-drop-2c92630",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "end": 46737452,
+   "label": "Async cache construction drop with two boxed waits and the shared handle [rustc flag -Cllvm-args=-inline-cold-callsite-threshold=75]",
+   "object": {
+    "body_sha256": "39e48ea0b96ee88083bace576888b49033436f8eb4f591e37844287795b9e864",
+    "encoding": "hex",
+    "length": 508,
+    "offset": 336,
+    "path": "research/work-items/RE-005-i3912-helper-startup-gate/cleanup.hex"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-helper-startup-gate/cleanup.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-helper-startup-gate/cleanup.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   },
+   "source_kind": "Rust 1.95.0 unplaced compiler ELF drop glue for a typed layout model; rustc flag -Cllvm-args=-inline-cold-callsite-threshold=75",
+   "start": 46736944,
+   "target_body_sha256": "913610b87bcb92ad924440a484a5c79087eb220311644be52b8e4c80abb75431"
+  },
+  {
+   "boundary_basis": "Complete STT_FUNC and exact #115 FDE, all 92 arms",
+   "branch_id": "node115-i3912-payload-link-36c3180",
+   "component": "action-wire",
+   "end": 57430856,
+   "label": "Multisig payload signer dispatch, 20 typed receivers",
+   "object": {
+    "body_sha256": "4e5f4a9fde4946fa23ce0a53f5a692e5be60ef178a393a1f7d45117144504ddc",
+    "encoding": "hex",
+    "length": 8648,
+    "offset": 0,
+    "path": "research/work-items/RE-010-i3912-multisig-payload-match/rebuilt.hex"
+   },
+   "object_evidence": "research/work-items/RE-010-i3912-payload-link/placement.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-010-i3912-payload-link/object.json",
+    "pointer": [
+     "dispatch",
+     "fields"
+    ]
+   },
+   "source_kind": "First-party rustc 1.95.0 unlinked ELF .text.dispatch with 22 RELAs",
+   "start": 57422208,
+   "target_body_sha256": "2b6d6d6293927da5830faf3be215d723214127459e83b22fec10509dc14e8406"
+  },
+  {
+   "boundary_basis": "Complete indexed #115 .text FDE and two identical rustc 1.95.0 ET_REL builds. Original STT_FUNC, SHT_RELA, 92 PC32 entries, calls, CFI and LSDA checked.",
+   "branch_id": "node115-fp-action-wire-envelope-payload-36c5720",
+   "component": "action-wire",
+   "end": 57432691,
+   "label": "Action envelope payload selection and compact encoding",
+   "object": {
+    "body_sha256": "1c2c0fa58811f5ee85773ecb6f3175d64212e946c11c79ce52b446e78b04f5b8",
+    "encoding": "hex",
+    "length": 851,
+    "offset": 624,
+    "path": "research/work-items/RE-005-i3912-envelope-neighbors/payload/envelope.elf.hex"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-envelope-neighbors/payload/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-envelope-neighbors/payload/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 57431840,
+   "target_body_sha256": "75d6a9df48620713cbf62681a3fdedc4ad7728f3024f18b8c238d3758dd71aad"
+  },
+  {
+   "boundary_basis": "Complete .text FDE, compiler STT_FUNC, call-frame program and LSDA",
+   "branch_id": "node115-p06-multisig-hash-bytes-3d37e80",
+   "component": "action-wire",
+   "end": 64193837,
+   "label": "MultiSig compact five-field MessagePack writer with 0x02 prefix (0x3d37e80)",
+   "object": {
+    "body_sha256": "09f8a19afa0a3a6bf6dbba78b8d812578a099458fad987382f5735c3c8d7d891",
+    "encoding": "binary",
+    "length": 1709,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-multi-array/writer.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-multi-array/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-multi-array/comparison.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "object_row": {
+    "boundary_basis": "Complete .text FDE, compiler STT_FUNC, call-frame program and LSDA",
+    "component": "action-wire",
+    "end": 64193837,
+    "evidence": "research/work-items/RE-005-i3912-multi-array/comparison.json",
+    "id": "node115-p06-multisig-hash-bytes-3d37e80",
+    "label": "MultiSig compact five-field MessagePack writer with 0x02 prefix (0x3d37e80)",
+    "relocations": {
+     "path": "research/work-items/RE-005-i3912-multi-array/comparison.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    },
+    "source": {
+     "body_sha256": "09f8a19afa0a3a6bf6dbba78b8d812578a099458fad987382f5735c3c8d7d891",
+     "encoding": "binary",
+     "length": 1709,
+     "offset": 0,
+     "path": "research/work-items/RE-005-i3912-multi-array/writer.bin"
+    },
+    "source_kind": "Rust 1.95.0 ThinLTO with three codegen units, unplaced ET_REL function",
+    "start": 64192128,
+    "target": "node115",
+    "target_body_sha256": "d1817d4ee78ed55089e32582d3a7e6a09fe888739bf29d0f97c0037d4beb8905"
+   },
+   "replaces": "node115-p06-multisig-hash-bytes-3d37e80",
+   "source_kind": "Rust 1.95.0 ThinLTO with three codegen units, unplaced ET_REL function",
+   "start": 64192128,
+   "target_body_sha256": "d1817d4ee78ed55089e32582d3a7e6a09fe888739bf29d0f97c0037d4beb8905"
+  },
+  {
+   "boundary_basis": "Complete node 115 .text FDE and whole STT_FUNC. Equal CIE, FDE and LSDA after placement.",
+   "branch_id": "node115-i3912-approve-agent-name-44b7020",
+   "component": "action-dispatch",
+   "end": 72054488,
+   "label": "ApproveAgent explicit nonempty name and expiry parser (0x44b7020)",
+   "object": {
+    "body_sha256": "f0162d6a6c831f6d7acff102d5bfd445f5f6a54c07a0a21a3981e4871c7ebd98",
+    "encoding": "binary",
+    "length": 1720,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-asset-neighbors/name-unplaced.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-asset-neighbors/owners.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-asset-neighbors/owners.json",
+    "pointer": [
+     "models",
+     "parse",
+     "fields"
+    ]
+   },
+   "source_kind": "Rust 1.95.0 with chrono 0.4.38, unlinked ELF plus RELA",
+   "start": 72052768,
+   "target_body_sha256": "b0b9ce2ee7c5a339da2b9e00bbd2be5f0a0d7c888f3cbaaaff567613347087e8"
+  },
+  {
+   "boundary_basis": "Whole .text FDE, CIE, CFI, LSDA, two callers and 13 reader arms",
+   "branch_id": "node115-aw-outcome-deploy-json-44bd910",
+   "component": "action-wire",
+   "end": 72081558,
+   "label": "OutcomeDeployOperation StrRead JSON deserializer, 13 variants [rustc flag -Cllvm-args=-capture-tracking-max-uses-to-explore=512]",
+   "object": {
+    "body_sha256": "51c4325c4fa0111529334620eda05e5a845ee553caf158be3b7754e56ca60b84",
+    "encoding": "binary",
+    "length": 1926,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-outcome-json-visit/visit.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-outcome-json-visit/visit.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-outcome-json-visit/visit.json",
+    "pointer": [
+     "rows",
+     "visitor",
+     "fields"
+    ]
+   },
+   "source_kind": "rustc 1.95.0 StrRead, unplaced ThinLTO object, 61 ELF relocation fields; rustc flag -Cllvm-args=-capture-tracking-max-uses-to-explore=512",
+   "start": 72079632,
+   "target_body_sha256": "28efaa091cbd7eb6770a3ce6c99b05302a6772dda025dcae8073ce5a4add90d0"
+  },
+  {
+   "boundary_basis": "Complete #115 FDE, STT_FUNC, CFI, two callers, 114 offsets and 127 literals",
+   "branch_id": "node115-aw-vote-direct-json-46b9320",
+   "component": "action-wire",
+   "end": 74165817,
+   "label": "VoteGlobalAction Serialize, direct pretty JSON",
+   "object": {
+    "body_sha256": "8e9688eafddf205b405bf0b780666520bedcfd6e57d79fc2ff659f2999690ba3",
+    "encoding": "binary",
+    "length": 6937,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-vote-direct-json/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-vote-direct-json/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-vote-direct-json/comparison.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO action serializer",
+   "start": 74158880,
+   "target_body_sha256": "65168eef5e610140bc17e93fa91bcdfedcddf4559b9d752b33f3afafa7523274"
+  },
+  {
+   "boundary_basis": "Complete #115 FDE and equal compiler symbol extent. CIE, CFI, LSDA, data and jump table agree. Immediate helper comparisons in records.json.",
+   "branch_id": "node115-aw-validator-vote-46d1dd0",
+   "component": "action-wire",
+   "end": 74265400,
+   "label": "Tagged ValidatorL1VoteAction::serialize, json-pretty at 0x46d1dd0",
+   "object": {
+    "body_sha256": "0fbd9d72c45d906bee605e22b703e1773e753cbb339f18f38a23c8792ed08839",
+    "encoding": "binary",
+    "length": 5480,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-validator-vote-json-siblings/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-validator-vote-json-siblings/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-validator-vote-json-siblings/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room Rust, rustc 1.95.0 ThinLTO",
+   "start": 74259920,
+   "target_body_sha256": "d9058b7552c1bb0cdef0b4ec5fc8965822b530fede5a85a15274eaff250b1388"
+  },
+  {
+   "boundary_basis": "Whole #115 text FDE, direct caller, post-ThinLTO STT_FUNC, CIE/CFI and LSDA",
+   "branch_id": "node115-aw-run1-47eafa0",
+   "component": "action-wire",
+   "end": 75412767,
+   "label": "DelayedAction byte-sequence visitor (0x47eafa0)",
+   "object": {
+    "body_sha256": "2a5bee1c2cf21d5200eeae1dc33f1ab0c36e416425ec0ae508b6e459fd0a9f7b",
+    "encoding": "binary",
+    "length": 1407,
+    "offset": 16198,
+    "path": "research/work-items/RE-005-i3912-run1-buffered-readers/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-run1-buffered-readers/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-run1-buffered-readers/comparison.json",
+    "pointer": [
+     "records",
+     7,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 75411360,
+   "target_body_sha256": "d1a1439802aef0c59feaf7a94be460c954c11eb6ea94b3bb4bd2f9dc5e86cda9"
+  },
+  {
+   "boundary_basis": "Complete #115 FDE and STT_FUNC, all 357 instructions, CIE, CFA, LSDA and 14 call operands",
+   "branch_id": "node115-aw-multisig-precheck-4d90ee0",
+   "component": "action-wire",
+   "end": 81335735,
+   "label": "MultiSig precheck, narrow exchange layout (0x4d90ee0) [rustc flag -Cllvm-args=--inlinehint-threshold=350]",
+   "object": {
+    "body_sha256": "22cf01d0c787ffd91efd98f5c546069bd6951e99550f740e440a83ff87332fc4",
+    "encoding": "binary",
+    "length": 1751,
+    "offset": 23456,
+    "path": "research/work-items/RE-010-i3912-precheck-bodies/precheck.bin"
+   },
+   "object_evidence": "research/work-items/RE-010-i3912-precheck-bodies/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-010-i3912-precheck-bodies/comparison.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "Independent Rust 1.95.0, unlinked x86-64 ELF relocatable object; rustc flag -Cllvm-args=--inlinehint-threshold=350",
+   "start": 81333984,
+   "target_body_sha256": "62b185d3beabfa4829b0c65cfcbc38e605827072c13897f31ab4b58c6e6ffc50"
+  },
+  {
+   "boundary_basis": "Complete #115 FDE and STT_FUNC, all 357 instructions, CIE, CFA, LSDA and 14 call operands",
+   "branch_id": "node115-aw-multisig-precheck-4d915c0",
+   "component": "action-wire",
+   "end": 81337495,
+   "label": "MultiSig precheck, wide exchange layout (0x4d915c0) [rustc flag -Cllvm-args=--inlinehint-threshold=350]",
+   "object": {
+    "body_sha256": "89928e0f7b0b09771de47b40ac52040730bddfedf334fb8444cff22c1db48e58",
+    "encoding": "binary",
+    "length": 1751,
+    "offset": 25248,
+    "path": "research/work-items/RE-010-i3912-precheck-bodies/precheck.bin"
+   },
+   "object_evidence": "research/work-items/RE-010-i3912-precheck-bodies/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-010-i3912-precheck-bodies/comparison.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "source_kind": "Independent Rust 1.95.0, unlinked x86-64 ELF relocatable object; rustc flag -Cllvm-args=--inlinehint-threshold=350",
+   "start": 81335744,
+   "target_body_sha256": "89daf40d2283f4ab5910fb03713c4201ff94937ced4d80c0343dfe95e76d8fa4"
+  },
+  {
+   "boundary_basis": "Full #115 .eh_frame FDE, CFI and LSDA against the whole Rust 1.95.0 STT_FUNC. Original unlinked ELF bytes with zero-filled compiler RELAs. Two register-preserving GOTTPOFF IE-to-LE relaxations checked at -0x450.",
+   "branch_id": "node115-i3912-seqmap-4ed-4ed87c0",
+   "component": "foundation",
+   "end": 82677061,
+   "label": "SeqMap<User, UserCloidTracker> SeqDeserializer visitor (0x4ed87c0)",
+   "object": {
+    "body_sha256": "0e2106b5c22dc782196fda83c4c44d990bf5f90d78dae90f98a931586a4d5591",
+    "encoding": "binary",
+    "length": 1413,
+    "offset": 910,
+    "path": "research/work-items/RE-005-i3912-4ed/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-4ed/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-4ed/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "source_kind": "reconstructed Rust SeqMap over indexmap 2.10.0 with inline hints",
+   "start": 82675648,
+   "target_body_sha256": "fcbe8d441262a6a890b62f6e98c6f2be13dc62765402e904d5551fae8ceed180"
+  },
+  {
+   "boundary_basis": "Full #115 .eh_frame FDE, CFI and LSDA against the whole Rust 1.95.0 STT_FUNC. Original unlinked ELF bytes with zero-filled compiler RELAs. Two register-preserving GOTTPOFF IE-to-LE relaxations checked at -0x450.",
+   "branch_id": "node115-i3912-seqmap-4ed-4ee08d0",
+   "component": "foundation",
+   "end": 82709676,
+   "label": "SeqMap<Address, NonceSetV> SeqDeserializer visitor (0x4ee08d0)",
+   "object": {
+    "body_sha256": "1eb0394785e77f8df06c71ddad6923f747b54a68c32f44d75c882a307768fcd4",
+    "encoding": "binary",
+    "length": 988,
+    "offset": 3689,
+    "path": "research/work-items/RE-005-i3912-4ed/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-4ed/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-4ed/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   },
+   "source_kind": "reconstructed Rust SeqMap over indexmap 2.10.0 with inline hints",
+   "start": 82708688,
+   "target_body_sha256": "94948a4be2100deaa9c0b60e35f749b3196a441e3d0faefbc98361fc890c6246"
+  },
+  {
+   "boundary_basis": "Full #115 .eh_frame FDE, CFI and LSDA against the whole Rust 1.95.0 STT_FUNC. Original unlinked ELF bytes with zero-filled compiler RELAs. Two register-preserving GOTTPOFF IE-to-LE relaxations checked at -0x450.",
+   "branch_id": "node115-i3912-seqmap-4ed-4ee1950",
+   "component": "foundation",
+   "end": 82714098,
+   "label": "SeqMap<User, UserData> SeqDeserializer visitor (0x4ee1950)",
+   "object": {
+    "body_sha256": "8ff92fac8c4c255620fe00c77386427ce5e40fefe95c4c166cc19d15ca549b8f",
+    "encoding": "binary",
+    "length": 1186,
+    "offset": 4677,
+    "path": "research/work-items/RE-005-i3912-4ed/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-4ed/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-4ed/records.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   },
+   "source_kind": "reconstructed Rust SeqMap over indexmap 2.10.0 with inline hints",
+   "start": 82712912,
+   "target_body_sha256": "943d8f82fb7a4a67c3ae4b6e059ab187506784d73934f436e87886ef8a86f798"
+  },
+  {
+   "boundary_basis": "Full #115 .eh_frame FDE, CFI and LSDA against the whole Rust 1.95.0 STT_FUNC. Original unlinked ELF bytes with zero-filled compiler RELAs. Two register-preserving GOTTPOFF IE-to-LE relaxations checked at -0x450.",
+   "branch_id": "node115-i3912-seqmap-4ed-4ee2410",
+   "component": "foundation",
+   "end": 82716791,
+   "label": "SeqMap<User, FeeUserState> SeqDeserializer visitor (0x4ee2410)",
+   "object": {
+    "body_sha256": "11dfbb363517178720b119087ff13c62f48a1456c4a99e963925f2ad626f2aba",
+    "encoding": "binary",
+    "length": 1127,
+    "offset": 5863,
+    "path": "research/work-items/RE-005-i3912-4ed/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-4ed/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-4ed/records.json",
+    "pointer": [
+     "records",
+     6,
+     "relocations"
+    ]
+   },
+   "source_kind": "reconstructed Rust SeqMap over indexmap 2.10.0 with inline hints",
+   "start": 82715664,
+   "target_body_sha256": "e8a896a2c4d17df0960b95cb5d52606cecea17a292d464ee4a98a7256d9633f6"
+  },
+  {
+   "boundary_basis": "Whole #115 FDE and rustc STT_FUNC with equal unwind and resolved ELF RELAs",
+   "branch_id": "node115-i3912-voteexec-try-fold-4fdbd10",
+   "component": "action-wire",
+   "dependency": "rust-core",
+   "end": 83739162,
+   "label": "core Cloned::try_fold in VoteGlobal EE 192-byte VecDeque snapshot",
+   "object": {
+    "body_sha256": "4420a12728c84ed4cc1025d9f14be379cbfe0fa948082ee3e1122fef81fd774e",
+    "encoding": "binary",
+    "length": 1290,
+    "offset": 272,
+    "path": "research/work-items/RE-010-i3912-voteexec-clones/fold.bin"
+   },
+   "object_evidence": "research/work-items/RE-010-i3912-voteexec-clones/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-010-i3912-voteexec-clones/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "rustc 1.95.0 sysroot monomorphization for reconstructed EE queue",
+   "start": 83737872,
+   "target_body_sha256": "2780a56fd4cb9ff497230c254e1d82d7324545391971769effd0faf5e1abb531"
+  },
+  {
+   "boundary_basis": "Complete #115 FDE and whole rustc 1.95.0 STT_FUNC agree outside 117 RELA",
+   "branch_id": "node115-p08-hip3-deploy-clone-5201f30",
+   "component": "action-wire",
+   "end": 85997520,
+   "label": "Hip3DeployAction::clone, local Action::clone arm 0xca at 0x51f5970",
+   "object": {
+    "body_sha256": "e9ac07e7d0b0c45bd2277fa89eaf25bc45c15f960d00730331e836d46d92e0fc",
+    "encoding": "binary",
+    "length": 6304,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-hip3-local-clone/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-hip3-local-clone/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-hip3-local-clone/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "object_row": {
+    "boundary_basis": "Complete #115 FDE and whole rustc 1.95.0 STT_FUNC agree outside 117 RELA",
+    "component": "action-wire",
+    "end": 85997520,
+    "evidence": "research/work-items/RE-005-i3912-hip3-local-clone/records.json",
+    "id": "node115-p08-hip3-deploy-clone-5201f30",
+    "label": "Hip3DeployAction::clone, local Action::clone arm 0xca at 0x51f5970",
+    "relocations": {
+     "path": "research/work-items/RE-005-i3912-hip3-local-clone/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    },
+    "source": {
+     "body_sha256": "e9ac07e7d0b0c45bd2277fa89eaf25bc45c15f960d00730331e836d46d92e0fc",
+     "encoding": "binary",
+     "length": 6304,
+     "offset": 0,
+     "path": "research/work-items/RE-005-i3912-hip3-local-clone/bodies.bin"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "start": 85991216,
+    "target": "node115",
+    "target_body_sha256": "4cc6771a0d16fb167a6c2e07a61d881a40475ff4a695813a2d1285c56fd665f5"
+   },
+   "replaces": "node115-p08-hip3-deploy-clone-5201f30",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 85991216,
+   "target_body_sha256": "4cc6771a0d16fb167a6c2e07a61d881a40475ff4a695813a2d1285c56fd665f5"
+  },
+  {
+   "boundary_basis": "Complete #115 FDE and matching STT_FUNC, CFI, two ELF relocation referents",
+   "branch_id": "node115-i3912-voteexec-queue-561b850",
+   "component": "action-wire",
+   "dependency": "rust-core",
+   "end": 90290737,
+   "label": "core FnMut call_mut in the VecDeque clone of 192-byte VoteGlobal EE queue records",
+   "object": {
+    "body_sha256": "e9a84ecf9f22a23031279afa4237b79b5d0bdbe039e98cdceecab32c41a0cb35",
+    "encoding": "binary",
+    "length": 481,
+    "offset": 64,
+    "path": "research/work-items/RE-010-i3912-voteexec-queue/helper.bin"
+   },
+   "object_evidence": "research/work-items/RE-010-i3912-voteexec-queue/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-010-i3912-voteexec-queue/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "rustc 1.95.0 sysroot monomorphization with independently reconstructed EE record",
+   "start": 90290256,
+   "target_body_sha256": "d82ccf553a43362363ffb7acd3437b6a527c1114bc5620ccd9355006318a0652"
+  },
+  {
+   "boundary_basis": "Complete #115 .text FDE called by worker 0x5b35f80, rustc 1.95.0 STT_FUNC, matching unwind and genuine ELF RELA fields",
+   "branch_id": "node115-abci-action-precheck-5921480",
+   "component": "abci",
+   "end": 93462034,
+   "label": "ABCI recording worker action and named-account precheck (0x5921480) [rustc flag -Cllvm-args=-inline-threshold=100]",
+   "object": {
+    "body_sha256": "14986c3c0e4fb15894f58173cd1b5dd919d62220d618de1314a38fb4bf17611e",
+    "encoding": "binary",
+    "length": 2450,
+    "offset": 5792,
+    "path": "research/work-items/RE-005-i3912-592-neighbors/pair.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-592-neighbors/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-592-neighbors/comparison.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room rebuild; rustc flag -Cllvm-args=-inline-threshold=100",
+   "start": 93459584,
+   "target_body_sha256": "4d6028e22abe5c2270b1a6b5631c431df8b35d988a2965ed12c15d2282dc9626"
+  },
+  {
+   "boundary_basis": "Complete #115 .text FDE called by worker 0x5b3c230, rustc 1.95.0 STT_FUNC, matching unwind and genuine ELF RELA fields",
+   "branch_id": "node115-abci-action-precheck-5921e20",
+   "component": "abci",
+   "end": 93464498,
+   "label": "ABCI timed worker action and named-account precheck (0x5921e20) [rustc flag -Cllvm-args=-inline-threshold=100]",
+   "object": {
+    "body_sha256": "3f6edbf4612ebd8c75339579546fe1d012f99697b2f934b1858fc116254fb08c",
+    "encoding": "binary",
+    "length": 2450,
+    "offset": 8304,
+    "path": "research/work-items/RE-005-i3912-592-neighbors/pair.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-592-neighbors/comparison.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-592-neighbors/comparison.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room rebuild; rustc flag -Cllvm-args=-inline-threshold=100",
+   "start": 93462048,
+   "target_body_sha256": "79ba4cc04eb764e5f044dc56ef30a7f8089ee65bfbd92809724a483a1eba5796"
+  },
+  {
+   "boundary_basis": "Full #115 .text FDE and complete rustc 1.95.0 STT_FUNC agree outside object RELA",
+   "branch_id": "node115-i3912-clone-wire-5b58140",
+   "component": "action-wire",
+   "end": 95787403,
+   "label": "Clone for Hip3DeployAction, including Star proxy dispatch (0x5b58140)",
+   "object": {
+    "body_sha256": "87049ec8499d7789c70c00e45db1e3b183a8bdbb64ab5aec2b63548ae6095db5",
+    "encoding": "binary",
+    "length": 6219,
+    "offset": 0,
+    "path": "research/work-items/RE-005-i3912-clone-wire/bodies.bin"
+   },
+   "object_evidence": "research/work-items/RE-005-i3912-clone-wire/records.json",
+   "object_relocations": {
+    "path": "research/work-items/RE-005-i3912-clone-wire/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 95781184,
+   "target_body_sha256": "47226695d865f74e8d54e33316a7140f8c648f96b5daf8b200e2717b94cd9060"
+  }
+ ]
+}
