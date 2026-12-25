@@ -1,0 +1,294 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "fees",
+  "count": 11,
+  "bytes": 3522,
+  "windows": [
+    {
+      "id": "node115-w20-serde-core-1803930",
+      "shard": "research/byte-windows/dep-vendored-crates-06.json",
+      "start": 25180464,
+      "end": 25180596,
+      "size": 132,
+      "component": "fees",
+      "label": "serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<f64, f64> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct MmFees with 2 elements]",
+      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 132,
+        "body_sha256": "4ac313df1494719d216f3cf314cc794fe07147e96e9d52d428fdbcd6b5d8bd22"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "13052b85fcb8266688b76284de31cab7814d3a9a8e51ee0878558ce362d727cf"
+    },
+    {
+      "id": "node115-w20-serde-core-180c300",
+      "shard": "research/byte-windows/dep-vendored-crates-06.json",
+      "start": 25215744,
+      "end": 25216017,
+      "size": 273,
+      "component": "fees",
+      "label": "serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<L1<f64>, L1<f64>> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct StakeDiscount with 2 elements]",
+      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 132,
+        "length": 273,
+        "body_sha256": "6061bfaf8ea0b3c82abb6b93db1e3a8a05abfc83d8b29a3bc271c27a96d6d6e1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "043374e75534968efd710cd29b22e9c662725c2e0673520a915b48f90d1fc702"
+    },
+    {
+      "id": "node115-dcopy-2923ef0",
+      "shard": "research/byte-windows/exact-copies-differing-callees.json",
+      "start": 43138800,
+      "end": 43138950,
+      "size": 150,
+      "component": "fees",
+      "label": "same compiled body as node115-alt-decode8-2766800 (0x2766800), but 1 of 5 callee/data referents differ: +0x2b 0x643a518->0x643dc38. Concrete type not established",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "encoding": "binary",
+        "offset": 936167,
+        "length": 150,
+        "body_sha256": "3b4cafd91104a8209d4ae44649b6fa8ef83a1dee274aa7fcf86980da96c019ef"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          1188,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "4beace852e1f8c6190b90d093a7f820ff7f520fa16bd11cc096d241fa73d9573"
+    },
+    {
+      "id": "node115-info-api-i3921-r3-fee-schedule-reply-2ed6590",
+      "shard": "research/byte-windows/re-015-i3921-functions-r3d-115.json",
+      "start": 49112464,
+      "end": 49113352,
+      "size": 888,
+      "component": "fees",
+      "label": "fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)",
+      "evidence": "research/work-items/RE-015-i3921-functions-r3d-115/records.json",
+      "source": {
+        "path": "research/work-items/RE-015-i3921-functions-r3d-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 888,
+        "body_sha256": "339b735a9d0024e30c6959f6c6f60552542550543f3483e95e5a92a831e7067a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-015-i3921-functions-r3d-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      },
+      "target_body_sha256": "beed4e7cb8074b5acee4b41043197f0be8136234a096814a39bd8ff6e41199c6"
+    },
+    {
+      "id": "node115-w20-serde-core-2f880f0",
+      "shard": "research/byte-windows/dep-vendored-crates-06.json",
+      "start": 49840368,
+      "end": 49840500,
+      "size": 132,
+      "component": "fees",
+      "label": "serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<f64, f64> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct MmFees with 2 elements]",
+      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 136151,
+        "length": 132,
+        "body_sha256": "764ebc214a02e66e47db02ead95347408c90002148ca91b542f8df3cd1485985"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          41,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "bfe1bf6ea5d7d3b8f58a3693fe2959818475cf2785275467ded155a28f9ef431"
+    },
+    {
+      "id": "node115-w20-serde-core-2f910b0",
+      "shard": "research/byte-windows/dep-vendored-crates-06.json",
+      "start": 49877168,
+      "end": 49877441,
+      "size": 273,
+      "component": "fees",
+      "label": "serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<L1<f64>, L1<f64>> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct StakeDiscount with 2 elements]",
+      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 136283,
+        "length": 273,
+        "body_sha256": "b3143798ac37a365bc028969159c0cfd3178e5223a94714affc125b1820020a6"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          42,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "1f2aad31d54510dc92fe12528c671ccdcf7c288d453e8ff6d4c52d0a556f8986"
+    },
+    {
+      "id": "node115-fees-rolling-pair-3674670",
+      "shard": "research/byte-windows/fp-fees.json",
+      "start": 57099888,
+      "end": 57100857,
+      "size": 969,
+      "component": "fees",
+      "label": "Two-lane rolling volume window (0x3674670)",
+      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 234133,
+        "length": 969,
+        "body_sha256": "ecf5f730112fe74955a8ebf08620ff98100449b861868723cb46aefdb5415ffb"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          153,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "fe620930a722b38f14147be0e8223794ce58a0993ed0f9f4f543f9e719b29b78"
+    },
+    {
+      "id": "node115-dcopy-4227fe0",
+      "shard": "research/byte-windows/exact-copies-differing-callees.json",
+      "start": 69369824,
+      "end": 69369974,
+      "size": 150,
+      "component": "fees",
+      "label": "same compiled body as node115-alt-decode8-54979e0 (0x54979e0), but 1 of 5 callee/data referents differ: +0x2b 0x64a9738->0x6483838. Concrete type not established",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "encoding": "binary",
+        "offset": 936317,
+        "length": 150,
+        "body_sha256": "c93e03ad76bc6c4c1d345a6d137974c81081763f03257441aae93baf526554ad"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          1190,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "28493aa19334b94bdde6f49eb934d9edff36e5468940b1f3ab1658f16a25d357"
+    },
+    {
+      "id": "node115-w20-serde-core-47dacb0",
+      "shard": "research/byte-windows/dep-vendored-crates-06.json",
+      "start": 75345072,
+      "end": 75345204,
+      "size": 132,
+      "component": "fees",
+      "label": "serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<f64, f64> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct MmFees with 2 elements]",
+      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 241889,
+        "length": 132,
+        "body_sha256": "db35df78e33888b9c5c639e69c1dfac3198067c81b04d470b2b96fe50e27373c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          79,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "7d248f4bb1a5259acfcfca1094d18a11a82e553b6e2df98dcb9c81f00adc1894"
+    },
+    {
+      "id": "node115-w20-serde-core-47e3ab0",
+      "shard": "research/byte-windows/dep-vendored-crates-06.json",
+      "start": 75381424,
+      "end": 75381697,
+      "size": 273,
+      "component": "fees",
+      "label": "serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serde_core::de::Deserialize>::deserialize::__Visitor<L1<f64>, L1<f64>> as serde_core::de::Visitor>::visit_seq::<SeqDeU8> [target anchor: struct StakeDiscount with 2 elements]",
+      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 242021,
+        "length": 273,
+        "body_sha256": "23b677945719e9315ed144e12c9a5a2bf067ca2ce8ba2ba2647d06829f93576f"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "pointer": [
+          "records",
+          80,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "5e72ebfd1083352cac1086311d82b92a41d050d1c92ea0741548e5c78cc9033a"
+    },
+    {
+      "id": "node115-dcopy-5b07dc0",
+      "shard": "research/byte-windows/exact-copies-differing-callees.json",
+      "start": 95452608,
+      "end": 95452758,
+      "size": 150,
+      "component": "fees",
+      "label": "same compiled body as node115-alt-decode8-36a54a0 (0x36a54a0), but 1 of 5 callee/data referents differ: +0x2b 0x64676a0->0x64bc228. Concrete type not established",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+        "encoding": "binary",
+        "offset": 936467,
+        "length": 150,
+        "body_sha256": "4bac99ab3e1202ca1506d88d9b18dd9fc73a592accd2a5d8efb82091950f91c7"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          1191,
+          "relocations"
+        ]
+      },
+      "target_body_sha256": "6e904fb9865987c196909144637847f4bc9f8342e073c9987e5e89d754b94913"
+    }
+  ]
+}

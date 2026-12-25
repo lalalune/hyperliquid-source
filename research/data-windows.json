@@ -703,7 +703,9 @@
     "research/work-items/RE-003-i11363-elf-data-dec25-w1/rela.bin": "f18741c0cabae8fc0a5b7094f0fbd5500fe524242741f6e9adeceac67c27d420",
     "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/objects.bin": "f356922f1bb8a27e11ae2d10531834c247bb24db591b1abdc7b102844dae8924",
     "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/records.json": "cefb10653997fe0ebcdfbec3537277da2d8c867c39a05ef1b1acc7546656ba57",
-    "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/records.tsv": "176c1927332f8e53db6d265e444f2ed2d606c89a4221f4d5666f9db63df4fe36"
+    "research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/records.tsv": "176c1927332f8e53db6d265e444f2ed2d606c89a4221f4d5666f9db63df4fe36",
+    "research/work-items/RE-002-i11364-unwind-sweep-bridge-rest/texts.bin": "5a2a89cc7598f7c610ffb9acca16505f5985e734cd62ce7d1c96cef83e0837b0",
+    "research/work-items/RE-002-i11364-unwind-sweep-bridge-rest/texts.json": "3b50b4bae09449ba658a55dd1ac951a6fdc1eaa8c909dc9329ddbb2ebdbaa0d0"
   },
   "data_windows": [
     {
@@ -1269,7 +1271,7 @@
         "body_sha256": "964785ffa23583929a861ec0918cfd8e454d88a2465e17812ced144c94424a17"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null
     },
@@ -1311,7 +1313,7 @@
         "body_sha256": "55be593d8781ee520961ad88073cf94d3d61aafd01d5472894f816b3f35596cd"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null
     },
@@ -1332,7 +1334,7 @@
         "body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475"
       },
       "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
-      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE’s typed LSDA",
       "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
       "relocations": null,
       "dependency": "rust-core"
@@ -2378,6 +2380,7 @@
     "research/data-windows/l1-shared-list-unwind-eh-frame.json",
     "research/data-windows/elf-data-11363-dec25-w1.json",
     "research/data-windows/elf-data-11363-dec25-w2.json",
-    "research/data-windows/elf-layout-data-w18-relro-dup-objects.json"
+    "research/data-windows/elf-layout-data-w18-relro-dup-objects.json",
+    "research/data-windows/bridge-rest-texts.json"
   ]
 }
