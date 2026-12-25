@@ -30,13 +30,26 @@
  "rows": [
   {
    "basis": [
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "2.2.0": "binary_witness:0x22df05d..0x22df470:Signed_fallback_decode_ty_ne_0_drop_UnexpectedType_0"
+   },
    "crate": "alloy-consensus",
    "directory": "alloy-consensus",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "drop_calls": [
+      "0x22df169->0x22fb3f0",
+      "0x22df25a->0x22fb2f0",
+      "0x22df31a->0x230fe00",
+      "0x22df442->0x230fec0"
+     ],
+     "fallback_decode_va": "0x22df05d..0x22df470",
+     "meaning": "Signed::fallback_decode unconditionally drops non-legacy txs and returns Err(UnexpectedType(0)), proving alloy-consensus 2.3.0 (src/signed.rs:549 guard) and excluding 2.2.0; cascades to exclude alloy-eips 2.2.0",
+     "unexpected_type_0_va": "0x22df45e"
+    },
     "descriptors": 58,
     "example": {
      "column": 9,
@@ -73,11 +86,10 @@
     "index_sha256": "3ad52cd2288fed54a362996476cace02f2a04f3058c58bdc2d844037f2fa9ce1",
     "tested": 153
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)"
-   },
-   "refinement_excluded": [],
+   "range_resolution": null,
+   "refinement_excluded": [
+    "2.2.0"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -91,20 +103,15 @@
      }
     }
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "2.2.0": {
-     "archive_sha256": "1f0f42ee16e9eaffa4df5aa3a17b1df88dd222310d13152ab91357a2551fd054",
-     "vcs_sha1": "1c8150682b418b0fca23bbf6f761c93fb91e0e26"
-    },
     "2.3.0": {
      "archive_sha256": "51b9eb70841f76b69b1205bb57b551b7d7afd8407ad57cbda02e833877507c16",
      "vcs_sha1": "e5a14148cfa438809a20840c8dc8848a4737208a"
     }
    },
    "versions": [
-    "2.2.0",
     "2.3.0"
    ]
   },
@@ -334,13 +341,17 @@
    },
    "range_resolution": {
     "classification": "open_code_diff",
-    "reason": "2.2.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet"
+    "reason": "2.2.0 excluded by alloy-consensus 2.3.0 (^2.3.0); 2.3.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet"
    },
    "refinement_excluded": [
-    "2.1.1"
+    "2.1.1",
+    "2.2.0"
    ],
    "refused_by": {
     "2.1.1": [
+     "alloy-consensus"
+    ],
+    "2.2.0": [
      "alloy-consensus"
     ]
    },
@@ -361,10 +372,6 @@
    "status": "range",
    "strength": "positions",
    "version_provenance": {
-    "2.2.0": {
-     "archive_sha256": "52010e7c255f45b0ef3ca18144cbfbe0c044b055fe53f59323f3df5d95f265b1",
-     "vcs_sha1": "1c8150682b418b0fca23bbf6f761c93fb91e0e26"
-    },
     "2.3.0": {
      "archive_sha256": "fddc9c1868d6331b56926de8ab4c4a80d8dcb7bc4f8f7bebc6a89d0548f79af2",
      "vcs_sha1": "e5a14148cfa438809a20840c8dc8848a4737208a"
@@ -383,7 +390,6 @@
     }
    },
    "versions": [
-    "2.2.0",
     "2.3.0",
     "2.4.0",
     "2.4.1",
@@ -4987,8 +4993,8 @@
     "tested": 66
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.1.57..0.1.65 fit all 4 Locations (mostly non-Linux platform updates)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.1.57..0.1.65 fit all 4 Locations; sole Linux x86-64 source diff (tz_linux.rs:92 ok_or_else -> ok_or in 0.1.62) compiles to byte-identical 12,616 B .text under rustc 1.95.0 -C opt-level=3 (sha256 0a2b4f67...c6f8f3)"
    },
    "refinement_excluded": [],
    "refused_by": {},
@@ -5099,19 +5105,20 @@
     "index_sha256": "7225bffc15e75f91e0db1fbab35ee74af193a25fe837c672cb773806144962c1",
     "tested": 16
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.4.0 vs 1.5.0 fit all 19 Locations; coupled to icu_normalizer 1.4.3 (~1.4.0) vs 1.5.0 (~1.5.0)"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
     "1.3.0",
-    "1.3.2"
+    "1.3.2",
+    "1.4.0"
    ],
    "refused_by": {
     "1.3.0": [
      "icu_normalizer"
     ],
     "1.3.2": [
+     "icu_normalizer"
+    ],
+    "1.4.0": [
      "icu_normalizer"
     ]
    },
@@ -5120,20 +5127,15 @@
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.4.0": {
-     "archive_sha256": "137d96353afc8544d437e8a99eceb10ab291352699573b0de5b08bda38c78c60",
-     "vcs_sha1": "8b080b3753b91c58113c47c99108185d0614499c"
-    },
     "1.5.0": {
      "archive_sha256": "db2fa452206ebee18c4b5c2274dbf1de17008e874b4dc4f0aea9d01ca79e4526",
      "vcs_sha1": "55cd12ebb25c6261492e1e3dfa2e6453c54dde31"
     }
    },
    "versions": [
-    "1.4.0",
     "1.5.0"
    ]
   },
@@ -5141,13 +5143,24 @@
    "basis": [
     "imported_location_fit",
     "published_location_fit",
+    "binary_code_or_data_witness",
     "dependency_requirement"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "1.4.3": "binary_witness:0x62b2ac,0x62cafc:icu_normalizer_data_1.5.0_uts46d_v1_tables"
+   },
    "crate": "icu_normalizer",
    "directory": "icu_normalizer",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "meaning": "41,248 B verbatim icu_normalizer_data 1.5.0 uts46d_v1 tables in #115 .rodata prove icu_normalizer 1.5.0 (excluding 1.4.3 which requires ~1.4.0) and cascade to icu_collections 1.5.0 (~1.5.0)",
+     "uts46d_v1_table0_sha256": "cfdd4cc7226c449b1dd920747215905bb4dd7cd08a15551ff6f5aaaf6b88cbb3",
+     "uts46d_v1_table0_size": 6224,
+     "uts46d_v1_table0_va": "0x62b2ac..0x62cafc",
+     "uts46d_v1_table1_sha256": "8a97cfde3e477df053b726cd8cf11c7d5296aa61074e7461959aa29f3c2faa99",
+     "uts46d_v1_table1_size": 35024,
+     "uts46d_v1_table1_va": "0x62cafc..0x6353cc"
+    },
     "descriptors": 6,
     "example": {
      "column": 21,
@@ -5186,12 +5199,10 @@
     "index_sha256": "1b12f586a349845adb2d00a9af82624bbe17eb20749526e9d21e24a525c99a13",
     "tested": 21
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.4.3 vs 1.5.0 fit all 6 Locations and idna_adapter 1.2.0 ^1.4.3; differ in properties.rs singleton check"
-   },
+   "range_resolution": null,
    "refinement_excluded": [
-    "1.4.2"
+    "1.4.2",
+    "1.4.3"
    ],
    "refused_by": {
     "1.4.2": [
@@ -5203,20 +5214,15 @@
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "positions",
    "version_provenance": {
-    "1.4.3": {
-     "archive_sha256": "accb85c5b2e76f8dade22978b3795ae1e550198c6cfc7e915144e17cd6e2ab56",
-     "vcs_sha1": "0f65ba2705c8787ee8c2cb3025006f8fe698f8fb"
-    },
     "1.5.0": {
      "archive_sha256": "19ce3e0da2ec68599d193c93d088142efd7f9c5d6fc9b803774855747dc6a84f",
      "vcs_sha1": "55cd12ebb25c6261492e1e3dfa2e6453c54dde31"
     }
    },
    "versions": [
-    "1.4.3",
     "1.5.0"
    ]
   },
@@ -10750,7 +10756,10 @@
    "crate": "smallvec",
    "directory": "smallvec",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "absent_literal": "index exceeds length",
+     "meaning": "SmallVec::insert panic string absent from #115 .rodata; sole 1.13.1 vs 1.13.2 non-test diff is uninstantiated"
+    },
     "descriptors": 18,
     "example": {
      "column": 13,
@@ -10792,8 +10801,8 @@
     "tested": 93
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "1.13.1 vs 1.13.2 differ only by adding panic!(\"index exceeds length\") in Drain/insert (absent in #115 .rodata)"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "1.13.1 vs 1.13.2 differ only in SmallVec::insert (reordering panic!(\"index exceeds length\")); that panic message is absent from #115 .rodata, proving SmallVec::insert is uninstantiated"
    },
    "refinement_excluded": [
     "1.11.2",
@@ -12337,10 +12346,10 @@
  "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line); scored exhaustively across all crates.io releases (7,269 total) and narrowed by offline-verified binary code/data witnesses and sparse-index dependency requirements",
  "schema_version": 2,
  "summary": {
-  "exact": 79,
-  "range": 52,
-  "range_open_code_diff": 34,
-  "range_proven_indistinguishable": 18,
+  "exact": 82,
+  "range": 49,
+  "range_open_code_diff": 29,
+  "range_proven_indistinguishable": 20,
   "total_published_releases_scored": 7269,
   "unknown": 0,
   "with_evidenced_features": 20
