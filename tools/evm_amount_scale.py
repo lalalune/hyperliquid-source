@@ -558,7 +558,11 @@ class Machine:
     def i_bsr(self, ops):
         src = self.rd(ops[1])
         if src == 0:
-            raise Unmodelled(f'bsr of zero at {self.pc:#x}')
+            # BSR with a zero source sets ZF and leaves the destination
+            # unchanged; the other flags are undefined.
+            self.zf = True
+            self.cf = self.of = self.sf = self.pf = None
+            return
         self.zf = False
         self.cf = self.of = self.sf = self.pf = None
         self.wr(ops[0], src.bit_length() - 1)
