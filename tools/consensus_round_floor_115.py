@@ -505,6 +505,9 @@ def decode(read, va):
         if two == 0xBC and not repne:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -1188,6 +1191,11 @@ class Machine:
             if source == 0:
                 raise Halt("bsf of zero at %#x" % row.va)
             self.put(row.a, row.width, (source & -source).bit_length() - 1)
+        elif op == "popcnt":
+            source = self.get(row.b, row.width)
+            self.cf = self.of = self.sf = self.pf = self.af = False
+            self.zf = source == 0
+            self.put(row.a, row.width, bin(source).count("1"))
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlhps":
