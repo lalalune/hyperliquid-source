@@ -13,9 +13,11 @@ MUTANTS = [
     (BRIDGE, "machine.rs", "DEFAULT_DVPD: f64 = 10.0", "DEFAULT_DVPD: f64 = 0.0"),
     (BRIDGE, "machine.rs", "            lfd: None,", "            lfd: Some(BridgeTime::new(0, 0, 0)),"),
     (BRIDGE, "machine.rs", "            oaw: false,", "            oaw: true,"),
-    (LEDGER, "bridge_ledger.rs", "        0 => DEFAULT,\n", ""),
     (LEDGER, "bridge_ledger.rs", "        DEFAULT => 0,\n", ""),
-    (LEDGER, "bridge_ledger.rs", "from_bits(swap_default_dvpd(dvpd))", "from_bits(dvpd)"),
+    (LEDGER, "bridge_ledger.rs", "        0 => VOTED_ZERO,\n", ""),
+    (LEDGER, "bridge_ledger.rs", "        0 => Ok(DEFAULT_DVPD),\n", ""),
+    (LEDGER, "bridge_ledger.rs", "        VOTED_ZERO => Ok(0.0),\n", ""),
+    (LEDGER, "bridge_ledger.rs", "if other == DEFAULT_DVPD.to_bits()", "if other == 1"),
 ]
 
 

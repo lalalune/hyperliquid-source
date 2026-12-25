@@ -114,6 +114,22 @@ Inferred, not observed:
 - Positional `abci_state_fln` is required but is not read without
   `--node-ip`, so a missing path is accepted (steps 3 and 4 above).
 
+## What the manifest binds
+
+[MANIFEST.sha256](MANIFEST.sha256) binds this packet's files, the handler
+`src/hl-node/src/change_validator_profile.rs` and `src/hl-node/tests/change_validator_profile.rs`.
+`check.py` binds the target digest and reads no source file.
+
+`src/hl-node/src/main.rs` and `src/hl-node/src/lib.rs` are not bound. Almost
+every `hl-node` change edits them, so a digest of the whole file went stale for
+reasons that have nothing to do with this command. The dispatch arm in `main.rs`
+is covered by behaviour instead: the bound test runs the `hl-node` binary and
+checks exit code 3 with the signed record on both chains, and exit code 4 with
+the `--node-ip` refusal.
+Control: exiting 3 instead of 4 on the refusal, or printing the record to
+stdout, in the arm fails that test.
+A changed arm that keeps this behaviour is not reported by the manifest.
+
 ## Checks
 
 ```bash

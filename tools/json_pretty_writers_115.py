@@ -200,15 +200,25 @@ class Emu(Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         if insn.key == 0xff and (self.image.data[insn.modrm] >> 3) & 7 == 2:
+            # FF /2 is CALL r/m64: the memory forms (FF 10 call [rax],
+            # FF 50 08 call [rax+8], SIB/disp forms) are as valid as the
+            # register form, but the shared evaluator only resolves the
+            # rip-relative slot form and fails every other indirect
+            # call. Resolve the qword target here, keeping the slot
+            # lookup for the rip-relative form.
             operand = self.operand(insn)
-            if operand[0] == "r":
-                target = self.get(operand[1], 64)
+            if operand[0] == "m" and operand[1] is None and operand[2] is None:
+                target = self.image.slots.get(operand[4])
                 if target is None:
-                    core.fail(f"indirect call through unknown register at {self.pc:#x}")
-                here = self.pc
-                self.pc = here + insn.size
-                self.call(target, here)
-                return
+                    core.fail(f"call through unknown slot {operand[4]:#x} at {self.pc:#x}")
+            else:
+                target = self.read(operand, 64)
+                if target is None:
+                    core.fail(f"indirect call through unknown target at {self.pc:#x}")
+            here = self.pc
+            self.pc = here + insn.size
+            self.call(target, here)
+            return
         super().step()
 
     def clobber(self, rax):

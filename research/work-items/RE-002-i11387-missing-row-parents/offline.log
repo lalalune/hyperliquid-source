@@ -1,37 +1,28 @@
 rows.json reproduced: True
-{"absent_rows": 95, "without_function": [], "first_party_code_among_rows_with_a_known_parent": [17, 58, ["alloy-primitives", "alloy-rlp", "axum-core", "form_urlencoded", "hashbrown-0.15.2", "http-0.2.12", "hyper", "indexmap", "rayon", "rayon-core", "revm-bytecode", "revm-context", "revm-context-interface", "revm-handler", "revm-interpreter", "ruint", "subtle"]], "verdicts": {"first_party_code": 9, "known_crate": 10, "open": 10, "optional_only": 2, "private_fork": 6}}
-alloy-consensus      known_crate       always=alloy-evm possible=- first-party=l1
-alloy-eips           known_crate       always=alloy-evm possible=- first-party=evm_rpc
+{"absent_rows": 95, "without_function": [], "first_party_code_among_rows_with_a_known_parent": [22, 67, ["alloy-consensus", "alloy-eips", "alloy-primitives", "alloy-rlp", "alloy-sol-types", "alloy-trie", "axum-core", "form_urlencoded", "hashbrown-0.15.2", "http-0.2.12", "hyper", "indexmap", "jsonrpsee-types", "rayon", "rayon-core", "revm-bytecode", "revm-context", "revm-context-interface", "revm-handler", "revm-interpreter", "ruint", "subtle"]], "verdicts": {"first_party_code": 7, "first_party_via": 2, "known_crate": 6, "open": 5, "optional_only": 2, "private_fork": 6}}
 alloy-evm            open              always=- possible=- first-party=-
 alloy-rpc-types-eth  first_party_code  always=- possible=alloy-evm first-party=evm_rpc
-alloy-sol-types      known_crate       always=alloy-evm possible=- first-party=l1
-alloy-trie           first_party_code  always=- possible=- first-party=l1
 ark-bn254            private_fork      always=fork:revm-precompile possible=- first-party=-
 aurora-engine-modexp private_fork      always=fork:revm-precompile possible=- first-party=-
 axum                 first_party_code  always=- possible=- first-party=evm_rpc,info_server
 axum-extra           open              always=- possible=- first-party=-
-base64-0.20.0        open              always=- possible=- first-party=-
+base64-0.20.0        first_party_via   always=- possible=- first-party=-
 blake3               open              always=- possible=- first-party=-
 blst                 private_fork      always=fork:revm-precompile possible=- first-party=-
-bs58                 open              always=- possible=- first-party=-
+bs58                 optional_only     always=- possible=serde_with first-party=-
 clap                 first_party_code  always=- possible=- first-party=node
 curve25519-dalek-ng  known_crate       always=ed25519-consensus possible=- first-party=-
 ethers-core          open              always=- possible=- first-party=-
-hashbrown-0.16.1     known_crate       always=- possible=lru first-party=base,info_server,node
-icu_collections      known_crate       always=icu_normalizer possible=- first-party=-
-icu_normalizer       known_crate       always=idna_adapter possible=- first-party=-
+hashbrown-0.16.1     known_crate       always=- possible=lru,serde_with first-party=base,info_server,node
 jsonrpsee-core       first_party_code  always=- possible=- first-party=evm_rpc
-jsonrpsee-types      first_party_code  always=- possible=- first-party=evm_rpc
-keccak-asm           optional_only     always=- possible=alloy-primitives first-party=-
 log4rs               first_party_code  always=- possible=- first-party=base
-lru                  open              always=- possible=- first-party=-
+lru                  first_party_via   always=- possible=- first-party=-
 lz4_flex             first_party_code  always=- possible=- first-party=base,net_utils,node
-nybbles              known_crate       always=alloy-trie possible=- first-party=-
 primitive-types      optional_only     always=- possible=ruint first-party=-
-revm-inspector       open              always=- possible=- first-party=-
+revm-inspector       known_crate       always=revm possible=- first-party=-
 ripemd               private_fork      always=fork:revm-precompile possible=- first-party=-
 secp256k1            private_fork      always=fork:revm-precompile possible=alloy-primitives first-party=-
-secp256k1-0.30.0     open              always=- possible=- first-party=-
+secp256k1-0.30.0     known_crate       always=- possible=alloy-consensus first-party=-
 sha2-0.9.9           known_crate       always=ed25519-consensus possible=- first-party=-
 socket2-0.4.10       private_fork      always=- possible=hyper,fork:hyper-fork first-party=-
 socket2-0.5.7        known_crate       always=- possible=hyper first-party=-

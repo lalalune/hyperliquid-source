@@ -334,7 +334,7 @@ def file_offset(data, secs, va, size, executable=False):
             'invalid virtual address or size')
     found = []
     for s in secs:
-        if _exact_field(s, 'type') != 8 and _exact_field(s, 'size') and \
+        if _exact_field(s, 'type') != 8 and (_exact_field(s, 'flags') & 2 if 'flags' in s else 2) and _exact_field(s, 'size') and \
                 (not executable or _exact_field(s, 'flags') & 4) and \
                 _exact_field(s, 'address') <= va \
                 and va + size <= _exact_field(s, 'address') + _exact_field(s, 'size'):

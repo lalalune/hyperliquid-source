@@ -12,7 +12,7 @@ use action_dispatch::rewards::account_value;
 use action_wire::Address;
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 
-use crate::block_actions::Claims;
+use crate::block_actions::{Claims, ReplayLedger};
 use crate::ledgers::{put, take};
 
 /// One call of `0x2a8a8e0`, or the cents of a handler that adds them up itself.
@@ -35,11 +35,14 @@ pub(crate) struct Coverage {
     /// Users with a move of a token in a spot pair. `0x3bf61d0` prices it from
     /// the books, and the price is not known here.
     pub unpriced: BTreeSet<Address>,
+    /// Moves of 0 cents were recorded too since the first block, so a user with neither a counter nor a
+    /// charged action has no row.
+    pub rows: bool,
 }
 
 impl Coverage {
     pub fn genesis() -> Self {
-        Self { kept: true, unpriced: BTreeSet::new() }
+        Self { kept: true, unpriced: BTreeSet::new(), rows: true }
     }
 
     /// Cents, or `None` if a move may be missing. A user without a row has 0.
@@ -68,6 +71,7 @@ impl Coverage {
                             if in_pair(token) {
                                 self.unpriced.insert(user);
                             }
+                            add(claims, user, 0);
                             continue;
                         }
                     };
@@ -76,11 +80,16 @@ impl Coverage {
                     (user, if debit { -value } else { value } / 10_000)
                 }
             };
-            if cents != 0 {
-                let counter = claims.values.entry(user).or_default();
-                *counter = counter.saturating_add(cents);
-            }
+            add(claims, user, cents);
         }
+    }
+
+    /// If #115 has a row for `user` in its table. `None` if that is not known. A move adds a row, also one
+    /// of 0 cents, and so does the first admitted action of a user. The other calls that insert one:
+    /// `research/work-items/RE-012-i11361-user-table-role`.
+    pub fn has_row(&self, claims: &Claims, replay: &ReplayLedger, user: &Address) -> Option<bool> {
+        let row = claims.values.contains_key(user) || replay.has_usage(user);
+        (row || self.rows).then_some(row)
     }
 
     pub fn encode(&self) -> Vec<u8> {
@@ -91,8 +100,14 @@ impl Coverage {
 
     pub fn decode(input: &mut &[u8]) -> Result<Self, String> {
         let (kept, unpriced) = take::<(bool, Vec<Address>)>(input)?;
-        Ok(Self { kept, unpriced: unpriced.into_iter().collect() })
+        Ok(Self { kept, unpriced: unpriced.into_iter().collect(), rows: false })
     }
+}
+
+/// `0x2a8a8e0` finds or inserts the row before it adds, so 0 leaves a row too.
+fn add(claims: &mut Claims, user: Address, cents: i64) {
+    let counter = claims.values.entry(user).or_default();
+    *counter = counter.saturating_add(cents);
 }
 
 #[cfg(test)]
@@ -133,10 +148,30 @@ mod tests {
         assert_eq!(coverage.cents(&claims, &USER), None);
     }
 
+    /// The accruals in the observations of `RE-012-i11361-user-table-role`.
+    #[test]
+    fn a_move_of_nothing_leaves_a_row() {
+        let (mut claims, mut coverage) = (Claims::default(), Coverage::genesis());
+        let replay = ReplayLedger::default();
+        let unknown = |token| Move::Spot { user: [token as u8 + 4; 20], token, wei: 1, debit: false };
+        let moves = vec![Move::Usd(USER, 9_999), Move::Cents([2; 20], 0), unknown(1), unknown(2)];
+        assert_eq!(coverage.has_row(&claims, &replay, &USER), Some(false));
+        coverage.apply(&mut claims, &spot(), |token| token == 2, moves);
+        for user in [1, 2, 5, 6] {
+            assert_eq!(coverage.has_row(&claims, &replay, &[user; 20]), Some(true), "{user}");
+            assert_eq!(claims.values[&[user; 20]], 0);
+        }
+        assert_eq!(coverage.has_row(&claims, &replay, &[3; 20]), Some(false));
+        // An old file does not say which rows it left out.
+        let old = Coverage::default();
+        assert_eq!(old.has_row(&claims, &replay, &USER), Some(true));
+        assert_eq!(old.has_row(&claims, &replay, &[3; 20]), None);
+    }
+
     #[test]
     fn a_file_without_the_mark_gives_no_value() {
         assert_eq!(Coverage::default().cents(&Claims::default(), &USER), None);
-        let coverage = Coverage { kept: true, unpriced: [USER].into() };
+        let coverage = Coverage { kept: true, unpriced: [USER].into(), rows: false };
         assert_eq!(Coverage::decode(&mut &coverage.encode()[..]), Ok(coverage));
     }
 }

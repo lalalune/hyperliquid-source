@@ -1,0 +1,15 @@
+[package]
+name = "bundle_check"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+server = { path = "server" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+[workspace]
+members = ["server"]

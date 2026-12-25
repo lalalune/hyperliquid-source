@@ -293,7 +293,7 @@
       "status": "unresolved",
       "value": null,
       "would_resolve": "RUSTFLAGS is not embedded; only the original build configuration or a matched rebuild",
-      "constraints": "Tested one setting at a time against the default; none is supported for #115: -C target-cpu above x86-64 (target.cpu_features), force-frame-pointers (profile.frame_pointers), debug-assertions and panic=abort (profile.debug_assertions, profile.panic_strategy), -C code-model=medium (profile.code_model), -C no-vectorize-loops and -C no-vectorize-slp (profile.vectorization), -C llvm-args=-addrsig paired with --icf=safe (link.icf), and the LLVM inliner / ThinLTO-import / optimizer options -inline-threshold, -import-instr-limit, -inline-cold-callsite-threshold, -inlinehint-threshold, -inlinecold-threshold, -inline-instr-cost=7, -simplifycfg-sink-common=false, -force-import-all and -rotation-max-header-size=4, globally, for the final crate only, or for the instantiating crate only through a rustc wrapper (profile.llvm_inliner_options; this includes lane i11388's -inline-threshold=180). -C symbol-mangling-version=v0 vs legacy is indistinguishable in stripped #115 (profile.symbol_mangling_version). Untested: rarer -C llvm-args options and PGO; a knob on a crate that only supplies generic code is nearly invisible (0-4 FDEs) and not excluded.",
+      "constraints": "Tested one setting at a time against the default; none is supported for #115: -C target-cpu above x86-64 (target.cpu_features), force-frame-pointers (profile.frame_pointers), debug-assertions and panic=abort (profile.debug_assertions, profile.panic_strategy), -C code-model=medium (profile.code_model), -C no-vectorize-loops and -C no-vectorize-slp (profile.vectorization), -C llvm-args=-addrsig paired with --icf=safe (link.icf), and the LLVM inliner / ThinLTO-import / optimizer options -inline-threshold, -import-instr-limit, -inline-cold-callsite-threshold, -inlinehint-threshold, -inlinecold-threshold, -inline-instr-cost=7, -simplifycfg-sink-common=false, -force-import-all and -rotation-max-header-size=4, globally, for the final crate only, or for the instantiating crate only through a rustc wrapper (profile.llvm_inliner_options; this includes lane i11388's -inline-threshold=180). Also not supported (RE-002-i11391-rustflags-pairs): -C symbol-mangling-version=v0 (profile.symbol_mangling_version), --cfg tokio_unstable (67 of 89 tokio pairs misplaced, 135 functions of #115 lost), -C link-dead-code (74 of 168 pairs misplaced, 814 lost), -C no-redzone (20 lost, none gained) and -C force-unwind-tables=no (5 lost, none gained). Untested: rarer -C llvm-args options and PGO; a knob on a crate that only supplies generic code is nearly invisible (0-4 FDEs) and not excluded.",
       "evidence": "research/work-items/RE-002-i11391-llvm-knob-pairs/knob-pairs.json",
       "unknowable_in_full": "RUSTFLAGS is not stored in the binary and the option space is open, so only candidate flags can be excluded by pairs; a positive full value needs the original build configuration"
     },
@@ -347,11 +347,11 @@
     },
     {
       "field": "profile.symbol_mangling_version",
-      "status": "unresolved",
-      "value": null,
-      "unknowable_in_full": "#115 has no .symtab, and RE-002-i11391-extended-codegen-pairs shows -C symbol-mangling-version=v0 reproduces the exact same 229/250 records and 28,993 vs 28,990 whole-image FDEs (3 base-only vs 6 variant-only from CGU symbol-hash ordering), so legacy vs v0 cannot be distinguished from stripped machine code.",
-      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
-      "would_resolve": "original build configuration or an unstripped binary with .symtab"
+      "status": "inferred",
+      "value": "legacy (the default of rustc 1.95.0)",
+      "reasoning": "rustc sorts the functions of a codegen unit by symbol name and the linker keeps that order, so the names leave a trace in stripped #115. RE-002-i11391-rustflags-pairs builds one harness with only this flag changed: with legacy names 394 of 395 function pairs in 14 dependency windows stand in the order of #115, with v0 114 of the same 395 are misplaced (tokio 51 of 147, chrono 28 of 91, rayon-core 10 of 21). The v0 build follows its own names as well as the legacy build does (2 exceptions in about 1,000 functions each), and 200 draws of other crate hashes in the v0 names give 114 to 115. This corrects the earlier entry, which compared sets of functions only (RE-002-i11391-extended-codegen-pairs: 229 of 250 records either way).",
+      "evidence": "research/work-items/RE-002-i11391-rustflags-pairs/results.json",
+      "would_resolve": "the original build record would make it exact; observed for published crates, which take the same RUSTFLAGS as the first-party crates"
     }
   ],
   "reproduce": {

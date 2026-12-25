@@ -38,7 +38,7 @@ class LibraryResidualDispositions(unittest.TestCase):
         kind = sum((r["dependency"] == "-") == (r["registered_dependency"] == "-") for r in rows)
         tag = sum(r["dependency"] == r["registered_dependency"] for r in rows)
         owner = sum(r["owner"] == r["registered_component"] for r in rows)
-        self.assertEqual((len(rows), kind, tag, owner), (49, 44, 40, 28))
+        self.assertEqual((len(rows), kind, tag, owner), (51, 46, 42, 29))
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

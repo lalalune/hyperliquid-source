@@ -130,9 +130,16 @@ REFERENCES = (
 
 
 def slot_calls(data, slot):
+    # The slot is a qword address: a float/bool spelling
+    # hash-equals the real slot and matched census sites for an
+    # address nobody named, and a wide spelling never matched
+    # the wrapped RIP-relative target. Read it at qword width.
+    if type(slot) is not int:
+        raise ValueError('slot must be an exact integer address')
+    slot &= (1 << 64) - 1
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
-            if m.start() + 6 <= len(code) and base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
+            if m.start() + 6 <= len(code) and (base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0]) & ((1 << 64) - 1) == slot]
 
 
 
@@ -163,11 +170,19 @@ def extent(fdes, va):
 
 def r13_disp8_reads(data, lo, hi, disp):
     """mov r64, [r13+disp8] (REX.WB 49/4d 8b, mod=01, rm=101) inside [lo, hi)."""
+    # disp8 is sign-extended: comparing the raw byte against a
+    # signed displacement missed every negative offset
+    # (mov rax, [r13-0x20] is 49 8b 45 e0, and 0xe0 != -0x20),
+    # while a float/bool disp alias-matched a positive one.
+    if type(disp) is not int or not -128 <= disp <= 127:
+        raise ValueError('disp must be an exact disp8 integer')
+    if type(lo) is not int or type(hi) is not int or hi < lo:
+        raise ValueError('window must be exact integer addresses')
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'[\x49\x4d]\x8b', code):
         i = m.start()
-        if i + 4 <= len(code) and code[i + 2] & 0xc7 == 0x45 and code[i + 3] == disp:
+        if i + 4 <= len(code) and code[i + 2] & 0xc7 == 0x45 and code[i + 3] == disp & 0xff:
             out.append(lo + i)
     return out
 

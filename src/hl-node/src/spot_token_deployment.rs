@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use action_dispatch::gossip_bid::Slot;
 use action_dispatch::l1_vote::{TOKEN_NAME_ERROR, token_name_valid};
+use action_dispatch::outcome::NewToken;
 use action_dispatch::selection::DispatchError;
 use action_wire::Address;
 use action_wire::user::nested::{NestedAction, SpotDeploy, TokenSpec as WireSpec};
@@ -264,6 +265,44 @@ pub(crate) fn apply(
         ids,
     }
     .commit(request, signer, block.now, block.validators, block.perps)
+}
+
+/// `0x2c54de0` for the zero address, which `0x2c5cce0` hands it: a token of an outcome. It does not
+/// pay, and the checks of the signed action do not hold.
+pub(crate) fn register_outcome_token(
+    token: NewToken,
+    now: ExchangeTime,
+    (spot, market, inputs, ids): (
+        &mut SpotClearinghouse,
+        &mut SpotMarketInputs,
+        &mut SpotTokenInputs,
+        &mut TokenIds,
+    ),
+    validators: &L1Validators,
+    perps: &PerpLedger,
+) -> Result<Result<(), u16>, String> {
+    let NewToken {
+        name,
+        size_decimals: sz_decimals,
+        wei_decimals,
+        max_gas,
+    } = token;
+    let request = Request {
+        spec: SpotTokenSpec {
+            name,
+            sz_decimals,
+            wei_decimals,
+        },
+        max_gas: Some(max_gas),
+        full_name: None,
+    };
+    let ledger = Register {
+        spot,
+        market,
+        inputs,
+        ids,
+    };
+    ledger.commit(request, [0; 20], now, validators, perps)
 }
 
 struct Register<'a> {

@@ -93,3 +93,7 @@ The original build graph, iterator codegen, full caller behavior, dynamic
 libc, unwinding, global data and vtables remain open. Next compare the
 deposit insert at 0x368d380 including its two voter paths. The bridge
 denominator and component identity remain unresolved.
+
+Rerun 2026-12-25: `verify.py` failed on a host with other C runtime files. All 8 bodies, their targets and relocation
+rows were the same; only the addresses inside the linked probe had moved by 176 bytes. The check now leaves those three
+fields (`probe`, `probe_start`, `probe_va`) out. A changed node target is still refused.

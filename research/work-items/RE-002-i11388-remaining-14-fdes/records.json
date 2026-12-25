@@ -7,10 +7,10 @@
     "size_bytes": 105896032
   },
   "summary": {
-    "uncompared_location_fdes_total": 9,
-    "uncompared_bytes_total": 96623,
+    "uncompared_location_fdes_total": 6,
+    "uncompared_bytes_total": 71711,
     "uncompared_by_fork": {
-      "hyper-fork": 9
+      "hyper-fork": 6
     },
     "all_have_written_reason": true,
     "claims_byte_match_or_gate_change": false
@@ -40,68 +40,6 @@
         "research/work-items/RE-002-node115-part-vendored-crates-13-hyper-client-map"
       ],
       "written_reason": "ThinLTO inlines the 1,335 B PoolClient Drop::drop body (already matched at 0x171f2a0) into the 243 B drop glue (already matched at 0x16b6980) with a shared multi-pad LSDA (0x256ef8, 21 call-site rows) across 23 direct caller sites; isolated hyper-fork builds emit the drop glue and Drop::drop out of line instead of fusing them."
-    },
-    {
-      "fork": "hyper-fork",
-      "family": "pool_drop_and_insert",
-      "fde_start": "0x1723760",
-      "fde_end": "0x1724012",
-      "size": 2226,
-      "covered_bytes": 0,
-      "status": "uncompared_with_written_reason",
-      "body_sha256": "6aae750bc7362ec821708eabcfd52b5035da973c5d7681b86fb9f5ddfb34f20a",
-      "inferred_role": "hyper_fork::client::pool::IdleTask::poll (vtable slot 0x640e100)",
-      "location_count": 3,
-      "source_files": [
-        "src/client/pool.rs"
-      ],
-      "locations": [
-        "src/client/pool.rs:450:32",
-        "src/client/pool.rs:755:21",
-        "src/client/pool.rs:764:21"
-      ],
-      "direct_callsites_in_text": 1,
-      "rela_dyn_relative_slots": [
-        "0x640e100"
-      ],
-      "prior_packets": [
-        "research/work-items/RE-002-node115-i11388-pair-a",
-        "research/work-items/RE-002-i11388-hyper-unit-grouping"
-      ],
-      "written_reason": "The rebuild with the pool module, Select, Vec and Option in one unit has 2,469 B instead of 2,226 B: #115 calls drop_in_place::<Idle<PoolClient>> (0x171b3b0) and 0x16d66a0, the rebuild the PoolClient drop and a tuple drop."
-    },
-    {
-      "fork": "hyper-fork",
-      "family": "h2_and_conn_handshake",
-      "fde_start": "0x173be30",
-      "fde_end": "0x173d39c",
-      "size": 5484,
-      "covered_bytes": 0,
-      "status": "uncompared_with_written_reason",
-      "body_sha256": "c16c8d04174b40513dc73f3a7ec5dd11f81e964262b90a0146bc759246fa5a75",
-      "inferred_role": "hyper_fork::proto::h2::client::ClientTask::poll",
-      "location_count": 7,
-      "source_files": [
-        "src/common/exec.rs",
-        "src/proto/h2/client.rs"
-      ],
-      "locations": [
-        "src/common/exec.rs:46:21",
-        "src/proto/h2/client.rs:222:25",
-        "src/proto/h2/client.rs:234:25",
-        "src/proto/h2/client.rs:254:29",
-        "src/proto/h2/client.rs:266:29",
-        "src/proto/h2/client.rs:360:21",
-        "src/proto/h2/client.rs:367:25"
-      ],
-      "direct_callsites_in_text": 1,
-      "rela_dyn_relative_slots": [],
-      "prior_packets": [
-        "research/work-items/RE-001-node115-h2-writer-poll",
-        "research/work-items/RE-001-node115-http-client-units",
-        "research/work-items/RE-002-i11388-hyper-unit-grouping"
-      ],
-      "written_reason": "The rebuild with the unit members seen in #115 has 5,619 B instead of 5,484 B. #115 inlines Map<Pin<Box<PipeToSendStream>>, _>::poll at its call and also keeps it out of line at 0x16d79c0; the rebuild calls it (inline cost 1,235, limit 250). Eight builds that place the two Map types differently gave 4,783 to 5,619 B."
     },
     {
       "fork": "hyper-fork",
@@ -266,58 +204,6 @@
         "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census"
       ],
       "written_reason": "17,153 B HTTP/1 client dispatcher poll (26 Location xrefs in body.rs, h1/conn.rs, h1/dispatch.rs); twin of 0x14ddb10 specialized over the node's concrete TLS/TCP stream with cross-crate ThinLTO inlining of tokio IO, native-tls, and tracing+log instrumentation."
-    },
-    {
-      "fork": "hyper-fork",
-      "family": "h1_dispatcher_twin",
-      "fde_start": "0x14ddb10",
-      "fde_end": "0x14e1e42",
-      "size": 17202,
-      "covered_bytes": 0,
-      "status": "uncompared_with_written_reason",
-      "body_sha256": "53c31b528caad949a7490fcbde3f494118cceb4be51ec26201fd00477feca36e",
-      "inferred_role": "hyper_fork::proto::h1::dispatch::Dispatcher::poll_inner (stream twin 2)",
-      "location_count": 26,
-      "source_files": [
-        "src/body/body.rs",
-        "src/proto/h1/conn.rs",
-        "src/proto/h1/dispatch.rs"
-      ],
-      "locations": [
-        "src/body/body.rs:547:73",
-        "src/proto/h1/conn.rs:188:9",
-        "src/proto/h1/conn.rs:217:9",
-        "src/proto/h1/conn.rs:240:17",
-        "src/proto/h1/conn.rs:266:13",
-        "src/proto/h1/conn.rs:276:13",
-        "src/proto/h1/conn.rs:377:13",
-        "src/proto/h1/conn.rs:385:17",
-        "src/proto/h1/conn.rs:388:17",
-        "src/proto/h1/conn.rs:397:9",
-        "src/proto/h1/conn.rs:415:13",
-        "src/proto/h1/conn.rs:645:18",
-        "src/proto/h1/conn.rs:665:18",
-        "src/proto/h1/conn.rs:755:17",
-        "src/proto/h1/conn.rs:790:9",
-        "src/proto/h1/dispatch.rs:178:9",
-        "src/proto/h1/dispatch.rs:200:29",
-        "src/proto/h1/dispatch.rs:212:37",
-        "src/proto/h1/dispatch.rs:242:17",
-        "src/proto/h1/dispatch.rs:268:17",
-        "src/proto/h1/dispatch.rs:335:25",
-        "src/proto/h1/dispatch.rs:353:33",
-        "src/proto/h1/dispatch.rs:360:33",
-        "src/proto/h1/dispatch.rs:572:29",
-        "src/proto/h1/dispatch.rs:590:21",
-        "src/proto/h1/dispatch.rs:638:25"
-      ],
-      "direct_callsites_in_text": 1,
-      "rela_dyn_relative_slots": [],
-      "prior_packets": [
-        "research/work-items/RE-002-h1-poll-catch",
-        "research/work-items/RE-002-i3929-elf-body-switches"
-      ],
-      "written_reason": "17,202 B HTTP/1 client dispatcher poll (identical 26 Location xrefs to 0x2b05410); second concrete IO stream specialization whose body depends on cross-crate ThinLTO inlining of tokio/TLS read-write loops and tracing+log branches."
     },
     {
       "fork": "hyper-fork",

@@ -7,13 +7,12 @@ immediates, stack offsets, RIP displacements and branch targets masked (0.7248 w
 
 ## Correction (2026-12-25)
 
-RE-001-i3914-vote-tracker-add-5378220 corrects two points; the evidence below is kept as it was.
+The function is matched now: RE-001-i3914-global-vote-add-5378220 has a body of the same 10,297 bytes,
+equal outside the relocation fields, and carries the window. This packet stays as the record of the negative results. Two points below are superseded:
 
-- This harness maps the result to the digest. #115 returns the whole agreed struct: 0x537a97b copies 0x130 bytes
-  (digest and both vote maps) to the result pointer.
-- The split of the signer slot at byte 20, listed below as unknown, comes out of the generic source that also gives the four
-  matched sibling instances. That source is still not a match here (10,452 against 10,297 bytes), and two of the three
-  ratios used below are slightly lower for it.
+- This harness maps the result to the digest. #115 returns a struct with the digest and both vote maps: the call at 0x537a97b
+  copies 0x130 bytes to the saved result pointer.
+- The split of the signer slot at byte 20, listed as unknown, comes from the signer types and the loop form given there.
 
 ## Owner
 

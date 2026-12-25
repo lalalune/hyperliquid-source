@@ -66,6 +66,8 @@ for the external functions. [Results](offline.log).
 
 - Destinations are read from the target and checked, not predicted. The
   window is relocation qualified.
+- Unwind records and the exception table are equal since the request is a temporary of its statement:
+  [comparison](../RE-011-i3917-bridge-unwind-rest/).
 - The callees have windows of their own. Only the calls to them are checked
   here. Their bodies in this build may differ from the node.
 - All names are ours. The request variants other than tag 4 constrain only the

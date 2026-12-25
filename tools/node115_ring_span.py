@@ -338,7 +338,7 @@ VECTORS = [
 
 
 def mapping(secs, va, size):
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or missing file mapping')
     s = matches[0]
