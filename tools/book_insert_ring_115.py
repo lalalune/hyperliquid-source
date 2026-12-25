@@ -491,6 +491,9 @@ def decode(read, va):
             if two == 0x6F:
                 return finish(name, ("x", reg), rm, 16)
             return finish(name, rm, ("x", reg), 16)
+        if two == 0x14 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("unpcklpd", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -500,10 +503,6 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
-        if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
-            reg, rm = modrm(True)
-            return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
-                           0x15: "unpckhps"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -546,13 +545,9 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two in (0x2E, 0x2F) and not rep and not repne:
+        if two == 0x2E and opsize:
             reg, rm = modrm(True)
-            if opsize:
-                return finish("ucomisd" if two == 0x2E else "comisd",
-                              ("x", reg), rm, 8)
-            return finish("ucomiss" if two == 0x2E else "comiss",
-                          ("x", reg), rm, 4)
+            return finish("ucomisd", ("x", reg), rm, 8)
         if two == 0x6E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", ("x", reg), rm, 8)
@@ -597,11 +592,6 @@ def decode(read, va):
         if two in (0xA5, 0xAD):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd", rm, ("r", reg), width)
-        if two == 0xD7 and opsize:
-            reg, rm = modrm(True)
-            if rm[0] != "x":
-                raise EvidenceError("pmovmskb memory operand at %#x" % va)
-            return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
@@ -899,9 +889,6 @@ class Machine:
                 for _ in range(8):
                     crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
             self.put(row.a, width, crc)
-        elif op == "pmovmskb":
-            data = self.xmm[row.b[1]].to_bytes(16, "little")
-            self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -1060,13 +1047,6 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
-        elif op == "bsr":
-            # BSR defines ZF (set iff the source is zero); a zero source
-            # leaves the destination unchanged, as in the sibling tools.
-            source = self.get(row.b, width)
-            self.zf = source == 0
-            if source:
-                self.put(row.a, width, source.bit_length() - 1)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1237,24 +1217,10 @@ class Machine:
                     except OverflowError:
                         result_bits = 0xFF800000 if result < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
-        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
-            # Scalar compares set EFLAGS like an unsigned compare
-            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
-            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
-            # The single forms read only the low 32 bits of each side.
-            if op.endswith("ss"):
-                def f32(bits):
-                    return struct.unpack("<f", struct.pack(
-                        "<I", bits & MASK[4]))[0]
-                left = f32(self.xmm[row.a[1]])
-                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
-                            else self.memory.read(
-                                self.address(row.b), 4))
-            else:
-                left = to_float(self.low(row.a))
-                right = to_float(self.low(row.b))
+        elif op == "ucomisd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = self.af = False
+            self.of = self.sf = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
@@ -1268,26 +1234,6 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
-        elif op in ("andps", "andnps", "orps", "unpckhps"):
-            # Packed-single logical ops and unpckhps, the no-prefix
-            # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
-            # over the full 128 bits, andnps complementing the
-            # destination first; unpckhps interleaves the high two
-            # single-precision lanes of destination and source.
-            right_vec = self.vector(row.b)
-            left_vec = self.xmm[row.a[1]]
-            if op == "andps":
-                self.xmm[row.a[1]] = left_vec & right_vec
-            elif op == "andnps":
-                self.xmm[row.a[1]] = (~left_vec & ((1 << 128) - 1)) & right_vec
-            elif op == "orps":
-                self.xmm[row.a[1]] = left_vec | right_vec
-            else:
-                self.xmm[row.a[1]] = (
-                    ((left_vec >> 64) & MASK[4])
-                    | ((right_vec >> 64) & MASK[4]) << 32
-                    | ((left_vec >> 96) & MASK[4]) << 64
-                    | ((right_vec >> 96) & MASK[4]) << 96)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
@@ -1330,6 +1276,8 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op == "unpcklpd":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
