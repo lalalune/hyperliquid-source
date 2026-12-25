@@ -419,9 +419,9 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC1:
+        if two in (0xC0, 0xC1):
             reg, rm = modrm()
-            return finish("xadd", rm, ("r", reg), width)
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xC6 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -877,7 +877,9 @@ class Machine:
             first, second = self.get(row.a, width), self.get(row.b, width)
             result = self.add_sub(first, second, 0, width, False)
             self.put(row.a, width, result)
-            self.put(row.b, width, first)
+            # An aliased register keeps the sum.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "call":
             self.push(row.next)
             if row.target in self.real:
