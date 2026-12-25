@@ -331,6 +331,8 @@ def decode(read, va):
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
+    if byte in (0x9E, 0x9F):
+        return finish("sahf" if byte == 0x9E else "lahf", w=1)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -972,6 +974,15 @@ class Machine:
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
             self.regs[RAX] = (self.regs[RAX] & MASK[2]) | (MASK[4] ^ MASK[2] if self.regs[RAX] & SIGN[2] else 0)
+        elif op == "lahf":
+            ah = (0x80 if self.sf else 0) | (0x40 if self.zf else 0) | (0x04 if self.pf else 0) | 0x02 | (0x01 if self.cf else 0)
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | (ah << 8)
+        elif op == "sahf":
+            ah = (self.regs[RAX] >> 8) & 0xFF
+            self.sf = bool(ah & 0x80)
+            self.zf = bool(ah & 0x40)
+            self.pf = bool(ah & 0x04)
+            self.cf = bool(ah & 0x01)
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "cwd":
