@@ -504,10 +504,19 @@ def main() -> int:
             for line in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
+        seen = set()
         for line in manifest_lines:
             digest, rel = line.split("  ", 1)
+            if rel in seen:
+                raise RuntimeError(f"MANIFEST.sha256 duplicate entry for {rel}")
+            seen.add(rel)
             if sha256_file(PACKET_DIR / rel) != digest:
                 raise RuntimeError(f"MANIFEST.sha256 mismatch for {rel}")
+        expected = {"rebuild.py", "specs.json", "comparison.json",
+                    "placed.bin", "evidence.md"}
+        if seen != expected:
+            raise RuntimeError(
+                f"MANIFEST.sha256 file set mismatch: {sorted(seen ^ expected)}")
 
     s = comp1["summary"]
     wc = s["window_count"]
