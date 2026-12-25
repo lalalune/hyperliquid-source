@@ -2,7 +2,7 @@
 
 - Component: foundation, risk; dependencies: rust-alloc. Issues: #3916.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `c753190645`.
+- Base: `origin/main` `5af527c476`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -29,7 +29,7 @@ Inferred: the names of the types and methods, and the meaning of tag 0x1a2 as `O
 
 The two strings are bound before the ids are collected, and the reference to the question map is taken between the collection and the walk. Without the second detail the only difference is the place of one `lea`/`mov` pair.
 
-Build devices (not claims about the node): 7 codegen units (12 and 14 give the same code), the function `exercise` as another user of the `u64` maps so that hashing and lookup stay out of line, and the neighbouring checks of the registry in the same source file (`check_new_named_outcome` for 0x3c09590 is a model that is NOT equal yet and is not registered). `quote_tokens` and `check_zero_balances` are stand-in bodies for callees outside the compared function.
+Build devices (not claims about the node): 7 codegen units (14 gives the same code; at 12 units `0x3c098e0` has 891 bytes and only `0x3dc21d0` is equal), the function `exercise` as another user of the `u64` maps so that hashing and lookup stay out of line, and the neighbouring checks of the registry in the same source file (`check_new_named_outcome` for 0x3c09590 is a model that is NOT equal yet and is not registered). `quote_tokens` and `check_zero_balances` are stand-in bodies for callees outside the compared function.
 
 `0x3dc21d0` (391 bytes) is the collection of the keys of such a map into a `Vec<u64>`, which `BTreeSet::from_iter` starts with; it is library code that compiled equal in the same build.
 
