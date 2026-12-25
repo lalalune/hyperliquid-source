@@ -2,14 +2,17 @@
 
 The captured binary is read as data and never run. Functions and their direct calls, tail jumps and RIP-relative
 address references come from RE-001-node115-function-owners decode.load(). The counted set is the abci
-inventory (RE-009-node115-abci-function-inventory/inventory.tsv, sets A, B, C and M).
+inventory (RE-009-node115-abci-function-inventory/inventory.tsv, sets A, B, C and M). The inventory is rerun more
+often than this table, so the file that was decoded is kept beside the table.
 
 A target is any function start (an .eh_frame FDE start) that a counted function calls, jumps to, or loads the
 address of (lea), other than itself. Each distinct target is classified:
   counted        the target is itself a counted inventory row (its gap is the inventory's gap)
   registered     a node115 window starts at the target (any component); the component and dependency are reported
   unregistered   no window; the RE-001 owners.tsv.gz owner, class and rule are reported
-Usage: python3 calltargets.py [--out DIR]   writes targets.tsv and summary.json under current/ or DIR.
+Usage: python3 calltargets.py [--inventory FILE] [--out DIR]
+Reads FILE (default: the abci inventory as it is now) and writes targets.tsv, summary.json and inventory.tsv, a copy of
+FILE, under current/ or DIR.
 """
 import collections, csv, gzip, hashlib, json, sys
 from pathlib import Path
@@ -30,11 +33,16 @@ def registry():
     return {w['start']: w for w in windows if w['target'] == 'node115'}
 
 
+def option(name, default):
+    return Path(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+
 def main():
-    out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else PACKET / 'current'
+    out = option('--out', PACKET / 'current')
     out.mkdir(parents=True, exist_ok=True)
+    inventory = option('--inventory', INVENTORY).read_bytes()
     fs = {f[0]: f for f in decode.load()}
-    inv = {int(r['start_va'], 16): r for r in csv.DictReader(INVENTORY.open(), delimiter='\t')}
+    inv = {int(r['start_va'], 16): r for r in csv.DictReader(inventory.decode().splitlines(), delimiter='\t')}
     counted = {a for a, r in inv.items() if r['set'] in ('A', 'B', 'C', 'M')}
     reg = registry()
     rows = gzip.open(OWN / 'owners.tsv.gz', 'rt').read().splitlines()
@@ -69,6 +77,7 @@ def main():
                          'counted_callers': len(callers[t]), 'compared_callers': len([c for c in callers[t] if c in reg]), 'inventory_set': inv[t]['set'] if t in inv else '',
                          'owners_owner': o.get('owner', ''), 'owners_class': o.get('class', ''),
                          'owners_rule': o.get('rule', '')})
+    (out / 'inventory.tsv').write_bytes(inventory)
     cols = list(out_rows[0])
     with (out / 'targets.tsv').open('w', newline='') as fh:
         wr = csv.DictWriter(fh, cols, delimiter='\t', lineterminator='\n')
@@ -93,7 +102,7 @@ def main():
     unreg = [r for r in out_rows if r['class'] == 'unregistered']
     hit = [r for r in unreg if r['compared_callers']]
     summary = {'target_sha256': decode.SHA,
-               'inventory_sha256': hashlib.sha256(INVENTORY.read_bytes()).hexdigest(),
+               'inventory_sha256': hashlib.sha256(inventory).hexdigest(),
                'counted_functions': len(counted),
                'distinct_targets': len(out_rows),
                'by_class': {k: {'targets': v[0], 'bytes': v[1]} for k, v in sorted(by_class.items())},
