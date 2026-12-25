@@ -69,6 +69,7 @@ use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
 use crate::global_votes::{Choice, DisabledNodes, Freeze};
 use crate::l1_validators::{self, L1Validators};
+use crate::l1_to_evm::{L1ToEvm, Route};
 use crate::l1_votes::{self, L1Votes};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
@@ -753,7 +754,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, outcomes, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -807,6 +808,7 @@ impl Plan {
                 vaults,
                 multi_sig,
                 quote_tokens,
+                l1_to_evm,
                 freeze,
                 disabled_nodes,
                 l1_votes,
@@ -967,6 +969,8 @@ struct State<'a> {
     multi_sig: &'a mut MultiSigUsers,
     /// `quote_token_to_status`, when hl-node knows it.
     quote_tokens: &'a mut Option<QuoteTokenState>,
+    /// The queues of the EVM, when hl-node knows what fills them.
+    l1_to_evm: &'a mut Option<L1ToEvm>,
     deployment: &'a mut Option<perp_deploy::Deployment>,
     has_twaps: bool,
     freeze: &'a mut Freeze,
@@ -984,6 +988,15 @@ fn in_pair<'a>(deployment: Option<&'a perp_deploy::Deployment>, books: &'a Books
         Some(market) => market.pairs.tokens.get(token).is_some_and(|row| !row.listed.is_empty()),
         // Books without the pairs do not say what they trade.
         None => books.iter().any(|(&asset, _)| asset >= crate::spot_orders::FIRST_SPOT_ASSET),
+    }
+}
+
+/// `0x3bf61d0` for the native token, as [`Route`] has it.
+fn native_price(token: Option<usize>, claims: &Claims, in_pair: impl Fn(usize) -> bool) -> Option<Option<u64>> {
+    let token = token?;
+    match claims.prices.valuation.get(&token) {
+        Some(&price) => Some(Some(price)),
+        None => (!in_pair(token)).then_some(None),
     }
 }
 
@@ -1523,7 +1536,10 @@ impl Planned {
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
                 let market = state.deployment.as_ref().and_then(|d| d.spot_market.as_ref());
                 let tokens = (*native_token, quote, market);
-                let paid = spot_send::send(&dex.clearinghouse, spot, &mut moves, state.token_ids, state.vaults, tokens, (signer, unpaid), &request)?;
+                let native_price = native_price(*native_token, state.claims, in_pair(state.deployment.as_ref(), state.books));
+                let mainnet = state.chain == ChainName::Mainnet;
+                let mut route = Route { state: state.l1_to_evm.as_mut(), multi_sig: Some(state.multi_sig), mainnet, native_price };
+                let paid = spot_send::send(&dex.clearinghouse, spot, &mut moves, state.token_ids, state.vaults, tokens, (signer, unpaid), &request, &mut route)?;
                 if paid == Ok(true) {
                     state.l1_validators.unpaid.remove(&signer);
                 }
@@ -1538,7 +1554,10 @@ impl Planned {
                 // new account from a quote token, and paying it clears the sender's mark.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
                 let market = state.deployment.as_ref().and_then(|d| d.spot_market.as_ref());
-                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, &mut moves, tables, (*native_token, quote, market), unpaid, signer, &request)?;
+                let native_price = native_price(*native_token, state.claims, in_pair(state.deployment.as_ref(), state.books));
+                let mainnet = state.chain == ChainName::Mainnet;
+                let mut route = Route { state: state.l1_to_evm.as_mut(), multi_sig: Some(state.multi_sig), mainnet, native_price };
+                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, &mut moves, tables, (*native_token, quote, market), unpaid, signer, &request, &mut route)?;
                 if paid == Ok(true) {
                     let from = if request.is_deposit { signer } else { request.account };
                     state.l1_validators.unpaid.remove(&from);

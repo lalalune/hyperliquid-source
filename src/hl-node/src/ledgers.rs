@@ -47,6 +47,7 @@ use crate::epochs::EpochTracker;
 use crate::global_votes::{DisabledNodes, Freeze};
 use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
+use crate::l1_to_evm::L1ToEvm;
 use crate::l1_votes::{L1Votes, Outcomes};
 use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
@@ -159,6 +160,8 @@ pub(crate) struct Ledgers {
     pub outcomes: Option<Outcomes>,
     /// When stakers get rewards, and what is left to pay them.
     pub rewards: RewardCycle,
+    /// What fills the queues of the EVM. `None` until a state gives it.
+    pub l1_to_evm: Option<L1ToEvm>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -486,6 +489,7 @@ impl Ledgers {
             l1_votes: None,
             outcomes: None,
             rewards: RewardCycle::default(),
+            l1_to_evm: None,
         }
     }
 
@@ -641,8 +645,9 @@ impl Ledgers {
         let outcomes = Outcomes::encode(self.outcomes.as_ref());
         // No file at all is the state before the first block, which counts every move.
         let rewards = staking_rewards::encode(&self.rewards);
-        if !sections.iter().chain([&outcomes, &rewards]).all(zeros) {
-            sections.extend([self.coverage.encode(), outcomes, rewards]);
+        let l1_to_evm = L1ToEvm::encode(self.l1_to_evm.as_ref());
+        if !sections.iter().chain([&outcomes, &rewards, &l1_to_evm]).all(zeros) {
+            sections.extend([self.coverage.encode(), outcomes, rewards, l1_to_evm]);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -886,6 +891,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.rewards = staking_rewards::decode(input)?;
         }
+        if !input.is_empty() {
+            out.l1_to_evm = L1ToEvm::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -1040,6 +1048,7 @@ mod tests {
         l.disabled_nodes.validators = [[93; 20]].into();
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
         l.l1_votes = Some(L1Votes::sample());
+        l.l1_to_evm = Some(L1ToEvm::sample());
         l.bridge.r = StateR::C { i: 95, a: 96 };
         l.outcomes = Some(Outcomes::sample());
         l.rewards = staking_rewards::sample();
@@ -1186,7 +1195,12 @@ mod tests {
 
     /// The state before rewards of stakers were stored.
     fn without_rewards() -> Ledgers {
-        Ledgers { rewards: RewardCycle::default(), ..full() }
+        Ledgers { rewards: RewardCycle::default(), ..without_l1_to_evm() }
+    }
+
+    /// The state before the queues of the EVM were stored.
+    fn without_l1_to_evm() -> Ledgers {
+        Ledgers { l1_to_evm: None, ..full() }
     }
 
     /// The state before votes of the L1 were stored.
@@ -1425,6 +1439,7 @@ mod tests {
         assert_eq!(after.settings, before.settings);
         assert_eq!(after.agents, before.agents);
         assert_eq!(after.coverage, before.coverage);
+        assert_eq!(after.l1_to_evm, before.l1_to_evm);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -1479,6 +1494,7 @@ mod tests {
             without_coverage(),
             without_outcomes(),
             without_rewards(),
+            without_l1_to_evm(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

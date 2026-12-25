@@ -145,6 +145,11 @@ impl MultiSigUsers {
     }
 
     #[cfg(test)]
+    pub(crate) fn of(users: impl Iterator<Item = Address>) -> Self {
+        Self(users.map(|user| (user, Signers { members: [user].into(), threshold: 1 })).collect())
+    }
+
+    #[cfg(test)]
     pub(crate) fn sample() -> Self {
         let members = [[0x31; 20], [0x32; 20]].into();
         Self([([0x30; 20], Signers { members, threshold: 2 })].into())
