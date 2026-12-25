@@ -1,0 +1,78 @@
+$ python3 -B callees.py --check
+   238 functions
+  3066 operands
+   238 pointers in used data
+   495 compiled bodies with equal code
+   275 compiled bodies with other code
+  2441 classes backed by a digest
+   190 callers rebuilt
+   220 rows taken from bindings.tsv
+    44 rows named by a build with another size
+   292 pairs with a reason
+   492 destinations with equal code in a build
+    15 destinations with equal code by bindings.tsv
+   153 destinations without equal code in a build
+     1 open contradictions
+     6 contradictions with a corrected source
+operand: 3066
+  1874 same code same build 1858, other build 16
+   343 import 
+   684 same function allocator 320, first-party 114, library 250
+   164 stand-in declared 11, other name 20, short body 58, type 75
+     1 contradiction type 1
+pointer in used data: 238
+   201 same code 
+    34 same function first-party 34
+     3 stand-in other name 2, short body 1
+contradiction 0x2d4e520+358: #115 0x25ec850, ~line-total has stream::daily_liner::DailyLiner::write_text_line::write_frame; open
+contradiction 0x4770c90+527: #115 0x4780430, lock-profiles has net_utils::rw_lock::minute::reset::Reset::apply; fix-minute has minute_counter::counter::timed::BucketDecision::run, equal code
+contradiction 0x47744e0+341: #115 0x4776230, lock-delay has serde_core::ser::Serializer::collect_map; fix-delay has serde_core::ser::Serializer::collect_seq, equal code
+contradiction 0x5a2ead0+118: #115 0x4e392f0, *digest-debug has <&T as core::fmt::Debug>::fmt; fix-result-debug has <&T as core::fmt::Debug>::fmt, equal code
+contradiction 0x5a2ead0+225: #115 0x50d8c60, *digest-debug has <&T as core::fmt::Debug>::fmt; fix-result-debug has <&T as core::fmt::Debug>::fmt, equal code
+contradiction 0x5a2ead0+335: #115 0x4e392f0, *digest-debug has <&T as core::fmt::Debug>::fmt; fix-result-debug has <&T as core::fmt::Debug>::fmt, equal code
+contradiction 0x5a2ead0+441: #115 0x50d8c60, *digest-debug has <&T as core::fmt::Debug>::fmt; fix-result-debug has <&T as core::fmt::Debug>::fmt, equal code
+
+$ python3 -B callees.py --self-test
+control: an operand without a row: rejected (1 operands without a row or rows without an operand)
+control: a row twice: rejected (0x16e5e20+33: two rows)
+control: a destination 16 bytes further: rejected (0x16e5e20+33: 0x16eee60, #115 has 0x16eee50)
+control: another import: rejected (0x16e5e20+95: _Unwind_Resumex, #115 has _Unwind_Resume)
+control: a pointer to another function: rejected (0x24b8a80+203[24]: 0x16eee50, #115 has 0x1686bd0)
+control: a stand-in called equal code: rejected (0x1c54130+159: same code, the digests say other code)
+control: equal code called a contradiction: rejected (0x16e5e20+33: contradiction, the digests say equal code)
+control: a digest with one digit changed: rejected (0x16e5e20+33: same code, the digests say other code)
+control: a hole moved by one byte: rejected (0x16e5e20: the caller of build ip-pool has other code)
+control: a pair without a reason: rejected (0x2d4e520+358: no reason for ('0x25ec850', 'stream::daily_liner::DailyLiner::write_text_line::write_)
+control: a pair that is missing: rejected (0x2d4e520+358: no reason for ('0x25ec850', 'stream::daily_liner::DailyLiner::write_text_line::write_)
+control: a caller left out: rejected (0x16e5e20: no caller from ip-pool)
+control: a function left out: rejected (the list has another number of functions)
+control: a corrected contradiction called open: rejected (0x4770c90+527: open, but called same code)
+control: a destination with a count off by one: rejected (0x141ca00: 3 operands)
+
+$ python3 -B fixed.py --check
+0x4770c90 fix-minute: 675 bytes, 612 equal before the 16 fields were filled, all after; {'equal': 2, 'equal code': 8, 'only a path or line difference': 1, 'other code': 4, 'thread-local offset': 1}; unwind record padding
+   +13 thread-local offset: _ZN5tokio7runtime7context7CONTEXT29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RU taken from #115
+   +186 other code: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h080c8daef3b62f89E 859 bytes compiled, 801 in #115
+   +232 other code: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd37cbc0c97db414cE 412 bytes compiled, 389 in #115
+   +262 other code: _ZN6chrono6offset3utc3Utc3now17ha1b2acb2a62ac926E 264 bytes compiled, 261 in #115
+   +604 only a path or line difference: anon.8f25a5c976b19f484fc14fa23f57c672.9.llvm.17823454469251387533 Location /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs:41:53 in #115; the build differs in the folder only
+   +624 other code: _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17he4563955cd9299a2E 1709 bytes compiled, 1693 in #115
+0x47744e0 fix-delay: 791 bytes, 743 equal before the 14 fields were filled, all after; {'equal code': 9, 'name only': 5}; unwind record equal
+   +27 name only: _rjem_malloc no body in the build
+   +372 name only: _rjem_sdallocx no body in the build
+   +407 name only: _rjem_sdallocx no body in the build
+   +434 name only: _rjem_sdallocx no body in the build
+   +779 name only: _rjem_sdallocx no body in the build
+0x5a2ead0 fix-result-debug: 517 bytes, 463 equal before the 14 fields were filled, all after; {'equal': 10, 'equal code': 4}; unwind record equal
+
+$ python3 -B fixed.py --self-test
+refused     3 times: a body one byte short
+refused    19 times: a callee with another body
+refused    10 times: a changed byte in compiled data
+refused  1804 times: a changed byte outside the fields
+refused    44 times: a field one byte off its operand
+refused    44 times: a missing relocation record
+refused     2 times: an import with another name
+refused     2 times: an object with another word
+refused     3 times: an unwind record with another call frame program
+

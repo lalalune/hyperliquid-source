@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "result-debug"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

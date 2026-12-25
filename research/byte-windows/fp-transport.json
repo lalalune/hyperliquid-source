@@ -2803,30 +2803,49 @@
       "end": 74911539,
       "target_body_sha256": "01483c34ec1c0f3a95f2ea8576682b37cab1d5cd1ee72113c1bcbfe3c3a0900e",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-callees/placed.bin",
         "encoding": "binary",
-        "offset": 2786,
+        "offset": 0,
         "length": 675,
         "body_sha256": "01483c34ec1c0f3a95f2ea8576682b37cab1d5cd1ee72113c1bcbfe3c3a0900e"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "rustc 1.95.0 build of an independently written source whose callees are those of #115; relocation fields filled with the destinations of #115",
       "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-callees/comparison.json",
       "prior_candidate": {
-        "evidence": "research/work-items/RE-012-node115-lock-profiles/records.json",
+        "id": "node115-fp-lock-profiles-4770c90",
+        "label": "Runtime-bound per-minute lock call counter (0x4770c90)",
+        "component": "transport",
+        "target": "node115",
+        "start": 74910864,
+        "end": 74911539,
+        "target_body_sha256": "01483c34ec1c0f3a95f2ea8576682b37cab1d5cd1ee72113c1bcbfe3c3a0900e",
         "source": {
-          "path": "research/work-items/RE-012-node115-lock-profiles/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 133,
-          "body_sha256": "5a40f6d9c1009054e2bcd8c7dc0204faad2c2c6c07d40bd5d2d929c9a35cc6a5"
+          "path": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/placed.bin",
+          "encoding": "binary",
+          "offset": 2786,
+          "length": 675,
+          "body_sha256": "01483c34ec1c0f3a95f2ea8576682b37cab1d5cd1ee72113c1bcbfe3c3a0900e"
         },
-        "relocations": {
-          "path": "research/work-items/RE-012-node115-lock-profiles/records.json",
-          "pointer": [
-            "records",
-            3,
-            "relocations"
-          ]
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json",
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-012-node115-lock-profiles/records.json",
+          "source": {
+            "path": "research/work-items/RE-012-node115-lock-profiles/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 133,
+            "body_sha256": "5a40f6d9c1009054e2bcd8c7dc0204faad2c2c6c07d40bd5d2d929c9a35cc6a5"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-012-node115-lock-profiles/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
