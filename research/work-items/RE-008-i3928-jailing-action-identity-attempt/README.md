@@ -81,7 +81,14 @@ attribute. 96 configurations (four map variants, two median forms, 1 to 16 units
 749 instructions, 695 of 739 equal with registers and slots blanked, 46 calls, frame `0x118`. That is further away than the recorded
 build with the stub (730). The recorded numbers of this packet did not change.
 
+## The real body of the jail function (2026-12-25)
+
+The recorded probe was built with the source of `0x3c35a10` from [batch 15](../RE-008-node115-staking-identity-batch-15/README.md) in
+place of the stub `jail`: signer by value or by reference, tree entry direct or through the stub, with and without `#[inline(never)]`,
+4 units and no unit option (16 builds). The best has 773 instructions, 48 calls and 701 of 739 equal with registers and slots blanked,
+against 730 for the recorded build with the stub. Without a unit option the recorded probe itself falls to 691. So neither the stub nor
+the unit count explains the last 9 instructions.
+
 ## Next step
 
-Build the action with the real body of the jail function `0x3c35a10` from its matching packet in the same module, instead of a
-stub, so that the inferred argument attributes come from source.
+None for identity in this packet. The attempt stops here.
