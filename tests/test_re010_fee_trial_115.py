@@ -573,7 +573,7 @@ class DeletedFieldControls(unittest.TestCase):
     def _image(self):
         img = subject.Image.__new__(subject.Image)
         img.data = b"12345678" * 4
-        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
                      "address": 0x1000, "size": 32, "offset": 0}]
         img.relocations = {0x2000: (8, 0x3000, 0)}
         return img

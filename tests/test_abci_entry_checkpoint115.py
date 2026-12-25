@@ -46,7 +46,7 @@ class EntryCheckpointEvidence(unittest.TestCase):
         for label, scope, va, expected in packet.WINDOWS:
             with self.subTest(label=label):
                 raw = bytearray.fromhex(expected)
-                section = [{'name': '.text', 'type': 1, 'flags': 4,
+                section = [{'name': '.text', 'type': 1, 'flags': 6,
                             'address': va, 'offset': 0, 'size': len(raw)}]
                 spec = [(label, scope, va, expected)]
                 self.assertEqual(len(packet.verify_windows(raw, section, spec)), 1)
@@ -58,7 +58,7 @@ class EntryCheckpointEvidence(unittest.TestCase):
 
     def test_mapping_rejects_nobits_ambiguity_and_overrun(self):
         raw = bytes(32)
-        good = {'name': '.text', 'type': 1, 'flags': 4,
+        good = {'name': '.text', 'type': 1, 'flags': 6,
                 'address': 0x1000, 'offset': 0, 'size': 16}
         nobits = dict(good, name='.bss', type=8)
         self.assertEqual(packet.file_offset(raw, [good, nobits], 0x1008, 8, True), 8)
@@ -90,13 +90,13 @@ class EntryCheckpointEvidence(unittest.TestCase):
                 self.assertEqual(actual, target)
                 altered = bytearray(raw)
                 altered[-1] ^= 1
-                section = [{'name': '.text', 'type': 1, 'flags': 4,
+                section = [{'name': '.text', 'type': 1, 'flags': 6,
                             'address': va, 'offset': 0, 'size': len(raw)}]
                 with self.assertRaises(ValueError):
                     packet.extract_edges(altered, section, [(label, va, kind, target)])
 
     def test_edge_rejects_wrong_opcode(self):
-        section = [{'name': '.text', 'type': 1, 'flags': 4,
+        section = [{'name': '.text', 'type': 1, 'flags': 6,
                     'address': 0x1000, 'offset': 0, 'size': 5}]
         with self.assertRaises(ValueError):
             packet.decode_edge(b'\x90\0\0\0\0', section, 0x1000, 'call')

@@ -204,7 +204,7 @@ class EthCallPathTests(unittest.TestCase):
 class ExactOffsetTest(unittest.TestCase):
     def test_file_offset_requires_exact_int_va_and_size(self):
         base = {'address': 0x1000, 'offset': 0x100, 'size': 16,
-                'flags': 4, 'type': 1, 'name': 'code'}
+                'flags': 6, 'type': 1, 'name': 'code'}
         class Va(int):
             pass
         for va, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),

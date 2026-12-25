@@ -284,7 +284,7 @@ class ExactOffsetControls(unittest.TestCase):
             pass
         image = object.__new__(evidence.Image)
         image.data = bytes([0x48, 0x8B, 0x05, 1, 0, 0, 0] + [0] * 9)
-        image.sections = [{'name': '.text', 'type': 1, 'flags': 4,
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 6,
                            'address': 0, 'size': 16, 'offset': 0}]
         self.assertEqual(image.offset(2, 3), 2)
         self.assertEqual(image.offset(0, 1, executable=True), 0)
