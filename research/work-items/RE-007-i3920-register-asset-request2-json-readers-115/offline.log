@@ -1,0 +1,16 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+first image 0x1f3dfb0..0x1f3f217: 4711 bytes, 4223 outside 122 relocations all equal, 4251 equal as they stand
+  28 symbols each at one place of #115 and no place under two names; 22 are functions; 23 fields go through a filled slot
+  by name: 12fix_position 0x2cf8390, 7end_map 0x1d77b70, 7end_seq 0x1d77cf0, Error6custom 0x2e31fb0, MarginMode 0x2925500, PhantomDatah 0x1df1480, __FieldVisitor 0x2882e00, deserialize_string 0x1e41b20, deserialize_u32 0x1d77470, has_next_element 0x1dbe700, has_next_key 0x1db9350, invalid_length 0x2cf1300, peek_error 0x1d75420, peek_invalid_type 0x1d76fd0
+  4 operands point at the text 'struct RegisterAssetRequest2 with 5 elements' of #115, and the five field names are read from #115
+second image 0x4061e10..0x40630c4: 4788 bytes, 4296 outside 123 relocations all equal, 4322 equal as they stand
+  28 symbols each at one place of #115 and no place under two names; 22 are functions; 24 fields go through a filled slot
+  by name: 12fix_position 0x4671240, 7end_map 0x3ef34a0, 7end_seq 0x3ef3560, Error6custom 0x46f32c0, MarginMode 0x3c418a0, PhantomDatah 0x3f86140, __FieldVisitor 0x46924f0, deserialize_string 0x3fd60a0, deserialize_u32 0x3ef32a0, has_next_element 0x3f4cb30, has_next_key 0x3f479f0, invalid_length 0x45a8f80, peek_error 0x3ef1a90, peek_invalid_type 0x3ef2ab0
+  4 operands point at the text 'struct RegisterAssetRequest2 with 5 elements' of #115, and the five field names are read from #115
+control refused: one byte outside every relocation changed
+control refused: one relocation left out
+control refused: the extent one byte short
+control refused: a call to the string reader named as the margin mode reader
+control refused: the first image's body against the second image's function
+control refused: the field visitor expected at another address
+9499 bytes in 2 functions; 6 controls refused

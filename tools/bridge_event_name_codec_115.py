@@ -248,8 +248,9 @@ def decode(image, va):
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        # 66h without REX.W makes this mov r16, imm16 (two immediate bytes).
+        n = 8 if w else 2 if opsize16 else 4
+        kw.update(op='movimm', reg=r, imm=imm(n), size=n)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
