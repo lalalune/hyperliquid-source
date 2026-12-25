@@ -31,7 +31,7 @@ class Data(unittest.TestCase):
 
     @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').exists(), 'node #115 binary required')
     def test_items_equal_the_node_and_controls_are_rejected(self):
-        self.assertEqual(len(json.loads((PACKET / 'records.json').read_text())), 25)
+        self.assertEqual(len(json.loads((PACKET / 'records.json').read_text())), 24)
         run = subprocess.run([sys.executable, '-B', PACKET / 'verify.py', '--self-test'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.count('control rejected:'), 10)

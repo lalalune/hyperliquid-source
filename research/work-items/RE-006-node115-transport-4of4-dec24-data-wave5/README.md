@@ -8,12 +8,12 @@
 
 ## Result
 
-25 items of `.rodata` and `.data.rel.ro`, 592 bytes, equal #115 ([records.json](records.json),
+24 items of `.rodata` and `.data.rel.ro`, 584 bytes, equal #115 ([records.json](records.json),
 [compiled.bin](compiled.bin)):
 
 | Kind | Items | Bytes |
 | --- | ---: | ---: |
-| strings, format pieces and constants | 18 | 324 |
+| strings, format pieces and constants | 17 | 316 |
 | jump table | 1 | 20 |
 | pointer items | 6 | 248 |
 
@@ -31,7 +31,7 @@ keeping those that reach an address without a data window.
 ## Attribution
 
 Texts of tokio and lz4_flex and tokio's `MAX_PERMITS` are tagged `vendored-crates`; the closure vtables of `Once` and the
-empty table of a `HashMap` are tagged `rust-std`. The other 14 items carry no dependency tag.
+empty table of a `HashMap` are tagged `rust-std`. The other 13 items carry no dependency tag.
 
 ## Limits
 
