@@ -1,8 +1,8 @@
-# Close-out of a user's spot balances, two copies
+# Release of a user's pending spot balances, two copies
 
 - Component: assets; dependencies: none. Issues: #3908.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `3266d4bf5b`.
+- Base: `origin/main` `a2b5583a3a`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -10,26 +10,28 @@
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
-| `0x54ef2c0` | 1,260 | main | `l1::removal::close_short` |
-| `0x54ef7b0` | 1,260 | main | `l1::removal::close_long` |
+| `0x54ef2c0` | 1,260 | main | `l1::release::release_short` |
+| `0x54ef7b0` | 1,260 | main | `l1::release::release_long` |
 
 Builds: `main` is `harness/Cargo.toml`, units as in its profile.
 
 **What the function does** (offsets from the code; 0x54ef2c0 works on the shorter state layout, 0x54ef7b0 on the longer one). `fn(state, user)`, the 20-byte user address is
 passed by reference to the caller's copy.
 
-1. `balances.remove(user)` in the ring-or-tree map at state +0x5d0 (0x4ddf7e0). Nothing there: return.
+1. `pending.remove(user)` in the ring-or-tree map at state +0x5d0 (0x4ddf7e0), the amounts that 0x3bfac10 set aside for a user without an account. The balances themselves are at state +0x3f0. Nothing there: return.
 2. A lazily computed text is evaluated once (the `Once` cell in `.data`, `once.rs:219:20`) and its value is not used.
 3. For every `(token, amount)` row of the removed map, in order:
    * the token's price from the books at +0x3ad8 (long layout +0x4648), 0x3bf61d0;
-   * a balance record for the user (0x3bfa910) with that price;
+   * a credit of the amount to the user's balance (0x3bfa910, debit flag 0) with that price;
    * the row's value: token 0 counts `amount / 100`; other tokens need a price (else 0) and are converted by 0x434f790 (else 0); all but token 1 and the token
      named `HYPE` are capped at 10,000,000,000,000,000. The token row is unwrapped at `l1/src/spot_meta.rs:119:33`;
    * `value / 10,000` is added to the user's total, field +0x10 of the row in the index map at +0x968 (long layout +0x14d8), which is created if it is missing. An overflow is reported (0x4524e40, `l1/src/qtys/impl_ntl.rs:683:1`) and clamped.
 
 The copy for the short layout has five call sites, in 0x54e1a00, 0x54e3f00, 0x54ee070 (a deposit credit) and 0x54f1270 (two).
 
-**Observed**: offsets, constants, the name `HYPE`, panic and report locations, call targets, order of steps. **Inferred**: all names, and that the function closes a user's spot balances.
+**Observed**: offsets, constants, the name `HYPE`, panic and report locations, call targets, order of steps. **Inferred**: all names, and that the function releases pending amounts. A deposit credit (0x54ee070) sets the
+account's mark and then calls 0x54ef2c0. `src/node115-assets/src/spot_transfer_credit.rs` models 0x3bfac10 as `try_escrow_pending` and a third copy of this function, 0x2c01570, as
+`release_pending_balances`.
 
 **What closed the open difference.** [RE-004-i3908-p02v-assets-near-miss-extents](../RE-004-i3908-p02v-assets-near-miss-extents/README.md) had both functions at full length with 12 differing
 bytes, where the removed map becomes an iterator: the node selects the tree's length before it sets the flag of the tree's first edge (`cmove rsi, rcx; setne al`).

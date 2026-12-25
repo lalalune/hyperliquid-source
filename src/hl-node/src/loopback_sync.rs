@@ -56,6 +56,9 @@ use crate::peer_loopback::block_ranges;
 use crate::visor_state;
 
 mod client_rpc;
+// INFERRED #115 RE-012-peer-ingress. Reuse detached replay and adoption.
+#[cfg(unix)]
+pub mod ingress;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// Longest silence accepted from either side of a connection.

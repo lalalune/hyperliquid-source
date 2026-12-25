@@ -55,6 +55,39 @@ fn signatures<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<WireSignature>, D::
         .collect())
 }
 
+// INFERRED #115 RE-012-peer-ingress. Authenticate the same input consumed by
+// the typed reader. The signed version is distinct from the artifact index.
+impl crate::artifact::IndexedNodeMetadata {
+    pub fn from_signed_json(
+        bytes: &[u8],
+        chain: Chain,
+        expected_index: u64,
+        curve: &impl Secp256k1,
+    ) -> Result<Self, NodeError> {
+        if !matches!(chain, Chain::Testnet | Chain::Mainnet) {
+            return Err(NodeError::Config("metadata requires a public chain".into()));
+        }
+        if bytes.len() > 64 * 1024 {
+            return Err(NodeError::Config("node metadata exceeds 64 KiB".into()));
+        }
+        let upload: Upload = serde_json::from_slice(bytes).map_err(json_error)?;
+        #[derive(Deserialize)]
+        enum Content {
+            NodeMetadata(crate::artifact::NodeMetadata),
+        }
+        let (index, Content::NodeMetadata(metadata)) = upload.indexed(chain, |sig, digest| {
+            recover_address(curve, &sig.to_bytes(), digest).ok()
+        })?;
+        let doc = Self { index, metadata };
+        if doc.index != expected_index {
+            return Err(NodeError::Config(format!(
+                "invalid index: {} != {expected_index}", doc.index
+            )));
+        }
+        Ok(doc)
+    }
+}
+
 impl GossipArtifact {
     /// Decode a complete signed download. The announced index is required
     /// by the caller at 0x50d9ade. Only the hvs value is signed.

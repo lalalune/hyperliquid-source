@@ -339,7 +339,7 @@ def decode(img, va):
             ins.op, ins.a, ins.b = 'j', op2 & 15, sx(imm(4), 32)
         elif op2 in (0xb6, 0xb7):
             reg, rm = modrm()
-            ins.op, ins.a, ins.b = 'movzx', ('r', reg), rm
+            ins.op, ins.a, ins.b = 'movzx', ('r', reg), (rm, width)
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
@@ -676,14 +676,25 @@ class World:
             self.flags['c'] = c
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            self.put(ins.a, w, (v << n | v >> (w - n)) if n else v, nxt)
-            self.flags['c'] = self.flags['o'] = None
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                self.flags['o'] = ((r >> (w - 1)) & 1) ^ (r & 1) if cnt == 1 else None
+            self.put(ins.a, w, r, nxt)
         elif op == 'shl':
             v = self.get(ins.a, w, nxt)
-            r = self.setf(w, v << ins.b)
+            cnt = ins.b & (63 if w == 64 else 31)
+            if cnt:
+                r = self.setf(w, v << cnt)
+                cf = (v >> (w - cnt)) & 1 if cnt <= w else 0
+                self.flags['c'] = cf
+                self.flags['o'] = ((r >> (w - 1)) & 1) ^ cf if cnt == 1 else None
+            else:
+                r = v
             self.put(ins.a, w, r, nxt)
-            self.flags['c'] = self.flags['o'] = None
         elif op == 'not':
             self.put(ins.a, w, ~self.get(ins.a, w, nxt), nxt)
         elif op == 'bswap':
@@ -711,7 +722,8 @@ class World:
             v = self.get(ins.b, w, nxt)
             self.put(ins.a, w, v if self.cond(ins.cc) else self.get(ins.a, w, nxt), nxt)
         elif op == 'movzx':
-            self.put(ins.a, 32, self.get(ins.b, w, nxt), nxt)
+            src, dw = ins.b
+            self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
             self.r[4] -= 8
             self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))

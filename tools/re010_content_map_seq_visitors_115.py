@@ -364,7 +364,7 @@ def decode(img, va):
             ins.op, ins.a, ins.b = 'j', op2 & 15, sx(imm(4), 32)
         elif op2 in (0xb6, 0xb7):
             reg, rm = modrm()
-            ins.op, ins.a, ins.b = 'movzx', ('r', reg), rm
+            ins.op, ins.a, ins.b = 'movzx', ('r', reg), (rm, width)
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
@@ -673,6 +673,7 @@ class Machine:
                 self.put(ins.a, w, r, nxt)
                 self.flags['z'] = int(r == 0)
                 self.flags['s'] = r >> (w - 1) & 1
+                self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
                 self.flags['c'] = int((v >> (w - n)) & 1) if n <= w else 0
                 self.flags['o'] = ((r >> (w - 1)) & 1) ^ self.flags['c'] if n == 1 else None
         elif op == 'mov':
@@ -683,7 +684,8 @@ class Machine:
             v = self.get(ins.b, w, nxt)
             self.put(ins.a, w, v if self.cond(ins.cc) else self.get(ins.a, w, nxt), nxt)
         elif op == 'movzx':
-            self.put(ins.a, 32, self.get(ins.b, w, nxt), nxt)
+            src, dw = ins.b
+            self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
             self.r[4] -= 8
             self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))

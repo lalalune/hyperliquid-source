@@ -23,8 +23,8 @@ pub fn r_2a4dc20(id: &Id, lock: &Lock<State>, query: Query, site: &Site) -> Outc
 }
 
 #[inline(never)]
-pub fn r_2a52620(id: &Id, lock: &Lock<State>, name: &Address, full: bool, site: &Site) -> Found {
-    lock.read_whole(id, move |state| texts(name, full, &state.chain), site)
+pub fn r_2a52620(id: &Id, lock: &Lock<State>, outcome: u64, full: bool, site: &Site) -> Found {
+    lock.read_whole(id, move |state| texts(outcome, full, &state.chain), site)
 }
 
 #[inline(never)]

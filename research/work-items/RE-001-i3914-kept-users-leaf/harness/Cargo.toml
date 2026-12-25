@@ -1,0 +1,20 @@
+[package]
+name = "kept_users"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+jem = { path = "../../RE-001-i3914-due-users-collect/harness/jem" }
+rayon = { path = "../../RE-001-i3914-due-users-collect/harness/deps/rayon-1.10.0" }
+user = { path = "user" }
+indexmap = { path = "../../RE-001-i3914-due-users-collect/harness/deps/indexmap-2.7.1", default-features = false, features = ["std", "rayon"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 8

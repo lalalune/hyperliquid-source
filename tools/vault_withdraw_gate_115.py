@@ -278,6 +278,8 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
         return finish("nop")
@@ -861,9 +863,9 @@ class Machine:
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
             source = self.get(row.b, width)
-            if source == 0:
-                raise Halt("bsr of zero at %#x" % row.va)
-            self.put(row.a, width, source.bit_length() - 1)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width

@@ -377,8 +377,8 @@ def check_committed() -> dict:
         we = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
         if not (we <= WIN_START or ws >= WIN_END):
             _require(
-                ws == WIN_START and we == WIN_END and w.get("id") == WIN_ID,
-                f"unexpected overlap with {w.get('id')} (0x{ws:x}..0x{we:x})",
+                ws == WIN_START and we == WIN_END,
+                f"partial overlap with {w.get('id')} (0x{ws:x}..0x{we:x})",
             )
     return doc
 

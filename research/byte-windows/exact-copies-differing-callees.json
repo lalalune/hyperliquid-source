@@ -1099,7 +1099,7 @@
     },
     {
       "id": "node115-dcopy-277eab0",
-      "label": "same compiled body as node115-aw-action-drop-units-26aede0 (0x26aede0), but 3 of 122 callee/data referents differ: +0x1f1 0x26b2250->0x27811a0, +0x272 0x26b4ca0->0x2783150, +0x503 0x26b41f0->0x27826b0. Owner from this copy's own callers. Concrete type not established",
+      "label": "same compiled body as node115-aw-action-drop-units-26aede0 (0x26aede0), but 3 of 122 callee/data referents differ: +0x1f1 0x26b2250->0x27811a0, +0x272 0x26b4ca0->0x2783150, +0x503 0x26b41f0->0x27826b0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
       "component": "action-wire",
       "target": "node115",
       "start": 41413296,
@@ -10463,8 +10463,8 @@
     },
     {
       "id": "node115-dcopy-26a4e10",
-      "label": "same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x2accb90, +0x1c9 0x38c2230->0x2acc860, +0x25b 0x422f670->0x26a6af0, +0x29b 0x422f740->0x26a6bc0. Concrete type not established",
-      "component": "evm",
+      "label": "same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x2accb90, +0x1c9 0x38c2230->0x2acc860, +0x25b 0x422f670->0x26a6af0, +0x29b 0x422f740->0x26a6bc0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 40521232,
       "end": 40521972,
@@ -10490,8 +10490,8 @@
     },
     {
       "id": "node115-dcopy-50dd6e0",
-      "label": "same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5a72a20, +0x1c9 0x38c2230->0x5a72c10, +0x25b 0x422f670->0x50df4c0, +0x29b 0x422f740->0x50df400. Concrete type not established",
-      "component": "evm",
+      "label": "same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5a72a20, +0x1c9 0x38c2230->0x5a72c10, +0x25b 0x422f670->0x50df4c0, +0x29b 0x422f740->0x50df400. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 84793056,
       "end": 84793796,
@@ -10544,8 +10544,8 @@
     },
     {
       "id": "node115-dcopy-50df110",
-      "label": "same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5646410, +0x1c9 0x38c2230->0x56461f0, +0x25b 0x422f670->0x50df4c0, +0x29b 0x422f740->0x50df400. Concrete type not established",
-      "component": "evm",
+      "label": "same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5646410, +0x1c9 0x38c2230->0x56461f0, +0x25b 0x422f670->0x50df4c0, +0x29b 0x422f740->0x50df400. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 84799760,
       "end": 84800500,
@@ -17356,8 +17356,8 @@
     },
     {
       "id": "node115-dcopy-4210800",
-      "label": "same compiled body as node115-fp-i3923-abci-struct-w4-275d6d0 (0x275d6d0), but 4 of 8 callee/data referents differ: +0x8c 0x25e8750->0x41c6110, +0x174 0x225beb0->0x412ad90, +0x19e 0x25e8750->0x41c6110, +0x1b4 0x25e9c70->0x3d517e0. Concrete type not established",
-      "component": "abci",
+      "label": "same compiled body as node115-fp-i3923-abci-struct-w4-275d6d0 (0x275d6d0), but 4 of 8 callee/data referents differ: +0x8c 0x25e8750->0x41c6110, +0x174 0x225beb0->0x412ad90, +0x19e 0x25e8750->0x41c6110, +0x1b4 0x25e9c70->0x3d517e0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "evm",
       "target": "node115",
       "start": 69273600,
       "end": 69274116,
@@ -30333,8 +30333,8 @@
     },
     {
       "id": "node115-dcopy-44fc880",
-      "label": "same compiled body as node115-evm-vec-fields-233b630 (0x233b630), but 1 of 4 callee/data referents differ: +0x64 0x2275200->0x419b120. Owner from this copy's own callers. Concrete type not established",
-      "component": "evm",
+      "label": "same compiled body as node115-evm-vec-fields-233b630 (0x233b630), but 1 of 4 callee/data referents differ: +0x64 0x2275200->0x419b120. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 72337536,
       "end": 72337740,
@@ -30356,7 +30356,8 @@
           1106,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-57c3bc0",
@@ -31369,8 +31370,8 @@
     },
     {
       "id": "node115-dcopy-154f790",
-      "label": "same compiled body as node115-transport-a-pool-stream-4770830 (0x4770830), but 1 of 9 callee/data referents differ: +0x28 0x4770570->0x154f2a0. Concrete type not established",
-      "component": "transport",
+      "label": "same compiled body as node115-transport-a-pool-stream-4770830 (0x4770830), but 1 of 9 callee/data referents differ: +0x28 0x4770570->0x154f2a0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 22345616,
       "end": 22345798,
@@ -35076,8 +35077,8 @@
     },
     {
       "id": "node115-dcopy-43cb780",
-      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8fe0 (0x2ce8fe0), but 3 of 3 callee/data referents differ: +0x14 0x60cf60->0x7ca659, +0x24 0x25e8750->0x41c6110, +0x3d 0x29a67c0->0x3d40b30. Concrete type not established",
-      "component": "abci",
+      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8fe0 (0x2ce8fe0), but 3 of 3 callee/data referents differ: +0x14 0x60cf60->0x7ca659, +0x24 0x25e8750->0x41c6110, +0x3d 0x29a67c0->0x3d40b30. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 71088000,
       "end": 71088092,
@@ -35099,7 +35100,8 @@
           1279,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-43cbb90",
@@ -35378,8 +35380,8 @@
     },
     {
       "id": "node115-dcopy-43cc2d0",
-      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x43c43a0. Owner from this copy's own callers. Concrete type not established",
-      "component": "evm",
+      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x43c43a0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 71090896,
       "end": 71090982,
@@ -35401,12 +35403,13 @@
           1290,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-43cc970",
-      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x3d3fa20. Concrete type not established",
-      "component": "abci",
+      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x3d3fa20. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 71092592,
       "end": 71092678,
@@ -35428,12 +35431,13 @@
           1291,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-44fa5c0",
-      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x43c43a0. Owner from this copy's own callers. Concrete type not established",
-      "component": "evm",
+      "label": "same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x43c43a0. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established",
+      "component": "foundation",
       "target": "node115",
       "start": 72328640,
       "end": 72328726,
@@ -35455,7 +35459,8 @@
           1292,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-44fc820",
@@ -37820,7 +37825,6 @@
       "id": "node115-dcopy-15a0230",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x468ec8, +0x17 0x6403308->0x6400288. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'InactiveStreamId'",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 22676016,
       "end": 22676063,
@@ -37842,13 +37846,13 @@
           1378,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-15ea2a0",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x46a6e8, +0x17 0x6403308->0x6402f20. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'NotFound'",
       "component": "foundation",
-      "dependency": "rust-std",
       "target": "node115",
       "start": 22979232,
       "end": 22979279,
@@ -37870,13 +37874,13 @@
           1379,
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-std"
     },
     {
       "id": "node115-dcopy-16c67c0",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x47cc00, +0x17 0x6403308->0x6409da8. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'User'",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 23881664,
       "end": 23881711,
@@ -37898,13 +37902,13 @@
           1380,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-16c6e70",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x47cab0, +0x17 0x6403308->0x6409c58. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'NotFound'",
       "component": "foundation",
-      "dependency": "rust-std",
       "target": "node115",
       "start": 23883376,
       "end": 23883423,
@@ -37926,13 +37930,13 @@
           1381,
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-std"
     },
     {
       "id": "node115-dcopy-16f0f60",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x47d920, +0x17 0x6403308->0x640bbe0. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'InactiveStreamId'",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24055648,
       "end": 24055695,
@@ -37954,13 +37958,13 @@
           1382,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-177dc70",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x482bf8, +0x17 0x6403308->0x6411de8. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'UnexpectedEndOfStream'",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24632432,
       "end": 24632479,
@@ -37982,13 +37986,13 @@
           1383,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-17aab70",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x49b948, +0x17 0x6403308->0x641c7e0. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'Data'",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24816496,
       "end": 24816543,
@@ -38010,13 +38014,13 @@
           1384,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-24a63b0",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x5ef370, +0x17 0x6403308->0x6431b58. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'NotFound'",
       "component": "foundation",
-      "dependency": "rust-std",
       "target": "node115",
       "start": 38429616,
       "end": 38429663,
@@ -38038,13 +38042,13 @@
           1385,
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-std"
     },
     {
       "id": "node115-dcopy-24a7840",
       "label": "same compiled body as node115-fp-w4-1609930 (0x1609930), but 2 of 2 callee/data referents differ: +0xc 0x46aa30->0x5ef550, +0x17 0x6403308->0x6431ca8. Owner from this copy's own own-name. Debug of a fieldless enum whose first variant name is 'User'",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 38434880,
       "end": 38434927,
@@ -38066,7 +38070,8 @@
           1386,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-25eacf0",
@@ -38482,7 +38487,6 @@
       "id": "node115-dcopy-14cace0",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x464cb0, +0x11 0x7bd948->0x464d00. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 21802208,
       "end": 21802252,
@@ -38504,13 +38508,13 @@
           1402,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-14e2700",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x465250, +0x11 0x7bd948->0x465268. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 21899008,
       "end": 21899052,
@@ -38532,13 +38536,13 @@
           1403,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-14e2730",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x465278, +0x11 0x7bd948->0x465290. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 21899056,
       "end": 21899100,
@@ -38560,13 +38564,13 @@
           1404,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-152ea80",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x466788, +0x11 0x7bd948->0x4667e8. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 22211200,
       "end": 22211244,
@@ -38588,7 +38592,8 @@
           1405,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-15516c0",
@@ -38621,7 +38626,6 @@
       "id": "node115-dcopy-15cb380",
       "label": "same compiled body as node115-fp-storage-shard-5aa7780 (0x5aa7780), but 2 of 2 callee/data referents differ: +0x6 0x93c660->0x469710, +0x11 0x93c678->0x469770. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 22852480,
       "end": 22852524,
@@ -38643,13 +38647,13 @@
           1407,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-16cac30",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x47cc18, +0x11 0x7bd948->0x47cc78. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 23899184,
       "end": 23899228,
@@ -38671,13 +38675,13 @@
           1408,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-16d4180",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x47cef0, +0x11 0x7bd948->0x47cf40. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 23937408,
       "end": 23937452,
@@ -38699,13 +38703,13 @@
           1409,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-1714920",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x47ebf8, +0x11 0x7bd948->0x47ec58. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24201504,
       "end": 24201548,
@@ -38727,13 +38731,13 @@
           1410,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-172d140",
       "label": "same compiled body as node115-fp-storage-shard-57e9350 (0x57e9350), but 2 of 2 callee/data referents differ: +0x6 0x9366a8->0x47f198, +0x11 0x936790->0x47f1b0. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24301888,
       "end": 24301932,
@@ -38755,13 +38759,13 @@
           1411,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-1767870",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x4812c0, +0x11 0x7bd948->0x481320. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24541296,
       "end": 24541340,
@@ -38783,13 +38787,13 @@
           1412,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-1789e30",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x4845e8, +0x11 0x7bd948->0x484640. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 24682032,
       "end": 24682076,
@@ -38811,13 +38815,13 @@
           1413,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-17a08d0",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x4992d8, +0x11 0x7bd948->0x499428. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "rust-std",
       "target": "node115",
       "start": 24774864,
       "end": 24774908,
@@ -38839,13 +38843,13 @@
           1414,
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-std"
     },
     {
       "id": "node115-dcopy-24e6c80",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x5ef4c0, +0x11 0x7bd948->0x5ef520. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 38694016,
       "end": 38694060,
@@ -38867,13 +38871,13 @@
           1415,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2a00bb0",
       "label": "same compiled body as node115-fp-storage-shard-44e5d80 (0x44e5d80), but 2 of 2 callee/data referents differ: +0x6 0x7d36b8->0x602db0, +0x11 0x7d36d0->0x602e00. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 44043184,
       "end": 44043228,
@@ -38895,13 +38899,13 @@
           1416,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2b406a0",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x606f90, +0x11 0x7bd948->0x606fa8. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 45352608,
       "end": 45352652,
@@ -38923,13 +38927,13 @@
           1417,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2cec8a0",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x458440, +0x11 0x7bd948->0x60fa14. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 47106208,
       "end": 47106252,
@@ -38951,13 +38955,13 @@
           1418,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2e35b90",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x618108, +0x11 0x7bd948->0x618170. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 48454544,
       "end": 48454588,
@@ -38979,13 +38983,13 @@
           1419,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2e35bc0",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x6181a8, +0x11 0x7bd948->0x618208. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 48454592,
       "end": 48454636,
@@ -39007,13 +39011,13 @@
           1420,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2e70450",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x61ea08, +0x11 0x7bd948->0x61ea20. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 48694352,
       "end": 48694396,
@@ -39035,13 +39039,13 @@
           1421,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2e75440",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x61fd50, +0x11 0x7bd948->0x61fdb8. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 48714816,
       "end": 48714860,
@@ -39063,13 +39067,13 @@
           1422,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2e8c810",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x6227e0, +0x11 0x7bd948->0x6227f8. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 48810000,
       "end": 48810044,
@@ -39091,13 +39095,13 @@
           1423,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2e8d340",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x622808, +0x11 0x7bd948->0x622868. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 48812864,
       "end": 48812908,
@@ -39119,13 +39123,13 @@
           1424,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-3d39760",
       "label": "same compiled body as node115-fp-storage-shard-3d5ca00 (0x3d5ca00), but 2 of 2 callee/data referents differ: +0x6 0x7bd860->0x458440, +0x11 0x7bd948->0x7bc6ec. Owner from this copy's own enum-names. Concrete type not established",
       "component": "foundation",
-      "dependency": "vendored-crates",
       "target": "node115",
       "start": 64198496,
       "end": 64198540,
@@ -39147,7 +39151,8 @@
           1425,
           "relocations"
         ]
-      }
+      },
+      "dependency": "vendored-crates"
     },
     {
       "id": "node115-dcopy-2945480",

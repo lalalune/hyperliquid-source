@@ -42,6 +42,230 @@ Release profile sets `overflow-checks = true` per `RE-002-node115-private-forks-
 - **EVM blocks (`evm_blocks.rs`)**: An executed block has the header, the roots and the hash that #115 seals, and the block and transaction replies have [all fields of #115](../../research/work-items/RE-012-i11361-block-seal/README.md). Senders are not checked against the signatures, and a caller may give none. Blocks of older checkpoints keep their local hashes.
 - **Loopback TCP Peer Sync (`peer_loopback.rs`)**: Synchronizes `GossipRpc` (`Peers`, `Status`, `ClientBlocks`), `AbciStream` greeting handshake, and `EvmKvs` batches over real `127.0.0.1` TCP sockets (`node-runtime` + `net-utils` + `bincode-fork`), converging follower and seed engines to byte-identical 32-byte BLAKE3 ABCI state roots.
 
+## Reading peer traffic with the source build
+
+The [RE-012 observer](../../research/work-items/RE-012-peer-ingress/README.md)
+is inferred integration code. On Unix, from the repository root, build and
+check the configuration offline.
+
+```sh
+cargo build --locked --offline --manifest-path src/hl-node/Cargo.toml --bin hl-node
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator --observe-gossip status --dry-run
+```
+
+With permission for public traffic, remove `--dry-run`. Testnet uses the two
+#115 roots unless the working directory contains `override_gossip_config.json`.
+For Mainnet supply that file with explicit root addresses and a matching
+chain. The process takes one snapshot of the roots. By default only those
+addresses are used.
+
+| Value of `--observe-gossip` | Network behavior |
+| --- | --- |
+| `status` | Ask port 4002 for one nonempty status, falling back to the next configured root on error. |
+| `watch` | Repeat the status query 30 seconds after each round of attempts until interrupted. |
+| `latest` | Request just the reported consensus round from the same peer. Require one matching round and hardfork. A refusal exits with an error after the status line. |
+| Positive integer | Negotiate a live stream on 4001 and read that many typed frames. A greeting alone does not count. |
+| `follow` | Keep reading the stream, reconnecting on loss. |
+
+For `status` or `watch`, the inferred [release check](../../research/work-items/RE-012-peer-ingress/release.md)
+compares the reported fork version with signed metadata. For example,
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --observe-gossip watch --gossip-release active
+```
+
+`active` reads the chain's index and signed metadata once at startup via
+HTTPS using curl. It requires public networking and downloads no executable.
+To pin a release, use `--gossip-release INDEX` with the corresponding
+`node_metadata.json` in the working directory. That form also works
+with `--dry-run`. A mismatch skips that peer. A long-running watcher
+keeps the original pin until restarted. Agreement covers the version
+only. The height, round and peer identity remain unauthenticated.
+
+Only stream modes (including checkpoint sync below) accept `--gossip-bind <IPv4>`. This opens local
+ports 4001 and 4002 to answer return checks from the selected root. It requires
+both ports to be reachable at the source address seen by that root. There
+is no listener by default. Local-chain observations require loopback.
+
+Stream modes also accept `--discover-gossip` when the configuration enables
+`try_new_peers` (the Testnet default). This opts into the [inferred fallback
+path](../../research/work-items/RE-012-peer-ingress/named.md). After a failed
+greeting the node may request `Peers` on port 4002 once per configured root.
+It tries at most four distinct additional addresses per run. Only flagged
+entries are eligible. A flag proves no identity. Public chains exclude private
+and special-use ranges, and Local accepts only loopback. The node never asks
+referred addresses for further referrals. Rate-limit replies skip discovery.
+For example, to attempt to read one frame from Testnet with discovery enabled
+and public networking authorized, run
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --observe-gossip 1 --discover-gossip
+```
+
+Standard output is one JSON record per observation. Diagnostics go to
+standard error. A reported height belongs to the peer. All records carry
+`verified=false`. None are executed, relayed or used to update a checkpoint.
+Use Ctrl-C to stop a continuous mode.
+
+## Requesting a startup checkpoint
+
+The [RE-012 startup adapter](../../research/work-items/RE-012-peer-ingress/startup.md)
+is inferred Unix non-validator code. Use a fresh destination under a trusted
+parent. A dry run checks the chain, roots, destination and any local signer
+policy without opening sockets or creating the directory.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --bootstrap-gossip ./new-checkpoint --dry-run
+```
+
+Remove `--dry-run` for one shuffled pass over the configured roots.
+The [inferred retry path](../../research/work-items/RE-012-peer-ingress/retry.md)
+waits five seconds between attempts. A refused greeting, interrupted page
+transfer or mismatched state digest can move to the next root. Each
+attempt starts a fresh transfer and repeats admission. A local bind or
+storage error stops startup. Testnet has built-in roots. Mainnet
+requires an override. On a host with reachable
+inbound TCP ports 4001 and 4002, `--gossip-bind <local IPv4>` enables
+the selected peer's return checks. Keep the destination private and allow
+enough space for the database, staging files and compaction. The verifier
+reads the persisted EVM rows one at a time.
+
+Map signatures require a verified policy. Supply `node_artifact_2.json`
+in the working directory or let the public bootstrap fetch the active
+policy over HTTPS using curl. The policy is held in memory. An invalid
+local file stops startup. A failed download permits only fixed-chain
+signature lists. Peer addresses and status replies supply no trust inputs.
+
+After signature, linked digest, chain, height and complete paired-root
+checks, the node publishes `new-checkpoint/verified/` with `state.rmp`,
+`lt_hashes.json`, the EVM database, `greeting_hash.bin` and `receipt.json`.
+Only that final directory denotes success. A crash can leave an unpublished
+`.incoming` tree. The CLI accepts canonical named snapshots and uses
+256 MiB limits for the greeting and charged EVM rows separately. Real
+snapshots may exceed these limits. The command stops before execution.
+Adding `--gossip-release active` or a numeric pin as above checks the
+state version before receiving EVM pages and publishes the signed
+`node_metadata.json` alongside the verified pair. The output reports
+`release_index`. No predecessor block digest is supplied.
+
+## Following verified batches from a trusted checkpoint
+
+The [RE-012 sync path](../../research/work-items/RE-012-peer-ingress/sync.md)
+is inferred integration code for Unix non-validators. Use a dedicated copy
+of a **trusted local engine data directory** with a complete checkpoint,
+chain and fork history, stake and signer records, and a verified tip or
+the initial fork boundary. The engine retains and prunes checkpoints under
+its existing policy. An empty directory, a public status reply and a native
+`.rmp` file cannot supply this state.
+
+For any non-loopback root, place the chain's signed release 115
+`node_metadata.json` in that data directory. The checked-in metadata passes
+the Mainnet signature checks for fork 109. It fails Testnet authentication.
+Never substitute the live peer's version. Only loopback-only fixtures can
+omit the file, in which case the synthetic offline version 1 is required.
+The writable path rejects `--gossip-release`. During a network run a
+signed checkpoint older than 540 seconds, or one without a timestamped
+tip, needs a status round before acquiring the writer lock. With multiple
+roots two distinct replies are required. A lag of at least 20,000 blocks
+or a stale fork ends startup. Bounded runs retry an insufficient round
+once after two seconds. Follow mode keeps retrying.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
+  --sync-gossip 1 --data-dir /path/to/trusted-copy --dry-run
+```
+
+Supply a matching working-directory override as above. The dry run inspects
+the checkpoint without opening a writer or connecting. Remove `--dry-run`
+only to connect and advance that copy. A positive number counts complete,
+verified batches. `follow` reconnects after a lost stream and discards
+pending rows. Both forms can use `--gossip-bind` for return checks. Neither
+starts an API server or relays transactions.
+
+Each output line identifies the saved height, round, fork and local ABCI
+root. `batch_verified` refers to the reconstructed checks against local
+trust inputs. `network_root_verified` remains false. To inspect the saved
+directory again, use `--chain Mainnet check-reachability /path/to/trusted-copy`.
+The metadata authenticates a version. Checkpoint trust is a separate input.
+Live public block sync and native state-root parity remain unverified.
+
+## Checking one batch from a named checkpoint
+
+The [RE-012 verifier](../../research/work-items/RE-012-peer-ingress/named.md)
+is inferred integration code. It reads the canonical named subset of the
+#115 MessagePack format without opening a writable engine. Use an
+independently trusted checkpoint and place the chain's signed release
+`node_metadata.json` beside it. This file is required even on loopback.
+The default index is 115. For a different index supply a numeric
+`--gossip-release INDEX` and an independent `--checkpoint-root` for
+a single file, or use a signed startup directory. The verifier checks
+the checkpoint time and freeze height. Old checkpoints need the same
+status round as the signed engine before requesting a stream.
+For Mainnet, provide the matching root configuration described above.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
+  --verify-gossip /path/to/trusted/state.rmp --tip-digest "$TRUSTED_BLOCK_DIGEST" \
+  --checkpoint-root "$TRUSTED_STATE_ROOT" --dry-run
+```
+
+After the fork boundary, supply the trusted block digest, the independently
+trusted state root, or both. Each is 32 bytes in hexadecimal. When both are
+given, both must match. For a state root, place `lt_hashes.json`, the
+native `EvmState/` RocksDB shard, or both next to the file. The
+[inferred file verifier](../../research/work-items/RE-012-peer-ingress/native.md)
+reads the shard read-only and requires agreement when both are present.
+Use a private, stable copy with no concurrent writers. Offline
+`check-reachability` still prefers the cache when present. Gossip admission
+checks all 59 Exchange inputs and 16 Locus inputs before dialing.
+Without a root the operator must already
+trust the file. Only the exact initial fork height and round allow a zero
+parent digest.
+
+To [resume a startup checkpoint](../../research/work-items/RE-012-peer-ingress/join.md),
+use the signed `node_metadata.json` saved by bootstrap, or provide it
+inside the published directory. Pin the intended index independently
+of the peer or receipt. For a map proof, the dry run also requires the signed
+`node_artifact_2.json` policy in the working directory. The checked-in
+Mainnet metadata cannot authenticate Testnet.
+
+```sh
+src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
+  --verify-gossip ./new-checkpoint/verified --gossip-release "$RELEASE_INDEX" --dry-run
+```
+
+Directory mode always rechecks the saved greeting proof, linked state hash,
+height, chain, paired root and release. A missing proof fails even with
+explicit pins. It ignores `receipt.json`. The inferred
+[restart check](../../research/work-items/RE-012-peer-ingress/receipt.md)
+requires the completion marker and opens the saved EVM shard read-only.
+It checks every visible row and compares all three rebuilt records with
+the exact records used to verify the paired root. Keep this directory
+private and free of concurrent writers. Only startup directories require
+both the completion marker and the saved database. When no block digest
+is pinned after the fork, the first block must extend the checkpoint round
+with a valid quorum certificate for a nonzero parent digest. The verifier
+still requires the complete commit proof. An optional block digest adds an
+independent check on that parent.
+
+A dry run checks local inputs and the proposer schedule. With
+network access authorized, remove `--dry-run` to verify the first complete
+batch, including any missing parents fetched from the same peer.
+The process then exits. A `verified_batch` line means the batch passed
+the reconstructed consensus checks against the supplied state.
+`matched_checkpoint_root` gives the checked root or `null` if skipped.
+`signed_snapshot` identifies a reauthenticated directory. `parent_from_qc`
+indicates whether the initial parent came from the certificate alone and
+`first_parent_digest` reports the value. `executed` and
+`network_root_verified` remain false.
+The file form of `check-reachability` reports the decoded position and
+reconstructs the root using a paired sidecar or adjacent EVM shard.
+Success means the local state reduced to an ABCI root. The output marks
+`network_root_verified=false`. Missing or invalid inputs still exit 4.
+
 ## Docker delivery (`src/hl-node/Dockerfile`)
 
 `src/hl-node/Dockerfile` defines a pinned multi-stage Linux/amd64 source build (`rust:1.95.0-bookworm` builder compiling `hl-node` with `cargo build --offline --locked --release`, copied into `ubuntu:24.04` running as unprivileged `hluser` UID/GID `10000` with persistent `/home/hluser/hl/data` volume and `HEALTHCHECK`).
@@ -61,4 +285,4 @@ docker run --network none -v hl-data:/home/hluser/hl/data hl-node115
 
 - This unified binary links all 23/23 reconstructed components (all 8 real first-party crates: `base`, `db`, `net_utils`, `node`, `l1`, `global_constants`, `info_server`, `evm_rpc`) and exercises offline/loopback block replay, checkpoint restart, localhost `/info` + `/evm` HTTP serving, and loopback TCP peer sync.
 - 37 top-level crates of `src/` are not linked. 33 have no library, only a program that compares compiled code, mostly with stand-in types. The other four would add no behavior of #115 or would change the program: `node115-bincode-container-codec` is a second `bincode_fork`, `node115-evm-rpc-expensive-call-limiter` has a placeholder for the reload of its file, `node115-l1-block-number-precompile` sets the global allocator, and `node115-risk-available-margin` is a comparison harness named `probe`.
-- Public internet P2P gossip, live Mainnet/Testnet chain sync, and live validator signing remain disabled; no full-node network acceptance or binary-equivalence claim is made.
+- Public gossip observation is opt-in. Live Mainnet/Testnet state sync and validator signing remain disabled. Full-node acceptance and binary equivalence remain open.

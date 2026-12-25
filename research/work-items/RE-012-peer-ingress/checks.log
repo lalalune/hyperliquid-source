@@ -1,0 +1,481 @@
+RE-012-peer-ingress
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+7a15056caf01e2d14b099d8373cc66863326aa0ec7d010a8828dd7fa934859bc  src/hl-node/src/cli.rs
+35905103532f76a716948c39701dd850aeff6f099bce5654eddcdd9b23c1836c  src/hl-node/src/main.rs
+e2dee72db69419cfd1834134986a757aae88cb41f7ab5e72c06ce204b855fecf  src/hl-node/src/observe.rs
+9d65b91c6926a252798b268166bbb880093cc329ecdeb0a08501a1b79f1669ca  src/hl-node/src/observe/callbacks.rs
+1b19a99c7ed21d543a28235d1cded193cca05540b056a7c129c80c1e32cbdb98  src/hl-node/tests/observe_gossip.rs
+macOS arm64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+84de99ec81528e2926632ab37cc269134d8f98db339ca4d578da150c0a991717  work/target-native/debug/hl-node
+    Finished `test` profile [unoptimized] target(s) in 40.11s
+     Running tests/cli_and_workspace.rs (work/target-native/debug/deps/cli_and_workspace-b8658bd971438a2a)
+
+running 9 tests
+test independent_component_probes_do_not_count_as_startup ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.11s
+
+     Running tests/client_blocks_qc_sync.rs (work/target-native/debug/deps/client_blocks_qc_sync-f1e57cc8653b4c72)
+
+running 14 tests
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/gossip_execution.rs (work/target-native/debug/deps/gossip_execution-d97696789e6ca1b2)
+
+running 4 tests
+test missing_jailed_stops_before_the_second_warning ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_override.rs (work/target-native/debug/deps/gossip_override-d112d0165de5463f)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/observe_gossip.rs (work/target-native/debug/deps/observe_gossip-1f4a54695ad6dcc6)
+
+running 3 tests
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_rejects_empty_and_other_variants ... ok
+test only_explicit_non_validator_observation_with_matching_config ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+     Running tests/offline_run.rs (work/target-native/debug/deps/offline_run-49c943e2faef3f16)
+
+running 3 tests
+test live_and_incomplete_invocations_are_refused ... ok
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.39s
+
+    Finished `test` profile [unoptimized] target(s) in 13.53s
+     Running tests/dry_run_data_dir_readonly.rs (work/target-native/debug/deps/dry_run_data_dir_readonly-806451a68b93b886)
+
+running 1 test
+test dry_run_with_data_dir_creates_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.90s
+
+     Running tests/e2e_node_runtime.rs (work/target-native/debug/deps/e2e_node_runtime-dde67ece76f6fad5)
+
+running 10 tests
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/gossip_batch.rs (work/target-native/debug/deps/gossip_batch-8e462a3dd1dfa1d8)
+
+running 6 tests
+test batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam ... ok
+test batch_schedule_uses_execution_history_in_lookup_order ... ok
+test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
+test proof_bearing_rpc_batch_fails_before_first_publication ... ok
+test worker::failed_greeting_then_rejected_signer_then_local_closure ... ok
+test worker::mempool_recovers_the_broadcaster_before_decoding_actions ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_checkpoint.rs (work/target-native/debug/deps/gossip_checkpoint-a663bc0fd94e4c4b)
+
+running 9 tests
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/gossip_ring_validation.rs (work/target-native/debug/deps/gossip_ring_validation-e030c31f3ce2dcd5)
+
+running 1 test
+test execution_proposers_rejects_malformed_ring_snapshots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_run_option_values.rs (work/target-native/debug/deps/local_run_option_values-69acbf83253765dd)
+
+running 3 tests
+test attached_and_plain_local_run_values_still_parse ... ok
+test local_run_values_do_not_consume_the_next_switch ... ok
+test repeated_local_run_values_are_not_last_wins ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_gossip_checkpoint.rs (work/target-native/debug/deps/native_gossip_checkpoint-855502009282cf76)
+
+running 5 tests
+test only_receiver_paths_inside_the_private_tree_are_accepted ... ok
+
+running 1 test
+
+running 1 test
+test incomplete_last_wal_fragment_does_not_install_half_a_page ... ok
+test bulk_load_compact_publish_reopen_and_prune ... ok
+test killed_before_done_recovers_wal_without_publishing ... ok
+test failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/pending_run_values.rs (work/target-native/debug/deps/pending_run_values-ff0fa8f3e553cf00)
+
+running 3 tests
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Linux amd64 Docker
+x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `dev` profile [unoptimized] target(s) in 31m 09s
+    Finished `test` profile [unoptimized] target(s) in 10m 30s
+     Running tests/cli_and_workspace.rs (target/debug/deps/cli_and_workspace-62619e3e642928da)
+
+running 9 tests
+test independent_component_probes_do_not_count_as_startup ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+     Running tests/client_blocks_qc_sync.rs (target/debug/deps/client_blocks_qc_sync-7983bd8f56751888)
+
+running 14 tests
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.82s
+
+     Running tests/client_records_processes.rs (target/debug/deps/client_records_processes-43493c91fe2afa5e)
+
+running 5 tests
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+test a_record_changed_on_the_way_is_refused ... ok
+test each_limit_gives_the_answer_of_node_115 ... FAILED
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+test records_pass_between_processes_and_reach_a_live_stream ... ok
+test more_blocks_than_one_request_holds_pass_between_processes ... ok
+
+failures:
+
+---- each_limit_gives_the_answer_of_node_115 stdout ----
+
+thread 'each_limit_gives_the_answer_of_node_115' (7662) panicked at tests/node_processes/mod.rs:291:23:
+Interrupted system call (os error 4)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    each_limit_gives_the_answer_of_node_115
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.28s
+
+error: test failed, to rerun pass `--test client_records_processes`
+     Running tests/gossip_execution.rs (target/debug/deps/gossip_execution-626e11af96ad708d)
+
+running 4 tests
+test missing_jailed_stops_before_the_second_warning ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/gossip_override.rs (target/debug/deps/gossip_override-b3458849c1abeeff)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+
+     Running tests/live_stream_exit.rs (target/debug/deps/live_stream_exit-876f3d95bfa49064)
+
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.61s
+
+     Running tests/live_stream_processes.rs (target/debug/deps/live_stream_processes-d0f51d7f6064a462)
+
+running 4 tests
+gossip built-in roots=2
+gossip built-in roots=2
+gossip override loaded: chain=Testnet roots=1 reserved=0
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+test a_node_that_does_not_listen_opens_no_stream ... ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... ok
+test two_nodes_follow_each_other ... ok
+test a_failed_peer_is_dialed_again_and_then_another_one ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.02s
+
+     Running tests/observe_gossip.rs (target/debug/deps/observe_gossip-8597706a10f6376d)
+
+running 6 tests
+test status_falls_back_to_the_next_configured_root ... ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+test status_rejects_empty_and_other_variants ... ok
+test only_explicit_non_validator_observation_with_matching_config ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.82s
+
+     Running tests/offline_run.rs (target/debug/deps/offline_run-4617bc489e1d90de)
+
+running 3 tests
+test live_and_incomplete_invocations_are_refused ... ok
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.83s
+
+error: 1 target failed:
+    `--test client_records_processes`
+Linux amd64 serial rerun of client_records_processes
+    Finished `test` profile [unoptimized] target(s) in 5.60s
+     Running tests/client_records_processes.rs (target/debug/deps/client_records_processes-43493c91fe2afa5e)
+
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test each_limit_gives_the_answer_of_node_115 ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test more_blocks_than_one_request_holds_pass_between_processes ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test records_pass_between_processes_and_reach_a_live_stream ... gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.43s
+
+Full suite failure excerpts
+FAIL: test_binary_columns_reproduce (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_binary_columns_reproduce)
+FAIL: test_classes_only_move_towards_registered (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_classes_only_move_towards_registered)
+FAIL: test_objdump_decode_agrees (test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_objdump_decode_agrees)
+FAIL: test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test)
+FAIL: test_verify_self_test_live_rebuild_and_negative_controls (test_abci_i3923_field_serializers_wave1_115.AbciFieldSerializersWave1Test.test_verify_self_test_live_rebuild_and_negative_controls)
+FAIL: test_staged_coverage_and_post_merge_idempotency (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency)
+AssertionError: 992229 != 992225
+Reruns
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.023s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+PASS: 103/103 abci Wave 1 field-serializer FDEs verified (rebuild+verify), 9552 B total, raw_equal=8304 B, non_reloc_diffs=0, negative_controls=6/6
+
+Linux amd64 full serial rerun
+    Finished `test` profile [unoptimized] target(s) in 27.32s
+     Running tests/cli_and_workspace.rs (target/debug/deps/cli_and_workspace-62619e3e642928da)
+
+running 9 tests
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/client_blocks_qc_sync.rs (target/debug/deps/client_blocks_qc_sync-7983bd8f56751888)
+
+running 14 tests
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.08s
+
+     Running tests/client_records_processes.rs (target/debug/deps/client_records_processes-43493c91fe2afa5e)
+
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test each_limit_gives_the_answer_of_node_115 ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test more_blocks_than_one_request_holds_pass_between_processes ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test records_pass_between_processes_and_reach_a_live_stream ... gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.55s
+
+     Running tests/gossip_execution.rs (target/debug/deps/gossip_execution-626e11af96ad708d)
+
+running 4 tests
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test missing_jailed_stops_before_the_second_warning ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/gossip_override.rs (target/debug/deps/gossip_override-b3458849c1abeeff)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.70s
+
+     Running tests/live_stream_exit.rs (target/debug/deps/live_stream_exit-876f3d95bfa49064)
+
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.44s
+
+     Running tests/live_stream_processes.rs (target/debug/deps/live_stream_processes-d0f51d7f6064a462)
+
+running 4 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+ok
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.09s
+
+     Running tests/observe_gossip.rs (target/debug/deps/observe_gossip-8597706a10f6376d)
+
+running 6 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test only_the_selected_root_can_check_both_ports_and_follow_reconnects ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_falls_back_to_the_next_configured_root ... ok
+test status_rejects_empty_and_other_variants ... ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.58s
+
+     Running tests/offline_run.rs (target/debug/deps/offline_run-4617bc489e1d90de)
+
+running 3 tests
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test live_and_incomplete_invocations_are_refused ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.64s

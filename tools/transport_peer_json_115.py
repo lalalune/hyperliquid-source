@@ -310,6 +310,8 @@ def decode(read, va):
         return finish("mov", rm, ("r", reg), w)
     if byte == 0x8D:
         reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
         return finish("nop")
@@ -918,7 +920,13 @@ class Machine:
             # destination; the index is an immediate (0f ba /4) or a
             # register (0f a3).
             bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
+            if row.a[0] == "m" and row.b[0] == "r":
+                # A signed register index selects a byte outside the operand.
+                offset = bit - (1 << 8 * width) if bit & SIGN[width] else bit
+                byte = self.memory.read((self.address(row.a) + (offset >> 3)) & MASK[8], 1)
+                self.cf = bool(byte >> (offset & 7) & 1)
+            else:
+                self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:

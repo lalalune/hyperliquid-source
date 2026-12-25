@@ -1,0 +1,44 @@
+RE-012 #115 macOS arm64 source build. Authorized, read-only Testnet traffic.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+907703bc96f2feaff6605f8917a4570ff31acf0802db5d8a6698891ed3267770  work/observe/hl-node-release-darwin-arm64
+Release files retrieved from official binaries servers. Index 115 on Testnet returned HTTP 403.
+9d4e9dd2f8a832ed7cff5eeba815ee5db7665d467cc49957d32b615acbcfa87e  work/observe/release/Mainnet/115/node_metadata.json
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  work/observe/release/Testnet/1340/node_metadata.json
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  work/observe/release/Testnet/1340/node_artifact_2.json
+Active Testnet watcher. Release metadata checked once. Status remains unverified.
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011020791,"latest_height":827397776,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011021299,"latest_height":827398257,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011021807,"latest_height":827398740,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011022298,"latest_height":827399198,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011022819,"latest_height":827399704,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011023336,"latest_height":827400202,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011023868,"latest_height":827400720,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1011024371,"latest_height":827401194,"peer":"root-A","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+Stale synthetic checkpoint at height 11. Local root, no state signatures.
+reconstructed Testnet 0xb220b2e29ddc848e3bf882b67fa8c9cbf3caf86fa99398e5bf260eb18e64b8f9
+native checkpoint verification: requested_chain=Testnet checkpoint_round=50 hardfork=[1634, 50] read_only=true dry_run=true discovery=off checkpoint_root_checked=true signed_snapshot=false parent_from_qc=false release_index=1340
+922d1d44b5455cc2cc73cbb5f2795d011e705a80d0d437b5993feb9e32f56c24  state.rmp
+c5ea8c8f4123e9d6d50de94e143e7572bb1a3cec797120e050a02e8e6bc0e4b5  lt_hashes.json
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+native checkpoint admission failed: local height is too far behind
+922d1d44b5455cc2cc73cbb5f2795d011e705a80d0d437b5993feb9e32f56c24  work/observe/release/stale/state.rmp
+c5ea8c8f4123e9d6d50de94e143e7572bb1a3cec797120e050a02e8e6bc0e4b5  work/observe/release/stale/lt_hashes.json
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  work/observe/release/stale/node_metadata.json
+Testnet startup with active release, policy and callback listeners
+Fri Dec 25 08:30:47 UTC 2026
+signed release index=1340 hardfork=1634
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=false
+root-B:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+root-A:4001 TCP connected, awaiting state greeting
+state request failed: Gossip error: TcpClient read failed to fill whole buffer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+exit=4
+no published checkpoint
+Fri Dec 25 08:30:58 UTC 2026
+Local Testnet index 1340 pinned to 115 in the engine
+error: check-reachability failed: config error: invalid index: 1340 != 115
+exit=4

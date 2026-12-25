@@ -51,7 +51,8 @@ pub struct OfflineNode {
 }
 
 /// Two writers would replace each other's checkpoints.
-fn lock(data_dir: &Path) -> Result<File, String> {
+// INFERRED #115 RE-012-peer-ingress. Share the writer lock with checkpoint sync.
+pub(crate) fn lock(data_dir: &Path) -> Result<File, String> {
     fs::create_dir_all(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
     let path = data_dir.join(LOCK_FILE);
     let file = File::create(&path).map_err(|e| format!("{}: {e}", path.display()))?;

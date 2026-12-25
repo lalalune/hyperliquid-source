@@ -1,0 +1,35 @@
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp dir> python3 -B research/work-items/RE-007-node115-exchange-mark-negative/verify.py --rebuild   # run 1
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg inline_net: 0x55a1de0 lengths [137, 612] against 612, further from the target than the probe
+control --cfg inline_net: 0x55a2050 lengths [137, 612] against 612, further from the target than the probe
+control --cfg and_sentinel: 0x55a1de0 lengths [137, 612] against 612, further from the target than the probe
+control --cfg and_sentinel: 0x55a2050 lengths [137, 612] against 612, further from the target than the probe
+control -C codegen-units=16: 0x55a1de0 lengths [137, 851] against 612, further from the target than the probe
+control -C codegen-units=16: 0x55a2050 lengths [137, 851] against 612, further from the target than the probe
+0x55a1de0..0x55a2044 612 B: 570 raw equal, 48 relocation, 564 single-byte changes rejected
+0x55a2050..0x55a22b4 612 B: 570 raw equal, 48 relocation, 564 single-byte changes rejected
+PASS 2 windows, 1224 B, 1140 raw equal, 96 relocation
+[exit 0]
+2b4f2db84d51a439a40b8970067e250e8f07e737ac71f4534eb690bee8f50d31  research/work-items/RE-007-node115-exchange-mark-negative/bodies.bin
+cd3489877f48148f95c9769c0d38b57eb12cdf5f10db4428074902b568574132  research/work-items/RE-007-node115-exchange-mark-negative/records.json
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp dir> python3 -B research/work-items/RE-007-node115-exchange-mark-negative/verify.py --rebuild   # run 2
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg inline_net: 0x55a1de0 lengths [137, 612] against 612, further from the target than the probe
+control --cfg inline_net: 0x55a2050 lengths [137, 612] against 612, further from the target than the probe
+control --cfg and_sentinel: 0x55a1de0 lengths [137, 612] against 612, further from the target than the probe
+control --cfg and_sentinel: 0x55a2050 lengths [137, 612] against 612, further from the target than the probe
+control -C codegen-units=16: 0x55a1de0 lengths [137, 851] against 612, further from the target than the probe
+control -C codegen-units=16: 0x55a2050 lengths [137, 851] against 612, further from the target than the probe
+0x55a1de0..0x55a2044 612 B: 570 raw equal, 48 relocation, 564 single-byte changes rejected
+0x55a2050..0x55a22b4 612 B: 570 raw equal, 48 relocation, 564 single-byte changes rejected
+PASS 2 windows, 1224 B, 1140 raw equal, 96 relocation
+[exit 0]
+2b4f2db84d51a439a40b8970067e250e8f07e737ac71f4534eb690bee8f50d31  research/work-items/RE-007-node115-exchange-mark-negative/bodies.bin
+cd3489877f48148f95c9769c0d38b57eb12cdf5f10db4428074902b568574132  research/work-items/RE-007-node115-exchange-mark-negative/records.json
+$ python3 -m unittest tests.test_exchange_mark_negative_115
+...
+----------------------------------------------------------------------
+Ran 3 tests in 7.368s
+
+OK
+[exit 0]
