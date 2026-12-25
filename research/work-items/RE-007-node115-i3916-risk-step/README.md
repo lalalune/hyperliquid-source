@@ -8,8 +8,8 @@
   inferred, except those of checkpoint fields, which `RE-008-abci-state-fields-115` ties to their offsets.
 - Included, first part: `0x2bf2ed0..0x2bf3fac` and the same part of the copies `0x54d57b0` (to `0x54d68f2`) and `0x54cfa90` (to `0x54d0bda`),
   with the account scan `0x4479a20`, the price copy `0x2cd8720`, `0x446c200`, its distributor `0x4479590` and the credit
-  `0x4477930`, all interpreted. Second part: `0x2bf6d66..0x2bf73e0` with the scan and the whole of `0x2c300a0`; not run in the
-  copies. Excluded: the rest of `0x2bf2ed0`, how new marks are computed (`0x447ab80`, `0x274f9d0`), the
+  `0x4477930`, all interpreted. Second part: `0x2bf6d66..0x2bf73e0` with the scan and the whole of `0x2c300a0`, and the same
+  part of the copies (`0x54d9866`, `0x54d3ba6`) with their own takeovers `0x5571e70` and `0x5570660`. Excluded: the rest of `0x2bf2ed0`, how new marks are computed (`0x447ab80`, `0x274f9d0`), the
   bodies of the cancel, drain and fill callees, byte identity, any network or live state. No progress gate is requested and
   no byte window is registered.
 
@@ -62,6 +62,7 @@ there: the DEX, the exchange and the set of accounts at `rsp+0x130`. `backstop-v
 4. A row of an asset that only allows isolated margin is passed over.
 5. An error of the takeover is dropped and the next row follows. Seen here: 34 (the liquidator has isolated margin there) and
    35 (it is below zero itself).
+6. Both copies give the same 326 results.
 
 ## Implementation and comparison
 
@@ -88,9 +89,8 @@ Controls (`offline.log`):
 - 633 of the 752 instructions of the first part and 240 of the 272 of the second are reached. The callees' reach is in the
   packets named above.
 - The refresh is a stand-in, so this says when new marks arrive and not what they are.
-- The accounts given to the second part are inputs here. By the code before it they are those that the market liquidations
-  looked at.
+- The accounts given to the second part are inputs here. They are those that the market liquidations found
+  (`RE-007-node115-i3916-market-liquidation`).
 - Nothing in `src/exchange` calls the two functions yet: the crate's `Exchange` does not hold a `PerpClearinghouseState`.
-- Read, not interpreted, between the two parts: open interest and prices, trigger orders for each book, and the market
-  liquidations with a second scan at requirement 2 (`0x2bf5994`). Next question: those market liquidations,
-  `0x2bf5994..0x2bf6bf0`.
+- Read, not interpreted, between the two parts: open interest and prices, and trigger orders for each book. The market
+  liquidations after them are in the packet named above.

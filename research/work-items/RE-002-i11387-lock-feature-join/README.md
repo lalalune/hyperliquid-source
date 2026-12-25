@@ -6,7 +6,8 @@
   from Cargo's rules (one release per compatible range, one union of features) and from the version table.
 - Scope included: the 131 rows of `RE-002-i11387-crate-version-table`, and the 95 third-party packages of
   `src/hl-node/Cargo.lock`.
-- Scope excluded: private forks, package source text, a node build. **The lock is not changed here.**
+- Scope excluded: private forks, package source text, a node build. The lock was not changed when this was first written;
+  since then `RE-002-i11387-cfg-if-const-hex-builds` set cfg-if 1.0.4, and the counts below include that change.
 
 ## Method
 
@@ -37,9 +38,9 @@ needs `^0.9.2`. The table is not changed for it here.
 
 | Verdict | Packages |
 | --- | ---: |
-| `agrees`: the one release #115 can have | 31 |
+| `agrees`: the one release #115 can have | 32 |
 | `compatible`: in the range that #115 allows | 12 |
-| `must_change`: linked, another release is proven | 11 |
+| `must_change`: linked, another release is proven | 10 |
 | `unknown`: linked, no evidence names a release | 10 |
 | `agrees_host`, build time only | 5 |
 | `must_change_host`, build time only | 10 |
@@ -48,7 +49,6 @@ needs `^0.9.2`. The table is not changed for it here.
 | Must change (linked) | Lock | #115 |
 | --- | --- | --- |
 | bitflags | 2.13.2 | 2.13.1 |
-| cfg-if | 1.0.5 | 1.0.4 |
 | const-hex | 1.20.0 | 1.14.0 or 1.14.1 |
 | getrandom | 0.2.17 | 0.2.15 |
 | libc | 0.2.191 | 0.2.186 |
@@ -74,7 +74,7 @@ openssl-sys, socket2). The other five are not wrong pins: #115 has a further rel
 that the lock holds once (secp256k1 0.30 and 0.31, secp256k1-sys 0.11, socket2 0.4.10 and 0.5.7).
 
 95 table rows are absent from the lock. For 58 a known crate of #115 needs them (`needed_by`). For 37 none
-does, so first-party code or a crate that is not in the table must bring them.
+does, so first-party code or a crate that is not in the table must bring them (sorted in `RE-002-i11387-missing-row-parents`).
 
 ## Result 3: features the lock lacks
 
@@ -112,5 +112,4 @@ removed from its proven list, and each removal is reported.
 - A patched package under a known version would not be seen.
 - `join.json` belongs to the lock with the SHA-256 in `hl-node-graph.tsv`; `join.py --check` says if it moved on.
 
-Next step: with lane #11358, which owns the integrated node, set cfg-if 1.0.4 and const-hex 1.14.1, whose archives are cached, and
-compare matched functions before and after. The other nine linked releases first need a download.
+Next step: const-hex 1.14.1, as described in `RE-002-i11387-cfg-if-const-hex-builds`. The other nine linked releases first need a download.

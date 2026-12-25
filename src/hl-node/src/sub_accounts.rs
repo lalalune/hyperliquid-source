@@ -278,6 +278,14 @@ pub(crate) fn info_reply(ledgers: &Ledgers, owner: &Address, dex: &str, time_ms:
     })
 }
 
+/// `info_reply` on a created DEX, which has no accounts: every sub-account has the empty clearinghouseState.
+pub(crate) fn info_reply_on_empty_dex(ledgers: &Ledgers, owner: &Address, time_ms: u64) -> Result<String, String> {
+    info_json(ledgers.sub_accounts.rows(owner), owner, "", |account| {
+        let spot = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
+        Ok((crate::clearinghouse_state::empty_json(time_ms)?, spot))
+    })
+}
+
 /// The names of the abstraction byte at row +0x108 of a `subAccounts2` row, by value
 /// (jump table 0x641f40 of `0x2ede720`). The row writer `0x2f13750` omits the field for 0.
 pub const ABSTRACTIONS: [&str; 5] = ["default", "disabled", "dexAbstraction", "portfolioMargin", "unifiedAccount"];

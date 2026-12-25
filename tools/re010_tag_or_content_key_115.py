@@ -330,9 +330,10 @@ def decode(img, va):
         ins.op, ins.a = 'mov', ('r', (op - 0xb8) | B << 3)
         ins.b = ('i', imm(8 if W else 2 if width == 16 else 4))
     elif 0x50 <= op <= 0x57:
-        ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 64
+        # 66h without REX.W is push r16 (2-byte stack slot); REX.W wins over 66h.
+        ins.op, ins.a, ins.w = 'push', ('r', (op - 0x50) | B << 3), 16 if opsz == 16 and not W else 64
     elif 0x58 <= op <= 0x5f:
-        ins.op, ins.a, ins.w = 'pop', ('r', (op - 0x58) | B << 3), 64
+        ins.op, ins.a, ins.w = 'pop', ('r', (op - 0x58) | B << 3), 16 if opsz == 16 and not W else 64
     elif 0x70 <= op <= 0x7f:
         ins.op, ins.a = 'j', op & 15
         ins.b = sx(imm(1), 8)
@@ -677,11 +678,16 @@ class Machine:
             src, dw = ins.b
             self.put(ins.a, dw, self.get(src, w, nxt), nxt)
         elif op == 'push':
-            self.r[4] -= 8
-            self.store(self.r[4], self.r[ins.a[1]].to_bytes(8, 'little'))
+            # Read the source first: push rsp stores RSP from before the decrement.
+            v = self.r[ins.a[1]] & ((1 << w) - 1)
+            self.r[4] -= w // 8
+            self.store(self.r[4], v.to_bytes(w // 8, 'little'))
         elif op == 'pop':
-            self.r[ins.a[1]] = int.from_bytes(self.load(self.r[4], 8), 'little')
-            self.r[4] += 8
+            v = int.from_bytes(self.load(self.r[4], w // 8), 'little')
+            self.r[4] += w // 8
+            # put() preserves the upper bits for r16; for pop rsp the loaded
+            # value replaces the incremented RSP.
+            self.put(ins.a, w, v, nxt)
         elif op == 'j':
             return nxt + ins.b if self.cond(ins.a) else None
         elif op == 'jmp':

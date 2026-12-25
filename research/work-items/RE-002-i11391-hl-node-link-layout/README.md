@@ -14,7 +14,7 @@
 
 ## Result (`hl-node-link-layout.json`)
 
-Setting `src/hl-node/Cargo.toml` `[profile.release]` to the `#115`-inferred release profile (`opt-level = 3`, `overflow-checks = true`, `codegen-units = 16`, `lto = "thin"`, `panic = "unwind"`, `strip = "symbols"`) and building `hl-node` offline with `rustc +1.95.0` (`rust-lld 22.1.2`) on Ubuntu 24.04 x86-64 resolves all three gaps with **zero linker script and zero custom `-C link-arg`**:
+Setting `src/hl-node/Cargo.toml` `[profile.release]` to the `#115`-inferred release profile (`opt-level = 3`, `overflow-checks = true`, `lto = "thin"`, `panic = "unwind"`, `strip = "symbols"`) and building `hl-node` offline with `rustc +1.95.0` (`rust-lld 22.1.2`) on Ubuntu 24.04 x86-64 resolves all three gaps with **zero linker script and zero custom `-C link-arg`**:
 
 | Property | Node `#115` | Integrated release `hl-node` | Status |
 | --- | --- | --- | --- |
@@ -26,7 +26,28 @@ Setting `src/hl-node/Cargo.toml` `[profile.release]` to the `#115`-inferred rele
 | `DT_NEEDED` shared-library set | 7 libraries | identical 7/7 libraries | **Equal set** (`libssl.so.3`, `libcrypto.so.3`, `libstdc++.so.6`, `libgcc_s.so.1`, `libm.so.6`, `libc.so.6`, `ld-linux-x86-64.so.2`) |
 | `.gnu.version_r` (`verneed`) pairs | 53 | **50/53 overlap, 0 extra** | Subset (missing only `GLIBC_2.5`/`2.6`/`2.27`) |
 | `.symtab` / `.debug*` | absent | absent (`strip = "symbols"`) | **Equal** (`21 MB` binary vs `27 MB` unstripped) |
-| Double-build layout determinism | — | Two independent builds identical | **Verified** |
+| Double-build layout determinism | — | Two builds in fresh directories are byte-identical | **Verified** |
+
+### `codegen-units` is not set (`code.json`)
+
+The first version of this packet built `hl-node` with `codegen-units = 16`. `#115` was built without
+the setting ([unset](../RE-002-i11391-unset-codegen-units/README.md),
+[second set](../RE-002-i11391-unset-second-set/README.md)), and rustc does not treat the two alike:
+only without it are small units joined. The line is now removed from `src/hl-node/Cargo.toml`, and
+`compare_hl_node.py` fails if it returns. Two builds of the same tree (`d8dea0c282`) that
+differ in this line only, compared by masked function bodies with `code.py`:
+
+| `hl-node` build | Functions of `#115` | Bytes |
+| --- | ---: | ---: |
+| `codegen-units = 16` | 28,641 | 9,909,172 |
+| not set | 28,666 | 9,911,696 |
+
+39 functions (12,906 bytes) occur only in the second build, 14 (10,382 bytes) only in the first. None
+of the 53 is first-party code. Most are `core` and `alloc` generics, whose bodies do not tell which crate
+made them. Of the published crates, `getrandom`, `rust_decimal`, `serde_json` and `tracing-core` gain one
+function each and `once_cell` loses two (`0x5baaef0`, `0x5baafe0`). So the effect on `hl-node` is
+small, and this comparison alone would not decide the setting; the two packets above do. The link
+layout is the same in both builds.
 
 ### Why `.gcc_except_table` precedes `.rodata` (`lld_map_proof`)
 
@@ -41,9 +62,12 @@ Setting `src/hl-node/Cargo.toml` `[profile.release]` to the `#115`-inferred rele
 ## Reproduce
 
 ```sh
-# 1. Offline verification of committed record, Cargo.toml profile, #115 ELF, and 8 fail-closed controls:
+# 1. Offline verification of committed record, Cargo.toml profile, #115 ELF, and 9 fail-closed controls:
 python3 -O -B research/work-items/RE-002-i11391-hl-node-link-layout/compare_hl_node.py --check-committed --self-test
 python3 -O -B -m unittest -v tests/test_i11391_hl_node_link_layout.py
+
+# 1b. #115 functions in two builds (first with codegen-units = 16 added to [profile.release]):
+python3 -B research/work-items/RE-002-i11391-hl-node-link-layout/code.py set16=BUILD16 unset=BUILD
 
 # 2. Full live reproduction from source (Ubuntu 24.04 x86-64, rustc +1.95.0, offline):
 RUSTFLAGS="-C link-arg=-Wl,--Map=work/hl-node-b1.map" \

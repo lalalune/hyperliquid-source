@@ -157,8 +157,8 @@ impl Exchange {
                             for removal in &execution.removals {
                                 maker_builders.remove(&removal.order.oid);
                             }
-                            for removal in &execution.stored_removals {
-                                maker_builders.remove(&removal.removed.order.oid);
+                            for closing in &execution.stored {
+                                maker_builders.remove(&closing.removal.removed.order.oid);
                             }
                             if let (PerpDisposition::Resting(_), Some(builder)) =
                                 (&execution.disposition, request.builder)
