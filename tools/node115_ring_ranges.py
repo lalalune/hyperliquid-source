@@ -155,6 +155,8 @@ def decode(code, start):
                 immediate = signed(4)
                 operands.append(str(immediate))
                 extra['immediate'] = immediate
+                if 'rip_target' in extra:  # RIP is the end of the instruction, after the imm32
+                    extra['rip_target'] = start + pos + displacement
         rows.append({'address': start + begin, 'size': pos - begin,
                      'bytes': code[begin:pos].hex(), 'mnemonic': mnemonic,
                      'operands': operands, **extra})
