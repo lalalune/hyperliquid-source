@@ -1039,7 +1039,10 @@ class Machine:
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.unsupported_flags.discard("cf")
-            self.unsupported_flags.update(("of", "sf", "pf", "af"))
+            # BT/BTS/BTR/BTC define only CF; OF, SF, ZF, AF and PF are
+            # undefined, so a later consumer of any of them must refuse
+            # instead of reading the stale pre-instruction value.
+            self.unsupported_flags.update(("of", "sf", "zf", "pf", "af"))
             if op == "btsr":
                 self.put(row.a, width, value | 1 << bit)
             elif op == "btr":
