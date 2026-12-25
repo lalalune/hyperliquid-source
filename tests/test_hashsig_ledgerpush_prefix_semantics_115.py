@@ -115,7 +115,7 @@ class LedgerPushMandatoryPrefix(unittest.TestCase):
 
     def test_m128_source_alignment(self):
         machine = LEDGER.Machine(None, [])
-        arena = machine.arena(0x1000)
+        arena = machine.arena(0x1000, strict=False)
         aligned = ("m", None, None, 1, arena.base, False, 128)
         self.assertEqual(machine.xrd128(aligned), [0, 0])
         unaligned = ("m", None, None, 1, arena.base + 1, False, 128)

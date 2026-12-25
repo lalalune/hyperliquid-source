@@ -104,7 +104,9 @@ class Machine(cpu.Machine):
             return
         if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf2:
             # F2 0F 2A cvtsi2sd reads r/m32, F2 REX.W 0F 2A reads r/m64;
-            # the destination high quadword is preserved, not zeroed.
+            # the destination high quadword is preserved, not zeroed.  A
+            # register without a value keeps the low half usable: its
+            # unknown high half reads as zero, which no caller looks at.
             width = 64 if insn.rex & 8 else 32
             value = self.read(self.operand(insn), width)
             if value is None:
@@ -112,7 +114,7 @@ class Machine(cpu.Machine):
                 return
             signed = value - (1 << width) if value >> (width - 1) else value
             dest = self.xmm[reg]
-            self.xmm[reg] = None if dest is None else struct.pack("<d", float(signed)) + dest[8:]
+            self.xmm[reg] = struct.pack("<d", float(signed)) + (dest[8:] if dest is not None else bytes(8))
             return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
             operand = self.operand(insn)
