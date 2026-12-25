@@ -1,0 +1,31 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec25-wave5"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+base = { path = "base" }
+parking_lot = "=0.12.3"
+wallet = { path = "wallet" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+# Every dependency is a copy already vendored in this repository.
+[patch.crates-io]
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
